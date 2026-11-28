@@ -226,6 +226,51 @@ public class SellBackTests : StateTestBase
         Refused(derived, "not_sold");
     }
 
+    long Restored(long item, long slot = 0)
+    {
+        Assert.True(state.GrantItems(ME, item));
+        var guid = LastGuid();
+        using var con = state.Store.Open(ME);
+        PlayerRows.MarkRestored(con, guid, item);
+        con.Exec("UPDATE items SET slot = ? WHERE account_id = $a AND guid = ?", slot, guid);
+        return guid;
+    }
+
+    /// <summary>#1100: an account that only restored (proofs from the restore, no purchase here) is offered Sell on every sellable copy at its very first read; the copies that must be refused are not offered; during a hunt `hunting` says why nothing is.</summary>
+    [Fact]
+    public void AnAccountWithRestoredProofsAndNoPurchaseIsOfferedSellOnItsSellableCopiesAtTheFirstRead()
+    {
+        var (sellable, equipped, notSold, derived) = (Restored(9), Restored(1, slot: 4), Restored(11), Restored(13));
+        using (var con = state.Store.Open(ME))
+        {
+            PlayerRows.MarkRestored(con, 100, 512);
+            Assert.Equal(0L, (long)con.Scalar("SELECT COUNT(*) FROM purchases WHERE account_id = $a AND restored = 0")!);  // no purchase here
+        }
+
+        Dictionary<long, JsonNode?> Offers(out bool inHunt)
+        {
+            var read = state.WebInventory(ME);
+            inHunt = (bool)read["hunting"]!;
+            return read["items"]!.AsArray().ToDictionary(i => (long)i!["guid"]!, i => i!["sell"]);
+        }
+
+        var offers = Offers(out var hunting);
+        Assert.False(hunting);
+        Assert.Equal(("gm", 400L), ((string)offers[sellable]!["currency"]!, (long)offers[sellable]!["refund"]!));
+        Assert.All(new[] { equipped, notSold, derived, 100L, 200L }, guid => Assert.Null(offers[guid]));  // equipped, not sold for gm$, derived gm$ price, start kit, no proof
+
+        var now = (long)Py.Now();
+        using (var con = state.Store.Open(ME))
+            con.Exec("INSERT INTO expeditions (account_id, start_ts, last_seen) VALUES ($a, ?, ?)", now, now);
+        offers = Offers(out hunting);
+        Assert.True(hunting);
+        Assert.All(offers.Values, sell => Assert.Null(sell));  // the game holds the inventory during a hunt
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET end_ts = ? WHERE account_id = $a", now);
+        Assert.NotNull(Offers(out hunting)[sellable]);
+        Assert.False(hunting);
+    }
+
     [Fact]
     public void ARestoreMarksTheCopiesItBringsAndNotTheStartItemsItAdds()
     {
