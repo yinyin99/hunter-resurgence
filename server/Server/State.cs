@@ -1787,7 +1787,7 @@ public sealed partial class State
                 fit.Add(x!["id"]);
         // The inventory page lists a dog item (group 18) under "Dog Equipment" (Dog tab) when its fitItems is not empty and under "Dogs" (Equipment tab) when it is empty: the original
         // gave its collars, GPS, vests and backpacks (client types 26, 29, 27, 30) the dogs they fit, and its treats (28) none.
-        if (a["client_type"] is { } ct && Py.IsNum(ct) && Py.L(ct) is 26 or 27 or 29 or 30)
+        if (fit.Count == 0 && a["client_type"] is { } ct && Py.IsNum(ct) && Py.L(ct) is 26 or 27 or 29 or 30)
             fit.AddRange(items.Values.Where(i => Is(G(i, "type", null), DogType)).Select(i => i["id"]));
         var built = new JsonObject
         {
