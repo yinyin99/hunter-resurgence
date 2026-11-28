@@ -292,7 +292,7 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
         Assert.Equal(304L, (long)stored[^1]!["item_guid"]!);
 
         state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes($"start=100&reserve=2&loadout_id={id}"));
-        var slotOf = state.Inventory(OWNER).ToDictionary(i => (long)i!["guid"]!, i => (long)i!["slot"]!);
+        var slotOf = state.Inventory(OWNER).ToDictionary(i => long.Parse(i!["guid"]!.ToString()), i => long.Parse(i!["slot"]!.ToString()));  // the inventory sends its guids as text
         Assert.Equal(rows.Select(r => (r.Guid, r.Slot)), rows.Select(r => (r.Guid, slotOf[r.Guid])));
     }
 
