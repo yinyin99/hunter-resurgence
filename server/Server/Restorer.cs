@@ -450,6 +450,7 @@ public static class Restorer
             // one weapon to a weapon slot and one fitting ammunition to its ammunition slot (the zip's two inventory replies can each hold one): the others go to the lodge (#1009)
             var lodged = state.SettleEquipped(con);
             if (lodged > 0) lines.Add($"weapons and ammunition not fitting the equipped slots, put in the lodge: {lodged}");
+            State.LogEquipped(con, "restore");
         }
 
         var skills = 0;

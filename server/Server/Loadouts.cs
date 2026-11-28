@@ -110,11 +110,11 @@ public sealed partial class State
     /// Every owned item goes to slot 0 (a placed one stays), then each entry in order takes the owned row of its `item_guid`, else the first row of its `item_id` still in
     /// slot 0, and gives it the entry's slot; an entry with no such row is skipped. While unlimited ammunition is on (<see cref="UnlimitedAmmo"/>, or the connect template has it), an ammunition entry with no
     /// free row clones a row the account owns of it. An ammunition entry for the ammunition slot (8 to 10) of a weapon the loadout puts in the slot 6 below that it does not fit (<see cref="Suits"/>) is skipped (#1009).
-    /// 0, a loadout of another account or none: nothing changes.</summary>
-    void ApplyLoadout(Db con, string loadoutId)
+    /// 0, a loadout of another account or none: nothing changes and the answer is null, else the loadout's id.</summary>
+    long? ApplyLoadout(Db con, string loadoutId)
     {
         if (!long.TryParse(loadoutId, out var id) || con.Scalar("SELECT entries FROM loadouts WHERE account_id = $a AND id = ?", id) is not string list)
-            return;
+            return null;
         con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND slot <> ?", PLACED_SLOT);
         var unlimited = UnlimitedService;
         var entries = (JsonNode.Parse(list) as JsonArray ?? []).OfType<JsonObject>().ToList();
@@ -133,5 +133,6 @@ public sealed partial class State
                 con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, '{}', ?)",
                          NextId(con, "items", "guid"), itemId, slot, Box(itemId));
         }
+        return id;
     }
 }
