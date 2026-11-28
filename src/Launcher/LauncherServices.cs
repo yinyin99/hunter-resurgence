@@ -104,7 +104,7 @@ static class LauncherServices
         services.AddSingleton<IInventoryService>(sp => new ServerInventoryService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerInventoryService>>()));
         services.AddSingleton<IGameManagementService>(sp => new ServerGameManagementService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerGameManagementService>>()));
         // the store is the biggest reply (about 775 KB, 110 KB compressed): it gets a client of its own that waits as long as the boards
-        services.AddSingleton<IStoreService>(sp => new ServerStoreService(ServerClient(server, TimeSpan.FromSeconds(30)), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ServerCache<ServerStore>>(), sp.GetRequiredService<IInventoryService>(), sp.GetRequiredService<ILogger<ServerStoreService>>()));
+        services.AddSingleton<IStoreService>(sp => new ServerStoreService(StoreClient(server), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ServerCache<ServerStore>>(), sp.GetRequiredService<IInventoryService>(), sp.GetRequiredService<ILogger<ServerStoreService>>()));
         // the launch map: the server's reserves and starts, the player's loadouts; a start opens the hunt there and gives the game its launch URL
         services.AddSingleton<ServerCache<ServerLaunchCatalogue>>();
         services.AddSingleton<IServersService>(sp => new ServerServersService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(),
@@ -113,6 +113,9 @@ static class LauncherServices
         services.AddSingleton<IRestoreService>(sp => new ServerRestoreService(ServerClient(server, TimeSpan.FromMinutes(10)),
             sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreService>>()));
     }
+
+    /// <summary>The store's client: it waits as long as the boards' (see <see cref="ServerClient"/>).</summary>
+    internal static HttpClient StoreClient(Uri server) => ServerClient(server, TimeSpan.FromSeconds(30));
 
     /// <summary>A client for the community server. It names the launcher: the site's bot protection (Cloudflare) challenges a request without a User-Agent,
     /// and the launcher cannot answer a challenge, so on a flagged home connection sign-in and every page failed.</summary>

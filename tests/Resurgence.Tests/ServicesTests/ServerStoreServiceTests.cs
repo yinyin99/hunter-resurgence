@@ -381,6 +381,34 @@ public class ServerStoreServiceTests
         Assert.Equal([1, 2, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
     }
 
+    // the website has one cache for every visitor and a cookie each: one visitor's refused session is that visitor's alone
+    [Fact]
+    public async Task ARefusedSessionIsOnlyThatPlayersAndNeverPausesTheSharedCache()
+    {
+        var cache = new ServerCache<ServerStore>();
+        var refused = Make(new Fake(r => r.Headers.GetValues("Cookie").Single().EndsWith("secret", StringComparison.Ordinal) ? Json(HttpStatusCode.Unauthorized, "{}") : Json(HttpStatusCode.OK, Store)), cache);
+        var other = new Fake(_ => Json(HttpStatusCode.OK, Store));
+        var fine = new ServerStoreService(new HttpClient(other) { BaseAddress = new Uri("http://server.test:8080") }, new ServerCookie { Value = "other", Host = "site.test" }, cache, new NoItems(), NullLogger<ServerStoreService>.Instance);
+
+        Assert.Equal(StoreProblem.SignedOut, await refused.ProblemAsync());
+        Assert.False(cache.Paused(DateTime.UtcNow));
+        Assert.Equal(StoreProblem.None, await fine.ProblemAsync());
+        Assert.Equal([1, 2, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+    }
+
+    [Fact]
+    public async Task ARefusedSessionIsNotAskedAgainUntilTheRetry()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.Unauthorized, "{}"));
+        var service = Make(fake);
+        await service.CategoriesAsync();
+        await service.ItemsAsync("all", "", 1);
+        Assert.Equal(StoreProblem.SignedOut, await service.ProblemAsync());
+        Assert.Single(fake.Seen);
+        Assert.Equal(StoreProblem.SignedOut, await service.ProblemAsync(again: true));
+        Assert.Equal(2, fake.Seen.Count);
+    }
+
     [Fact]
     public async Task TryAgainThatFailsAgainKeepsThePause()
     {

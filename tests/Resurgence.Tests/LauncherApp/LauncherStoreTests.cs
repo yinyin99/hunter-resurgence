@@ -105,8 +105,7 @@ public sealed class LauncherStoreTests : IDisposable
 
         Assert.Equal(["all", "0"], (await store.CategoriesAsync()).Select(c => c.Key));
         Assert.Contains("gzip", storeEncoding);
-        var http = (HttpClient)typeof(ServerStoreService).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .Single(f => f.FieldType == typeof(HttpClient)).GetValue(store)!;
-        Assert.Equal(TimeSpan.FromSeconds(30), http.Timeout);
+        using var client = Resurgence.Launcher.LauncherServices.StoreClient(new Uri(root));  // the client the registration gives the store
+        Assert.Equal(TimeSpan.FromSeconds(30), client.Timeout);
     }
 }

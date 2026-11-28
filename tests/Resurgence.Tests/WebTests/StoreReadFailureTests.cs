@@ -24,10 +24,12 @@ public sealed class StoreReadFailureTests : UiContext
     sealed class Server(Func<HttpResponseMessage?> answer) : HttpMessageHandler
     {
         public Func<HttpResponseMessage?> Answer { get; set; } = answer;
+        /// <summary>When set, the answer comes when this task ends (null: hang).</summary>
+        public Func<Task<HttpResponseMessage?>>? AnswerAsync { get; set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            if (Answer() is { } reply) return reply;
+            if ((AnswerAsync is { } later ? await later() : Answer()) is { } reply) return reply;
             await Task.Delay(Timeout.Infinite, ct);
             throw new InvalidOperationException();
         }
@@ -61,6 +63,57 @@ public sealed class StoreReadFailureTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(["Test Rifle"], cut.FindAll(".card a.name").Select(a => a.TextContent.Trim())));
         Assert.Empty(cut.FindAll(".failed"));
         Assert.Contains(cut.FindAll("nav.menu a.top"), a => a.TextContent.Trim() == "Weapons");  // the menu is read again too
+    }
+
+    /// <summary>The mock's store that can go down.</summary>
+    sealed class Flaky(IStoreService inner) : IStoreService
+    {
+        public bool Down { get; set; }
+        public Task<StoreProblem> ProblemAsync(bool again = false) => Task.FromResult(Down ? StoreProblem.Unreadable : StoreProblem.None);
+        public Task<IReadOnlyList<StoreCategory>> CategoriesAsync() => inner.CategoriesAsync();
+        public Task<Page<StoreItem>> ItemsAsync(string view, string search, int page) => Down ? Task.FromResult(new Page<StoreItem>([], 1, 1)) : inner.ItemsAsync(view, search, page);
+        public Task<IReadOnlyList<StoreBundle>> BundlesAsync() => inner.BundlesAsync();
+        public Task<bool> HasSalesAsync() => inner.HasSalesAsync();
+        public Task<StoreItem?> ItemAsync(int id) => inner.ItemAsync(id);
+        public Task<StoreBundle?> BundleAsync(int id) => inner.BundleAsync(id);
+        public void RefreshOwned() { }
+        public Task<Result> BuyAsync(int id, bool bundle, bool gms, int count = 1) => inner.BuyAsync(id, bundle, gms, count);
+    }
+
+    // a read of the page after the first (here the next category) that fails shows the error, not "No items in this category"
+    [Fact]
+    public void ALaterReadThatFailsShowsTheErrorNotAnEmptyList()
+    {
+        var store = new Flaky(new Resurgence.Services.Mocks.MockStoreService(new Resurgence.Services.Mocks.MockWalletState()));
+        Services.AddSingleton<IStoreService>(store);
+        var cut = Render<Store>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".card")));
+
+        store.Down = true;
+        cut.Render(p => p.Add(s => s.Key, "0"));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".failed")));
+        Assert.Empty(cut.FindAll("p.none"));
+    }
+
+    // one read at a time: the button is disabled while it runs
+    [Fact]
+    public void TryAgainIsDisabledWhileItReadsAndAsksOnce()
+    {
+        var gate = new TaskCompletionSource<HttpResponseMessage?>();
+        var asked = 0;
+        var server = new Server(() => null);
+        var cut = Open(server);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".failed")));
+
+        server.AnswerAsync = () => { asked++; return gate.Task; };
+        cut.Find(".main > button").Click();
+        cut.WaitForAssertion(() => Assert.True(cut.Find(".main > button").HasAttribute("disabled")));
+        Assert.Equal("true", cut.Find(".main > button").GetAttribute("aria-busy"));
+
+        gate.SetResult(Reply(HttpStatusCode.OK, Catalogue));
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".failed")));
+        Assert.Equal(1, asked);
     }
 
     [Fact]

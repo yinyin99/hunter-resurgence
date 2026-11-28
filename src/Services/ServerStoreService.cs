@@ -162,14 +162,30 @@ public sealed class ServerStoreService(HttpClient http, ServerCookie cookie, Ser
         return [];
     }
 
-    // null: the read failed (a signed-out player has an empty store, not a failed one)
-    async Task<ServerStore?> ReadAsync(bool again = false) => cookie.Value is null ? Empty
-        : await cache.LoadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, cookie.Value, FirstSaleEnd, again);
+    // one read at a time for this player (a page asks several times at once); the cache is shared, so a 401 is kept here, for the session it refused, and never on the cache
+    readonly SemaphoreSlim reading = new(1, 1);
+    string? refused;
 
-    async Task<ServerStore> LoadAsync() => await ReadAsync() ?? Empty;
+    // Store null: the read failed (a signed-out player has an empty store, not a failed one)
+    async Task<(ServerStore? Store, StoreProblem Problem)> ReadAsync(bool again = false)
+    {
+        if (cookie.Value is not { } sent) return (Empty, StoreProblem.None);
+        await reading.WaitAsync();
+        try
+        {
+            if (!again && refused == sent) return (null, StoreProblem.SignedOut);
+            var (store, status) = await cache.ReadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, sent, FirstSaleEnd, again);
+            if (store is not null) { refused = null; return (store, StoreProblem.None); }
+            if (status != (int)System.Net.HttpStatusCode.Unauthorized) return (null, StoreProblem.Unreadable);
+            refused = sent;
+            return (null, StoreProblem.SignedOut);
+        }
+        finally { reading.Release(); }
+    }
 
-    public async Task<StoreProblem> ProblemAsync(bool again = false) =>
-        await ReadAsync(again) is not null ? StoreProblem.None : cache.FailedStatus == (int)System.Net.HttpStatusCode.Unauthorized ? StoreProblem.SignedOut : StoreProblem.Unreadable;
+    async Task<ServerStore> LoadAsync() => (await ReadAsync()).Store ?? Empty;
+
+    public async Task<StoreProblem> ProblemAsync(bool again = false) => (await ReadAsync(again)).Problem;
 
     /// <summary>The earliest end of a sale in the catalogue, null for none: the read is kept no longer than that, or a price would show after its sale ended.</summary>
     public static DateTimeOffset? FirstSaleEnd(ServerStore s) => s.Items.Select(i => i.Sale?.Until).Concat(s.Bundles.Select(b => b.Sale?.Until)).Min();

@@ -14,7 +14,6 @@ public sealed class ServerCache<T> where T : class
 
     volatile Held? held;
     long failedAt;  // ticks of the last failure, 0 for none
-    int failedStatus;  // the HTTP status of that failure, 0 for none (no answer, or a reply that is not the one asked for)
 
     public T? Get(DateTime now) => held is { } h && now < h.Expires ? h.Value : null;
 
@@ -29,24 +28,18 @@ public sealed class ServerCache<T> where T : class
         Volatile.Write(ref failedAt, 0);
     }
 
-    /// <summary>The HTTP status the last read failed with: 0 when the server did not answer or sent a reply that is not complete (401: the session ended).</summary>
-    public int FailedStatus => Volatile.Read(ref failedStatus);
-
-    public void Fail(DateTime now, int status = 0)
-    {
-        Volatile.Write(ref failedStatus, status);
-        Volatile.Write(ref failedAt, now.Ticks);
-    }
+    public void Fail(DateTime now) => Volatile.Write(ref failedAt, now.Ticks);
 
     /// <summary>The held reply, else GET <paramref name="path"/> with the browser's <c>Host</c> (the server picks its site by it) and its session <paramref name="cookie"/> when given (a reply for
     /// signed-in players: the caller asks only with one). Null when the server does not
     /// answer, answers an error, or sends a reply that is not <paramref name="complete"/> (it would break every page until it expires): the caller shows nothing, never the mock.
-    /// <paramref name="force"/> reads again at once, whatever is held and without waiting out the <see cref="Pause"/> (a player's "Try again").</summary>
-    public async Task<T?> LoadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null, bool force = false)
+    /// <paramref name="force"/> reads again at once, whatever is held and without waiting out the <see cref="Pause"/> (a player's "Try again").
+    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): a 401 is the asking player's own session, so it never pauses this shared cache.</summary>
+    public async Task<(T? Value, int Status)> ReadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null, bool force = false)
     {
         var now = DateTime.UtcNow;
-        if (!force && Get(now) is { } value) return value;
-        if (!force && Paused(now)) return null;
+        if (!force && Get(now) is { } value) return (value, 0);
+        if (!force && Paused(now)) return (null, 0);
         var status = 0;
         try
         {
@@ -59,7 +52,7 @@ public sealed class ServerCache<T> where T : class
                 if (await response.Content.ReadFromJsonAsync<T>() is { } reply && complete(reply))
                 {
                     Set(now, reply, until?.Invoke(reply));
-                    return reply;
+                    return (reply, 0);
                 }
                 log.LogWarning("The server answered {Path} with an incomplete reply: nothing is shown", path);
             }
@@ -73,7 +66,11 @@ public sealed class ServerCache<T> where T : class
         {
             log.LogWarning("The server did not answer {Path} ({Reason}): nothing is shown", path, e.Message);
         }
-        Fail(now, status);
-        return null;
+        if (status != (int)System.Net.HttpStatusCode.Unauthorized) Fail(now);
+        return (null, status);
     }
+
+    /// <summary><see cref="ReadAsync" /> without the status.</summary>
+    public async Task<T?> LoadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null) =>
+        (await ReadAsync(http, host, path, complete, log, cookie, until)).Value;
 }

@@ -23,7 +23,7 @@
             {
                 @* a read that failed is not an empty store: say so, and read again at once *@
                 <p class="failed" role="alert">@L["Store.LoadFailed"]</p>
-                <button type="button" class="btn btn-inverse" @onclick="Retry">@L["Board.Retry"]</button>
+                <button type="button" class="btn btn-inverse" disabled="@busy" aria-busy="@(busy ? "true" : null)" @onclick="Retry">@L["Board.Retry"]</button>
             }
             else { @ChildContent }
         </div>
@@ -34,6 +34,7 @@
     IReadOnlyList<StoreCategory> categories = [];
     bool hasSales;
     StoreProblem problem;
+    bool busy;
 
     /// <summary>Key of the category (or sub-category) shown.</summary>
     [Parameter, EditorRequired] public string Active { get; set; } = "all";
@@ -41,17 +42,33 @@
     /// <summary>The page reads its own data again after "Try again" got the store.</summary>
     [Parameter] public EventCallback Retried { get; set; }
 
-    protected override async Task OnInitializedAsync() => (categories, hasSales, problem) = (await Service.CategoriesAsync(), await Service.HasSalesAsync(), await Service.ProblemAsync());
+    // after every read of the page too (a category, a search, an item), so a read that failed later shows the error, not an empty list; a store that is back gets its menu
+    protected override async Task OnParametersSetAsync()
+    {
+        if (categories.Count == 0) await LoadMenu();
+        var now = await Service.ProblemAsync();
+        if (problem != StoreProblem.None && now == StoreProblem.None) await LoadMenu();
+        problem = now;
+    }
 
+    async Task LoadMenu() => (categories, hasSales) = (await Service.CategoriesAsync(), await Service.HasSalesAsync());
+
+    // one read at a time: the button waits while it runs
     async Task Retry()
     {
-        var now = await Service.ProblemAsync(again: true);
-        if (now == StoreProblem.None)
+        if (busy) return;
+        busy = true;
+        try
         {
-            (categories, hasSales) = (await Service.CategoriesAsync(), await Service.HasSalesAsync());
-            await Retried.InvokeAsync();
+            var now = await Service.ProblemAsync(again: true);
+            if (now == StoreProblem.None)
+            {
+                await LoadMenu();
+                await Retried.InvokeAsync();
+            }
+            problem = now;
         }
-        problem = now;
+        finally { busy = false; }
     }
 
     // the category texts come from the resx (Store.Sub for the first sub-category, which has its parent's key); a category it has none for shows the name as given
