@@ -9,7 +9,7 @@
 
 <PageTitle>@L["Menu.Store"]</PageTitle>
 
-<StoreFrame Active="@key">
+<StoreFrame Active="@key" Retried="Load">
     <input id="store-category-search" type="text" placeholder="@L["Store.Search"]" @bind="search" @bind:event="oninput" @bind:after="Reload" />
     @if (rows.Count == 0 && bundles.Count == 0) { <p class="none">@L["Store.None"]</p> }
     <div class="grid">

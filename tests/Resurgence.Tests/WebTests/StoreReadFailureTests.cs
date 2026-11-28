@@ -1,0 +1,121 @@
+using System.Net;
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Resurgence.Services;
+using Resurgence.Ui.Pages;
+
+namespace Resurgence.Tests.WebTests;
+
+/// <summary>A store that could not be read says so and can be read again at once; a store that is really empty still says "No items in this category" (#1106).</summary>
+public sealed class StoreReadFailureTests : UiContext
+{
+    // fictional values only
+    const string Catalogue = """
+        {"categories": [{"key": "0", "name": "Weapons", "children": [{"key": "0", "name": "Rifles"}]}],
+         "items": [{"id": 1, "name": "Test Rifle", "variant": "Blue", "description": "", "category": "0", "ems": 50, "was": null, "gms": 0, "buyable": true}],
+         "bundles": []}
+        """;
+
+    const string Empty = """{"categories": [], "items": [], "bundles": []}""";
+
+    /// <summary>What the server does now; <see cref="Hang"/> never answers (the client's time-out ends it).</summary>
+    sealed class Server(Func<HttpResponseMessage?> answer) : HttpMessageHandler
+    {
+        public Func<HttpResponseMessage?> Answer { get; set; } = answer;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (Answer() is { } reply) return reply;
+            await Task.Delay(Timeout.Infinite, ct);
+            throw new InvalidOperationException();
+        }
+    }
+
+    static HttpResponseMessage Reply(HttpStatusCode code, string body) => new(code) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+
+    string Text(string key) => Services.GetRequiredService<IStringLocalizer<Resurgence.Ui.Strings>>()[key].Value;
+
+    IRenderedComponent<Store> Open(Server server)
+    {
+        // a client that gives up after 50 ms stands in for the launcher's time-out
+        Services.AddSingleton<IStoreService>(new ServerStoreService(new HttpClient(server) { BaseAddress = new Uri("http://server.test"), Timeout = TimeSpan.FromMilliseconds(50) },
+            new ServerCookie { Value = "secret" }, new ServerCache<ServerStore>(), new NoItems(), NullLogger<ServerStoreService>.Instance));
+        return Render<Store>();
+    }
+
+    [Fact]
+    public void ASlowServerShowsTheErrorAndTryAgainLoadsTheItemsWithoutARestart()
+    {
+        var server = new Server(() => null);
+        var cut = Open(server);
+
+        cut.WaitForAssertion(() => Assert.Equal(Text("Store.LoadFailed"), cut.Find(".failed").TextContent));
+        Assert.Empty(cut.FindAll("p.none"));  // not "No items in this category"
+        Assert.Equal(["All Items"], cut.FindAll("nav.menu a.top").Select(a => a.TextContent.Trim()));
+
+        server.Answer = () => Reply(HttpStatusCode.OK, Catalogue);  // the server is fast again, within the pause after the failure
+        cut.Find(".main > button").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(["Test Rifle"], cut.FindAll(".card a.name").Select(a => a.TextContent.Trim())));
+        Assert.Empty(cut.FindAll(".failed"));
+        Assert.Contains(cut.FindAll("nav.menu a.top"), a => a.TextContent.Trim() == "Weapons");  // the menu is read again too
+    }
+
+    [Fact]
+    public void TryAgainThatFailsAgainKeepsTheError()
+    {
+        var cut = Open(new Server(() => null));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".failed")));
+
+        cut.Find(".main > button").Click();
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".failed")));
+        Assert.Empty(cut.FindAll("p.none"));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, "{}")]
+    [InlineData(HttpStatusCode.OK, """{"hello": "world"}""")]  // a reply that is not the store
+    [InlineData(HttpStatusCode.OK, "<html>maintenance</html>")]
+    public void AnErrorOrAReplyThatIsNotTheStoreShowsTheErrorAndNotAnEmptyStore(HttpStatusCode code, string body)
+    {
+        var cut = Open(new Server(() => Reply(code, body)));
+
+        cut.WaitForAssertion(() => Assert.Equal(Text("Store.LoadFailed"), cut.Find(".failed").TextContent));
+        Assert.Empty(cut.FindAll("p.none"));
+        Assert.Equal(Text("Board.Retry"), cut.Find(".main > button").TextContent.Trim());
+    }
+
+    [Fact]
+    public void ARefusedSessionSaysToSignInAgain()
+    {
+        var cut = Open(new Server(() => Reply(HttpStatusCode.Unauthorized, """{"status": "signed_out"}""")));
+
+        cut.WaitForAssertion(() => Assert.Equal(Text("SignIn.Required"), cut.Find(".main h2").TextContent));
+        Assert.Empty(cut.FindAll(".failed"));
+        Assert.Empty(cut.FindAll("p.none"));
+    }
+
+    [Fact]
+    public void ARealEmptyCatalogueStillSaysNoItemsInThisCategory()
+    {
+        var cut = Open(new Server(() => Reply(HttpStatusCode.OK, Empty)));
+
+        cut.WaitForAssertion(() => Assert.Equal("No items in this category", cut.Find("p.none").TextContent));
+        Assert.Empty(cut.FindAll(".failed"));
+    }
+
+    [Theory]
+    [InlineData("store:readfail")]
+    [InlineData("store:signin")]
+    public void ThePreviewStatesShowTheErrorOrTheSignInPrompt(string mock)
+    {
+        Services.AddSingleton<IStoreService>(new Resurgence.Services.Mocks.MockStoreService(new Resurgence.Services.Mocks.MockWalletState(), mock));
+        var cut = Render<Store>();
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(mock == "store:readfail" ? ".failed" : ".main h2")));
+        Assert.Empty(cut.FindAll("p.none"));
+    }
+}

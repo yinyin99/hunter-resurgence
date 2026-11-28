@@ -53,6 +53,9 @@ public sealed record StoreBundle(int Id, string Name, string Description, int Pr
     public int StruckGms => PreSaleGms ?? WasGms;
 }
 
+/// <summary>Why a store has nothing to show: <see cref="Unreadable"/> is a read that failed (no answer in time, an error, a reply that is not the store), not an empty catalogue; <see cref="SignedOut"/> is the server refusing the session (401).</summary>
+public enum StoreProblem { None, Unreadable, SignedOut }
+
 public interface IStoreService
 {
     Task<IReadOnlyList<StoreCategory>> CategoriesAsync();
@@ -64,6 +67,8 @@ public interface IStoreService
     Task<bool> HasSalesAsync();
     Task<StoreItem?> ItemAsync(int id);
     Task<StoreBundle?> BundleAsync(int id);
+    /// <summary>Whether the store could be read. <paramref name="again"/> reads it at once (a player's "Try again"), without the pause after a failure that ordinary reads keep.</summary>
+    Task<StoreProblem> ProblemAsync(bool again = false);
     /// <summary>Forget what the player owns, so the next read asks again; a page does this when it opens (a purchase does it itself).</summary>
     void RefreshOwned();
     /// <summary>Buys <paramref name="count"/> of an item, or a bundle, with em$ or gm$ (bundles only with em$).</summary>

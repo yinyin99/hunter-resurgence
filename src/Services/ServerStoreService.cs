@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace Resurgence.Services;
 
 /// <summary>The store of the community server (<see cref="ServerCatalogApi.Store"/>): the original's items, prices, sales and bundles. A server that does not answer is an empty store,
-/// never the mock's. What the signed-in player owns comes from <paramref name="inventory"/> (<c>Owned</c>, <c>Expires</c>); it knows nothing of the limits of owning. An item's page adds what the list lacks
+/// never the mock's, but one that says so (<see cref="ProblemAsync"/>: the page shows an error and a "Try again"). What the signed-in player owns comes from <paramref name="inventory"/> (<c>Owned</c>, <c>Expires</c>); it knows nothing of the limits of owning. An item's page adds what the list lacks
 /// (<see cref="ServerCatalogApi.Item"/>: capacity, contents, what fits it, the permitted species); the server not answering leaves the page without it. Buying is the server's
 /// (<see cref="ServerAccountApi.Buy"/>), with em$ or gm$.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off.</param>
@@ -162,8 +162,14 @@ public sealed class ServerStoreService(HttpClient http, ServerCookie cookie, Ser
         return [];
     }
 
-    async Task<ServerStore> LoadAsync() => cookie.Value is null ? Empty
-        : await cache.LoadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, cookie.Value, FirstSaleEnd) ?? Empty;
+    // null: the read failed (a signed-out player has an empty store, not a failed one)
+    async Task<ServerStore?> ReadAsync(bool again = false) => cookie.Value is null ? Empty
+        : await cache.LoadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, cookie.Value, FirstSaleEnd, again);
+
+    async Task<ServerStore> LoadAsync() => await ReadAsync() ?? Empty;
+
+    public async Task<StoreProblem> ProblemAsync(bool again = false) =>
+        await ReadAsync(again) is not null ? StoreProblem.None : cache.FailedStatus == (int)System.Net.HttpStatusCode.Unauthorized ? StoreProblem.SignedOut : StoreProblem.Unreadable;
 
     /// <summary>The earliest end of a sale in the catalogue, null for none: the read is kept no longer than that, or a price would show after its sale ended.</summary>
     public static DateTimeOffset? FirstSaleEnd(ServerStore s) => s.Items.Select(i => i.Sale?.Until).Concat(s.Bundles.Select(b => b.Sale?.Until)).Min();

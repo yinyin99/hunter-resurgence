@@ -16,6 +16,7 @@ public sealed class StoreSaleTests : UiContext
         public Task<bool> HasSalesAsync() => Task.FromResult(false);
         public Task<StoreItem?> ItemAsync(int id) => Task.FromResult<StoreItem?>(item);
         public Task<StoreBundle?> BundleAsync(int id) => Task.FromResult(bundle);
+        public Task<StoreProblem> ProblemAsync(bool again = false) => Task.FromResult(StoreProblem.None);
         public void RefreshOwned() { }
         public Task<Result> BuyAsync(int id, bool bundle, bool gms, int count = 1) => Task.FromResult(Result.Success);
     }

@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Du ejer allerede dette element</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Det er ikke muligt at købe denne pakke. Grænsen for, hvor mange du kan eje, er nået for mindst én af de inkluderede genstande</value></data>
   <data name="Store.None" xml:space="preserve"><value>Ingen varer i denne kategori</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Butikken kunne ikke indlæses. Prøv igen.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Detaljer</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Klik for at se detaljer</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Bekræft køb</value></data>

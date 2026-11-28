@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Sinä omistat jo tämän tavaran</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tätä pakettia ei voi ostaa. Vähintään yhden sisältyvän tuotteen omistusraja on täynnä</value></data>
   <data name="Store.None" xml:space="preserve"><value>Ei tuotteita tässä kategoriassa</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Kauppaa ei voitu ladata. Yritä uudelleen.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Tiedot</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Näytä tiedot napsauttamalla</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Vahvista osto</value></data>

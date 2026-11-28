@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Már megvan ez a tárgy</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Ezt a csomagot nem vásárolhatod meg. Legalább egy benne lévő tárgyból már elérted a maximálisan birtokolható mennyiséget.</value></data>
   <data name="Store.None" xml:space="preserve"><value>Nincs tárgy ebben a kategóriában</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>A boltot nem sikerült betölteni. Próbáld újra.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Részletek</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Kattints a részletek megtekintéséhez</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Erősítsd meg a vásárlást</value></data>

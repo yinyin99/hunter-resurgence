@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Je bezit dit object al</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Deze bundel kan niet worden gekocht. Voor minstens één van de inbegrepen items is het maximumaantal dat je mag bezitten al bereikt</value></data>
   <data name="Store.None" xml:space="preserve"><value>Geen items in deze categorie</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>De winkel kon niet worden geladen. Probeer het opnieuw.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Details</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Klik om details te bekijken</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Aankoop bevestigen</value></data>

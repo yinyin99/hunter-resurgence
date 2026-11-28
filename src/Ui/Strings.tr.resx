@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Buna zaten sahipsiniz</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Bu paketi satın almak mümkün değil. İçerdiği ürünlerden en az biri için sahip olma sınırına ulaşıldı.</value></data>
   <data name="Store.None" xml:space="preserve"><value>Bu kategoride ürün yok</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Mağaza yüklenemedi. Lütfen tekrar deneyin.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Ayrıntılar</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Ayrıntıları görmek için tıklayın</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Satın almayı onayla</value></data>

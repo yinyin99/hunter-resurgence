@@ -17,19 +17,42 @@
                 }
             }
         </nav>
-        <div class="main">@ChildContent</div>
+        <div class="main">
+            @if (problem == StoreProblem.SignedOut) { <SignInRequired /> }
+            else if (problem == StoreProblem.Unreadable)
+            {
+                @* a read that failed is not an empty store: say so, and read again at once *@
+                <p class="failed" role="alert">@L["Store.LoadFailed"]</p>
+                <button type="button" class="btn btn-inverse" @onclick="Retry">@L["Board.Retry"]</button>
+            }
+            else { @ChildContent }
+        </div>
     </div>
 </div>
 
 @code {
     IReadOnlyList<StoreCategory> categories = [];
     bool hasSales;
+    StoreProblem problem;
 
     /// <summary>Key of the category (or sub-category) shown.</summary>
     [Parameter, EditorRequired] public string Active { get; set; } = "all";
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>The page reads its own data again after "Try again" got the store.</summary>
+    [Parameter] public EventCallback Retried { get; set; }
 
-    protected override async Task OnInitializedAsync() => (categories, hasSales) = (await Service.CategoriesAsync(), await Service.HasSalesAsync());
+    protected override async Task OnInitializedAsync() => (categories, hasSales, problem) = (await Service.CategoriesAsync(), await Service.HasSalesAsync(), await Service.ProblemAsync());
+
+    async Task Retry()
+    {
+        var now = await Service.ProblemAsync(again: true);
+        if (now == StoreProblem.None)
+        {
+            (categories, hasSales) = (await Service.CategoriesAsync(), await Service.HasSalesAsync());
+            await Retried.InvokeAsync();
+        }
+        problem = now;
+    }
 
     // the category texts come from the resx (Store.Sub for the first sub-category, which has its parent's key); a category it has none for shows the name as given
     string Name(StoreCategory c, string prefix = "Store.Cat.") => L[prefix + c.Key] is { ResourceNotFound: false } s ? s.Value : c.Name;

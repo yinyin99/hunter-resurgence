@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Posiadasz już ten przedmiot</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Kupno zestawu nie jest możliwe. Osiągnięto maksymalny limit posiadania co najmniej jednego z zawartych przedmiotów</value></data>
   <data name="Store.None" xml:space="preserve"><value>Brak przedmiotów w tej kategorii</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Nie udało się wczytać sklepu. Spróbuj ponownie.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Szczegóły</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Kliknij, aby wyświetlić szczegóły</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Potwierdź zakup</value></data>

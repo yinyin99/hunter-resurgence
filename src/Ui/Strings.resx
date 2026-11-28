@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>You already own this item</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>It's not possible to buy this bundle. Max own limit reached for at least one of the included items</value></data>
   <data name="Store.None" xml:space="preserve"><value>No items in this category</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>The store could not be loaded. Please try again.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Details</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Click to view details</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Confirm purchase</value></data>

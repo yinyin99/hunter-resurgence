@@ -6,7 +6,7 @@
 
 <PageTitle>@(bundle?.Name ?? L["Menu.Store"])</PageTitle>
 
-<StoreFrame Active="bundles">
+<StoreFrame Active="bundles" Retried="Load">
     @if (bundle is not null)
     {
         <article class="item">
