@@ -37,7 +37,13 @@ public class InstallTests : IDisposable
          {"id": 15, "define": "TEST_SLUGS", "cat": "AMMO", "group": "ITEM_GROUP_AMMO", "type": "AMMO", "client_type": "SPECIAL",
           "name": "Test Slugs", "price": 9, "units": 10, "unit_name": "slugs"},
          {"id": 500, "define": "TEST_BARE_TOP", "name": "Bare Top", "price": 5, "extra": {"arm_type": 1}, "inventory": {"weight": 10}},
-         {"id": 501, "define": "TEST_SLEEVED_TOP", "name": "Sleeved Top", "price": 5, "extra": {"arm_type": 0}, "inventory": {"weight": 10}}]
+         {"id": 501, "define": "TEST_SLEEVED_TOP", "name": "Sleeved Top", "price": 5, "extra": {"arm_type": 0}, "inventory": {"weight": 10}},
+         {"id": 600, "define": "TEST_DOG", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG", "name": "Test Dog", "price": 9},
+         {"id": 601, "define": "TEST_COLLAR", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_COLLARS", "name": "Test Collar", "price": 9},
+         {"id": 602, "define": "TEST_VEST", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_VEST", "name": "Test Vest", "price": 9},
+         {"id": 603, "define": "TEST_DOG_BACKPACK", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_BACKPACK", "name": "Test Dog Backpack", "price": 9},
+         {"id": 604, "define": "TEST_TREAT", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_TREAT", "name": "Test Treat", "price": 9},
+         {"id": 605, "define": "TEST_GPS", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_COLLARS", "client_type": "DOG_GPS", "name": "Test GPS", "price": 9}]
         """;
 
     const string SPECIES = """[{"id": 0, "name": "Test Deer", "define": "TEST_DEER", "short": "deer", "ethical": {"ammo": ["X"]}}]""";
@@ -212,6 +218,20 @@ public class InstallTests : IDisposable
         Eq("""{"velocity_falloff": 1, "penetration_factor": 22, "wounding_factor": 28, "ammo_velocity": 400, "mass": 0.02}""",
            Pick(state.ItemInfo(14)!, "velocity_falloff", "penetration_factor", "wounding_factor", "ammo_velocity", "mass"));
         Assert.Null(state.ItemInfo(15)!["velocity_falloff"]);  // a definition without any stays without
+    }
+
+    /// <summary>The game's inventory page lists a dog item (group 18) under "Dog Equipment" on the Dog tab when its `fitItems` is not empty, under "Dogs" on the Equipment tab when it is empty:
+    /// a collar, a vest and a backpack fit the dogs, the dog and its treats fit nothing.</summary>
+    [Fact]
+    public void ABuiltDogCollarAndVestFitTheDogsSoThePageListsThemAsDogEquipment()
+    {
+        var state = LoadState(cfg, new HarTable(), tmp)!;
+        foreach (var (id, type, fit) in new[] { (600, 25, "[]"), (601, 26, "[600]"), (602, 27, "[600]"), (603, 30, "[600]"), (604, 28, "[]"), (605, 26, "[600]") })  // the treats stay with the dogs, as in the original; the GPS is a collar by type, its client type 29 is its own
+        {
+            var info = state.ItemInfo(id)!;
+            Eq($"[18, 12, {type}, {fit}]", T(info["group"], info["cat"], info["type"], info["fitItems"]));
+        }
+        Assert.Equal(29, (int)state.ItemInfo(605)!["client_type"]!);
     }
 
     static JsonObject Pick(JsonNode n, params string[] keys) =>
