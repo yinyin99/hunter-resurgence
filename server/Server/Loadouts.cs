@@ -20,10 +20,25 @@ public sealed partial class State
         return v is JsonValue j && j.TryGetValue<long>(out l);
     }
 
-    static long Int(JsonNode? v, long min, long max = long.MaxValue) => IntOf(v, out var l) && l >= min && l <= max ? l : throw new FormatException();
+    static long Int(JsonNode? v, string field, long min, long max = long.MaxValue) => IntOf(v, out var l) && l >= min && l <= max ? l : throw new FormatException(field);
 
     /// <summary>A slot a loadout may name: a whole number from 1, never the placed items' slot.</summary>
-    static long Slot(JsonNode? v) => Int(v, 1) is var slot && slot != PLACED_SLOT ? slot : throw new FormatException();
+    static long Slot(JsonNode? v) => Int(v, "slot", 1) is var slot && slot != PLACED_SLOT ? slot : throw new FormatException("slot");
+
+    static readonly string[] LoadoutGroups = ["weapons", "scopes", "ammunition", "gear", "backpack", "dog", "clothing"];
+
+    /// <summary>The slot group of the save's log line (the dog's slot 29 and the dog backpack's 32 are both "dog"); -1 for a slot no group names.</summary>
+    static int LoadoutGroup(long slot) => slot switch
+    {
+        >= 2 and <= 4 => 0,
+        >= 5 and <= 7 => 1,
+        >= 8 and <= 10 => 2,
+        >= 11 and <= 17 => 3,
+        1 or (>= 35 and <= 39) => 4,
+        29 or 32 => 5,
+        >= 18 and <= 22 => 6,
+        _ => -1,
+    };
 
     /// <summary>`GET /game/user/loadout`: the account's loadouts, ascending by id.</summary>
     public byte[] LoadoutsReply(long account)
@@ -35,36 +50,52 @@ public sealed partial class State
 
     /// <summary>`PUT loadout/<id>` `{name, color, items}`: replaces all three of the account's loadout; the inventory is not touched. 200 with the saved loadout;
     /// 400 for a body that is not as sent (a name of 2 to 50 characters, a color 0 to 11, at most MaxItems items of whole numbers, `item_guid` absent or a number);
-    /// 404 for a loadout the account has not.</summary>
+    /// 404 for a loadout the account has not. One log line per save: its outcome (a 400 names the field that failed) and how many entries each slot group has (#1105).</summary>
     public (int Status, byte[] Body) SaveLoadout(long account, long id, byte[] body)
     {
         string name;
         long color;
         var items = new JsonArray();
+        JsonArray? list = null;
+        (int Status, byte[] Body) Done(int status, string? refusal = null)
+        {
+            var groups = new int[LoadoutGroups.Length];
+            foreach (var s in (list ?? []).OfType<JsonObject>())
+                if (IntOf(s["slot_id"], out var slot) && LoadoutGroup(slot) is var g and >= 0) groups[g]++;
+            Console.WriteLine($"loadout save: account {account} loadout {id} {(status == 400 ? $"400 {refusal}" : $"{status}")} entries {list?.Count ?? 0} "
+                              + $"({string.Join(", ", LoadoutGroups.Select((label, i) => $"{label} {groups[i]}"))})");
+            return (status, []);
+        }
         try
         {
-            if (JsonNode.Parse(body) is not JsonObject sent) return (400, []);
-            name = sent["name"] is JsonValue n && n.TryGetValue<string>(out var text) && text.Length is >= MinName and <= MaxName ? text : throw new FormatException();
-            color = Int(sent["color"], 0, MaxColor);
-            if (sent["items"] is not JsonArray list || list.Count > MaxItems) return (400, []);
+            if (JsonNode.Parse(body) is not JsonObject sent) return Done(400, "body");
+            list = sent["items"] as JsonArray;
+            name = sent["name"] is JsonValue n && n.TryGetValue<string>(out var text) && text.Length is >= MinName and <= MaxName ? text : throw new FormatException("name");
+            color = Int(sent["color"], "colour", 0, MaxColor);
+            if (list is null || list.Count > MaxItems) return Done(400, "items count");
             foreach (var entry in list)
             {
-                if (entry is not JsonObject e) return (400, []);
+                if (entry is not JsonObject e) return Done(400, "item");
                 items.Add(new JsonObject
                 {
-                    ["slot_id"] = Slot(e["slot_id"]), ["item_id"] = Int(e["item_id"], 1),
-                    ["item_guid"] = e["item_guid"] is null ? null : Int(e["item_guid"], 1),
+                    ["slot_id"] = Slot(e["slot_id"]), ["item_id"] = Int(e["item_id"], "item_id", 1),
+                    ["item_guid"] = e["item_guid"] is null ? null : Int(e["item_guid"], "item_guid", 1),
                 });
             }
         }
-        catch (Exception e) when (e is JsonException or FormatException)
+        catch (JsonException)
         {
-            return (400, []);
+            return Done(400, "body");
+        }
+        catch (FormatException e)
+        {
+            return Done(400, e.Message);
         }
         using var con = Con(account);
-        return con.Exec("UPDATE loadouts SET name = ?, color = ?, entries = ? WHERE account_id = $a AND id = ?", name, color, Py.Dumps(items), id) == 0
-            ? (404, [])
-            : (200, Py.DumpBytes(Loadout(id, name, color, items)));
+        if (con.Exec("UPDATE loadouts SET name = ?, color = ?, entries = ? WHERE account_id = $a AND id = ?", name, color, Py.Dumps(items), id) == 0)
+            return Done(404);
+        Done(200);
+        return (200, Py.DumpBytes(Loadout(id, name, color, items)));
     }
 
     /// <summary>One default loadout (`<handle>'s Loadout #<n>`, color 0, no items) for a unit of <see cref="LoadoutItem"/> delivered; inside the caller's transaction.</summary>
