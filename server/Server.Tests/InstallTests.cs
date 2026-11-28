@@ -38,11 +38,11 @@ public class InstallTests : IDisposable
           "name": "Test Slugs", "price": 9, "units": 10, "unit_name": "slugs"},
          {"id": 500, "define": "TEST_BARE_TOP", "name": "Bare Top", "price": 5, "extra": {"arm_type": 1}, "inventory": {"weight": 10}},
          {"id": 501, "define": "TEST_SLEEVED_TOP", "name": "Sleeved Top", "price": 5, "extra": {"arm_type": 0}, "inventory": {"weight": 10}},
-         {"id": 600, "define": "TEST_DOG", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG", "name": "Test Dog", "price": 9},
-         {"id": 601, "define": "TEST_COLLAR", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_COLLAR", "name": "Test Collar", "price": 9},
-         {"id": 602, "define": "TEST_VEST", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_VEST", "name": "Test Vest", "price": 9},
-         {"id": 603, "define": "TEST_DOG_BACKPACK", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_BACKPACK", "name": "Test Dog Backpack", "price": 9},
-         {"id": 604, "define": "TEST_TREAT", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_TREAT", "name": "Test Treat", "price": 9}]
+         {"id": 600, "define": "TEST_DOG", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG", "name": "Test Dog", "price": 9},
+         {"id": 601, "define": "TEST_COLLAR", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_COLLARS", "name": "Test Collar", "price": 9},
+         {"id": 602, "define": "TEST_VEST", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_VEST", "name": "Test Vest", "price": 9},
+         {"id": 603, "define": "TEST_DOG_BACKPACK", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_BACKPACK", "name": "Test Dog Backpack", "price": 9},
+         {"id": 604, "define": "TEST_TREAT", "cat": "DOGS", "group": "ITEM_GROUP_DOGS", "type": "DOG_TREAT", "name": "Test Treat", "price": 9}]
         """;
 
     const string SPECIES = """[{"id": 0, "name": "Test Deer", "define": "TEST_DEER", "short": "deer", "ethical": {"ammo": ["X"]}}]""";
@@ -56,10 +56,8 @@ public class InstallTests : IDisposable
              {"index": 900, "reserve": -1, "animal": "dog_x", "density": "dog_y", "endangered": true, "license": 0,
               "groups": [{"x": 0, "z": 0, "radius": 0, "males": 1, "females": 0, "enabled": 1}]}]}],
          "locations": [{"id": 900, "reserve": 1, "type": "LODGE", "x": 10, "y": 20, "z": 30}],
-         "types": {"WEAPON": {"id": 1, "slots": [0, 2], "capacity": 0}, "AMMO": {"id": 3, "slots": [0, 8], "capacity": 0}, "DOG": {"id": 25, "slots": [0, 29], "capacity": 0},
-                   "DOG_COLLAR": {"id": 26, "slots": [0, 30], "capacity": 0}, "DOG_VEST": {"id": 27, "slots": [0, 31], "capacity": 0},
-                   "DOG_BACKPACK": {"id": 30, "slots": [0, 31], "capacity": 5000}, "DOG_TREAT": {"id": 28, "slots": [0, 1, 32], "capacity": 0}},
-         "groups": {"ITEM_GROUP_WEAPON": 1, "ITEM_GROUP_AMMO": 3, "ITEM_GROUP_DOG": 18}, "categories": {"WEAPON": 1, "AMMO": 3, "DOGS": 12},
+         "types": {"WEAPON": {"id": 1, "slots": [0, 2], "capacity": 0}, "AMMO": {"id": 3, "slots": [0, 8], "capacity": 0}},
+         "groups": {"ITEM_GROUP_WEAPON": 1, "ITEM_GROUP_AMMO": 3}, "categories": {"WEAPON": 1, "AMMO": 3},
          "client_types": {"SPECIAL": 77}, "labels": {"pose_stand": "Standing"}, "textures": {"2": "albino"},
          "start": {"items": [257, 14, 404], "wallet": {"em": 1000, "gm": 0}}}
         """;
