@@ -10,6 +10,7 @@
     <h2 class="page-title">@(L["Inv.Title"].Value.ToUpper(System.Globalization.CultureInfo.CurrentCulture))</h2>
     @if (!loaded) { <div class="skeleton wait"></div> }
     else if (groups.Count == 0) { <p class="none">@L["Inv.None"]</p> }
+    @if (loaded && hunting) { <p class="none hunting">@L["Inv.Hunting"]</p> }
     @foreach (var g in groups)
     {
         <section class="group">
@@ -33,7 +34,7 @@
 
 @code {
     IReadOnlyList<IGrouping<string, InventoryItem>> groups = [];
-    bool loaded;
+    bool loaded, hunting;
 
     static string Currency(SellOffer offer) => offer.Currency == "em" ? "em$" : "gm$";
 
@@ -47,6 +48,7 @@
     async Task Load()
     {
         var items = await Service.ItemsAsync();
+        hunting = Service.Hunting;
         var order = (await Store.CategoriesAsync()).SelectMany(c => c.Children).Select(c => c.Key).ToList();
         groups = [.. items.GroupBy(i => i.Category).OrderBy(g => order.IndexOf(g.Key) is var n && n >= 0 ? n : int.MaxValue)];
     }

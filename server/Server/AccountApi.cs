@@ -340,7 +340,7 @@ public static class AccountApi
                 ? Json(200, state.WebInventory(account))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountInventory").WithSummary("The player's own items")
-            .WithDescription("`{items: [{id, name, variant, category, categoryName, units, slot, equipped, expires}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none.")
+            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back).")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/bundles", (HttpContext ctx) => Account(ctx) is { } account

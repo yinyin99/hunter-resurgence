@@ -128,7 +128,7 @@ public sealed record ServerInventoryItem(int Id, string Name, string Variant, st
 /// <summary>What selling a copy back pays: <c>Currency</c> is <c>em</c> or <c>gm</c>.</summary>
 public sealed record ServerSellOffer(string Currency, long Refund);
 
-public sealed record ServerInventory(ServerInventoryItem[] Items);
+public sealed record ServerInventory(ServerInventoryItem[] Items, bool Hunting = false);
 
 /// <summary>An item of <see cref="ServerAccountApi.Placed"/>: <c>Id</c> is its guid (what <see cref="ServerLaunchApi.Launch"/> takes as <c>tent</c>), <c>Reserve</c> the web's reserve number,
 /// <c>Kind</c> tent, caller, groundblind, treestand, tripod, deployabletower or climbing, <c>X</c> and <c>Y</c> percent of the reserve's map picture like a <see cref="ServerStart"/>.</summary>

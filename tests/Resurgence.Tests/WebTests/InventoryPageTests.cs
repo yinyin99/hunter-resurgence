@@ -11,6 +11,7 @@ public sealed class InventoryPageTests : UiContext
 {
     sealed class Items(params InventoryItem[] items) : IInventoryService
     {
+        public bool Hunting { get; set; }
         public readonly List<long> Sold = [];
         public Task<IReadOnlyList<InventoryItem>> ItemsAsync() => Task.FromResult<IReadOnlyList<InventoryItem>>([.. items.Where(i => !Sold.Contains(i.Guid))]);
         public Task<Result> SellAsync(long guid) { Sold.Add(guid); return Task.FromResult(Result.Success); }
@@ -29,6 +30,28 @@ public sealed class InventoryPageTests : UiContext
         Assert.Contains("store-item-9", cut.Markup);
         Assert.Single(cut.FindAll(".equipped"));
         Assert.Contains("3", cut.Find(".units").TextContent);
+    }
+
+    [Fact]
+    public void AnOpenHuntIsSaidSoInsteadOfLeavingTheCopiesWithoutASellButtonUnexplained()
+    {
+        Services.AddSingleton<IInventoryService>(new Items(new InventoryItem(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11)) { Hunting = true });
+
+        var cut = Render<Inventory>();
+
+        Assert.Single(cut.FindAll("p.hunting"));
+        Assert.Empty(cut.FindAll("button.sell"));
+    }
+
+    [Fact]
+    public void OutsideAHuntThereIsNoHuntNotice()
+    {
+        Services.AddSingleton<IInventoryService>(new Items(new InventoryItem(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11, Sell: new("gm", 40))));
+
+        var cut = Render<Inventory>();
+
+        Assert.Empty(cut.FindAll("p.hunting"));
+        Assert.Single(cut.FindAll("button.sell"));
     }
 
     [Fact]

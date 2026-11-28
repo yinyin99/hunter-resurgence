@@ -7,15 +7,21 @@ namespace Resurgence.Services;
 /// <param name="http">Base address is the server, <c>UseCookies</c> off.</param>
 public sealed class ServerInventoryService(HttpClient http, ServerCookie cookie, ILogger<ServerInventoryService> log) : IInventoryService
 {
+    public bool Hunting { get; private set; }
+
     public async Task<IReadOnlyList<InventoryItem>> ItemsAsync()
     {
+        Hunting = false;
         if (cookie.Value is not { } sent) return [];
         try
         {
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Inventory);
             using var response = await http.SendAsync(request);
-            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerInventory>() is { Items: { } items })
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerInventory>() is { Items: { } items } read)
+            {
+                Hunting = read.Hunting;
                 return [.. items.Select(i => new InventoryItem(i.Id, i.Name, i.Variant, i.Category, i.CategoryName, i.Units, i.Equipped, i.Expires, i.Guid, i.Sell is { } s ? new SellOffer(s.Currency, s.Refund) : null))];
+            }
             log.LogWarning("The server answered {Path} with {Status}: no items", ServerAccountApi.Inventory, (int)response.StatusCode);
             cookie.Refused(response, sent);
         }

@@ -1939,7 +1939,7 @@ public sealed partial class State
 
     /// <summary>The signed-in player's own items, `GET /account/inventory`: `{items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, a row per owned copy oldest first.
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
-    /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt).
+    /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
     /// ponytail: two lookups per row for `sell`; a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
     public JsonObject WebInventory(long account)
     {
@@ -1957,6 +1957,7 @@ public sealed partial class State
                        .Concat(Licenses.Select(l => (Id: Py.L(l["id"]), Slot: 0L, Units: (JsonNode?)null, Expires: (JsonNode?)0L, Item: (JsonObject?)l, Guid: 0L, Meta: "{}", Raw: (object?)null)));
         return new JsonObject
         {
+            ["hunting"] = hunting,
             ["items"] = new JsonArray([.. rows.Select(r =>
             {
                 var key = r.Item?["subcat"] is JsonObject sub && sub["id"] is { } id ? Py.Str(id) : "";

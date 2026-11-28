@@ -12,6 +12,9 @@ public interface IInventoryService
     /// <summary>The signed-in player's items, one per owned copy; never throws: signed out or no answer is none.</summary>
     Task<IReadOnlyList<InventoryItem>> ItemsAsync();
 
+    /// <summary>True when the last <see cref="ItemsAsync"/> found a hunt open: the server offers no sale then (the game holds the inventory), so the page says why no copy has a Sell button.</summary>
+    bool Hunting => false;
+
     /// <summary>Sells the copy <paramref name="guid"/> back to the store; <see cref="Result.Error"/> is a localisation key when the server refused or did not answer.</summary>
     Task<Result> SellAsync(long guid);
 }

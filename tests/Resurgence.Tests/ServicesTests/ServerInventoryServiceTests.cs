@@ -35,6 +35,20 @@ public class ServerInventoryServiceTests
     }
 
     [Fact]
+    public async Task TheServerSayingAHuntIsOpenIsKeptUntilTheNextRead()
+    {
+        var hunting = true;
+        var service = Make(new Fake(_ => (HttpStatusCode.OK, $$"""{"hunting": {{(hunting ? "true" : "false")}}, "items": []}""")));
+
+        await service.ItemsAsync();
+        Assert.True(service.Hunting);
+
+        hunting = false;
+        await service.ItemsAsync();
+        Assert.False(service.Hunting);
+    }
+
+    [Fact]
     public async Task ASaleIsAFormWithTheGuidFromOurOwnPage()
     {
         var fake = new Fake(_ => (HttpStatusCode.OK, """{"status": "sold", "currency": "gm", "refund": 800, "balance": 15800}"""));
