@@ -37,7 +37,12 @@ public class InstallTests : IDisposable
          {"id": 15, "define": "TEST_SLUGS", "cat": "AMMO", "group": "ITEM_GROUP_AMMO", "type": "AMMO", "client_type": "SPECIAL",
           "name": "Test Slugs", "price": 9, "units": 10, "unit_name": "slugs"},
          {"id": 500, "define": "TEST_BARE_TOP", "name": "Bare Top", "price": 5, "extra": {"arm_type": 1}, "inventory": {"weight": 10}},
-         {"id": 501, "define": "TEST_SLEEVED_TOP", "name": "Sleeved Top", "price": 5, "extra": {"arm_type": 0}, "inventory": {"weight": 10}}]
+         {"id": 501, "define": "TEST_SLEEVED_TOP", "name": "Sleeved Top", "price": 5, "extra": {"arm_type": 0}, "inventory": {"weight": 10}},
+         {"id": 600, "define": "TEST_DOG", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG", "name": "Test Dog", "price": 9},
+         {"id": 601, "define": "TEST_COLLAR", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_COLLAR", "name": "Test Collar", "price": 9},
+         {"id": 602, "define": "TEST_VEST", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_VEST", "name": "Test Vest", "price": 9},
+         {"id": 603, "define": "TEST_DOG_BACKPACK", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_BACKPACK", "name": "Test Dog Backpack", "price": 9},
+         {"id": 604, "define": "TEST_TREAT", "cat": "DOGS", "group": "ITEM_GROUP_DOG", "type": "DOG_TREAT", "name": "Test Treat", "price": 9}]
         """;
 
     const string SPECIES = """[{"id": 0, "name": "Test Deer", "define": "TEST_DEER", "short": "deer", "ethical": {"ammo": ["X"]}}]""";
@@ -51,8 +56,10 @@ public class InstallTests : IDisposable
              {"index": 900, "reserve": -1, "animal": "dog_x", "density": "dog_y", "endangered": true, "license": 0,
               "groups": [{"x": 0, "z": 0, "radius": 0, "males": 1, "females": 0, "enabled": 1}]}]}],
          "locations": [{"id": 900, "reserve": 1, "type": "LODGE", "x": 10, "y": 20, "z": 30}],
-         "types": {"WEAPON": {"id": 1, "slots": [0, 2], "capacity": 0}, "AMMO": {"id": 3, "slots": [0, 8], "capacity": 0}},
-         "groups": {"ITEM_GROUP_WEAPON": 1, "ITEM_GROUP_AMMO": 3}, "categories": {"WEAPON": 1, "AMMO": 3},
+         "types": {"WEAPON": {"id": 1, "slots": [0, 2], "capacity": 0}, "AMMO": {"id": 3, "slots": [0, 8], "capacity": 0}, "DOG": {"id": 25, "slots": [0, 29], "capacity": 0},
+                   "DOG_COLLAR": {"id": 26, "slots": [0, 30], "capacity": 0}, "DOG_VEST": {"id": 27, "slots": [0, 31], "capacity": 0},
+                   "DOG_BACKPACK": {"id": 30, "slots": [0, 31], "capacity": 5000}, "DOG_TREAT": {"id": 28, "slots": [0, 1, 32], "capacity": 0}},
+         "groups": {"ITEM_GROUP_WEAPON": 1, "ITEM_GROUP_AMMO": 3, "ITEM_GROUP_DOG": 18}, "categories": {"WEAPON": 1, "AMMO": 3, "DOGS": 12},
          "client_types": {"SPECIAL": 77}, "labels": {"pose_stand": "Standing"}, "textures": {"2": "albino"},
          "start": {"items": [257, 14, 404], "wallet": {"em": 1000, "gm": 0}}}
         """;
@@ -212,6 +219,19 @@ public class InstallTests : IDisposable
         Eq("""{"velocity_falloff": 1, "penetration_factor": 22, "wounding_factor": 28, "ammo_velocity": 400, "mass": 0.02}""",
            Pick(state.ItemInfo(14)!, "velocity_falloff", "penetration_factor", "wounding_factor", "ammo_velocity", "mass"));
         Assert.Null(state.ItemInfo(15)!["velocity_falloff"]);  // a definition without any stays without
+    }
+
+    /// <summary>The game's inventory page lists a dog item (group 18) under "Dog Equipment" on the Dog tab when its `fitItems` is not empty, under "Dogs" on the Equipment tab when it is empty:
+    /// a collar, a vest and a backpack fit the dogs, the dog and its treats fit nothing.</summary>
+    [Fact]
+    public void ABuiltDogCollarAndVestFitTheDogsSoThePageListsThemAsDogEquipment()
+    {
+        var state = LoadState(cfg, new HarTable(), tmp)!;
+        foreach (var (id, type, fit) in new[] { (600, 25, "[]"), (601, 26, "[600]"), (602, 27, "[600]"), (603, 30, "[600]"), (604, 28, "[]") })  // the treats stay with the dogs, as in the original
+        {
+            var info = state.ItemInfo(id)!;
+            Eq($"[18, 12, {type}, {fit}]", T(info["group"], info["cat"], info["type"], info["fitItems"]));
+        }
     }
 
     static JsonObject Pick(JsonNode n, params string[] keys) =>
