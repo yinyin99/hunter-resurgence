@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Si že lastnik tega artikla</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tega paketa ni mogoče kupiti. Za vsaj enega od vključenih predmetov je dosežena meja lastništva.</value></data>
   <data name="Store.None" xml:space="preserve"><value>V tej kategoriji ni predmetov</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Trgovine ni bilo mogoče naložiti. Poskusite znova.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Podrobnosti</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Klikni za ogled podrobnosti</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Potrdi nakup</value></data>

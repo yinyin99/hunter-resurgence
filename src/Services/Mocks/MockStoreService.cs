@@ -1,6 +1,6 @@
 namespace Resurgence.Services.Mocks;
 
-/// <summary>Buying changes the shared wallet state. Mock "store:fail" makes every purchase fail, "store:nosales" leaves no item on sale.</summary>
+/// <summary>Buying changes the shared wallet state. Mock "store:fail" makes every purchase fail, "store:nosales" leaves no item on sale, "store:readfail" is a store that could not be read until "Try again" (once), "store:signin" one the server refuses (401).</summary>
 public sealed class MockStoreService(MockWalletState state, string? mock = null) : IStoreService
 {
     const int PageSize = 12;
@@ -83,6 +83,14 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
     {
         var lines = b.Lines.Select(l => l with { Owned = l.Owned + state.Bought(l.ItemId) }).ToList();
         return b with { Lines = lines, Buyable = b.Buyable && !lines.Any(l => l.OwnLimit > 0 && l.Owned >= l.OwnLimit), PreSale = mock == "store:nosales" ? null : b.PreSale, PreSaleGms = mock == "store:nosales" ? null : b.PreSaleGms, Sale = mock == "store:nosales" ? null : b.Sale };
+    }
+
+    bool retried;
+
+    public Task<StoreProblem> ProblemAsync(bool again = false)
+    {
+        retried |= again;
+        return Task.FromResult(mock == "store:signin" ? StoreProblem.SignedOut : mock == "store:readfail" && !retried ? StoreProblem.Unreadable : StoreProblem.None);
     }
 
     public Task<IReadOnlyList<StoreCategory>> CategoriesAsync() => Task.FromResult<IReadOnlyList<StoreCategory>>(Categories);

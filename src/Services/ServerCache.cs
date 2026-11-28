@@ -32,12 +32,15 @@ public sealed class ServerCache<T> where T : class
 
     /// <summary>The held reply, else GET <paramref name="path"/> with the browser's <c>Host</c> (the server picks its site by it) and its session <paramref name="cookie"/> when given (a reply for
     /// signed-in players: the caller asks only with one). Null when the server does not
-    /// answer, answers an error, or sends a reply that is not <paramref name="complete"/> (it would break every page until it expires): the caller shows nothing, never the mock.</summary>
-    public async Task<T?> LoadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null)
+    /// answer, answers an error, or sends a reply that is not <paramref name="complete"/> (it would break every page until it expires): the caller shows nothing, never the mock.
+    /// <paramref name="force"/> reads again at once, whatever is held and without waiting out the <see cref="Pause"/> (a player's "Try again").
+    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): a 401 is the asking player's own session, so it never pauses this shared cache.</summary>
+    public async Task<(T? Value, int Status)> ReadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null, bool force = false)
     {
         var now = DateTime.UtcNow;
-        if (Get(now) is { } value) return value;
-        if (Paused(now)) return null;
+        if (!force && Get(now) is { } value) return (value, 0);
+        if (!force && Paused(now)) return (null, 0);
+        var status = 0;
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, path);
@@ -49,17 +52,25 @@ public sealed class ServerCache<T> where T : class
                 if (await response.Content.ReadFromJsonAsync<T>() is { } reply && complete(reply))
                 {
                     Set(now, reply, until?.Invoke(reply));
-                    return reply;
+                    return (reply, 0);
                 }
                 log.LogWarning("The server answered {Path} with an incomplete reply: nothing is shown", path);
             }
-            else log.LogWarning("The server answered {Path} with {Status}: nothing is shown", path, (int)response.StatusCode);
+            else
+            {
+                status = (int)response.StatusCode;
+                log.LogWarning("The server answered {Path} with {Status}: nothing is shown", path, status);
+            }
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {
             log.LogWarning("The server did not answer {Path} ({Reason}): nothing is shown", path, e.Message);
         }
-        Fail(now);
-        return null;
+        if (status != (int)System.Net.HttpStatusCode.Unauthorized) Fail(now);
+        return (null, status);
     }
+
+    /// <summary><see cref="ReadAsync" /> without the status.</summary>
+    public async Task<T?> LoadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null) =>
+        (await ReadAsync(http, host, path, complete, log, cookie, until)).Value;
 }

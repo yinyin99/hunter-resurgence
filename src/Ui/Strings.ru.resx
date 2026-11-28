@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>У вас уже есть этот предмет.</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Этот комплект нельзя купить: достигнут предел владения хотя бы для одного из входящих в него предметов</value></data>
   <data name="Store.None" xml:space="preserve"><value>В этой категории нет предметов</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Не удалось загрузить магазин. Попробуйте ещё раз.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Детали</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Нажмите, чтобы увидеть подробности</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Подтвердите покупку</value></data>

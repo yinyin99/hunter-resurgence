@@ -342,6 +342,85 @@ public class ServerStoreServiceTests
         Assert.Single(bad.Seen);
     }
 
+    // #1106: a read that failed is not an empty store
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, "{}", StoreProblem.Unreadable)]
+    [InlineData(HttpStatusCode.NotFound, "{}", StoreProblem.Unreadable)]
+    [InlineData(HttpStatusCode.OK, """{"hello": "world"}""", StoreProblem.Unreadable)]  // a reply that is not the store
+    [InlineData(HttpStatusCode.OK, "<html>maintenance</html>", StoreProblem.Unreadable)]
+    [InlineData(HttpStatusCode.Unauthorized, """{"status": "signed_out"}""", StoreProblem.SignedOut)]
+    [InlineData(HttpStatusCode.OK, """{"categories": [], "items": [], "bundles": []}""", StoreProblem.None)]  // a real empty catalogue
+    [InlineData(HttpStatusCode.OK, Store, StoreProblem.None)]
+    public async Task AFailedReadIsToldFromAnEmptyStore(HttpStatusCode code, string body, StoreProblem problem) =>
+        Assert.Equal(problem, await Make(new Fake(_ => Json(code, body))).ProblemAsync());
+
+    sealed class Hang : HttpMessageHandler
+    {
+        public bool Fast { get; set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (Fast) return Json(HttpStatusCode.OK, Store);
+            await Task.Delay(Timeout.Infinite, ct);
+            throw new InvalidOperationException();
+        }
+    }
+
+    [Fact]
+    public async Task ASlowServerIsAProblemAndTryAgainReadsAtOnceInsideThePause()
+    {
+        var slow = new Hang();
+        var service = new ServerStoreService(new HttpClient(slow) { BaseAddress = new Uri("http://server.test:8080"), Timeout = TimeSpan.FromMilliseconds(50) }, new ServerCookie { Value = "secret", Host = "site.test" },
+            new ServerCache<ServerStore>(), new NoItems(), NullLogger<ServerStoreService>.Instance);
+        Assert.Equal(StoreProblem.Unreadable, await service.ProblemAsync());
+        slow.Fast = true;
+        Assert.Equal(StoreProblem.Unreadable, await service.ProblemAsync());  // an ordinary read keeps the pause
+        Assert.Empty((await service.ItemsAsync("all", "", 1)).Rows);
+
+        Assert.Equal(StoreProblem.None, await service.ProblemAsync(again: true));
+        Assert.Equal([1, 2, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+    }
+
+    // the website has one cache for every visitor and a cookie each: one visitor's refused session is that visitor's alone
+    [Fact]
+    public async Task ARefusedSessionIsOnlyThatPlayersAndNeverPausesTheSharedCache()
+    {
+        var cache = new ServerCache<ServerStore>();
+        var refused = Make(new Fake(r => r.Headers.GetValues("Cookie").Single().EndsWith("secret", StringComparison.Ordinal) ? Json(HttpStatusCode.Unauthorized, "{}") : Json(HttpStatusCode.OK, Store)), cache);
+        var other = new Fake(_ => Json(HttpStatusCode.OK, Store));
+        var fine = new ServerStoreService(new HttpClient(other) { BaseAddress = new Uri("http://server.test:8080") }, new ServerCookie { Value = "other", Host = "site.test" }, cache, new NoItems(), NullLogger<ServerStoreService>.Instance);
+
+        Assert.Equal(StoreProblem.SignedOut, await refused.ProblemAsync());
+        Assert.False(cache.Paused(DateTime.UtcNow));
+        Assert.Equal(StoreProblem.None, await fine.ProblemAsync());
+        Assert.Equal([1, 2, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+    }
+
+    [Fact]
+    public async Task ARefusedSessionIsNotAskedAgainUntilTheRetry()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.Unauthorized, "{}"));
+        var service = Make(fake);
+        await service.CategoriesAsync();
+        await service.ItemsAsync("all", "", 1);
+        Assert.Equal(StoreProblem.SignedOut, await service.ProblemAsync());
+        Assert.Single(fake.Seen);
+        Assert.Equal(StoreProblem.SignedOut, await service.ProblemAsync(again: true));
+        Assert.Equal(2, fake.Seen.Count);
+    }
+
+    [Fact]
+    public async Task TryAgainThatFailsAgainKeepsThePause()
+    {
+        var bad = new Fake(_ => Json(HttpStatusCode.InternalServerError, "{}"));
+        var service = Make(bad);
+        await service.ProblemAsync();
+        Assert.Equal(StoreProblem.Unreadable, await service.ProblemAsync(again: true));
+        Assert.Equal(2, bad.Seen.Count);
+        await service.ProblemAsync();  // inside the pause again: no third request
+        Assert.Equal(2, bad.Seen.Count);
+    }
+
     [Fact]
     public void TheCacheKeepsAStoreForFiveMinutesAndPausesAFailureForTen()
     {

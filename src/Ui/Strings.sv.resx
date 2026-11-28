@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Du äger redan detta föremål</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Det går inte att köpa det här paketet. Maxgränsen för ägande är nådd för minst ett av de ingående föremålen</value></data>
   <data name="Store.None" xml:space="preserve"><value>Inga föremål i den här kategorin</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Butiken kunde inte läsas in. Försök igen.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Detaljer</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Klicka för att visa detaljer</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Bekräfta köp</value></data>

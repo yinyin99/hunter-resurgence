@@ -6,7 +6,7 @@
 
 <PageTitle>@(item?.Name ?? L["Menu.Store"])</PageTitle>
 
-<StoreFrame Active="@(item?.Category ?? "all")">
+<StoreFrame Active="@(item?.Category ?? "all")" Retried="Load">
     @if (item is not null)
     {
         <article class="item panel">

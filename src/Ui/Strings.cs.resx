@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Tuto položku již vlastníte</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tento balíček nelze koupit. U alespoň jednoho z obsažených předmětů je dosažen maximální limit vlastnictví.</value></data>
   <data name="Store.None" xml:space="preserve"><value>V této kategorii nejsou žádné předměty</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Obchod se nepodařilo načíst. Zkuste to prosím znovu.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Podrobnosti</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Kliknutím zobrazíte podrobnosti</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Potvrdit nákup</value></data>

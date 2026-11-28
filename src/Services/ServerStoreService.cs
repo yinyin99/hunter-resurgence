@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace Resurgence.Services;
 
 /// <summary>The store of the community server (<see cref="ServerCatalogApi.Store"/>): the original's items, prices, sales and bundles. A server that does not answer is an empty store,
-/// never the mock's. What the signed-in player owns comes from <paramref name="inventory"/> (<c>Owned</c>, <c>Expires</c>); it knows nothing of the limits of owning. An item's page adds what the list lacks
+/// never the mock's, but one that says so (<see cref="ProblemAsync"/>: the page shows an error and a "Try again"). What the signed-in player owns comes from <paramref name="inventory"/> (<c>Owned</c>, <c>Expires</c>); it knows nothing of the limits of owning. An item's page adds what the list lacks
 /// (<see cref="ServerCatalogApi.Item"/>: capacity, contents, what fits it, the permitted species); the server not answering leaves the page without it. Buying is the server's
 /// (<see cref="ServerAccountApi.Buy"/>), with em$ or gm$.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off.</param>
@@ -162,8 +162,30 @@ public sealed class ServerStoreService(HttpClient http, ServerCookie cookie, Ser
         return [];
     }
 
-    async Task<ServerStore> LoadAsync() => cookie.Value is null ? Empty
-        : await cache.LoadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, cookie.Value, FirstSaleEnd) ?? Empty;
+    // one read at a time for this player (a page asks several times at once); the cache is shared, so a 401 is kept here, for the session it refused, and never on the cache
+    readonly SemaphoreSlim reading = new(1, 1);
+    string? refused;
+
+    // Store null: the read failed (a signed-out player has an empty store, not a failed one)
+    async Task<(ServerStore? Store, StoreProblem Problem)> ReadAsync(bool again = false)
+    {
+        if (cookie.Value is not { } sent) return (Empty, StoreProblem.None);
+        await reading.WaitAsync();
+        try
+        {
+            if (!again && refused == sent) return (null, StoreProblem.SignedOut);
+            var (store, status) = await cache.ReadAsync(http, cookie.Host, ServerCatalogApi.Store, s => s is { Categories: not null, Items: not null, Bundles: not null }, log, sent, FirstSaleEnd, again);
+            if (store is not null) { refused = null; return (store, StoreProblem.None); }
+            if (status != (int)System.Net.HttpStatusCode.Unauthorized) return (null, StoreProblem.Unreadable);
+            refused = sent;
+            return (null, StoreProblem.SignedOut);
+        }
+        finally { reading.Release(); }
+    }
+
+    async Task<ServerStore> LoadAsync() => (await ReadAsync()).Store ?? Empty;
+
+    public async Task<StoreProblem> ProblemAsync(bool again = false) => (await ReadAsync(again)).Problem;
 
     /// <summary>The earliest end of a sale in the catalogue, null for none: the read is kept no longer than that, or a price would show after its sale ended.</summary>
     public static DateTimeOffset? FirstSaleEnd(ServerStore s) => s.Items.Select(i => i.Sale?.Until).Concat(s.Bundles.Select(b => b.Sale?.Until)).Min();

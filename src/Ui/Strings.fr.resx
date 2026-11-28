@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Vous possédez déjà cet article</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Vous ne pouvez pas acheter ce pack. Vous avez atteint le nombre limite pour au moins un des articles inclus.</value></data>
   <data name="Store.None" xml:space="preserve"><value>Aucun article dans cette catégorie</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>La boutique n’a pas pu être chargée. Veuillez réessayer.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Détails</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Cliquez pour afficher les détails</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmer l’achat</value></data>

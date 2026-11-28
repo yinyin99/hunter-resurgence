@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Deţineţi deja acest obiect</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Acest pachet nu poate fi cumpărat. S-a atins limita maximă de deținere pentru cel puțin unul dintre articolele incluse</value></data>
   <data name="Store.None" xml:space="preserve"><value>Niciun articol în această categorie</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>Magazinul nu a putut fi încărcat. Încearcă din nou.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Detalii</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Faceți clic pentru detalii</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmați achiziția</value></data>

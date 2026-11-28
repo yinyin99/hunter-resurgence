@@ -790,6 +790,7 @@
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Usted ya tiene este elemento</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>No es posible comprar este paquete. Has alcanzado el límite de posesión de al menos uno de los objetos incluidos</value></data>
   <data name="Store.None" xml:space="preserve"><value>No hay objetos en esta categoría</value></data>
+  <data name="Store.LoadFailed" xml:space="preserve"><value>No se pudo cargar la tienda. Inténtalo de nuevo.</value></data>
   <data name="Store.Details" xml:space="preserve"><value>Detalles</value></data>
   <data name="Store.ClickMore" xml:space="preserve"><value>Haz clic para ver los detalles</value></data>
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmar la compra</value></data>

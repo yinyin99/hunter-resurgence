@@ -1,4 +1,5 @@
 using System.Net;
+using System.IO.Compression;
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,7 @@ public sealed class LauncherStoreTests : IDisposable
     readonly HttpListener listener = new();
     readonly string root;
     readonly List<(string Line, string Cookie, string Form)> seen = [];
+    string? storeEncoding;
 
     public LauncherStoreTests()
     {
@@ -36,6 +38,19 @@ public sealed class LauncherStoreTests : IDisposable
             var (req, res) = (c.Request, c.Response);
             var form = await new StreamReader(req.InputStream).ReadToEndAsync();
             lock (seen) seen.Add(($"{req.HttpMethod} {req.Url!.AbsolutePath}", req.Headers["Cookie"] ?? "", form));
+            if (req.Url!.AbsolutePath == "/catalog/store")
+            {
+                // the proxy in front of the community server compresses (deploy/Caddyfile `encode zstd gzip`): this one answers gzip whatever was asked
+                storeEncoding = req.Headers["Accept-Encoding"];
+                using var packed = new MemoryStream();
+                using (var gzip = new GZipStream(packed, CompressionLevel.Optimal, leaveOpen: true))
+                    gzip.Write(Encoding.UTF8.GetBytes("""{"categories": [{"key": "0", "name": "Gear", "children": [{"key": "0", "name": "Hats"}]}], "items": [], "bundles": []}"""));
+                (res.StatusCode, res.ContentType) = (200, "application/json");
+                res.AddHeader("Content-Encoding", "gzip");
+                await res.OutputStream.WriteAsync(packed.ToArray());
+                res.Close();
+                continue;
+            }
             // the server's checks: a page of its own (the header a cross-site form cannot set), the session; item 1 is for sale, the others are not
             (int, string) reply = req.Url.AbsolutePath != "/account/buy" ? (404, "{}")
                 : req.Headers["X-Requested-With"] is null ? (400, """{"status":"invalid"}""")
@@ -79,5 +94,18 @@ public sealed class LauncherStoreTests : IDisposable
         using var _ = services;
 
         Assert.Equal("Store.Oops", (await store.BuyAsync(2, false, false)).Error);
+    }
+
+    // the store reply is about 775 KB: it needs the compression the launcher asks for and more than the 5 s of the other calls
+    [Fact]
+    public async Task TheStoreAsksForCompressionAndReadsAGzipReplyWithinThirtySeconds()
+    {
+        var store = SignedIn(out var services);
+        using var _ = services;
+
+        Assert.Equal(["all", "0"], (await store.CategoriesAsync()).Select(c => c.Key));
+        Assert.Contains("gzip", storeEncoding);
+        using var client = Resurgence.Launcher.LauncherServices.StoreClient(new Uri(root));  // the client the registration gives the store
+        Assert.Equal(TimeSpan.FromSeconds(30), client.Timeout);
     }
 }
