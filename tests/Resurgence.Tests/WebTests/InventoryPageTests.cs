@@ -35,7 +35,7 @@ public sealed class InventoryPageTests : UiContext
     [Fact]
     public void AnOpenHuntIsSaidSoInsteadOfLeavingTheCopiesWithoutASellButtonUnexplained()
     {
-        Services.AddSingleton<IInventoryService>(new Items(new(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11)) { Hunting = true });
+        Services.AddSingleton<IInventoryService>(new Items(new InventoryItem(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11)) { Hunting = true });
 
         var cut = Render<Inventory>();
 
@@ -46,7 +46,7 @@ public sealed class InventoryPageTests : UiContext
     [Fact]
     public void OutsideAHuntThereIsNoHuntNotice()
     {
-        Services.AddSingleton<IInventoryService>(new Items(new(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11, Sell: new("gm", 40))));
+        Services.AddSingleton<IInventoryService>(new Items(new InventoryItem(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11, Sell: new("gm", 40))));
 
         var cut = Render<Inventory>();
 
