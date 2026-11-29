@@ -143,6 +143,7 @@ public static class AssetSlots
         new("dog-trophy-ribbon-", "dogs", "64x64", "DogsTab"),
         new("antler-diagram-", "score sheet", "380x220", "SheetTab"),
         new("antler-guide-", "score sheet", "560x460", "SheetTab"),
+        new("event-", "events", "1220x220", "ShellLayout (banner), EventModal (background)"),  // event-<name>-banner and -background; the running event's are listed in Literals
     ];
 
     /// <summary>Whether <paramref name="name"/>, a literal of a .razor slot name, is a fixed key or the start of a pattern (a trailing '-' does not matter: <c>$"x-{y}"</c> and <c>"x" + "-" + y</c>).</summary>
