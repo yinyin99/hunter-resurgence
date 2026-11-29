@@ -62,8 +62,6 @@ public sealed class GameCheckTests : UiContext
     [InlineData("check:steam", "warn", "Steam is not signed in: the game will start without Steam.", "Open Steam")]
     [InlineData("steam:none", "warn", "Steam is not installed: the game will start without Steam.", null)]
     [InlineData("check:running", "block", "The game is already running: close it, then start it from here.", "Close the game")]
-    [InlineData("check:port", "block", "Port 443 is used by webserver; close it, then try again.", null)]
-    [InlineData("check:forwarder", "block", "The launcher could not use port 80 or 443; close the program that holds it, then start the game again.", null)]
     [InlineData("check:path", "warn", @"The game folder's path has special characters (C:\Users\Zoë\Games\Hunter); a plain folder like C:\Games works best.", "Choose folder…")]
     [InlineData("check:disk", "warn", "Low disk space on C: (600 MB left).", null)]
     [InlineData("check:display", "warn", "Full screen is set to 1366x768 60 Hz, which your screen does not offer: the game may close at start.", "Use my screen's mode")]
@@ -125,8 +123,8 @@ public sealed class GameCheckTests : UiContext
     [Fact]
     public void ARefusedStartWhoseProblemIsGoneDoesNotShowEmptyValues()
     {
-        Use(null); // no check holds the port any more
-        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, "Check.Setup.Port"));
+        Use(null); // no check warns of the display any more
+        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, "Check.Display.Mode"));
         cut.WaitForAssertion(() => Assert.Equal("The game could not be started.", cut.Find("p").TextContent));
     }
 
@@ -155,8 +153,8 @@ public sealed class GameCheckTests : UiContext
         Assert.Equal(typeof(GameCheckModal), modal.Type);
 
         var all = Render<GameCheckModal>(p => p.Add(a => a.Results, (IReadOnlyList<InstallCheck>)modal.Parameters![nameof(GameCheckModal.Results)]!));
-        Assert.Equal(["game", "version", "files", "exe", "path", "steam", "setup", "windows", "disk", "display", "running", "dlls"], all.FindAll("li").Select(li => li.GetAttribute("data-check")));
-        Assert.Equal(["OK", "Blocks the start", "OK", "OK", "Warning", "OK", "OK", "OK", "Warning", "OK", "OK", "OK"], all.FindAll("li .level").Select(l => l.TextContent));
+        Assert.Equal(["game", "version", "files", "exe", "path", "steam", "windows", "disk", "display", "running", "dlls"], all.FindAll("li").Select(li => li.GetAttribute("data-check")));
+        Assert.Equal(["OK", "Blocks the start", "OK", "OK", "Warning", "OK", "OK", "Warning", "OK", "OK", "OK"], all.FindAll("li .level").Select(l => l.TextContent));
         Assert.Contains("Low disk space on C:", all.Find("li[data-check=disk] .text").TextContent);
         Assert.Empty(all.FindAll("li.ok .text"));
         Assert.Equal(["Open Steam", "Choose folder…"], all.FindAll("li .fix").Select(b => b.TextContent)); // the old game and the odd path
@@ -194,7 +192,9 @@ public sealed class GameCheckTests : UiContext
     [InlineData("check:old", "Check.Version.Old", "The game is not up to date: update it in Steam.", "Open Steam")]
     [InlineData("check:files", "Check.Files.Missing", "Some game files are missing: in Steam, Properties, Installed files, Verify integrity.", "Open Steam")]
     [InlineData("check:exe", "Check.Exe.Other", "The game's program file is not the original one: in Steam, Properties, Installed files, Verify integrity of game files.", "Open Steam")]
-    [InlineData("check:setup", "Kit.NoHosts", "The hosts file has no block from setup (not run, or removed), so the game still talks to its own servers.", "Set up")]
+    [InlineData(null, "Launch.UnknownGame", "This copy of the game is not supported: its program file is not the one the launcher knows. Verify the game's files in Steam, then start again.", "Open Steam")]
+    [InlineData(null, "Launch.NoDirect", "The community server is not ready for this launcher yet, so the game cannot start. Try again later.", null)]
+    [InlineData(null, "Launch.Unsupported", "The launcher could not connect this copy of the game to the community server, so it did not start.", null)]
     [InlineData("check:running", "Launch.AlreadyRunning", "The game is already running.", "Close the game")]
     [InlineData("check:running", "Launch.LeftOver", "A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.", "Close the game")]
     [InlineData(null, "Launch.LowMemory", "Not enough free memory to start the game. Close other programs and try again.", null)]
@@ -263,7 +263,7 @@ public sealed class GameCheckTests : UiContext
         Assert.Equal(typeof(StartFailedDialog), modal.Type);
 
         var closed = false;
-        var fix = modal.FixAsync("close-game", bridge, Services.GetRequiredService<IKitService>(), () => closed = true);
+        var fix = modal.FixAsync("close-game", bridge, () => closed = true);
         Assert.Null(modal.Type); // the panel has the room; the dialog comes back only with an outcome
         await fix;
         Assert.True(closed);

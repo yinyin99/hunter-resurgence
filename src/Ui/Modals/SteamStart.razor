@@ -4,7 +4,7 @@
 @inject IJSRuntime JS
 
 @* the start's Steam state (docs/website.md#starting-without-steam): a panel floating in the middle of the window, the page behind stays usable. While the launcher closes a game ("Closing the previous game…" while a start waits for
-   a game still shutting down, "Closing the game…" after Close the game; ILauncherBridge.ClosingGame): that text. While it waits for Steam: "Starting Steam…" with the button that skips the wait. After a start without Steam, or a direct session that could not connect and was started again with the old setup (ILauncherBridge.StartNote): that line, and with every started game a second one: starting a hunt can take up to 30 seconds while the game looks for the router (#1217). The panel goes at the next click anywhere or after 30 seconds.
+   a game still shutting down, "Closing the game…" after Close the game; ILauncherBridge.ClosingGame): that text. While it waits for Steam: "Starting Steam…" with the button that skips the wait. After a start without Steam: that line, and with every started game a second one: starting a hunt can take up to 30 seconds while the game looks for the router (#1217). The panel goes at the next click anywhere or after 30 seconds.
    One copy for the page, one inside the dialog while a dialog is open (the join map starts the game while it is open, and an open modal makes the page behind it inert). *@
 @if (Inside == (Modal.Type is not null))
 {
@@ -44,12 +44,12 @@
     DotNetObjectReference<SteamStart>? self;
 
     // every started game has a mode, so every start shows the router hint
-    bool NoteShown => (Bridge.StartNote is not null || Bridge.LastStartMode is not null) && !Modal.NoteGone(NoteKey);
+    bool NoteShown => Bridge.LastStartMode is not null && !Modal.NoteGone(NoteKey);
 
-    /// <summary>What the panel says: a new text in the same run (the direct connection's note after the Steam one) is a new panel.</summary>
+    /// <summary>What the panel says: a new text in the same run is a new panel.</summary>
     string? NoteKey => Note ?? Bridge.LastStartMode;
 
-    string? Note => Bridge.StartNote ?? (Bridge.LastStartMode == "nosteam" ? "Launch.NoSteamNote" : null);
+    string? Note => Bridge.LastStartMode == "nosteam" ? "Launch.NoSteamNote" : null;
 
     protected override void OnInitialized()
     {

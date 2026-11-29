@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         };
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Dispatcher.UnhandledException += (_, e) => { if (LauncherLog.FromDisplayChange(e.Exception)) { gameWindow.DrawingLost(); RedrawSoon(); } };
-        // closing while the game runs would stop the forwarder (it lives as long as the launcher process, not as long as the page) and disconnect the game, so the player is asked; Windows shutdown and sign-out are never held up
+        // closing while the game runs closes the game too, so the player is asked; Windows shutdown and sign-out are never held up
         Application.Current.SessionEnding += (_, _) => ending = true;
         Closed += (_, _) =>
         {
@@ -159,7 +159,7 @@ public partial class MainWindow : Window
                 {
                     // no empty window without a word
                     LauncherLog.Default.Write(LogLevel.Error, "The launcher could not restart without hardware acceleration", e);
-                    MessageBox.Show(this, Kit.S(WebViewStart.Key(WebViewStart.Notice.Last)), Kit.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, Texts.S(WebViewStart.Key(WebViewStart.Notice.Last)), Texts.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 break;
             case WebViewStart.Next.Close: closing = true; Close(); break;
@@ -202,7 +202,7 @@ public partial class MainWindow : Window
         _ => Recovery.None,
     };
 
-    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the forwarder belongs to the launcher's services (<see cref="LauncherKit"/>), so a recreated control never stops it.</summary>
+    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the launcher's services, and the watch of a running game, live on.</summary>
     public static void Handle(CoreWebView2ProcessFailedKind kind, Action reload, Action recreate)
     {
         switch (Recover(kind))
@@ -242,12 +242,12 @@ public partial class MainWindow : Window
     bool ending, closing;
     CleanClose clean = null!;
 
-    /// <summary>Stops the page control and the forwarder; the window is still shown and its message loop runs.</summary>
+    /// <summary>Stops the page control; the window is still shown and its message loop runs.</summary>
     Task CleanUp()
     {
         var page = Content as BlazorWebView;
         Content = null;
-        return Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+        return page?.DisposeAsync().AsTask() ?? Task.CompletedTask;
     }
 
     /// <summary>Closes the launcher without the game question (the update restart: its updater already waits for this process to end).</summary>
@@ -301,7 +301,7 @@ public partial class MainWindow : Window
             }
             if (d == CloseChoice.CloseGame)
             {
-                // the forwarder runs until the launcher exits, so the game can still end its hunt on the server while it closes
+                // the game ends its hunt on the server while it closes
                 WindowState = WindowState.Minimized; // still in the taskbar while the game closes, so no second copy is started by mistake
                 try { await GameFiles.StopClientAsync(Settings.Load().ClientExe, TimeSpan.FromSeconds(10)); }
                 finally { closing = true; Close(); }

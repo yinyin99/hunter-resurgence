@@ -155,12 +155,10 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         List<(string, string)> form = [("mp", "join"), ("network_id", $"{server}"), Start(marker), ("loadout", $"{loadout}")];
         if (marker < 0) form.Add(("host_tent", "1"));
         if (password is { Length: > 0 }) form.Add(("password", password));
-        bridge.LodgePatchesChanged -= OnLodgePatches;
-        bridge.LodgePatchesChanged += OnLodgePatches;
         joinSession = null;
         var started = await LaunchAsync([.. form], url => joinSession = SessionOf(url));
         // the game is patched at its start, so only now is known whether it loads a lodge the host allows: the door page then shows this player the other players' lodges (#1311)
-        if (started.Ok && bridge.JoinsLodges && joinSession is { } session) await QueueReport(session, true);
+        if (started.Ok && bridge.JoinsLodges && joinSession is { } session) await ReportLodgePatchesAsync(session, true);
         return started;
     }
 
@@ -169,18 +167,6 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
     static readonly System.Text.RegularExpressions.Regex SessionInUrl = new("/([0-9a-f]{40})/lang/");
 
     static string? SessionOf(string url) => SessionInUrl.Match(url) is { Success: true } m ? m.Groups[1].Value : null;
-
-    /// <summary>The game of the last join was started again (another process): its patches decide again. The task ends when the server has taken the report or refused or not answered it.</summary>
-    Task OnLodgePatches(string url, bool ok) => joinSession is { } session && SessionOf(url) == session ? QueueReport(session, ok) : Task.CompletedTask;
-
-    // one after the other, in the order the launcher made them: the clearing before a replacement starts must not land after its own report
-    readonly object reportsGate = new();
-    Task reports = Task.CompletedTask;
-
-    Task QueueReport(string session, bool ok)
-    {
-        lock (reportsGate) return reports = reports.ContinueWith(_ => ReportLodgePatchesAsync(session, ok), TaskScheduler.Default).Unwrap();
-    }
 
     /// <summary>Tells the server whether the game started for the join of <paramref name="session"/> has every lodge patch; a failure only leaves the door page without the tabs.</summary>
     async Task ReportLodgePatchesAsync(string session, bool ok)
@@ -221,7 +207,6 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
             using var request = cookie.Request(HttpMethod.Post, ServerLaunchApi.Launch);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             var sent = form.Append(("lang", await settings.LanguageAsync()));  // the game's language rides on every start
-            if (await bridge.NextConnectionAsync() is var (mode, reason)) sent = sent.Append(("connection", mode)).Append(("connection_why", reason));  // #1489
             request.Content = new FormUrlEncodedContent(sent.Select(f => KeyValuePair.Create(f.Item1, f.Item2)));
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerLaunch>() is { Url.Length: > 0 } launch)

@@ -85,7 +85,7 @@ public sealed class CleanupProcessTests : IDisposable
         Files.Touch(Path.Combine(tmp.Path, "unpacked", "play-win-x64", "settings.json"));
         var proc = Start(play);
         var game = GameWithStrayLog(out var log);
-        var service = new LauncherCleanup(() => game, Self, true, () => true);
+        var service = new LauncherCleanup(() => game, Self, true);
 
         var found = await service.FindAsync();
 
@@ -93,10 +93,9 @@ public sealed class CleanupProcessTests : IDisposable
         Assert.Contains(play.Exe, found.Programs);
         Assert.Contains(Path.Combine(tmp.Path, "unpacked", "play-win-x64"), found.Folders);
         Assert.Equal([log], found.Logs);
-        Assert.True(found.KitKept);
         Assert.Null(await service.FindAsync()); // asked once
 
-        var mine = new OldSetup([play.Exe], [Path.Combine(tmp.Path, "unpacked", "play-win-x64")], [log], true);
+        var mine = new OldSetup([play.Exe], [Path.Combine(tmp.Path, "unpacked", "play-win-x64")], [log]);
         Assert.Equal(Result.Success, await service.CleanAsync(mine));
         Assert.True(Gone(proc));
         Assert.False(Directory.Exists(Path.Combine(tmp.Path, "unpacked", "play-win-x64")));
@@ -105,18 +104,10 @@ public sealed class CleanupProcessTests : IDisposable
     }
 
     [Fact]
-    public async Task NothingIsFoundOnALaterStartAndAKitThatCannotBeReadDoesNotStopTheLookup()
+    public async Task NothingIsFoundOnALaterStartOrWithoutAnExeOfItsOwn()
     {
-        Assert.Null(await new LauncherCleanup(() => null, Self, false, () => true).FindAsync()); // not the first start
-        Assert.Null(await new LauncherCleanup(() => null, null, true, () => true).FindAsync()); // no exe of its own
-
-        var game = GameWithStrayLog(out var log);
-        foreach (Exception unreadable in new Exception[] { new InvalidOperationException("no server_url"), new IOException("hosts locked"), new UnauthorizedAccessException() })
-        {
-            var found = await new LauncherCleanup(() => game, Self, true, () => throw unreadable).FindAsync();
-            Assert.Equal([log], found!.Logs);
-            Assert.Null(found.KitKept);
-        }
+        Assert.Null(await new LauncherCleanup(() => null, Self, false).FindAsync()); // not the first start
+        Assert.Null(await new LauncherCleanup(() => null, null, true).FindAsync()); // no exe of its own
     }
 
     [Fact]
@@ -127,7 +118,7 @@ public sealed class CleanupProcessTests : IDisposable
         var fine = Path.Combine(tmp.Path, "fine", "play-win-x64").Also(d => Files.Touch(Path.Combine(d, "play.exe")));
         using var hold = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
 
-        var result = await new LauncherCleanup(() => null, Self, true).CleanAsync(new OldSetup([], [locked, fine], [], null));
+        var result = await new LauncherCleanup(() => null, Self, true).CleanAsync(new OldSetup([], [locked, fine], []));
 
         Assert.False(result.Ok);
         Assert.False(string.IsNullOrEmpty(result.Error));

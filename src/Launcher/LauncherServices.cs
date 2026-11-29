@@ -34,8 +34,6 @@ static class LauncherServices
         var updater = mock is null ? LauncherUpdater.Create() : null;
         if (updater is not null) { services.AddSingleton(updater); _ = updater.CheckAsync(); }
         services.AddSingleton<IPatchService>(updater ?? (IPatchService)new MockPatchService(server is null ? mock : null));
-        // the player kit: setup, removal and the forwarder (live only with an https server_url); with the direct connection only the fallback
-        services.AddSingleton<IKitService>(sp => sp.GetRequiredService<LauncherEnv>().Kit);
         // the first start after the install looks for what an older setup left (docs/launcher.md#install-and-uninstall)
         services.AddSingleton<ICleanupService>(sp => new LauncherCleanup(() => sp.GetRequiredService<LauncherEnv>().Install, Environment.ProcessPath, Program.FirstRun));
         // the old connection setup still on this PC: Settings' item and the dialog after a direct session that lasted (docs/launcher.md#removing-the-old-connection-setup)
@@ -43,8 +41,7 @@ static class LauncherServices
         // Steam's Play button opens the launcher: the launch option, written with the player's OK (docs/launcher.md#start-it-from-steam)
         services.AddSingleton<ISteamOptionService>(sp => mock is null ? new LauncherSteamOption(sp.GetRequiredService<LauncherEnv>(), SteamOption.StableExe) : new MockSteamOptionService());
         services.AddSingleton<IGameSettingsService>(sp => mock == "settings:first" ? new MockGameSettingsService(sp.GetRequiredService<ILogger<MockGameSettingsService>>(), mock)
-            : new GameSettingsService(sp.GetRequiredService<LauncherEnv>().Settings, sp.GetRequiredService<LauncherEnv>().Prefs, GameFiles.AppData, sp.GetRequiredService<LauncherEnv>().Save, SteamProbes.Real.PlannedMode,
-                oldConnectionSaved: sp.GetRequiredService<LauncherEnv>().Direct.OldConnectionSaved));
+            : new GameSettingsService(sp.GetRequiredService<LauncherEnv>().Settings, sp.GetRequiredService<LauncherEnv>().Prefs, GameFiles.AppData, sp.GetRequiredService<LauncherEnv>().Save, SteamProbes.Real.PlannedMode));
         services.AddSingleton<IWalletService>(sp => new MockWalletService(sp.GetRequiredService<MockWalletState>(), mock));
         services.AddSingleton<IStoreService>(sp => new MockStoreService(sp.GetRequiredService<MockWalletState>(), mock));
         services.AddSingleton<IBankService>(sp => new MockBankService(sp.GetRequiredService<MockWalletState>(), mock));

@@ -4,9 +4,9 @@ namespace Resurgence.Services.Mocks;
 
 /// <param name="mock">Development states of the "Game folder" window: "folder:two" (a second install seen), "folder:manual" (chosen by the player), "folder:gone" (the chosen folder lost the game), "folder:none" (no game; a start says so),
 /// "folder:refuse" (the picker refuses the folder). "licence:owned", "licence:not_owned" and "licence:unknown" (no game, and the Steam licence the server reports for the account), "licence:nosteam" (no game, no Steam). States of the game check (docs/website.md#the-game-check): "check:old", "check:updating", "check:newer", "check:files", "check:path", "check:steam",
-/// "check:setup", "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
+/// "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
 /// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.
-/// "direct:retry": each start's note says the direct connection failed and the game started again with the old connection setup (<see cref="StartNote"/>).
+/// "launch:nodirect", "launch:unknown" and "launch:refused": the starts the direct connection refuses (no name announced, a copy of the game the launcher does not know, the host patch refused).
 /// States of a game that is closing (docs/website.md#the-game-check): "leftover:wait" (a start waits 10 seconds for the previous game, "Closing the previous game…", then goes on, without Steam as "steam:none"; Close the game works as slowly), and with the game running "close:slow" (Close the game
 /// works 10 seconds, then the game is closed), "close:denied" (then it says the game runs with administrator rights) and "close:stuck" (then it says Windows could not end it).</param>
 public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? mock = null) : ILauncherBridge
@@ -41,13 +41,6 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             check == "exe" ? Problem("exe", "block", "Check.Exe.Other", "open-steam", ("version", "1.0.0.0")) : Ok("exe"),
             check is "path" or "many" ? path : Ok("path"),
             check == "steam" ? steam : check == "steam-none" ? noSteam : Ok("steam"),
-            check switch
-            {
-                "setup" => Problem("setup", "block", "Kit.NoHosts", "setup"),
-                "port" => Problem("setup", "block", "Check.Setup.Port", null, ("port", "443"), ("process", "webserver")),
-                "forwarder" => Problem("setup", "block", "Check.Setup.Forwarder"),
-                _ => Ok("setup"),
-            },
             check == "windows" ? Problem("windows", "warn", "Check.Windows.Blocked", null, ("file", "crashreport.dll")) : Ok("windows"),
             check is "disk" or "many" ? disk : Ok("disk"),
             check == "display" ? Problem("display", "warn", "Check.Display.Mode", "fix-display", ("mode", "1366x768 60 Hz")) : check == "virtual" ? Problem("display", "warn", "Check.Display.Virtual", null, ("adapter", "Remote Display Adapter")) : Ok("display"),
@@ -89,9 +82,11 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     {
         log.LogInformation("start game {Url}", url);
         if (mock == "start:elevation") return Result.Fail("Launch.StartElevation"); // Windows refused the start with error 740
-        // as the launcher: the game and the running game keep their older keys, version, files and setup say the check's text
+        // as the launcher: the game and the running game keep their older keys, version, files and exe say the check's text
         if (Checks().FirstOrDefault(c => c.Level == "block") is { } blocked)
             return Result.Fail(blocked.Id switch { "game" => "Launch.NoGame", "running" => "Launch.AlreadyRunning", _ => blocked.Text });
+        // the starts the direct connection refuses: no name announced, a copy of the game the launcher does not know, the host patch refused
+        if (mock switch { "launch:nodirect" => "Launch.NoDirect", "launch:unknown" => "Launch.UnknownGame", "launch:refused" => "Launch.Unsupported", _ => null } is { } refused) return Result.Fail(refused);
         if (mock == "leftover:wait") Closing("Launch.ClosingPrevious").GetAwaiter().GetResult(); // off the UI thread, like the real wait
         LastStartMode = null; // as the launcher: this start has no mode yet
         StartStateChanged?.Invoke();
@@ -104,7 +99,6 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             WaitingForSteam = false;
         }
         LastStartMode = check is "steam" or "steam-none" ? "nosteam" : "steam";
-        StartNote = mock == "direct:retry" ? "Launch.DirectRetry" : null;
         StartStateChanged?.Invoke();
         return Result.Success;
     }
@@ -133,11 +127,16 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public void StartWithoutSteam() => skipWait.Set();
     public event Action? StartStateChanged;
     public string? LastStartMode { get; private set; }
-    public string? StartNote { get; private set; }
     /// <summary>No game runs here: after the old five seconds a normal hunt ("legacy" and "legacy:refused": one that proved the direct connection, so the removal of the old connection setup follows); "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|router|crash|session|connect|launch|running|settings|graphics|mods|modsone|modslocked" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned; "mods": an abort with a mod's five files in the game folder, "modsone": with d3d9.dll alone, "modslocked": the five, and their move is refused for a file in use).</summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
         var cause = mock is { } m && m.StartsWith("exit:") ? m[5..] : null;
+        if (cause is "online" or "offline")
+        {
+            await Task.Delay(1500);
+            LastRun = new(DateTimeOffset.Now.AddSeconds(-45), TimeSpan.FromSeconds(45), 16002, true, LastStartMode ?? "steam", Connection: "direct", HostPatch: "applied");
+            return new(16002, 45, LastStartMode ?? "steam", false, null, Direct: cause);
+        }
         if (cause is null)
         {
             await Task.Delay(5000);

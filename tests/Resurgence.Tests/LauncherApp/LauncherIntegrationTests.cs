@@ -128,38 +128,36 @@ public sealed class LauncherIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheDirectConnectionReadsTheServersSwitchKeepsTheNameItAnnouncedAndFallsBackForAnExeItDoesNotKnow()
+    public async Task TheDirectConnectionReadsTheServersSwitchKeepsTheNameItAnnouncedAndRefusesAnExeItDoesNotKnow()
     {
         var env = Env(out var exe);
         Assert.Same(env.Direct, env.Direct);
 
-        Assert.False(await env.DirectNextAsync()); // the switch is read now; this exe is not the known one
+        Assert.Null((await env.Direct.PlanAsync(exe, false)).Host); // the switch is read now; this exe is not the known one
         Assert.Contains("GET /stats/game", seen);
         Assert.Equal("play.example.test", env.Direct.Announced);
         Assert.Equal("play.example.test", Prefs.Load(env.PrefsPath).DirectHost); // kept for a server that does not answer next time
-        Assert.Equal("not the known exe", env.Direct.KitReason(exe));
-        Assert.Equal(("kit", "not the known exe", "play.example.test"), (env.Direct.Describe(exe).Mode, env.Direct.Describe(exe).Why, env.Direct.Describe(exe).Host));
+        Assert.Equal(("not the known exe", "Launch.UnknownGame"), env.Direct.Refusal(exe));
+        Assert.Equal(("none", "not the known exe", "play.example.test"), (env.Direct.Describe(exe).Mode, env.Direct.Describe(exe).Why, env.Direct.Describe(exe).Host));
         Assert.Equal(Path.GetDirectoryName(exe), env.ClientFolder);
 
         statsGame = """{"build":123}"""; // the switch is turned off
-        Assert.False(await env.DirectNextAsync());
+        Assert.Null((await env.Direct.PlanAsync(exe, false)).Host);
         Assert.Null(env.Direct.Announced);
     }
 
     [Fact]
-    public void TheBridgeReadsTheServersSwitchAtTheStartAndStartsWithTheOldSetupForAnExeItDoesNotKnow()
+    public void TheBridgeReadsTheServersSwitchAtTheStartAndRefusesAnExeItDoesNotKnow()
     {
         var env = Env(out var exe);
         var started = new List<ProcessStartInfo>();
         var bridge = new LauncherBridge(() => env.Install, new Resurgence.Services.Mocks.MockLauncherBridge(NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance), _ => false, i => { started.Add(i); return LauncherFakes.Alive(); },
             LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1), direct: env.Direct, startDirect: (_, _) => throw new InvalidOperationException("an exe that is not the known one never starts directly"));
 
-        Assert.True(bridge.StartGame("srv://x").Ok);
+        Assert.Equal(Resurgence.Services.Result.Fail("Launch.UnknownGame"), bridge.StartGame("srv://x"));
 
         Assert.Contains("GET /stats/game", seen); // the start asked the server
-        var info = Assert.Single(started);
-        Assert.Equal(exe, info.FileName);
-        Assert.Contains("/connect:srv://x", info.Arguments);
+        Assert.Empty(started);
         Assert.Equal("play.example.test", Prefs.Load(env.PrefsPath).DirectHost);
     }
 }

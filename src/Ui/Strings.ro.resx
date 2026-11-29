@@ -264,11 +264,10 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Jocul nu a fost găsit. Verifică folderul lui în setări.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Jocul nu a putut fi pornit.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Jocul nu a putut porni: Windows cere drepturi de administrator pentru el. Deschideți Proprietățile fișierului program al jocului, fila Compatibilitate, debifați "Executați acest program ca administrator" (și la "Modificare setări pentru toți utilizatorii") și porniți din nou.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Această copie a jocului nu se poate conecta direct la serverul comunității. Configurează conexiunea veche ca să joci.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Launcherul nu a putut conecta această copie a jocului la serverul comunității, așa că nu a pornit.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Se pornește Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Pornește fără Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Pornit fără Steam: realizările Steam sunt dezactivate în această sesiune.</value></data>
-  <data name="Launch.DirectRetry" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server: pornește din nou cu configurarea veche a conexiunii.</value></data>
   <data name="Launch.RouterWait" xml:space="preserve"><value>Pornirea unei vânători poate dura până la 30 de secunde cât timp jocul vă caută routerul. Fereastra poate să nu răspundă: așteptați.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>GĂSIȚI UN JOC MULTIPLAYER</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Găsiți un joc sau o gazdă...</value></data>
@@ -1462,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Ghidul jucătorului: fiecare pas și soluții pentru problemele frecvente</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Descarcă launcherul</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Pasul {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>La prima pornire, launcherul deschide fereastra de configurare: alege Configurează și răspunde Da când Windows cere să instaleze un certificat și să editeze fișierul hosts. Dialogul butonului Joacă din Steam apare la următoarea pornire a launcherului (sau imediat după „Nu acum”): alege „Închide Steam și setează”. Steam pornește din nou singur. Fișierele jocului nu sunt modificate niciodată.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>La prima pornire, launcherul afișează dialogul butonului Joacă din Steam: alege „Închide Steam și setează”. Steam pornește din nou singur. Fișierele jocului nu sunt modificate niciodată.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Apasă „Conectare cu Steam” în launcher și conectează-te în browserul care se deschide, cu contul Steam cu care joci. Alege o rezervație și un punct de start, apoi apasă Începeți jocul. Prima dată, Windows Firewall întreabă despre joc: alege Permite. Ține launcherul deschis cât joci.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Depanare</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Restaurați backup-ul</value></data>
@@ -1626,40 +1625,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Conectare cu Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Autentificarea nu a fost confirmată la timp. Încearcă din nou.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Serverul nu poate fi contactat. Încearcă din nou.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json nu este un JSON valid.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: setează "{0}" (lipsește sau este încă un exemplu).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" trebuie să fie o adresă https fără interogare.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" nu este un nume de gazdă.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>Configurarea schimbă trei lucruri pe acest PC și nimic altceva (fișierele jocului nu sunt atinse niciodată):
-1. Fișierul hosts din Windows ({3}): {0} nume de servere ale jocului arată spre acest PC, între două linii marcate.
-2. Lista de încredere din Windows (doar utilizatorul tău): o autoritate de certificare locală numită "{1}". Poate garanta doar pentru aceste {0} nume; cheia ei este ștearsă imediat ce se termină configurarea și nu este salvată niciodată.
-3. Un certificat pentru aceste nume. Cheia lui nu poate fi exportată și rămâne în profilul tău Windows; fișierul certificatului este în {2}.
-Anulează totul oricând: Setări, Elimină configurarea.
-Numele:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Windows va întreba acum dacă să aibă încredere în autoritatea de certificare. Alege Da.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Apoi Windows va cere permisiunea de administrator pentru a edita fișierul hosts (o fereastră separată). Alege Da. Doar această editare rulează ca administrator.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Fișierul hosts nu a fost modificat: fereastra de permisiune Windows a fost închisă sau refuzată. Încearcă din nou și alege Da în ea.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Fișierul hosts ({0}) este doar pentru citire, deci nu poate fi modificat. Deschide Proprietățile lui și debifează Doar citire.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Fișierul hosts nu s-a schimbat: cel mai probabil l-a blocat un program de securitate. Permite în el modificările fișierului hosts (sau oprește un minut protecția lui pentru hosts).</value></data>
-  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programe de securitate pe acest PC: {0}.</value></data>
-  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Apoi configurează din nou.</value></data>
-  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Apoi elimină din nou configurarea.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Gata. Ține launcherul deschis cât joci: trimite jocul către serverul comunității. Prima dată când pornește jocul, Windows Firewall întreabă despre el: apasă Permite.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blocul hosts, autoritatea de certificare și certificatul au fost eliminate.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Jocul se conectează în continuare direct la serverul comunității.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Jocul nu se poate conecta până nu configurezi din nou.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Niciun certificat găsit: acest PC nu este încă configurat.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Certificatul a expirat. Configurează din nou: se creează unul nou.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>Fișierul hosts nu are blocul configurării (nerulată sau eliminată), deci jocul vorbește în continuare cu serverele lui.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Nu s-a putut asculta pe portul 80 sau 443: {0}
-Închide programul care îl folosește (alt server sau o a doua copie a launcherului) și pornește din nou launcherul.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Configurează</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Nu acum</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Elimini configurarea? Blocul hosts, autoritatea de certificare și certificatul sunt eliminate.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Configurează pentru serverul comunității</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Elimină configurarea</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Configurarea de pe acest PC a fost făcută pentru alte nume de server decât cele din settings.json. Configurați din nou: înlocuiește blocul hosts și certificatul.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>Autoritatea de certificare nu este de încredere pe acest PC (eliminată sau solicitarea Windows a fost refuzată). Configurați din nou.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Nu acum</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Verificarea jocului: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Jocul nu a fost găsit.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Jocul nu este actualizat: actualizează-l în Steam.</value></data>
@@ -1690,7 +1656,6 @@ Numele:</value></data>
   <data name="Check.Name.files" xml:space="preserve"><value>Fișiere complete</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Calea folderului</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam autentificat</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Configurare</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Blocare Windows</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Spațiu pe disc</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Jocul nu rulează</value></data>
@@ -1699,14 +1664,10 @@ Numele:</value></data>
   <data name="Check.Name.display" xml:space="preserve"><value>Ecran</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertisment</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blochează pornirea</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Portul {0} este folosit de {1}; închide-l, apoi încearcă din nou.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcherul nu a putut folosi portul 80 sau 443; închide programul care îl ține ocupat, apoi pornește din nou jocul.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>S-a găsit o configurare mai veche</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Aceste programe vechi rulează. Ștergere le închide mai întâi:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Foldere vechi dezarhivate (Ștergere elimină fiecare folder cu tot conținutul):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Jurnale de joc rămase în folderul de instalare al jocului:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>O configurare mai veche a kitului jucătorului este pe acest PC și încă se potrivește: rămâne neschimbată.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>O configurare mai veche a kitului jucătorului este pe acest PC, dar nu se potrivește: fereastra următoare o înlocuiește într-un singur pas.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Ștergere</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ștergeți și datele launcherului (limba, folderul jocului și autentificarea salvată în %APPDATA%\hunter-resurgence)? Alegeți Nu pentru a le păstra.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Alegeți numele dvs.</value></data>
@@ -1809,8 +1770,6 @@ Numele:</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Instalează componentele jocului</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Jocul s-a închis de la sine înainte de începerea vânătorii.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Trimiteți un raport de problemă ca să putem analiza.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server. Următoarea pornire folosește configurarea veche a conexiunii.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server. Ca să joci, configurează conexiunea veche pe acest PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ceasul PC-ului este cu {0} înainte: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ceasul PC-ului este cu {0} în urmă: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un fișier al jocului a fost înlocuit (adesea steam_api.dll sau DLL-ul unui mod). Verificați fișierele jocului în Steam.</value></data>
@@ -1853,8 +1812,6 @@ Numele:</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizează launcherul cât timp rulează jocul</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Folosește configurarea veche a conexiunii</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Doar când ți-o cere asistența: jocul se conectează atunci prin configurarea acestui PC (fișierul hosts, certificat și redirecționare).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniurile și paginile jocului. Se aplică la următoarea pornire a jocului.</value></data>
@@ -2262,4 +2219,7 @@ Numele:</value></data>
   <data name="Legacy.Later" xml:space="preserve"><value>Mai târziu</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Configurarea veche a conexiunii a fost eliminată.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Neeliminat (o fereastră Windows a fost refuzată): {0}. Nu mai face nimic: jocul nu mai folosește aceste nume, iar autoritatea de certificare nu poate semna nimic (cheia ei a fost distrusă la creare) și este valabilă doar pentru numele vechi ale serverelor jocului. O poți elimina mai târziu din Setări.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>Serverul comunității nu este încă pregătit pentru acest launcher, așa că jocul nu poate porni. Încearcă din nou mai târziu.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Această copie a jocului nu este acceptată: fișierul ei executabil nu este cel pe care îl cunoaște launcherul. Verifică fișierele jocului în Steam, apoi pornește din nou.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Jocul nu s-a putut conecta la serverul comunității, deși serverul răspunde launcherului.</value></data>
 </root>

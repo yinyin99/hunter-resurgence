@@ -82,6 +82,6 @@ public class WebViewStartTests
     public void EveryMessageHasItsText()
     {
         foreach (var notice in Enum.GetValues<Notice>())
-            Assert.False(string.IsNullOrWhiteSpace(Kit.S(Key(notice))), notice.ToString());
+            Assert.False(string.IsNullOrWhiteSpace(Texts.S(Key(notice))), notice.ToString());
     }
 }

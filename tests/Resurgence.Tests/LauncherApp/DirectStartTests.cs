@@ -9,23 +9,18 @@ using Resurgence.Services.Mocks;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>The direct connection (docs/launcher.md#direct-connection): the decision at each start, the fallback to the player kit, the remote switch and the failure mark.</summary>
+/// <summary>The direct connection (docs/launcher.md#direct-connection): the decision at each start, the starts it refuses, the remote switch and the verdict of a session.</summary>
 public class DirectStartTests
 {
     const string Canonical = "game.example.test", Host = "play.example.test";
-    static readonly DateTimeOffset T0 = new(2026, 11, 1, 12, 0, 0, TimeSpan.Zero);
     static readonly MockLauncherBridge Rest = new(NullLogger<MockLauncherBridge>.Instance);
 
-    /// <summary>A PC with the known exe, the server's name announced and the player kit set up; what each start did is in <see cref="Starts"/>.</summary>
+    /// <summary>A PC with the known exe and the server's name announced; what each start did is in <see cref="Starts"/>.</summary>
     sealed class Pc : IDisposable
     {
         readonly TempDir dir = new("direct-");
         public readonly Prefs Prefs = new() { DirectHost = Host };
-        public DateTimeOffset Now = T0;
-        public bool Kit = true;
-        public bool HostsBlock = true;
         public string? Sha = LogLock.Known.ExeSha256;
-        public string Version = "1.0.0";
         public bool Steam;
         /// <summary>The fresh read of the server's switch at each start; null: none.</summary>
         public Func<Task<bool>>? Read;
@@ -33,15 +28,12 @@ public class DirectStartTests
         public Func<string, Task<Preflight>>? Probe;
         public TimeSpan? PreflightWithin;
         public ILogger? Log;
-        /// <summary>"kit" or "direct:&lt;name&gt;" for each start.</summary>
+        /// <summary>"plain" (a start without the direct connection) or "direct:&lt;name&gt;" for each start.</summary>
         public readonly List<string> Starts = [];
         /// <summary>The game's arguments of each start.</summary>
         public readonly List<string> Args = [];
         /// <summary>A direct start; by default a session that connected (its netlog's connect answered 200) and exited 0.</summary>
         public Func<GameStart> Direct;
-        /// <summary>Runs in each kit start, as the patches would.</summary>
-        public Action? KitHook;
-        public TimeSpan? LodgeClearWithin;
         public readonly string Exe;
         public readonly RunHistory History;
 
@@ -69,7 +61,7 @@ public class DirectStartTests
         }
 
         public string Folder => dir.Path;
-        public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock, read: Read, probe: Probe, preflightWithin: PreflightWithin, log: Log);
+        public DirectMode Mode() => new(Prefs, () => { }, Canonical, _ => Sha, read: Read, probe: Probe, preflightWithin: PreflightWithin, log: Log);
 
         /// <summary>Another copy of the game runs (started by the player, Steam or the launcher's next start), started after the last game ended.</summary>
         public bool Running;
@@ -100,12 +92,9 @@ public class DirectStartTests
         /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
         public int WinHttpCalls;
         public const string WinHttp = "proxy 64-bit none, 32-bit none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
-        /// <summary>The memory of every game a kit start makes: readable, with a failed connect in it, so that a read of a kit start would show (#1150: never read).</summary>
-        public readonly GameConnectTests.Fake KitMemory = new(0, 12029);
-
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
-            i => { Starts.Add("kit"); Args.Add(i.Arguments); KitHook?.Invoke(); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, lodgeClearWithin: LodgeClearWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+            i => { Starts.Add("plain"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -159,9 +148,9 @@ public class DirectStartTests
     const string Hunted = "12:00:05.000\tCGameStateRun::OnEnter()\n12:00:10.000\tCGame::m_ExitGameEvent\n";
 
     [Fact]
-    public async Task ADirectStartWithoutTheHostsBlockTurnsTheCrashReporterOff()
+    public async Task EveryDirectStartTurnsTheCrashReporterOffAndRedirectsItsReports()
     {
-        using var pc = new Pc { HostsBlock = false };
+        using var pc = new Pc();
         var log = new GooseCallTests.Lines();
         var b = pc.Bridge(log: log);
         bool? retargeted = true; // the patch's own result: the call written and read back
@@ -169,28 +158,13 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.StartsWith(LauncherBridge.NoCrashReports + " " + LauncherBridge.BrowserSwitches + " /connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
-        Assert.Equal((true, true), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
+        Assert.Equal(true, pc.History.Load()[^1].CrashRedirected);
         Assert.Contains(log.Seen, l => l.StartsWith("Game process started", StringComparison.Ordinal) && l.EndsWith("crash reporter redirected", StringComparison.Ordinal));
         retargeted = false; // the redirect refused: the reporter stays off
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
-        Assert.Equal((true, false), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
+        Assert.Equal(false, pc.History.Load()[^1].CrashRedirected);
         Assert.EndsWith("crash reporter off", log.Seen.Last(l => l.StartsWith("Game process started", StringComparison.Ordinal)));
-
-        // with the block in place its reports reach the server through the forwarder: kept
-        pc.HostsBlock = true;
-        retargeted = null;
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.StartsWith(LauncherBridge.BrowserSwitches + " /connect:srv://x ", pc.Args[^1]);
-        await b.WhenGameExitsAsync();
-        Assert.Equal((false, (bool?)null), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
-
-        // a kit start never changes it, block or not
-        pc.HostsBlock = false;
-        (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
-        Assert.DoesNotContain(LauncherBridge.NoCrashReports, pc.Args[^1]);
     }
 
     [Fact]
@@ -207,89 +181,44 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task ARefusedDirectStartWithTheKitSetUpStartsWithTheKitAtOnceRemembersItAndSendsAReport()
+    public async Task ARefusedDirectStartFailsAndSendsAReport()
     {
-        using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
-        var b = pc.Bridge(pc.Reports());
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(("kit", "refused: place 3 holds other values"), (pc.History.Load()[^1].Connection, pc.History.Load()[^1].HostPatch));
-        // the operator sees the fallback
-        Assert.Contains("\"trigger\": \"patch\"", await pc.SentReport());
-        // the next start uses the kit without trying
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "kit", "kit"], pc.Starts);
-    }
-
-    [Fact]
-    public async Task ARefusedDirectStartWithoutTheKitFailsAndSendsAReport()
-    {
-        using var pc = new Pc { Kit = false, Direct = () => new(null, "the game's built-in host name is not game_web_host") };
+        using var pc = new Pc { Direct = () => new(null, "the game's built-in host name is not game_web_host") };
         var b = pc.Bridge(pc.Reports());
         Assert.Equal("Launch.Unsupported", b.StartGame("srv://x").Error);
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Null(pc.Prefs.DirectFailed); // without the kit there is nothing else to use
         var run = Assert.Single(pc.History.Load());
         Assert.Equal(("direct", "refused: the game's built-in host name is not game_web_host", false), (run.Connection, run.HostPatch, run.WindowSeen));
         Assert.Contains("\"trigger\": \"patch\"", await pc.SentReport());
     }
 
     [Fact]
-    public void ARefusedDirectRetryWithoutSteamFallsBackLikeTheFirstTry()
+    public void ARefusedDirectRetryWithoutSteamFailsLikeTheFirstTry()
     {
         // the Steam start quits with 16010; its retry without Steam is refused by the host patch
         var tries = new Queue<GameStart>([new(Exited(16010)), new(null, "place 3 holds other values")]);
         using var pc = new Pc { Steam = true, Direct = tries.Dequeue };
-        Assert.True(pc.Bridge().StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
-        Assert.DoesNotContain("/steam", pc.Args[^1]);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-
-        tries = new([new(Exited(16010)), new(null, "place 3 holds other values")]);
-        using var bare = new Pc { Steam = true, Kit = false, Direct = tries.Dequeue };
-        Assert.Equal("Launch.Unsupported", bare.Bridge().StartGame("srv://x").Error);
-        Assert.Equal(["direct:" + Host, "direct:" + Host], bare.Starts);
+        Assert.Equal("Launch.Unsupported", pc.Bridge().StartGame("srv://x").Error);
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
     }
 
     [Fact]
-    public void TheSwitchOffThePrefOrAnUnknownExeUseTheKit()
+    public void TheSwitchOffOrAnExeThatIsNotTheKnownOneFailTheStartAndStartNothing()
     {
         using var off = new Pc();
         off.Prefs.DirectHost = null;
-        using var pref = new Pc();
-        (pref.Prefs.OldConnection, pref.Prefs.OldConnectionVersion) = (true, pref.Version);
         using var unknown = new Pc { Sha = new string('0', 64) };
         using var unreadable = new Pc { Sha = null };
-        foreach (var pc in new[] { off, pref, unknown, unreadable })
+        foreach (var (pc, error) in new[] { (off, "Launch.NoDirect"), (unknown, "Launch.UnknownGame"), (unreadable, "Launch.UnknownGame") })
         {
-            Assert.True(pc.Bridge().StartGame("srv://x").Ok);
-            Assert.Equal(["kit"], pc.Starts);
+            Assert.Equal(error, pc.Bridge().StartGame("srv://x").Error);
+            Assert.Empty(pc.Starts);
         }
         // a launcher without the direct connection starts as before
         using var none = new Pc();
-        var plain = new LauncherBridge(() => new(none.Folder, none.Exe), Rest, _ => false, _ => { none.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, startWithSteam: () => false);
+        var plain = new LauncherBridge(() => new(none.Folder, none.Exe), Rest, _ => false, _ => { none.Starts.Add("plain"); return Exited(0); }, LauncherFakes.Signed, null, startWithSteam: () => false);
         Assert.True(plain.StartGame("srv://x").Ok);
-        Assert.Equal(["kit"], none.Starts);
-    }
-
-    [Fact]
-    public async Task NoNetlogAndTheCouldNotConnectCodeMarkTheFailureAndStartAgainWithTheKit()
-    {
-        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        var exit = await b.WhenGameExitsAsync();
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Null(exit!.Direct); // the kit game's exit is the one told
-        Assert.Equal(("false", "exit code 16002"), (pc.History.Load()[0].Connected, pc.History.Load()[0].ConnectEvidence));
-        // the next start uses the kit at once
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "kit", "kit"], pc.Starts);
-        // a kit start's exit marks nothing
-        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["plain"], none.Starts);
     }
 
     // #1311: the join reports what the process of THIS start has; a start that is not patched (another exe) and a replacement process never inherit the last answer
@@ -306,64 +235,8 @@ public class DirectStartTests
         Assert.False(b.JoinsLodges);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AKitRetryOfTheSameStartClearsTheJoinsLodgeFlagBeforeItStartsAndSetsItOnlyWhenPatched(bool kitPatched)
-    {
-        using var pc = new Pc { Direct = () => { GameProcess.LodgePatches = true; return new(Exited(DirectMode.CouldNotConnect)); } };
-        var b = pc.Bridge();
-        var told = new List<(string, bool)>();
-        var startsWhenCleared = new List<int>();
-        b.LodgePatchesChanged += async (url, ok) => { await Task.Delay(30); told.Add((url, ok)); startsWhenCleared.Add(pc.Starts.Count); };  // the start of the replacement waits for it
-        pc.KitHook = () => GameProcess.LodgePatches = kitPatched;
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.True(b.JoinsLodges);  // the direct process applied all of them
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        // cleared while only the direct process had started (so a lost later report fails safe to false), then true only for a patched replacement
-        Assert.Equal(kitPatched ? [("srv://x", false), ("srv://x", true)] : [("srv://x", false)], told);
-        Assert.Equal(1, startsWhenCleared[0]);
-        Assert.Equal(kitPatched, b.JoinsLodges);
-    }
-
-    // the clear can take seconds: a copy of the game or a newer start made meanwhile must still stop the kit retry (the guard is the last look before the start)
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AGameStartedWhileTheLodgeFlagIsClearedHoldsTheKitRetry(bool newerStart)
-    {
-        using var pc = new Pc();
-        var fails = true;
-        pc.Direct = () => { var first = fails; fails = false; return first ? new(Exited(DirectMode.CouldNotConnect)) : pc.Session(200); };
-        var b = pc.Bridge();
-        b.LodgePatchesChanged += async (_, _) =>
-        {
-            await Task.Delay(30);
-            if (newerStart) Assert.True(b.StartGame("srv://x").Ok); else pc.Running = true;
-        };
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal(newerStart ? 2 : 1, pc.Starts.Count);  // the direct start (and the player's own newer one), no kit retry on top
-    }
-
     [Fact]
-    public async Task AClearThatTheServerDoesNotTakeInTimeDoesNotStopTheKitRetry()
-    {
-        using var pc = new Pc { Direct = () => { GameProcess.LodgePatches = true; return new(Exited(DirectMode.CouldNotConnect)); }, LodgeClearWithin = TimeSpan.FromMilliseconds(50) };
-        var log = new GooseCallTests.Lines();
-        var b = pc.Bridge(log: log);
-        var asked = 0;
-        b.LodgePatchesChanged += (_, _) => { asked++; return new TaskCompletionSource().Task; };  // never answered
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);  // started anyway
-        Assert.Equal(1, asked);
-        Assert.Contains(log.Seen, l => l.Contains("did not take the lodge flag"));
-    }
-
-    [Fact]
-    public async Task ADirectGameThatNeverOpensAWindowIsEndedNotMarkedAndNotStartedAgainWithTheKit()
+    public async Task ADirectGameThatNeverOpensAWindowIsEndedAndNotStartedAgain()
     {
         var ended = false;
         using var pc = new Pc { Direct = () => new(new GameProcess(() => false, () => ended ? 1 : null)) };
@@ -372,7 +245,6 @@ public class DirectStartTests
         var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
         Assert.Equal(("nowindow", null), (exit.Cause, exit.Direct));
         Assert.Equal(["direct:" + Host], pc.Starts); // no second start
-        Assert.Null(pc.Prefs.DirectFailed); // the game never got as far as the connection: nothing is learned of it
     }
 
     // #1217 with #1215: a game the watch ended for showing no window exits 1 too, in the netlog's network start-up: it is told as nowindow, never as a router close
@@ -389,7 +261,7 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task AFallbackGameWithoutSteamThatQuitsWithoutAWindowIsNotMarkedNorStartedAgainWithTheKit()
+    public async Task AFallbackGameWithoutSteamThatQuitsWithoutAWindowHasNoConnectionVerdict()
     {
         // the start with Steam quits with 16010, the direct fallback without Steam quits by itself with the could-not-connect code and never showed a window
         var tries = 0;
@@ -397,20 +269,19 @@ public class DirectStartTests
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
-        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts); // no start with the kit
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.Null(exit.Direct); // the dialog does not say that the next starts use the old setup
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts); // no third start
+        Assert.Null(exit.Direct); // it never got as far as the connection: the dialog does not say it could not connect
         Assert.Equal("connect", exit.Cause);
     }
 
     [Fact]
-    public async Task WithoutTheKitAFailedDirectStartStaysDirectAndTellsWhetherTheServerAnswers()
+    public async Task AFailedDirectStartTellsWhetherTheServerAnswersTheLauncher()
     {
         var answers = true;
-        using var pc = new Pc { Kit = false, Direct = () => new(Exited(DirectMode.CouldNotConnect)), Read = () => Task.FromResult(answers) };
+        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)), Read = () => Task.FromResult(answers) };
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal("setup", (await b.WhenGameExitsAsync())!.Direct); // the server answers the launcher: the old setup is offered
+        Assert.Equal("online", (await b.WhenGameExitsAsync())!.Direct); // the server answers the launcher: the game could not reach it
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
         answers = false;
@@ -428,10 +299,10 @@ public class DirectStartTests
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(1, reads);
-        announced = null; // the operator turns it off: the very next start uses the kit
-        Assert.True(b.StartGame("srv://x").Ok);
+        announced = null; // the operator turns it off: the very next start fails
+        Assert.Equal("Launch.NoDirect", b.StartGame("srv://x").Error);
         Assert.Equal(2, reads);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(["direct:" + Host], pc.Starts);
 
         // a server that does not answer: the saved name is used
         using var down = new Pc { Read = () => throw new HttpRequestException("no route") };
@@ -440,92 +311,14 @@ public class DirectStartTests
     }
 
     [Fact]
-    public void TheStartsDecisionAlsoDecidesItsSetupCheck()
+    public async Task ASlowCouldNotConnectExitOpensTheDialogAfterTheEarlyWindow()
     {
-        using var pc = new Pc();
-        // the dashboard's view says kit (and the kit is not ready); the start, decided direct, is not held by it
-        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => "Kit.NoHosts", _ => false, blocks: () => [], direct: _ => false);
-        Assert.True(pc.Bridge(checks: checks).StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host], pc.Starts);
-    }
-
-    [Fact]
-    public void TheFirstFailureHoldsFor24HoursAndALauncherUpdateOrADirectSessionThatLastedClearsIt()
-    {
-        using var pc = new Pc();
-        var mode = pc.Mode();
-        Assert.False(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromSeconds(40)).Connected); // a slow connect failure (the game's connect and receive time-outs are 30 and 60 s) marks it too
-        Assert.Equal("the last direct start could not connect", mode.KitReason(pc.Exe));
-        pc.Now = T0 + TimeSpan.FromHours(23);
-        Assert.NotNull(mode.KitReason(pc.Exe));
-        pc.Now = T0 + TimeSpan.FromHours(24);
-        Assert.Null(mode.KitReason(pc.Exe));
-
-        pc.Now = T0;
-        mode.Fail();
-        pc.Version = "1.0.1";
-        Assert.Null(pc.Mode().KitReason(pc.Exe));
-        Assert.Null(pc.Prefs.DirectFailed);
-
-        mode = pc.Mode();
-        mode.Fail();
-        Assert.Null(mode.Ended(0, TimeSpan.FromMinutes(4)).Connected);
-        Assert.NotNull(mode.KitReason(pc.Exe));
-        Assert.Null(mode.Ended(0, TimeSpan.FromMinutes(6)).Connected);
-        Assert.Null(mode.KitReason(pc.Exe));
-        // the could-not-connect code after a session that lasted is no failure of the connection: it clears the mark
-        mode.Fail();
-        Assert.Null(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromMinutes(6)).Connected);
-        Assert.Null(mode.KitReason(pc.Exe));
-    }
-
-    [Fact]
-    public void ASecondFailureWithNoDirectSessionBetweenHoldsSevenDays()
-    {
-        using var pc = new Pc();
-        var mode = pc.Mode();
-        mode.Fail();
-        pc.Now = T0 + TimeSpan.FromHours(25);
-        Assert.Null(mode.KitReason(pc.Exe)); // the first hold is over: one more direct try
-        Assert.False(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromSeconds(3)).Connected);
-        pc.Now = T0 + TimeSpan.FromHours(25) + TimeSpan.FromDays(7) - TimeSpan.FromMinutes(1);
-        Assert.NotNull(mode.KitReason(pc.Exe));
-        pc.Now = T0 + TimeSpan.FromHours(25) + TimeSpan.FromDays(7);
-        Assert.Null(mode.KitReason(pc.Exe));
-        // a session that lasted resets the count: the next failure holds 24 hours again
-        Assert.Null(mode.Ended(0, TimeSpan.FromMinutes(6)).Connected);
-        mode.Fail();
-        pc.Now += TimeSpan.FromHours(24);
-        Assert.Null(mode.KitReason(pc.Exe));
-    }
-
-    [Fact]
-    public void AnotherAnnouncedNameClearsTheMark()
-    {
-        using var pc = new Pc();
-        var mode = pc.Mode();
-        mode.Fail();
-        mode.Fail();
-        mode.Announce("play2.example.test");
-        Assert.Null(mode.KitReason(pc.Exe));
-        Assert.Equal((null, 0), (pc.Prefs.DirectFailed, pc.Prefs.DirectFailures));
-        // the switch turned off and on with the same name keeps it
-        mode.Fail();
-        mode.Announce(null);
-        mode.Announce("play2.example.test");
-        Assert.NotNull(mode.KitReason(pc.Exe));
-    }
-
-    [Fact]
-    public async Task ASlowCouldNotConnectExitWithoutTheKitMarksTheFailureAndTheDialogSaysSo()
-    {
-        using var pc = new Pc { Kit = false, Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
+        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
         var b = pc.Bridge(earlyWithin: TimeSpan.Zero); // the exit comes after the early window
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = await b.WhenGameExitsAsync();
         Assert.False(exit!.Early);
-        Assert.Equal("setup", exit.Direct);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        Assert.Equal("online", exit.Direct);
     }
 
     [Fact]
@@ -597,40 +390,15 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task TheIncidentReplayIsMarkedAndStartsAgainWithTheKitExactlyOnce()
+    public async Task TheIncidentReplayOpensTheCouldNotConnectDialog()
     {
-        // the game's connect request answered with status 0, its local error page, exit 0 within seconds; the kit is set up
-        using var pc = new Pc();
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge(pc.Reports());
-        Assert.True(b.StartGame("srv://x").Ok);
-        var exit = await b.WhenGameExitsAsync();
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal(pc.Args[0], pc.Args[1]); // the same server and number
-        Assert.Equal("Launch.DirectRetry", b.StartNote);
-        var runs = pc.History.Load();
-        Assert.Equal(("direct", "false", "netlog status 0"), (runs[0].Connection, runs[0].Connected, runs[0].ConnectEvidence));
-        Assert.Equal(("kit", null), (runs[1].Connection, runs[1].Connected)); // the kit start is not judged: never a third start
-        Assert.Null(exit!.Direct);
-        Assert.Contains("\"trigger\": \"short\"", await pc.SentReport());
-        // the next start has no note of its own yet
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Null(b.StartNote);
-        Assert.Equal(3, pc.Starts.Count);
-    }
-
-    [Fact]
-    public async Task TheIncidentReplayWithoutTheKitOpensTheCouldNotConnectDialog()
-    {
-        using var pc = new Pc { Kit = false, Read = () => Task.FromResult(true) };
+        using var pc = new Pc { Read = () => Task.FromResult(true) };
         pc.Direct = () => pc.Session(0);
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = await b.WhenGameExitsAsync();
-        Assert.Equal(("setup", true), (exit!.Direct, exit.Early));
+        Assert.Equal(("online", true), (exit!.Direct, exit.Early));
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Null(b.StartNote);
     }
 
     // #1217: the game looks for the router in CGameStateNetworkStartup (up to ~30 s, the window not responding) and the player closes it there
@@ -677,23 +445,22 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task AConnectedSessionIsNotMarked()
+    public async Task AConnectedSessionHasNoDialog()
     {
         using var pc = new Pc { Probe = _ => Task.FromResult(new Preflight(true, "HTTP 404")) };
         pc.Direct = () => pc.Session(200, 0, Hunted);
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
-        Assert.Null(pc.Prefs.DirectFailed);
         Assert.Equal(["direct:" + Host], pc.Starts);
         var run = Assert.Single(pc.History.Load());
         Assert.Equal(("true", "netlog status 200", true, "reachable: HTTP 404"), (run.Connected, run.ConnectEvidence, run.QuitCleanly, run.Preflight));
         Assert.Null(run.Trigger);
     }
 
-    // #1150: the game's connect result read from its memory (no netlog here): status 0 with the Windows error is logged at once, recorded with the PC's WinHTTP setup, and decides; the kit starts once, as with the netlog
+    // #1150: the game's connect result read from its memory (no netlog here): status 0 with the Windows error is logged at once, recorded with the PC's WinHTTP setup, and decides
     [Fact]
-    public async Task TheGamesConnectErrorIsLoggedRecordedAndTheKitStartsOnce()
+    public async Task TheGamesConnectErrorIsLoggedAndRecordedWithTheWinHttpSetup()
     {
         using var pc = new Pc();
         pc.Direct = () => new(new GameConnectTests.Fake(0, 12175).Game());
@@ -701,13 +468,10 @@ public class DirectStartTests
         var b = pc.Bridge(log: log);
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        Assert.Equal(["direct:" + Host], pc.Starts);
         var runs = pc.History.Load();
         Assert.Equal(("false", "game memory status 0, Windows error 12175 (secure failure)"), (runs[0].Connected, runs[0].ConnectEvidence));
         Assert.Equal((0, "12175 secure failure", Pc.WinHttp), (runs[0].ConnectStatus, runs[0].ConnectError, runs[0].WinHttp));
-        Assert.Equal(((int?)null, (string?)null, (string?)null), (runs[1].ConnectStatus, runs[1].ConnectError, runs[1].WinHttp));
-        Assert.Equal(0, pc.KitMemory.Reads); // the kit's game is never read
         Assert.Equal(1, pc.WinHttpCalls);
         Assert.Contains("\"connect_error\": \"12175 secure failure\"", File.ReadAllText(Path.Combine(pc.Folder, "runs.json")));
         Assert.Contains("The game's connect: status 0, Windows error 12175 (secure failure)", log.Seen);
@@ -724,7 +488,6 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Null(pc.Prefs.DirectFailed);
         var run = Assert.Single(pc.History.Load());
         Assert.Equal(("true", "game memory status 200", 200, (string?)null, (string?)null), (run.Connected, run.ConnectEvidence, run.ConnectStatus, run.ConnectError, run.WinHttp));
         Assert.Equal(0, pc.WinHttpCalls);
@@ -753,7 +516,7 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.True(fake.Reads > 0);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(["direct:" + Host], pc.Starts);
         var run = pc.History.Load()[0];
         Assert.Equal(("false", "netlog status 0", (int?)null, (string?)null, Pc.WinHttp), (run.Connected, run.ConnectEvidence, run.ConnectStatus, run.ConnectError, run.WinHttp));
         Assert.Contains(log.Seen, l => l.StartsWith("The game's connect result was not read", StringComparison.Ordinal));
@@ -799,13 +562,12 @@ public class DirectStartTests
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        Assert.Equal(["direct:" + Host], pc.Starts);
         var run = pc.History.Load()[0];
         Assert.Equal(("false", "exit code 16002 (game memory status 200)", 200), (run.Connected, run.ConnectEvidence, run.ConnectStatus));
     }
 
-    // a short session whose answer line the game lost, its read 200, ended without 16002: connected, nothing marked or started again
+    // a short session whose answer line the game lost, its read 200, ended without 16002: connected
     [Fact]
     public async Task ALostAnswerLineWithARead200IsConnected()
     {
@@ -819,7 +581,6 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Null(pc.Prefs.DirectFailed);
         Assert.Equal(("true", "game memory status 200"), (pc.History.Load()[0].Connected, pc.History.Load()[0].ConnectEvidence));
     }
 
@@ -850,21 +611,14 @@ public class DirectStartTests
     [InlineData(0, "closed")]
     public async Task AGameThatNeverReachedTheNetworkIsNoConnectionFailure(int code, string cause)
     {
-        // no netlog of this start: the game never tried; its own cause dialog decides, nothing is marked or started again
-        using var bare = new Pc { Kit = false, Read = () => Task.FromResult(true), Direct = () => new(Exited(code)) };
+        // no netlog of this start: the game never tried; its own cause dialog decides
+        using var bare = new Pc { Read = () => Task.FromResult(true), Direct = () => new(Exited(code)) };
         var b = bare.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = await b.WhenGameExitsAsync();
         Assert.Equal((null, cause), (exit!.Direct, exit.Cause));
-        Assert.Null(bare.Prefs.DirectFailed);
         Assert.Equal("unknown", bare.History.Load()[^1].Connected);
-
-        using var kit = new Pc { Direct = () => new(Exited(code)) };
-        b = kit.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host], kit.Starts);
-        Assert.Null(kit.Prefs.DirectFailed);
+        Assert.Equal(["direct:" + Host], bare.Starts);
     }
 
     [Fact]
@@ -876,7 +630,6 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Null(pc.Prefs.DirectFailed);
     }
 
     [Fact]
@@ -889,127 +642,10 @@ public class DirectStartTests
     }
 
     [Fact]
-    public void ALongSessionWhoseAnswerLineWasLostIsNotMarked()
+    public void ALongSessionWhoseAnswerLineWasLostIsNotAFailure()
     {
-        using var pc = new Pc();
-        var mode = pc.Mode();
-        Assert.Null(mode.Ended(0, TimeSpan.FromMinutes(6), (true, null)).Connected);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.False(mode.Ended(0, TimeSpan.FromMinutes(4), (true, null)).Connected);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-    }
-
-    [Fact]
-    public async Task TheStartAgainKeepsSteam()
-    {
-        using var pc = new Pc { Steam = true };
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Contains(" /steam", pc.Args[1]);
-        Assert.Equal(pc.Args[0], pc.Args[1]);
-        Assert.Equal("steam", pc.History.Load()[^1].Mode);
-    }
-
-    [Fact]
-    public async Task TheExitedGameStillListedIsNoOtherCopy()
-    {
-        // the real path: one click (StartGame with Steam, then the UI's watch, ModalService.GameStarted's WhenGameExitsAsync); Windows still lists the exited game by name while the launcher holds its handle
-        using var pc = new Pc { Steam = true, Zombies = true };
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal("Launch.DirectRetry", b.StartNote);
-    }
-
-    [Fact]
-    public async Task OnlyACopyStartedAfterTheGameEndedHoldsTheStartAgain()
-    {
-        // two helpers of the game's browser (the same exe name, started with it) outlive it by a moment: no other copy
-        using var pc = new Pc { Zombies = true, Helpers = 2 };
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-
-        // the same, and a copy started after the game ended: it is not started again
-        using var other = new Pc { Zombies = true, Helpers = 2 };
-        other.Direct = () => other.Session(0);
-        b = other.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        other.Running = true;
-        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
-        Assert.Equal(["direct:" + Host], other.Starts);
-    }
-
-    [Fact]
-    public async Task NoStartAgainWhenTheGameRunsAlready()
-    {
-        using var pc = new Pc();
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        pc.Running = true; // the player started it again himself
-        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
-        Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-    }
-
-    [Fact]
-    public async Task NoStartAgainAfterANewerStart()
-    {
-        using var pc = new Pc();
-        LauncherBridge b = null!;
-        var first = true;
-        // while the first game ends, the player starts the game again from the launcher
-        pc.Direct = () =>
-        {
-            var session = pc.Session(0);
-            if (!first) return session;
-            first = false;
-            return new(new GameProcess(() => true, () => { if (pc.Starts.Count == 1) Assert.True(b.StartGame("srv://x").Ok); return 0; }));
-        };
-        b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
-    }
-
-    [Fact]
-    public async Task AManualStartMadeWhileTheRetryDecidesHoldsIt()
-    {
-        // the player clicks Start as soon as the failed game closes; his start's switch read takes its time while the watch decides
-        var reading = new TaskCompletionSource();
-        var release = new TaskCompletionSource();
-        var reads = 0;
-        using var pc = new Pc();
-        pc.Read = async () =>
-        {
-            if (Interlocked.Increment(ref reads) == 2)
-            {
-                reading.SetResult();
-                await release.Task;
-            }
-            return true;
-        };
-        pc.Direct = () =>
-        {
-            pc.Session(0);
-            return new(new GameProcess(() => true, () => reading.Task.IsCompleted ? 0 : null)); // ends once the manual start is under way
-        };
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        var watch = b.WhenGameExitsAsync();
-        var manual = Task.Run(() => b.StartGame("srv://x"), TestContext.Current.CancellationToken);
-        await watch;
-        release.SetResult();
-        Assert.True((await manual).Ok);
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts); // one game: the player's
+        Assert.Null(DirectMode.Verdict((true, null), 0, TimeSpan.FromMinutes(6)).Connected);
+        Assert.False(DirectMode.Verdict((true, null), 0, TimeSpan.FromMinutes(4)).Connected);
     }
 
     [Theory]
@@ -1028,40 +664,13 @@ public class DirectStartTests
         var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
-        Assert.Equal(connected == false ? ["direct:" + Host, "kit"] : ["direct:" + Host], pc.Starts);
-        Assert.Equal(connected == false ? T0 : null, pc.Prefs.DirectFailed);
-    }
-
-    [Fact]
-    public async Task ARunOverFiveMinutesIsMarkedButNotStartedAgain()
-    {
-        // a game left on its error page for an hour, closed by the player: retryWithin zero stands for the 5 minutes run out
-        using var pc = new Pc();
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge(retryWithin: TimeSpan.Zero);
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
         Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
     }
 
     [Fact]
-    public async Task NoStartAgainWhenThePlayerClosedTheGame()
+    public async Task TheStartDoesNotWaitForThePreflight()
     {
-        using var pc = new Pc();
-        pc.Direct = () => pc.Session(0);
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.True((await b.CloseGameAsync()).Ok); // "Close the game"
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed); // the session did not connect: marked all the same
-    }
-
-    [Fact]
-    public async Task WithoutTheKitTheStartDoesNotWaitForThePreflight()
-    {
-        using var pc = new Pc { Kit = false, PreflightWithin = TimeSpan.FromSeconds(30) };
+        using var pc = new Pc { PreflightWithin = TimeSpan.FromSeconds(30) };
         pc.Probe = _ => new TaskCompletionSource<Preflight>().Task; // never answers
         var b = pc.Bridge();
         Assert.True((await Task.Run(() => b.StartGame("srv://x")).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Ok);
@@ -1071,36 +680,16 @@ public class DirectStartTests
     }
 
     [Fact]
-    public void ADirectSessionOverFiveMinutesClearsTheMarkWhenItConnectedAndMarksItWhenItDidNot()
-    {
-        using var pc = new Pc();
-        var mode = pc.Mode();
-        mode.Fail();
-        Assert.True(mode.Ended(0, TimeSpan.FromMinutes(6), (true, 200)).Connected);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.False(mode.Ended(0, TimeSpan.FromMinutes(6), (true, 0)).Connected);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-    }
-
-    [Fact]
-    public async Task AnUnreachableDirectHostUsesTheKitWhenItIsSetUpAndStaysDirectWithoutIt()
+    public async Task AnUnreachableDirectHostStaysDirectAndTheReportRecordsWhy()
     {
         static Task<Preflight> Unreachable(string _) => throw new HttpRequestException(HttpRequestError.NameResolutionError, null, new System.Net.Sockets.SocketException(11001));
         const string Recorded = "unreachable: HttpRequestException(NameResolutionError)/SocketException 11001";
-        using var kit = new Pc { Probe = Unreachable };
-        var b = kit.Bridge();
+        using var pc = new Pc { Probe = Unreachable };
+        var b = pc.Bridge();
         Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["kit"], kit.Starts);
-        Assert.Null(kit.Prefs.DirectFailed); // no failure mark
+        Assert.Equal(["direct:" + Host], pc.Starts); // the game may get through where the launcher did not
         await b.WhenGameExitsAsync();
-        Assert.Equal(("kit", Recorded), (kit.History.Load()[^1].Connection, kit.History.Load()[^1].Preflight));
-
-        using var bare = new Pc { Kit = false, Probe = Unreachable };
-        b = bare.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host], bare.Starts); // the game may get through where the launcher did not
-        await b.WhenGameExitsAsync();
-        Assert.Equal(("direct", Recorded), (bare.History.Load()[^1].Connection, bare.History.Load()[^1].Preflight));
+        Assert.Equal(("direct", Recorded), (pc.History.Load()[^1].Connection, pc.History.Load()[^1].Preflight));
 
         // a TLS failure names its Windows error, never a message
         Assert.Equal("HttpRequestException(SecureConnectionError)/AuthenticationException/Win32Exception 2148074277", DirectMode.Failure(new HttpRequestException(HttpRequestError.SecureConnectionError, "at a host",
@@ -1108,71 +697,19 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task ASlowPreflightRunsBesideTheSwitchReadAndHoldsTheStartNoLongerThanItsTimeOut()
+    public async Task ASlowPreflightRunsBesideTheSwitchReadAndEndsAtItsTimeOut()
     {
         var probed = new TaskCompletionSource();
         var beside = false;
         using var pc = new Pc { PreflightWithin = TimeSpan.FromMilliseconds(50) };
         pc.Probe = _ => { probed.TrySetResult(); return new TaskCompletionSource<Preflight>().Task; }; // never answers
-        pc.Read = async () => { beside = await Task.WhenAny(probed.Task, Task.Delay(TimeSpan.FromSeconds(5))) == probed.Task; return true; };
+        pc.Read = async () => { beside = await Task.WhenAny(probed.Task, Task.Delay(TimeSpan.FromSeconds(5))) == probed.Task; await Task.Delay(300); return true; }; // the pre-flight has timed out when the read ends
         var b = pc.Bridge();
         Assert.True((await Task.Run(() => b.StartGame("srv://x")).WaitAsync(TimeSpan.FromSeconds(10))).Ok);
         Assert.True(beside);
-        Assert.Equal(["kit"], pc.Starts); // no answer in time: unreachable
+        Assert.Equal(["direct:" + Host], pc.Starts); // no answer in time: unreachable, the start stays direct
         await b.WhenGameExitsAsync();
         Assert.Equal("unreachable: TimeoutException", pc.History.Load()[^1].Preflight);
-    }
-
-    [Fact]
-    public async Task ABlockedSetupCheckLeavesTheFailedDirectSessionToTheDialog()
-    {
-        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
-        var mode = pc.Mode();
-        // the kit is set up but another program holds port 443: the start again with the kit cannot be made
-        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
-            direct: g => mode.KitReason(g.ClientExe) is null);
-        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
-            poll: TimeSpan.FromMilliseconds(1), direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
-        Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
-    }
-
-    [Fact]
-    public async Task AFirst12007WithABlockedSetupCheckSaysNothingAndASecondOneSaysTheNextStartUsesTheKit()
-    {
-        using var pc = new Pc { Probe = _ => Reached, Direct = () => new(new GameConnectTests.Fake(0, 12007).Game()) };
-        var mode = pc.Mode();
-        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
-            direct: g => mode.KitReason(g.ClientExe) is null);
-        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
-            poll: TimeSpan.FromMilliseconds(1), connectEvery: TimeSpan.FromMilliseconds(1), direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
-        // the kit start cannot be made, but nothing is marked: no word of the old setup, the next start is direct
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.Null(mode.KitReason(pc.Exe));
-        // a second one within the day is marked: the next start does use it
-        pc.Now = T0 + TimeSpan.FromHours(1);
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
-        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
-    }
-
-    [Fact]
-    public void TheKitStartAfterARefusedPatchRunsTheSetupCheckAgain()
-    {
-        using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
-        var mode = pc.Mode();
-        // the kit is set up but another program holds port 443: only a kit start is blocked by it
-        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
-            direct: g => mode.KitReason(g.ClientExe) is null);
-        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
-            direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
-        Assert.Equal("Check.Setup.Port", b.StartGame("srv://x").Error);
-        Assert.Equal(["direct:" + Host], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
     }
 
     [Theory]
@@ -1185,33 +722,10 @@ public class DirectStartTests
         pc.Prefs.DirectHost = name;
         var mode = pc.Mode();
         Assert.Null(mode.Announced);
-        Assert.Equal("the announced name is not a plain host name", mode.KitReason(pc.Exe));
-        Assert.True(pc.Bridge().StartGame("srv://x").Ok);
-        Assert.Equal(["kit"], pc.Starts);
+        Assert.Equal(("the announced name is not a plain host name", "Launch.NoDirect"), mode.Refusal(pc.Exe));
+        Assert.Equal("Launch.NoDirect", pc.Bridge().StartGame("srv://x").Error);
+        Assert.Empty(pc.Starts);
         Assert.Equal(name, mode.Describe(pc.Exe).Host); // the report still names what the server sent
-    }
-
-    [Fact]
-    public async Task TheBridgeTellsTheNextConnectionAndWhyAsTheProblemReportDoes()
-    {
-        using var pc = new Pc();
-        var bridge = pc.Bridge();
-        Assert.Equal(("direct", "the server announces it"), await bridge.NextConnectionAsync());
-        (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
-        Assert.Equal(("kit", "the player chose the old connection setup"), await bridge.NextConnectionAsync());
-    }
-
-    [Fact]
-    public async Task AFreshInstallTellsTheNextConnectionAfterReadingTheAnnouncement()
-    {
-        using var pc = new Pc();
-        pc.Prefs.DirectHost = null;  // nothing saved yet: the first launch comes before the first read
-        pc.Read = () => { pc.Prefs.DirectHost = Host; return Task.FromResult(true); };
-        Assert.Equal(("direct", "the server announces it"), await pc.Bridge().NextConnectionAsync());
-        // a server that does not announce it still says so
-        pc.Prefs.DirectHost = null;
-        pc.Read = () => Task.FromResult(true);
-        Assert.Equal(("kit", "the server does not announce it"), await pc.Bridge().NextConnectionAsync());
     }
 
     [Fact]
@@ -1222,7 +736,7 @@ public class DirectStartTests
         pc.Prefs.DirectHost = null;
         Assert.Equal<long?>(7, await InstallChecks.FetchBuild(Reply(HttpStatusCode.OK, "{\"build\": 7, \"direct_host\": \"" + Host + "\"}"), direct: mode));
         Assert.Equal(Host, mode.Announced);
-        Assert.Null(mode.KitReason(pc.Exe));
+        Assert.Null(mode.Refusal(pc.Exe));
         // the server does not answer, or answers nothing readable: the saved name is used
         foreach (var (code, body) in new[] { (HttpStatusCode.InternalServerError, "{}"), (HttpStatusCode.OK, "not json"), (HttpStatusCode.OK, "[1]") })
         {
@@ -1234,7 +748,7 @@ public class DirectStartTests
         // a reply without the field: off
         Assert.Equal<long?>(7, await InstallChecks.FetchBuild(Reply(HttpStatusCode.OK, "{\"build\": 7}"), direct: mode));
         Assert.Null(pc.Prefs.DirectHost);
-        Assert.Equal("the server does not announce it", mode.KitReason(pc.Exe));
+        Assert.Equal(("the server does not announce it", "Launch.NoDirect"), mode.Refusal(pc.Exe));
     }
 
     [Fact]
@@ -1257,22 +771,6 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task TheSetupCheckDoesNotBlockADirectStart()
-    {
-        using var pc = new Pc();
-        InstallChecks Checks(bool direct) => new(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => "Kit.NoHosts", _ => false, blocks: () => [], direct: _ => direct);
-        var ok = (await Checks(true).RunAsync(false)).Single(c => c.Id == "setup");
-        Assert.Equal(("ok", "direct"), (ok.Level, ok.Args!["connection"]));
-        var blocked = (await Checks(false).RunAsync(false)).Single(c => c.Id == "setup");
-        Assert.Equal(("block", "Kit.NoHosts", "setup"), (blocked.Level, blocked.Text, blocked.Fix));
-        // and the start goes on directly
-        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: Checks(true), startWithSteam: () => false,
-            direct: pc.Mode(), startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return new(Exited(0)); });
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host], pc.Starts);
-    }
-
-    [Fact]
     public void TheReportSaysTheModeTheAnnouncedNameAndTheExeHash()
     {
         using var pc = new Pc();
@@ -1288,48 +786,6 @@ public class DirectStartTests
         Assert.Contains($"\"exe_sha256\": \"{LogLock.Known.ExeSha256}\"", json);
     }
 
-    [Fact]
-    public void TheOldConnectionBoxIsLoggedKeptForItsVersionAndClearedOnceByAnother()
-    {
-        var log = new GooseCallTests.Lines();
-        using var pc = new Pc { Log = log };
-        var mode = pc.Mode();
-        mode.Ended(0, TimeSpan.FromMinutes(6), (true, 200));
-        pc.Prefs.OldConnection = true;
-        mode.OldConnectionSaved(false, true);
-        Assert.Contains(log.Seen, l => l.Contains("box was ticked") && l.Contains("true, netlog status 200"));
-        Assert.Equal("1.0.0", pc.Prefs.OldConnectionVersion);
-        // the same version keeps it, in this run and in the next
-        Assert.Equal("the player chose the old connection setup", mode.KitReason(pc.Exe));
-        Assert.Equal("the player chose the old connection setup", pc.Mode().KitReason(pc.Exe));
-        mode.OldConnectionSaved(true, true); // saved again with the box left ticked: no new line
-        Assert.Single(log.Seen, l => l.Contains("old connection setup box was"));
-
-        // another version clears it, once, with its line
-        pc.Version = "1.0.1";
-        var next = pc.Mode();
-        Assert.Null(next.KitReason(pc.Exe));
-        Assert.Equal((false, null), (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion));
-        Assert.Contains(log.Seen, l => l.Contains("ticked under launcher 1.0.0: cleared for 1.0.1"));
-        // the player ticks it again: it holds for that version; clearing it is logged too
-        pc.Prefs.OldConnection = true;
-        next.OldConnectionSaved(false, true);
-        Assert.NotNull(next.KitReason(pc.Exe));
-        pc.Prefs.OldConnection = false;
-        next.OldConnectionSaved(true, false);
-        Assert.Contains(log.Seen, l => l.Contains("box was cleared"));
-        Assert.Null(pc.Prefs.OldConnectionVersion);
-    }
-
-    [Fact]
-    public void ABoxTickedByALauncherThatDidNotRecordItsVersionIsClearedOnce()
-    {
-        using var pc = new Pc();
-        pc.Prefs.OldConnection = true; // as an older launcher.json has it
-        Assert.Null(pc.Mode().KitReason(pc.Exe));
-        Assert.False(pc.Prefs.OldConnection);
-    }
-
     static Func<string, Task<Preflight>> Probes(params Task<Preflight>[] answers)
     {
         var next = 0;
@@ -1339,57 +795,19 @@ public class DirectStartTests
     static readonly Task<Preflight> Never = new TaskCompletionSource<Preflight>().Task;
     static readonly Task<Preflight> Reached = Task.FromResult(new Preflight(true, "HTTP 200"));
 
-    [Fact]
-    public async Task APreflightThatTimesOutIsAskedOnceMoreAndOnlyATimeOutIs()
-    {
-        // the first request after the launcher opens is slow, the second gets through: direct
-        var calls = 0;
-        using var slow = new Pc { PreflightWithin = TimeSpan.FromMilliseconds(30) };
-        var probe = Probes(Never, Reached);
-        slow.Probe = h => { calls++; return probe(h); };
-        var plan = await slow.Mode().PlanAsync(slow.Exe);
-        Assert.Equal((Host, "reachable: HTTP 200", 2), (plan.Host, plan.Preflight, calls));
-
-        // the probe's own time-out (HttpClient) counts as one too
-        using var own = new Pc();
-        own.Probe = Probes(Task.FromResult(new Preflight(false, "TaskCanceledException/TimeoutException", true)), Reached);
-        Assert.Equal(Host, (await own.Mode().PlanAsync(own.Exe)).Host);
-
-        // two time-outs: the old setup
-        calls = 0;
-        using var twice = new Pc { PreflightWithin = TimeSpan.FromMilliseconds(30) };
-        twice.Probe = h => { calls++; return Never; };
-        plan = await twice.Mode().PlanAsync(twice.Exe);
-        Assert.Equal((null, DirectMode.Unreachable, "unreachable: TimeoutException", 2), (plan.Host, plan.Why, plan.Preflight, calls));
-
-        // another error is final at once, as before
-        calls = 0;
-        using var refused = new Pc();
-        refused.Probe = h => { calls++; return Task.FromResult(new Preflight(false, "SocketException 10061")); };
-        plan = await refused.Mode().PlanAsync(refused.Exe);
-        Assert.Equal((null, 1), (plan.Host, calls));
-    }
-
     /// <summary>A game that exited 0 after 8 s: its netlog has only the first line and the WinHTTP connection to the server, no connect request (the shape of a real report).</summary>
     const string NoConnectLine = "08:15:02.100\tLog initialized at local time: TZ(Romance Standard Time) 09:15:02.100 + Bias(-60)min = UTC\n08:15:02.900\tWINHTTP - Connected to server successfully\n";
 
     [Fact]
-    public void AnExitZeroSessionWithNoConnectRequestIsNotMarkedFailed()
+    public void AnExitZeroSessionWithNoConnectRequestIsNoFailure()
     {
-        using var pc = new Pc();
-        var mode = pc.Mode();
         var netlog = GameLog.Connect(NoConnectLine);
         Assert.Equal((false, (int?)null), netlog);
-        var verdict = mode.Ended(0, TimeSpan.FromSeconds(8), netlog);
-        Assert.Equal(new(null, "none"), verdict);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.Null(mode.KitReason(pc.Exe));
+        Assert.Equal(new(null, "none"), DirectMode.Verdict(netlog, 0, TimeSpan.FromSeconds(8)));
         // even a connect request that is there is no failure in a session shorter than the game's connect wait: the player may have closed it
-        Assert.Equal(new(null, "netlog connect without answer, under 30 seconds"), mode.Ended(0, TimeSpan.FromSeconds(8), (true, null)));
-        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Equal(new(null, "netlog connect without answer, under 30 seconds"), DirectMode.Verdict((true, null), 0, TimeSpan.FromSeconds(8)));
         // it outlived the wait without an answer: failed
-        Assert.Equal(new(false, "netlog connect without answer"), mode.Ended(0, TimeSpan.FromSeconds(31), (true, null)));
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        Assert.Equal(new(false, "netlog connect without answer"), DirectMode.Verdict((true, null), 0, TimeSpan.FromSeconds(31)));
     }
 
     [Fact]
@@ -1405,64 +823,6 @@ public class DirectStartTests
         File.WriteAllText(path, NoConnectLine + Netlog(0));
         File.SetLastWriteTimeUtc(path, new DateTime(2026, 3, 4, 12, 0, 20, DateTimeKind.Utc));
         Assert.Equal((true, (int?)0), GameLog.Connect(dir.Path, start));
-    }
-
-    static readonly ConnectResult NameNotResolved = new(0, 12007);
-
-    [Fact]
-    public void AFirst12007AfterAReachablePreflightMarksNothingAndASecondOneHolds()
-    {
-        const string Reachable = "reachable: HTTP 200";
-        var log = new GooseCallTests.Lines();
-        using var pc = new Pc { Log = log };
-        var mode = pc.Mode();
-        // still not connected (the old setup starts at once), but no hold
-        var first = mode.Ended(0, TimeSpan.FromSeconds(35), (false, null), NameNotResolved, Reachable);
-        Assert.Equal(new(false, "game memory status 0, Windows error 12007 (name not resolved)"), first);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.Null(mode.KitReason(pc.Exe));
-        Assert.Contains(log.Seen, l => l.Contains("12007") && l.Contains("stay direct"));
-        // a second one within the 24 hours is a failure as any other
-        pc.Now = T0 + TimeSpan.FromHours(2);
-        Assert.False(mode.Ended(0, TimeSpan.FromSeconds(35), (false, null), NameNotResolved, Reachable).Connected);
-        Assert.Equal(pc.Now, pc.Prefs.DirectFailed);
-        Assert.Equal("the last direct start could not connect", mode.KitReason(pc.Exe));
-
-        // past the window the next one is a first again; a session that lasted clears the record
-        using var later = new Pc();
-        var m = later.Mode();
-        m.Ended(0, TimeSpan.FromSeconds(35), null, NameNotResolved, Reachable);
-        later.Now = T0 + DirectMode.FailedKept;
-        m.Ended(0, TimeSpan.FromSeconds(35), null, NameNotResolved, Reachable);
-        Assert.Null(later.Prefs.DirectFailed);
-        m.Ended(0, TimeSpan.FromMinutes(6), (true, 200));
-        Assert.Null(later.Prefs.DirectNameLookup);
-
-        // no hold-free pass without a reachable pre-flight, nor for another error
-        foreach (var (read, preflight) in new (ConnectResult, string?)[] { (NameNotResolved, null), (NameNotResolved, "unreachable: TimeoutException"), (new(0, 12029), Reachable) })
-        {
-            using var other = new Pc();
-            Assert.False(other.Mode().Ended(0, TimeSpan.FromSeconds(35), null, read, preflight).Connected);
-            Assert.Equal(T0, other.Prefs.DirectFailed);
-        }
-    }
-
-    [Fact]
-    public async Task ASingle12007StartsAgainWithTheKitAndTheNextStartIsDirect()
-    {
-        using var pc = new Pc { Probe = _ => Reached };
-        pc.Direct = () => new(new GameConnectTests.Fake(0, 12007).Game());
-        var b = pc.Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        await b.WhenGameExitsAsync();
-        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
-        Assert.Null(pc.Prefs.DirectFailed);
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "kit", "direct:" + Host], pc.Starts);
-        await b.WhenGameExitsAsync();
-        // the second one within the day holds
-        Assert.Equal(["direct:" + Host, "kit", "direct:" + Host, "kit"], pc.Starts);
-        Assert.Equal(T0, pc.Prefs.DirectFailed);
     }
 
     static HttpClient Reply(HttpStatusCode code, string body) => new(new Stub(code, body)) { BaseAddress = new("https://server.example.test") };

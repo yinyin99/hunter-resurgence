@@ -6,8 +6,6 @@ public interface ILauncherBridge
     bool IsSteam { get; }
     /// <summary>The game the launcher started last has every lodge patch applied (the join, the mark and the far one): after a join the launcher says so to the server (<c>POST /auth/lodge_join</c>), which then lets the door page show this player the other players' lodges (#1311). The website never does.</summary>
     bool JoinsLodges => false;
-    /// <summary>The game of a start the launcher made again for the same launch URL (the player kit after a direct start that did not connect) is another process: its URL and whether it has every lodge patch (<see cref="JoinsLodges"/>): false before it starts (the first process's answer no longer holds), true afterwards only when it has them. The start of the replacement waits for the returned task (a short time at most).</summary>
-    event Func<string, bool, Task>? LodgePatchesChanged { add { } remove { } }
     /// <summary>Opens a folder in Explorer; a failure is a <see cref="Result"/> whose Error is a text key (<c>Settings.NoFolder</c>).</summary>
     /// <param name="kind">game, screenshots or logs</param>
     Result OpenFolder(string kind);
@@ -62,16 +60,12 @@ public interface ILauncherBridge
     bool WaitingForSteam { get; }
     /// <summary>Ends the wait at once: this start goes on without Steam.</summary>
     void StartWithoutSteam();
-    /// <summary>Raised when <see cref="WaitingForSteam"/>, <see cref="ClosingGame"/>, <see cref="LastStartMode"/> or <see cref="StartNote"/> changes (any thread).</summary>
+    /// <summary>Raised when <see cref="WaitingForSteam"/>, <see cref="ClosingGame"/>, or <see cref="LastStartMode"/> changes (any thread).</summary>
     event Action? StartStateChanged;
     /// <summary>The text key of what the launcher is closing now: <c>Launch.ClosingPrevious</c> while a start waits for a game without a window to exit, <c>Launch.Closing</c> while <see cref="CloseGameAsync"/> works; null otherwise. Raises <see cref="StartStateChanged"/>.</summary>
     string? ClosingGame => null;
     /// <summary>"steam" or "nosteam" for the last start, null before any. A start that quit with 16010 (Steam missing) and was tried again reads "nosteam".</summary>
     string? LastStartMode { get; }
-    /// <summary>A text key the start's note line shows instead of the Steam one: <c>Launch.DirectRetry</c> once a direct session that could not connect was started again with the old connection setup; null until then, and again at the next start.</summary>
-    string? StartNote => null;
-    /// <summary>The connection the next start is expected to use and why, as the problem report tells it (<c>Mode</c> <c>direct</c> or <c>kit</c>); <c>POST /auth/launch</c> sends both so the server keeps the reason with the hunt (#1489). Reads the server's announcement of the direct host first, as the start does (#1499). Null: unknown (the website, a launcher without a game).</summary>
-    Task<(string Mode, string Why)?> NextConnectionAsync() => Task.FromResult<(string Mode, string Why)?>(null);
     /// <summary>Builds the problem report zip (never throws; a missing file is listed as missing).</summary>
     Task<ProblemReport> BuildReportAsync(string trigger);
     /// <summary>Sends a built report to the community server.</summary>

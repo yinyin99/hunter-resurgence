@@ -26,11 +26,9 @@ public sealed class LauncherEnvTests : IDisposable
     }
 
     [Fact]
-    public void TheEnvironmentHasOneKitAndOneInstallCheckAndAServerWithoutHttpsHasNoKit()
+    public void TheEnvironmentHasOneInstallCheckAndOneDirectMode()
     {
         var env = Env(out _);
-        Assert.Same(env.Kit, env.Kit);
-        Assert.False(env.Kit.Available); // the kit needs an https server_url
         Assert.Same(env.Checks, env.Checks);
         Assert.Same(env.Direct, env.Direct);
     }

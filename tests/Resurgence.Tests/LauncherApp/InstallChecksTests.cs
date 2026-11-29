@@ -14,7 +14,7 @@ public class InstallChecksTests
 {
     const long Gb = 1L << 30;
 
-    static readonly string[] Ids = ["game", "version", "files", "exe", "path", "steam", "setup", "windows", "disk", "display", "running", "dlls"];
+    static readonly string[] Ids = ["game", "version", "files", "exe", "path", "steam", "windows", "disk", "display", "running", "dlls"];
 
     /// <summary>A fictional install: the exe in a subfolder and the archive set under game\archives.</summary>
     static GameInstall Game(TempDir t, bool archives = true)
@@ -30,11 +30,11 @@ public class InstallChecksTests
 
     static string Manifest(long build, int flags = 4) => $"\"AppState\"\n{{\n\t\"appid\"\t\t\"1\"\n\t\"StateFlags\"\t\t\"{flags}\"\n\t\"buildid\"\t\t\"{build}\"\n}}\n";
 
-    static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, string? setup = null, bool running = false, Func<string, bool>? network = null,
-        string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, Func<int, string?>? ports = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
-        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<bool, bool>? forwarder = null) =>
-        new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), () => setup, _ => running, _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
-            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], ports, installed is { } i ? () => i : null, clean, screen, startWithSteam, forwarderDown: forwarder);
+    static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, bool running = false, Func<string, bool>? network = null,
+        string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
+        ScreenProbes? screen = null, Func<bool>? startWithSteam = null) =>
+        new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), _ => running, _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
+            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean, screen, startWithSteam);
 
     static readonly (int, int, int)[] Offered = [(1360, 768, 60), (1920, 1080, 60)];
     static readonly DisplayAdapter RealGpu = new("Fictional GPU", true, true, true);
@@ -77,7 +77,7 @@ public class InstallChecksTests
         {
             var all = await Make(none).RunAsync(true);
             Assert.Equal(("game", "block", "Check.Game.NotFound", "choose-folder"), (all[0].Id, all[0].Level, all[0].Text, all[0].Fix));
-            Assert.All(all.Skip(1).Where(r => r.Id is not ("steam" or "setup")), r => Assert.Equal("ok", r.Level));
+            Assert.All(all.Skip(1).Where(r => r.Id is not "steam"), r => Assert.Equal("ok", r.Level));
         }
     }
 
@@ -128,9 +128,9 @@ public class InstallChecksTests
         var root = Path.Combine(steamapps, "common", "Game");
         var exe = Path.Combine(root, "client.exe");
         Files.Touch(exe);
-        var c = new InstallChecks(() => new(root, exe), "1", () => Task.FromResult<long?>(200), () => true, () => null, _ => false, blocks: () => []);
+        var c = new InstallChecks(() => new(root, exe), "1", () => Task.FromResult<long?>(200), () => true, _ => false, blocks: () => []);
         Assert.Equal("Check.Version.Old", (await Check(c, "version")).Text);
-        Assert.Equal("ok", (await Check(new InstallChecks(() => new(root, exe), "2", () => Task.FromResult<long?>(200), () => true, () => null, _ => false, blocks: () => []), "version")).Level); // another app's manifest
+        Assert.Equal("ok", (await Check(new InstallChecks(() => new(root, exe), "2", () => Task.FromResult<long?>(200), () => true, _ => false, blocks: () => []), "version")).Level); // another app's manifest
     }
 
     [Fact]
@@ -354,7 +354,7 @@ public class InstallChecksTests
         Assert.Equal("ok", (await PathOf(t, @"C:\Users\x\OneDriveBackup\Hunter", oneDrive: [@"C:\Users\x\OneDrive"])).Level); // not below the OneDrive folder
 
         Assert.Equal("Check.Path.Network", (await PathOf(t, @"Z:\Hunter", network: p => p.StartsWith('Z'))).Text);
-        var unc = new InstallChecks(() => new(@"\\pc\share\Hunter", Game(t).ClientExe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => []); // the real probe
+        var unc = new InstallChecks(() => new(@"\\pc\share\Hunter", Game(t).ClientExe), "1", () => Task.FromResult<long?>(null), () => true, _ => false, blocks: () => []); // the real probe
         Assert.Equal("Check.Path.Network", (await Check(unc, "path")).Text);
 
         Assert.Equal("ok", (await Check(Make(Game(t), oneDrive: []), "path")).Level);
@@ -383,73 +383,6 @@ public class InstallChecksTests
         var none = await Check(Make(Game(t), steam: false, installed: false), "steam"); // not installed: its own text, and no Open Steam button that would do nothing
         Assert.Equal(("warn", "Check.Steam.NotInstalled", null), (none.Level, none.Text, none.Fix));
         Assert.Equal("block", (await Check(Make(null, steam: false), "steam")).Level); // no game: nothing to start without Steam either
-    }
-
-    [Fact]
-    public async Task APlayerKitProblemBlocksWithItsOwnMessageKey()
-    {
-        using var t = new TempDir("checks-");
-        var r = await Check(Make(Game(t), setup: "Kit.NoHosts"), "setup");
-        Assert.Equal(("block", "Kit.NoHosts", "setup"), (r.Level, r.Text, r.Fix));
-        Assert.Equal("ok", (await Check(Make(Game(t), setup: null), "setup")).Level);
-    }
-
-    [Fact]
-    public async Task AnotherProgramOnPort80Or443BlocksTheSetupAndIsNamed()
-    {
-        using var t = new TempDir("checks-");
-        var g = Game(t);
-        var r80 = await Check(Make(g, ports: p => p == 80 ? "webserver" : null), "setup");
-        Assert.Equal(("block", "Check.Setup.Port", null, "80", "webserver"), (r80.Level, r80.Text, r80.Fix, r80.Args!["port"], r80.Args["process"]));
-        Assert.Equal("443", (await Check(Make(g, ports: p => p == 443 ? "proxy" : null), "setup")).Args!["port"]);
-        Assert.Equal("ok", (await Check(Make(g, ports: _ => null), "setup")).Level); // both free, or taken by the launcher's own forwarder
-        Assert.Equal("ok", (await Check(Make(g), "setup")).Level); // no kit: the ports are not looked at
-        Assert.Equal("Kit.NoHosts", (await Check(Make(g, setup: "Kit.NoHosts", ports: _ => "x"), "setup")).Text); // setup first
-    }
-
-    // #971: the forwarder's start was refused a port and no program is named (it left, or the table does not show it): the game's first call would fail at once
-    [Fact]
-    public async Task AForwarderThatCouldNotBindBlocksTheSetupAndAStartTriesItAgainFirst()
-    {
-        using var t = new TempDir("checks-");
-        var g = Game(t);
-        var tries = new List<bool>();
-        var down = true;
-        bool Forwarder(bool again) { tries.Add(again); if (again) down = false; return down; } // the port is free again: the start's try brings it up
-        var checks = Make(g, forwarder: Forwarder);
-        var r = await checks.RunAsync(false);
-        var setup = r.Single(c => c.Id == "setup");
-        Assert.Equal(("block", "Check.Setup.Forwarder", null), (setup.Level, setup.Text, setup.Fix));
-        Assert.Equal([false], tries); // the dashboard and the report only look
-        Assert.Equal("ok", (await checks.RunAsync(false, true)).Single(c => c.Id == "setup").Level);
-        Assert.Equal([false, true], tries);
-        Assert.Equal("ok", (await checks.RunAsync(false)).Single(c => c.Id == "setup").Level); // and it stays up
-        // a program that is named comes first, then the kit's own problems; a direct start never looks
-        Assert.Equal("Check.Setup.Port", (await Check(Make(g, ports: _ => "webserver", forwarder: _ => true), "setup")).Text);
-        Assert.Equal("Kit.NoHosts", (await Check(Make(g, setup: "Kit.NoHosts", forwarder: _ => true), "setup")).Text);
-        var looked = false;
-        var direct = await Make(g, forwarder: _ => looked = true).RunAsync(false, true, true);
-        Assert.Equal(("ok", false), (direct.Single(c => c.Id == "setup").Level, looked));
-    }
-
-    [Fact]
-    public void TheRealPortProbeSkipsFreePortsAndThisProcess()
-    {
-        if (!OperatingSystem.IsWindows()) return;
-        var own = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-        own.Start();
-        try { Assert.Null(InstallChecks.PortUser(((System.Net.IPEndPoint)own.LocalEndpoint).Port)); }
-        finally { own.Stop(); }
-        Assert.Null(InstallChecks.PortUser(1)); // nobody listens on port 1
-    }
-
-    [Fact]
-    public void TheKitsReasonIsAKeyAndTheShownTextIsItsTranslation()
-    {
-        using var t = new TempDir("checks-");
-        var place = new Pki.Place(Path.Combine(t.Path, "pki"), "no-such-key-" + Guid.NewGuid().ToString("N"), "Root");
-        Assert.Equal("Kit.NoLeaf", Pki.CheckKey(["a.example.test"], DateTimeOffset.UtcNow, place));
-        Assert.Equal(Kit.S("Kit.NoLeaf"), Pki.Check(["a.example.test"], DateTimeOffset.UtcNow, place));
     }
 
     const string BlockedRow = @"Code Integrity determined that a process (\Device\HarddiskVolume3\Windows\explorer.exe) attempted to load \Device\HarddiskVolume3\Games\Hunter\bin\crash.dll that did not meet the Smart App Control requirements.";
@@ -523,7 +456,7 @@ public class InstallChecksTests
     {
         using var t = new TempDir("checks-");
         var asked = 0;
-        var c = new InstallChecks(() => Game(t), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, _ => null, _ => { asked++; return false; }, () => [], _ => { asked++; return null; }, null, () => { asked++; return []; });
+        var c = new InstallChecks(() => Game(t), "1", () => Task.FromResult<long?>(null), () => true, _ => false, _ => null, _ => { asked++; return false; }, () => [], _ => { asked++; return null; }, null, () => { asked++; return []; });
         await c.RunAsync(false, blocksOnly: true);
         Assert.Equal(0, asked);
         await c.RunAsync(false);
@@ -539,14 +472,11 @@ public class InstallChecksTests
     [InlineData("updating", "Check.Version.Updating")]
     [InlineData("files", "Check.Files.Missing")]
     [InlineData("exe", "Check.Exe.Other")]
-    [InlineData("setup", "Kit.NoHosts")]
-    [InlineData("port", "Check.Setup.Port")]
-    [InlineData("forwarder", "Check.Setup.Forwarder")]
     [InlineData("path", null)] // a warning only
     [InlineData("windows", null)]
     [InlineData("disk", null)]
     [InlineData("healthy", null)]
-    public void AStartIsBlockedByTheVersionTheFilesAndTheSetupWithTheDashboardsText(string problem, string? blocked)
+    public void AStartIsBlockedByTheVersionTheFilesAndTheExeWithTheDashboardsText(string problem, string? blocked)
     {
         using var t = new TempDir("checks-");
         var g = Game(t, archives: problem != "files");
@@ -555,9 +485,6 @@ public class InstallChecksTests
             "old" => Make(g, Manifest(100), server: 101),
             "updating" => Make(g, Manifest(100, 1026), server: 100),
             "exe" => Make(Exe(g, 2275921254), Manifest(CleanDlls.Build)),
-            "setup" => Make(g, setup: "Kit.NoHosts"),
-            "port" => Make(g, ports: _ => "webserver"),
-            "forwarder" => Make(g, forwarder: _ => true),
             "path" => Make(g, network: _ => true),
             "windows" => Make(g, events: [@"\Device\HarddiskVolume3" + g.Folder[2..] + @"\x.dll"]),
             "disk" => Make(g, free: _ => 1),

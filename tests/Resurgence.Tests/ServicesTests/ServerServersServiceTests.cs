@@ -21,13 +21,9 @@ public class ServerServersServiceTests
 
     sealed class Bridge : ILauncherBridge
     {
-        public (string Mode, string Why)? Connection;
-        public Task<(string Mode, string Why)?> NextConnectionAsync() => Task.FromResult(Connection);
         public List<string> Started { get; } = [];
         public bool IsSteam => false;
         public bool JoinsLodges { get; set; }
-        public event Func<string, bool, Task>? LodgePatchesChanged;
-        public Task Retry(string url, bool ok) => LodgePatchesChanged?.Invoke(url, ok) ?? Task.CompletedTask;
         public bool WaitingForSteam => false;
         public void StartWithoutSteam() { }
         public event Action? StartStateChanged { add { } remove { } }
@@ -192,40 +188,6 @@ public class ServerServersServiceTests
         Assert.True((await Make(silent, new Bridge { JoinsLodges = true }).JoinAsync(4000000002, 101, null, 4)).Ok);
     }
 
-    [Fact]
-    public async Task AGameStartedAgainForTheSameJoinReportsItsOwnPatchesAndOnlyForThatJoin()
-    {
-        var fake = new Fake(Answer);
-        var bridge = new Bridge { JoinsLodges = true };
-        var service = Make(fake, bridge);
-        Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
-        var url = $"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b";
-        // the player kit's replacement: cleared before it starts, set again when it has every patch; the reports go out in that order, and the first task ends only when the server has answered
-        await bridge.Retry(url, false);
-        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0"], Posted(fake));
-        await bridge.Retry(url, true);
-        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0", $"session={Session}&ok=1"], Posted(fake));
-        // a start for another session (a hunt of his own, another join) is not this join's
-        await bridge.Retry($"game://play.test/{new string('b', 40)}/lang/en_US/access_token/a/refresh_token/b", true);
-        Assert.Equal(3, Posted(fake).Length);
-    }
-
-    [Fact]
-    public async Task AClearThatTheServerDoesNotTakeEndsItsTaskAndTheNextReportStillGoesOut()
-    {
-        var down = false;
-        var fake = new Fake(r => r.RequestUri!.AbsolutePath == ServerLaunchApi.LodgeJoin && down ? throw new HttpRequestException("down") : Answer(r));
-        var bridge = new Bridge { JoinsLodges = true };
-        var service = Make(fake, bridge);
-        Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
-        var url = $"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b";
-        down = true;
-        await bridge.Retry(url, false).WaitAsync(TimeSpan.FromSeconds(5));  // the failure is logged, never thrown at the start
-        down = false;
-        await bridge.Retry(url, true);
-        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0", $"session={Session}&ok=1"], Posted(fake));
-    }
-
     [Theory]
     [InlineData("password", "Join.WrongPassword")]
     [InlineData("full", "Join.Full")]
@@ -271,14 +233,6 @@ public class ServerServersServiceTests
         Assert.Equal([$"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b"], bridge.Started);
         var post = Assert.Single(fake.Seen);
         Assert.Equal((HttpMethod.Post, ServerLaunchApi.Launch, "hr_session=secret", "reserve=2&lodge=101&time=480&loadout=4&lang=en_US"), (post.Method, post.Path, post.Cookie, post.Body));
-    }
-
-    [Fact]
-    public async Task AStartSendsTheConnectionTheLauncherExpectsAndWhy()
-    {
-        var fake = new Fake(Answer);
-        Assert.True((await Make(fake, new Bridge { Connection = ("kit", "the player chose the old connection setup") }).StartSingleAsync(2, 101, 480, 4)).Ok);
-        Assert.Equal("reserve=2&lodge=101&time=480&loadout=4&lang=en_US&connection=kit&connection_why=the+player+chose+the+old+connection+setup", Assert.Single(fake.Seen).Body);
     }
 
     [Fact]

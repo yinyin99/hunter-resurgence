@@ -193,7 +193,7 @@ public class HostPatchTests
 
     // the remote kill patch is tried in both starts: its places are not in this image, so it is refused, logged, and the game still starts
     [Fact]
-    public void ADirectStartPatchesThenResumesAndAKitStartLeavesTheHostAlone()
+    public void ADirectStartPatchesThenResumesAndAPlainStartLeavesTheHostAlone()
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         var log = new GooseCallTests.Lines();
@@ -203,12 +203,12 @@ public class HostPatchTests
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
         Assert.Contains("The game's remote kill patch is not applied, the game starts without it: check 1 holds other values", log.Seen);
 
-        var kit = Game(HostPatch.Known, size: 10_800_000);
+        var plain = Game(HostPatch.Known, size: 10_800_000);
         log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(kit, null, log));
-        Assert.True(kit.Resumed);
-        Assert.False(kit.Killed);
-        Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(plain, null, log));
+        Assert.True(plain.Resumed);
+        Assert.False(plain.Killed);
+        Assert.DoesNotContain(plain.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
         Assert.Contains("The game's remote kill patch is not applied, the game starts without it: check 1 holds other values", log.Seen);
     }
 
@@ -245,9 +245,9 @@ public class HostPatchTests
         }
         bool Bound(FakeGame game) => game.Writes.Any(w => KeyBindings.Known.Templates.Any(t => w.Address == Image + t.At));
 
-        var kit = Both();
-        Assert.True(GameProcess.Patch(kit, null, null).Resumed);
-        Assert.False(Bound(kit)); // a kit start runs today's bytes
+        var plain = Both();
+        Assert.True(GameProcess.Patch(plain, null, null).Resumed);
+        Assert.False(Bound(plain)); // a plain start runs today's bytes
         var direct = Both();
         Assert.True(GameProcess.Patch(direct, (Canonical, Direct), null).Resumed);
         Assert.True(Bound(direct));
