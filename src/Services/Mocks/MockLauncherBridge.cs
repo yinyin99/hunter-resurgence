@@ -4,7 +4,7 @@ namespace Resurgence.Services.Mocks;
 
 /// <param name="mock">Development states of the "Game folder" window: "folder:two" (a second install seen), "folder:manual" (chosen by the player), "folder:gone" (the chosen folder lost the game), "folder:none" (no game; a start says so),
 /// "folder:refuse" (the picker refuses the folder). "licence:owned", "licence:not_owned" and "licence:unknown" (no game, and the Steam licence the server reports for the account), "licence:nosteam" (no game, no Steam). States of the game check (docs/website.md#the-game-check): "check:old", "check:updating", "check:newer", "check:files", "check:path", "check:steam",
-/// "check:setup", "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
+/// "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
 /// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.</param>
 public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? mock = null) : ILauncherBridge
 {
@@ -38,7 +38,6 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             check == "exe" ? Problem("exe", "block", "Check.Exe.Other", "open-steam", ("version", "1.0.0.0")) : Ok("exe"),
             check is "path" or "many" ? path : Ok("path"),
             check == "steam" ? steam : check == "steam-none" ? noSteam : Ok("steam"),
-            check == "setup" ? Problem("setup", "block", "Kit.NoHosts", "setup") : Ok("setup"),
             check == "windows" ? Problem("windows", "warn", "Check.Windows.Blocked", null, ("file", "crashreport.dll")) : Ok("windows"),
             check is "disk" or "many" ? disk : Ok("disk"),
             check == "display" ? Problem("display", "warn", "Check.Display.Mode", "fix-display", ("mode", "1366x768 60 Hz")) : check == "virtual" ? Problem("display", "warn", "Check.Display.Virtual", null, ("adapter", "Remote Display Adapter")) : Ok("display"),
@@ -79,9 +78,11 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public Result StartGame(string url)
     {
         log.LogInformation("start game {Url}", url);
-        // as the launcher: the game and the running game keep their older keys, version, files and setup say the check's text
+        // as the launcher: the game and the running game keep their older keys, version, files and exe say the check's text
         if (Checks().FirstOrDefault(c => c.Level == "block") is { } blocked)
             return Result.Fail(blocked.Id switch { "game" => "Launch.NoGame", "running" => "Launch.AlreadyRunning", _ => blocked.Text });
+        // the starts the direct connection refuses: no name announced, a copy of the game the launcher does not know, the host patch refused
+        if (mock switch { "launch:nodirect" => "Launch.NoDirect", "launch:unknown" => "Launch.UnknownGame", "launch:refused" => "Launch.Unsupported", _ => null } is { } refused) return Result.Fail(refused);
         LastStartMode = null; // as the launcher: this start has no mode yet
         StartStateChanged?.Invoke();
         if (mock == "steam:wait" && check == "steam")
@@ -106,10 +107,20 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public void StartWithoutSteam() => skipWait.Set();
     public event Action? StartStateChanged;
     public string? LastStartMode { get; private set; }
-    /// <summary>No game runs here: after the old five seconds a normal hunt ("legacy" and "legacy:refused": one that proved the direct connection, so the removal of the old connection setup follows); "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|crash" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned).</summary>
+    /// <summary>
+    /// No game runs here: after the old five seconds a normal hunt ("legacy" and "legacy:refused": one that proved the direct connection, so the removal of the old connection setup follows); "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|crash" ends the start
+    /// within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned); "exit:online|offline": a direct start that could not connect
+    /// after 45 seconds, while the server answers the launcher or not.
+    /// </summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
         var cause = mock is { } m && m.StartsWith("exit:") ? m[5..] : null;
+        if (cause is "online" or "offline")
+        {
+            await Task.Delay(1500);
+            LastRun = new(DateTimeOffset.Now.AddSeconds(-45), TimeSpan.FromSeconds(45), 16002, true, LastStartMode ?? "steam", Connection: "direct", HostPatch: "applied");
+            return new(16002, 45, LastStartMode ?? "steam", false, null, Direct: cause);
+        }
         if (cause is null)
         {
             await Task.Delay(5000);

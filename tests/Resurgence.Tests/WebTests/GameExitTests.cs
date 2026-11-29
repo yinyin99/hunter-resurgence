@@ -45,30 +45,22 @@ public sealed class GameExitTests : UiContext
     {
         Use(null);
         var modal = Services.GetRequiredService<ModalService>();
-        var exit = Late("kit");
+        var exit = Late("online");
         modal.GameEnded(exit);
         Assert.Equal(typeof(GameExitDialog), modal.Type);
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
         Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
-        Assert.Equal(["The game could not connect to the server directly. The next start uses the old connection setup."], cut.FindAll("section p").Select(p => p.TextContent));
+        Assert.Equal(["The game could not connect to the community server, although the server answers the launcher."], cut.FindAll("section p").Select(p => p.TextContent));
         Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
     }
 
     static GameExit Late(string direct) => new(16002, 45, "steam", false, null, Direct: direct);
 
-    // without the old setup: the server answers the launcher, so the setup is offered; or it does not, so there is nothing to do but wait
+    // the server does not answer the launcher either: nothing this PC can do but wait, and no setup is offered any more
     [Fact]
-    public void WithoutTheKitTheDialogOffersTheSetupOrSaysTheServerCannotBeReached()
+    public void WhenTheServerDoesNotAnswerTheDialogSaysSoWithOnlyOk()
     {
         Use(null);
-        Services.AddSingleton<IKitService>(new GameSettingsModalTests.WithKit());
-        var modal = Services.GetRequiredService<ModalService>();
-        var setup = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("setup")));
-        Assert.Equal(["The game could not connect to the server directly. To play, set up the old connection on this PC."], setup.FindAll("section p").Select(p => p.TextContent));
-        Assert.Equal(["exit-setup", "exit-ok"], setup.FindAll(".actions .btn").Select(b => b.Id));
-        setup.Find("#exit-setup").Click();
-        Assert.Equal(typeof(KitSetupModal), modal.Type);
-
         var offline = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("offline")));
         Assert.Equal(["The server could not be reached. Please try again."], offline.FindAll("section p").Select(p => p.TextContent));
         Assert.Equal(["exit-ok"], offline.FindAll(".actions .btn").Select(b => b.Id));
@@ -139,27 +131,31 @@ public sealed class GameExitTests : UiContext
         var modal = Services.GetRequiredService<ModalService>();
         modal.GameStarted(Task.FromResult<GameExit?>(new(0, 1800, "steam", false, null)), tutorial: true);
         Assert.False(SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromMilliseconds(300)));
-        modal.GameStarted(Task.FromResult<GameExit?>(Late("kit")), tutorial: true);
+        modal.GameStarted(Task.FromResult<GameExit?>(Late("online")), tutorial: true);
         Assert.True(SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(5)));
         Assert.Equal(typeof(GameExitDialog), modal.Type);
-        Assert.Equal("kit", ((GameExit)modal.Parameters![nameof(GameExitDialog.Exit)]!).Direct);
+        Assert.Equal("online", ((GameExit)modal.Parameters![nameof(GameExitDialog.Exit)]!).Direct);
     }
 
-    // a refused host patch with no old setup: the report goes out by itself when the player agreed to that, else it is offered as after any failed start
+    // a start the direct connection refused: the report of a refused host patch or of an unknown copy of the game goes out by itself when the player agreed to that, else it is offered as after any failed start;
+    // a server that announces no name sends nothing by itself, so the report is always offered
     [Theory]
-    [InlineData("unset", true)]
-    [InlineData("ask", true)]
-    [InlineData("auto", false)]
-    public void AnUnsupportedGameOffersTheReportUnlessItWentOutByItself(string consent, bool offered)
+    [InlineData("Launch.Unsupported", "unset", "patch")]
+    [InlineData("Launch.Unsupported", "ask", "patch")]
+    [InlineData("Launch.Unsupported", "auto", null)]
+    [InlineData("Launch.UnknownGame", "ask", "patch")]
+    [InlineData("Launch.UnknownGame", "auto", null)]
+    [InlineData("Launch.NoDirect", "auto", "manual")]
+    public void ARefusedStartOffersTheReportUnlessItWentOutByItself(string error, string consent, string? trigger)
     {
         Use(null).ReportConsent = consent;
         var modal = Services.GetRequiredService<ModalService>();
-        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, "Launch.Unsupported"));
-        Assert.Equal(offered, cut.FindAll("#failed-report-link").Count == 1);
-        if (!offered) return;
+        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, error));
+        Assert.Equal(trigger is not null, cut.FindAll("#failed-report-link").Count == 1);
+        if (trigger is null) return;
         cut.Find("#failed-report-link").Click();
         Assert.Equal(typeof(ReportModal), modal.Type);
-        Assert.Equal("patch", modal.Parameters![nameof(ReportModal.Trigger)]);
+        Assert.Equal(trigger, modal.Parameters![nameof(ReportModal.Trigger)]);
     }
 
     [Theory]

@@ -16,8 +16,8 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
-        // the elevated copy that player kit setup starts (--hosts on|off): it edits the hosts file and exits, without a window
-        if (Kit.HostsArgument(e.Args) is { } on) { Shutdown(Kit.EditHosts(on)); return; }
+        // the elevated copy that the old connection setup's removal starts (--hosts off): it removes the hosts block and exits, without a window
+        if (LegacyCleanup.IsHostsOff(e.Args)) { Shutdown(LegacyCleanup.RemoveHostsBlock()); return; }
         started = true;
         LauncherLog.Default.WatchUi(Dispatcher);
         LauncherLog.Default.Write(LogLevel.Information, $"Launcher {LauncherEnv.AppVersion} started");

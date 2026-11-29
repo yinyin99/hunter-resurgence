@@ -61,18 +61,20 @@ public sealed class LegacyCleanupTests : IDisposable
 
     LegacyCleanup Cleanup() => new(prefs, () => saves++, place);
 
-    /// <summary>What the old setup left: the hosts block after the player's lines, the authority, the certificate's key and its folder.</summary>
-    void Plant()
+    /// <summary>What the old setup left at <paramref name="p"/>: the hosts block after the player's lines, the authority, the certificate's key and its folder.</summary>
+    internal static void Plant(LegacyCleanup.Place p)
     {
-        File.AppendAllText(place.HostsFile, LegacyCleanup.Begin + "\r\n127.0.0.1 api.example.test\r\n127.0.0.1 web.example.test\r\n" + LegacyCleanup.End + "\r\n", Encoding.Latin1);
+        File.AppendAllText(p.HostsFile, LegacyCleanup.Begin + "\r\n127.0.0.1 api.example.test\r\n127.0.0.1 web.example.test\r\n" + LegacyCleanup.End + "\r\n", Encoding.Latin1);
         using (var rsa = RSA.Create(2048))
         using (var ca = new CertificateRequest(LegacyCleanup.CaSubject, rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1).CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1)))
-        using (var store = place.Open())
+        using (var store = p.Open())
         using (var pub = X509CertificateLoader.LoadCertificate(ca.RawData))
             store.Add(pub);
-        CngKey.Create(CngAlgorithm.Rsa, name, new CngKeyCreationParameters { ExportPolicy = CngExportPolicies.None }).Dispose();
-        Files.Touch(Path.Combine(place.Dir, "leaf.cer"));
+        CngKey.Create(CngAlgorithm.Rsa, p.KeyName, new CngKeyCreationParameters { ExportPolicy = CngExportPolicies.None }).Dispose();
+        Files.Touch(Path.Combine(p.Dir, "leaf.cer"));
     }
+
+    void Plant() => Plant(place);
 
     [Fact]
     public void WithoutRemnantsThereIsNothingToDo()
@@ -192,7 +194,7 @@ public sealed class LegacyCleanupTests : IDisposable
         var asked = new List<(string?, TimeSpan)>();
         using var dir = new TempDir("legacy-start-");
         var exe = Path.Combine(dir.Path, "client.exe").Also(Files.Touch);
-        var mode = new DirectMode(new Prefs { DirectHost = "play.example.test" }, () => { }, "1.0.0", "game.example.test", () => false, _ => LogLock.Known.ExeSha256);
+        var mode = new DirectMode(new Prefs { DirectHost = "play.example.test" }, () => { }, "game.example.test", _ => LogLock.Known.ExeSha256);
         var b = new LauncherBridge(() => new(dir.Path, exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), _ => false, _ => null, LauncherFakes.Signed, null,
             poll: TimeSpan.FromMilliseconds(1), startWithSteam: () => false, direct: mode, startDirect: (_, _) => new(new GameProcess(() => true, () => 0)),
             legacyDue: (connection, ran) => { asked.Add((connection, ran)); return true; });

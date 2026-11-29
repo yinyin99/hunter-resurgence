@@ -54,32 +54,19 @@ public sealed class ModalService
         return await done.Task;
     }
 
-    /// <summary>At the launcher's start: the setup this PC still needs (the player kit, docs/launcher.md#the-player-kit), else what stops the forwarder. The dialog answers by itself; the start does not wait for it.</summary>
-    public async Task OfferKitAsync(IKitService kit, ISteamOptionService steam)
-    {
-        if (kit.Available && await kit.StartAsync() is { } plan)
-        {
-            var done = new TaskCompletionSource();
-            Show<KitSetupModal>(new Dictionary<string, object?> { [nameof(KitSetupModal.Plan)] = plan, [nameof(KitSetupModal.Done)] = done });
-            _ = done.Task.ContinueWith(_ => OfferSteamAsync(steam), TaskScheduler.Default); // Steam's dialog opens only after this one is closed
-        }
-        else if (kit.Available && kit.Problem is { } problem) Alert(problem); // Steam's dialog would replace it: it comes at the next start
-        else await OfferSteamAsync(steam);
-    }
-
     /// <summary>Steam's Play button opens the launcher: the dialog opens when the launch option is not set (at most once a day, never after "don't ask again").</summary>
     async Task OfferSteamAsync(ISteamOptionService steam)
     {
-        if (Type is null && await steam.DueAsync()) Show<SteamOptionModal>(); // not over another dialog (the kit's "done" notice): it comes at the next start
+        if (Type is null && await steam.DueAsync()) Show<SteamOptionModal>(); // not over another dialog: it comes at the next start
     }
 
-    /// <summary>On the first start after the install: what an older setup left, if any (the "Older setup found" dialog), then the player kit as <see cref="OfferKitAsync"/>. The dialog answers by itself; the start does not wait for it.</summary>
-    public async Task OfferCleanupAsync(ICleanupService cleanup, IKitService kit, ISteamOptionService steam)
+    /// <summary>At the launcher's start: on the first start after the install, what an older setup left, if any (the "Older setup found" dialog), then Steam's dialog as <see cref="OfferSteamAsync"/>. The dialog answers by itself; the start does not wait for it.</summary>
+    public async Task OfferCleanupAsync(ICleanupService cleanup, ISteamOptionService steam)
     {
-        if (await cleanup.FindAsync() is not { } found) { await OfferKitAsync(kit, steam); return; }
+        if (await cleanup.FindAsync() is not { } found) { await OfferSteamAsync(steam); return; }
         var done = new TaskCompletionSource(); // not a TaskCompletionSource<bool>: Close must not answer it, the dialog sets it after it has closed
         Show<OldSetupModal>(new Dictionary<string, object?> { [nameof(OldSetupModal.Found)] = found, [nameof(OldSetupModal.Done)] = done });
-        _ = done.Task.ContinueWith(_ => OfferKitAsync(kit, steam), TaskScheduler.Default); // the kit's dialog opens only after this one is closed
+        _ = done.Task.ContinueWith(_ => OfferSteamAsync(steam), TaskScheduler.Default); // Steam's dialog opens only after this one is closed
     }
 
     /// <summary>After a sign-in: the one-time Discord invitation (the "Join the Discord" dialog) the first time the account is asked, never over another dialog (the launcher's first-start dialogs come first).</summary>
@@ -122,9 +109,9 @@ public sealed class ModalService
     readonly object gate = new();
     int watch; // the start whose exit is the news: an older start's watcher, finishing late, says nothing
 
-    /// <summary>The button of an install check (<see cref="InstallCheck.Fix"/>): the "Game folder" window, the player kit's setup, Steam, closing the running game
+    /// <summary>The button of an install check (<see cref="InstallCheck.Fix"/>): the "Game folder" window, Steam, closing the running game
     /// (<paramref name="closed"/> runs once it is closed: a refused start's dialog tells so; the player starts again from the page), or the display's current mode written into the graphics file (a failure is shown like a refused start).</summary>
-    public async Task FixAsync(string fix, ILauncherBridge bridge, IKitService kit, Action? closed = null)
+    public async Task FixAsync(string fix, ILauncherBridge bridge, Action? closed = null)
     {
         switch (fix)
         {
@@ -144,16 +131,12 @@ public sealed class ModalService
                 }
                 finally { closingGame = false; }
                 break;
-            case "setup" when kit.Available:
-                try { Show<KitSetupModal>(new Dictionary<string, object?> { [nameof(KitSetupModal.Plan)] = await kit.StartAsync() ?? kit.Plan() }); }
-                catch (InvalidOperationException e) { Alert(e.Message); } // settings.json has no usable server_url or *_host: the plan's translated text
-                break;
         }
     }
 
     /// <summary>"Done hunting for now?" once the started game has closed (<see cref="ILauncherBridge.WhenGameExitsAsync"/>), whatever else is open then; none when the game never appeared.
     /// The old app opened it five seconds after the start: its texts then read like an error while the game loads, and players started it again.</summary>
-    /// <param name="tutorial">A tutorial's start: watched for the direct connection's mark and the failure dialogs, but a normal exit opens nothing, as before.</param>
+    /// <param name="tutorial">A tutorial's start: watched for the failure dialogs, but a normal exit opens nothing, as before.</param>
     public void GameStarted(ILauncherBridge bridge, bool tutorial = false) => GameStarted(bridge.WhenGameExitsAsync(), tutorial);
 
     /// <summary><see cref="GameStarted(ILauncherBridge, bool)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>

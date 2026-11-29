@@ -106,23 +106,14 @@ static class Cleanup
         return [.. failed];
     }
 
-    /// <summary>Null: no setup of the player kit on this PC (no hosts block, no authority, no leaf). True: there is one and it fits <paramref name="hosts"/> (names, valid, trusted): kept. False: it does not: setup replaces it.</summary>
-    public static bool? KitKept(string hostsFile, string[] hosts, Pki.Place place, DateTimeOffset now)
-    {
-        var text = Hosts.Read(hostsFile);
-        if (!Hosts.Has(text) && !Pki.Installed(place)) return null;
-        return Hosts.Matches(text, hosts) && Pki.Check(hosts, now, place) is null;
-    }
-
-    /// <summary>Velopack's uninstall step: the hosts block, the leaf and its key, the authority, the link scheme and, when <paramref name="deleteData"/> says yes, <paramref name="dataDir"/>
-    /// (<c>%APPDATA%\hunter-resurgence</c>; the question has a default of No and the hook is stopped after 30 seconds, so no answer keeps the data). Each step alone: one that fails
-    /// (a Windows prompt the player refused) does not stop the others.</summary>
-    public static void Uninstall(string hostsFile, Pki.Place place, RegistryKey root, string dataDir, Func<bool> deleteData)
+    /// <summary>Velopack's uninstall step: what the old connection setup left (<see cref="LegacyCleanup.Remove"/>: the hosts block, the authority, the certificate's key and its folder), the link scheme and,
+    /// when <paramref name="deleteData"/> says yes, <paramref name="dataDir"/> (<c>%APPDATA%\hunter-resurgence</c>; the question has a default of No and the hook is stopped after 30 seconds, so no answer keeps the data).
+    /// Each step alone: one that fails (a Windows prompt the player refused) does not stop the others.</summary>
+    public static void Uninstall(LegacyCleanup.Place place, RegistryKey root, string dataDir, Func<bool> deleteData)
     {
         Action[] steps =
         [
-            () => { if (Hosts.Has(Hosts.Read(hostsFile))) Kit.SetHosts(false, null, hostsFile); }, // the one place that may ask for administrator rights, and only when there is a block
-            () => Pki.Uninstall(place),
+            () => LegacyCleanup.Remove(place), // the one step that may ask for administrator rights, and only when there is a hosts block
             () => LinkScheme.Remove(root),
             () => { if (Directory.Exists(dataDir) && deleteData()) Directory.Delete(dataDir, true); },
         ];
@@ -143,10 +134,7 @@ sealed class LauncherCleanup(Func<GameInstall?> game, string? self, bool firstRu
         try
         {
             var running = Cleanup.Running(self);
-            bool? kit = null;
-            try { kit = Cleanup.KitKept(Hosts.DefaultPath, KitSettings.Load().Hosts, Pki.Place.Default, DateTimeOffset.UtcNow); }
-            catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException) { } // no usable server_url (no player kit here), or a hosts file that cannot be read
-            var found = new OldSetup(running, Cleanup.Folders(Cleanup.Roots(running), self), Cleanup.Logs(game()), kit);
+            var found = new OldSetup(running, Cleanup.Folders(Cleanup.Roots(running), self), Cleanup.Logs(game()));
             return found.Any ? found : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }

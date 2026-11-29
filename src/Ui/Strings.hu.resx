@@ -252,7 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>A játékot nem sikerült bezárni. Fejezd be a Feladatkezelőben (Részletek lap), majd indítsd újra.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>A játék nem található. Ellenőrizd a mappáját a beállításokban.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>A játékot nem sikerült elindítani.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>A játék ezen példánya nem tud közvetlenül csatlakozni a közösségi szerverhez. A játékhoz állítsd be a régi kapcsolatot.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Az indító nem tudta a játék ezen példányát a közösségi szerverhez csatlakoztatni, ezért nem indult el.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>A Steam indítása…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Indítás Steam nélkül</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Steam nélkül elindítva: a Steam-teljesítmények ki vannak kapcsolva ebben a munkamenetben.</value></data>
@@ -1496,35 +1496,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Bejelentkezés Steammel</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>A bejelentkezést nem erősítették meg időben. Próbáld újra.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>A szerver nem érhető el. Próbáld újra.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>A settings.json nem érvényes JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: add meg a(z) "{0}" értékét (hiányzik, vagy még mintaérték).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: a(z) "{0}" értéke https cím kell legyen, lekérdezés nélkül.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: a(z) "{0}" nem gazdagépnév.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>A beállítás három dolgot módosít ezen a gépen, mást semmit (a játék fájljaihoz soha nem nyúl):
-1. A Windows hosts fájlja ({3}): a játék {0} szervernevét erre a gépre irányítja két megjelölt sor között.
-2. A Windows megbízható listája (csak a te felhasználód): egy "{1}" nevű helyi hitelesítésszolgáltató. Csak erre a {0} névre kezeskedhet; a kulcsát a beállítás végeztével törli a rendszer, és sosem menti el.
-3. Tanúsítvány ezekhez a nevekhez. A kulcsa nem exportálható, és a Windows-profilodban marad; a tanúsítványfájl itt van: {2}.
-Bármikor visszavonhatod az egészet: Beállítások, Beállítás eltávolítása.
-A nevek:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>A Windows mindjárt megkérdezi, megbízzon-e a hitelesítésszolgáltatóban. Válaszd az Igen lehetőséget.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Ezután a Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez (külön ablak). Válaszd az Igen lehetőséget. Csak ez a szerkesztés fut rendszergazdaként.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>A hosts fájl nem változott (az engedélyt megtagadták, vagy egy biztonsági program blokkolta). Állítsd be újra a próbálkozáshoz; a Beállításokban a Beállítás eltávolítása visszavonja, ami történt.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Kész. Hagyd nyitva az indítót játék közben: ő küldi a játékot a közösségi szerverre. Amikor a játék először elindul, a Windows tűzfal rákérdez: kattints az Engedélyezés gombra.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány eltávolítva.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>A játék továbbra is közvetlenül csatlakozik a közösségi szerverhez.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>A játék nem tud csatlakozni, amíg újra be nem állítod.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Nem található tanúsítvány: ez a gép még nincs beállítva.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>A tanúsítvány lejárt. Állítsd be újra: újat készít.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>A hosts fájlban nincs a beállítás blokkja (nem futott le, vagy eltávolították), ezért a játék még mindig a saját szervereivel beszél.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Nem lehet figyelni a 80-as vagy 443-as porton: {0}
-Zárd be a programot, amely használja (másik szerver vagy az indító második másolata), majd indítsd újra az indítót.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Beállítás</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Most nem</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Eltávolítod a beállítást? A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány törlődik.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Beállítás a közösségi szerverhez</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Beállítás eltávolítása</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Ezen a gépen a beállítás más szervernevekre készült, mint amelyeket a settings.json felsorol. Állítsa be újra: lecseréli a hosts-blokkot és a tanúsítványt.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>A tanúsítványkiadó nem megbízható ezen a gépen (eltávolították, vagy a Windows kérdését elutasították). Állítsa be újra.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Most nem</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Játékellenőrzés: rendben</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>A játék nem található.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>A játék nem naprakész: frissítsd a Steamben.</value></data>
@@ -1555,20 +1527,16 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Name.files" xml:space="preserve"><value>Fájlok teljesek</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Mappa elérési útja</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam bejelentkezve</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Beállítás</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Windows-blokkolás</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Lemezterület</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>A játék nem fut</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>A játék mappájának fájljai</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Régebbi beállítás található</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ezek a régebbi programok futnak. A Törlés előbb bezárja őket:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Régi kicsomagolt mappák (a Törlés mindegyiket a tartalmával együtt eltávolítja):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Megmaradt játéknaplók a játék telepítési mappájában:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>A játékoskészlet régebbi beállítása megvan ezen a gépen, és még megfelel: változatlanul marad.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>A játékoskészlet régebbi beállítása megvan ezen a gépen, de nem felel meg: a következő ablak egy lépésben lecseréli.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Törlés</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Törli az indító adatait is (nyelv, játékmappa és mentett bejelentkezés itt: %APPDATA%\hunter-resurgence)? A megtartásukhoz válassza a Nemet.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Válaszd ki a neved</value></data>
@@ -1671,8 +1639,6 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>A játék összetevőinek telepítése</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>A játék magától bezárult, mielőtt a vadászat elkezdődött.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Küldjön hibajelentést, hogy megnézhessük.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>A játék nem tudott közvetlenül csatlakozni a szerverhez. A következő indítás a régi kapcsolatbeállítást használja.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>A játék nem tudott közvetlenül csatlakozni a szerverhez. A játékhoz állítsd be a régi kapcsolatot ezen a gépen.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>A számítógép órája siet (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>A számítógép órája késik (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Egy játékfájlt lecseréltek (gyakran a steam_api.dll vagy egy mod DLL-je). Ellenőrizze a játék fájljait a Steamben.</value></data>
@@ -1683,8 +1649,6 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>A régi kapcsolatbeállítás használata</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Csak ha a támogatás kéri: a játék ekkor ennek a gépnek a beállításán keresztül csatlakozik (hosts fájl, tanúsítvány és továbbító).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Módosítás…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>A játék nyelve</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüi és oldalai. A játék következő indításakor lép érvénybe.</value></data>
@@ -1800,4 +1764,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Legacy.Later" xml:space="preserve"><value>Később</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítva.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Nincs eltávolítva (egy Windows-ablakot elutasítottál): {0}. Már nem csinál semmit: a játék nem használja ezeket a neveket, a hitelesítésszolgáltató pedig semmit sem tud aláírni (a kulcsa a létrehozáskor megsemmisült), és csak a játék régi szerverneveire érvényes. Később a Beállításokban eltávolíthatod.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>A közösségi szerver még nem áll készen erre az indítóra, ezért a játék nem indulhat el. Próbáld újra később.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>A játék ezen példánya nem támogatott: a programfájlja nem az, amelyet az indító ismer. Ellenőrizd a játékfájlokat a Steamben, majd indítsd újra.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>A játék nem tudott csatlakozni a közösségi szerverhez, pedig a szerver válaszol az indítónak.</value></data>
 </root>

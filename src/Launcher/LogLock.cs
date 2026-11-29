@@ -377,7 +377,7 @@ public sealed record DogAnswer(string ExeSha256, uint Site, uint Target, (uint A
 
 /// <summary>
 /// The game hands its pages four kinds of calls (a key picked in the options, the error page's message, the lost-connection page's message and the countdown of a player who lost the connection) as text it formats from four templates,
-/// and each template calls a function of an object the pages do not define, so nothing happens (#768: a key cannot be rebound without the server's page workaround). At each direct start of the known exe (the one of <see cref="LogLock.Known"/>; <see cref="GameProcess.Patch"/>: a start with the player kit runs the game as before),
+/// and each template calls a function of an object the pages do not define, so nothing happens (#768: a key cannot be rebound without the server's page workaround). At each direct start of the known exe (the one of <see cref="LogLock.Known"/>; <see cref="GameProcess.Patch"/>: a start without the host patch runs the game as before),
 /// while the game is suspended, the launcher replaces the start of each template by one of the same length that calls the same function on the pages' callback object, and only when that object and the function exist; the rest of each
 /// template (the values it formats) stays, a space after it keeps the length. Every template and the one place of the game's code that uses each are checked, and the start of the templates must be found exactly four times in the game's
 /// read-only data, before anything is written: on any other value nothing is written and the game starts as it is. A write or a read-back that fails is logged and the game starts anyway: each template keeps its length,

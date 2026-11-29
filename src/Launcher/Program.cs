@@ -18,11 +18,12 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
-        // before anything that can fail, so that a failure in the start-up is in launcher.log; not the elevated --hosts copy, which only edits the hosts file
-        if (args is not ["--hosts", _]) LauncherLog.Default.WatchProcess();
+        // before anything that can fail, so that a failure in the start-up is in launcher.log; not the elevated --hosts off copy, which only removes the old setup's hosts block
+        var hostsOff = LegacyCleanup.IsHostsOff(args);
+        if (!hostsOff) LauncherLog.Default.WatchProcess();
         // first: Velopack runs the install and uninstall hooks here and exits. A downloaded update is applied at start only by the first launcher (a second start, the link or the
-        // elevated --hosts copy, must not close the open one) and never while the game runs
-        var applyUpdate = !Mutex.TryOpenExisting(Instance, out var other) && args is not ["--hosts", _] && !GameFiles.ClientRunning(Settings.Load().ClientExe);
+        // elevated --hosts off copy, must not close the open one) and never while the game runs
+        var applyUpdate = !Mutex.TryOpenExisting(Instance, out var other) && !hostsOff && !GameFiles.ClientRunning(Settings.Load().ClientExe);
         other?.Dispose();
         VelopackApp.Build()
             .SetAutoApplyOnStartup(applyUpdate)
@@ -31,12 +32,12 @@ static class Program
             .OnRestarted(_ => Restarted = true)
             .OnBeforeUninstallFastCallback(_ =>
             {
-                // the hook is stopped after 30 seconds: the hosts block, the certificate and the link first, Steam's launch option last (it may wait for the player and for Steam)
+                // the hook is stopped after 30 seconds: the old connection setup and the link first, Steam's launch option last (it may wait for the player and for Steam)
                 var steam = SteamOption.Uninstall(Prefs.DefaultPath, Settings.Load(), Steam.Running,
-                    () => MessageBox.Show(Kit.S("Steam.UninstallClose"), Kit.S("App.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes
+                    () => MessageBox.Show(Texts.S("Steam.UninstallClose"), Texts.S("App.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes
                         && Steam.Shutdown(TimeSpan.FromSeconds(20)));
-                Cleanup.Uninstall(Hosts.DefaultPath, Pki.Place.Default, Registry.CurrentUser, Path.GetDirectoryName(Prefs.DefaultPath)!,
-                    () => MessageBox.Show(Kit.S("Uninstall.DeleteData"), Kit.S("App.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes);
+                Cleanup.Uninstall(LegacyCleanup.Place.Default, Registry.CurrentUser, Path.GetDirectoryName(Prefs.DefaultPath)!,
+                    () => MessageBox.Show(Texts.S("Uninstall.DeleteData"), Texts.S("App.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes);
                 try { steam?.Invoke(); }
                 catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { }
             })
@@ -45,8 +46,8 @@ static class Program
         var app = new App();
         app.InitializeComponent();
 
-        // the elevated hosts edit (--hosts on|off) is its own short process, started while the normal launcher is often open: no single instance for it
-        if (args is ["--hosts", _])
+        // the elevated hosts edit (--hosts off) is its own short process, started while the normal launcher is often open: no single instance for it
+        if (hostsOff)
         {
             app.Run();
             return;

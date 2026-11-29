@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.Globalization;
-using System.Net;
 using System.Net.Http;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Resurgence.Services;
@@ -11,15 +9,14 @@ using Resurgence.Services;
 namespace Resurgence.Launcher;
 
 /// <summary>
-/// The install check (#631, docs/launcher.md#the-install-check): twelve read-only checks of the game's install, one <see cref="InstallCheck"/> each, in the order game, version, files, exe, path, steam,
-/// setup, windows, disk, display, running, dlls. Nothing is ever written into the game folder (the one fix, <see cref="FixDisplay"/>, writes the graphics file in %APPDATA%). A check whose probe fails (no rights, a vanished file, no network) reports ok: a probe never blocks a start.
+/// The install check (#631, docs/launcher.md#the-install-check): eleven read-only checks of the game's install, one <see cref="InstallCheck"/> each, in the order game, version, files, exe, path, steam,
+/// windows, disk, display, running, dlls. Nothing is ever written into the game folder (the one fix, <see cref="FixDisplay"/>, writes the graphics file in %APPDATA%). A check whose probe fails (no rights, a vanished file, no network) reports ok: a probe never blocks a start.
 /// The probes after <paramref name="isRunning"/> are what this PC says; a test passes fakes.
 /// </summary>
 /// <param name="install">The game in use (check 1); null or without its exe: none.</param>
 /// <param name="appId">The Steam app id of the manifest (<c>appmanifest_&lt;id&gt;.acf</c>); null: no version check.</param>
 /// <param name="serverBuild">The build the community server supports (<c>GET /stats/game</c>, also where the server announces the direct connection: <see cref="FetchBuild"/>); null when unset or unreachable: the build is not compared.</param>
 /// <param name="steamSignedIn">Whether somebody is signed in to Steam (does not start Steam).</param>
-/// <param name="setup">The player kit's problem as a Strings key (<c>Kit.*</c>), null when setup is in place or the launcher has no kit.</param>
 /// <param name="isRunning">Whether the game's exe runs.</param>
 /// <param name="manifest">The text of the game's app manifest; null when it has none (not a Steam install).</param>
 /// <param name="isNetwork">Whether a path is on a network drive.</param>
@@ -28,15 +25,12 @@ namespace Resurgence.Launcher;
 /// <param name="temp">The temp folder.</param>
 /// <param name="blocks">The Windows events of the last 7 days that tell of a blocked file, each formatted.</param>
 /// <param name="steamInstalled">Whether Steam is installed for this user; null: not asked (a Steam that is not signed in is then the only reading).</param>
-/// <param name="portUser">The name of the other program that listens on a port (80, 443: the forwarder of the player kit needs both) or null when it is free; null: the ports are not checked.</param>
 /// <param name="cleanDlls">The DLLs of a clean install by name, with size and SHA-256 (check 10); default <see cref="CleanDlls.Files"/>.</param>
 /// <param name="screen">What this PC says of the screen (check 11); null: the check reports ok.</param>
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: the start never uses Steam, so check 4 reports ok. Null: checked.</param>
-/// <param name="direct">Whether the next start of the game is direct (<see cref="DirectMode"/>): the player kit is then not needed and the setup check reports ok. Null: never.</param>
-public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Func<Task<long?>> serverBuild, Func<bool> steamSignedIn, Func<string?> setup, Func<string, bool> isRunning,
+public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Func<Task<long?>> serverBuild, Func<bool> steamSignedIn, Func<string, bool> isRunning,
     Func<GameInstall, string?>? manifest = null, Func<string, bool>? isNetwork = null, Func<IEnumerable<string>>? oneDrive = null, Func<string, long?>? freeBytes = null, string? temp = null,
-    Func<IEnumerable<string>>? blocks = null, Func<int, string?>? portUser = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null,
-    Func<GameInstall, bool>? direct = null)
+    Func<IEnumerable<string>>? blocks = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null)
 {
     const long LowBytes = 1L << 30;
     const int LongPath = 200, Archives = 12, NamesShown = 5;
@@ -50,18 +44,15 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
     {
         var s = env.Settings;
         var http = s.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromSeconds(5)) : null;
-        return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0,
-            s.ServerUrl?.Scheme == Uri.UriSchemeHttps ? () => LauncherKit.SetupKey(DateTimeOffset.UtcNow) : () => null, GameFiles.ClientRunning,
-            portUser: s.ServerUrl?.Scheme == Uri.UriSchemeHttps ? PortUser : null, steamInstalled: Steam.Installed,
-            startWithSteam: () => env.Prefs.StartWithSteam, direct: g => env.Direct.KitReason(g.ClientExe) is null,
+        return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0, GameFiles.ClientRunning,
+            steamInstalled: Steam.Installed, startWithSteam: () => env.Prefs.StartWithSteam,
             screen: ScreenProbes.Real(s, () => env.Prefs.StartWithSteam ? SteamProbes.Real.PlannedMode() : "nosteam", () => env.Prefs.DisplayMode == DisplayMode.Fullscreen));
     }
 
     /// <summary>Runs the checks off the calling thread.</summary>
     /// <param name="opening">The launcher has just opened: the game must not run yet (check 9); later it is the launcher's own start that runs it.</param>
     /// <param name="blocksOnly">Only what can block a start is probed: path, Windows and disk report ok.</param>
-    /// <param name="directStart">The connection a start has decided (<see cref="DirectMode.PlanAsync"/>): true, the setup check reports ok; false, it checks the kit. Null (the dashboard): decided by <c>direct</c>.</param>
-    public Task<IReadOnlyList<InstallCheck>> RunAsync(bool opening, bool blocksOnly = false, bool? directStart = null) => Task.Run(async () =>
+    public Task<IReadOnlyList<InstallCheck>> RunAsync(bool opening, bool blocksOnly = false) => Task.Run(async () =>
     {
         var g = install() is { } i && File.Exists(i.ClientExe) ? i : null;
         InstallCheck Run(string id, Func<GameInstall, InstallCheck> check) => Safe(id, () => g is null ? Ok(id) : check(g));
@@ -69,7 +60,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         var version = Ok("version");
         try
         {
-            // the server's answer also carries the switch the dashboard's setup row reads: asked for every game, with or without a manifest
+            // the server's answer also carries the name direct starts use (DirectMode.Announce): asked for every game, with or without a manifest
             if (g is not null)
             {
                 await ServerBuild();
@@ -89,9 +80,6 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
                 : g is null ? new("steam", "block", "Check.Steam.SignedOut", null, "open-steam")
                 : steamInstalled?.Invoke() == false ? new("steam", "warn", "Check.Steam.NotInstalled")
                 : new("steam", "warn", "Check.Steam.Fallback", null, "open-steam")),
-            // a direct start needs no player kit: not needed, whatever the kit's state
-            Safe("setup", () => g is not null && (directStart ?? direct?.Invoke(g)) == true ? Ok("setup", new() { ["connection"] = "direct" })
-                : setup() is { } key ? new("setup", "block", key, null, "setup") : PortInUse() ?? Ok("setup")),
             Info("windows", Windows),
             Info("disk", Disk),
             Run("display", Display),
@@ -164,49 +152,6 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException) { return (false, null); }
     }
-
-    // 6, after the certificate and the hosts block: the forwarder needs ports 80 and 443 (the launcher's own forwarder does not count)
-    InstallCheck? PortInUse()
-    {
-        foreach (var port in new[] { 80, 443 })
-            if (portUser?.Invoke(port) is { } who)
-                return new("setup", "block", "Check.Setup.Port", new Dictionary<string, string> { ["port"] = port.ToString(CultureInfo.InvariantCulture), ["process"] = who });
-        return null;
-    }
-
-    static readonly uint Loopback = BitConverter.ToUInt32(IPAddress.Loopback.GetAddressBytes());
-
-    /// <summary>The name of the other program that listens on the IPv4 <paramref name="port"/> on all addresses or on 127.0.0.1 (Windows' TCP table with the owning process), null when none or when the table cannot be read.</summary>
-    internal static string? PortUser(int port)
-    {
-        const int Ipv4 = 2, ListenersWithOwner = 3, Row = 24; // MIB_TCPROW_OWNER_PID: state, local address, local port, remote address, remote port, pid
-        var size = 0;
-        GetExtendedTcpTable(nint.Zero, ref size, false, Ipv4, ListenersWithOwner, 0); // answers how much room it needs
-        var table = Marshal.AllocHGlobal(size);
-        try
-        {
-            if (GetExtendedTcpTable(table, ref size, false, Ipv4, ListenersWithOwner, 0) != 0) return null;
-            for (int i = 0, rows = Marshal.ReadInt32(table); i < rows; i++)
-            {
-                var row = table + 4 + i * Row;
-                var address = (uint)Marshal.ReadInt32(row, 4);
-                var local = (ushort)IPAddress.NetworkToHostOrder((short)Marshal.ReadInt32(row, 8));
-                var pid = Marshal.ReadInt32(row, 20);
-                if (local == port && (address == 0 || address == Loopback) && pid != Environment.ProcessId) return NameOf(pid);
-            }
-            return null;
-        }
-        finally { Marshal.FreeHGlobal(table); }
-    }
-
-    static string NameOf(int pid)
-    {
-        try { using var p = Process.GetProcessById(pid); return p.ProcessName; }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return "pid " + pid; }
-    }
-
-    [DllImport("iphlpapi.dll")]
-    static extern uint GetExtendedTcpTable(nint table, ref int size, [MarshalAs(UnmanagedType.Bool)] bool sorted, int family, int tableClass, uint reserved);
 
     // 3: the archive set; a file Steam did not finish or lost is missing or empty
     static InstallCheck Files(GameInstall g)

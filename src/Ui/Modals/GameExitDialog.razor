@@ -1,7 +1,6 @@
 @inject ModalService Modal
 @implements IDisposable
 @inject ILauncherBridge Bridge
-@inject IKitService Kit
 
 @* "The game closed right away": the game the launcher started ended within seconds (GameExit.Early), or a direct start could not connect later (GameExit.Direct, titled "The game stopped."). The cause is the message, its how-to or error a group of its own, and one action per cause
    (docs/website.md, "The game closed right away"); a real hunt opens "Done hunting for now?" instead *@
@@ -19,9 +18,6 @@
     <div class="actions">
         @switch (Exit.Cause)
         {
-            case var _ when Exit.Direct == "setup": // the old connection setup is the way to play now
-                @if (Kit.Available) { <button class="btn btn-primary" id="exit-setup" @onclick="SetUp">@L["Kit.SetUp"]</button> }
-                break;
             case var _ when Exit.Direct == "offline": // nothing this PC can do while the server does not answer
                 break;
             case "blocked":
@@ -55,7 +51,7 @@
     string icon => Exit.Cause switch { "blocked" => "shield-halved", "runtime" => "download", "closed" => Exit.ClockAhead is null ? "bug" : "clock", "crash" => "bug", _ => "triangle-exclamation" };
     string message => Exit.Cause switch { "steam" => "Exit.Steam", "blocked" => "Exit.Blocked", "runtime" => "Exit.Runtime", "dll" => "Exit.Dll", "closed" => "Exit.Closed", _ => "Exit.Crash" };
     // a direct start that could not connect (docs/launcher.md#direct-connection): what comes next
-    string? how => Exit.Direct switch { "kit" => L["Exit.DirectFailed"].Value, "setup" => L["Exit.DirectSetup"].Value, "offline" => L["Signin.LinkFailed"].Value, _ => null }
+    string? how => Exit.Direct switch { "online" => L["Exit.NoConnect"].Value, "offline" => L["Signin.LinkFailed"].Value, _ => null }
         ?? (Exit.Display is not null ? null : Exit.Cause switch
     {
         "blocked" => L["Exit.BlockedHow"].Value,
@@ -79,9 +75,6 @@
         if (!disposed) await InvokeAsync(StateHasChanged);
     }
 
-    // the setup window of the old connection; it takes this dialog's place
-    Task SetUp() => Modal.FixAsync("setup", Bridge, Kit);
-
     public void Dispose() => disposed = true;
 
     // whole hours from an hour on (a wrong time zone), else minutes
@@ -92,7 +85,7 @@
     // the display's current mode is written into the graphics file; done: this dialog closes, a failure opens its own
     async Task FixDisplay()
     {
-        await Modal.FixAsync("fix-display", Bridge, Kit);
+        await Modal.FixAsync("fix-display", Bridge);
         if (Modal.Type == typeof(GameExitDialog)) Modal.Close();
     }
 

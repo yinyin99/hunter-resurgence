@@ -33,8 +33,6 @@ static class LauncherServices
         var updater = mock is null ? LauncherUpdater.Create() : null;
         if (updater is not null) { services.AddSingleton(updater); _ = updater.CheckAsync(); }
         services.AddSingleton<IPatchService>(updater ?? (IPatchService)new MockPatchService(server is null ? mock : null));
-        // the player kit: setup, removal and the forwarder (live only with an https server_url); with the direct connection only the fallback
-        services.AddSingleton<IKitService>(sp => new LauncherKit(server, sp.GetRequiredService<ILogger<LauncherKit>>(), sp.GetRequiredService<LauncherEnv>().DirectNextAsync));
         // the first start after the install looks for what an older setup left (docs/launcher.md#install-and-uninstall)
         services.AddSingleton<ICleanupService>(sp => new LauncherCleanup(() => sp.GetRequiredService<LauncherEnv>().Install, Environment.ProcessPath, Program.FirstRun));
         // the old connection setup still on this PC: Settings' item and the dialog after a direct session that lasted (docs/launcher.md#removing-the-old-connection-setup)

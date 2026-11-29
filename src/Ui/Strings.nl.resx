@@ -252,7 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Het spel kon niet worden gesloten. Beëindig het in Taakbeheer (tabblad Details) en start opnieuw.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Het spel is niet gevonden. Controleer de map in de instellingen.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Het spel kon niet worden gestart.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Deze kopie van het spel kan niet rechtstreeks verbinden met de communityserver. Stel de oude verbinding in om te spelen.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>De launcher kon deze kopie van het spel niet met de communityserver verbinden, dus het is niet gestart.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam wordt gestart…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starten zonder Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Gestart zonder Steam: Steam-prestaties staan uit voor deze sessie.</value></data>
@@ -1496,35 +1496,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Inloggen met Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>De aanmelding is niet op tijd bevestigd. Probeer het opnieuw.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>De server is niet bereikbaar. Probeer het opnieuw.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json is geen geldige JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: stel "{0}" in (ontbreekt of is nog een voorbeeld).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" moet een https-adres zonder query zijn.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" is geen hostnaam.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>De installatie wijzigt drie dingen op deze pc en verder niets (spelbestanden worden nooit aangeraakt):
-1. Het Windows-hostsbestand ({3}): {0} servernamen van het spel wijzen naar deze pc, tussen twee gemarkeerde regels.
-2. Je Windows-vertrouwenslijst (alleen jouw gebruiker): een lokale certificeringsinstantie met de naam "{1}". Ze kan alleen instaan voor die {0} namen; haar sleutel wordt verwijderd zodra de installatie klaar is en wordt nooit opgeslagen.
-3. Een certificaat voor die namen. De sleutel ervan kan niet worden geëxporteerd en blijft in je Windows-profiel; het certificaatbestand staat in {2}.
-Maak alles op elk moment ongedaan: Instellingen, Installatie verwijderen.
-De namen:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Windows vraagt nu of de certificeringsinstantie vertrouwd moet worden. Kies Ja.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Daarna vraagt Windows om beheerdersrechten om het hostsbestand te wijzigen (een apart venster). Kies Ja. Alleen die wijziging draait als beheerder.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Het hostsbestand is niet gewijzigd (toestemming geweigerd of geblokkeerd door een beveiligingsprogramma). Stel opnieuw in om het nog eens te proberen; Installatie verwijderen in de instellingen maakt het gedane ongedaan.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Klaar. Laat de launcher open terwijl je speelt: hij stuurt het spel naar de communityserver. De eerste keer dat het spel start, vraagt Windows Firewall ernaar: klik op Toestaan.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hostsblok, certificeringsinstantie en certificaat verwijderd.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Het spel blijft rechtstreeks verbinden met de communityserver.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Het spel kan pas weer verbinden als je het opnieuw instelt.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Geen certificaat gevonden: deze pc is nog niet ingesteld.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Het certificaat is verlopen. Stel opnieuw in: er wordt een nieuw gemaakt.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>Het hostsbestand heeft geen blok van de installatie (niet uitgevoerd of verwijderd), dus het spel praat nog steeds met zijn eigen servers.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Kan niet luisteren op poort 80 of 443: {0}
-Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie van de launcher) en start de launcher opnieuw.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Instellen</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Niet nu</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Installatie verwijderen? Het hostsblok, de certificeringsinstantie en het certificaat worden verwijderd.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Instellen voor de communityserver</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Installatie verwijderen</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>De instelling op deze pc is gemaakt voor andere servernamen dan in settings.json staan. Stel opnieuw in: het vervangt het hosts-blok en het certificaat.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>De certificeringsinstantie wordt op deze pc niet vertrouwd (verwijderd, of de Windows-melding is geweigerd). Stel opnieuw in.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Niet nu</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Spelcontrole: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Het spel is niet gevonden.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Het spel is niet up-to-date: werk het bij in Steam.</value></data>
@@ -1555,20 +1527,16 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Check.Name.files" xml:space="preserve"><value>Bestanden compleet</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Pad van de map</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam aangemeld</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Instelling</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Windows-blokkade</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Schijfruimte</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spel draait niet</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Bestanden in de spelmap</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Poort {0} wordt gebruikt door {1}; sluit het af en probeer het opnieuw.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Oudere instelling gevonden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Deze oude programma's draaien nog. Verwijderen sluit ze eerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Oude uitgepakte mappen (Verwijderen wist elke map met alles erin):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Overgebleven spellogboeken in de installatiemap van het spel:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>Een oudere instelling van de spelerskit staat op deze pc en past nog: ze blijft zoals ze is.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>Een oudere instelling van de spelerskit staat op deze pc maar past niet: het volgende venster vervangt ze in één stap.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ook de gegevens van de launcher verwijderen (taal, spelmap en opgeslagen aanmelding in %APPDATA%\hunter-resurgence)? Kies Nee om ze te bewaren.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Kies je naam</value></data>
@@ -1671,8 +1639,6 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Onderdelen van het spel installeren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Het spel sloot uit zichzelf af voordat de jacht begon.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Stuur een probleemrapport, dan kunnen wij ernaar kijken.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden. De volgende start gebruikt de oude verbindingsinstelling.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden. Stel de oude verbinding in op deze pc om te spelen.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van uw pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van uw pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Een spelbestand is vervangen (vaak steam_api.dll of de DLL van een mod). Controleer de spelbestanden in Steam.</value></data>
@@ -1683,8 +1649,6 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Gebruik de oude verbindingsinstelling</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Alleen als support erom vraagt: het spel verbindt dan via de instelling van deze pc (hosts-bestand, certificaat en doorstuurprogramma).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>
@@ -1800,4 +1764,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Legacy.Later" xml:space="preserve"><value>Later</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>De oude verbindingsinstelling is verwijderd.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Niet verwijderd (een Windows-venster werd geweigerd): {0}. Het doet niets meer: het spel gebruikt die namen niet meer, en de certificeringsinstantie kan niets ondertekenen (haar sleutel is bij het maken vernietigd) en geldt alleen voor de oude servernamen van het spel. Je kunt het later in Instellingen verwijderen.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>De communityserver is nog niet klaar voor deze launcher, dus het spel kan niet starten. Probeer het later opnieuw.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Deze kopie van het spel wordt niet ondersteund: het programmabestand is niet het bestand dat de launcher kent. Controleer de spelbestanden in Steam en start opnieuw.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Het spel kon niet verbinden met de communityserver, hoewel de server de launcher antwoordt.</value></data>
 </root>

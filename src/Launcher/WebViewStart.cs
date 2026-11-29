@@ -127,10 +127,10 @@ public static class WebViewStart
         }, cause);
         var notice = Decide(problem, gpuOff);
         var buttons = notice == Notice.Last ? MessageBoxButton.OK : MessageBoxButton.YesNo;
-        var text = Kit.S(Key(notice));
+        var text = Texts.S(Key(notice));
         var answer = owner is null
-            ? MessageBox.Show(text, Kit.S("App.Name"), buttons, MessageBoxImage.Warning)
-            : MessageBox.Show(owner, text, Kit.S("App.Name"), buttons, MessageBoxImage.Warning);
+            ? MessageBox.Show(text, Texts.S("App.Name"), buttons, MessageBoxImage.Warning)
+            : MessageBox.Show(owner, text, Texts.S("App.Name"), buttons, MessageBoxImage.Warning);
         var yes = answer is MessageBoxResult.Yes or MessageBoxResult.OK;
         if (notice == Notice.Install && yes)
             try { Process.Start(new ProcessStartInfo(InstallUrl) { UseShellExecute = true })?.Dispose(); }

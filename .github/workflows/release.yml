@@ -48,7 +48,6 @@ jobs:
           AVATAR_HOST: ${{ secrets.AVATAR_HOST }}
           OAUTH_CONSUMER_KEY: ${{ secrets.OAUTH_CONSUMER_KEY }}
           CLIENT_EXE: ${{ secrets.CLIENT_EXE }}
-          CRASH_HOST: ${{ secrets.CRASH_HOST }}
           PLAY_SERVER_URL: ${{ secrets.PLAY_SERVER_URL }}
           STEAM_APP_ID: ${{ secrets.STEAM_APP_ID }}
           LAUNCHER_CLIENT_EXE: ${{ secrets.LAUNCHER_CLIENT_EXE }}
@@ -76,7 +75,7 @@ jobs:
           # optional: the community server for "Send to the community server"; without it the button is hidden
           if ("$env:SERVER_URL".Trim()) { $s["server_url"] = $env:SERVER_URL.Trim() }
           $s | ConvertTo-Json | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP\settings.json"
-          # the launcher's settings.json: the example (placeholders mean "not configured") with the community server's address, the game's identity and file names, and the two host names the launcher points at that server.
+          # the launcher's settings.json: the example (placeholders mean "not configured") with the community server's address, the game's identity and file names, and the host name the game has built in.
           # Only when PLAY_SERVER_URL and STEAM_APP_ID are set and not blank; without them the release has the backup tool alone.
           $playUrl = "$env:PLAY_SERVER_URL".Trim()
           $steamId = "$env:STEAM_APP_ID".Trim()
@@ -87,8 +86,8 @@ jobs:
           else {
             $l = Get-Content src\Launcher\settings.example.json -Raw | ConvertFrom-Json
             $l.server_url = $playUrl
-            # the keys the launcher needs to find and start the game, edit its settings and set up the player kit (game_web_host: everything the game sends, the backup tool's web host; crash_host: crash reports); all required with the launcher
-            foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("options_key_prefix", "OPTIONS_KEY_PREFIX"), @("game_web_host", "WEB_HOST"), @("crash_host", "CRASH_HOST"))) {
+            # the keys the launcher needs to find, start and point the game and edit its settings (game_web_host: the name the game has built in, which a start replaces; also the backup tool's web host); all required with the launcher
+            foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("options_key_prefix", "OPTIONS_KEY_PREFIX"), @("game_web_host", "WEB_HOST"))) {
               $v = "$([Environment]::GetEnvironmentVariable($m[1]))".Trim()
               if (-not $v) { throw "repository secret for $($m[1]) is missing or blank" }
               $l.($m[0]) = $v

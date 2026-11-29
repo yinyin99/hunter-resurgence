@@ -192,7 +192,7 @@ public class HostPatchTests
     }
 
     [Fact]
-    public void ADirectStartPatchesThenResumesAndAKitStartLeavesTheHostAlone()
+    public void ADirectStartPatchesThenResumesAndAPlainStartLeavesTheHostAlone()
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), null));
@@ -200,10 +200,10 @@ public class HostPatchTests
         Assert.False(game.Killed);
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
 
-        var kit = Game(HostPatch.Known, size: 10_800_000);
-        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, null));
-        Assert.True(kit.Resumed);
-        Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
+        var plain = Game(HostPatch.Known, size: 10_800_000);
+        Assert.Equal((true, (string?)null), GameProcess.Patch(plain, null, null));
+        Assert.True(plain.Resumed);
+        Assert.DoesNotContain(plain.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
     }
 
     [Fact]
@@ -239,9 +239,9 @@ public class HostPatchTests
         }
         bool Bound(FakeGame game) => game.Writes.Any(w => KeyBindings.Known.Templates.Any(t => w.Address == Image + t.At));
 
-        var kit = Both();
-        Assert.True(GameProcess.Patch(kit, null, null).Resumed);
-        Assert.False(Bound(kit)); // a kit start runs today's bytes
+        var plain = Both();
+        Assert.True(GameProcess.Patch(plain, null, null).Resumed);
+        Assert.False(Bound(plain)); // a plain start runs today's bytes
         var direct = Both();
         Assert.True(GameProcess.Patch(direct, (Canonical, Direct), null).Resumed);
         Assert.True(Bound(direct));

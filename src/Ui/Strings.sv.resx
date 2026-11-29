@@ -252,7 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Spelet kunde inte stängas. Avsluta det i Aktivitetshanteraren (fliken Information) och starta igen.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Spelet hittades inte. Kontrollera dess mapp i inställningarna.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spelet kunde inte startas.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Den här kopian av spelet kan inte ansluta direkt till communityservern. Konfigurera den gamla anslutningen för att spela.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Launchern kunde inte ansluta den här kopian av spelet till communityservern, så den startade inte.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Startar Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starta utan Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startat utan Steam: Steam-prestationer är avstängda under den här sessionen.</value></data>
@@ -1496,35 +1496,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Logga in med Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Inloggningen bekräftades inte i tid. Försök igen.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Det gick inte att nå servern. Försök igen.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json är inte giltig JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: ange "{0}" (saknas eller är fortfarande ett exempel).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" måste vara en https-adress utan frågedel.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" är inte ett värdnamn.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>Konfigurationen ändrar tre saker på den här datorn och inget annat (spelfiler rörs aldrig):
-1. Windows hosts-fil ({3}): {0} av spelets servernamn pekar på den här datorn, mellan två markerade rader.
-2. Din Windows-förtroendelista (bara din användare): en lokal certifikatutfärdare som heter "{1}". Den kan bara intyga de {0} namnen; dess nyckel raderas så fort konfigurationen är klar och sparas aldrig.
-3. Ett certifikat för de namnen. Dess nyckel kan inte exporteras och stannar i din Windows-profil; certifikatfilen ligger i {2}.
-Ångra allt när som helst: Inställningar, Ta bort konfigurationen.
-Namnen:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Windows frågar nu om certifikatutfärdaren ska betros. Välj Ja.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Sedan ber Windows om administratörsbehörighet för att ändra hosts-filen (en egen ruta). Välj Ja. Bara den ändringen körs som administratör.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen ändrades inte (behörighet nekades eller blockerades av ett säkerhetsprogram). Konfigurera igen för att försöka på nytt; Ta bort konfigurationen i Inställningar ångrar det som gjorts.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Klart. Låt launchern vara öppen medan du spelar: den skickar spelet till communityservern. Första gången spelet startar frågar Windows brandvägg om det: klicka på Tillåt.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blocket, certifikatutfärdaren och certifikatet har tagits bort.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spelet fortsätter att ansluta direkt till communityservern.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Spelet kan inte ansluta förrän du konfigurerar igen.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Inget certifikat hittades: den här datorn är inte konfigurerad än.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Certifikatet har gått ut. Konfigurera igen: då skapas ett nytt.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-filen har inget block från konfigurationen (inte gjord eller borttagen), så spelet pratar fortfarande med sina egna servrar.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Det gick inte att lyssna på port 80 eller 443: {0}
-Stäng programmet som använder den (en annan server eller en andra kopia av launchern) och starta launchern igen.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Konfigurera</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Inte nu</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Ta bort konfigurationen? Hosts-blocket, certifikatutfärdaren och certifikatet tas bort.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Konfigurera för communityservern</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Ta bort konfigurationen</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Konfigurationen på den här datorn gjordes för andra servernamn än de i settings.json. Konfigurera igen: det ersätter hosts-blocket och certifikatet.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>Certifikatutfärdaren är inte betrodd på den här datorn (borttagen, eller Windows-frågan nekades). Konfigurera igen.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Inte nu</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Spelkontroll: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Spelet hittades inte.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Spelet är inte uppdaterat: uppdatera det i Steam.</value></data>
@@ -1555,20 +1527,16 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Check.Name.files" xml:space="preserve"><value>Filer kompletta</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Mappens sökväg</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam inloggat</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Installation</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Windows-blockering</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Diskutrymme</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spelet körs inte</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Filer i spelmappen</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrar start</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} används av {1}; stäng det och försök igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Äldre konfiguration hittad</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>De här äldre programmen körs. Ta bort stänger dem först:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamla uppackade mappar (Ta bort raderar varje mapp med allt i):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Kvarlämnade spelloggar i spelets installationsmapp:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>En äldre konfiguration av spelarkitet finns på den här datorn och passar fortfarande: den lämnas som den är.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>En äldre konfiguration av spelarkitet finns på den här datorn men passar inte: nästa fönster ersätter den i ett steg.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Ta bort</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ta även bort launcherns data (språk, spelmapp och sparad inloggning i %APPDATA%\hunter-resurgence)? Välj Nej för att behålla dem.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Välj ditt namn</value></data>
@@ -1671,8 +1639,6 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installera spelets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spelet stängdes av sig självt innan jakten började.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Skicka en problemrapport så att vi kan titta på det.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Nästa start använder den gamla anslutningsinställningen.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Konfigurera den gamla anslutningen på den här datorn för att spela.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Datorns klocka går {0} före: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Datorns klocka går {0} efter: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spelfil har ersatts (ofta steam_api.dll eller en mods DLL). Verifiera spelets filer i Steam.</value></data>
@@ -1683,8 +1649,6 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spelmappen har inga komponenter att installera: verifiera spelet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Använd den gamla anslutningsinställningen</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bara när supporten ber om det: spelet ansluter då via den här datorns inställning (hosts-fil, certifikat och lokal proxy).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spelets menyer och sidor. Gäller vid nästa spelstart.</value></data>
@@ -1800,4 +1764,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Legacy.Later" xml:space="preserve"><value>Senare</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Den gamla anslutningsinställningen är borttagen.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Inte borttaget (en Windows-ruta nekades): {0}. Det gör ingenting längre: spelet använder inte de namnen, och certifikatutfärdaren kan inte signera något (dess nyckel förstördes när den skapades) och gäller bara spelets gamla servernamn. Du kan ta bort det senare under Inställningar.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>Communityservern är inte redo för den här launchern än, så spelet kan inte starta. Försök igen senare.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Den här kopian av spelet stöds inte: dess programfil är inte den som launchern känner till. Verifiera spelets filer i Steam och starta sedan igen.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Spelet kunde inte ansluta till communityservern, trots att servern svarar launchern.</value></data>
 </root>

@@ -48,13 +48,9 @@ public sealed class LauncherEnv
 
     DirectMode? direct;
     HttpClient? switchClient;
-    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most.</summary>
-    public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
-        hostsBlock: LauncherKit.HostsInPlace, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!),
+    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection). Each start reads the server's switch anew, waiting 3 s at most.</summary>
+    public DirectMode Direct => direct ??= new(Prefs, Save, Settings.GameWebHost, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!),
         read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null);
-
-    /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now).</summary>
-    public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe)).Host is not null;
 
     LegacyCleanup? legacy;
     /// <summary>The old connection setup still on this PC and its removal (docs/launcher.md#removing-the-old-connection-setup).</summary>

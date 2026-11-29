@@ -39,9 +39,8 @@ public partial class MainWindow : Window
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
         maximized = WindowState == WindowState.Maximized;
         StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) maximized = WindowState == WindowState.Maximized; };
-        // closing while the game runs would stop the forwarder (it lives as long as the launcher process, not as long as the page) and disconnect the game, so the player is asked; Windows shutdown and sign-out are never held up
+        // closing while the game runs closes the game too, so the player is asked; Windows shutdown and sign-out are never held up
         Application.Current.SessionEnding += (_, _) => ending = true;
-        Closed += (_, _) => (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
         Closing += (_, e) =>
         {
             if (closing || !NeedsAnswer(ending, GameRunning)) { RememberPlace(); return; }
@@ -117,7 +116,7 @@ public partial class MainWindow : Window
                 {
                     // no empty window without a word
                     LauncherLog.Default.Write(LogLevel.Error, "The launcher could not restart without hardware acceleration", e);
-                    MessageBox.Show(this, Kit.S(WebViewStart.Key(WebViewStart.Notice.Last)), Kit.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, Texts.S(WebViewStart.Key(WebViewStart.Notice.Last)), Texts.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 break;
             case WebViewStart.Next.Close: closing = true; Close(); break;
@@ -160,7 +159,7 @@ public partial class MainWindow : Window
         _ => Recovery.None,
     };
 
-    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the forwarder belongs to the launcher's services (<see cref="LauncherKit"/>), so a recreated control never stops it.</summary>
+    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the launcher's services, and the watch of a running game, live on.</summary>
     public static void Handle(CoreWebView2ProcessFailedKind kind, Action reload, Action recreate)
     {
         switch (Recover(kind))
@@ -222,7 +221,7 @@ public partial class MainWindow : Window
             if (d == CloseChoice.Minimize) { WindowState = WindowState.Minimized; return; }
             if (d == CloseChoice.CloseGame)
             {
-                // the forwarder runs until the launcher exits, so the game can still end its hunt on the server while it closes
+                // the game ends its hunt on the server while it closes
                 WindowState = WindowState.Minimized; // still in the taskbar while the game closes, so no second copy is started by mistake
                 try { await GameFiles.StopClientAsync(Settings.Load().ClientExe, TimeSpan.FromSeconds(10)); }
                 finally { closing = true; Close(); }
