@@ -1789,4 +1789,15 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="GM.Full" xml:space="preserve"><value>Vaša krmilnica je polna</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Vaba</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stanje</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Odstrani staro nastavitev povezave</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Igra se zdaj neposredno povezuje s strežnikom skupnosti, zato stara nastavitev povezave na tem računalniku ni več potrebna. Odstranitev pobriše:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>imena strežnikov igre v datoteki hosts sistema Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>overitelja potrdil Hunter Resurgence local CA z vašega seznama zaupanja v sistemu Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>njegovo potrdilo in ključ ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows bo zahteval skrbniško dovoljenje za urejanje datoteke hosts: izberite Da.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vas bo prosil, da potrdite brisanje potrdila: izberite Da.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Odstrani zdaj</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Pozneje</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Stara nastavitev povezave je odstranjena.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Ni odstranjeno (okno sistema Windows je bilo zavrnjeno): {0}. Ne počne več ničesar: igra teh imen ne uporablja več, overitelj potrdil pa ne more ničesar podpisati (njegov ključ je bil ob nastanku uničen) in velja le za stara imena strežnikov igre. Pozneje ga lahko odstranite v Nastavitvah.</value></data>
 </root>

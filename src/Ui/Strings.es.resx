@@ -1789,4 +1789,15 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="GM.Full" xml:space="preserve"><value>Tu cebadero está lleno</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Cebo</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Quitar la configuración de conexión antigua</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>El juego ahora se conecta directamente al servidor de la comunidad, así que la configuración de conexión antigua de este PC ya no hace falta. Al quitarla se elimina:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>los nombres de servidor del juego en el archivo hosts de Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>la autoridad de certificación Hunter Resurgence local CA de tu lista de confianza de Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>su certificado y su clave ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows pedirá permiso de administrador para editar el archivo hosts: elige Sí.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows te pedirá que confirmes la eliminación del certificado: elige Sí.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Quitar ahora</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Más tarde</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Se quitó la configuración de conexión antigua.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>No se quitó (se rechazó una ventana de Windows): {0}. Ya no hace nada: el juego ya no usa esos nombres, y la autoridad de certificación no puede firmar nada (su clave se destruyó al crearla) y solo vale para los nombres de servidor antiguos del juego. Puedes quitarlo más tarde en Configuración.</value></data>
 </root>

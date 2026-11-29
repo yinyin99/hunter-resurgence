@@ -1789,4 +1789,15 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GM.Full" xml:space="preserve"><value>Az etetőd tele van</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Csali</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Állapot</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítása</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>A játék most már közvetlenül csatlakozik a közösségi szerverhez, így a gépen lévő régi kapcsolatbeállításra nincs többé szükség. Az eltávolítás törli:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>a játék szerverneveit a Windows hosts fájljában</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>a Hunter Resurgence local CA hitelesítésszolgáltatót a Windows megbízhatósági listádból</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>a tanúsítványát és a kulcsát ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>A Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez: válaszd az Igen lehetőséget.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>A Windows megerősítést kér a tanúsítvány törléséhez: válaszd az Igen lehetőséget.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Eltávolítás most</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Később</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítva.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Nincs eltávolítva (egy Windows-ablakot elutasítottál): {0}. Már nem csinál semmit: a játék nem használja ezeket a neveket, a hitelesítésszolgáltató pedig semmit sem tud aláírni (a kulcsa a létrehozáskor megsemmisült), és csak a játék régi szerverneveire érvényes. Később a Beállításokban eltávolíthatod.</value></data>
 </root>

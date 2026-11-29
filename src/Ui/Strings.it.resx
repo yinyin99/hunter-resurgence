@@ -1789,4 +1789,15 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="GM.Full" xml:space="preserve"><value>La tua mangiatoia è piena</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Esca</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stato</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Rimuovi la vecchia configurazione di connessione</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Il gioco ora si connette direttamente al server della community, quindi la vecchia configurazione di connessione su questo PC non serve più. Rimuoverla elimina:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>i nomi dei server del gioco nel file hosts di Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>l'autorità di certificazione Hunter Resurgence local CA dal tuo elenco attendibile di Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>il suo certificato e la sua chiave ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows chiederà l'autorizzazione di amministratore per modificare il file hosts: scegli Sì.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows chiederà di confermare l'eliminazione del certificato: scegli Sì.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Rimuovi ora</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Più tardi</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>La vecchia configurazione di connessione è stata rimossa.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Non rimosso (una richiesta di Windows è stata rifiutata): {0}. Non fa più nulla: il gioco non usa più quei nomi, e l'autorità di certificazione non può firmare niente (la sua chiave è stata distrutta alla creazione) e vale solo per i vecchi nomi dei server del gioco. Puoi rimuoverlo più tardi dalle Impostazioni.</value></data>
 </root>

@@ -37,6 +37,8 @@ static class LauncherServices
         services.AddSingleton<IKitService>(sp => new LauncherKit(server, sp.GetRequiredService<ILogger<LauncherKit>>(), sp.GetRequiredService<LauncherEnv>().DirectNextAsync));
         // the first start after the install looks for what an older setup left (docs/launcher.md#install-and-uninstall)
         services.AddSingleton<ICleanupService>(sp => new LauncherCleanup(() => sp.GetRequiredService<LauncherEnv>().Install, Environment.ProcessPath, Program.FirstRun));
+        // the old connection setup still on this PC: Settings' item and the dialog after a direct session that lasted (docs/launcher.md#removing-the-old-connection-setup)
+        services.AddSingleton<ILegacyCleanupService>(sp => sp.GetRequiredService<LauncherEnv>().Legacy);
         // Steam's Play button opens the launcher: the launch option, written with the player's OK (docs/launcher.md#start-it-from-steam)
         services.AddSingleton<ISteamOptionService>(sp => mock is null ? new LauncherSteamOption(sp.GetRequiredService<LauncherEnv>(), SteamOption.StableExe) : new MockSteamOptionService());
         services.AddSingleton<IGameSettingsService>(sp => mock == "settings:first" ? new MockGameSettingsService(sp.GetRequiredService<ILogger<MockGameSettingsService>>(), mock)

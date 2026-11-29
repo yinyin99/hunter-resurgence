@@ -1789,4 +1789,15 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="GM.Full" xml:space="preserve"><value>Twój paśnik jest pełny</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Przynęta</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Usuń starą konfigurację połączenia</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Gra łączy się teraz bezpośrednio z serwerem społeczności, więc stara konfiguracja połączenia na tym komputerze nie jest już potrzebna. Usunięcie zabiera:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>nazwy serwerów gry w pliku hosts systemu Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>urząd certyfikacji Hunter Resurgence local CA z Twojej listy zaufanych w Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>jego certyfikat i klucz ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows poprosi o uprawnienia administratora do zmiany pliku hosts: wybierz Tak.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows poprosi o potwierdzenie usunięcia certyfikatu: wybierz Tak.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Usuń teraz</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Później</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Stara konfiguracja połączenia została usunięta.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Nie usunięto (odrzucono okno Windows): {0}. To już nic nie robi: gra nie używa tych nazw, a urząd certyfikacji nie może niczego podpisać (jego klucz zniszczono przy tworzeniu) i obejmuje tylko stare nazwy serwerów gry. Możesz to usunąć później w Ustawieniach.</value></data>
 </root>

@@ -56,6 +56,10 @@ public sealed class LauncherEnv
     /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now).</summary>
     public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe)).Host is not null;
 
+    LegacyCleanup? legacy;
+    /// <summary>The old connection setup still on this PC and its removal (docs/launcher.md#removing-the-old-connection-setup).</summary>
+    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default);
+
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 
     /// <summary>The picked folder (the install root or the exe's folder) is saved as the manual folder and the game is found again; cancelled (null) changes nothing.</summary>

@@ -1,0 +1,49 @@
+@inject ModalService Modal
+@inject ILegacyCleanupService Legacy
+
+@* the old connection setup still on this PC (docs/launcher.md#removing-the-old-connection-setup): what goes and what Windows asks, then Remove now or Later; after it, what was removed and what stayed *@
+<div class="legacy" role="dialog" aria-modal="true" aria-labelledby="legacy-title">
+    <h1 id="legacy-title">@L["Legacy.Title"]</h1>
+    @if (result is null)
+    {
+        <p>@L["Legacy.Intro"]</p>
+        <ul>@foreach (var part in parts) { <li>@Part(part)</li> }</ul>
+        @if (parts.Contains("hosts")) { <p>@L["Legacy.AskHosts"]</p> }
+        @if (parts.Contains("ca")) { <p>@L["Legacy.AskCa"]</p> }
+        <div class="buttons">
+            <button type="button" class="btn btn-primary" id="legacy-remove" disabled="@busy" @onclick="Remove">@L["Legacy.Remove"]</button>
+            <button type="button" class="btn btn-inverse" id="legacy-later" disabled="@busy" @onclick="Later">@L["Legacy.Later"]</button>
+        </div>
+    }
+    else
+    {
+        <p id="legacy-result" role="status">@(result.Refused.Count == 0 ? L["Legacy.Done"] : L["Legacy.Refused", string.Join("; ", result.Refused.Select(Part))])</p>
+        <div class="buttons"><button type="button" class="btn btn-primary" id="legacy-ok" autofocus @onclick="Modal.Close">@L["Alert.Ok"]</button></div>
+    }
+</div>
+
+@code {
+    /// <summary>Opened by itself after a game session (<see cref="GameExit.LegacyCleanup"/>): Later counts towards the three times it is offered. From Settings it does not.</summary>
+    [Parameter] public bool Offered { get; set; }
+
+    IReadOnlyList<string> parts = [];
+    LegacyRemoval? result;
+    bool busy;
+
+    protected override void OnInitialized() => parts = Legacy.Found;
+
+    string Part(string part) => part switch { "hosts" => L["Legacy.Hosts"], "ca" => L["Legacy.Ca"], _ => L["Legacy.Leaf", Legacy.Folder] };
+
+    async Task Remove()
+    {
+        busy = true;
+        result = await Legacy.RemoveAsync();
+        busy = false;
+    }
+
+    void Later()
+    {
+        if (Offered) Legacy.Later();
+        Modal.Close();
+    }
+}

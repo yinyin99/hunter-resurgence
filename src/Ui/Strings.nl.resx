@@ -1789,4 +1789,15 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="GM.Full" xml:space="preserve"><value>Je voerbak is vol</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Aas</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Oude verbindingsinstelling verwijderen</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Het spel verbindt nu rechtstreeks met de communityserver, dus de oude verbindingsinstelling op deze pc is niet meer nodig. Verwijderen haalt weg:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>de servernamen van het spel in het hostsbestand van Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>de certificeringsinstantie Hunter Resurgence local CA in je vertrouwenslijst van Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>haar certificaat en sleutel ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows vraagt om beheerdersrechten om het hostsbestand te wijzigen: kies Ja.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vraagt je het verwijderen van het certificaat te bevestigen: kies Ja.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Nu verwijderen</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>De oude verbindingsinstelling is verwijderd.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Niet verwijderd (een Windows-venster werd geweigerd): {0}. Het doet niets meer: het spel gebruikt die namen niet meer, en de certificeringsinstantie kan niets ondertekenen (haar sleutel is bij het maken vernietigd) en geldt alleen voor de oude servernamen van het spel. Je kunt het later in Instellingen verwijderen.</value></data>
 </root>

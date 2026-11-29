@@ -1789,4 +1789,15 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="GM.Full" xml:space="preserve"><value>Deine Futterstelle ist voll</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Köder</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Alte Verbindungseinrichtung entfernen</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Das Spiel verbindet sich jetzt direkt mit dem Community-Server, die alte Verbindungseinrichtung auf diesem PC wird nicht mehr gebraucht. Beim Entfernen verschwinden:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>die Servernamen des Spiels in der Hosts-Datei von Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>die Zertifizierungsstelle Hunter Resurgence local CA in deiner Windows-Vertrauensliste</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>ihr Zertifikat und ihr Schlüssel ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows fragt nach Administratorrechten, um die Hosts-Datei zu ändern: Wähle Ja.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows fragt, ob das Zertifikat gelöscht werden soll: Wähle Ja.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Jetzt entfernen</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Später</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Die alte Verbindungseinrichtung ist entfernt.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Nicht entfernt (eine Windows-Abfrage wurde abgelehnt): {0}. Das bewirkt nichts mehr: Das Spiel nutzt diese Namen nicht mehr, und die Zertifizierungsstelle kann nichts signieren (ihr Schlüssel wurde beim Erstellen vernichtet) und gilt nur für die alten Servernamen des Spiels. Du kannst es später in den Einstellungen entfernen.</value></data>
 </root>
