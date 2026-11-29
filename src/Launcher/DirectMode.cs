@@ -157,14 +157,14 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>
     /// Whether a direct session connected. Not connected needs evidence that the game tried: the game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) with a status other than 200
     /// (0: no reply), its connect request without an answer in a session under <see cref="Lasting"/>, or the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/> (the game's own connect and
-    /// receive time-outs are 30 and 60 s). Any connect answer 200 is connected. The server's own answers, 401 (a launch token expired, unknown or banned) and any 5xx (the server is down or deploying), prove the direct connection
+    /// receive time-outs are 30 and 60 s). Any connect answer 200 is connected. The server's own answers, 401 (a launch token expired, unknown or banned) and 500 to 599 (the server is down or deploying), prove the direct connection
     /// works: unknown. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost) is unknown (null): counted as
     /// connected, the exit's own cause decides what the player is told.
     /// </summary>
     public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran) =>
         code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
         : netlog is (true, 200) ? new(true, "netlog status 200")
-        : netlog is (true, { } answer) && answer is 401 or >= 500 ? new(null, $"netlog status {answer}, the server's own answer")
+        : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
         : netlog is (true, { } s) ? new(false, $"netlog status {s}")
         : netlog is (true, null) ? (ran <= Lasting ? new(false, "netlog connect without answer") : new(null, "netlog connect without answer, over 5 minutes"))
         : code == CouldNotConnect && ran <= Lasting ? new(false, $"exit code {CouldNotConnect}")

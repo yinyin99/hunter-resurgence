@@ -682,6 +682,8 @@ public class DirectStartTests
     [InlineData(503, null)]
     [InlineData(403, false)]
     [InlineData(0, false)] // no reply
+    [InlineData(600, false)] // past the server errors
+    [InlineData(1332820337, false)] // not an HTTP status: what a failed connect may log
     public async Task TheServersOwnAnswersAreNoConnectionFailure(int status, bool? connected)
     {
         Assert.Equal(connected, DirectMode.Verdict((true, status), 0, TimeSpan.FromSeconds(3)).Connected);
