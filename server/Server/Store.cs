@@ -401,7 +401,8 @@ public sealed class Store
             event_until INTEGER); -- the last event row that event judges: a tutorial started after it (NULL: every row of the hunt). Schema 41 adds event_undecided and event_backfilled (BackfillHuntEvents)
         CREATE INDEX expeditions_account ON expeditions (account_id, end_ts);
         CREATE TABLE events (
-            id INTEGER PRIMARY KEY, {A}, event INTEGER, body TEXT NOT NULL, ts REAL,  -- ts: when the server received it (NULL before schema 14)
+            id INTEGER PRIMARY KEY, {A}, event INTEGER, body TEXT NOT NULL, ts REAL,  -- ts: when the server received it (NULL before schema 14); picked: schema 53, 1 for a harvest another member picked up (State.CreditHarvest)
+            picked INTEGER,
             individual GENERATED ALWAYS AS (json_extract(body, '$.individual')) VIRTUAL);
         CREATE INDEX events_account ON events (account_id, id);
         CREATE INDEX events_individual ON events (account_id, event, individual, id);
