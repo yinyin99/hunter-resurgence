@@ -57,7 +57,7 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
 }
 
 /// <summary>A game reply: status, headers in order, body, and where it came from (state, stub, har, patch, archive,
-/// mirror, weak, sink, denied, miss) for the log. 204 has no Content-Length; HEAD gets the headers only.</summary>
+/// mirror, weak, sink, denied, miss, direct: the direct host's own) for the log. 204 has no Content-Length; HEAD gets the headers only.</summary>
 public sealed record Reply(int Status, List<(string Name, string Value)> Headers, byte[] Body, string Source) : IResult
 {
     public async Task ExecuteAsync(HttpContext ctx)

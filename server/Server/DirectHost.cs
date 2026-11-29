@@ -14,6 +14,23 @@ public sealed class DirectHost
     /// <summary>What a plain `http` link to the canonical host becomes: the game's pages are served on HTTPS under the direct name.</summary>
     const string PlainHttp = "https";
     static readonly string[] TextTypes = ["/json", "+json", "/javascript", "/x-javascript", "/ecmascript", "/xml", "+xml", "/x-www-form-urlencoded"];
+    /// <summary>The `X-Robots-Tag` of every reply to the direct host: no search engine indexes it (the game ignores the header).</summary>
+    public const string NoIndex = "noindex, nofollow";
+    static readonly byte[] Robots = "User-agent: *\nDisallow: /\n"u8.ToArray();
+
+    // The original website's pages and files the mirror of `game_web_host` holds (docs/server.md#the-game-without-the-player-kit): the front page and its entry pages, its script,
+    // style, manifest and browser config in the versioned app folder (`*` stands for the version; the game page's client.js, libs.js, client.css, libs.css and locale scripts
+    // beside them are not listed), and the site icons. The game loads none of them, but the in-game page links to `/store` (item tiles, locked avatars, the no-tents text, the
+    // trial text; the mirror has no store page: a 404) and to `/` (the header logo: the old front page): on the direct host those clicks now lead to the project's site.
+    // Prefix: the path starts with it, else the whole path. A path missing here is served as before: when unsure, leave it out (a game path redirected would break a feature
+    // for every player).
+    static readonly (string Path, bool Prefix)[] SitePaths =
+    [
+        ("/", false), ("/index.html", false), ("/login", false), ("/store", false), ("/store/", false), ("/stats", false), ("/stats/", true),
+        ("/static/app/*/web.js", false), ("/static/app/*/web.css", false), ("/static/app/*/manifest.webmanifest", false), ("/static/app/*/browserconfig.xml", false),
+        ("/favicon.ico", false), ("/apple-touch-icon", true), ("/static/icon-", true), ("/static/favicon.", true),
+    ];
+    static readonly Regex AppFolder = new(@"\A/static/app/[^/]+/", RegexOptions.ECMAScript);
 
     readonly Regex canonical;
 
@@ -39,6 +56,17 @@ public sealed class DirectHost
     public static string Whole(string host) => $@"(?:(?<=%2F)|(?<![a-z0-9.-])){Regex.Escape(host)}(?![a-z0-9-]|\.[a-z0-9-])";
 
     string Named(Match m) => m.Groups["scheme"].Success ? PlainHttp : Name;
+
+    /// <summary>The direct host's own reply, before routing: `/robots.txt`, which disallows everything, and a website path's redirect to the same path and query on
+    /// `https://<paramref name="site"/>` (`web_host`); null for any other path, answered as `game_web_host`.</summary>
+    public static Reply? Answer(PathString path, QueryString query, string site)
+    {
+        if (path.Value == "/robots.txt")
+            return new(200, [("Content-Type", "text/plain; charset=utf-8")], Robots, "direct");
+        var key = AppFolder.Replace(path.Value ?? "", "/static/app/*/");
+        return SitePaths.Any(s => s.Prefix ? key.StartsWith(s.Path, StringComparison.Ordinal) : key == s.Path)
+            ? new(302, [("Location", $"https://{site}{path.ToUriComponent()}{query.ToUriComponent()}")], [], "direct") : null;
+    }
 
     /// <summary>The reply with the canonical host's name replaced by the direct one in every header value and, for a text body, in the body. A binary body is never touched.</summary>
     public Reply Rewrite(Reply reply)

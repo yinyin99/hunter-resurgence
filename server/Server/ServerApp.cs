@@ -168,11 +168,18 @@ public static class ServerApp
             if (InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies) && ctx.Request.Headers[o.HostHeader] is { Count: 1 } game
                 && HostName.IsMatch(game[0]!))
                 ctx.Request.Host = new HostString(game[0]!);
-            // the game's web host under the project's own name: routed as game_web_host, and its reply names the direct host (DirectHost.cs)
+            // the game's web host under the project's own name: routed as game_web_host, and its reply names the direct host and is not indexed; the website's paths and robots.txt
+            // are its own (DirectHost.cs)
             if (directHost is not null && string.Equals(ctx.Request.Host.Host, directHost.Name, StringComparison.OrdinalIgnoreCase))
             {
                 ctx.Items[DirectHost.Key] = directHost;
                 ctx.Request.Host = new HostString(o.Game.GameWeb);
+                ctx.Response.Headers["X-Robots-Tag"] = DirectHost.NoIndex;
+                if (DirectHost.Answer(ctx.Request.Path, ctx.Request.QueryString, o.Game.Web) is { } own)
+                {
+                    await own.ExecuteAsync(ctx);
+                    return;
+                }
             }
             await NewBuild.Rewrite(ctx, o.Game);  // the current build's one-host requests, before routing
             if (IsLocal(ctx))
