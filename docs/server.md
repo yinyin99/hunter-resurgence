@@ -215,7 +215,7 @@ The rewrite replaces the full name `game_web_host` only, never its bare parent d
 - every other name that holds `game_web_host` (a longer name, which the rewrite leaves alone) or is under the registrable domain (the last two labels) of `game_web_host` or `game_direct_host`, a leading `.` or `*.` included (a cookie's `Domain`, a policy's wildcard), with its count and the files or tables it is in: the rewrite does not cover these;
 - every `http://` address on a game host.
 
-It exits 1 when a skipped body or another name is not given to `--allow` (a name, or a source as it is listed): each needs a decision. Install archive files are not read. Run it before turning `game_direct` on ([deploy.md](deploy.md#the-games-direct-host)).
+Forms the rewrite does not know are not rewritten and show up here as other names: an escaped slash other than `\/` (`\u002F`, `\x2F`), a double-encoded one (`%252F`), and a name with a leading dot such as a cookie's `Domain=.<game_web_host>`. It exits 1 when a skipped body or another name is not given to `--allow` (a name, or a source as it is listed): each needs a decision. Install archive files are not read. Run it before turning `game_direct` on ([deploy.md](deploy.md#the-games-direct-host)).
 
 ## Backpack capacity
 
