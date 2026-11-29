@@ -109,7 +109,7 @@ public static class AdminApi
 
         admin.MapPost("/season/start", Results<Ok<Store.Season>, ProblemHttpResult> () =>
                 state is null ? NoState()
-                : state.StartSeason((long)state.Clock()) is { } season ? TypedResults.Ok(season)
+                : state.Store.StartSeason((long)state.Clock()) is { } season ? TypedResults.Ok(season)
                 : TypedResults.Problem("the current season started this second or later", statusCode: 409, title: "Season too young"))
              .WithName("StartSeason").WithSummary("Close the current leaderboard season and start the next")
              .WithDescription("The current season ends one second before now and the next number starts now (`{no, start, end}` of the new one, `end` null); harvests made from now on rank in it. Proposed rhythm: the first day of March, June, September and December. "
@@ -276,7 +276,6 @@ public static class AdminApi
         else return (null, 404, $"no account {who}");
         var why = (reason ?? "").Trim();
         var account = state.Store.Ban(steam, why.Length > 200 ? why[..200] : why, (long)state.Clock());
-        state.DropBoards();
         return (new BanResult(steam, account), 200, null);
     }
 
@@ -286,7 +285,6 @@ public static class AdminApi
         steam = steam.Trim();
         if (!IsSteamId(steam)) return (null, 400, "a Steam id is 17 digits");
         if (!state.Store.Unban(steam, (long)state.Clock())) return (null, 404, $"{steam} is not banned");
-        state.DropBoards();
         return (new BanResult(steam, state.Store.AccountBySteam(steam)), 200, null);
     }
 

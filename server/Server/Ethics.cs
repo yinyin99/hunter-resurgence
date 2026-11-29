@@ -33,7 +33,7 @@ public sealed partial class State
             ids = only is { } one ? [one] : all.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList();
             ruleStep = Convert.ToInt64(all.Scalar("SELECT last_event FROM schema_marks WHERE version = 41") ?? 0L);
         }
-        var places = BoardPlaces();
+        var places = Boards.KillPlaces();
         var result = new List<JudgedKill>();
         foreach (var id in ids)
         {
@@ -57,6 +57,8 @@ public sealed partial class State
                     // judged again inside the write, with the mounts and payments read again: a heartbeat may have changed the kill (a taxidermy, a mount) since the read
                     con.Begin();
                     judged = JudgeKill(con, id, killId, places, Live(con), ruleStep, write: true);
+                    if (judged?.Change is "disqualify" or "requalify")
+                        Aggregates.Rebuild(con, id);  // in the kill's transaction: a kill that left the boards, or came back to them, never stays on the wrong side of a failure or a stop
                     con.Commit();
                     if (judged is null)
                         continue;
@@ -64,8 +66,6 @@ public sealed partial class State
                 result.Add(judged);
             }
         }
-        if (!dryRun && result.Any(r => r.Change is "disqualify" or "requalify"))
-            DropBoards();
         return result;
     }
 
@@ -172,20 +172,6 @@ public sealed partial class State
         if (recorded is not null && facts.NamedBefore41(page["species"], recorded) && facts.EventEthical(recorded) is { } then)
             return hits.All(h => Permits(then.Ammo, h["ammunition_id"]));
         return Allowed(page["species"], null) is not { } list || hits.All(h => Permits(list, h["ammunition_id"]) || facts.EventAmmo(h["ammunition_id"]));
-    }
-
-    /// <summary>The leaderboard rows each kill holds now ((account, kill) to rows and top-10 places), over every board (score and range) of every season and all time (<see cref="Boards"/>).</summary>
-    Dictionary<(long, long), (int Rows, int Top10)> BoardPlaces()
-    {
-        var places = new Dictionary<(long, long), (int Rows, int Top10)>();
-        foreach (var season in (long[])[0, .. Store.Seasons().Select(s => s.No)])
-            foreach (var range in (bool[])[false, true])
-                foreach (var row in Boards(range, season).Values.SelectMany(r => r).Where(r => r.Kill > 0))
-                {
-                    var (n, top) = places.GetValueOrDefault((row.Account, row.Kill));
-                    places[(row.Account, row.Kill)] = (n + 1, top + (row.Rank <= 10 ? 1 : 0));
-                }
-        return places;
     }
 
     /// <summary>The lodge (`lodges.n`) and slot (`slot_id`) of the account that hold the kill <paramref name="killId"/> (a slot's `trophy_id`); null when none does.</summary>

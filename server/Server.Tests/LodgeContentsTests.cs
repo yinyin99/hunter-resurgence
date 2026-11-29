@@ -123,4 +123,26 @@ public class LodgeContentsTests : StateTestBase
         Assert.Empty(state.BackfillLodgeContents(apply: true));  // idempotent
         Assert.Equal(3L, Rows(account, "lodges", "/game/user/lodge"));
     }
+
+    [Fact]
+    public void TheBackfillMakesTheBoardRowsOfAnAccountWithoutSavedBestsAgainOnlyWhenItWritesAndNotOnADryRun()
+    {
+        var account = state.Store.NextServerId();
+        state.CreateAccount(account, "backfill");
+        using (var con = state.Store.Open(account))
+        {
+            PlayerRows.SetExtra(con, "json_lodge_contents.json", JsonNode.Parse(Contents)!.AsObject());
+            PlayerRows.AddLodge(con, "/game/user/lodges", "61", JsonNode.Parse("""{"id": 61, "name": "listed"}"""));  // no saved bests: the mounted animal of the lodge it gets is a candidate
+        }
+        long Best()
+        {
+            using var con = state.Store.Open();
+            return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ? AND season = 1 AND kind = 0 AND value = 200.5", account)!;
+        }
+        Assert.Equal(0L, Best());
+        state.BackfillLodgeContents(apply: false);
+        Assert.Equal(0L, Best());  // a dry run writes nothing, rows included
+        state.BackfillLodgeContents(apply: true);
+        Assert.Equal(1L, Best());  // the mounted animal (score 200.5) is on the boards now
+    }
 }

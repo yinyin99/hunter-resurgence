@@ -177,6 +177,8 @@ public static class Restorer
                 Friends(con, finalId, fill is null ? model.Extras : model.Extras.Where(e => fill.Contains(e.Key)).ToDictionary());
                 if (long.TryParse(model.Identity.Uid, out var oldId)) Store.ReconnectFriends(con, oldId);  // the edges other restores saved to this profile's old user id now name the account that holds it
             }
+            Aggregates.Rebuild(con, finalId);  // a restore, a merge and a claim change the restored bests, trophies and lodges the boards read
+            if (finalId != current) Aggregates.Rebuild(con, current);  // the id the account left holds no rows
             // the hunterscore the written rows give is stored and the referral baseline moves by what the backup added, in this transaction: no heartbeat or page sees the backup's score before the baseline has it
             if (scoreBefore is not null) state.HunterscoreIn(con.Sharing(finalId), finalId, true, scoreBefore);
         }

@@ -52,7 +52,7 @@ public sealed partial class State
     HuntingFigures? huntingKept;
 
     /// <summary>The figures of every account that hunted here (a banned account and the recorded player's are left out), computed at most once in <see cref="HuntingTtl"/>.
-    /// ponytail: scans every account on its own connection, as <see cref="ComputeBoards"/>; once an hour that is fine, store the per-hunt figures at the hunt's close if it gets slow.</summary>
+    /// ponytail: scans every account on its own connection, as <see cref="BoardCheck.Scan"/>; once an hour that is fine, store the per-hunt figures at the hunt's close if it gets slow.</summary>
     HuntingFigures KeptHunting()
     {
         lock (huntingGate)

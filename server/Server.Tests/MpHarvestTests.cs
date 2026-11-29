@@ -414,6 +414,28 @@ public class MpHarvestTests : StateTestBase
         Assert.Equal(("disqualify", (string?)"not_silver_on_possessed", (string?)"coat"), (line.Change, line.Reason, line.Basis));
         Assert.True(line.Board && line.Top10 == line.BoardRows);  // the shooter's buck holds rows of the boards, each in the top 10
         Assert.Equal(0, state.Rescore(GUEST, dryRun: true).Single().Rescored);  // the rescore leaves it, as a disqualified harvest
+        using (var con = state.Store.Open())
+            Assert.True((long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", GUEST)! > 0);  // stored for the shooter with the harvest
+        Assert.Single(state.JudgeKills(GUEST, dryRun: false));  // the apply disqualifies it
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", GUEST));  // and the kill leaves the boards in the same transaction
+    }
+
+    [Fact]
+    public void TestMovingAHarvestToItsShooterMovesItsBoardRowsWithIt()
+    {
+        Past();  // two players in one reserve, each in a hunt of his own with a network event: the harvest the credit rule did not see is the harvester's
+        Beat(GUEST, Shot(460));
+        Beat(HOST, Skinned(460));
+        long Rows(long account) { using var con = state.Store.Open(); return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", account)!; }
+        Assert.Equal((1L, 0L), (Count(HOST, "kills"), Count(GUEST, "kills")));
+        Assert.True(Rows(HOST) > 0);
+        Assert.Equal(0L, Rows(GUEST));
+        Assert.Contains(state.MoveMpHarvests(apply: true), l => l.StartsWith("moved 1 harvests"));
+        Assert.Equal((0L, 1L), (Count(HOST, "kills"), Count(GUEST, "kills")));
+        Assert.Equal(0L, Rows(HOST));  // the harvester loses the kill's rows and the shooter has them, in the move's transaction
+        Assert.True(Rows(GUEST) > 0);
+        Assert.Equal(BoardCheck.Lines(BoardCheck.Scan(state.Store, state.LocalAccount)), BoardCheck.Lines(state.Boards.All()));
     }
 }
 

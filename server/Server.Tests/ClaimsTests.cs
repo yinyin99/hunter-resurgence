@@ -191,6 +191,18 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void TestAClaimMakesTheAccountsBoardRowsAgain()
+    {
+        var (player, _) = SignedIn("player");
+        state.Give(player, "gm", 20000 - (double)state.Wallet(player)["gm"]!);
+        using (var con = state.Store.Open())  // a row of `bests` no data of the account explains: only a rebuild of the account removes it
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (?, 0, 99999, 0, 1, 0, 0, NULL, 0)", player);
+        Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ? AND species = 99999", player));
+    }
+
+    [Fact]
     public void TestAClaimBelowTenThousandRestoresAtOnceAndTheUserIdStays()
     {
         var (player, _) = SignedIn("player");

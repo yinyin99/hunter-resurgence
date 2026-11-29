@@ -157,6 +157,7 @@ public sealed partial class State
             {
                 using var con = Con(account);
                 con.Begin();
+                var added = false;
                 if (con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path = ?", LodgeContentsExtra) is not string body || JsonNode.Parse(body) is not JsonObject saved) continue;
                 var contents = saved.Where(kv => long.TryParse(kv.Key, out _) && kv.Value is JsonObject).ToLookup(kv => long.Parse(kv.Key), kv => (JsonObject)kv.Value!);
                 var held = con.Rows("SELECT CAST(id AS INTEGER) FROM lodges WHERE account_id = $a AND source = ?", LodgeOne).Select(r => (long)r[0]).ToHashSet();
@@ -165,10 +166,15 @@ public sealed partial class State
                     var (id, number) = ((string)r[0], (long)r[1]);
                     if (!held.Add(number) || contents[number].FirstOrDefault() is not { } lodge) continue;
                     PlayerRows.AddLodge(con, LodgeOne, id, lodge.DeepClone());
+                    added = true;
                     var slots = ((lodge["animal_slots"] as JsonArray)?.Count ?? 0) + ((lodge["weapon_slots"] as JsonArray)?.Count ?? 0);
                     lines.Add($"account {account} lodge {number}: {(apply ? "added" : "would add")}, {slots} slots");
                 }
-                if (apply) con.Commit();
+                if (apply)
+                {
+                    if (added) Aggregates.Rebuild(con, account);  // the mounted animals are candidates of an account without saved bests: its Season 1 rows may change
+                    con.Commit();
+                }
             }
             catch (Exception e)  // restored rows are player uploads: whatever shape throws, only that account is skipped
             {
@@ -392,8 +398,8 @@ public sealed partial class State
                 con.Exec("UPDATE trophies SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(row), r[0]);
                 found++;
             }
+        if (found > 0) Aggregates.Rebuild(con, account);  // a hidden harvest leaves the boards at once, and the next best takes its place
         con.Commit();
-        DropBoards();  // a hidden harvest leaves the boards at once
         return found > 0 ? 200 : 404;
     }
 }

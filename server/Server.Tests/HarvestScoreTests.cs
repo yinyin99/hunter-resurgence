@@ -224,6 +224,27 @@ public class HarvestScoreTests : StateTestBase
     }
 
     [Fact]
+    public void AScoredHarvestWritesItsBestsWithItAndARescoreMakesThemAgain()
+    {
+        var update = Harvest(17, 1).Update;  // the heartbeat stored the harvest and, in its transaction, the rows of the boards
+        var kill = Py.L(update["kill_id"]);
+        List<object[]> Bests() { using var con = state.Store.Open(); return con.Rows("SELECT season, kind, value, kill FROM bests WHERE account_id = ? ORDER BY season, kind", ME); }
+        var rows = Bests();
+        Assert.Equal(2, rows.Count);  // all time and its season; no hit has a distance, so no range row
+        Assert.Equal(0L, rows[0][0]);
+        Assert.All(rows, r => Assert.Equal((0L, kill), ((long)r[1], (long)r[3])));
+        Assert.Equal(Py.D(update["score"]), (double)rows[0][2], 4);
+        using (var con = state.Store.Open(ME))  // as a harvest made before the scoring fix: no score
+        {
+            con.Exec("UPDATE harvests SET body = json_set(body, '$.score', 0, '$.score_type', '') WHERE account_id = $a");
+            Aggregates.Rebuild(con, ME);
+        }
+        Assert.Empty(Bests());
+        Assert.Equal(1, Assert.Single(state.Rescore(ME, dryRun: false)).Rescored);
+        Assert.Equal(2, Bests().Count);  // the rescore scored it and made the rows again, in its transaction
+    }
+
+    [Fact]
     public void RescoreReportsTheHarvestsOutsideTheirSpeciesBoundsAndWritesNothingForIt()
     {
         var score = Py.D(Harvest(17, 1).Update["score"]);  // a female: the report's gender is the kill's own

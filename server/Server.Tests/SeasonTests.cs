@@ -17,8 +17,6 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         var app = APP;
         app["species"]!.AsArray().Add(JsonNode.Parse("""{"id": 101, "name": "Test Deer (Non-Typical)", "define": "MULE_DEER_NON_TYPICAL"}"""));
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, avatars: (JsonArray)JsonNode.Parse("""[{"id": 1000000, "url": "https://avatar.test/256/1000000.png", "gender": "m"}]""")!);
-        var tick = Py.Now();
-        state.Clock = () => tick += 90000;  // every board read is past the kept boards, so a test sees its latest data; the tests of the kept boards fix the clock
         var table = new Replay.HarTable();
         table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
         table.Entries[new("POST", "api.test", Replay.APPLICATION, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")], """{"season": 46, "items": []}"""u8.ToArray());
@@ -38,6 +36,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         con.Begin();
         PlayerRows.SetExtra(con, "Leaderboard_personal__user_id=8__season_no=0.json", JsonNode.Parse($$"""{"status": "done", "data": [{"specie": {{species}}, "score": {{rec}}, "distance": {{rec}}}]}"""));
         con.Commit();
+        Aggregates.Rebuild(con, id);  // as a restore does
     }
 
     /// <summary>A harvest of this server (the kill, its last hit `cm` centimetres away with the rifle 5, the page with its score and time).</summary>
@@ -50,6 +49,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         con.Exec("INSERT INTO events (account_id, event, body) VALUES ($a, 3, ?)", e3);
         con.Exec("INSERT INTO kills (account_id, kill_id, individual, species, harvest) VALUES ($a, ?, ?, ?, ?)", kill, kill, species, e3);
         con.Exec("INSERT INTO harvests (account_id, kill_id, body, hidden) VALUES ($a, ?, ?, ?)", kill, $$"""{"score": {{score}}, "species": {{species}}, "timestamp": "{{Iso(ts)}}"}""", hidden ? 1 : 0);
+        Aggregates.OnHarvest(con, kill);  // as State.StoreHarvest does, in the same connection
     }
 
     /// <summary>A GET on the website's host; without a cookie it goes as a signed-in visitor, the first account: the boards and the profiles are for signed-in players only.</summary>
@@ -89,6 +89,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Harvest(25, 1, Deer, "80", Second + 5, cm: 99000);
         using var con = state.Store.Open();
         con.Exec("UPDATE accounts SET banned = 1 WHERE id = 25");
+        Aggregates.Rebuild(con, 25);  // as Store.Ban does
     }
 
     [Fact]
@@ -135,6 +136,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         var slots = string.Join(",", mounted.Select((t, i) => $$"""{"slot_id": {{i}}, "trophy_id": {{t.Id}}, "pose_id": 1, "trophy_details": {{Details(t)}}}"""));
         PlayerRows.AddLodge(con, "/game/user/lodges", "3", JsonNode.Parse($$"""{"id": 3, "name": "three", "animal_slots": [{{slots}}], "weapon_slots": []}"""));
         con.Commit();
+        Aggregates.Rebuild(con, id);  // as a restore does
     }
 
     [Fact]
@@ -157,7 +159,10 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         // a trophy the owner hid is in the list as hidden while its lodge still shows it: it ranks nowhere
         Claimed(42, "juliet", [(5, Rabbit, 99, kill)], [(5, Rabbit, 99, kill)]);
         using (var con = state.Store.Open(42))
+        {
             con.Exec("UPDATE trophies SET node = json_set(node, '$.hidden', json('true')) WHERE account_id = $a");
+            Aggregates.Rebuild(con, 42);
+        }
         Assert.Equal("hotel:12", await Board("score", Rabbit, 1));
     }
 
@@ -188,7 +193,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         state.CreateAccount(50, "kilo");
         Harvest(50, 1, Deer, "150", Second + 10, cm: 1000);
         Harvest(50, 2, NonTypical, "300", Second + 20, cm: 2000);
-        Assert.NotNull(state.StartSeason(Second + 1000));
+        Assert.NotNull(state.Store.StartSeason(Second + 1000));
         Harvest(50, 3, Deer, "160", Second + 1000, cm: 1500);
         Harvest(50, 4, NonTypical, "310", Second + 1010, cm: 2500);
         foreach (var (season, typical, nonTypical, typicalRange, nonTypicalRange) in new (long, string, string, string, string)[]
@@ -243,7 +248,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         var best = (await Json("/hunters/lima/best", Session(31)))["rows"]!.AsArray();
         Eq("""["Test Deer (Non-Typical)"]""", new JsonArray([.. best.Select(r => (JsonNode?)r!["species"]!.DeepClone())]));
         // the Hall of Fame of an ended season
-        Assert.NotNull(state.StartSeason(Second + 1000));
+        Assert.NotNull(state.Store.StartSeason(Second + 1000));
         var hall = (await Json("/leaderboards/halloffame?season=2"))["rows"]!.AsArray();
         Eq("""[[1, "Test Deer (Typical)", "kilo"], [101, "Test Deer (Non-Typical)", "lima"]]""",
             new JsonArray([.. hall.Select(h => (JsonNode?)new JsonArray(h!["id"]!.DeepClone(), h["species"]!.DeepClone(), h["score"]!["handle"]!.DeepClone()))]));
@@ -288,7 +293,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Eq("""[1, "Test Deer (Typical)", "alpha", "alpha"]""", T(hall[0]!["id"], hall[0]!["species"], hall[0]!["score"]!["handle"], hall[0]!["range"]!["handle"]));
         Assert.Single(hall);
         // Season 2 ends when the next starts
-        Assert.NotNull(state.StartSeason(Second + 1000));
+        Assert.NotNull(state.Store.StartSeason(Second + 1000));
         Harvest(22, 3, Deer, "75", Second + 1000, cm: 20000);  // the first second of Season 3
         var two = (await Json("/leaderboards/halloffame?season=2"))["rows"]!.AsArray();
         Eq("""[[1, "charlie", "charlie"], [17, "charlie", "golf"]]""", new JsonArray([.. two.Select(r => (JsonNode?)new JsonArray(r!["id"]!.DeepClone(), r["score"]!["handle"]!.DeepClone(), r["range"]!["handle"]!.DeepClone()))]));
@@ -338,7 +343,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         // without a player's token: the expired-token reply, no board
         foreach (var (path, body) in new[] { (Replay.LEADERBOARDS_ALL, "type=1"), (Replay.LEADERBOARD_DETAILS, "type=1&species=1"), (Replay.HALL_OF_FAME, ""), (Replay.CURRENT_PERSONAL, "user_id=22") })
             Eq("""{"errorCode": 5, "message": "token expired"}""", JsonNode.Parse((await Post(path, body)).Body));
-        Assert.NotNull(state.StartSeason(Second + 1000));
+        Assert.NotNull(state.Store.StartSeason(Second + 1000));
         Eq("""{"season": 3, "items": []}""", await Call(Replay.APPLICATION, ""));
     }
 
@@ -348,7 +353,10 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         // a backup's time is the player's: one in 2030 is still a restored kill, so Season 1 (not Season 2), and a weapon id that is no number leaves the board whole
         Restored(20, "alpha", Deer, "60.0000", 120000, new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds());
         using (var con = state.Store.Open(20))
+        {
             con.Exec("UPDATE extras SET body = replace(body, '\"weapon_id\": 5', '\"weapon_id\": \"x\"') WHERE account_id = $a");
+            Aggregates.Rebuild(con, 20);
+        }
         Harvest(20, 1, Deer, "70", Second + 5, cm: 5000);
         Assert.Equal("alpha:60", await Board("score", Deer, 1));
         Assert.Equal("alpha:70", await Board("score", Deer, 2));
@@ -365,77 +373,169 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestTheBoardsAreKept15Minutes()
+    public async Task TestANewHarvestAndAHiddenOneShowOnTheBoardsAtOnce()
     {
         Scene();
-        var now = Py.Now();
-        state.Clock = () => now;
         var first = await Get($"/leaderboards/score/{Deer}");
         Assert.Equal("no-store", first.Headers.Single(h => h.Name == "Cache-Control").Value);  // a board is for one signed-in player
-        Assert.Equal("charlie:70", await Board("score", Deer));
-        state.CreateAccount(30, "hotel");
-        Harvest(30, 1, Deer, "90", Second + 10, cm: 1000);
-        now += 899;
-        Assert.Equal("charlie:70", await Board("score", Deer));  // kept
-        Assert.Same(state.Boards(false, 2), state.Boards(false, 2));
-        now += 2;
-        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer));  // expired: the new harvest shows
         Assert.Equal("no-store", (await Get("/hunters/alpha/best")).Headers.Single(h => h.Name == "Cache-Control").Value);
-        // a season start drops the kept boards; an ended season's are kept 15 minutes like the others
-        Assert.NotNull(state.StartSeason((long)now - 10));
-        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer, 2));
-        state.CreateAccount(31, "india");
-        Harvest(31, 1, Deer, "95", Second + 20, cm: 1000);
-        now += 899;
-        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer, 2));
-        now += 2;
-        Assert.Equal("india:95 hotel:90 charlie:70", await Board("score", Deer, 2));
-    }
-
-    [Fact]
-    public async Task TestARefreshComputesAwayFromTheReadsAndAReadAfterItComputesNothing()
-    {
-        Scene();
-        var now = Py.Now();
-        state.Clock = () => now;
-        await Task.Run(state.RefreshBoards);  // the first computation, as at the start
-        state.CreateAccount(30, "hotel");
-        Harvest(30, 1, Deer, "90", Second + 10, cm: 1000);
-        Assert.Equal("charlie:70", await Board("score", Deer));  // a read waits for no computation: the new harvest is not in the kept boards
-        now += State.BoardRefresh.TotalSeconds;
-        await Task.Run(state.RefreshBoards);  // the replacement, 14 minutes on: the old boards answered until it was ready
-        state.CreateAccount(31, "india");
-        Harvest(31, 1, Deer, "95", Second + 20, cm: 1000);
-        now += 100;  // past the first computation's 15 minutes, inside the replacement's
-        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer));  // the replacement is kept: no read computed india's harvest
-    }
-
-    [Fact]
-    public async Task TestStartingASeasonDropsTheKeptBoardsAndReadsAtOnceComputeOnce()
-    {
-        Scene();
-        state.Clock = () => Second + 100;
         Assert.Equal("charlie:70", await Board("score", Deer));
         state.CreateAccount(30, "hotel");
         Harvest(30, 1, Deer, "90", Second + 10, cm: 1000);
-        Assert.Equal("charlie:70", await Board("score", Deer));  // kept
-        Assert.NotNull(state.StartSeason(Second + 50));
+        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer));  // at once: no board is kept
+        Harvest(30, 2, Deer, "90", Second + 5, cm: 1000);  // the same score, an earlier kill: it takes the place
+        Harvest(30, 3, Deer, "10", Second + 1, cm: 1000);  // a worse one changes nothing
+        Assert.Equal(2, (long)(await Json($"/leaderboards/score/{Deer}"))["rows"]![0]!["kill"]!);
+        // a season start: the new season's boards are empty, the ended one's stay
+        Assert.NotNull(state.Store.StartSeason(Second + 50));
+        Assert.Equal("", await Board("score", Deer));
         Assert.Equal("hotel:90 charlie:70", await Board("score", Deer, 2));
-        // hiding a harvest takes it off the boards at once
+        // hiding a harvest takes it off at once and the next best takes its place
+        Assert.Equal(200, state.HideTrophy(30, 2, """{"hidden": true}"""u8.ToArray()));
+        Assert.Equal(1, (long)(await Json($"/leaderboards/score/{Deer}?season=2"))["rows"]![0]!["kill"]!);
         Assert.Equal(200, state.HideTrophy(30, 1, """{"hidden": true}"""u8.ToArray()));
-        Assert.Equal("charlie:70", await Board("score", Deer, 2));
-        var hall = await Get("/leaderboards/halloffame?season=2");
-        Assert.Equal("no-store", hall.Headers.Single(h => h.Name == "Cache-Control").Value);
-        var boards = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => state.Boards(true, 0))));
-        Assert.All(boards, b => Assert.Same(boards[0], b));
+        Assert.Equal("charlie:70 hotel:10", await Board("score", Deer, 2));
+        Assert.Equal(200, state.HideTrophy(30, 1, """{"hidden": false}"""u8.ToArray()));
+        Assert.Equal("hotel:90 charlie:70", await Board("score", Deer, 2));
+    }
+
+    [Fact]
+    public void TestTheBoardsOfTheTableAreTheBoardsOfTheScanOfEveryAccountAndARebuildLeavesTheRowsTheHarvestsWrote()
+    {
+        Scene();
+        var old = new DateTimeOffset(2025, 5, 21, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        Claimed(40, "hotel", [(1, Deer, 300, old), (2, Deer, 200, old)], [(3, Deer, 40, old), (6, Rabbit, 12, old)]);
+        Claimed(41, "india", [(4, Deer, 250, old)], []);
+        Restored(42, "juliet", Deer, "255.0000", 90000, old);
+        Restored(43, "kilo", Rabbit, "9.0000", 4000, old);
+        // this server's: a tie with charlie's best (the lower account id wins), two kills of one score (the earlier wins, the longer range wins), a non-typical rack, and a later season
+        state.CreateAccount(50, "lima");
+        Harvest(50, 1, Deer, "70", Second, cm: 10000);
+        Harvest(50, 2, Rabbit, "10", Second + 10, cm: 500);
+        Harvest(50, 3, Rabbit, "10", Second + 5, cm: 700);
+        Harvest(50, 4, NonTypical, "310", Second + 20, cm: 2500);
+        state.CreateAccount(51, "mike");
+        Harvest(51, 1, Rabbit, "10", Second + 5, cm: 700);  // the very kill time, score and range of lima's: the lower account id wins
+        Assert.NotNull(state.Store.StartSeason(Second + 1000));
+        Harvest(50, 5, Deer, "75", Second + 1000, cm: 20000);
+        Harvest(22, 3, Deer, "75", Second + 1001, cm: 20000);
+        Harvest(51, 2, Deer, "5", Second + 1002);  // no hit: no range
+        var scanned = BoardCheck.Lines(BoardCheck.Scan(state.Store, state.LocalAccount));
+        Assert.True(scanned.Count > 30);  // the data is rich enough to mean something
+        var boards = state.Boards.All();
+        Assert.Equal(scanned, BoardCheck.Lines(boards));
+        // every query agrees with the whole board: its top, a page of it, the place of each hunter on it
+        foreach (var ((range, season), species) in boards)
+            foreach (var (id, rows) in species)
+            {
+                Assert.Equal(rows.Take(100).Select(Line), state.Boards.Rows(range, season, id, 0, 100).Select(Line));
+                Assert.Equal(rows.Skip(1).Take(2).Select(Line), state.Boards.Rows(range, season, id, 1, 2).Select(Line));
+                foreach (var row in rows)
+                    Assert.Equal(Line(row), Line(state.Boards.Place(range, season, id, row.Account)!));
+                Assert.Equal(Line(rows[0]), Line(state.Boards.Tops(range, season, 1)[id][0]));
+            }
+        Assert.Null(state.Boards.Place(false, 2, Deer, 99999));
+        // a rebuild of every account gives the rows the harvests wrote one by one
+        using var con = state.Store.Open();
+        foreach (var id in con.Rows("SELECT id FROM accounts").Select(r => (long)r[0]).ToList())
+            Aggregates.Rebuild(con, id);
+        Assert.Equal(scanned, BoardCheck.Lines(state.Boards.All()));
+    }
+
+    /// <summary>One line of a board row, to compare boards.</summary>
+    static string Line(State.BoardRow r) => r.ToString();
+
+    [Fact]
+    public async Task TestABanItsLiftingAndDeletingTheAccountMakeTheRowsAgain()
+    {
+        var steam = "76561198000000060";
+        state.Store.CreateAccount(60, "nine", new JsonObject(), steam);
+        Harvest(60, 1, Deer, "99", Second + 5, cm: 1000);
+        Assert.Equal("nine:99", await Board("score", Deer));
+        state.Store.Ban(steam, "test", Second);
+        Assert.Equal("", await Board("score", Deer));
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 60"));
+        Assert.True(state.Store.Unban(steam, Second + 1));
+        Assert.Equal("nine:99", await Board("score", Deer));
+        state.Store.DeleteAccount(60);
+        Assert.Equal("", await Board("score", Deer));
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 60"));
+    }
+
+    [Fact]
+    public void TestTheTableOfASchemaBefore54IsMadeAndFilledAtTheStart()
+    {
+        Scene();
+        var want = BoardCheck.Lines(state.Boards.All());
+        Assert.NotEmpty(want);
+        var file = state.Store.Backup();  // a consistent copy: the live file's changes may still be in its log
+        using (var con = new Store(file).Open())
+        {
+            con.Exec("DROP TABLE bests");
+            con.Exec("PRAGMA user_version = 53");
+        }
+        var check = new Store(file);
+        using (var con = check.Open())
+            Assert.Equal((long)Store.Version, con.Scalar("PRAGMA user_version"));
+        Assert.Equal(want, BoardCheck.Lines(new BoardQueries(check, state.LocalAccount).All()));
+    }
+
+    [Fact]
+    public void TestARulesChangeRefillsTheTableAtTheNextStart()
+    {
+        Scene();
+        var want = BoardCheck.Lines(state.Boards.All());
+        var file = state.Store.Backup();
+        using (var con = new Store(file).Open())
+        {
+            con.Exec("UPDATE aggregate_marks SET fingerprint = 'an older rule' WHERE name = 'bests'");  // the rows were filled under other rules
+            con.Exec("DELETE FROM bests");
+        }
+        var check = new Store(file);
+        Assert.Equal(want, BoardCheck.Lines(new BoardQueries(check, state.LocalAccount).All()));
+        using var again = check.Open();
+        Assert.NotEqual("an older rule", again.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = 'bests'"));
+    }
+
+    [Fact]
+    public async Task TestABannedAccountsHarvestHasNoRowsAndAHarvestOfTheSecondASeasonStartsIsInTheNewSeason()
+    {
+        state.CreateAccount(60, "nine");
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE accounts SET banned = 1 WHERE id = 60");  // banned during a session: the shooter's rule still credits it a harvest
+        Harvest(60, 1, Deer, "99", Second + 5, cm: 1000);
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 60"));
+        state.CreateAccount(70, "oscar");
+        Harvest(70, 1, Deer, "98", Second + 2000, cm: 1000);  // stored in Season 2, the current one, just before the next starts at its second
+        Assert.Equal("oscar:98", await Board("score", Deer, 2));
+        Assert.NotNull(state.Store.StartSeason(Second + 2000));
+        Assert.Equal("oscar:98", await Board("score", Deer, 3));
+        Assert.Equal("", await Board("score", Deer, 2));
+        Assert.Equal(BoardCheck.Lines(BoardCheck.Scan(state.Store, state.LocalAccount)), BoardCheck.Lines(state.Boards.All()));
+    }
+
+    [Fact]
+    public void TestHidingNothingRebuildsNothingAndHidingAHarvestDoes()
+    {
+        Scene();
+        using (var con = state.Store.Open())  // a row no data of the account explains: only a rebuild removes it
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (22, 0, 99999, 0, 1, 0, 0, NULL, 0)");
+        long Stale() { using var con = state.Store.Open(); return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 22 AND species = 99999")!; }
+        Assert.Equal(404, state.HideTrophy(22, 12345, """{"hidden": true}"""u8.ToArray()));
+        Assert.Equal(1L, Stale());
+        Assert.Equal(200, state.HideTrophy(22, 1, """{"hidden": true}"""u8.ToArray()));
+        Assert.Equal(0L, Stale());
     }
 
     [Fact]
     public void TestASeasonStartsAfterTheCurrentOnesStartOnly()
     {
-        Assert.Null(state.StartSeason(Second));
-        Assert.Null(state.StartSeason(Second - 5));
-        Assert.Equal(new Store.Season(3, Second + 1, null), state.StartSeason(Second + 1));
+        Assert.Null(state.Store.StartSeason(Second));
+        Assert.Null(state.Store.StartSeason(Second - 5));
+        Assert.Equal(new Store.Season(3, Second + 1, null), state.Store.StartSeason(Second + 1));
         Assert.Equal(Second, state.Store.Seasons()[1].End);  // closed one second before the next starts
     }
 
@@ -502,7 +602,10 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Assert.Contains("\"species_id\": 1", System.Text.Encoding.UTF8.GetString((await Post(Replay.CURRENT_PERSONAL, "user_id=1150&oauth_access_token=" + state.Store.CreateToken(1001))).Body));
         Assert.False(state.CanSee(1160, 99999));  // no such account
         using (var con = state.Store.Open())
+        {
             con.Exec("UPDATE accounts SET banned = 1 WHERE id = 1002");
+            Aggregates.Rebuild(con, 1002);
+        }
         Assert.False(state.CanSee(1160, 1002));  // banned: on no board, though place 2 before
     }
 

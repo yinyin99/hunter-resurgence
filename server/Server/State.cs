@@ -372,6 +372,7 @@ public sealed partial class State
         var expedition = con.Rows("SELECT id, reserve FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1").FirstOrDefault();
         con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, ?, ?)", killId, Py.Dumps(harvestPage(
             e, e7, Py.FromSql(expedition?[0]), Py.FromSql(expedition?[1]), score, scoreType)));
+        Aggregates.OnHarvest(con, killId);
         // a harvest in a hunt that already closed (a heartbeat after its close): its statistics are counted again
         con.Exec("UPDATE expeditions SET stats = NULL WHERE account_id = $a AND id = ? AND end_ts IS NOT NULL", Py.FromSql(expedition?[0]));
         var update = new JsonObject
@@ -428,9 +429,10 @@ public sealed partial class State
     }
 
     /// <summary>Hit events (event 1) on the animal of a kill since its latest spawn (individual ids are reused across
-    /// sessions). harvest is the kill's stored event 3 JSON, identical to its events row.</summary>
+    /// sessions). harvest is the kill's stored event 3 JSON, identical to its events row; it is found through `events_individual` (the kill's individual is its event 3's),
+    /// so a lookup costs the animal's own events, not a scan of the account's.</summary>
     public static List<JsonObject> KillHits(Db con, JsonNode? individual, string harvest) => con.Rows(
-        "WITH k AS (SELECT MAX(id) AS id FROM events WHERE account_id = $a AND event = 3 AND body = ?2)"
+        "WITH k AS (SELECT MAX(id) AS id FROM events WHERE account_id = $a AND event = 3 AND individual = ?1 AND body = ?2)"
         + " SELECT body FROM events, k WHERE account_id = $a AND event = 1 AND individual = ?1 AND events.id < k.id"
         + " AND events.id > COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a AND event = 7"
         + " AND individual = ?1 AND id < k.id), 0) ORDER BY events.id", individual, harvest)
@@ -935,6 +937,7 @@ public sealed partial class State
         Store.PurgeExpired();
         var local = connect["account"] as JsonObject ?? new JsonObject();
         LocalAccount = Py.L(G(local, "user_id", 1));
+        Boards = new(Store, LocalAccount);
         if (!Store.AccountExists(LocalAccount))
             Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
@@ -2148,8 +2151,8 @@ public sealed partial class State
 
     /// <summary>Admin: score the stored harvests again with today's rules. A harvest whose score differs gets its stored page updated (a scorable one that
     /// now scores nothing too: its old score goes to 0); its round(css) gm$ is paid when no wallet row for `CSS Reward (Animal Id: kill)` exists, and a
-    /// reward already paid stays. Disqualified harvests stay as they are. One transaction per account; dry run writes nothing; a real run that changed a score
-    /// drops the kept boards. onlyKill (with `only`: kill ids are per account) rescores that kill alone. (accountId, rescored, paid, gms, the rescored harvests) per account.
+    /// reward already paid stays. Disqualified harvests stay as they are. One transaction per account; dry run writes nothing; an account with a changed score has its aggregates
+    /// (the boards' `bests`) made again in that transaction. onlyKill (with `only`: kill ids are per account) rescores that kill alone. (accountId, rescored, paid, gms, the rescored harvests) per account.
     /// `scores` collects (species, gender, new score) of every scored harvest walked, for <see cref="BoundsReport"/>.</summary>
     public List<(long Account, int Rescored, int Paid, long Gms, List<RescoredHarvest> Harvests)> Rescore(long? only, bool dryRun, long? onlyKill = null, List<(long Species, long Gender, double Score)>? scores = null)
     {
@@ -2197,11 +2200,11 @@ public sealed partial class State
                 paid++;
                 gms += Convert.ToInt64(amount);
             }
+            if (!dryRun && changed.Count > 0)
+                Aggregates.Rebuild(con, id);
             con.Commit();
             result.Add((id, changed.Count, paid, gms, changed));
         }
-        if (!dryRun && result.Any(r => r.Item2 > 0))
-            DropBoards();
         return result;
     }
 

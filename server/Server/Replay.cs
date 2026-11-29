@@ -305,6 +305,15 @@ public static class Replay
         ];
     }
 
+    /// <summary>The user id of the recorded player (the account of the connect reply <see cref="LoadState"/> seeds from: the recording's, else the install's sample), the one `State.LocalAccount` is; null without a connect.</summary>
+    public static long? RecordedAccount(JsonObject cfg, HarTable table)
+    {
+        NewBuild.Alias(table, cfg);
+        var connect = table.Entries.TryGetValue(new("POST", S(cfg, "gameserver_host").ToLowerInvariant(), CONNECT, null), out var recorded)
+            ? recorded.Body : Install.Connect(cfg, Facts.Default, Install.ItemDefinitions(S(cfg, "install_dir")));
+        return connect is not null && JsonNode.Parse(connect)!["account"]?["user_id"] is { } uid ? Py.L(uid) : null;
+    }
+
     /// <summary>Player state on workDir/state.db. Each input is the operator's recording when there is one, else what the
     /// install and the facts file give (Install, Facts): the connect reply, the application catalogue, the locale
     /// labels, the texture names and the populations of every reserve. The avatar list and the player's skill list come from
