@@ -16,7 +16,7 @@ public sealed partial class State
 
     /// <summary>The offer for one inventory copy, or null and why not (the reason key `POST /account/sell` answers: `unknown`, `hunting`, `equipped`, `placed`, `ammunition`, `consumable`,
     /// `license`, `lodge`, `service`, `start_kit`, `not_sold`, `no_proof`, `no_wallet`, `too_cheap`). Only a copy in the lodge (slot 0, not placed, on no weapon rack) that a purchase of this server (its price paid, in its currency) or a restore
-    /// (the catalogue's gm$ price; never a start item, never an item the store does not sell for gm$) tied to it in `purchases` is sold; no time limit. Call inside the account's connection.</summary>
+    /// (the catalogue's gm$ price; a start item only beyond the kit's count, never an item the store does not sell for gm$) tied to it in `purchases` is sold; no time limit. Call inside the account's connection.</summary>
     (SellBackOffer? Offer, string Why) SellCheck(Db con, long guid, long itemId, long slot, string metadata, object? units, bool hunting)
     {
         if (hunting) return (null, "hunting");
