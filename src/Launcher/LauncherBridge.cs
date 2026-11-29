@@ -27,7 +27,7 @@ namespace Resurgence.Launcher;
 /// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
 /// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
-/// <param name="connectEvery">How often a direct start's game is read for its connect result (<see cref="GameConnect"/>); 250 ms when null.</param>
+/// <param name="connectEvery">The wait between two reads of a direct start's game for its connect result; null: <see cref="GameConnect"/>'s own (50 ms for the first 15 s, then 250 ms).</param>
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
@@ -600,16 +600,15 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             Connect: host is null ? null : ReadConnect(game));
     }
 
-    /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>, every <c>connectEvery</c>) and logs it at once; off the start's thread. Never throws.</summary>
+    /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>) and logs it at once; off the start's thread. Never throws.</summary>
     Task<ConnectResult?> ReadConnect(GameProcess game)
     {
         // the known exe only: any other has no reader, and nothing is read
         if (game.Read is null) return Task.FromResult<ConnectResult?>(null);
         var since = Stopwatch.StartNew();
-        var every = connectEvery ?? TimeSpan.FromMilliseconds(250);
         return Task.Run(async () =>
         {
-            var read = await GameConnect.Known.WatchAsync(game, () => since.Elapsed, () => Task.Delay(every));
+            var read = await GameConnect.Known.WatchAsync(game, () => since.Elapsed, every => Task.Delay(connectEvery ?? every));
             if (read is not null) log?.LogInformation("The game's connect: {Result}", read.Text);
             else log?.LogInformation("The game's connect result was not read (not there before the game exited or within {Seconds} s)", (int)GameConnect.Within.TotalSeconds);
             return read;

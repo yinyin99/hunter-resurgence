@@ -89,6 +89,16 @@ public class GameConnectTests
         Assert.True(fake.Reads > 0);
     }
 
+    // what the request object holds before its request finished (its memory's old content, as read live: 16170 with no error), both 0, or a pair no request ends with: no result
+    [Theory]
+    [InlineData(16170, 0u)]
+    [InlineData(0, 0u)]
+    [InlineData(200, 12029u)]
+    [InlineData(99, 0u)]
+    [InlineData(600, 0u)]
+    [InlineData(-1, 0u)]
+    public void AnUnfinishedPairIsNoResult(int status, uint error) => Assert.Null(GameConnect.Known.Read(new Fake(status, error).Game()));
+
     // a game without a reader (any exe but the known one is started as it is) or whose image base is not known: not one read
     [Fact]
     public void AGameWithoutReaderOrImageIsNeverRead()
@@ -99,54 +109,78 @@ public class GameConnectTests
         Assert.Equal(0, fake.Reads);
     }
 
-    /// <summary>An injected clock: each wait between two reads moves it on by <paramref name="step"/>.</summary>
-    sealed class Clock(TimeSpan step)
+    /// <summary>
+    /// A watch over a game whose memory changes read after read, with an injected clock: each step is what the next read sees (a status and an error), or null: the game has exited and its memory cannot be read any more.
+    /// After the last step the game stays as it is. <see cref="Waits"/> are the waits asked for between two reads.
+    /// </summary>
+    sealed class Run
     {
+        readonly Fake fake = new();
+        readonly (int Status, uint Error)?[] steps;
+        int step;
+        bool gone;
         public TimeSpan Now;
-        public int Waits;
-        public Task Wait()
+        public readonly List<TimeSpan> Waits = [];
+
+        public Run(params (int, uint)?[] steps)
         {
-            Waits++;
-            Now += step;
-            return Task.CompletedTask;
+            this.steps = steps;
+            Apply();
         }
-    }
 
-    [Fact]
-    public async Task TheReadStopsWithTheFirstResult()
-    {
-        var fake = new Fake();
-        var clock = new Clock(TimeSpan.FromMilliseconds(250));
-        var game = fake.Game(() => false);
-        var watch = GameConnect.Known.WatchAsync(game, () => clock.Now, () =>
+        void Apply()
         {
-            // the game's request fails between the third and the fourth read
-            if (clock.Waits == 2) fake.Values[GameClient + GameConnect.Known.Status + 4] = 12175;
-            return clock.Wait();
+            if (steps[Math.Min(step, steps.Length - 1)] is { } s) (fake.Values[GameClient + GameConnect.Known.Status], fake.Values[GameClient + GameConnect.Known.Status + 4]) = (unchecked((uint)s.Status), s.Error);
+            else (gone, fake.Throws) = (true, new InvalidOperationException("the process is gone"));
+        }
+
+        public Task<ConnectResult?> Watch() => GameConnect.Known.WatchAsync(fake.Game(() => gone), () => Now, wait =>
+        {
+            Waits.Add(wait);
+            Now += wait;
+            step++;
+            Apply();
+            return Task.CompletedTask;
         });
-        Assert.Equal(new ConnectResult(0, 12175), await watch);
-        Assert.Equal(3, clock.Waits);
+    }
+
+    // the live sequence of a blocked start: the request object just created holds its memory's old content (16170, no error), then the failure; taken once read the same twice
+    [Fact]
+    public async Task OldContentThenTheFailureIsTheFailure()
+    {
+        var run = new Run((16170, 0), (0, 12029));
+        var read = await run.Watch();
+        Assert.Equal("status 0, Windows error 12029 (cannot connect)", read!.Text);
+        Assert.Equal(2, run.Waits.Count);
     }
 
     [Fact]
-    public async Task TheReadStopsWhenTheGameExits()
-    {
-        var fake = new Fake { Values = { [Image + GameConnect.Known.Client] = 0 } };
-        var clock = new Clock(TimeSpan.FromMilliseconds(250));
-        Assert.Null(await GameConnect.Known.WatchAsync(fake.Game(() => clock.Waits >= 4), () => clock.Now, clock.Wait));
-        Assert.Equal(4, clock.Waits);
-        Assert.Equal(5, fake.Reads); // one read of the first pointer per poll, the last after the exit
-    }
+    public async Task OldContentThenTheExitIsNothing() => Assert.Null(await new Run((16170, 0), null).Watch());
 
     [Fact]
-    public async Task TheReadStopsAtItsTimeLimit()
+    public async Task Status200TwiceIsTheResult()
     {
-        var fake = new Fake();
-        var clock = new Clock(TimeSpan.FromSeconds(30));
-        Assert.Null(await GameConnect.Known.WatchAsync(fake.Game(() => false), () => clock.Now, clock.Wait));
-        // reads at 0, 30, 60 and 90 s: then the limit holds
-        Assert.Equal(3, clock.Waits);
-        Assert.Equal(TimeSpan.FromSeconds(90), clock.Now);
+        var run = new Run((200, 0));
+        Assert.Equal(new ConnectResult(200, 0), await run.Watch());
+        Assert.Single(run.Waits);
+    }
+
+    // a failed game may exit right after its failure: its last finished read counts once its memory is gone
+    [Fact]
+    public async Task OneFinishedReadThenTheExitIsTheResult() => Assert.Equal(new ConnectResult(0, 12029), await new Run((16170, 0), (0, 12029), null).Watch());
+
+    // a finished pair that changes on the next read is not taken: the second one, read twice, is
+    [Fact]
+    public async Task AResultIsTakenOnlyWhenReadTheSameTwice() => Assert.Equal(new ConnectResult(200, 0), await new Run((0, 12029), (200, 0)).Watch());
+
+    // never finished: every 50 ms for the first 15 s, then every 250 ms, and nothing at 90 s
+    [Fact]
+    public async Task TheReadIsFastFirstAndStopsAtItsTimeLimit()
+    {
+        var run = new Run((16170, 0));
+        Assert.Null(await run.Watch());
+        Assert.Equal(TimeSpan.FromSeconds(90), run.Now);
+        Assert.Equal([.. Enumerable.Repeat(TimeSpan.FromMilliseconds(50), 300), .. Enumerable.Repeat(TimeSpan.FromMilliseconds(250), 300)], run.Waits);
     }
 
     [Theory]

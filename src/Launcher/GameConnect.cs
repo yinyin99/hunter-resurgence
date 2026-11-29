@@ -20,7 +20,13 @@ public sealed record GameConnect(uint Client, uint Connection, uint GameClient, 
     /// <summary>How long a direct start's game is read at most, from its start: the game's own connect and send time-outs are 30 s each.</summary>
     public static readonly TimeSpan Within = TimeSpan.FromSeconds(90);
 
-    /// <summary>The connect result now; null while there is none (status and error both 0), while a pointer on the way is null or no plausible address, or the memory cannot be read. Never throws.</summary>
+    /// <summary>The wait between two reads: <see cref="FastEvery"/> for the first <see cref="FastFor"/> (a failed game may exit soon after its failure), then <see cref="Every"/>.</summary>
+    public static readonly TimeSpan FastEvery = TimeSpan.FromMilliseconds(50), FastFor = TimeSpan.FromSeconds(15), Every = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// The connect result now, when it is a finished one: an HTTP status from 100 to 599 without error, or status 0 with a Windows error. Null for anything else: before the request (both 0), while the request object still holds
+    /// what its memory held before (any other pair), while a pointer on the way is null or no plausible address, or when the memory cannot be read. Never throws.
+    /// </summary>
     public ConnectResult? Read(GameProcess game)
     {
         if (game.Read is not { } read || game.Image == 0) return null;
@@ -30,19 +36,27 @@ public sealed record GameConnect(uint Client, uint Connection, uint GameClient, 
             if (Pointer(game.Image + Client) is not { } client || Pointer(client + Connection) is not { } connection || Pointer(connection + GameClient) is not { } gameClient) return null;
             if (read(gameClient + Status, 8) is not { } v) return null;
             var (status, error) = (BitConverter.ToInt32(v, 0), BitConverter.ToUInt32(v, 4));
-            return status == 0 && error == 0 ? null : new(status, error);
+            return status is >= 100 and <= 599 && error == 0 || status == 0 && error != 0 ? new(status, error) : null;
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException) { return null; }
     }
 
-    /// <summary>Reads <paramref name="game"/> until a result is there (returned), the game has exited or <see cref="Within"/> has passed by <paramref name="elapsed"/> (null), with <paramref name="wait"/> between two reads. Never throws.</summary>
-    public async Task<ConnectResult?> WatchAsync(GameProcess game, Func<TimeSpan> elapsed, Func<Task> wait)
+    /// <summary>
+    /// Reads <paramref name="game"/> until the same finished result (<see cref="Read"/>) is read twice in a row (returned), the game has exited (then the last read counts when it was a finished one, null otherwise) or
+    /// <see cref="Within"/> has passed by <paramref name="elapsed"/> (null), with <paramref name="wait"/> of the given time between two reads. Never throws.
+    /// </summary>
+    public async Task<ConnectResult?> WatchAsync(GameProcess game, Func<TimeSpan> elapsed, Func<TimeSpan, Task> wait)
     {
+        ConnectResult? last = null;
         while (true)
         {
-            if (Read(game) is { } result) return result;
-            if (Exited(game) || elapsed() >= Within) return null;
-            await wait();
+            var now = Read(game);
+            if (now is not null && now == last) return now;
+            // a gone process cannot be read: its last finished read is the result
+            if (Exited(game)) return now ?? last;
+            if (elapsed() >= Within) return null;
+            last = now;
+            await wait(elapsed() < FastFor ? FastEvery : Every);
         }
     }
 
