@@ -266,6 +266,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             }
             direct.Fail();
             log?.LogWarning("The direct start was refused, starting with the old connection setup instead: {Why}", refused);
+            // the setup check passed because the start was direct: the kit start needs it now (a port another program holds, a setup that is gone); the failure just marked makes it a kit check
+            if (checks?.RunAsync(false, true).GetAwaiter().GetResult().FirstOrDefault(r => r is { Id: "setup", Level: "block" }) is { } setup)
+            {
+                log?.LogWarning("The old connection setup is not ready, the start fails: {Problem}", setup.Text);
+                return Result.Fail(setup.Text);
+            }
             (host, why) = (null, "the direct start was refused");
             game = Launch(g, url, param, withSteam, null, why, patch, out _);
         }
@@ -359,8 +365,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
             var cause = early ? Cause(code!.Value, retried) : null;
             var ahead = early && code == 0 ? clock?.Ahead : null;
-            // a direct start that could not connect sends the next starts to the player kit (when it is set up); a direct session that lasted clears that
-            var directFailed = held?.Connection == "direct" && direct?.Ended(code, early, elapsed) == true;
+            // a direct start that could not connect, early or not (the game's time-outs are 30 and 60 s), sends the next starts to the player kit (when it is set up); a direct session that lasted clears that
+            var directFailed = held?.Connection == "direct" && direct?.Ended(code, elapsed) == true;
             if (directFailed) log?.LogWarning("The direct start could not connect (exit {Code}): the next starts use the old connection setup", code);
             // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock
             var warned = Interlocked.Exchange(ref displayWarning, null);

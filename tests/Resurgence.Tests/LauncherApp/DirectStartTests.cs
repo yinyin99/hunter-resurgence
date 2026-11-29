@@ -46,8 +46,8 @@ public class DirectStartTests
         public string Folder => dir.Path;
         public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock);
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null) => new(() => new(dir.Path, Exe), Rest, _ => false, i => { Starts.Add("kit"); Args.Add(i.Arguments); return Exited(0); }, LauncherFakes.Signed, null,
-            poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => false, direct: Mode(),
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => false, i => { Starts.Add("kit"); Args.Add(i.Arguments); return Exited(0); }, LauncherFakes.Signed, null,
+            poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => false, direct: Mode(), earlyWithin: earlyWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); return Direct(); });
 
         public void Dispose() => dir.Dispose();
@@ -183,9 +183,9 @@ public class DirectStartTests
     {
         using var pc = new Pc();
         var mode = pc.Mode();
-        Assert.True(mode.Ended(DirectMode.CouldNotConnect, true, TimeSpan.FromSeconds(3)));
+        Assert.True(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromSeconds(3)));
         Assert.Equal("the last direct start could not connect", mode.KitReason(pc.Exe));
-        Assert.False(mode.Ended(DirectMode.CouldNotConnect, false, TimeSpan.FromSeconds(40))); // not early: no mark, and too short to clear one
+        Assert.True(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromSeconds(40))); // a slow connect failure (the game's connect and receive time-outs are 30 and 60 s) marks it too
         Assert.NotNull(mode.KitReason(pc.Exe));
 
         pc.Now = T0 + TimeSpan.FromHours(23);
@@ -202,10 +202,57 @@ public class DirectStartTests
         pc.Version = "1.0.0";
         mode = pc.Mode();
         mode.Fail();
-        Assert.False(mode.Ended(0, false, TimeSpan.FromMinutes(4)));
+        Assert.False(mode.Ended(0, TimeSpan.FromMinutes(4)));
         Assert.NotNull(mode.KitReason(pc.Exe));
-        Assert.False(mode.Ended(0, false, TimeSpan.FromMinutes(6)));
+        Assert.False(mode.Ended(0, TimeSpan.FromMinutes(6)));
         Assert.Null(mode.KitReason(pc.Exe));
+        // the could-not-connect code after a session that lasted is no failure of the connection: it clears the mark
+        mode.Fail();
+        Assert.False(mode.Ended(DirectMode.CouldNotConnect, TimeSpan.FromMinutes(6)));
+        Assert.Null(mode.KitReason(pc.Exe));
+    }
+
+    [Fact]
+    public async Task ASlowCouldNotConnectExitMarksTheFailureAndTheDialogSaysSo()
+    {
+        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
+        var b = pc.Bridge(earlyWithin: TimeSpan.Zero); // the exit comes after the early window
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.False(exit!.Early);
+        Assert.True(exit.DirectFailed);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+    }
+
+    [Fact]
+    public void TheKitStartAfterARefusedPatchRunsTheSetupCheckAgain()
+    {
+        using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
+        var mode = pc.Mode();
+        // the kit is set up but another program holds port 443: only a kit start is blocked by it
+        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
+            direct: g => mode.KitReason(g.ClientExe) is null);
+        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
+            direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
+        Assert.Equal("Check.Setup.Port", b.StartGame("srv://x").Error);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+    }
+
+    [Theory]
+    [InlineData("Play.example.test")]
+    [InlineData("dev.example.test")]
+    [InlineData("play.example.test/path")]
+    public void AMalformedAnnouncedNameIsNotAnnounced(string name)
+    {
+        using var pc = new Pc();
+        pc.Prefs.DirectHost = name;
+        var mode = pc.Mode();
+        Assert.Null(mode.Announced);
+        Assert.Equal("the announced name is not a plain host name", mode.KitReason(pc.Exe));
+        Assert.True(pc.Bridge().StartGame("srv://x").Ok);
+        Assert.Equal(["kit"], pc.Starts);
+        Assert.Equal(name, mode.Describe(pc.Exe).Host); // the report still names what the server sent
     }
 
     [Fact]

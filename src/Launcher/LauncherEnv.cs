@@ -48,7 +48,7 @@ public sealed class LauncherEnv
     DirectMode? direct;
     /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up.</summary>
     public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
-        hostsBlock: LauncherKit.HostsInPlace);
+        hostsBlock: LauncherKit.HostsInPlace, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!));
 
     /// <summary>The next start of the game in use is direct: the server's switch is read first (<see cref="InstallChecks.ReadServerAsync"/>, at most every 5 minutes), the exe hashed off the calling thread.</summary>
     public async Task<bool> DirectNextAsync()

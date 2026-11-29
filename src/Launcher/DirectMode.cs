@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace Resurgence.Launcher;
 
 /// <summary>
@@ -10,7 +12,9 @@ namespace Resurgence.Launcher;
 /// <param name="sha">The SHA-256 of an exe (lowercase hex, null when unreadable); default <see cref="LogLock.Sha256"/>, remembered by path, size and write time.</param>
 /// <param name="now">This PC's time; a test passes its own.</param>
 /// <param name="hostsBlock">The player kit's hosts block is in place (<see cref="LauncherKit.HostsInPlace"/>): a direct start then keeps the game's crash reporter, whose reports reach the community server through the forwarder. Null: not in place.</param>
-public sealed class DirectMode(Prefs prefs, Action save, string version, string? canonical, Func<bool> kitSetUp, Func<string, string?>? sha = null, Func<DateTimeOffset>? now = null, Func<bool>? hostsBlock = null)
+/// <param name="log">Where a malformed announced name is logged (once per name).</param>
+public sealed class DirectMode(Prefs prefs, Action save, string version, string? canonical, Func<bool> kitSetUp, Func<string, string?>? sha = null, Func<DateTimeOffset>? now = null, Func<bool>? hostsBlock = null,
+    ILogger? log = null)
 {
     /// <summary>The exit code of a game that could not connect to its server.</summary>
     public const int CouldNotConnect = 16002;
@@ -21,8 +25,11 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
 
     DateTimeOffset Now => now?.Invoke() ?? DateTimeOffset.UtcNow;
 
-    /// <summary>The name the server announced last (kept in launcher.json, so a server that does not answer leaves it as it was); null: off.</summary>
-    public string? Announced => prefs.DirectHost;
+    /// <summary>The name the server announced last (kept in launcher.json, so a server that does not answer leaves it as it was) when it is a name the game can be pointed at (<see cref="HostPatch.Valid"/>); null: off, or malformed.</summary>
+    public string? Announced => prefs.DirectHost is { } h && HostPatch.Valid(h) ? h : null;
+
+    /// <summary>The malformed name last logged: each is logged once.</summary>
+    string? warned;
 
     /// <summary>The player kit is set up on this PC.</summary>
     public bool KitSetUp => kitSetUp();
@@ -41,11 +48,20 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>Why the next start of <paramref name="exe"/> uses the player kit; null: it starts directly.</summary>
     public string? KitReason(string exe) =>
         canonical is null ? "game_web_host is not set"
-        : Announced is null ? "the server does not announce it"
+        : prefs.DirectHost is null ? "the server does not announce it"
+        : Announced is null ? Malformed(prefs.DirectHost)
         : prefs.OldConnection ? "the player chose the old connection setup"
         : Failed() && kitSetUp() ? "the last direct start could not connect"
         : Sha(exe) != LogLock.Known.ExeSha256 ? "not the known exe"
         : null;
+
+    /// <summary>A name the game cannot be pointed at is no announcement: the starts use the player kit, and the log says so once.</summary>
+    string Malformed(string name)
+    {
+        if (warned != name) log?.LogWarning("The server announces a name for direct starts that is not a plain host name, the starts use the old connection setup: {Name}", name);
+        warned = name;
+        return "the announced name is not a plain host name";
+    }
 
     /// <summary>A direct start failed: the next starts use the player kit when it is set up, for <see cref="FailedKept"/> or until a launcher update or a direct session over <see cref="Lasting"/>.</summary>
     public void Fail()
@@ -55,16 +71,20 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         save();
     }
 
-    /// <summary>A direct start's game has exited after <paramref name="ran"/>: an early exit with <see cref="CouldNotConnect"/> marks a failure (true when the next start uses the player kit because of it), a session over <see cref="Lasting"/> clears one.</summary>
-    public bool Ended(int? code, bool early, TimeSpan ran)
+    /// <summary>
+    /// A direct start's game has exited after <paramref name="ran"/>: the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/>, early or not (the game's own connect and receive
+    /// time-outs are 30 and 60 s), marks a failure: true when the next start uses the player kit because of it. A session over <see cref="Lasting"/> clears one, whatever its exit.
+    /// </summary>
+    public bool Ended(int? code, TimeSpan ran)
     {
-        if (early && code == CouldNotConnect)
+        if (ran > Lasting)
         {
-            Fail();
-            return kitSetUp();
+            Clear();
+            return false;
         }
-        if (ran > Lasting) Clear();
-        return false;
+        if (code != CouldNotConnect) return false;
+        Fail();
+        return kitSetUp();
     }
 
     bool Failed()
@@ -82,7 +102,7 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 
     /// <summary>What the problem report says of the next start of <paramref name="exe"/>: the mode, why, the announced name and the exe's SHA-256.</summary>
-    public Connection Describe(string exe) => KitReason(exe) is { } why ? new("kit", why, Announced, Sha(exe)) : new("direct", "the server announces it", Announced, Sha(exe));
+    public Connection Describe(string exe) => KitReason(exe) is { } why ? new("kit", why, prefs.DirectHost, Sha(exe)) : new("direct", "the server announces it", Announced, Sha(exe));
 
     sealed record Hashed(string Exe, long Length, DateTime Written, string? Sha);
     Hashed? hashed;

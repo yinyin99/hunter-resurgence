@@ -163,11 +163,12 @@ public sealed class ModalService
         _ = exits.ContinueWith(ran => { lock (gate) { if (mine == watch) GameEnded(ran.Result); } }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
     }
 
-    /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?", within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>); nothing when it never appeared (null).</summary>
+    /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?", within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>), and the same dialog for a direct start
+    /// that could not connect, however long it took (it says the next start uses the old connection setup); nothing when it never appeared (null).</summary>
     public void GameEnded(GameExit? exit)
     {
         if (exit is null || gameClosedByPlayer) return;
-        if (exit.Early) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+        if (exit.Early || exit.DirectFailed) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else Show<GameStartedModal>();
     }
 

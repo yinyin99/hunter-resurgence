@@ -43,6 +43,19 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.OldConnection);
     }
 
+    // the tutorial's graphics dialog saves the same options: what it does not show (the two launcher boxes) stays as it was
+    [Fact]
+    public async Task ATutorialSaveKeepsTheLauncherBoxes()
+    {
+        var service = Services.GetRequiredService<IGameSettingsService>();
+        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false });
+        var cut = Render<TutorialDialog>();
+        cut.Find("form").Submit();
+        var saved = (await service.ReadAsync()).Options;
+        Assert.True(saved.OldConnection);
+        Assert.False(saved.StartWithSteam);
+    }
+
     sealed class WithKit : IKitService
     {
         public bool Available => true;

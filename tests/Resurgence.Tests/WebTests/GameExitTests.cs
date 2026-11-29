@@ -39,6 +39,20 @@ public sealed class GameExitTests : UiContext
         Assert.Equal(typeof(GameStartedModal), modal.Type);
     }
 
+    // #654: a direct start that could not connect after the early window (the game's time-outs are 30 and 60 s) still says the next start uses the old setup
+    [Fact]
+    public void ASlowDirectFailureOpensTheExitDialogWithItsLine()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        var exit = new GameExit(16002, 45, "steam", false, null, DirectFailed: true);
+        modal.GameEnded(exit);
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
+        Assert.Contains("The next start uses the old connection setup.", cut.Markup);
+        Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+    }
+
     [Theory]
     [InlineData("steam", "#exit-report")]
     [InlineData("crash", "#exit-report")]

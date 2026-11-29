@@ -109,7 +109,11 @@
 
     async Task Save()
     {
-        var result = await Service.SaveAsync(new(display, vsync, settings!.Resolutions[resolution], scene, texture, shadow, msaa, aniso, contextual, audio, startWithSteam, oldConnection));
+        var result = await Service.SaveAsync(settings!.Options with
+        {
+            Display = display, Vsync = vsync, Resolution = settings.Resolutions[resolution], Scene = scene, Texture = texture, Shadow = shadow, Msaa = msaa, Aniso = aniso,
+            ContextualHelp = contextual, ExtendedAudio = audio, StartWithSteam = startWithSteam, OldConnection = oldConnection,
+        });
         if (!result.Ok) { error = result.Error; return; }
         if (language != savedLanguage) await Service.SetLanguageAsync(language);  // untouched, it keeps following the launcher's language
         if (signedIn && imperial != savedImperial && await Account.SetImperialAsync(imperial) is { Ok: false } refused) { error = refused.Error; return; }
