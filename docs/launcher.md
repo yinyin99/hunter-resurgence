@@ -445,7 +445,7 @@ Install the launcher with `HunterResurgence-win-Setup.exe` from the [latest rele
 
 Tests: `SteamOptionTests` (temporary vdf files: write, other bytes and other apps unchanged, insert, restore, unparseable file left alone).
 
-Press Play in Steam. The game's own files stay untouched. On its first start the launcher asks to set up this PC for the community server ([The player kit](#the-player-kit)); keep it open while you play.
+Press Play in Steam. The game's own files stay untouched. The launcher connects the game directly ([Direct connection](#direct-connection)); only when that cannot be used on this PC does it ask to set up the old connection ([The player kit](#the-player-kit)). Keep it open while you play: closing it closes the game, it watches the game's exit (the dialogs, the reports), and with the old setup its forwarder carries the game's connection.
 
 ## Install, update and the link
 

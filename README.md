@@ -25,8 +25,8 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## How to play
 
 1. Download `HunterResurgence-win-Setup.exe` from the [latest release](https://github.com/yinyin99/hunter-resurgence/releases/latest) and run it. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway** (the exe is not code-signed).
-2. Press **Play** in Steam. The first time, the launcher lists what it changes and asks you to set up; answer **Yes** to Windows' two questions.
-3. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play.
+2. Press **Play** in Steam. There is nothing to set up: the launcher connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions.
+3. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails (with the old connection setup it also carries the game's connection).
 
 The game's files are never changed; Settings, **Remove the setup** undoes everything. Step by step, with fixes for common problems: [the player guide](docs/guide.md).
 
