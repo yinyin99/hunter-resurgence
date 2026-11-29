@@ -238,53 +238,68 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.Equal(200, (await Fetch(plain, Canonical, "GET", "/client")).Status);
     }
 
-    /// <summary>The website's pages and files, which the game never asks for (docs/server.md#the-game-without-the-player-kit): on the direct host a redirect to the same path and query
-    /// on the project's site (`web_host`), naming neither game host; under the canonical name served from the mirror as before.</summary>
+    /// <summary>The website's pages and files (docs/server.md#the-game-without-the-player-kit): on the direct host a redirect to the same path and query on the project's site
+    /// (`web_host`), whatever the method, naming neither game host; under the canonical name served from the mirror as before. The game loads none of them; the in-game page's
+    /// store links and header logo lead there too.</summary>
     [Theory]
-    [InlineData("/", "index.html")]
-    [InlineData("/login", "login/index.html")]
-    [InlineData("/store", "store/index.html")]
-    [InlineData("/store/", "store/index.html")]
-    [InlineData("/stats", "stats/index.html")]
-    [InlineData("/stats/hunters", "stats/hunters/index.html")]
-    [InlineData("/static/app/1.0/web.js", "static/app/1.0/web.js")]
-    [InlineData("/static/app/1.0/web.css", "static/app/1.0/web.css")]
-    [InlineData("/static/app/1.0/manifest.webmanifest", "static/app/1.0/manifest.webmanifest")]
-    [InlineData("/static/app/1.0/browserconfig.xml", "static/app/1.0/browserconfig.xml")]
-    [InlineData("/favicon.ico", "favicon.ico")]
-    [InlineData("/apple-touch-icon.png", "apple-touch-icon.png")]
-    [InlineData("/apple-touch-icon-precomposed.png", "apple-touch-icon-precomposed.png")]
-    [InlineData("/static/icon-192x192.png", "static/icon-192x192.png")]
-    [InlineData("/static/favicon.ico", "static/favicon.ico")]
-    [InlineData("/static/favicon.png", "static/favicon.png")]
-    public async Task TestTheWebsitesPathsRedirectToTheProjectsSiteOnTheDirectHostOnly(string path, string file)
+    [InlineData("/", "?a=1", "index.html")]
+    [InlineData("/index.html", "?a=1", "index.html")]
+    [InlineData("/login", "?a=1", "login/index.html")]
+    [InlineData("/store", "?a=1", "store/index.html")]
+    [InlineData("/store", "?id=1", "store/index.html")]  // an item tile of the in-game page
+    [InlineData("/store/", "?id=1", "store/index.html")]  // a locked avatar
+    [InlineData("/store/", "?category=8&type=30", "store/index.html")]  // the no-tents text
+    [InlineData("/stats", "?a=1", "stats/index.html")]
+    [InlineData("/stats/hunters", "?a=1", "stats/hunters/index.html")]
+    [InlineData("/stats//evil.test/x", "?a=1", "stats/evil.test/x/index.html")]  // a name after `//` stays in the path
+    [InlineData("/static/app/1.0/web.js", "?a=1", "static/app/1.0/web.js")]
+    [InlineData("/static/app/1.0/web.css", "?a=1", "static/app/1.0/web.css")]
+    [InlineData("/static/app/1.0/manifest.webmanifest", "?a=1", "static/app/1.0/manifest.webmanifest")]
+    [InlineData("/static/app/1.0/browserconfig.xml", "?a=1", "static/app/1.0/browserconfig.xml")]
+    [InlineData("/favicon.ico", "?a=1", "favicon.ico")]
+    [InlineData("/apple-touch-icon.png", "?a=1", "apple-touch-icon.png")]
+    [InlineData("/apple-touch-icon-precomposed.png", "?a=1", "apple-touch-icon-precomposed.png")]
+    [InlineData("/static/icon-192x192.png", "?a=1", "static/icon-192x192.png")]
+    [InlineData("/static/favicon.ico", "?a=1", "static/favicon.ico")]
+    [InlineData("/static/favicon.png", "?a=1", "static/favicon.png")]
+    public async Task TestTheWebsitesPathsRedirectToTheProjectsSiteOnTheDirectHostOnly(string path, string query, string file)
     {
         var body = Encoding.ASCII.GetBytes("the website's https://" + Canonical + "/");
         var mirrored = Path.Combine(tmp, "mirror", Canonical, file);
         Directory.CreateDirectory(Path.GetDirectoryName(mirrored)!);
         File.WriteAllBytes(mirrored, body);
 
-        var canonical = await Fetch(Canonical, "GET", path + "?a=1");
+        var canonical = await Fetch(Canonical, "GET", path + query);
         Assert.Equal(200, canonical.Status);
         Assert.Equal(body, canonical.Body);
         Assert.Empty(canonical.Robots);
-        foreach (var method in new[] { "GET", "HEAD" })
+        foreach (var method in new[] { "GET", "HEAD", "POST" })
         {
-            var direct = await Fetch(Direct, method, path + "?a=1");
-            Assert.Equal((302, $"https://web.test{path}?a=1"), (direct.Status, direct.Headers.Single(h => h.Name == "Location").Value));
+            var direct = await Fetch(Direct, method, path + query);
+            var location = direct.Headers.Single(h => h.Name == "Location").Value;
+            Assert.Equal((302, $"https://web.test{path}{query}", "web.test"), (direct.Status, location, new Uri(location).Host));
             Assert.Empty(direct.Body);
             Assert.Equal([DirectHost.NoIndex], direct.Robots);
             Assert.DoesNotContain(Canonical, direct.All, StringComparison.OrdinalIgnoreCase);
         }
     }
 
-    /// <summary>A path that only looks like a website one, the game page's files in the same versioned folder among them, is answered as the game web host's.</summary>
+    /// <summary>A path that only looks like a website one is answered as the game web host's: the game page's own files in the same versioned folder (mirrored: served on both
+    /// hosts), and other near names.</summary>
     [Fact]
     public async Task TestAPathThatOnlyLooksLikeAWebsitePathIsTheGamesOnTheDirectHost()
     {
-        Assert.Equal(200, (await Twice("GET", "/static/app/1.0/client.js", [])).Status);
-        foreach (var path in new[] { "/store-items.json", "/statsx", "/stats.json", "/loginx", "/static/app/1.0/libs.js", "/static/app/1.0/client.css", "/static/app/1.0/locale/en_us.js",
-                     "/static/app/1.0/webgui/index.html", "/static/app/1.0/x/web.js", "/static/app/web.js", "/static/static/img/favicon.ico", "/static/favicon", "/static/icons.png", "/robots.txt.bak" })
+        string[] files = ["static/app/1.0/libs.js", "static/app/1.0/client.css", "static/app/1.0/libs.css", "static/app/1.0/locale/en_us.js", "static/static/img/favicon.ico"];
+        foreach (var file in files)
+        {
+            var mirrored = Path.Combine(tmp, "mirror", Canonical, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(mirrored)!);
+            File.WriteAllBytes(mirrored, Encoding.ASCII.GetBytes("var game=\"https://" + Canonical + "/\";"));
+        }
+        foreach (var path in files.Select(f => "/" + f).Append("/static/app/1.0/client.js"))
+            Assert.Equal(200, (await Twice("GET", path, [], names: !path.EndsWith(".ico", StringComparison.Ordinal))).Status);  // the icon is binary: served as it is
+        foreach (var path in new[] { "/store-items.json", "/statsx", "/stats.json", "/loginx", "/index.htm", "/static/app/1.0/webgui/index.html", "/static/app/1.0/x/web.js",
+                     "/static/app/web.js", "/static/favicon", "/static/icons.png", "/robots.txt.bak", "//evil.test/", "//evil.test/store" })
             Assert.NotEqual(302, (await Twice("GET", path, [], names: false)).Status);
     }
 

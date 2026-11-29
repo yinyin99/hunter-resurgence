@@ -18,13 +18,15 @@ public sealed class DirectHost
     public const string NoIndex = "noindex, nofollow";
     static readonly byte[] Robots = "User-agent: *\nDisallow: /\n"u8.ToArray();
 
-    // The original website's pages and files the mirror of `game_web_host` holds and the game never asks for (docs/server.md#the-game-without-the-player-kit): the front page and
-    // its entry pages, its script, style, manifest and browser config in the versioned app folder (`*` stands for the version; the game page's client.js, libs.js, client.css,
-    // libs.css and locale scripts beside them are not listed), and the site icons. On the direct host they redirect to the project's site. Prefix: the path starts with it, else
-    // the whole path. A path missing here is served as before: when unsure, leave it out (a game path redirected would break a feature for every player).
+    // The original website's pages and files the mirror of `game_web_host` holds (docs/server.md#the-game-without-the-player-kit): the front page and its entry pages, its script,
+    // style, manifest and browser config in the versioned app folder (`*` stands for the version; the game page's client.js, libs.js, client.css, libs.css and locale scripts
+    // beside them are not listed), and the site icons. The game loads none of them, but the in-game page links to `/store` (item tiles, locked avatars, the no-tents text, the
+    // trial text; the mirror has no store page: a 404) and to `/` (the header logo: the old front page): on the direct host those clicks now lead to the project's site.
+    // Prefix: the path starts with it, else the whole path. A path missing here is served as before: when unsure, leave it out (a game path redirected would break a feature
+    // for every player).
     static readonly (string Path, bool Prefix)[] SitePaths =
     [
-        ("/", false), ("/login", false), ("/store", false), ("/store/", false), ("/stats", false), ("/stats/", true),
+        ("/", false), ("/index.html", false), ("/login", false), ("/store", false), ("/store/", false), ("/stats", false), ("/stats/", true),
         ("/static/app/*/web.js", false), ("/static/app/*/web.css", false), ("/static/app/*/manifest.webmanifest", false), ("/static/app/*/browserconfig.xml", false),
         ("/favicon.ico", false), ("/apple-touch-icon", true), ("/static/icon-", true), ("/static/favicon.", true),
     ];
