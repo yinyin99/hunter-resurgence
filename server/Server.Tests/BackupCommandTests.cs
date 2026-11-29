@@ -43,4 +43,15 @@ public class BackupCommandTests : IDisposable
         DbBackup.Run(data, bak, 2);
         Assert.Equal(2, Directory.GetFiles(bak).Length);
     }
+
+    [Fact]
+    public void AnOperatorsSafetyCopyBesideTheStateIsNotCopied()
+    {
+        File.Copy(Path.Combine(data, "state.db"), Path.Combine(data, "state-before-x.db"));
+        Directory.CreateDirectory(bak);
+        foreach (var day in new[] { "20200101", "20200102" })
+            File.WriteAllText(Path.Combine(bak, $"state-{day}.db"), "old");
+        DbBackup.Run(data, bak, 2);
+        Assert.Equal([$"state-20200102.db", $"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName).Order());
+    }
 }
