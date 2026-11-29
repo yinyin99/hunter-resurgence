@@ -2,10 +2,18 @@
 @inject IMissionsService Missions
 @inject HostMode Mode
 @inject ModalService Modal
+@implements IDisposable
 
 @* the window of the running event (docs/launcher.md#seasonal-events): the picture and intro, the lanterns and the community bar, the player's own bar, the event missions, the leaderboard and its store items *@
-<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="event-title">
-    @if (panel is null) { <p class="loading" role="status">@L["Splash.Loading"]</p> }  @* the window opens at once; the panel fills it when the read is done *@
+<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="@(panel is null ? null : "event-title")" aria-label="@(panel is null ? L["Splash.Loading"].Value : null)" @onkeydown="Key">
+    @if (panel is null)
+    {
+        @* the window opens at once; the panel fills it when the read is done. It can be closed meanwhile *@
+        <div class="pending">
+            <button type="button" class="close" aria-label="@L["Alert.Close"]" @onclick="Modal.Close">&times;</button>
+            <p class="loading" role="status">@L["Splash.Loading"]</p>
+        </div>
+    }
     else
     {
         @* the window as the original lays it out: the picture is the header, our intro sits on its lower part, everything else is on a light page *@
@@ -112,16 +120,40 @@
     EventPanelData? panel;
     bool boardOpen = true;
 
+    bool disposed;
+
+    public void Dispose() => disposed = true;
+
     protected override async Task OnInitializedAsync()
     {
-        panel = await Events.PanelAsync();
-        if (panel is null) Modal.Close(); // the event ended or the player opted out while the banner was shown
+        var kept = Events.PanelAsync();
+        if (kept.IsCompleted && await kept is { } old)
+        {
+            panel = old;  // the answer kept from the banner's read (or an earlier opening) shows at once, and is read again meanwhile
+            await Show(await Events.PanelAsync(fresh: true));
+        }
+        else await Show(await kept);  // still on its way: it is as fresh as a read now
     }
 
     async Task Activate(int id)
     {
         await Missions.ActivateAsync(id);
-        panel = await Events.PanelAsync(fresh: true);
+        await Show(await Events.PanelAsync(fresh: true));
+    }
+
+    /// <summary>The answer fills the window; none means the event ended or the player opted out, so the window closes (unless it was closed already: it must not close another one).</summary>
+    Task Show(EventPanelData? answer)
+    {
+        if (disposed) return Task.CompletedTask;
+        if (answer is null) Modal.Close();
+        else panel = answer;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    // Escape does nothing in the dialog (shell.js), so the window takes the key itself
+    void Key(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Modal.Close();
     }
 
     static CampaignTier? Next(EventCampaign c) => c.Tiers.FirstOrDefault(t => !t.Reached);

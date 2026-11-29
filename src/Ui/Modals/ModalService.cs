@@ -16,7 +16,7 @@ public sealed class ModalService
 
     // a click on the backdrop closes these (as in the old app); the language and alert dialogs do not (D-SHELL-5), nor the game settings.
     // The join map has a full-window layer of its own inside the dialog.
-    static readonly Type[] CloseOnBackdrop = [typeof(BankModal), typeof(BuyModal), typeof(VideoModal), typeof(GameStartedModal)];
+    static readonly Type[] CloseOnBackdrop = [typeof(BankModal), typeof(BuyModal), typeof(VideoModal), typeof(GameStartedModal), typeof(EventModal)];
 
     public bool ClosesOnBackdrop => Type is not null && CloseOnBackdrop.Contains(Type);
 

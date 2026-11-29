@@ -4,17 +4,19 @@
 @inject NavigationManager Nav
 
 @* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The banner asks which event runs and whether the player plays events; nothing
-   while none runs or the player opted out. While it shows it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
+   while none runs or the player opted out. Once it shows in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
 @if (name is not null)
 {
     <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
         <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" />
     </button>
+    @* the window draws the panel's own `background` slot, which the server names event-<name>-background (CommunityMissions); the preload guesses that name before the panel is read *@
     <div hidden aria-hidden="true"><AssetSlot Name="@($"event-{name}-background")" Width="1000" Height="701" /></div>
 }
 
 @code {
     string? name;
+    bool prefetch;
 
     /// <summary>"halloween_2026" as "Halloween 2026": the window has the real title.</summary>
     string Title => string.Join(' ', (name ?? "").Split('_', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
@@ -28,7 +30,15 @@
     async Task Read()
     {
         name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
-        if (name is not null) _ = Events.PanelAsync();
+        prefetch = name is not null;
+    }
+
+    // after the first interactive render, not in the website's prerender: its scope and the answer kept in it are thrown away, and the circuit would ask again
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!prefetch) return;
+        prefetch = false;
+        _ = Events.PanelAsync();
     }
 
     // the shell outlives the pages: asked again on every page (only the cheap read), so a changed setting or an ended event shows at the next one

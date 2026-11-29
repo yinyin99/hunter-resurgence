@@ -10,7 +10,7 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
     static readonly SeasonalEvents None = new(true, null, []);
     static readonly TimeSpan PanelLifetime = TimeSpan.FromMinutes(1);
 
-    // the panel asked last, for the player and the language it was asked for; an answer of null (no event, or no answer) is asked again
+    // the panel asked last, for the player and the language it was asked for; a null answer (no event, or none) and a request that threw are asked again
     (string Key, DateTimeOffset At, Task<EventPanelData?> Panel)? lastPanel;
 
     public async Task<SeasonalEvents> GetAsync()
@@ -34,11 +34,14 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
     {
         if (cookie.Value is null) return Task.FromResult<EventPanelData?>(null);
         var key = $"{cookie.Value}|{System.Globalization.CultureInfo.CurrentUICulture.Name}";
-        if (!fresh && lastPanel is { } last && last.Key == key && DateTimeOffset.UtcNow - last.At < PanelLifetime && last.Panel is not { IsCompletedSuccessfully: true, Result: null }) return last.Panel;
+        if (!fresh && lastPanel is { } last && last.Key == key && DateTimeOffset.UtcNow - last.At < PanelLifetime && Keeps(last.Panel)) return last.Panel;
         var panel = ReadPanel();
         lastPanel = (key, DateTimeOffset.UtcNow, panel);
         return panel;
     }
+
+    // a read still on its way or answered is kept; one answered with nothing or failed is asked again
+    static bool Keeps(Task<EventPanelData?> read) => !read.IsCompleted || read.IsCompletedSuccessfully && read.Result is not null;
 
     async Task<EventPanelData?> ReadPanel()
     {
