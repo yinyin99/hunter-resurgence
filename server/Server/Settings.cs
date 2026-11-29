@@ -49,6 +49,7 @@ public sealed class Settings
         cfg["nat_host"] = Text(root, "nat_host");  // optional: the punch-through server's name (Install.PtServer)
         cfg["game_direct_host"] = GameDirectHost(root, cfg);  // optional: the project's public name the patched game talks to (DirectHost.cs); unset: no such host
         cfg["game_direct"] = ParseGameDirect(root);  // whether GET /stats/game announces it, read again by GmBonusWatch
+        cfg["game_direct_min_launcher"] = ParseGameDirectMinLauncher(root)?.ToString(3);  // the oldest launcher it is announced to, read again by GmBonusWatch; unset: every requester
         cfg["geoip_file"] = Text(root, "geoip_file") is { } geoip ? Path.GetFullPath(geoip, baseDir) : null;  // optional: the offline city-level IP database (MMDB) behind the multiplayer list's distance dots (HostDistance.cs); unset or missing: no dots
         cfg["install_dir"] = Path_("install_dir");
         // true: a request that no token resolves is the local account's (a player's own PC); false: a community server refuses it
@@ -223,6 +224,15 @@ public sealed class Settings
                 throw new InvalidDataException($"game_direct_host: must differ from {key}");
         return name;
     }
+
+    /// <summary>`game_direct_min_launcher`: a launcher version of three numbers (`0.48.1`), the oldest launcher `GET /stats/game` names the direct host to; absent: null, no minimum.
+    /// Read at the start and again by <see cref="GmBonusWatch"/>; InvalidDataException says what is wrong.</summary>
+    public static Version? ParseGameDirectMinLauncher(JsonObject root) => root["game_direct_min_launcher"] switch
+    {
+        null => null,
+        JsonValue v when v.TryGetValue<string>(out var s) && StatsApi.LauncherVersion.IsMatch(s) && Version.TryParse(s, out var version) => version,
+        _ => throw new InvalidDataException("game_direct_min_launcher: a launcher version of three numbers, such as \"0.48.1\""),
+    };
 
     /// <summary>`game_direct`: true or false (absent: false); true needs `game_direct_host`. Read at the start and again by <see cref="GmBonusWatch"/>; InvalidDataException says what is wrong.</summary>
     public static bool ParseGameDirect(JsonObject root) => root["game_direct"] switch

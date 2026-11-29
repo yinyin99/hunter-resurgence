@@ -394,6 +394,32 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestStatsGameAnnouncesTheDirectHostOnlyToALauncherOfAtLeastTheMinimum()
+    {
+        async Task<Got> Stats(string? agent) => await Fetch("web.test", "GET", "/stats/game", agent is null ? [] : [("User-Agent", agent)]);
+        var announced = $$"""{"build": null, "direct_host": "{{Direct}}"}""";
+        state.GameDirect = true;
+        foreach (var agent in new[] { null, "HunterResurgence-Launcher/0.48.0", "curl/8.0" })  // no minimum: every requester, as before
+            Assert.Equal(announced, (await Stats(agent)).Text);
+        state.GameDirectMinLauncher = new Version(0, 48, 1);
+        foreach (var (agent, gets) in new (string?, bool)[]
+                 {
+                     ("HunterResurgence-Launcher/0.47.9", false), ("HunterResurgence-Launcher/0.48.0", false),  // below
+                     ("HunterResurgence-Launcher/0.48.1", true), ("HunterResurgence-Launcher/0.48.2", true), ("HunterResurgence-Launcher/0.49.0", true), ("HunterResurgence-Launcher/1.0.0", true),  // equal, above
+                     ("HunterResurgence-Launcher/0.48.1-test.654", true), ("HunterResurgence-Launcher/0.48.0-test.654", false), ("HunterResurgence-Launcher/0.48.1+abc", true),  // the numeric core counts
+                     (null, false), ("Mozilla/5.0", false), ("OtherLauncher/0.49.0", false), ("XHunterResurgence-Launcher/0.49.0", false),  // no or another product
+                     ("HunterResurgence-Launcher/x", false), ("HunterResurgence-Launcher/0.49", false), ("HunterResurgence-Launcher/0.49.0.1", false),  // no version it can read
+                 })
+        {
+            var reply = await Stats(agent);
+            Assert.True((gets ? announced : """{"build": null}""") == reply.Text, $"{agent}: {reply.Text}");
+            Assert.Contains(("Cache-Control", "no-store"), reply.Headers);  // the answer depends on the requester: never kept
+        }
+        state.GameDirect = false;  // the switch off wins
+        Assert.Equal("""{"build": null}""", (await Stats("HunterResurgence-Launcher/0.49.0")).Text);
+    }
+
+    [Fact]
     public void TestCheckHostsCountsTheFormsAndListsWhatTheRewriteDoesNotCover()
     {
         string Run(out int code, params string[] allow)

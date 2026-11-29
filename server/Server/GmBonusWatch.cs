@@ -1,4 +1,4 @@
-// Applies `harvest_gm_bonus`, `store_sales`, `referral` and `game_direct` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, or turns direct mode on or off, without a restart
+// Applies `harvest_gm_bonus`, `store_sales`, `referral`, `game_direct` and `game_direct_min_launcher` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, or turns direct mode on or off, without a restart
 // (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit).
 // It polls the file's time and size instead of a FileSystemWatcher: the server's container has the folder bind-mounted, and an editor that replaces the file (a new inode)
 // or a mount that does not carry change notifications would leave a watcher blind, where a stat every few seconds cannot miss it.
@@ -14,7 +14,8 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
     public Action<string> Log { get; set; } = Console.WriteLine;
 
     (DateTime Time, long Length)? seen;  // none yet: the first look reads the file, so an edit made during the start is not missed
-    string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false";
+    string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false",
+        appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null;
     string? lastError;
 
     static (DateTime, long)? Stamp(string file) => new FileInfo(file) is { Exists: true } f ? (f.LastWriteTimeUtc, f.Length) : null;
@@ -34,6 +35,9 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             Apply("game_direct", "direct mode settings", () => JsonValue.Create(Settings.ParseGameDirect(root)), n => state.GameDirect = (bool)n!, ref appliedDirect,
                 n => (bool)n! && directHost is null ? $"game_direct: on in {file}, but game_direct_host is not in force: direct mode stays off until a restart"
                     : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
+            Apply("game_direct_min_launcher", "direct mode settings", () => Settings.ParseGameDirectMinLauncher(root)?.ToString(3) is { } min ? JsonValue.Create(min) : null,
+                n => state.GameDirectMinLauncher = n is null ? null : Version.Parse((string)n!), ref appliedMinLauncher,
+                n => $"game_direct_min_launcher: {(string?)n ?? "none"}, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)

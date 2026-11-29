@@ -173,4 +173,23 @@ public class GmBonusWatchTests : StateTestBase
         watch.Check();
         Assert.Equal($"game_direct: on in {SettingsFile}, but game_direct_host is not in force: direct mode stays off until a restart", Assert.Single(log));
     }
+
+    [Fact]
+    public void TheMinimumLauncherOfDirectModeIsReadAgainAndAWrongValueKeepsTheOneInForce()
+    {
+        var watch = Start(0);
+        Assert.Null(state.GameDirectMinLauncher);
+        Write("""{"game_direct_min_launcher": "0.48.1"}""");
+        watch.Check();
+        Assert.Equal(new Version(0, 48, 1), state.GameDirectMinLauncher);
+        Assert.Equal($"game_direct_min_launcher: 0.48.1, read from {SettingsFile}", Assert.Single(log));
+        Write("""{"game_direct_min_launcher": "0.48"}""");
+        watch.Check();
+        Assert.Equal(new Version(0, 48, 1), state.GameDirectMinLauncher);
+        Assert.StartsWith("game_direct_min_launcher: not applied", log[^1]);
+        Write("{}");  // left out: no minimum
+        watch.Check();
+        Assert.Null(state.GameDirectMinLauncher);
+        Assert.Equal($"game_direct_min_launcher: none, read from {SettingsFile}", log[^1]);
+    }
 }
