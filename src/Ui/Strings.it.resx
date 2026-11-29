@@ -1510,7 +1510,9 @@ I nomi:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poi Windows chiederà l'autorizzazione di amministratore per modificare il file hosts (una richiesta a parte). Scegli Sì. Solo quella modifica viene eseguita come amministratore.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Il file hosts non è stato modificato (autorizzazione negata o bloccato da un programma di sicurezza). Configura di nuovo per riprovare; Rimuovi la configurazione, nelle Impostazioni, annulla quanto fatto.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fatto. Tieni aperto il launcher mentre giochi: invia il gioco al server della community. La prima volta che il gioco si avvia, Windows Firewall ti chiede di lui: fai clic su Consenti.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi. Il gioco torna a parlare con i propri server.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Il gioco continua a connettersi direttamente al server della community.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Il gioco non potrà connettersi finché non lo configuri di nuovo.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Nessun certificato trovato: questo PC non è ancora configurato.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Il certificato è scaduto. Configura di nuovo: ne crea uno nuovo.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Il file hosts non ha il blocco della configurazione (non eseguita o rimossa), quindi il gioco parla ancora con i propri server.</value></data>
@@ -1518,7 +1520,7 @@ I nomi:</value></data>
 Chiudi il programma che la usa (un altro server o una seconda copia del launcher) e avvia di nuovo il launcher.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Configura</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Non ora</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Rimuovere la configurazione? Il blocco hosts, l'autorità di certificazione e il certificato vengono rimossi e il gioco torna a parlare con i propri server.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Rimuovere la configurazione? Il blocco hosts, l'autorità di certificazione e il certificato vengono rimossi.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Configura per il server della community</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Rimuovi la configurazione</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>La configurazione di questo PC è stata fatta per nomi di server diversi da quelli di settings.json. Configura di nuovo: sostituisce il blocco hosts e il certificato.</value></data>

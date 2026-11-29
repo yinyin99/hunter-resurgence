@@ -1510,7 +1510,9 @@ Navnene:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Deretter ber Windows om administratortillatelse for å endre hosts-filen (en egen dialog). Velg Ja. Bare den endringen kjører som administrator.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen ble ikke endret (tillatelse nektet, eller et sikkerhetsprogram blokkerte den). Sett opp på nytt for å prøve igjen; Fjern oppsettet i Innstillinger angrer det som er gjort.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Ferdig. La launcheren være åpen mens du spiller: den sender spillet til community-serveren. Første gang spillet starter, spør Windows-brannmuren om det: klikk Tillat.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blokken, sertifikatutstederen og sertifikatet er fjernet. Spillet snakker med sine egne servere igjen.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blokken, sertifikatutstederen og sertifikatet er fjernet.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spillet fortsetter å koble direkte til fellesskapsserveren.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Spillet kan ikke koble til før du setter det opp igjen.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Fant ikke noe sertifikat: denne PC-en er ikke satt opp ennå.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Sertifikatet er utløpt. Sett opp på nytt: det lages et nytt.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-filen har ingen blokk fra oppsettet (ikke kjørt eller fjernet), så spillet snakker fortsatt med sine egne servere.</value></data>
@@ -1518,7 +1520,7 @@ Navnene:</value></data>
 Lukk programmet som bruker den (en annen server eller en andre kopi av launcheren), og start launcheren på nytt.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Sett opp</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Ikke nå</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Fjerne oppsettet? Hosts-blokken, sertifikatutstederen og sertifikatet fjernes, og spillet snakker med sine egne servere igjen.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Fjerne oppsettet? Hosts-blokken, sertifikatutstederen og sertifikatet fjernes.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Sett opp for community-serveren</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Fjern oppsettet</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Oppsettet på denne PC-en ble laget for andre servernavn enn de i settings.json. Sett opp på nytt: det erstatter hosts-blokken og sertifikatet.</value></data>

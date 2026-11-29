@@ -1510,7 +1510,9 @@ Adlar:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Ardından Windows, hosts dosyasını düzenlemek için yönetici izni isteyecek (ayrı bir pencere). Evet'i seç. Yalnızca bu düzenleme yönetici olarak çalışır.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts dosyası değiştirilmedi (izin reddedildi ya da bir güvenlik programı engelledi). Yeniden denemek için tekrar kur; Ayarlar'daki Kurulumu kaldır, yapılanı geri alır.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Bitti. Oynarken launcher'ı açık tut: oyunu topluluk sunucusuna gönderir. Oyun ilk kez başladığında Windows Güvenlik Duvarı onu soracak: İzin ver'e tıkla.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts bloğu, sertifika yetkilisi ve sertifika kaldırıldı. Oyun yine kendi sunucularıyla konuşuyor.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts bloğu, sertifika yetkilisi ve sertifika kaldırıldı.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Oyun topluluk sunucusuna doğrudan bağlanmaya devam eder.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Yeniden kurana kadar oyun bağlanamaz.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Sertifika bulunamadı: bu bilgisayar henüz kurulmadı.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Sertifikanın süresi doldu. Yeniden kur: yenisini oluşturur.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts dosyasında kurulumun bloğu yok (çalıştırılmadı ya da kaldırıldı), bu yüzden oyun hâlâ kendi sunucularıyla konuşuyor.</value></data>
@@ -1518,7 +1520,7 @@ Adlar:</value></data>
 Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir kopyası) ve launcher'ı yeniden başlat.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Kur</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Şimdi değil</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Kurulum kaldırılsın mı? Hosts bloğu, sertifika yetkilisi ve sertifika kaldırılır, oyun yine kendi sunucularıyla konuşur.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Kurulum kaldırılsın mı? Hosts bloğu, sertifika yetkilisi ve sertifika kaldırılır.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Topluluk sunucusu için kur</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Kurulumu kaldır</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Bu bilgisayardaki kurulum, settings.json'daki sunucu adlarından farklı adlar için yapılmış. Yeniden kurun: hosts bloğunu ve sertifikayı değiştirir.</value></data>

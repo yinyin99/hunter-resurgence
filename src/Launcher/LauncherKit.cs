@@ -51,14 +51,19 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     }
 
     /// <summary>The setup <paramref name="plan"/> to offer, or null: a direct start needs no setup (the setup check's fix and Settings still open it). A failed read of the switch offers it, as before.</summary>
-    internal static async Task<KitPlan?> Offer(KitPlan? plan, Func<Task<bool>>? direct, ILogger? log)
+    internal static async Task<KitPlan?> Offer(KitPlan? plan, Func<Task<bool>>? direct, ILogger? log) => plan is null || await Direct(direct, log) ? null : plan;
+
+    public Task<bool> DirectAsync() => Direct(direct, log);
+
+    /// <summary>Whether the next start is direct; false when this launcher has no direct connection or the decision fails (logged).</summary>
+    static async Task<bool> Direct(Func<Task<bool>>? direct, ILogger? log)
     {
-        if (plan is null || direct is null) return plan;
-        try { return await direct() ? null : plan; }
+        if (direct is null) return false;
+        try { return await direct(); }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            log?.LogWarning(e, "Whether the next start is direct could not be decided: the setup is offered");
-            return plan;
+            log?.LogWarning(e, "Whether the next start is direct could not be decided: it is taken as a start with the old connection setup");
+            return false;
         }
     }
 

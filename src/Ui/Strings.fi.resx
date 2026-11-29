@@ -1510,7 +1510,9 @@ Nimet:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sen jälkeen Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen (oma kehotteensa). Valitse Kyllä. Vain tämä muokkaus suoritetaan järjestelmänvalvojana.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu (lupa evättiin tai tietoturvaohjelma esti sen). Määritä uudelleen yrittääksesi uudestaan; Asetusten Poista määritys peruu tehdyn.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Valmis. Pidä launcher auki pelatessasi: se lähettää pelin yhteisöpalvelimelle. Kun peli käynnistyy ensimmäisen kerran, Windowsin palomuuri kysyy siitä: valitse Salli.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-lohko, varmenteen myöntäjä ja varmenne poistettu. Peli keskustelee taas omien palvelimiensa kanssa.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-lohko, varmenteen myöntäjä ja varmenne poistettu.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Peli yhdistää edelleen suoraan yhteisöpalvelimeen.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Peli ei voi yhdistää, ennen kuin määrität sen uudelleen.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Varmennetta ei löytynyt: tätä tietokonetta ei ole vielä määritetty.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Varmenne on vanhentunut. Määritä uudelleen: se luo uuden.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-tiedostossa ei ole määrityksen lohkoa (ei tehty tai poistettu), joten peli keskustelee yhä omien palvelimiensa kanssa.</value></data>
@@ -1518,7 +1520,7 @@ Nimet:</value></data>
 Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopio), ja käynnistä launcher uudelleen.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Määritä</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Ei nyt</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Poistetaanko määritys? Hosts-lohko, varmenteen myöntäjä ja varmenne poistetaan, ja peli keskustelee taas omien palvelimiensa kanssa.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Poistetaanko määritys? Hosts-lohko, varmenteen myöntäjä ja varmenne poistetaan.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Määritä yhteisöpalvelinta varten</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Poista määritys</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Tämän tietokoneen asennus tehtiin eri palvelinnimille kuin settings.json luettelee. Asenna uudelleen: se korvaa hosts-lohkon ja varmenteen.</value></data>

@@ -1510,7 +1510,9 @@ Numele:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Apoi Windows va cere permisiunea de administrator pentru a edita fișierul hosts (o fereastră separată). Alege Da. Doar această editare rulează ca administrator.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Fișierul hosts nu a fost modificat (permisiune refuzată sau blocat de un program de securitate). Configurează din nou pentru a reîncerca; Elimină configurarea, din Setări, anulează ce s-a făcut.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Gata. Ține launcherul deschis cât joci: trimite jocul către serverul comunității. Prima dată când pornește jocul, Windows Firewall întreabă despre el: apasă Permite.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blocul hosts, autoritatea de certificare și certificatul au fost eliminate. Jocul vorbește din nou cu serverele lui.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blocul hosts, autoritatea de certificare și certificatul au fost eliminate.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Jocul se conectează în continuare direct la serverul comunității.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Jocul nu se poate conecta până nu configurezi din nou.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Niciun certificat găsit: acest PC nu este încă configurat.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Certificatul a expirat. Configurează din nou: se creează unul nou.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Fișierul hosts nu are blocul configurării (nerulată sau eliminată), deci jocul vorbește în continuare cu serverele lui.</value></data>
@@ -1518,7 +1520,7 @@ Numele:</value></data>
 Închide programul care îl folosește (alt server sau o a doua copie a launcherului) și pornește din nou launcherul.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Configurează</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Nu acum</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Elimini configurarea? Blocul hosts, autoritatea de certificare și certificatul sunt eliminate, iar jocul vorbește din nou cu serverele lui.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Elimini configurarea? Blocul hosts, autoritatea de certificare și certificatul sunt eliminate.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Configurează pentru serverul comunității</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Elimină configurarea</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Configurarea de pe acest PC a fost făcută pentru alte nume de server decât cele din settings.json. Configurați din nou: înlocuiește blocul hosts și certificatul.</value></data>

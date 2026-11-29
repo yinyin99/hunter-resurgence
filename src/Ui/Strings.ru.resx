@@ -1510,7 +1510,9 @@
   <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Файл hosts не изменён (отказано в доступе или заблокировано программой безопасности). Повторите настройку; «Удалить настройку» в Настройках отменяет сделанное.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Готово. Не закрывайте лаунчер, пока играете: он отправляет игру на сервер сообщества. При первом запуске игры брандмауэр Windows спросит про неё: нажмите «Разрешить».</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены. Игра снова обращается к своим серверам.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Игра продолжит подключаться к серверу сообщества напрямую.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Игра не сможет подключиться, пока вы снова не выполните настройку.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Сертификат не найден: этот ПК ещё не настроен.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Срок действия сертификата истёк. Повторите настройку: она создаст новый.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>В файле hosts нет блока настройки (не выполнялась или удалена), поэтому игра всё ещё обращается к своим серверам.</value></data>
@@ -1518,7 +1520,7 @@
 Закройте программу, которая его занимает (другой сервер или вторая копия лаунчера), и снова запустите лаунчер.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Настроить</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Не сейчас</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Удалить настройку? Блок hosts, центр сертификации и сертификат будут удалены, и игра снова будет обращаться к своим серверам.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Удалить настройку? Блок hosts, центр сертификации и сертификат будут удалены.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Настроить для сервера сообщества</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Удалить настройку</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Настройка на этом ПК сделана для других имён серверов, чем указаны в settings.json. Настройте заново: блок hosts и сертификат будут заменены.</value></data>

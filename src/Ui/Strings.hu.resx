@@ -1510,7 +1510,9 @@ A nevek:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Ezután a Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez (külön ablak). Válaszd az Igen lehetőséget. Csak ez a szerkesztés fut rendszergazdaként.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>A hosts fájl nem változott (az engedélyt megtagadták, vagy egy biztonsági program blokkolta). Állítsd be újra a próbálkozáshoz; a Beállításokban a Beállítás eltávolítása visszavonja, ami történt.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Kész. Hagyd nyitva az indítót játék közben: ő küldi a játékot a közösségi szerverre. Amikor a játék először elindul, a Windows tűzfal rákérdez: kattints az Engedélyezés gombra.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány eltávolítva. A játék újra a saját szervereivel beszél.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány eltávolítva.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>A játék továbbra is közvetlenül csatlakozik a közösségi szerverhez.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>A játék nem tud csatlakozni, amíg újra be nem állítod.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Nem található tanúsítvány: ez a gép még nincs beállítva.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>A tanúsítvány lejárt. Állítsd be újra: újat készít.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>A hosts fájlban nincs a beállítás blokkja (nem futott le, vagy eltávolították), ezért a játék még mindig a saját szervereivel beszél.</value></data>
@@ -1518,7 +1520,7 @@ A nevek:</value></data>
 Zárd be a programot, amely használja (másik szerver vagy az indító második másolata), majd indítsd újra az indítót.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Beállítás</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Most nem</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Eltávolítod a beállítást? A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány törlődik, és a játék újra a saját szervereivel beszél.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Eltávolítod a beállítást? A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány törlődik.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Beállítás a közösségi szerverhez</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Beállítás eltávolítása</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Ezen a gépen a beállítás más szervernevekre készült, mint amelyeket a settings.json felsorol. Állítsa be újra: lecseréli a hosts-blokkot és a tanúsítványt.</value></data>

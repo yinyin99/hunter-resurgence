@@ -1510,7 +1510,9 @@ Imena:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Nato bo Windows zahteval skrbniško dovoljenje za urejanje datoteke hosts (ločeno okno). Izberite Da. Kot skrbnik se izvede samo to urejanje.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena (dovoljenje zavrnjeno ali jo je blokiral varnostni program). Nastavite znova, da poskusite še enkrat; Odstrani nastavitev v Nastavitvah razveljavi, kar je bilo narejeno.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Končano. Naj bo launcher med igranjem odprt: igro pošilja na skupnostni strežnik. Ob prvem zagonu igre vas bo Windows Firewall vprašal zanjo: kliknite Dovoli.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni. Igra spet govori z lastnimi strežniki.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Igra se še naprej neposredno povezuje s strežnikom skupnosti.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Igra se ne bo mogla povezati, dokler znova ne nastavite.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Potrdila ni bilo mogoče najti: ta računalnik še ni nastavljen.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Potrdilo je poteklo. Nastavite znova: ustvari se novo.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Datoteka hosts nima bloka nastavitve (ni bila izvedena ali je odstranjena), zato igra še vedno govori z lastnimi strežniki.</value></data>
@@ -1518,7 +1520,7 @@ Imena:</value></data>
 Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), in znova zaženite launcher.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Nastavi</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Ne zdaj</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odstranim nastavitev? Blok hosts, overitelj potrdil in potrdilo bodo odstranjeni, igra pa bo spet govorila z lastnimi strežniki.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odstranim nastavitev? Blok hosts, overitelj potrdil in potrdilo bodo odstranjeni.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Nastavi za skupnostni strežnik</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Odstrani nastavitev</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Nastavitev v tem računalniku je bila narejena za druga imena strežnikov, kot jih navaja settings.json. Nastavite znova: zamenja blok hosts in potrdilo.</value></data>

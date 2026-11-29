@@ -1510,7 +1510,9 @@ De namen:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Daarna vraagt Windows om beheerdersrechten om het hostsbestand te wijzigen (een apart venster). Kies Ja. Alleen die wijziging draait als beheerder.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Het hostsbestand is niet gewijzigd (toestemming geweigerd of geblokkeerd door een beveiligingsprogramma). Stel opnieuw in om het nog eens te proberen; Installatie verwijderen in de instellingen maakt het gedane ongedaan.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Klaar. Laat de launcher open terwijl je speelt: hij stuurt het spel naar de communityserver. De eerste keer dat het spel start, vraagt Windows Firewall ernaar: klik op Toestaan.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hostsblok, certificeringsinstantie en certificaat verwijderd. Het spel praat weer met zijn eigen servers.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hostsblok, certificeringsinstantie en certificaat verwijderd.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Het spel blijft rechtstreeks verbinden met de communityserver.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Het spel kan pas weer verbinden als je het opnieuw instelt.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Geen certificaat gevonden: deze pc is nog niet ingesteld.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Het certificaat is verlopen. Stel opnieuw in: er wordt een nieuw gemaakt.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Het hostsbestand heeft geen blok van de installatie (niet uitgevoerd of verwijderd), dus het spel praat nog steeds met zijn eigen servers.</value></data>
@@ -1518,7 +1520,7 @@ De namen:</value></data>
 Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie van de launcher) en start de launcher opnieuw.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Instellen</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Niet nu</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Installatie verwijderen? Het hostsblok, de certificeringsinstantie en het certificaat worden verwijderd en het spel praat weer met zijn eigen servers.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Installatie verwijderen? Het hostsblok, de certificeringsinstantie en het certificaat worden verwijderd.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Instellen voor de communityserver</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Installatie verwijderen</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>De instelling op deze pc is gemaakt voor andere servernamen dan in settings.json staan. Stel opnieuw in: het vervangt het hosts-blok en het certificaat.</value></data>

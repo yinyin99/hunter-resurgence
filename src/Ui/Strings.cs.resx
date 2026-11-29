@@ -1510,7 +1510,9 @@ Názvy:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poté Windows požádá o oprávnění správce k úpravě souboru hosts (samostatné okno). Zvolte Ano. Jako správce běží jen tato úprava.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Soubor hosts nebyl změněn (oprávnění odepřeno nebo jej zablokoval bezpečnostní program). Nastavte znovu a zkuste to ještě jednou; Odebrat nastavení v Nastavení vrátí zpět, co bylo provedeno.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Hotovo. Nechte launcher otevřený, dokud hrajete: posílá hru na komunitní server. Při prvním spuštění hry se na ni Windows Firewall zeptá: klikněte na Povolit.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány. Hra opět komunikuje se svými vlastními servery.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Hra se dál připojuje ke komunitnímu serveru přímo.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Hra se nepřipojí, dokud nastavení znovu neprovedete.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Certifikát nebyl nalezen: tento počítač ještě není nastaven.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Certifikát vypršel. Nastavte znovu: vytvoří se nový.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Soubor hosts nemá blok z nastavení (neproběhlo nebo bylo odebráno), takže hra stále komunikuje se svými vlastními servery.</value></data>
@@ -1518,7 +1520,7 @@ Názvy:</value></data>
 Zavřete program, který jej používá (jiný server nebo druhá kopie launcheru), a launcher spusťte znovu.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Nastavit</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Teď ne</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odebrat nastavení? Blok hosts, certifikační autorita a certifikát budou odebrány a hra opět bude komunikovat se svými vlastními servery.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odebrat nastavení? Blok hosts, certifikační autorita a certifikát budou odebrány.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Nastavit pro komunitní server</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Odebrat nastavení</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Nastavení na tomto počítači bylo vytvořeno pro jiné názvy serverů, než uvádí settings.json. Nastavte znovu: nahradí blok hosts a certifikát.</value></data>

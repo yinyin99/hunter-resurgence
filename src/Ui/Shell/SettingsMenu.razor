@@ -47,8 +47,11 @@
 
     async Task Remove()
     {
-        if (!await Modal.Confirm(L["Kit.RemoveConfirm"])) return;
+        if (!await Modal.Confirm($"{L["Kit.RemoveConfirm"]} {await Without()}")) return;
         var r = await Kit.RemoveAsync();
-        Modal.Alert(r.Ok ? L["Kit.Removed"].Value : r.Error!);
+        Modal.Alert(r.Ok ? $"{L["Kit.Removed"]} {await Without()}" : r.Error!);
     }
+
+    // what the game does without the setup, by the decision its next start makes (docs/launcher.md#direct-connection): it keeps connecting directly, or it cannot connect until the setup is done again
+    async Task<string> Without() => L[await Kit.DirectAsync() ? "Kit.RemoveDirect" : "Kit.RemoveOff"];
 }

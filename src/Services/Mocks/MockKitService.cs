@@ -9,4 +9,5 @@ public sealed class MockKitService : IKitService
     public KitPlan Plan() => throw new NotSupportedException();
     public Task<Result> SetUpAsync() => Task.FromResult(Result.Success);
     public Task<Result> RemoveAsync() => Task.FromResult(Result.Success);
+    public Task<bool> DirectAsync() => Task.FromResult(false);
 }

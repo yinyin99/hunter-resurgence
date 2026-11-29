@@ -1510,7 +1510,9 @@ Nazwy:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Potem Windows poprosi o uprawnienia administratora do zmiany pliku hosts (osobne okno). Wybierz Tak. Tylko ta zmiana działa jako administrator.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Plik hosts nie został zmieniony (odmowa uprawnień lub blokada przez program zabezpieczający). Skonfiguruj ponownie, aby spróbować jeszcze raz; Usuń konfigurację w Ustawieniach cofa to, co zrobiono.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Gotowe. Zostaw launcher otwarty podczas gry: wysyła grę na serwer społeczności. Przy pierwszym uruchomieniu gry Zapora systemu Windows zapyta o nią: kliknij Zezwól.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Usunięto blok hosts, urząd certyfikacji i certyfikat. Gra znów łączy się ze swoimi serwerami.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Usunięto blok hosts, urząd certyfikacji i certyfikat.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Gra nadal łączy się bezpośrednio z serwerem społeczności.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Gra nie połączy się, dopóki nie skonfigurujesz jej ponownie.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Nie znaleziono certyfikatu: ten komputer nie jest jeszcze skonfigurowany.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Certyfikat wygasł. Skonfiguruj ponownie: powstanie nowy.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>W pliku hosts nie ma bloku konfiguracji (nie wykonano lub usunięto), więc gra nadal łączy się ze swoimi serwerami.</value></data>
@@ -1518,7 +1520,7 @@ Nazwy:</value></data>
 Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uruchom launcher ponownie.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Skonfiguruj</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Nie teraz</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Usunąć konfigurację? Blok hosts, urząd certyfikacji i certyfikat zostaną usunięte, a gra znów będzie łączyć się ze swoimi serwerami.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Usunąć konfigurację? Blok hosts, urząd certyfikacji i certyfikat zostaną usunięte.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Skonfiguruj dla serwera społeczności</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Usuń konfigurację</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Konfiguracja na tym komputerze powstała dla innych nazw serwerów niż w settings.json. Skonfiguruj ponownie: zastąpi blok hosts i certyfikat.</value></data>

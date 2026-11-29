@@ -53,6 +53,22 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.False(saved.StartWithSteam);
     }
 
+    // #654: "Remove the setup" says what is removed and what the game does then, by the decision its next start makes (the official servers are closed)
+    [Theory]
+    [InlineData(true, "The game keeps connecting to the community server directly.")]
+    [InlineData(false, "The game cannot connect until you set up again.")]
+    public void RemovingTheSetupSaysWhatTheGameDoesThen(bool direct, string then)
+    {
+        Services.AddSingleton<IKitService>(new WithKit { Direct = direct });
+        Services.GetRequiredService<HostMode>().Launcher = true;
+        var modal = Services.GetRequiredService<ModalService>();
+        var menu = Render<Ui.Shell.SettingsMenu>();
+        menu.FindAll("a").Single(a => a.TextContent == "Remove the setup").Click();
+        menu.WaitForAssertion(() => Assert.Equal($"Remove the setup? The hosts block, the certificate authority and the certificate are removed. {then}", modal.Parameters?["Text"]));
+        ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
+        menu.WaitForAssertion(() => Assert.Equal($"Removed the hosts block, the certificate authority and the certificate. {then}", modal.Parameters?["Text"]));
+    }
+
     /// <summary>A launcher with the player kit (an https server): its setup window opens with an empty plan.</summary>
     internal sealed class WithKit : IKitService
     {
@@ -62,6 +78,9 @@ public sealed class GameSettingsModalTests : UiContext
         public KitPlan Plan() => new([], "ca", "folder", "hosts", null);
         public Task<Result> SetUpAsync() => Task.FromResult(Result.Success);
         public Task<Result> RemoveAsync() => Task.FromResult(Result.Success);
+        /// <summary>The next start's connection: direct, else the old setup.</summary>
+        public bool Direct { get; set; }
+        public Task<bool> DirectAsync() => Task.FromResult(Direct);
     }
 
     // #810: Borderless (the default) runs at the screen's size, so the resolution list shows only in the other modes
