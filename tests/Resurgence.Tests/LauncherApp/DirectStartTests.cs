@@ -68,10 +68,27 @@ public class DirectStartTests
 
         /// <summary>Another copy of the game runs (started by the player, Steam or the launcher's next start).</summary>
         public bool Running;
+        /// <summary>
+        /// As on Windows: a game the launcher started stays listed by name after its exit while the launcher holds its handle (until the watch disposes it). Off by default: most tests start twice without a watch between.
+        /// </summary>
+        public bool Zombies;
+        readonly List<int> listed = [];
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null) => new(() => new(dir.Path, Exe), Rest, _ => Running,
-            i => { Starts.Add("kit"); Args.Add(i.Arguments); return Exited(0); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); return Direct(); });
+        /// <summary>The client processes listed by name: the games this launcher started while their handles are open (<see cref="Zombies"/>), and another copy (<see cref="Running"/>).</summary>
+        IReadOnlyList<ClientProcess> Listed() => [.. listed.Select(id => new ClientProcess(id, 0)), .. Running ? [new ClientProcess(1, 0)] : Array.Empty<ClientProcess>()];
+
+        GameProcess Listing(GameProcess game)
+        {
+            if (!Zombies) return game;
+            var id = 1000 + Starts.Count;
+            listed.Add(id);
+            return new(game.WindowVisible, game.ExitCode, () => listed.Remove(id)) { Id = id };
+        }
+
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+            i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(),
+            startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
         public ProblemReporter Reports()
@@ -550,6 +567,19 @@ public class DirectStartTests
         Assert.Contains(" /steam", pc.Args[1]);
         Assert.Equal(pc.Args[0], pc.Args[1]);
         Assert.Equal("steam", pc.History.Load()[^1].Mode);
+    }
+
+    [Fact]
+    public async Task TheExitedGameStillListedIsNoOtherCopy()
+    {
+        // the real path: one click (StartGame with Steam, then the UI's watch, ModalService.GameStarted's WhenGameExitsAsync); Windows still lists the exited game by name while the launcher holds its handle
+        using var pc = new Pc { Steam = true, Zombies = true };
+        pc.Direct = () => pc.Session(0);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal("Launch.DirectRetry", b.StartNote);
     }
 
     [Fact]

@@ -421,9 +421,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             log?.LogWarning("The direct start could not connect and the old connection setup is not ready: {Problem}", setup.Text);
             return null;
         }
-        if (closedByPlayer || Volatile.Read(ref starts) != generation || isRunning(g.ClientExe))
+        // another copy: Windows still lists the game that has just exited while the launcher holds its handle (the watch disposes it later), so it is never one
+        var why = closedByPlayer ? "the player closed it" : Volatile.Read(ref starts) != generation ? "a newer start was made"
+            : (processes is null ? isRunning(g.ClientExe) : processes(g.ClientExe).Any(p => p.Id != failed.Game.Id)) ? "another copy of the game runs" : null;
+        if (why is not null)
         {
-            log?.LogInformation("The direct start could not connect; the game is not started again: {Why}", closedByPlayer ? "the player closed it" : "it was started again meanwhile");
+            log?.LogInformation("The direct start could not connect; the game is not started again: {Why}", why);
             return null;
         }
         log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
