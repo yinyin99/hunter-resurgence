@@ -9,7 +9,7 @@ namespace Resurgence.Launcher;
 /// The player kit inside the launcher: setup and removal (what <c>play setup [--remove]</c> did), and the forwarder that answers the game on 127.0.0.1:80/443
 /// for as long as the launcher is open (it lives in this process, so closing the launcher stops it). Needs an https <c>server_url</c>.
 /// </summary>
-/// <param name="direct">Whether the next start is direct (<see cref="LauncherEnv.DirectNextAsync"/>): the kit is then only the fallback, so <see cref="StartAsync"/> offers no setup and a forwarder that does not start is no problem. Null: never.</param>
+/// <param name="direct">Whether the next start is direct (<see cref="LauncherEnv.DirectNextAsync"/>): <see cref="StartAsync"/> then offers no setup. Asked only after the forwarder has started, as without it. Null: never.</param>
 public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool>>? direct = null) : IKitService
 {
     WebApplication? app;
@@ -26,10 +26,9 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     public async Task<KitPlan?> StartAsync()
     {
         if (!Available || app is not null) return null; // the forwarder already runs
-        var directly = false;
+        KitPlan? plan;
         try
         {
-            directly = direct is not null && await direct();
             var s = KitSettings.Load();
             var now = DateTimeOffset.UtcNow;
             // no certificate, an expired one, one for other names or an authority that is not trusted (the player said No at the prompt): setup makes new ones
@@ -40,14 +39,26 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
                 notice = HostsKey(s) is { } key ? Kit.S(key) : null;
                 await Run(s);
             }
-            // a direct start needs no setup: none is offered (the setup check's fix still opens it)
-            return notice is null || directly ? null : Plan(s, notice);
+            plan = notice is null ? null : Plan(s, notice);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            log?.LogWarning(e, directly ? "The forwarder did not start (the starts are direct: it is only the fallback)" : "The forwarder did not start");
-            if (!directly) Problem = e.Message;
+            log?.LogWarning(e, "The forwarder did not start");
+            Problem = e.Message;
             return null;
+        }
+        return await Offer(plan, direct, log);
+    }
+
+    /// <summary>The setup <paramref name="plan"/> to offer, or null: a direct start needs no setup (the setup check's fix and Settings still open it). A failed read of the switch offers it, as before.</summary>
+    internal static async Task<KitPlan?> Offer(KitPlan? plan, Func<Task<bool>>? direct, ILogger? log)
+    {
+        if (plan is null || direct is null) return plan;
+        try { return await direct() ? null : plan; }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            log?.LogWarning(e, "Whether the next start is direct could not be decided: the setup is offered");
+            return plan;
         }
     }
 

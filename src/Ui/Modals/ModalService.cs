@@ -168,7 +168,7 @@ public sealed class ModalService
     public void GameEnded(GameExit? exit)
     {
         if (exit is null || gameClosedByPlayer) return;
-        if (exit.Early || exit.DirectFailed) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+        if (exit.Early || exit.Direct is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else Show<GameStartedModal>();
     }
 

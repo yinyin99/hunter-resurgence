@@ -13,13 +13,16 @@ namespace Resurgence.Launcher;
 /// <param name="now">This PC's time; a test passes its own.</param>
 /// <param name="hostsBlock">The player kit's hosts block is in place (<see cref="LauncherKit.HostsInPlace"/>): a direct start then keeps the game's crash reporter, whose reports reach the community server through the forwarder. Null: not in place.</param>
 /// <param name="log">Where a malformed announced name is logged (once per name).</param>
+/// <param name="read">Asks the server now (<c>GET /stats/game</c>, a short time-out) and announces its <c>direct_host</c> (<see cref="Announce"/>); true when it answered. Null: nothing is asked, the saved name is used.</param>
 public sealed class DirectMode(Prefs prefs, Action save, string version, string? canonical, Func<bool> kitSetUp, Func<string, string?>? sha = null, Func<DateTimeOffset>? now = null, Func<bool>? hostsBlock = null,
-    ILogger? log = null)
+    ILogger? log = null, Func<Task<bool>>? read = null)
 {
     /// <summary>The exit code of a game that could not connect to its server.</summary>
     public const int CouldNotConnect = 16002;
     /// <summary>How long a failed direct start sends the next starts to the player kit.</summary>
     public static readonly TimeSpan FailedKept = TimeSpan.FromHours(24);
+    /// <summary>How long a repeated failure (a second one with no direct session over <see cref="Lasting"/> in between) sends them to the kit.</summary>
+    public static readonly TimeSpan RepeatedKept = TimeSpan.FromDays(7);
     /// <summary>A direct session longer than this proves the direct connection works: it clears a failure.</summary>
     public static readonly TimeSpan Lasting = TimeSpan.FromMinutes(5);
 
@@ -45,6 +48,28 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         save();
     }
 
+    /// <summary>
+    /// The connection of one start of <paramref name="exe"/>: the switch is read from the server once, now (<c>read</c>; when it does not answer the saved name is used), and the result holds for the whole start,
+    /// whatever a later read says. Off the calling thread: the read and the exe's hash may take seconds.
+    /// </summary>
+    public Task<DirectPlan> PlanAsync(string exe) => Task.Run(async () =>
+    {
+        await ReachAsync();
+        return KitReason(exe) is { } why ? new DirectPlan(null, why) : new DirectPlan(Announced, "the server announces it");
+    });
+
+    /// <summary>Asks the server now (<c>read</c>); true when it answered, or when there is nothing to ask. Never throws.</summary>
+    public async Task<bool> ReachAsync()
+    {
+        if (read is null) return true;
+        try { return await read(); }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            log?.LogWarning(e, "The server's switch for direct starts could not be read");
+            return false;
+        }
+    }
+
     /// <summary>Why the next start of <paramref name="exe"/> uses the player kit; null: it starts directly.</summary>
     public string? KitReason(string exe) =>
         canonical is null ? "game_web_host is not set"
@@ -63,17 +88,20 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         return "the announced name is not a plain host name";
     }
 
-    /// <summary>A direct start failed: the next starts use the player kit when it is set up, for <see cref="FailedKept"/> or until a launcher update or a direct session over <see cref="Lasting"/>.</summary>
+    /// <summary>
+    /// A direct start failed: the next starts use the player kit when it is set up, for <see cref="FailedKept"/>, or <see cref="RepeatedKept"/> when it failed before with no direct session over <see cref="Lasting"/> in between;
+    /// a launcher update, a direct session over <see cref="Lasting"/> or another announced name ends it at once.
+    /// </summary>
     public void Fail()
     {
-        prefs.DirectFailed = Now;
-        prefs.DirectFailedLauncher = version;
+        prefs.DirectFailures = prefs.DirectFailedLauncher == version && prefs.DirectFailedHost == Announced ? prefs.DirectFailures + 1 : 1;
+        (prefs.DirectFailed, prefs.DirectFailedLauncher, prefs.DirectFailedHost) = (Now, version, Announced);
         save();
     }
 
     /// <summary>
     /// A direct start's game has exited after <paramref name="ran"/>: the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/>, early or not (the game's own connect and receive
-    /// time-outs are 30 and 60 s), marks a failure: true when the next start uses the player kit because of it. A session over <see cref="Lasting"/> clears one, whatever its exit.
+    /// time-outs are 30 and 60 s), marks a failure (true). A session over <see cref="Lasting"/> clears one, whatever its exit.
     /// </summary>
     public bool Ended(int? code, TimeSpan ran)
     {
@@ -84,20 +112,26 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         }
         if (code != CouldNotConnect) return false;
         Fail();
-        return kitSetUp();
+        return true;
     }
 
+    /// <summary>A failure holds now. A mark of another launcher version or for another announced name is cleared; a mark past its hold (or ahead of a clock set back) does not hold but is kept, so the next failure counts as a repeat.</summary>
     bool Failed()
     {
-        if (prefs.DirectFailed is { } at && prefs.DirectFailedLauncher == version && Now - at is var age && age >= TimeSpan.Zero && age < FailedKept) return true;
-        Clear();
-        return false;
+        if (prefs.DirectFailed is not { } at) return false;
+        if (prefs.DirectFailedLauncher != version || prefs.DirectFailedHost != Announced)
+        {
+            Clear();
+            return false;
+        }
+        var age = Now - at;
+        return age >= TimeSpan.Zero && age < (prefs.DirectFailures >= 2 ? RepeatedKept : FailedKept);
     }
 
     void Clear()
     {
-        if (prefs.DirectFailed is null && prefs.DirectFailedLauncher is null) return;
-        (prefs.DirectFailed, prefs.DirectFailedLauncher) = (null, null);
+        if (prefs.DirectFailed is null && prefs.DirectFailedLauncher is null && prefs.DirectFailedHost is null && prefs.DirectFailures == 0) return;
+        (prefs.DirectFailed, prefs.DirectFailedLauncher, prefs.DirectFailedHost, prefs.DirectFailures) = (null, null, null, 0);
         save();
     }
 
@@ -121,3 +155,6 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
 
 /// <summary>The connection of the next start as the problem report tells it: <paramref name="Mode"/> direct or kit, <paramref name="Why"/>, the name the server announced last and the exe's SHA-256.</summary>
 public sealed record Connection(string Mode, string Why, string? Host, string? ExeSha256);
+
+/// <summary>The connection of one start (<see cref="DirectMode.PlanAsync"/>): <paramref name="Host"/> the name a direct start points the game at, null for a start with the player kit; <paramref name="Why"/> the reason.</summary>
+public sealed record DirectPlan(string? Host, string Why);

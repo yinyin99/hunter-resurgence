@@ -1,22 +1,29 @@
 @inject ModalService Modal
+@implements IDisposable
 @inject ILauncherBridge Bridge
 @inject IKitService Kit
 
-@* "The game closed right away": the game the launcher started ended within seconds (GameExit.Early). The cause is the message, its how-to or error a group of its own, and one action per cause
+@* "The game closed right away": the game the launcher started ended within seconds (GameExit.Early), or a direct start could not connect later (GameExit.Direct, titled "The game stopped."). The cause is the message, its how-to or error a group of its own, and one action per cause
    (docs/website.md, "The game closed right away"); a real hunt opens "Done hunting for now?" instead *@
 <div class="exit dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="exit-title">
     <header>
         <span class="mark"><Icon Name="@icon" /></span>
-        <h2 id="exit-title">@L["Exit.Title"]</h2>
+        <h2 id="exit-title">@L[Exit.Early ? "Exit.Title" : "Exit.Crash"]</h2>
     </header>
     <section>
-        <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : L[message].Value)</p>
+        @if (Exit.Early) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : L[message].Value)</p> }
         @if (how is not null) { <p class="how">@how</p> }
         @if (error is not null) { <p class="how" id="exit-error" role="alert">@error</p> }
+        @if (sendLine is not null) { <p class="how" id="exit-sent" role="status">@sendLine</p> }
     </section>
     <div class="actions">
         @switch (Exit.Cause)
         {
+            case var _ when Exit.Direct == "setup": // the old connection setup is the way to play now
+                @if (Kit.Available) { <button class="btn btn-primary" id="exit-setup" @onclick="SetUp">@L["Kit.SetUp"]</button> }
+                break;
+            case var _ when Exit.Direct == "offline": // nothing this PC can do while the server does not answer
+                break;
             case "blocked":
                 <button class="btn btn-primary" id="exit-security" @onclick="@(() => Bridge.OpenExternal("windowsdefender://appbrowser"))">@L["Exit.OpenSecurity"]</button>
                 break;
@@ -35,25 +42,47 @@
                 <button class="btn btn-primary" id="exit-report" @onclick="OpenReport">@L["Exit.Report"]</button>
                 break;
         }
-        <button class="btn @(Exit.Cause == "closed" && Exit.ClockAhead is not null ? "btn-primary" : null)" id="exit-ok" autofocus @onclick="Modal.Close">@L["Alert.Ok"]</button>
+        <button class="btn @(Exit.Cause == "closed" && Exit.ClockAhead is not null || Exit.Direct == "offline" ? "btn-primary" : null)" id="exit-ok" autofocus @onclick="Modal.Close">@L["Alert.Ok"]</button>
     </div>
 </div>
 
 @code {
     [Parameter, EditorRequired] public GameExit Exit { get; set; } = null!;
 
-    string? error;
+    string? error, sendLine;
+    bool disposed;
 
     string icon => Exit.Cause switch { "blocked" => "shield-halved", "runtime" => "download", "closed" => Exit.ClockAhead is null ? "bug" : "clock", "crash" => "bug", _ => "triangle-exclamation" };
     string message => Exit.Cause switch { "steam" => "Exit.Steam", "blocked" => "Exit.Blocked", "runtime" => "Exit.Runtime", "dll" => "Exit.Dll", "closed" => "Exit.Closed", _ => "Exit.Crash" };
-    // a direct start that could not connect: the next start uses the old connection setup (docs/launcher.md#direct-connection)
-    string? how => Exit.DirectFailed ? L["Exit.DirectFailed"].Value : Exit.Display is not null ? null : Exit.Cause switch
+    // a direct start that could not connect (docs/launcher.md#direct-connection): what comes next
+    string? how => Exit.Direct switch { "kit" => L["Exit.DirectFailed"].Value, "setup" => L["Exit.DirectSetup"].Value, "offline" => L["Signin.LinkFailed"].Value, _ => null }
+        ?? (Exit.Display is not null ? null : Exit.Cause switch
     {
         "blocked" => L["Exit.BlockedHow"].Value,
         "closed" when Exit.ClockAhead is { } off => L[off > TimeSpan.Zero ? "Exit.ClockAhead" : "Exit.ClockBehind", Difference(off.Duration())].Value,
         "closed" => L["Exit.ClosedReport"].Value,
         _ => null,
-    };
+    });
+
+    // a late exit used to open "Done hunting for now?", which sends the failed start's report by itself when the player agreed to that: this dialog does the same
+    protected override void OnInitialized()
+    {
+        if (Exit.Early || Bridge.ReportConsent != "auto" || Bridge.LastRun?.Trigger is not { } trigger) return;
+        sendLine = L["Report.Sending"];
+        _ = SendAsync(trigger);
+    }
+
+    async Task SendAsync(string trigger)
+    {
+        var sent = await Bridge.SendReportAsync(await Bridge.BuildReportAsync(trigger));
+        sendLine = sent.Reference is { } reference ? L["Report.AutoSent", reference] : L["Report.AutoFailed", L[ReportModal.ErrorKey(sent.Error)].Value];
+        if (!disposed) await InvokeAsync(StateHasChanged);
+    }
+
+    // the setup window of the old connection; it takes this dialog's place
+    Task SetUp() => Modal.FixAsync("setup", Bridge, Kit);
+
+    public void Dispose() => disposed = true;
 
     // whole hours from an hour on (a wrong time zone), else minutes
     string Difference(TimeSpan span) => span.TotalHours >= 1 ? L["Fmt.Hours", (int)Math.Round(span.TotalHours)].Value : L["Fmt.Minutes", (int)Math.Round(span.TotalMinutes)].Value;

@@ -60,7 +60,8 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
     /// <summary>Runs the checks off the calling thread.</summary>
     /// <param name="opening">The launcher has just opened: the game must not run yet (check 9); later it is the launcher's own start that runs it.</param>
     /// <param name="blocksOnly">Only what can block a start is probed: path, Windows and disk report ok.</param>
-    public Task<IReadOnlyList<InstallCheck>> RunAsync(bool opening, bool blocksOnly = false) => Task.Run(async () =>
+    /// <param name="directStart">The connection a start has decided (<see cref="DirectMode.PlanAsync"/>): true, the setup check reports ok; false, it checks the kit. Null (the dashboard): decided by <c>direct</c>.</param>
+    public Task<IReadOnlyList<InstallCheck>> RunAsync(bool opening, bool blocksOnly = false, bool? directStart = null) => Task.Run(async () =>
     {
         var g = install() is { } i && File.Exists(i.ClientExe) ? i : null;
         InstallCheck Run(string id, Func<GameInstall, InstallCheck> check) => Safe(id, () => g is null ? Ok(id) : check(g));
@@ -68,7 +69,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         var version = Ok("version");
         try
         {
-            // the server's answer also says whether the start is direct (setup, below): asked for every game, with or without a manifest
+            // the server's answer also carries the switch the dashboard's setup row reads: asked for every game, with or without a manifest
             if (g is not null)
             {
                 await ServerBuild();
@@ -89,7 +90,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
                 : steamInstalled?.Invoke() == false ? new("steam", "warn", "Check.Steam.NotInstalled")
                 : new("steam", "warn", "Check.Steam.Fallback", null, "open-steam")),
             // a direct start needs no player kit: not needed, whatever the kit's state
-            Safe("setup", () => g is not null && direct?.Invoke(g) == true ? Ok("setup", new() { ["connection"] = "direct" })
+            Safe("setup", () => g is not null && (directStart ?? direct?.Invoke(g)) == true ? Ok("setup", new() { ["connection"] = "direct" })
                 : setup() is { } key ? new("setup", "block", key, null, "setup") : PortInUse() ?? Ok("setup")),
             Info("windows", Windows),
             Info("disk", Disk),
@@ -131,8 +132,8 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         return File.Exists(file) ? File.ReadAllText(file) : null;
     }
 
-    /// <summary>Asks the server (<see cref="FetchBuild"/>) unless its answer is still remembered: what a direct start needs to know before the first check.</summary>
-    internal Task ReadServerAsync() => ServerBuild();
+    /// <summary>Asks the server now for its switch of direct starts (<see cref="Fetch"/>), with no cache; true when it answered.</summary>
+    internal static async Task<bool> ReadSwitchAsync(HttpClient http, ServerClock? clock, DirectMode direct) => (await Fetch(http, clock, direct)).Answered;
 
     // ponytail: remembered for 5 minutes (the server's own cache time), a miss for 1: a start on a server that does not answer waits for the client's timeout once, not every time
     async Task<long?> ServerBuild()
@@ -143,9 +144,12 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         return build;
     }
 
-    /// <summary>The build the server supports: a positive whole number, else null. The answer's <c>Date</c> header is what <paramref name="clock"/> measures the PC's clock by, and its <c>direct_host</c> is the name
+    /// <summary>The build the server supports: a positive whole number, else null (<see cref="Fetch"/>).</summary>
+    internal static async Task<long?> FetchBuild(HttpClient http, ServerClock? clock = null, DirectMode? direct = null) => (await Fetch(http, clock, direct)).Build;
+
+    /// <summary>The answer of <c>GET /stats/game</c>: whether it came and could be read, and the build. The answer's <c>Date</c> header is what <paramref name="clock"/> measures the PC's clock by, and its <c>direct_host</c> is the name
     /// <paramref name="direct"/> is told (none: the direct connection is off); an answer that does not come or cannot be read tells <paramref name="direct"/> nothing, so it keeps the name it has.</summary>
-    internal static async Task<long?> FetchBuild(HttpClient http, ServerClock? clock = null, DirectMode? direct = null)
+    static async Task<(bool Answered, long? Build)> Fetch(HttpClient http, ServerClock? clock, DirectMode? direct)
     {
         try
         {
@@ -153,11 +157,12 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
             clock?.Observe(answer);
             using var doc = JsonDocument.Parse(await answer.EnsureSuccessStatusCode().Content.ReadAsStringAsync());
             var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return (false, null);
             long? build = root.TryGetProperty("build", out var b) && b.ValueKind == JsonValueKind.Number && b.TryGetInt64(out var v) && v > 0 ? v : null;
             direct?.Announce(root.TryGetProperty("direct_host", out var h) && h.ValueKind == JsonValueKind.String && h.GetString() is { Length: > 0 } host ? host : null);
-            return build;
+            return (true, build);
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException) { return null; }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException) { return (false, null); }
     }
 
     // 6, after the certificate and the hosts block: the forwarder needs ports 80 and 443 (the launcher's own forwarder does not count)

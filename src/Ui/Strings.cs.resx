@@ -1670,6 +1670,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.Closed" xml:space="preserve"><value>Hra se sama zavřela dříve, než lov začal.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Odešlete hlášení o problému, abychom se na to mohli podívat.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo. Příští spuštění použije staré nastavení připojení.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo. Pro hraní nastavte na tomto počítači staré připojení.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Hodiny vašeho počítače předcházejí o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Hodiny vašeho počítače se zpožďují o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Soubor hry byl nahrazen (často steam_api.dll nebo DLL modu). Ověřte soubory hry ve službě Steam.</value></data>

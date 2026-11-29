@@ -1670,6 +1670,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.Closed" xml:space="preserve"><value>A játék magától bezárult, mielőtt a vadászat elkezdődött.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Küldjön hibajelentést, hogy megnézhessük.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>A játék nem tudott közvetlenül csatlakozni a szerverhez. A következő indítás a régi kapcsolatbeállítást használja.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>A játék nem tudott közvetlenül csatlakozni a szerverhez. A játékhoz állítsd be a régi kapcsolatot ezen a gépen.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>A számítógép órája siet (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>A számítógép órája késik (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Egy játékfájlt lecseréltek (gyakran a steam_api.dll vagy egy mod DLL-je). Ellenőrizze a játék fájljait a Steamben.</value></data>

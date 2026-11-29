@@ -1670,6 +1670,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.Closed" xml:space="preserve"><value>Spillet lukket seg av seg selv før jakten startet.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send en problemrapport så vi kan ta en titt.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Spillet kunne ikke koble direkte til serveren. Neste start bruker det gamle tilkoblingsoppsettet.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spillet kunne ikke koble direkte til serveren. Sett opp den gamle tilkoblingen på denne PC-en for å spille.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Klokken på PC-en er {0} foran: sett den til å oppdateres automatisk.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Klokken på PC-en er {0} bak: sett den til å oppdateres automatisk.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spillfil ble erstattet (ofte steam_api.dll eller DLL-en til en mod). Bekreft spillfilene i Steam.</value></data>
@@ -1681,7 +1682,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Bruk det gamle tilkoblingsoppsettet</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bare når kundestøtte ber om det: spillet kobler da til gjennom oppsettet på denne PC-en (hosts-fil, sertifikat og videresender).</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bare når kundestøtte ber om det: spillet kobler da til gjennom oppsettet på denne PC-en (hosts-fil, sertifikat og lokal proxy).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Endre…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spillets menyer og sider. Gjelder fra neste spillstart.</value></data>

@@ -1670,6 +1670,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.Closed" xml:space="preserve"><value>Spelet stängdes av sig självt innan jakten började.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Skicka en problemrapport så att vi kan titta på det.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Nästa start använder den gamla anslutningsinställningen.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Konfigurera den gamla anslutningen på den här datorn för att spela.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Datorns klocka går {0} före: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Datorns klocka går {0} efter: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spelfil har ersatts (ofta steam_api.dll eller en mods DLL). Verifiera spelets filer i Steam.</value></data>
@@ -1681,7 +1682,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Använd den gamla anslutningsinställningen</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bara när supporten ber om det: spelet ansluter då via den här datorns inställning (hosts-fil, certifikat och vidarebefordrare).</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bara när supporten ber om det: spelet ansluter då via den här datorns inställning (hosts-fil, certifikat och lokal proxy).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spelets menyer och sidor. Gäller vid nästa spelstart.</value></data>

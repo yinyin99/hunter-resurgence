@@ -46,23 +46,23 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// <summary>
     /// Patches the known exe started suspended and resumes it. In a direct start (<paramref name="direct"/>: the name the game has built in and the one to use) the host patch (<see cref="HostPatch"/>) comes first and must hold: when it refuses,
     /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>),
-    /// the key binding patch (<see cref="KeyBindings"/>) and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it. A game that cannot be resumed is ended.
+    /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch), and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it.
+    /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: a game patched in part never runs.
     /// </summary>
     internal static (bool Resumed, string? Refused) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, ILogger? log)
     {
-        if (direct is { } d && HostPatch.Known.Apply(game, d.Canonical, d.Host) is { } why)
+        var resumed = false;
+        try
         {
-            game.Kill();
-            return (false, why);
+            if (direct is { } d && HostPatch.Known.Apply(game, d.Canonical, d.Host) is { } why) return (false, why);
+            GooseCall.Known.ApplyAndLog(game, log);
+            RabbitSound.Known.ApplyAndLog(game, log);
+            CoatTable.Known.ApplyAndLog(game, log);
+            DogAnswer.Known.ApplyAndLog(game, log);
+            if (direct is not null) KeyBindings.Known.ApplyAndLog(game, log);
+            return (resumed = LogLock.Known.ApplyAndResume(game, log), null);
         }
-        GooseCall.Known.ApplyAndLog(game, log);
-        RabbitSound.Known.ApplyAndLog(game, log);
-        CoatTable.Known.ApplyAndLog(game, log);
-        DogAnswer.Known.ApplyAndLog(game, log);
-        KeyBindings.Known.ApplyAndLog(game, log);
-        if (LogLock.Known.ApplyAndResume(game, log)) return (true, null);
-        game.Kill();
-        return (false, null);
+        finally { if (!resumed) game.Kill(); }
     }
 
     static GameProcess? Start(ProcessStartInfo info)

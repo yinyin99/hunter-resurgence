@@ -28,10 +28,7 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(typeof(GameFolderModal), Services.GetRequiredService<ModalService>().Type);
     }
 
-    // #654: the old connection setup is offered only where the player kit exists (not on the website, nor in a launcher without it), and saved with the other settings
-    [Fact]
-    public void WithoutTheKitThereIsNoOldConnectionBox() => Assert.Empty(Render<GameSettingsModal>().FindAll("#old_connection"));
-
+    // #654: the old connection setup is offered where the player kit exists, and saved with the other settings
     [Fact]
     public async Task WithTheKitTheOldConnectionBoxIsOfferedAndSaved()
     {
@@ -56,12 +53,13 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.False(saved.StartWithSteam);
     }
 
-    sealed class WithKit : IKitService
+    /// <summary>A launcher with the player kit (an https server): its setup window opens with an empty plan.</summary>
+    internal sealed class WithKit : IKitService
     {
         public bool Available => true;
         public string? Problem => null;
         public Task<KitPlan?> StartAsync() => Task.FromResult<KitPlan?>(null);
-        public KitPlan Plan() => throw new NotSupportedException();
+        public KitPlan Plan() => new([], "ca", "folder", "hosts", null);
         public Task<Result> SetUpAsync() => Task.FromResult(Result.Success);
         public Task<Result> RemoveAsync() => Task.FromResult(Result.Success);
     }

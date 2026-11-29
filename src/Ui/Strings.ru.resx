@@ -1670,6 +1670,7 @@
   <data name="Exit.Closed" xml:space="preserve"><value>Игра закрылась сама до начала охоты.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Отправьте отчёт о проблеме, чтобы мы могли разобраться.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую. Следующий запуск использует старую настройку подключения.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую. Чтобы играть, настройте старое подключение на этом ПК.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Файл игры был заменён (часто steam_api.dll или DLL мода). Проверьте целостность файлов игры в Steam.</value></data>
@@ -1681,7 +1682,7 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Использовать старую настройку подключения</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Только по просьбе поддержки: тогда игра подключается через настройку этого ПК (файл hosts, сертификат и переадресатор).</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Только по просьбе поддержки: тогда игра подключается через настройку этого ПК (файл hosts, сертификат и локальный прокси).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Меню и страницы игры. Вступает в силу при следующем запуске игры.</value></data>

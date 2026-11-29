@@ -1670,6 +1670,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.Closed" xml:space="preserve"><value>Igra se je zaprla sama, preden se je lov začel.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Pošljite poročilo o težavi, da si lahko ogledamo.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Naslednji zagon uporabi staro nastavitev povezave.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Za igranje na tem računalniku nastavite staro povezavo.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ura vašega računalnika prehiteva za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ura vašega računalnika zaostaja za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Datoteka igre je bila zamenjana (pogosto steam_api.dll ali DLL modifikacije). Preverite datoteke igre v Steamu.</value></data>

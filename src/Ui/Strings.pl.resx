@@ -1670,6 +1670,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Exit.Closed" xml:space="preserve"><value>Gra zamknęła się sama, zanim zaczęło się polowanie.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Wyślij raport o problemie, a my to sprawdzimy.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Gra nie mogła połączyć się bezpośrednio z serwerem. Następne uruchomienie użyje starej konfiguracji połączenia.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Gra nie mogła połączyć się bezpośrednio z serwerem. Aby grać, skonfiguruj stare połączenie na tym komputerze.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Zegar komputera spieszy się o {0}: ustaw automatyczną aktualizację.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Zegar komputera spóźnia się o {0}: ustaw automatyczną aktualizację.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Plik gry został zastąpiony (często steam_api.dll lub DLL modyfikacji). Zweryfikuj pliki gry w Steam.</value></data>

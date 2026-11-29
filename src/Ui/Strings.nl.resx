@@ -1670,6 +1670,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Closed" xml:space="preserve"><value>Het spel sloot uit zichzelf af voordat de jacht begon.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Stuur een probleemrapport, dan kunnen wij ernaar kijken.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden. De volgende start gebruikt de oude verbindingsinstelling.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden. Stel de oude verbinding in op deze pc om te spelen.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van uw pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van uw pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Een spelbestand is vervangen (vaak steam_api.dll of de DLL van een mod). Controleer de spelbestanden in Steam.</value></data>
@@ -1680,8 +1681,8 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>De oude verbindingsinstelling gebruiken</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Alleen als support erom vraagt: het spel verbindt dan via de instelling van deze pc (hosts-bestand, certificaat en doorstuurder).</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Gebruik de oude verbindingsinstelling</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Alleen als support erom vraagt: het spel verbindt dan via de instelling van deze pc (hosts-bestand, certificaat en doorstuurprogramma).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>

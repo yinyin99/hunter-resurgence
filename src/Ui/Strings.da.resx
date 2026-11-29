@@ -1670,6 +1670,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.Closed" xml:space="preserve"><value>Spillet lukkede af sig selv, før jagten begyndte.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send en problemrapport, så vi kan se nærmere på det.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren. Næste start bruger den gamle forbindelsesopsætning.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren. Opsæt den gamle forbindelse på denne pc for at spille.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Din pc's ur er {0} forud: indstil det til at opdatere automatisk.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Din pc's ur er {0} bagud: indstil det til at opdatere automatisk.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spilfil blev erstattet (ofte steam_api.dll eller en mods DLL). Bekræft spillets filer i Steam.</value></data>

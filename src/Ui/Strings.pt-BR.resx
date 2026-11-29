@@ -1670,6 +1670,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.Closed" xml:space="preserve"><value>O jogo fechou sozinho antes de a caçada começar.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Envie um relatório de problema para que possamos dar uma olhada.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor. O próximo início usará a configuração de conexão antiga.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor. Para jogar, configure a conexão antiga neste PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>O relógio do seu PC está {0} adiantado: configure-o para atualizar automaticamente.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>O relógio do seu PC está {0} atrasado: configure-o para atualizar automaticamente.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Um arquivo do jogo foi substituído (geralmente steam_api.dll ou a DLL de um mod). Verifique os arquivos do jogo no Steam.</value></data>

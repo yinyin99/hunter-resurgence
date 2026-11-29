@@ -206,6 +206,47 @@ public class HostPatchTests
         Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
     }
 
+    [Fact]
+    public void AGameThatThrowsOrCannotBeResumedIsEnded()
+    {
+        foreach (var direct in new (string, string)?[] { (Canonical, Direct), null })
+        {
+            var throws = Game(HostPatch.Known, size: 10_800_000);
+            throws.Throws = new InvalidOperationException("the memory went away");
+            Assert.Throws<InvalidOperationException>(() => GameProcess.Patch(throws, direct, null));
+            Assert.True(throws.Killed);
+            Assert.False(throws.Resumed);
+
+            var stuck = Game(HostPatch.Known, size: 10_800_000);
+            stuck.ResumeFails = true;
+            Assert.Equal((false, (string?)null), GameProcess.Patch(stuck, direct, null));
+            Assert.True(stuck.Killed);
+        }
+    }
+
+    [Fact]
+    public void TheKeyBindingPatchComesWithADirectStartOnly()
+    {
+        FakeGame Both()
+        {
+            var game = Game(HostPatch.Known, size: 12_000_000);
+            foreach (var (at, push, tail) in KeyBindings.Known.Templates)
+            {
+                ((byte[])[.. Convert.FromHexString(KeyBindings.Old), .. Convert.FromHexString(tail), 0]).CopyTo(game.Memory, (int)at);
+                ((byte[])[104, .. Le(Image + at)]).CopyTo(game.Memory, (int)push);
+            }
+            return game;
+        }
+        bool Bound(FakeGame game) => game.Writes.Any(w => KeyBindings.Known.Templates.Any(t => w.Address == Image + t.At));
+
+        var kit = Both();
+        Assert.True(GameProcess.Patch(kit, null, null).Resumed);
+        Assert.False(Bound(kit)); // a kit start runs today's bytes
+        var direct = Both();
+        Assert.True(GameProcess.Patch(direct, (Canonical, Direct), null).Resumed);
+        Assert.True(Bound(direct));
+    }
+
     static void AssertRefused(FakeGame game, string? why)
     {
         Assert.NotNull(why);

@@ -1670,6 +1670,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.Closed" xml:space="preserve"><value>Le jeu s'est fermé tout seul avant le début de la chasse.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Envoyez un rapport de problème pour que nous puissions regarder.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Le jeu n’a pas pu se connecter directement au serveur. Le prochain lancement utilisera l’ancienne configuration de connexion.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Le jeu n’a pas pu se connecter directement au serveur. Pour jouer, configurez l’ancienne connexion sur ce PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>L'horloge de votre PC avance de {0} : réglez-la sur la mise à jour automatique.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>L'horloge de votre PC retarde de {0} : réglez-la sur la mise à jour automatique.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un fichier du jeu a été remplacé (souvent steam_api.dll ou la DLL d'un mod). Vérifiez les fichiers du jeu dans Steam.</value></data>

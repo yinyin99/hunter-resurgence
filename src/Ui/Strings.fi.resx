@@ -1670,6 +1670,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Closed" xml:space="preserve"><value>Peli sulkeutui itsestään ennen kuin metsästys alkoi.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Lähetä ongelmaraportti, niin voimme tutkia asiaa.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan. Seuraava käynnistys käyttää vanhaa yhteysasetusta.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan. Ota vanha yhteys käyttöön tällä tietokoneella pelataksesi.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Tietokoneesi kello on {0} edellä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Tietokoneesi kello on {0} jäljessä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Pelitiedosto on korvattu (usein steam_api.dll tai modin DLL). Tarkista pelin tiedostot Steamissa.</value></data>

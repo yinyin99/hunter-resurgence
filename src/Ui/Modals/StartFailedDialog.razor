@@ -5,6 +5,8 @@
 @* a refused start (docs/website.md#the-game-check): the text of the error key, with the values and the fix button of the install check that holds it *@
 <AlertDialog Text="@text" FixLabel="@(GameCheckText.FixLabel(fix) is { } label ? L[label].Value : null)" Fix="() => Modal.FixAsync(fix!, Bridge, Kit, Closed)">
     @if (Error is "Launch.NoGame" or "Check.Game.NotFound") { <SteamInstall /> }
+    @* the refused host patch's report went out by itself when the player agreed to that (LauncherBridge.SendReport), else it is offered as after any failed start *@
+    @if (Error == "Launch.Unsupported" && Bridge.ReportConsent != "auto") { <p class="report" id="failed-report">@L.Frag("Report.Offer", ReportLink)</p> }
 </AlertDialog>
 
 @code {
@@ -26,4 +28,6 @@
     }
 
     void Closed() => Modal.Alert(L["Launch.Closed"].Value);
+
+    RenderFragment ReportLink => @<a href="#" id="failed-report-link" @onclick="@(() => Modal.Show<ReportModal>(new Dictionary<string, object?> { [nameof(ReportModal.Trigger)] = "patch" }))" @onclick:preventDefault>@L["Report.Menu"]</a>;
 }

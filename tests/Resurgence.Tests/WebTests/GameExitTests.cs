@@ -39,18 +39,94 @@ public sealed class GameExitTests : UiContext
         Assert.Equal(typeof(GameStartedModal), modal.Type);
     }
 
-    // #654: a direct start that could not connect after the early window (the game's time-outs are 30 and 60 s) still says the next start uses the old setup
+    // #654: a direct start that could not connect after the early window (the game's time-outs are 30 and 60 s) still opens the dialog: titled "The game stopped.", with what comes next
     [Fact]
     public void ASlowDirectFailureOpensTheExitDialogWithItsLine()
     {
         Use(null);
         var modal = Services.GetRequiredService<ModalService>();
-        var exit = new GameExit(16002, 45, "steam", false, null, DirectFailed: true);
+        var exit = Late("kit");
         modal.GameEnded(exit);
         Assert.Equal(typeof(GameExitDialog), modal.Type);
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
-        Assert.Contains("The next start uses the old connection setup.", cut.Markup);
+        Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
+        Assert.Equal(["The game could not connect to the server directly. The next start uses the old connection setup."], cut.FindAll("section p").Select(p => p.TextContent));
         Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+    }
+
+    static GameExit Late(string direct) => new(16002, 45, "steam", false, null, Direct: direct);
+
+    // without the old setup: the server answers the launcher, so the setup is offered; or it does not, so there is nothing to do but wait
+    [Fact]
+    public void WithoutTheKitTheDialogOffersTheSetupOrSaysTheServerCannotBeReached()
+    {
+        Use(null);
+        Services.AddSingleton<IKitService>(new GameSettingsModalTests.WithKit());
+        var modal = Services.GetRequiredService<ModalService>();
+        var setup = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("setup")));
+        Assert.Equal(["The game could not connect to the server directly. To play, set up the old connection on this PC."], setup.FindAll("section p").Select(p => p.TextContent));
+        Assert.Equal(["exit-setup", "exit-ok"], setup.FindAll(".actions .btn").Select(b => b.Id));
+        setup.Find("#exit-setup").Click();
+        Assert.Equal(typeof(KitSetupModal), modal.Type);
+
+        var offline = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("offline")));
+        Assert.Equal(["The server could not be reached. Please try again."], offline.FindAll("section p").Select(p => p.TextContent));
+        Assert.Equal(["exit-ok"], offline.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Single(offline.FindAll(".btn-primary"));
+    }
+
+    // the late failure used to open "Done hunting for now?", which sent the report by itself when the player agreed to that: this dialog keeps doing it
+    [Fact]
+    public void ALateFailureSendsTheReportByItselfWhenThePlayerAgreed()
+    {
+        var bridge = Use("exit:crash");
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameStarted(bridge);
+        SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(10));
+        bridge.ReportConsent = "auto";
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("kit")));
+        cut.WaitForAssertion(() => Assert.Equal("Problem report sent: p1-0a1b2c3d", cut.Find("#exit-sent").TextContent));
+        Assert.Contains("send report exitcode", log.Seen);
+        // an early exit offers it with its button, as before
+        log.Seen.Clear();
+        Assert.Empty(Render<GameExitDialog>(p => p.Add(x => x.Exit, Early("crash"))).FindAll("#exit-sent"));
+        Assert.DoesNotContain("send report exitcode", log.Seen);
+    }
+
+    // a tutorial is a start like any other: its game is watched, so its exit dialogs open and a direct start's failure mark is set and cleared
+    [Theory]
+    [InlineData("tutorials")]
+    [InlineData("signup")]
+    public void ATutorialStartIsWatchedLikeEveryStart(string page)
+    {
+        Use("exit:closed");
+        var modal = Services.GetRequiredService<ModalService>();
+        if (page == "tutorials") Render<Ui.Pages.Tutorials>().WaitForElement(".cards .btn").Click();
+        else
+        {
+            var signup = Render<Ui.Pages.Signup.Page4>();
+            signup.WaitForAssertion(() => Assert.False(signup.Find(".su-btn.large").HasAttribute("disabled")));
+            signup.Find(".su-btn.large").Click();
+        }
+        SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(10));
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+    }
+
+    // a refused host patch with no old setup: the report goes out by itself when the player agreed to that, else it is offered as after any failed start
+    [Theory]
+    [InlineData("unset", true)]
+    [InlineData("ask", true)]
+    [InlineData("auto", false)]
+    public void AnUnsupportedGameOffersTheReportUnlessItWentOutByItself(string consent, bool offered)
+    {
+        Use(null).ReportConsent = consent;
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, "Launch.Unsupported"));
+        Assert.Equal(offered, cut.FindAll("#failed-report-link").Count == 1);
+        if (!offered) return;
+        cut.Find("#failed-report-link").Click();
+        Assert.Equal(typeof(ReportModal), modal.Type);
+        Assert.Equal("patch", modal.Parameters![nameof(ReportModal.Trigger)]);
     }
 
     [Theory]

@@ -252,7 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Oyun kapatılamadı. Görev Yöneticisi'nde (Ayrıntılar sekmesi) sonlandırın ve yeniden başlatın.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Oyun bulunamadı. Klasörünü ayarlardan kontrol edin.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Oyun başlatılamadı.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Oyunun bu kopyası topluluk sunucusuna doğrudan bağlanamıyor. Oynamak için eski bağlantıyı kurun.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Oyunun bu kopyası topluluk sunucusuna doğrudan bağlanamıyor. Oynamak için eski bağlantıyı kur.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam başlatılıyor…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Steam olmadan başlat</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Steam olmadan başlatıldı: Steam başarımları bu oturumda kapalı.</value></data>
@@ -1670,6 +1670,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.Closed" xml:space="preserve"><value>Oyun, av başlamadan kendiliğinden kapandı.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Bakabilmemiz için bir sorun raporu gönderin.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Oyun sunucuya doğrudan bağlanamadı. Sonraki başlatma eski bağlantı kurulumunu kullanır.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Oyun sunucuya doğrudan bağlanamadı. Oynamak için bu bilgisayarda eski bağlantıyı kur.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Bilgisayarınızın saati {0} ileride: otomatik güncellenecek şekilde ayarlayın.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Bilgisayarınızın saati {0} geride: otomatik güncellenecek şekilde ayarlayın.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Bir oyun dosyası değiştirilmiş (çoğunlukla steam_api.dll veya bir modun DLL'si). Steam'de oyunun dosyalarını doğrulayın.</value></data>

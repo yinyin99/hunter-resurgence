@@ -1670,6 +1670,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Exit.Closed" xml:space="preserve"><value>The game closed by itself before the hunt started.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send a problem report so we can look.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>The game could not connect to the server directly. The next start uses the old connection setup.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>The game could not connect to the server directly. To play, set up the old connection on this PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Your PC's clock is {0} ahead: set it to update automatically.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Your PC's clock is {0} behind: set it to update automatically.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>A game file was replaced (often steam_api.dll or a mod's DLL). Verify the game's files in Steam.</value></data>

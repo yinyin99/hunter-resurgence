@@ -1670,6 +1670,7 @@ Numele:</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Jocul s-a închis de la sine înainte de începerea vânătorii.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Trimiteți un raport de problemă ca să putem analiza.</value></data>
   <data name="Exit.DirectFailed" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server. Următoarea pornire folosește configurarea veche a conexiunii.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server. Ca să joci, configurează conexiunea veche pe acest PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ceasul PC-ului este cu {0} înainte: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ceasul PC-ului este cu {0} în urmă: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un fișier al jocului a fost înlocuit (adesea steam_api.dll sau DLL-ul unui mod). Verificați fișierele jocului în Steam.</value></data>
@@ -1681,7 +1682,7 @@ Numele:</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Folosește configurarea veche a conexiunii</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Doar când îți cere asistența: jocul se conectează atunci prin configurarea acestui PC (fișierul hosts, certificat și redirecționare).</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Doar când ți-o cere asistența: jocul se conectează atunci prin configurarea acestui PC (fișierul hosts, certificat și redirecționare).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniurile și paginile jocului. Se aplică la următoarea pornire a jocului.</value></data>

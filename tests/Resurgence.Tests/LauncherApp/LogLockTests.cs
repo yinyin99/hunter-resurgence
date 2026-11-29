@@ -98,10 +98,15 @@ public class LogLockTests
         public byte[] PageMemory { get; } = new byte[4096];
         /// <summary>The index of a write that reports success but does not land, so that reading it back differs; null: every write lands.</summary>
         public int? Lost { get; set; }
+        /// <summary>Thrown by every read: a game whose memory cannot be read at all.</summary>
+        public Exception? Throws { get; set; }
+        /// <summary>The game cannot be resumed.</summary>
+        public bool ResumeFails { get; set; }
         public uint Image => image;
 
         public byte[]? Read(uint address, int count) =>
-            address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
+            Throws is { } e ? throw e
+            : address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
             : image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
 
         public bool Write(uint address, byte[] bytes)
@@ -120,7 +125,7 @@ public class LogLockTests
             return CanAllocate ? Page : 0;
         }
 
-        public bool Resume() => Resumed = true;
+        public bool Resume() => Resumed = !ResumeFails;
         public void Kill() => Killed = true;
     }
 }
