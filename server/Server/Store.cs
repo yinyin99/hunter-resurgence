@@ -320,6 +320,13 @@ public sealed class Store
             PRIMARY KEY (event, mission_id, account_id)) WITHOUT ROWID;
         """;
 
+    // what `admin event-prizes --apply` gave an account for the campaign of an event (the highest tier's `level` and the summed `em`, at `ts`): one row each, so a second run gives nothing; shared, not in PlayerTables
+    const string EventPrizes = $"""
+        CREATE TABLE IF NOT EXISTS event_prizes (
+            event TEXT NOT NULL, {A}, level INTEGER NOT NULL, em INTEGER NOT NULL, ts INTEGER NOT NULL,
+            PRIMARY KEY (event, account_id)) WITHOUT ROWID;
+        """;
+
     /// <summary>The first user id the server gives to an account of its own. A user id that comes from a backup is
     /// never this high, so the two never collide; the last one is int.MaxValue (the game's ids are 32-bit).</summary>
     // The highest server id ever handed out: an id in an old alert or log never names another player.
@@ -692,6 +699,7 @@ public sealed class Store
         // schema 52 (#929), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above; the release time is written once, by the first start that has the tables
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
+        con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         if (version < Version)
             con.Script($"PRAGMA user_version = {Version}");
         con.Commit();

@@ -50,6 +50,8 @@ public static class AssetSlots
         L("em-pack", "bank", "100x80", "BankModal", mockOnly: true),
         L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-medal", "score sheet", "84x84", "SheetTab"), L("sheet-sponsor", "score sheet", "116x82", "SheetTab"),
         L("map-bg", "reserves and maps", "", "SheetTab"),
+        // the running event's banner (the panel names it) and the background of its window
+        L("event-halloween_2026-banner", "events", "1220x220", "EventPanel (ShellLayout)"), L("event-halloween_2026-background", "events", "1000x701", "EventModal"),
     ];
 
     static readonly Task<IEnumerable<string>> None = Task.FromResult<IEnumerable<string>>([]);
@@ -141,6 +143,7 @@ public static class AssetSlots
         new("dog-trophy-ribbon-", "dogs", "64x64", "DogsTab"),
         new("antler-diagram-", "score sheet", "380x220", "SheetTab"),
         new("antler-guide-", "score sheet", "560x460", "SheetTab"),
+        new("event-", "events", "1220x220", "ShellLayout (banner), EventModal (background)"),  // event-<name>-banner and -background; the running event's are listed in Literals
     ];
 
     /// <summary>Whether <paramref name="name"/>, a literal of a .razor slot name, is a fixed key or the start of a pattern (a trailing '-' does not matter: <c>$"x-{y}"</c> and <c>"x" + "-" + y</c>).</summary>

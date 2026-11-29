@@ -13,20 +13,16 @@ public sealed record SeasonalEvents(bool Play, string? Event, IReadOnlyList<int>
     public double? FixedHour(int reserve) => Shows(reserve) && Event == "halloween_2026" ? (reserve == 9 ? 4.7 : 1.25) : null; // ponytail: halloween_2026 is the only event; per-event hours when a second one has them
 }
 
-/// <summary>A shared objective of the event: all players who play events count toward it; <paramref name="Target"/> is already divided by the server's setting.</summary>
-/// <param name="Gm">The reward in gm$ every contributor gets when it is done.</param>
-public sealed record CommunityMission(string Title, int Progress, int Target, int Gm, int Em);
-
-public sealed record Contributor(string Handle, int Count);
-
 /// <param name="Done">Objectives of the mission finished.</param>
-public sealed record EventMission(Mission Mission, int Done);
+/// <param name="Rewards">What the mission pays, in the order the window shows it.</param>
+public sealed record EventMission(Mission Mission, int Done, IReadOnlyList<MissionReward> Rewards);
 
 public sealed record EventItem(int Id, string Name);
 
-/// <summary>What the event panel shows while an event runs for a player who plays events (<see cref="ServerAccountApi.EventPanel"/>).</summary>
-public sealed record EventPanelData(string Title, DateTimeOffset Start, DateTimeOffset End, IReadOnlyList<CommunityMission> Community, IReadOnlyList<Contributor> Contributors,
-    IReadOnlyList<EventMission> Missions, IReadOnlyList<EventItem> Items);
+/// <summary>What the event window shows while an event runs for a player who plays events (<see cref="ServerAccountApi.EventPanel"/>). <paramref name="Banner"/> and <paramref name="Background"/> are picture slot
+/// names; <paramref name="Campaign"/> is null for an event without one.</summary>
+public sealed record EventPanelData(string Title, DateTimeOffset Start, DateTimeOffset End, IReadOnlyList<EventMission> Missions, IReadOnlyList<EventItem> Items,
+    EventCampaign? Campaign, string Banner, string Background);
 
 public interface ISeasonalEventsService
 {

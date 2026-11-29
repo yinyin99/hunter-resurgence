@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Mientras dura un evento de temporada, el servidor comunitario añade sus animales al juego y el launcher muestra sus imágenes. Desactívalo para jugar sin el evento. El cambio se aplica la próxima vez que inicies el juego.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Jugar eventos de temporada</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>No se pudo guardar el ajuste. Inténtalo de nuevo.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Misiones de la comunidad</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>Tus misiones del evento</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>Mejores colaboradores</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>Del {0} al {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>Abrir el evento {0}</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>hasta el {0}</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Caza Halloween Feral Hogs en cualquier reserva, solo o con amigos. Cada cerdo cuenta para toda la comunidad. Consigue {0} cerdos para optar a los premios de la comunidad, que se entregan al terminar el evento.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Objetivo de la comunidad</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Comunidad: {0} cerdos - faltan {1} para el siguiente nivel</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>¡Todos los premios conseguidos! Se entregan al final del evento.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} cerdos, +{2} em$, linterna</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>conseguido</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>¡Abate tantos cerdos como puedas!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} cerdos - faltan {1} para clasificarte</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>¡Clasificado para los premios de la comunidad!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Clasificación</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>Tu puesto: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Aún no tienes puesto.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Misiones</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} cerdos</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Artículos del evento en la tienda</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Recompensa para cada colaborador: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>{0} de {1} objetivos cumplidos</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>En las reservas del evento los animales están poseídos: te embisten y la munición normal solo los roza. Usa la munición de plata del evento. Allí, un solo impacto con otra munición hace que la caza no sea ética (descalificada), aunque la plata la remate, y esto vale para todos los animales poseídos, también la caza menor. El coyote y el ciervo de cola negra no están poseídos: necesitan su munición habitual, y la plata sobre ellos no es ética. Desactiva «Jugar eventos de temporada» para cazar los animales normales a partir de tu próxima cacería. En multijugador se aplica la configuración del anfitrión.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Evento en curso: {0}, en {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>todas las reservas</value></data>

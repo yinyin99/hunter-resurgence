@@ -1,64 +1,37 @@
+@implements IDisposable
 @inject ISeasonalEventsService Events
-@inject IMissionsService Missions
+@inject ModalService Modal
+@inject NavigationManager Nav
 
-@if (panel is not null)
+@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal), which reads the panel. The banner asks only which event runs and
+   whether the player plays events; nothing while none runs or the player opted out. *@
+@if (name is not null)
 {
-    <section class="event" aria-labelledby="event-title">
-        <h3 id="event-title">@panel.Title</h3>
-        <p class="dates">@L["Events.Dates", panel.Start.ToString("yyyy-MM-dd"), panel.End.ToString("yyyy-MM-dd")]</p>
-        <p class="note">@L["Events.Ammo"]</p>
-        @if (panel.Community.Count > 0)
-        {
-            <h4>@L["Events.Community"]</h4>
-            <ul class="community">
-                @foreach (var c in panel.Community)
-                {
-                    <li>
-                        <span class="name">@c.Title</span>
-                        <div class="bar" role="progressbar" aria-valuenow="@c.Progress" aria-valuemax="@c.Target"><i style="width:@(c.Progress * 100 / c.Target)%"></i></div>
-                        <span class="numbers">@c.Progress/@c.Target</span>
-                        <span class="pay">@L["Events.Pay", Pay(c)]</span>
-                    </li>
-                }
-            </ul>
-            @if (panel.Contributors.Count > 0)
-            {
-                <h4>@L["Events.Contributors"]</h4>
-                <ol class="contributors">@foreach (var c in panel.Contributors) { <li><a href="/profile/@c.Handle">@c.Handle</a> <span class="numbers">@c.Count</span></li> }</ol>
-            }
-        }
-        @if (panel.Missions.Count > 0)
-        {
-            <h4>@L["Events.Personal"]</h4>
-            <ul class="personal">
-                @foreach (var m in panel.Missions)
-                {
-                    <li>
-                        <b>@m.Mission.Name</b> <span class="numbers">@L["Events.Objectives", m.Done, m.Mission.Objectives.Count]</span>
-                        @if (m.Mission.State == "available") { <button type="button" class="btn btn-primary" @onclick="() => Activate(m.Mission.Id)">@L["Mis.Activate"]</button> }
-                        <p>@m.Mission.Reward</p>
-                    </li>
-                }
-            </ul>
-        }
-        @if (panel.Items.Count > 0)
-        {
-            <h4>@L["Events.Items"]</h4>
-            <p class="items">@foreach (var i in panel.Items) { <a href="/store/item/@i.Id">@i.Name</a> }</p>
-        }
-    </section>
+    <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
+        <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" />
+    </button>
 }
 
 @code {
-    EventPanelData? panel;
+    string? name;
 
-    static string Pay(CommunityMission c) => string.Join(", ", new[] { c.Gm > 0 ? $"{c.Gm} gm$" : null, c.Em > 0 ? $"{c.Em} em$" : null }.Where(x => x is not null));
+    /// <summary>"halloween_2026" as "Halloween 2026": the window has the real title.</summary>
+    string Title => string.Join(' ', (name ?? "").Split('_', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
-    protected override async Task OnInitializedAsync() => panel = await Events.PanelAsync();
-
-    async Task Activate(int id)
+    protected override async Task OnInitializedAsync()
     {
-        await Missions.ActivateAsync(id);
-        panel = await Events.PanelAsync();
+        await Read();
+        Nav.LocationChanged += Moved;
     }
+
+    async Task Read() => name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
+
+    // the shell outlives the pages: asked again on every page (only the cheap read), so a changed setting or an ended event shows at the next one
+    async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        await Read();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= Moved;
 }

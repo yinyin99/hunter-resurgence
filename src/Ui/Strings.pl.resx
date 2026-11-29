@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Gdy trwa wydarzenie sezonowe, serwer społeczności dodaje do gry jego zwierzęta, a launcher pokazuje jego obrazy. Wyłącz to, aby grać bez wydarzenia. Zmiana obowiązuje od następnego uruchomienia gry.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Graj w wydarzenia sezonowe</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nie udało się zapisać ustawienia. Spróbuj ponownie.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Misje społeczności</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>Twoje misje wydarzenia</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>Najlepsi uczestnicy</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>Otwórz wydarzenie {0}</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Poluj na Halloween Feral Hogs w dowolnym rezerwacie, sam lub ze znajomymi. Każda świnia liczy się dla całej społeczności. Zdobądź {0} świń, aby zakwalifikować się do nagród społeczności, które zostaną przyznane po zakończeniu wydarzenia.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Cel społeczności</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Społeczność: {0} świń - {1} do następnego poziomu</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>Wszystkie nagrody osiągnięte! Zostaną przyznane po zakończeniu wydarzenia.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Nagroda poziomu {0}: {1} świń, +{2} em$, lampion</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>osiągnięty</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>Upoluj jak najwięcej świń!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Twój wynik: {0} świń - {1} do kwalifikacji</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>Zakwalifikowano do nagród społeczności!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Ranking</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>Twoje miejsce: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Nie ma Cię jeszcze w rankingu.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Misje</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} świń</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Przedmioty wydarzenia w sklepie</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Nagroda dla każdego uczestnika: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>Ukończone cele: {0} z {1}</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>W rezerwatach wydarzenia zwierzęta są opętane: szarżują na ciebie, a zwykła amunicja tylko je drasnie. Używaj srebrnej amunicji wydarzenia. Tam jedno trafienie inną amunicją czyni odstrzał nieetycznym (zdyskwalifikowanym), nawet jeśli srebro go dobije, i dotyczy to każdego opętanego zwierzęcia, także drobnej zwierzyny. Kojot i jeleń czarnoogonowy nie są opętani: wymagają zwykłej amunicji, a srebro na nich jest nieetyczne. Wyłącz „Graj w wydarzenia sezonowe”, aby od następnego polowania polować na zwykłe zwierzęta. W grze wieloosobowej obowiązuje ustawienie gospodarza.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Trwa wydarzenie: {0}, w: {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>wszystkie rezerwaty</value></data>

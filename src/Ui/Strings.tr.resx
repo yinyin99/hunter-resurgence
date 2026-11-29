@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Sezonluk bir etkinlik sürerken topluluk sunucusu hayvanlarını oyuna ekler ve başlatıcı görsellerini gösterir. Etkinlik olmadan oynamak için bunu kapatın. Değişiklik oyunu bir sonraki başlatışınızda geçerli olur.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Sezonluk etkinlikleri oyna</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Ayar kaydedilemedi. Tekrar deneyin.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Topluluk görevleri</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>Etkinlik görevlerin</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>En iyi katkıda bulunanlar</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>{0} etkinliğini aç</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>{0} tarihine kadar</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Halloween Feral Hogs'u herhangi bir av sahasında, tek başına ya da arkadaşlarınla avla. Her domuz tüm topluluk için sayılır. Etkinlik bittiğinde verilecek topluluk ödüllerine hak kazanmak için {0} domuza ulaş.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Topluluk hedefi</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Topluluk: {0} domuz - sonraki seviyeye {1} kaldı</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>Tüm ödüllere ulaşıldı! Etkinlik sonunda verilecek.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>{0}. seviye ödülü: {1} domuz, +{2} em$, fener</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>ulaşıldı</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>Elinden geldiğince çok domuz avla!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Skorun: {0} domuz - hak kazanmak için {1} kaldı</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>Topluluk ödüllerine hak kazandın!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Sıralama</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>Sıran: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Henüz sıralamada değilsin.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Görevler</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} domuz</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Etkinliğin mağaza ürünleri</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Her katkıda bulunana ödül: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>{0} / {1} hedef tamamlandı</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>Etkinliğin av alanlarında hayvanlar ele geçirilmiştir: üzerine saldırırlar ve normal mühimmat onları yalnızca sıyırır. Etkinliğin gümüş mühimmatını kullan. Orada başka bir mühimmatla tek bir isabet bile, gümüş işini bitirse de avı etik dışı (diskalifiye) yapar ve bu, küçük av dahil her ele geçirilmiş hayvan için geçerlidir. Koyot ve kara kuyruklu geyik ele geçirilmemiştir: olağan mühimmatları gerekir ve üzerlerinde gümüş kullanmak etik dışıdır. Normal hayvanları bir sonraki avından itibaren avlamak için "Sezonluk etkinlikleri oyna" seçeneğini kapat. Çok oyunculu modda ev sahibinin ayarı geçerlidir.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Etkinlik sürüyor: {0}, şurada: {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>tüm av alanları</value></data>

@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Enquanto um evento sazonal está a decorrer, o servidor da comunidade acrescenta os seus animais ao jogo e o launcher mostra as suas imagens. Desative para jogar sem o evento. A alteração aplica-se na próxima vez que iniciar o jogo.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Jogar eventos sazonais</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Não foi possível guardar a definição. Tente novamente.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Missões da comunidade</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>As tuas missões do evento</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>Melhores colaboradores</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>{0} a {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>Abrir o evento {0}</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>até {0}</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Caça Halloween Feral Hogs em qualquer reserva, sozinho ou com amigos. Cada porco conta para toda a comunidade. Alcança {0} porcos para te qualificares para os prémios da comunidade, entregues no fim do evento.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Objetivo da comunidade</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Comunidade: {0} porcos - faltam {1} para o nível seguinte</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>Todos os prémios alcançados! São entregues no fim do evento.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa do nível {0}: {1} porcos, +{2} em$, lanterna</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>alcançado</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>Abate o máximo de porcos que conseguires!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>A tua pontuação: {0} porcos - faltam {1} para te qualificares</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>Qualificado para os prémios da comunidade!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Classificação</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>A tua posição: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Ainda não estás classificado.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Missões</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} porcos</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Artigos do evento na loja</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Recompensa para cada colaborador: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>{0} de {1} objetivos cumpridos</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>Nas reservas do evento os animais estão possuídos: investem contra si e as munições normais apenas os arranham. Use as munições de prata do evento. Aí, um único impacto com outra munição torna o abate não ético (desclassificado), mesmo que a prata o termine, e isto aplica-se a todos os animais possuídos, incluindo a caça menor. O coiote e o veado-de-cauda-preta não são possuídos: exigem a munição habitual, e a prata neles não é ética. Desative "Jogar eventos sazonais" para caçar os animais normais a partir da sua próxima caçada. No multijogador, aplica-se a definição do anfitrião.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Evento a decorrer: {0}, em {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>todas as reservas</value></data>

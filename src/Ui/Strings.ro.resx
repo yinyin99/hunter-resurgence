@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Cât timp rulează un eveniment sezonier, serverul comunității adaugă animalele sale în joc, iar launcherul îi afișează imaginile. Dezactivează opțiunea pentru a juca fără eveniment. Modificarea se aplică la următoarea pornire a jocului.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Joacă evenimente sezoniere</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Setarea nu a putut fi salvată. Încearcă din nou.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Misiuni ale comunității</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>Misiunile tale din eveniment</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>Cei mai buni contribuitori</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>Deschide evenimentul {0}</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>până pe {0}</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Vânează Halloween Feral Hogs pe orice rezervație, singur sau cu prietenii. Fiecare porc contează pentru toată comunitatea. Atinge {0} porci ca să te califici pentru premiile comunității, care se oferă la sfârșitul evenimentului.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiectivul comunității</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Comunitate: {0} porci - încă {1} până la nivelul următor</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>Toate premiile au fost atinse! Se oferă la sfârșitul evenimentului.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa nivelului {0}: {1} porci, +{2} em$, lanternă</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>atins</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>Doboară cât mai mulți porci!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Scorul tău: {0} porci - încă {1} pentru calificare</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>Calificat pentru premiile comunității!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Clasament</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>Locul tău: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Încă nu ești în clasament.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Misiuni</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} porci</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Articole din magazin ale evenimentului</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Recompensă pentru fiecare contribuitor: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>{0} din {1} obiective îndeplinite</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>În rezervațiile evenimentului animalele sunt posedate: te atacă, iar muniția normală doar le zgârie. Folosește muniția de argint a evenimentului. Acolo, o singură lovitură cu altă muniție face vânătoarea neetică (descalificată), chiar dacă argintul o termină, și asta e valabil pentru orice animal posedat, inclusiv vânatul mic. Coiotul și cerbul cu coadă neagră nu sunt posedați: cer muniția lor obișnuită, iar argintul pe ei este neetic. Dezactivează „Joacă evenimente sezoniere” ca să vânezi animalele normale de la următoarea ta vânătoare. În multiplayer se aplică setarea gazdei.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Eveniment în desfășurare: {0}, în {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>toate rezervațiile</value></data>

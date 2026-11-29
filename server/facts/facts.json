@@ -526,7 +526,13 @@
   "66": "wendigo"
  },
  "events": {
-  "halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [960, 967, 1143, 962, 963, 1142], "community": [],
+  "halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [960, 967, 1143, 962, 963, 1142], "community": [], "mission_trophy": "Halloween 2026 Mission",
+   "campaign": {"species": 5, "qualify": 30, "tiers": [
+     {"level": 1, "min": 10000, "em": 150, "trophy_id": null, "name": "Halloween 2026 Campaign Turquoise", "image": "halloween_2026_campaign_turquoise"},
+     {"level": 2, "min": 20000, "em": 300, "trophy_id": 2049, "name": "Halloween 2026 Campaign Hematite", "image": "halloween_2026_campaign_hematite"},
+     {"level": 3, "min": 30000, "em": 350, "trophy_id": null, "name": "Halloween 2026 Campaign Bronze", "image": "halloween_2026_campaign_bronze"},
+     {"level": 4, "min": 40000, "em": 400, "trophy_id": null, "name": "Halloween 2026 Campaign Silver", "image": "halloween_2026_campaign_silver"},
+     {"level": 5, "min": 50000, "em": 500, "trophy_id": null, "name": "Halloween 2026 Campaign Gold", "image": "halloween_2026_campaign_gold"}]},
    "ethical": {"ammo": [962, 963, 1142], "species": [0, 1, 2, 3, 5, 7, 8, 9, 14, 17, 20, 21, 23, 24, 25, 26, 30, 40, 41, 43, 50, 51, 54, 58], "formerly": [4, 6]},
    "creatures": [50, 58],
    "coats": {

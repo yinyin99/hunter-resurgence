@@ -108,19 +108,28 @@ public sealed record ServerDiscordInvite(bool First);
 /// <summary><see cref="ServerAccountApi.RestoreOffer"/>: <c>First</c> is true the first time the account is asked and it has neither restored a backup zip nor an upload.</summary>
 public sealed record ServerRestoreOffer(bool First);
 
-public sealed record ServerCommunityMission(string Title, int Progress, int Target, int Gm, int Em);
-
-public sealed record ServerContributor(string Handle, int Count);
-
 public sealed record ServerEventObjective(string Title, bool Done);
 
-public sealed record ServerEventMission(int Id, string Title, string State, ServerEventObjective[] Objectives, string Reward);
+/// <summary>A reward of an event mission: <c>Kind</c> is gm, em, item or trophy; <c>Amount</c> is set for gm and em, <c>ItemId</c> for an item; <c>Slot</c> is the picture slot of an item or a trophy, null for none.</summary>
+public sealed record MissionReward(string Kind, int? Amount, [property: System.Text.Json.Serialization.JsonPropertyName("item_id")] int? ItemId, string Name, string? Slot);
+
+public sealed record ServerEventMission(int Id, string Title, string State, ServerEventObjective[] Objectives, MissionReward[] Rewards, string? Desc = null);
 
 public sealed record ServerEventItem(int Id, string Name);
 
-/// <summary><see cref="ServerAccountApi.EventPanel"/>: <c>Start</c> and <c>End</c> are unix seconds; <c>Name</c> is null when there is no panel.</summary>
-public sealed record ServerEventPanel(string? Name, string? Title, long Start, long End, ServerCommunityMission[]? Community, ServerContributor[]? Contributors,
-    ServerEventMission[]? Missions, ServerEventItem[]? Items);
+/// <summary>A level of the community bar: <c>Min</c> hogs of the community reach it, <c>Em</c> is its em$, <c>Trophy</c> the picture slot of its lantern.</summary>
+public sealed record CampaignTier(int Level, int Min, int Em, string Trophy, bool Reached);
+
+public sealed record CampaignRow(int Rank, string Handle, string? Avatar, int Count);
+
+/// <summary>The top of the board and the player's own <c>Rank</c> (null: not ranked).</summary>
+public sealed record CampaignBoard(int? Rank, CampaignRow[] Rows);
+
+/// <summary>The hog campaign of an event: <c>Qualify</c> hogs make a hunter qualify, <c>Own</c> are the player's, <c>Community</c> all hunters'.</summary>
+public sealed record EventCampaign(int Qualify, int Own, bool Qualified, int Community, CampaignTier[] Tiers, CampaignBoard Leaderboard, DateTimeOffset Ends);
+
+/// <summary><see cref="ServerAccountApi.EventPanel"/>: <c>Start</c> and <c>End</c> are unix seconds; <c>Name</c> is null when there is no panel; <c>Banner</c> and <c>Background</c> are picture slot names; <c>Campaign</c> is null for an event without one.</summary>
+public sealed record ServerEventPanel(string? Name, string? Title, long Start, long End, ServerEventMission[]? Missions, ServerEventItem[]? Items, EventCampaign? Campaign = null, string? Banner = null, string? Background = null);
 /// <summary>An item of <see cref="ServerAccountApi.Inventory"/>: <c>Guid</c> names the copy; <c>Units</c> is null for an item that is not counted; <c>Category</c> and <c>CategoryName</c> are the store's sub-category, "" for none; <c>Slot</c> is above 0 when <c>Equipped</c>; <c>Expires</c> is unix seconds, 0 for an unlimited license, null for none;
 /// <c>Sell</c> is what selling the copy back pays now, null when it cannot be sold.</summary>
 public sealed record ServerInventoryItem(int Id, string Name, string Variant, string Category, string CategoryName, int? Units, int Slot, bool Equipped, long? Expires = null, long Guid = 0, ServerSellOffer? Sell = null);

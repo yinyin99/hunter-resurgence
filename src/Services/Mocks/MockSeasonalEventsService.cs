@@ -1,20 +1,37 @@
 namespace Resurgence.Services.Mocks;
 
-/// <summary>The setting is kept in memory. Mock "events:running" has a Halloween 2026 event on the game's reserves 0, 1, 2, 8 and 9.</summary>
+/// <summary>The setting is kept in memory. Mock "events:running" has a Halloween 2026 event on the game's reserves 0, 1, 2, 8 and 9, "event:qualified" the same event with a player who has reached the 30 hogs.</summary>
 public sealed class MockSeasonalEventsService(string? mock = null) : ISeasonalEventsService
 {
+    static readonly string[] Lanterns = ["turquoise", "hematite", "bronze", "silver", "gold"];
+    static readonly int[] Ems = [150, 300, 350, 400, 500];
+
     bool play = true;
 
-    public Task<SeasonalEvents> GetAsync() => Task.FromResult(mock == "events:running" ? new SeasonalEvents(play, "halloween_2026", [0, 1, 2, 8, 9]) : new SeasonalEvents(play, null, []));
+    bool Running => mock is "events:running" or "event:qualified";
 
-    /// <summary>Made-up numbers; the panel shows only for mock "events:running".</summary>
-    public Task<EventPanelData?> PanelAsync() => Task.FromResult<EventPanelData?>(mock == "events:running" && play
-        ? new("Halloween 2026", new(2026, 10, 22, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
-            [new("Harvest 40 Mock Deer", 12, 40, 500, 10), new("Spot 100 Mock Foxes", 100, 100, 200, 0)],
-            [new("MockHunter", 9), new("OtherHunter", 4)],
-            [new(new(1201, "Mock Pursuits", "active", "", [new("Harvest a Mock Deer.", true), new("Harvest a Mock Fox.", false)], "1000 gm$", "", "", ""), 1)],
-            [new(962, "Mock Silver Bullets")])
-        : null);
+    public Task<SeasonalEvents> GetAsync() => Task.FromResult(Running ? new SeasonalEvents(play, "halloween_2026", [0, 1, 2, 8, 9]) : new SeasonalEvents(play, null, []));
+
+    /// <summary>Made-up numbers; the panel shows only for the mocks that run the event. The community has 1,240 hogs of the tiers 500 to 2,500, the player 18 of 30 (34 for "event:qualified").</summary>
+    public Task<EventPanelData?> PanelAsync()
+    {
+        if (!Running || !play) return Task.FromResult<EventPanelData?>(null);
+        var (own, rank, state) = mock == "event:qualified" ? (34, 5, "active") : (18, 9, "available");
+        string[] hunters = ["Nightfall", "OldTom", "PumpkinKing", "HogWhisperer", "Ironside", "SilverBullet", "Lantern99", "BigFoot", "RidgeRunner", "Moonshot", "Crowfeather", "Hollow"];
+        var rows = hunters.Select((h, i) => new CampaignRow(i + 1, i == rank - 1 ? "MockHunter" : h, i % 3 == 0 ? null : $"avatar-{i + 1}", i < rank - 1 ? 200 - i * 10 : own - (i - rank + 1))).ToArray();
+        var tiers = Lanterns.Select((l, i) => new CampaignTier(i + 1, 500 * (i + 1), Ems[i], $"trophy-halloween-2026-campaign-{l}", 1240 >= 500 * (i + 1))).ToArray();
+        MissionReward[] rewards =
+        [
+            new("gm", 1000, null, "gm$", null), new("em", 50, null, "em$", null),
+            new("item", null, 1227, "Mock Pumpkin Hat", "item-1227"), new("trophy", null, null, "Halloween lantern", "trophy-halloween-2026-mission"),
+        ];
+        var objectives = Enumerable.Range(1, 30).Select(n => new MissionObjective("Harvest a Halloween Feral Hog.", n <= own)).ToArray();
+        return Task.FromResult<EventPanelData?>(new("Halloween 2026", new(2026, 11, 12, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero),
+            [new(new(1201, "Progressive Pursuits", state, "Complete the objectives in any order; earlier ones are easier, and they gradually get harder. Finish them all to gain the trophy.", objectives, "", "", "", ""), objectives.Count(o => o.Done), rewards)],
+            [new(962, "Mock Silver Bullets")],
+            new(30, own, own >= 30, 1240, tiers, new(rank, rows), new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)),
+            "event-halloween_2026-banner", "event-halloween_2026-background"));
+    }
 
     public Task<Result> SetAsync(bool value)
     {

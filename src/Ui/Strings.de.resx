@@ -98,13 +98,23 @@
   <data name="Events.Info" xml:space="preserve"><value>Solange ein saisonales Event läuft, fügt der Community-Server dem Spiel seine Tiere hinzu und der Launcher zeigt seine Bilder. Schalte das aus, um ohne das Event zu spielen. Die Änderung gilt ab dem nächsten Spielstart.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Saisonale Events spielen</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.</value></data>
-  <data name="Events.Community" xml:space="preserve"><value>Community-Missionen</value></data>
-  <data name="Events.Personal" xml:space="preserve"><value>Deine Event-Missionen</value></data>
-  <data name="Events.Contributors" xml:space="preserve"><value>Beste Beitragende</value></data>
-  <data name="Events.Dates" xml:space="preserve"><value>{0} bis {1}</value></data>
+  <data name="Events.Open" xml:space="preserve"><value>Event {0} öffnen</value></data>
+  <data name="Events.Until" xml:space="preserve"><value>bis {0}</value></data>
+  <data name="Events.Rule" xml:space="preserve"><value>Erlege Halloween Feral Hogs in jedem Revier, allein oder mit Freunden. Jedes Schwein zählt für die ganze Community. Erreiche {0} Schweine, um dich für die Community-Preise zu qualifizieren, die am Ende des Events vergeben werden.</value></data>
+  <data name="Events.CommunityTitle" xml:space="preserve"><value>Community-Ziel</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Community: {0} Schweine - noch {1} bis zur nächsten Stufe</value></data>
+  <data name="Events.AllReached" xml:space="preserve"><value>Alle Preise erreicht! Sie werden am Ende des Events vergeben.</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Belohnung Stufe {0}: {1} Schweine, +{2} em$, Laterne</value></data>
+  <data name="Events.TierReached" xml:space="preserve"><value>erreicht</value></data>
+  <data name="Events.Bring" xml:space="preserve"><value>Erlege so viele Schweine wie möglich!</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Dein Ergebnis: {0} Schweine - noch {1} bis zur Qualifikation</value></data>
+  <data name="Events.Qualified" xml:space="preserve"><value>Für die Community-Preise qualifiziert!</value></data>
+  <data name="Events.Board" xml:space="preserve"><value>Bestenliste</value></data>
+  <data name="Events.YourRank" xml:space="preserve"><value>Dein Rang: {0}</value></data>
+  <data name="Events.NoRank" xml:space="preserve"><value>Du hast noch keinen Rang.</value></data>
+  <data name="Events.Missions" xml:space="preserve"><value>Missionen</value></data>
+  <data name="Events.Hogs" xml:space="preserve"><value>{0} Schweine</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Event-Artikel im Shop</value></data>
-  <data name="Events.Pay" xml:space="preserve"><value>Belohnung für jeden Beitragenden: {0}</value></data>
-  <data name="Events.Objectives" xml:space="preserve"><value>{0} von {1} Zielen erledigt</value></data>
   <data name="Events.Ammo" xml:space="preserve"><value>In den Revieren des Events sind die Tiere besessen: Sie greifen dich an, und normale Munition streift sie nur. Nimm die Silbermunition des Events. Dort macht schon ein Treffer mit anderer Munition den Abschuss unethisch (disqualifiziert), auch wenn Silber ihn beendet, und das gilt für jedes besessene Tier, auch für Niederwild. Kojote und Schwarzwedelhirsch sind nicht besessen: Sie brauchen ihre übliche Munition, und Silber auf sie ist unethisch. Schalte „Saisonale Events spielen“ aus, um ab deiner nächsten Jagd die normalen Tiere zu jagen. Im Multiplayer gilt die Einstellung des Gastgebers.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Ereignis läuft: {0}, in {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>allen Revieren</value></data>

@@ -1,0 +1,143 @@
+@inject ISeasonalEventsService Events
+@inject IMissionsService Missions
+@inject HostMode Mode
+@inject ModalService Modal
+
+@* the window of the running event (docs/launcher.md#seasonal-events): the picture and intro, the lanterns and the community bar, the player's own bar, the event missions, the leaderboard and its store items *@
+<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="event-title">
+    @if (panel is null) { <div class="loading"></div> }
+    else
+    {
+        @* the window as the original lays it out: the picture is the header, our intro sits on its lower part, everything else is on a light page *@
+        <header class="hero">
+            <AssetSlot Name="@panel.Background" Width="1000" Height="701" Class="art" />
+            <button type="button" class="close" aria-label="@L["Alert.Close"]" @onclick="Modal.Close">&times;</button>
+            <div class="intro">
+                <h1 id="event-title" class="visually-hidden">@panel.Title</h1>
+                <p class="until">@L["Events.Until", panel.End.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)]</p>
+                @if (panel.Campaign is { } c) { <p>@L["Events.Rule", c.Qualify.ToString("N0")]</p> }
+            </div>
+        </header>
+        <div class="content">
+            @if (panel.Campaign is { } campaign)
+            {
+                <section class="community" aria-label="@L["Events.CommunityTitle"]">
+                    <ol class="tiers">
+                        @foreach (var t in campaign.Tiers)
+                        {
+                            var tip = L["Events.TierTip", t.Level, t.Min.ToString("N0"), t.Em.ToString("N0")].Value;
+                            var label = t.Reached ? $"{tip} ({L["Events.TierReached"]})" : tip;
+                            <li class="tier @(t.Reached ? "reached" : "")" data-tip="@tip">
+                                <AssetSlot Name="@t.Trophy" Width="128" Height="128" />
+                                <span class="min">@t.Min.ToString("N0")</span>
+                                <span class="em">+@t.Em.ToString("N0") em$</span>
+                                <span class="visually-hidden">@label</span>
+                            </li>
+                        }
+                    </ol>
+                    <div class="bar" role="progressbar" aria-valuenow="@(Fmt.Num(Fill(campaign), "0.##"))" aria-valuemin="0" aria-valuemax="100">
+                        <i style="width:@(Fmt.Num(Fill(campaign), "0.##"))%"></i>
+                        <p class="line">@(Next(campaign) is { } next ? L["Events.CommunityLine", campaign.Community.ToString("N0"), (next.Min - campaign.Community).ToString("N0")] : L["Events.AllReached"])</p>
+                    </div>
+                </section>
+                <section class="own" aria-labelledby="event-bring">
+                    <h2 id="event-bring">@L["Events.Bring"]</h2>
+                    <div class="bar" role="progressbar" aria-valuenow="@Own(campaign)" aria-valuemin="0" aria-valuemax="100">
+                        <i style="width:@(Own(campaign))%"></i>
+                        <p class="line">@(campaign.Qualified ? L["Events.Qualified"] : L["Events.OwnScore", campaign.Own.ToString("N0"), (campaign.Qualify - campaign.Own).ToString("N0")])</p>
+                    </div>
+                    <p class="note">@L["Events.Ammo"]</p>
+                </section>
+            }
+            @if (panel.Missions.Count > 0)
+            {
+                <section class="missions" aria-labelledby="event-missions">
+                    <h2 id="event-missions" class="title">@L["Events.Missions"]</h2>
+                    @foreach (var m in panel.Missions)
+                    {
+                        <article class="mission">
+                            <h3>@m.Mission.Name <span class="count">@m.Done / @m.Mission.Objectives.Count</span></h3>
+                            @if (m.Mission.Description.Length > 0) { <p class="desc">@m.Mission.Description</p> }
+                            <h4>@L["Mis.Objectives"]</h4>
+                            <ol class="objectives">@foreach (var o in m.Mission.Objectives) { <li class="@(o.Done ? "done" : "")"><input type="checkbox" disabled checked="@o.Done" /> @o.Title</li> }</ol>
+                            <h4>@L["Mis.Rewards"]</h4>
+                            <ul class="rewards">
+                                @foreach (var r in m.Rewards)
+                                {
+                                    <li class="reward @r.Kind">
+                                        @if (RewardSlot(r) is { } slot) { <AssetSlot Name="@slot" Width="24" Height="24" /> } else { <span class="dot" aria-hidden="true"></span> }
+                                        <span>@(r.Kind is "gm" or "em" ? $"{r.Amount} {r.Kind}$" : r.Name)</span>
+                                    </li>
+                                }
+                            </ul>
+                            @if (m.Mission.State == "available") { <button type="button" class="btn btn-primary" @onclick="() => Activate(m.Mission.Id)">@L["Mis.Activate"]</button> }
+                        </article>
+                    }
+                </section>
+            }
+            @if (panel.Campaign is { } c2)
+            {
+                <section class="board" aria-labelledby="event-board">
+                    <h2 id="event-board" class="title"><button type="button" class="toggle" aria-expanded="@(boardOpen ? "true" : "false")" aria-controls="event-rows" @onclick="() => boardOpen = !boardOpen"><span class="chevron @(boardOpen ? "open" : "")" aria-hidden="true">&#9662;</span> @L["Events.Board"]</button></h2>
+                    @if (boardOpen)
+                    {
+                        <ol id="event-rows">
+                            @foreach (var row in c2.Leaderboard.Rows)
+                            {
+                                <li class="row @(row.Rank == c2.Leaderboard.Rank ? "own" : "")" value="@row.Rank">
+                                    <span class="n">@row.Rank</span>
+                                    <AssetSlot Name="@(row.Avatar ?? "avatar-default")" Width="50" Height="50" Class="avatar" />
+                                    <a href="/profile/@row.Handle" @onclick="Modal.Close">@row.Handle</a>
+                                    <span class="count">@L["Events.Hogs", row.Count.ToString("N0")]</span>
+                                </li>
+                            }
+                        </ol>
+                        @if (c2.Leaderboard.Rank is null) { <p class="rank">@L["Events.NoRank"]</p> }
+                        else if (c2.Leaderboard.Rows.All(r => r.Rank != c2.Leaderboard.Rank)) { <p class="rank">@L["Events.YourRank", c2.Leaderboard.Rank]</p> }
+                    }
+                </section>
+            }
+            @if (panel.Items.Count > 0)
+            {
+                <section class="items" aria-labelledby="event-items">
+                    <h2 id="event-items" class="title">@L["Events.Items"]</h2>
+                    <p>@foreach (var i in panel.Items) { <a href="/store/item/@i.Id" @onclick="Modal.Close">@i.Name</a> }</p>
+                </section>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    EventPanelData? panel;
+    bool boardOpen = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        panel = await Events.PanelAsync();
+        if (panel is null) Modal.Close(); // the event ended or the player opted out while the banner was shown
+    }
+
+    async Task Activate(int id)
+    {
+        await Missions.ActivateAsync(id);
+        panel = await Events.PanelAsync();
+    }
+
+    static CampaignTier? Next(EventCampaign c) => c.Tiers.FirstOrDefault(t => !t.Reached);
+
+    /// <summary>The community bar in percent: each level reached is one equal share of the bar, plus the part of the next share the hogs between the last level and the next one make.</summary>
+    static double Fill(EventCampaign c)
+    {
+        var reached = c.Tiers.Count(t => t.Reached);
+        var share = 100.0 / c.Tiers.Length;
+        if (Next(c) is not { } next) return 100;
+        var from = reached > 0 ? c.Tiers[reached - 1].Min : 0;
+        return reached * share + share * Math.Clamp((double)(c.Community - from) / (next.Min - from), 0, 1);
+    }
+
+    static int Own(EventCampaign c) => Math.Clamp((int)Math.Round(100.0 * c.Own / c.Qualify, MidpointRounding.AwayFromZero), 1, 100);
+
+    /// <summary>An item is drawn with the host's own item slot (the store's and the inventory's, <see cref="HostMode.ItemSlot"/>), whatever slot the server names; the trophy has the server's.</summary>
+    string? RewardSlot(MissionReward r) => r.Kind == "item" && r.ItemId is { } id ? Mode.ItemSlot(id) : r.Slot;
+}
