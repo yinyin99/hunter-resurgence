@@ -121,8 +121,6 @@ public sealed partial class State
             if (activated.Count > 0)
                 yield return $"  {(apply ? "activated" : "would activate")} account {h.Account}, so that nobody is locked out: missions {string.Join(", ", activated)}";
         }
-        if (apply && moved > 0)
-            DropBoards();
         yield return $"{(apply ? "moved" : "would move")} {moved} harvests (gm$ {gmsStay} stay with the harvesters, none are moved), {(apply ? "reopened" : "would reopen")} {reopenedTotal} mission objectives; kept {kept} second harvests"
             + (failed > 0 ? $"; {failed} failed and undone" : "") + (apply ? "" : " (dry run: nothing written, --apply writes)");
     }
@@ -184,6 +182,8 @@ public sealed partial class State
             page["score_type"] = type ?? "";
         }
         theirs.Exec("UPDATE harvests SET body = ? WHERE account_id = $a AND kill_id = ?", Py.Dumps(page), kill);
+        Aggregates.Rebuild(con, h.Account);  // the harvester loses the kill, its shooter holds it
+        Aggregates.Rebuild(con, to);
         var balance = theirs.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = 'gm'");
         theirs.Exec("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids) VALUES ($a, ?, 'gm', 0, ?, ?, '[]')",
                     (long)Clock(), balance is { } b && Dbl(b) is { } d ? d : 0.0, $"CSS Reward (Animal Id: {kill})");  // paid to the harvester: a 0 row, so that `rescore` does not pay it again

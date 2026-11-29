@@ -392,8 +392,8 @@ public sealed partial class State
                 con.Exec("UPDATE trophies SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(row), r[0]);
                 found++;
             }
+        Aggregates.Rebuild(con, account);  // a hidden harvest leaves the boards at once, and the next best takes its place
         con.Commit();
-        DropBoards();  // a hidden harvest leaves the boards at once
         return found > 0 ? 200 : 404;
     }
 }

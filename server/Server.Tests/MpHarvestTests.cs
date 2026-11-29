@@ -414,6 +414,11 @@ public class MpHarvestTests : StateTestBase
         Assert.Equal(("disqualify", (string?)"not_silver_on_possessed", (string?)"coat"), (line.Change, line.Reason, line.Basis));
         Assert.True(line.Board && line.Top10 == line.BoardRows);  // the shooter's buck holds rows of the boards, each in the top 10
         Assert.Equal(0, state.Rescore(GUEST, dryRun: true).Single().Rescored);  // the rescore leaves it, as a disqualified harvest
+        using (var con = state.Store.Open())
+            Assert.True((long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", GUEST)! > 0);  // stored for the shooter with the harvest
+        Assert.Single(state.JudgeKills(GUEST, dryRun: false));  // the apply disqualifies it
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", GUEST));  // and the kill leaves the boards in the same transaction
     }
 }
 

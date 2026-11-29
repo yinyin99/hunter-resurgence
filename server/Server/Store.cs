@@ -17,7 +17,7 @@ public sealed class Store
          "missions", "mission_prefs", "mission_rollbacks", "challenges", "daily_missions", "own_limit_removals", "unethical_kills", "harvest_links", "purchases"];
 
     /// <summary>PRAGMA user_version of the schema below. A change adds a step to Migrate and raises this.</summary>
-    public const int Version = 53;
+    public const int Version = 54;
 
     const string A = "account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE";
 
@@ -468,8 +468,12 @@ public sealed class Store
     public List<Season> Seasons()
     {
         using var con = Open();
-        return [.. con.Rows("SELECT no, start, end FROM seasons ORDER BY no").Select(r => new Season((long)r[0], (long)r[1], r[2] as long?))];
+        return SeasonsOf(con);
     }
+
+    /// <summary>The same on a connection the caller has open (the aggregates of a harvest read it in the harvest's transaction).</summary>
+    internal static List<Season> SeasonsOf(Db con) =>
+        [.. con.Rows("SELECT no, start, end FROM seasons ORDER BY no").Select(r => new Season((long)r[0], (long)r[1], r[2] as long?))];
 
     /// <summary>The number of the season the Unix time falls in: the stored one it lies in; a time before the first starts is in the first, a time after the current one's start in the current.</summary>
     public static long SeasonAt(IReadOnlyList<Season> seasons, long ts) =>
@@ -706,6 +710,7 @@ public sealed class Store
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once
         if (version < Version)
             con.Script($"PRAGMA user_version = {Version}");
         con.Commit();
@@ -864,6 +869,7 @@ public sealed class Store
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
+        Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
         con.Commit();
     }
 
@@ -894,6 +900,7 @@ public sealed class Store
         con.Exec("INSERT INTO banned_steam (steam_id64, ts, reason, lifted_ts) VALUES (?1, ?2, ?3, NULL) ON CONFLICT (steam_id64) DO UPDATE SET ts = ?2, reason = ?3, lifted_ts = NULL", steamId64, at, reason);
         con.Exec("UPDATE accounts SET banned = 1 WHERE steam_id64 = ?", steamId64);
         var account = con.Scalar("SELECT id FROM accounts WHERE steam_id64 = ?", steamId64) as long?;
+        if (account is { } banned) Aggregates.Rebuild(con, banned);  // a banned account is on no board
         con.Commit();
         return account;
     }
@@ -905,6 +912,7 @@ public sealed class Store
         con.Begin();
         var lifted = con.Exec("UPDATE banned_steam SET lifted_ts = ?2 WHERE steam_id64 = ?1 AND lifted_ts IS NULL", steamId64, at) > 0;
         lifted |= con.Exec("UPDATE accounts SET banned = 0 WHERE steam_id64 = ? AND banned = 1", steamId64) > 0;
+        if (con.Scalar("SELECT id FROM accounts WHERE steam_id64 = ?", steamId64) is long unbanned) Aggregates.Rebuild(con, unbanned);
         con.Commit();
         return lifted;
     }

@@ -260,7 +260,7 @@ public static class HuntersApi
                     return SeasonOf(ctx) is not { } season ? NoSuchSeason()
                         : Json(200, new JsonObject
                         {
-                            ["boards"] = new JsonArray([.. state.Boards(kind == "range", season).Select(b => (JsonNode?)new JsonObject
+                            ["boards"] = new JsonArray([.. state.Boards.Tops(kind == "range", season, OverviewTop).Select(b => (JsonNode?)new JsonObject
                             {
                                 ["species"] = b.Key, ["name"] = state.BoardName(b.Key), ["top"] = new JsonArray([.. b.Value.Take(OverviewTop).Select(r => (JsonNode?)RowJson(r))]),
                             })]),
@@ -292,16 +292,16 @@ public static class HuntersApi
             {
                 if (kind is not ("score" or "range")) return Json(404, new JsonObject { ["error"] = "no such board" });
                 if (SeasonOf(ctx) is not { } season) return NoSuchSeason();
-                var all = state.Boards(kind == "range", season).GetValueOrDefault(species) ?? [];
-                var top = Math.Min(all.Count, State.BoardTop);
+                var top100 = state.Boards.Rows(kind == "range", season, species, 0, State.BoardTop);
+                var top = top100.Count;
                 var pages = Math.Max(1, (top + SpeciesPage - 1) / SpeciesPage);
                 var page = Math.Min(int.TryParse(ctx.Request.Query["page"], out var p) && p > 1 ? p : 1, pages);
-                var (from, count) = State.Window(SignedIn(ctx) is { } me ? all.FirstOrDefault(r => r.Account == me)?.Rank ?? 0 : 0);
+                var (from, count) = State.Window(SignedIn(ctx) is { } me ? state.Boards.Place(kind == "range", season, species, me)?.Rank ?? 0 : 0);
                 return Json(200, new JsonObject
                 {
                     ["page"] = page, ["pages"] = pages,
-                    ["rows"] = new JsonArray([.. all.Take(top).Skip((page - 1) * SpeciesPage).Take(SpeciesPage).Select(r => (JsonNode?)RowJson(r))]),
-                    ["around"] = new JsonArray([.. all.Skip(from).Take(count).Select(r => (JsonNode?)RowJson(r))]),
+                    ["rows"] = new JsonArray([.. top100.Skip((page - 1) * SpeciesPage).Take(SpeciesPage).Select(r => (JsonNode?)RowJson(r))]),
+                    ["around"] = new JsonArray([.. state.Boards.Rows(kind == "range", season, species, from, count).Select(r => (JsonNode?)RowJson(r))]),
                 });
             })
             .WithName("SpeciesBoard").WithSummary("One page of the top 100 of a species' score or range board")
@@ -314,7 +314,7 @@ public static class HuntersApi
                 if (kind is not ("score" or "range")) return Json(404, new JsonObject { ["error"] = "no such board" });
                 if (SignedIn(ctx) is not { } account) return SignedOut;
                 if (SeasonOf(ctx) is not { } season) return NoSuchSeason();
-                return (state.Boards(kind == "range", season).GetValueOrDefault(species) ?? []).FirstOrDefault(r => r.Account == account) is { } row
+                return state.Boards.Place(kind == "range", season, species, account) is { } row
                     ? Json(200, RowJson(row)) : Json(404, new JsonObject { ["error"] = "not ranked" });
             })
             .WithName("SpeciesBoardMe").WithSummary("The signed-in hunter's place on a species' board")
