@@ -163,8 +163,10 @@ public static class Restorer
         var account = AccountObject(exists ? store.AccountJson(current) : state.NewAccount(current, handle), model, finalId, handle, avatarUrl, picture);
         var report = "";
         State.Unpacking? pictures = null;
+        var itemsWritten = false;
         void Write(Db con)
         {
+            itemsWritten = !merge && (fill is null || con.Scalar("SELECT 1 FROM items WHERE account_id = $a") is null);  // the same test as Rows' `empty` for the items
             pictures = state.PreparePictures(con, read, hashes, replace: fill is null && !merge, keepFiles: fill is not null || merge);
             report = merge ? Merge(con, model, read.Report, sha, pictures.Report) : Rows(con, model, avatarUrl.EndsWith("/" + State.ImportedAvatar, StringComparison.Ordinal) ? read.Report with { Warnings = [.. read.Report.Warnings.Where(w => !w.StartsWith("the avatar picture address matches no avatar", StringComparison.Ordinal))] } : read.Report,
                           finalId, handle, exists, sha, backup, pictures.Report, avatarUrl, state.StartItems(), fill, state);  // the importer warns of an address that is no stock avatar; a stored picture is no default
@@ -200,7 +202,10 @@ public static class Restorer
             throw;
         }
         using (var con = store.Open(finalId))  // a community server's value is computed from the restored statistics
+        {
             state.UpdateHunterscore(con, finalId);
+            if (itemsWritten) State.LogEquipped(con, "restore");  // after the commit: a restore that rolled back wrote no slot
+        }
         if (state.Online) state.BackfillLodges(finalId);  // a community server: the restore brings lodge items, not the lodges
         var before = Path.Combine(dataDir, "restores", current.ToString());
         if (finalId != current && Directory.Exists(before))  // zips kept for review under the old id follow the account

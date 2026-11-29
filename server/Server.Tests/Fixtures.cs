@@ -35,6 +35,16 @@ public static class Fixtures
         Directory.Delete(dir, true);
     }
 
+    /// <summary>The console lines `act` writes (the console is process-wide: the calling class is in the "ProcessState" collection).</summary>
+    public static List<string> ConsoleLines(Action act)
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try { act(); }
+        finally { Console.SetOut(old); }
+        return [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
+    }
+
     public static JsonObject TEST_LURE => O("""
         {"id": 19, "name": "Test Lure", "description": "Draws deer.", "define": "TEST_LURE",
          "type": 4, "group": 13, "cat": 4, "client_type": 4, "image": "caller_test_lure", "variationname": null,

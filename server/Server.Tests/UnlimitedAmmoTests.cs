@@ -6,6 +6,7 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>`unlimited_ammo`: the connect carries the game's unlimited-ammo service, every hunt starts with every owned ammunition full, a cloned box is full with a guid of its own (never past its stack size, never twice for a placeholder),
 /// and no ammunition is sold. Off: ammunition is an item like any other. Item 77 is an ammunition (a box of 10) that is not the free kit's; 19 is a lure.</summary>
+[Collection("ProcessState")]  // a test captures the console
 public class UnlimitedAmmoTests : StateTestBase
 {
     const long Ammo = 77;
@@ -99,6 +100,23 @@ public class UnlimitedAmmoTests : StateTestBase
 
     /// <summary>The slot and units of each row of the ammunition the connect lists, by guid.</summary>
     string Shown() => string.Join(" ", Items().Select(kv => kv.Value!).Where(i => (long)i["item_id"]! == Ammo).Select(i => $"{i["slot"]}:{i["units"]}"));
+
+    [Fact]
+    public void TheStartLineCountsTheAmmunitionTheLaunchPutsInTheWeaponsAmmunitionSlot()
+    {
+        Make(true);
+        using (var con = state.Store.Open(ME))
+            PlayerRows.AddItem(con, 900, 78, 2, null, new JsonObject());  // the rifle, equipped; the launch gives its ammunition a box and equips a copy in slot 8
+        long before;
+        using (var con = state.Store.Open(ME))
+            before = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, 23)")!;
+        var lines = ConsoleLines(() => state.NoteLaunch(ME, "start=100&reserve=2"u8.ToArray()));
+        long after;
+        using (var con = state.Store.Open(ME))
+            after = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, 23)")!;
+        Assert.True(after > before);  // the ammunition is equipped now
+        Assert.Contains($"loadout applied at start: account {ME} loadout none items {after}", lines);
+    }
 
     [Fact]
     public void NoEventChangesAHiddenStackAndALoadoutNamingItAddsNoRowLaunchAfterLaunch()

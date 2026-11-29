@@ -204,6 +204,7 @@ public sealed partial class State
         var updates = new JsonArray(con.Rows("SELECT id, body FROM pending WHERE account_id = $a ORDER BY id").Select(r => JsonNode.Parse((string)r[1])).ToArray());
         con.Exec("DELETE FROM pending WHERE account_id = $a");
         var huntEvent = HuntEvent(con);  // the heartbeat's events are the latest hunt's
+        var equippedMoved = false;  // an item moved in or out of an equipped slot: one line for the heartbeat (#932)
         foreach (var node in events)
         {
             if (node is not JsonObject e) continue;
@@ -289,10 +290,14 @@ public sealed partial class State
                 }), placed);
             }
             else if (Is(e["event"], 8) && ItemGuid(e["item"]) is { } moved && Py.IsInt(e["slot"]))
+            {
+                var was = con.Scalar($"SELECT slot FROM items WHERE account_id = $a AND guid = ? AND {Shown}", moved);
                 // a slot other than 23 is a pick-up: the item keeps no placement
                 con.Exec("UPDATE items SET slot = ?1, metadata = CASE WHEN ?1 = 23 THEN metadata"
                          + $" ELSE json_remove(metadata, '$.__position', '$.__direction', '$.__reserve') END WHERE account_id = $a AND guid = ?2 AND {Shown}",
                          e["slot"], moved);
+                equippedMoved |= was is long before && (Equips(before) || Equips(Py.L(e["slot"])));
+            }
             else if (Is(e["event"], 33))
                 MoveUnits(con, e);
             else if (Is(e["event"], 3))
@@ -334,6 +339,8 @@ public sealed partial class State
             }
             mission(con, e, updates);
         }
+        if (equippedMoved)
+            LogEquipped(con, "move");
         con.Commit();
         return updates;
     }
@@ -2431,10 +2438,22 @@ public sealed partial class State
         using var con = Con(account);
         var cloned = JsonNode.Parse(form.TryGetValue("clonedItems", out var c) ? c[0] : "[]")!.AsArray();
         var fresh = MoveMultiple2(con, mapping, cloned, CloneBox);
+        if (mapping.Count > 0)
+            LogEquipped(con, "inventory-save");
         if (fresh is not null)
             Console.WriteLine($"inventory of account {account}: ammunition boxes cloned, guids {string.Join(", ", fresh.Select(kv => $"{kv.Key} -> {kv.Value}"))}");
         return Py.DumpBytes(fresh);
     }
+
+    /// <summary>An equipped slot: not the lodge (0) and not a placed item (<see cref="PLACED_SLOT"/>).</summary>
+    static bool Equips(long slot) => slot != 0 && slot != PLACED_SLOT;
+
+    /// <summary>The items the account has equipped, inside its transaction.</summary>
+    internal static long EquippedCount(Db con) => Convert.ToInt64(con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, ?)", PLACED_SLOT));
+
+    /// <summary>One line for a write of the equipped slots that is not a launch's loadout (#932): the account, where the write came from (`inventory-save`, `move`, `restore`) and how many items are equipped after it. No item, no handle.</summary>
+    internal static void LogEquipped(Db con, string source) =>
+        Console.WriteLine($"equipped set changed: account {con.Account} source {source} items {EquippedCount(con)}");
 
     /// <summary>The heartbeat events a hunt's statistics are made of: hit, harvest, spot, track, miss, pickup, shed antler.</summary>
     static readonly long[] HuntEvents = [1, 3, 11, 12, 21, 24, 36];
@@ -2522,9 +2541,11 @@ public sealed partial class State
         MissionLaunch(con, tent is null && !hostTent ? location : null);  // a tent is no lodge: no `Start at` objective
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");
-        ApplyLoadout(con, Form1(form, "loadout_id"));
+        var applied = ApplyLoadout(con, Form1(form, "loadout_id"));
         RefillAmmo(con);
+        var equipped = EquippedCount(con);  // after the ammunition the launch puts in the weapons' ammunition slots
         con.Commit();
+        Console.WriteLine($"loadout applied at start: account {account} loadout {applied?.ToString() ?? "none"} items {equipped}");
         if (closed)
             UpdateHunterscore(con, account);
     }
