@@ -28,6 +28,31 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(typeof(GameFolderModal), Services.GetRequiredService<ModalService>().Type);
     }
 
+    // #654: the old connection setup is offered only where the player kit exists (not on the website, nor in a launcher without it), and saved with the other settings
+    [Fact]
+    public void WithoutTheKitThereIsNoOldConnectionBox() => Assert.Empty(Render<GameSettingsModal>().FindAll("#old_connection"));
+
+    [Fact]
+    public async Task WithTheKitTheOldConnectionBoxIsOfferedAndSaved()
+    {
+        Services.AddSingleton<IKitService>(new WithKit());
+        var cut = Render<GameSettingsModal>();
+        Assert.False(cut.Find("#old_connection").HasAttribute("checked"));
+        cut.Find("#old_connection").Change(true);
+        cut.Find(".btn-primary").Click();
+        Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.OldConnection);
+    }
+
+    sealed class WithKit : IKitService
+    {
+        public bool Available => true;
+        public string? Problem => null;
+        public Task<KitPlan?> StartAsync() => Task.FromResult<KitPlan?>(null);
+        public KitPlan Plan() => throw new NotSupportedException();
+        public Task<Result> SetUpAsync() => Task.FromResult(Result.Success);
+        public Task<Result> RemoveAsync() => Task.FromResult(Result.Success);
+    }
+
     // #810: Borderless (the default) runs at the screen's size, so the resolution list shows only in the other modes
     [Fact]
     public void TheResolutionListShowsOnlyOutsideBorderless()

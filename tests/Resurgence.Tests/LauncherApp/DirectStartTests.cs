@@ -1,0 +1,270 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
+using Resurgence.Launcher;
+using Resurgence.Services;
+using Resurgence.Services.Mocks;
+
+namespace Resurgence.Tests.LauncherApp;
+
+/// <summary>The direct connection (docs/launcher.md#direct-connection): the decision at each start, the fallback to the player kit, the remote switch and the failure mark.</summary>
+public class DirectStartTests
+{
+    const string Canonical = "game.example.test", Host = "play.example.test";
+    static readonly DateTimeOffset T0 = new(2026, 11, 1, 12, 0, 0, TimeSpan.Zero);
+    static readonly MockLauncherBridge Rest = new(NullLogger<MockLauncherBridge>.Instance);
+
+    /// <summary>A PC with the known exe, the server's name announced and the player kit set up; what each start did is in <see cref="Starts"/>.</summary>
+    sealed class Pc : IDisposable
+    {
+        readonly TempDir dir = new("direct-");
+        public readonly Prefs Prefs = new() { DirectHost = Host };
+        public DateTimeOffset Now = T0;
+        public bool Kit = true;
+        public bool HostsBlock = true;
+        public string? Sha = LogLock.Known.ExeSha256;
+        public string Version = "1.0.0";
+        /// <summary>"kit" or "direct:&lt;name&gt;" for each start.</summary>
+        public readonly List<string> Starts = [];
+        /// <summary>The game's arguments of each start.</summary>
+        public readonly List<string> Args = [];
+        public Func<GameStart> Direct = () => new(Exited(0));
+        public readonly string Exe;
+        public readonly RunHistory History;
+
+        public Pc()
+        {
+            Exe = Path.Combine(dir.Path, "client.exe");
+            // the archive set, so that the install check passes
+            for (var i = 0; i < 12; i++)
+                foreach (var ext in new[] { ".arc", ".tab" }) Files.Touch(Path.Combine(dir.Path, "game", "archives", $"pc{i}{ext}"));
+            File.WriteAllText(Exe, "");
+            History = new(Path.Combine(dir.Path, "runs.json"));
+        }
+
+        public string Folder => dir.Path;
+        public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock);
+
+        public LauncherBridge Bridge(ProblemReporter? reports = null) => new(() => new(dir.Path, Exe), Rest, _ => false, i => { Starts.Add("kit"); Args.Add(i.Arguments); return Exited(0); }, LauncherFakes.Signed, null,
+            poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => false, direct: Mode(),
+            startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); return Direct(); });
+
+        public void Dispose() => dir.Dispose();
+    }
+
+    /// <summary>A game that has exited with <paramref name="code"/> after showing a window.</summary>
+    static GameProcess Exited(int code) => new(() => true, () => code);
+
+    [Fact]
+    public async Task ADirectStartWithoutTheHostsBlockTurnsTheCrashReporterOff()
+    {
+        using var pc = new Pc { HostsBlock = false };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.StartsWith(LauncherBridge.NoCrashReports + " /connect:srv://x ", pc.Args[^1]);
+        await b.WhenGameExitsAsync();
+        Assert.True(pc.History.Load()[^1].CrashReporterOff);
+
+        // with the block in place its reports reach the server through the forwarder: kept
+        pc.HostsBlock = true;
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.StartsWith("/connect:srv://x ", pc.Args[^1]);
+        await b.WhenGameExitsAsync();
+        Assert.False(pc.History.Load()[^1].CrashReporterOff);
+
+        // a kit start never changes it, block or not
+        pc.HostsBlock = false;
+        pc.Prefs.OldConnection = true;
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
+        Assert.DoesNotContain(LauncherBridge.NoCrashReports, pc.Args[^1]);
+    }
+
+    [Fact]
+    public async Task ADirectStartPointsTheGameAtTheAnnouncedNameAndRecordsIt()
+    {
+        using var pc = new Pc();
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.False(exit!.DirectFailed);
+        var run = Assert.Single(pc.History.Load());
+        Assert.Equal(("direct", "applied"), (run.Connection, run.HostPatch));
+    }
+
+    [Fact]
+    public async Task ARefusedDirectStartWithTheKitSetUpStartsWithTheKitAtOnceAndRemembersIt()
+    {
+        using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(("kit", "refused: place 3 holds other values"), (pc.History.Load()[^1].Connection, pc.History.Load()[^1].HostPatch));
+        // the next start uses the kit without trying
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "kit", "kit"], pc.Starts);
+    }
+
+    [Fact]
+    public async Task ARefusedDirectStartWithoutTheKitFailsAndSendsAReport()
+    {
+        using var pc = new Pc { Kit = false, Direct = () => new(null, "the game's built-in host name is not game_web_host") };
+        pc.Prefs.ReportConsent = "auto";
+        var reports = Path.Combine(pc.Folder, "reports");
+        var diagnostics = new Diagnostics(() => new(pc.Folder, pc.Exe), [], "1.0.0", pc.History.Load, reports, () => [], () => [], () => [], _ => [], dumps: _ => [], popups: _ => []);
+        var b = pc.Bridge(new ProblemReporter(diagnostics, pc.Prefs, () => { }));
+        Assert.Equal("Launch.Unsupported", b.StartGame("srv://x").Error);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        Assert.Null(pc.Prefs.DirectFailed); // without the kit there is nothing else to use
+        var run = Assert.Single(pc.History.Load());
+        Assert.Equal(("direct", "refused: the game's built-in host name is not game_web_host", false), (run.Connection, run.HostPatch, run.WindowSeen));
+        // the report is built (and sent) by itself, off the start's thread
+        string? zip = null;
+        for (var i = 0; i < 1000 && (zip = Directory.Exists(reports) ? Directory.GetFiles(reports, "*.zip").FirstOrDefault() : null) is null; i++) await Task.Delay(10);
+        using var z = ZipFile.OpenRead(zip!);
+        using var json = new StreamReader(z.GetEntry("report.json")!.Open());
+        Assert.Contains("\"trigger\": \"patch\"", json.ReadToEnd());
+    }
+
+    [Fact]
+    public void TheSwitchOffThePrefOrAnUnknownExeUseTheKit()
+    {
+        using var off = new Pc();
+        off.Prefs.DirectHost = null;
+        using var pref = new Pc();
+        pref.Prefs.OldConnection = true;
+        using var unknown = new Pc { Sha = new string('0', 64) };
+        using var unreadable = new Pc { Sha = null };
+        foreach (var pc in new[] { off, pref, unknown, unreadable })
+        {
+            Assert.True(pc.Bridge().StartGame("srv://x").Ok);
+            Assert.Equal(["kit"], pc.Starts);
+        }
+        // a launcher without the direct connection starts as before
+        using var none = new Pc();
+        var plain = new LauncherBridge(() => new(none.Folder, none.Exe), Rest, _ => false, _ => { none.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, startWithSteam: () => false);
+        Assert.True(plain.StartGame("srv://x").Ok);
+        Assert.Equal(["kit"], none.Starts);
+    }
+
+    [Fact]
+    public async Task AnEarlyCouldNotConnectExitSendsTheNextStartToTheKit()
+    {
+        using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.True(exit!.Early);
+        Assert.True(exit.DirectFailed);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        // a kit start's exit marks nothing
+        Assert.False((await b.WhenGameExitsAsync())!.DirectFailed);
+    }
+
+    [Fact]
+    public async Task WithoutTheKitAFailedDirectStartStaysDirect()
+    {
+        using var pc = new Pc { Kit = false, Direct = () => new(Exited(DirectMode.CouldNotConnect)) };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.False((await b.WhenGameExitsAsync())!.DirectFailed); // the dialog has nothing else to offer
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
+    }
+
+    [Fact]
+    public void TheFailureMarkClearsAfter24HoursWithALauncherUpdateOrADirectSessionThatLasted()
+    {
+        using var pc = new Pc();
+        var mode = pc.Mode();
+        Assert.True(mode.Ended(DirectMode.CouldNotConnect, true, TimeSpan.FromSeconds(3)));
+        Assert.Equal("the last direct start could not connect", mode.KitReason(pc.Exe));
+        Assert.False(mode.Ended(DirectMode.CouldNotConnect, false, TimeSpan.FromSeconds(40))); // not early: no mark, and too short to clear one
+        Assert.NotNull(mode.KitReason(pc.Exe));
+
+        pc.Now = T0 + TimeSpan.FromHours(23);
+        Assert.NotNull(mode.KitReason(pc.Exe));
+        pc.Now = T0 + TimeSpan.FromHours(24);
+        Assert.Null(mode.KitReason(pc.Exe));
+        Assert.Null(pc.Prefs.DirectFailed);
+
+        pc.Now = T0;
+        mode.Fail();
+        pc.Version = "1.0.1";
+        Assert.Null(pc.Mode().KitReason(pc.Exe));
+
+        pc.Version = "1.0.0";
+        mode = pc.Mode();
+        mode.Fail();
+        Assert.False(mode.Ended(0, false, TimeSpan.FromMinutes(4)));
+        Assert.NotNull(mode.KitReason(pc.Exe));
+        Assert.False(mode.Ended(0, false, TimeSpan.FromMinutes(6)));
+        Assert.Null(mode.KitReason(pc.Exe));
+    }
+
+    [Fact]
+    public async Task TheServerAnnouncesTheNameAnAnswerWithoutItTurnsItOffAndNoAnswerKeepsTheSavedOne()
+    {
+        using var pc = new Pc();
+        var mode = pc.Mode();
+        pc.Prefs.DirectHost = null;
+        Assert.Equal<long?>(7, await InstallChecks.FetchBuild(Reply(HttpStatusCode.OK, "{\"build\": 7, \"direct_host\": \"" + Host + "\"}"), direct: mode));
+        Assert.Equal(Host, mode.Announced);
+        Assert.Null(mode.KitReason(pc.Exe));
+        // the server does not answer, or answers nothing readable: the saved name is used
+        foreach (var (code, body) in new[] { (HttpStatusCode.InternalServerError, "{}"), (HttpStatusCode.OK, "not json"), (HttpStatusCode.OK, "[1]") })
+        {
+            await InstallChecks.FetchBuild(Reply(code, body), direct: mode);
+            Assert.Equal(Host, pc.Prefs.DirectHost);
+        }
+        // a reply without the field: off
+        Assert.Equal<long?>(7, await InstallChecks.FetchBuild(Reply(HttpStatusCode.OK, "{\"build\": 7}"), direct: mode));
+        Assert.Null(pc.Prefs.DirectHost);
+        Assert.Equal("the server does not announce it", mode.KitReason(pc.Exe));
+    }
+
+    [Fact]
+    public async Task TheSetupCheckDoesNotBlockADirectStart()
+    {
+        using var pc = new Pc();
+        InstallChecks Checks(bool direct) => new(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => "Kit.NoHosts", _ => false, blocks: () => [], direct: _ => direct);
+        var ok = (await Checks(true).RunAsync(false)).Single(c => c.Id == "setup");
+        Assert.Equal(("ok", "direct"), (ok.Level, ok.Args!["connection"]));
+        var blocked = (await Checks(false).RunAsync(false)).Single(c => c.Id == "setup");
+        Assert.Equal(("block", "Kit.NoHosts", "setup"), (blocked.Level, blocked.Text, blocked.Fix));
+        // and the start goes on directly
+        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: Checks(true), startWithSteam: () => false,
+            direct: pc.Mode(), startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return new(Exited(0)); });
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+    }
+
+    [Fact]
+    public void TheReportSaysTheModeTheAnnouncedNameAndTheExeHash()
+    {
+        using var pc = new Pc();
+        var mode = pc.Mode();
+        var report = new Diagnostics(() => new(pc.Folder, pc.Exe), [], "1.0.0", () => [], Path.Combine(pc.Folder, "out"), () => [], () => [], () => [], _ => [], dumps: _ => [], popups: _ => [],
+            connection: () => mode.Describe(pc.Exe)).Build("manual");
+        using var z = ZipFile.OpenRead(report.Path);
+        string Entry(string name) { using var r = new StreamReader(z.GetEntry(name)!.Open()); return r.ReadToEnd(); }
+        Assert.Contains($"Connection of the next start: direct (the server announces it), announced host: {Host}", Entry("system.txt"));
+        var json = Entry("report.json");
+        Assert.Contains("\"connection\": \"direct\"", json);
+        Assert.Contains($"\"direct_host\": \"{Host}\"", json);
+        Assert.Contains($"\"exe_sha256\": \"{LogLock.Known.ExeSha256}\"", json);
+    }
+
+    static HttpClient Reply(HttpStatusCode code, string body) => new(new Stub(code, body)) { BaseAddress = new("https://server.example.test") };
+
+    sealed class Stub(HttpStatusCode code, string body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel) => Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(body) });
+    }
+}

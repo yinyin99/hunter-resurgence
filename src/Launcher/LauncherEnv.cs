@@ -45,6 +45,18 @@ public sealed class LauncherEnv
     /// <summary>The install check of this PC (one instance: it remembers the server's build for a few minutes).</summary>
     public InstallChecks Checks => checks ??= InstallChecks.For(this);
 
+    DirectMode? direct;
+    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up.</summary>
+    public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
+        hostsBlock: LauncherKit.HostsInPlace);
+
+    /// <summary>The next start of the game in use is direct: the server's switch is read first (<see cref="InstallChecks.ReadServerAsync"/>, at most every 5 minutes), the exe hashed off the calling thread.</summary>
+    public async Task<bool> DirectNextAsync()
+    {
+        await Checks.ReadServerAsync();
+        return Install is { } g && await Task.Run(() => Direct.KitReason(g.ClientExe) is null);
+    }
+
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 
     /// <summary>The picked folder (the install root or the exe's folder) is saved as the manual folder and the game is found again; cancelled (null) changes nothing.</summary>

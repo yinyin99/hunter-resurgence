@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Nie udało się zamknąć gry. Zakończ ją w Menedżerze zadań (karta Szczegóły) i uruchom ponownie.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Nie znaleziono gry. Sprawdź jej folder w ustawieniach.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Nie udało się uruchomić gry.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Ta kopia gry nie może połączyć się bezpośrednio z serwerem społeczności. Skonfiguruj stare połączenie, aby grać.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Uruchamianie Steama…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Uruchom bez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Uruchomiono bez Steama: osiągnięcia Steam są wyłączone w tej sesji.</value></data>
@@ -1668,6 +1669,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Zainstaluj składniki gry</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Gra zamknęła się sama, zanim zaczęło się polowanie.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Wyślij raport o problemie, a my to sprawdzimy.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Gra nie mogła połączyć się bezpośrednio z serwerem. Następne uruchomienie użyje starej konfiguracji połączenia.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Zegar komputera spieszy się o {0}: ustaw automatyczną aktualizację.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Zegar komputera spóźnia się o {0}: ustaw automatyczną aktualizację.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Plik gry został zastąpiony (często steam_api.dll lub DLL modyfikacji). Zweryfikuj pliki gry w Steam.</value></data>
@@ -1678,6 +1680,8 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folder gry nie zawiera składników do zainstalowania: zweryfikuj grę w Steamie.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Gotowe</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Użyj starej konfiguracji połączenia</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Tylko na prośbę wsparcia: gra łączy się wtedy przez konfigurację tego komputera (plik hosts, certyfikat i przekaźnik).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Zmień…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Język gry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menu i strony gry. Zmiana zadziała przy następnym uruchomieniu gry.</value></data>

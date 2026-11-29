@@ -46,7 +46,8 @@
 
     string icon => Exit.Cause switch { "blocked" => "shield-halved", "runtime" => "download", "closed" => Exit.ClockAhead is null ? "bug" : "clock", "crash" => "bug", _ => "triangle-exclamation" };
     string message => Exit.Cause switch { "steam" => "Exit.Steam", "blocked" => "Exit.Blocked", "runtime" => "Exit.Runtime", "dll" => "Exit.Dll", "closed" => "Exit.Closed", _ => "Exit.Crash" };
-    string? how => Exit.Display is not null ? null : Exit.Cause switch
+    // a direct start that could not connect: the next start uses the old connection setup (docs/launcher.md#direct-connection)
+    string? how => Exit.DirectFailed ? L["Exit.DirectFailed"].Value : Exit.Display is not null ? null : Exit.Cause switch
     {
         "blocked" => L["Exit.BlockedHow"].Value,
         "closed" when Exit.ClockAhead is { } off => L[off > TimeSpan.Zero ? "Exit.ClockAhead" : "Exit.ClockBehind", Difference(off.Duration())].Value,

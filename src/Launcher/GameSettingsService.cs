@@ -36,7 +36,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         g ??= GameFiles.DefaultGraphics();  // the game never writes this file: Save creates it
         // the options file is optional: without it the contextual help switch is simply not offered
         var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
-        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam };
+        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, OldConnection = prefs.OldConnection };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
         return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb()));
     }
@@ -98,6 +98,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             prefs.GameSettingsSaved = true;
             prefs.DisplayMode = options.Display;
             prefs.StartWithSteam = options.StartWithSteam;
+            prefs.OldConnection = options.OldConnection;
             savePrefs();
             return Task.FromResult(Result.Success);
         }

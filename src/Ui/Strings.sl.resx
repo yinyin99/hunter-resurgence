@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Igre ni bilo mogoče zapreti. Končajte jo v upravitelju opravil (zavihek Podrobnosti) in zaženite znova.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Igre ni bilo mogoče najti. Preverite njeno mapo v nastavitvah.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Igre ni bilo mogoče zagnati.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Ta kopija igre se ne more neposredno povezati s strežnikom skupnosti. Za igranje nastavite staro povezavo.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Zagon Steama …</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Zaženi brez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Zagnano brez Steama: Steamovi dosežki so v tej seji izklopljeni.</value></data>
@@ -1668,6 +1669,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Namesti komponente igre</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Igra se je zaprla sama, preden se je lov začel.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Pošljite poročilo o težavi, da si lahko ogledamo.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Naslednji zagon uporabi staro nastavitev povezave.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ura vašega računalnika prehiteva za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ura vašega računalnika zaostaja za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Datoteka igre je bila zamenjana (pogosto steam_api.dll ali DLL modifikacije). Preverite datoteke igre v Steamu.</value></data>
@@ -1678,6 +1680,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Uporabi staro nastavitev povezave</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Samo kadar to zahteva podpora: igra se takrat poveže prek nastavitve tega računalnika (datoteka hosts, potrdilo in posredovalnik).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniji in strani igre. Velja ob naslednjem zagonu igre.</value></data>

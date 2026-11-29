@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Spillet kunne ikke lukkes. Avslutt det i Oppgavebehandling (Detaljer-fanen), og start på nytt.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Fant ikke spillet. Sjekk mappen i innstillingene.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spillet kunne ikke startes.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Denne kopien av spillet kan ikke koble direkte til fellesskapsserveren. Sett opp den gamle tilkoblingen for å spille.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Starter Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start uten Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startet uten Steam: Steam-prestasjoner er av i denne økten.</value></data>
@@ -1668,6 +1669,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installer spillets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spillet lukket seg av seg selv før jakten startet.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send en problemrapport så vi kan ta en titt.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Spillet kunne ikke koble direkte til serveren. Neste start bruker det gamle tilkoblingsoppsettet.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Klokken på PC-en er {0} foran: sett den til å oppdateres automatisk.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Klokken på PC-en er {0} bak: sett den til å oppdateres automatisk.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spillfil ble erstattet (ofte steam_api.dll eller DLL-en til en mod). Bekreft spillfilene i Steam.</value></data>
@@ -1678,6 +1680,8 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Bruk det gamle tilkoblingsoppsettet</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bare når kundestøtte ber om det: spillet kobler da til gjennom oppsettet på denne PC-en (hosts-fil, sertifikat og videresender).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Endre…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spillets menyer og sider. Gjelder fra neste spillstart.</value></data>

@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Hru se nepodařilo zavřít. Ukončete ji ve Správci úloh (karta Podrobnosti) a spusťte ji znovu.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Hra nebyla nalezena. Zkontrolujte její složku v nastavení.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Hru se nepodařilo spustit.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Tato kopie hry se nemůže připojit ke komunitnímu serveru přímo. Pro hraní nastavte staré připojení.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Spouští se Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Spustit bez Steamu</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Spuštěno bez Steamu: úspěchy Steamu jsou pro tuto relaci vypnuté.</value></data>
@@ -1668,6 +1669,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Nainstalovat součásti hry</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Hra se sama zavřela dříve, než lov začal.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Odešlete hlášení o problému, abychom se na to mohli podívat.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo. Příští spuštění použije staré nastavení připojení.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Hodiny vašeho počítače předcházejí o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Hodiny vašeho počítače se zpožďují o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Soubor hry byl nahrazen (často steam_api.dll nebo DLL modu). Ověřte soubory hry ve službě Steam.</value></data>
@@ -1678,6 +1680,8 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Složka hry neobsahuje žádné součásti k instalaci: ověřte hru ve Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Hotovo</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spouštět hru přes Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Použít staré nastavení připojení</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Jen když o to požádá podpora: hra se pak připojuje přes nastavení tohoto počítače (soubor hosts, certifikát a přeposílání).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Změnit…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jazyk hry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Nabídky a stránky hry. Projeví se při příštím spuštění hry.</value></data>

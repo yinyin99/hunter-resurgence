@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Le jeu n’a pas pu être fermé. Terminez-le dans le Gestionnaire des tâches (onglet Détails), puis recommencez.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Le jeu est introuvable. Vérifiez son dossier dans les paramètres.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Le jeu n’a pas pu être démarré.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Cette copie du jeu ne peut pas se connecter directement au serveur communautaire. Configurez l’ancienne connexion pour jouer.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Lancement de Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Lancer sans Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Lancé sans Steam : les succès Steam sont désactivés pour cette session.</value></data>
@@ -1668,6 +1669,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installer les composants du jeu</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Le jeu s'est fermé tout seul avant le début de la chasse.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Envoyez un rapport de problème pour que nous puissions regarder.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Le jeu n’a pas pu se connecter directement au serveur. Le prochain lancement utilisera l’ancienne configuration de connexion.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>L'horloge de votre PC avance de {0} : réglez-la sur la mise à jour automatique.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>L'horloge de votre PC retarde de {0} : réglez-la sur la mise à jour automatique.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un fichier du jeu a été remplacé (souvent steam_api.dll ou la DLL d'un mod). Vérifiez les fichiers du jeu dans Steam.</value></data>
@@ -1678,6 +1680,8 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Utiliser l’ancienne configuration de connexion</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Seulement si le support le demande : le jeu se connecte alors par la configuration de ce PC (fichier hosts, certificat et relais).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Modifier…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Langue du jeu</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Les menus et les pages du jeu. Pris en compte au prochain lancement du jeu.</value></data>

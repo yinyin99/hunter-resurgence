@@ -9,7 +9,8 @@ namespace Resurgence.Launcher;
 /// The player kit inside the launcher: setup and removal (what <c>play setup [--remove]</c> did), and the forwarder that answers the game on 127.0.0.1:80/443
 /// for as long as the launcher is open (it lives in this process, so closing the launcher stops it). Needs an https <c>server_url</c>.
 /// </summary>
-public sealed class LauncherKit(Uri? server, ILogger? log = null) : IKitService
+/// <param name="direct">Whether the next start is direct (<see cref="LauncherEnv.DirectNextAsync"/>): the kit is then only the fallback, so <see cref="StartAsync"/> offers no setup and a forwarder that does not start is no problem. Null: never.</param>
+public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool>>? direct = null) : IKitService
 {
     WebApplication? app;
     X509Certificate2? leaf;
@@ -25,8 +26,10 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null) : IKitService
     public async Task<KitPlan?> StartAsync()
     {
         if (!Available || app is not null) return null; // the forwarder already runs
+        var directly = false;
         try
         {
+            directly = direct is not null && await direct();
             var s = KitSettings.Load();
             var now = DateTimeOffset.UtcNow;
             // no certificate, an expired one, one for other names or an authority that is not trusted (the player said No at the prompt): setup makes new ones
@@ -37,12 +40,13 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null) : IKitService
                 notice = HostsKey(s) is { } key ? Kit.S(key) : null;
                 await Run(s);
             }
-            return notice is null ? null : Plan(s, notice);
+            // a direct start needs no setup: none is offered (the setup check's fix still opens it)
+            return notice is null || directly ? null : Plan(s, notice);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            log?.LogWarning(e, "The forwarder did not start");
-            Problem = e.Message;
+            log?.LogWarning(e, directly ? "The forwarder did not start (the starts are direct: it is only the fallback)" : "The forwarder did not start");
+            if (!directly) Problem = e.Message;
             return null;
         }
     }
@@ -63,6 +67,13 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null) : IKitService
             return Pki.CheckKey(s.Hosts, now) ?? HostsKey(s);
         }
         catch (Exception e) when (e is not OutOfMemoryException) { return null; }
+    }
+
+    /// <summary>The hosts block of the current setup is in place, so the game's crash reports reach the community server through the forwarder; false when it is not, or cannot be read.</summary>
+    internal static bool HostsInPlace()
+    {
+        try { return HostsKey(KitSettings.Load()) is null; }
+        catch (Exception e) when (e is not OutOfMemoryException) { return false; }
     }
 
     async Task Run(KitSettings s)

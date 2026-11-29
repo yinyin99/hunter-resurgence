@@ -18,6 +18,13 @@ public sealed class Prefs
     public bool CloseOnGameStart { get; set; }
     /// <summary>The Game settings' "Start the game using Steam" box: unchecked, every start goes without Steam (no <c>/steam</c>, Steam is neither started nor waited for).</summary>
     public bool StartWithSteam { get; set; } = true;
+    /// <summary>The Game settings' "Use the old connection setup" box: every start uses the player kit instead of the direct connection (<see cref="DirectMode"/>), so support can move a player back.</summary>
+    public bool OldConnection { get; set; }
+    /// <summary>The public name the server announced last for direct starts (<c>direct_host</c> of <c>GET /stats/game</c>); null: direct starts are off, or were never announced. Used when the server does not answer.</summary>
+    public string? DirectHost { get; set; }
+    /// <summary>When a direct start last ended at once because the game could not connect, and the launcher version of that start (<see cref="DirectMode.Fail"/>); null: none.</summary>
+    public DateTimeOffset? DirectFailed { get; set; }
+    public string? DirectFailedLauncher { get; set; }
     /// <summary>The Game settings were saved once: the first game start no longer asks for them.</summary>
     public bool GameSettingsSaved { get; set; }
     /// <summary>The game's language (a code of <see cref="GameLanguages"/>, the launch URL's <c>lang</c>); null until the player chooses or switches the launcher's language to one the game has (<see cref="LauncherLanguageSwitcher"/>), then the launcher's language when the game has it (<see cref="GameSettingsService.LanguageAsync"/>).</summary>
