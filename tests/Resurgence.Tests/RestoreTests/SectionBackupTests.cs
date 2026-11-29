@@ -361,6 +361,39 @@ public class SectionBackupTests
         Assert.Contains("json_poll.json: not JSON, nested deeper than 64 or with a duplicate key", deep.Report.Rejected);
     }
 
+    /// <summary>The hunt details of a long-played profile: one real hunt and one with a long note (random text, which a zip barely shrinks), over 37 MiB in all.</summary>
+    static byte[] BigHuntDetails()
+    {
+        var pad = new byte[28 << 20];
+        new Random(1117).NextBytes(pad);
+        return Encoding.UTF8.GetBytes("{\"9100\":" + Hunt + ",\"9101\":{\"stats\":null,\"kills\":[],\"expedition\":{\"id\":9101,\"reserve\":2},\"note\":\"" + Convert.ToBase64String(pad) + "\"}}");
+    }
+
+    [Fact]
+    public void HuntDetailsOver32MiBRestoreAndAnEntryOverTheCapIsRefused()
+    {
+        var big = BigHuntDetails();
+        var details = big.Length;
+        var zip = new SectionZip().Section("me", Me).Section("hunt_details", big).Build();
+        Assert.True(details > 32 << 20);
+        var read = Importer.Read(new MemoryStream(zip));
+        Assert.Equal(Uid, read.Model.Identity.Uid);
+        Assert.DoesNotContain(read.Report.Rejected, r => r.Contains("hunt_details"));
+        var cap = details - 1;
+        var refused = Assert.Throws<RestoreException>(() => Importer.Read(new MemoryStream(zip), limits: new Limits(JsonEntryBytes: cap)));
+        Assert.Equal($"JSON entry over {cap} bytes: json_hunt_details.json", refused.Message);
+    }
+
+    /// <summary>The second folder some tools save (a copy of the same files) is not read: its files are not rejected one by one.</summary>
+    [Fact]
+    public void ACopyOfTheFilesInASecondFolderIsNotRead()
+    {
+        var withCopy = Sections();
+        withCopy.Raw.Add(("backup_1001_copy/json_hunt_details.json", new byte[2000])); // no JSON: read, it would be rejected
+        withCopy.Raw.Add(("backup_1001_copy/json_me.json", Encoding.UTF8.GetBytes(Me)));
+        Assert.Equal(Sections().Read().Report.Rejected, withCopy.Read().Report.Rejected);
+    }
+
     /// <summary>A zip of tens of thousands of folders, each with an index.json (within the entry cap): refused at once, not after a scan per folder.</summary>
     [Fact]
     public void ManyFoldersAreRefusedQuickly()
