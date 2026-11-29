@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Zagon Steama …</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Zaženi brez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Zagnano brez Steama: Steamovi dosežki so v tej seji izklopljeni.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom: znova se zažene s staro nastavitvijo povezave.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>NAJDI SKUPINSKI LOV</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Poišči igro ali gostitelja ...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Počisti</value></data>

@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Käynnistetään Steamia…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Käynnistä ilman Steamia</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Käynnistetty ilman Steamia: Steam-saavutukset ovat pois päältä tässä istunnossa.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan: se käynnistyy uudelleen vanhalla yhteysasetuksella.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>ETSI MONINPELI</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Etsi peli tai isäntä...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Tyhjennä</value></data>

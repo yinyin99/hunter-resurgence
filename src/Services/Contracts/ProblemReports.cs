@@ -7,7 +7,11 @@ namespace Resurgence.Services;
 /// <param name="Connection">"direct" (the game pointed at the server's public name) or "kit" (the player kit); null in older records.</param>
 /// <param name="HostPatch">The host patch's result: "applied", "refused: &lt;why&gt;" (a kit start after a refused direct one, or a direct start that could not start), or null when none was tried.</param>
 /// <param name="CrashReporterOff">The game's crash reporter was turned off on its command line (a direct start without the player kit's hosts block); null in older records and for a game the launcher did not start.</param>
-public sealed record GameRun(DateTimeOffset Start, TimeSpan Ran, int? ExitCode, bool WindowSeen, string? Mode = null, bool? QuitCleanly = null, string? Connection = null, string? HostPatch = null, bool? CrashReporterOff = null)
+/// <param name="Connected">A direct session connected: "true", "false" or "unknown" (counted as connected); null for any other run.</param>
+/// <param name="ConnectEvidence">What <paramref name="Connected"/> was decided from: "netlog status &lt;n&gt;", "netlog connect without answer" (", over 5 minutes" when unknown), "exit code 16002", "exit code &lt;n&gt;, the game did not start" or "none".</param>
+/// <param name="Preflight">The start's pre-flight of the announced name: "reachable: HTTP &lt;n&gt;" or "unreachable: &lt;exception types and the Windows socket or TLS error&gt;"; null when none was asked.</param>
+public sealed record GameRun(DateTimeOffset Start, TimeSpan Ran, int? ExitCode, bool WindowSeen, string? Mode = null, bool? QuitCleanly = null, string? Connection = null, string? HostPatch = null, bool? CrashReporterOff = null,
+    string? Connected = null, string? ConnectEvidence = null, string? Preflight = null)
 {
     /// <summary>short, exitcode or nowindow when this run looks failed; null for a normal run.</summary>
     public string? Trigger => !WindowSeen ? "nowindow" : ExitCode is { } c && c != 0 ? "exitcode" : Ran < TimeSpan.FromSeconds(60) && QuitCleanly != true ? "short" : null;

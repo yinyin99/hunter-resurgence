@@ -26,12 +26,13 @@ namespace Resurgence.Launcher;
 /// <param name="display">Before a start (<c>/steam</c> or not): writes the graphics file for the display mode (<see cref="GameSettingsService.PrepareStart"/>); true when the game's window is to be made borderless.</param>
 /// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
+/// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -226,6 +227,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
 
     public Result StartGame(string url)
     {
+        // first of all: a watch deciding now to start the game again with the kit sees this start, however long its checks take
+        Interlocked.Increment(ref starts);
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
         if (isRunning(g.ClientExe))
@@ -247,8 +250,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var (host, why) = (plan.Host, plan.Why);
         string? patch = null, failed = null;
         var param = Random.Shared.Next();
-        // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails
+        preflight = plan.Preflight;
+        // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails, nor the last one's note
         lastStartMode = null;
+        startNote = null;
+        closedByPlayer = false;
         StartStateChanged?.Invoke();
         var withSteam = SteamUp();
         CarryGraphics(withSteam);
@@ -264,7 +270,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             if (!direct!.KitSetUp)
             {
                 log?.LogWarning("The direct start was refused and the old connection setup is not in place, the start fails: {Why}", refused);
-                history?.Add(new(DateTimeOffset.Now, TimeSpan.Zero, null, false, steam ? "steam" : "nosteam", null, "direct", patch, direct.CrashReporterOff));
+                history?.Add(new(DateTimeOffset.Now, TimeSpan.Zero, null, false, steam ? "steam" : "nosteam", null, "direct", patch, direct.CrashReporterOff, Preflight: preflight));
                 failed = "Launch.Unsupported";
                 return null;
             }
@@ -305,6 +311,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public async Task<Result> CloseGameAsync()
     {
         if (install() is not { } g) return Result.Success;
+        // the player ends the game: it is not started again with the kit
+        closedByPlayer = true;
         if (stopClient is not null) await stopClient(g.ClientExe, TimeSpan.FromSeconds(10));
         return isRunning(g.ClientExe) ? Result.Fail("Launch.CloseFailed") : Result.Success;
     }
@@ -332,62 +340,108 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>
     /// Completes when the process the last <see cref="StartGame"/> started (the retry after a 16010) has ended, and records the run (<see cref="LastRun"/>): its mode, exit code and whether a window showed. Without such a
     /// process (the game was started by something else) the client is looked up by its exe: awaited for up to a minute (null: it never appeared), then watched until it is gone. Early: it ended within <c>earlyWithin</c> (20 s)
-    /// of its start, with a known exit code. ponytail: polls every <c>poll</c> (1 s), so <see cref="GameExit.Seconds"/> may be a poll late.
+    /// of its start, with a known exit code. A direct session that did not connect (<see cref="DirectMode.Ended"/>) is started again at once with the player kit when it is set up, once (<see cref="RetryWithKit"/>), and that
+    /// game is watched instead. ponytail: polls every <c>poll</c> (1 s), so <see cref="GameExit.Seconds"/> may be a poll late.
     /// </summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
         if (install() is not { } g) return null;
         var step = poll ?? TimeSpan.FromSeconds(1);
+        var dir = Path.GetDirectoryName(g.ClientExe);
         var held = Interlocked.Exchange(ref started, null);
+        var generation = Volatile.Read(ref starts);
         if (held is null)
         {
             for (var waited = TimeSpan.Zero; !isRunning(g.ClientExe) && waited < (appearWithin ?? TimeSpan.FromMinutes(1)); waited += step) await Task.Delay(step);
             if (!isRunning(g.ClientExe)) return null;
         }
-        // the run: when it started (seen, without a held process), how long it ran, its exit code and whether it ever showed a window (without a held process it is looked up again while it is not found yet)
-        var (at, ran, mode, retried) = held is null ? (DateTimeOffset.Now, Stopwatch.StartNew(), lastStartMode, false) : (held.At, held.Ran, held.Mode, held.Retried);
-        var game = held?.Game;
-        var window = false;
-        var sinceMemory = Stopwatch.StartNew();
-        try
+        while (true)
         {
-            do
+            // the run: when it started (seen, without a held process), how long it ran, its exit code and whether it ever showed a window (without a held process it is looked up again while it is not found yet)
+            var (at, ran, mode, retried) = held is null ? (DateTimeOffset.Now, Stopwatch.StartNew(), lastStartMode, false) : (held.At, held.Ran, held.Mode, held.Retried);
+            var game = held?.Game;
+            var window = false;
+            var sinceMemory = Stopwatch.StartNew();
+            try
             {
-                game ??= find?.Invoke(g.ClientExe);
-                window |= game?.WindowVisible() == true;
-                if (game is not null && sinceMemory.Elapsed >= (memoryEvery ?? MemoryEvery))
+                do
                 {
-                    sinceMemory.Restart();
-                    LogMemory(game, false);
+                    game ??= find?.Invoke(g.ClientExe);
+                    window |= game?.WindowVisible() == true;
+                    if (game is not null && sinceMemory.Elapsed >= (memoryEvery ?? MemoryEvery))
+                    {
+                        sinceMemory.Restart();
+                        LogMemory(game, false);
+                    }
+                    // the run ends when the process held has exited; without one, when the exe is gone or the process found has exited (a process that is still listed after its exit, or a second one started at once, must not keep the watch going)
+                } while ((held is not null || isRunning(g.ClientExe)) && game?.ExitCode() is null && await Delay(step));
+                // seen ended now: every process of that game (its browser's helpers have the same exe name and may outlive it by a moment) started before
+                var ended = DateTime.UtcNow;
+                if (game is not null) LogMemory(game, true);
+                var (code, elapsed) = (game?.ExitCode(), ran.Elapsed);
+                // a short run that quit normally (the log shows a hunt, then WM_CLOSE or the game's own exit) is not a failure
+                var quit = code == 0 && window && elapsed < TimeSpan.FromSeconds(60) && dir is not null ? GameLog.QuitCleanly(dir, at) : null;
+                // a direct session: did it connect (the game's connect request in this start's netlog first, then the exit code and the time)? One that did not marks the failure, whatever its exit; one that lasted clears it
+                var verdict = held?.Connection == "direct" ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at)) : null;
+                var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight);
+                history?.Add(run);
+                log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
+                if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
+                // not connected, with the kit set up, in a run under 5 minutes (a game left on its error page for an hour is not started again when the player closes it): the game starts again at once with the kit, and the operator hears of it
+                // as of any failed start
+                if (verdict?.Connected == false && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
+                {
+                    SendReport(run.Trigger ?? "short");
+                    held = kit;
+                    continue;
                 }
-                // the run ends when the process held has exited; without one, when the exe is gone or the process found has exited (a process that is still listed after its exit, or a second one started at once, must not keep the watch going)
-            } while ((held is not null || isRunning(g.ClientExe)) && game?.ExitCode() is null && await Delay(step));
-            if (game is not null) LogMemory(game, true);
-            var (code, elapsed) = (game?.ExitCode(), ran.Elapsed);
-            // a short run that quit normally (the log shows a hunt, then WM_CLOSE or the game's own exit) is not a failure
-            var quit = code == 0 && window && elapsed < TimeSpan.FromSeconds(60) && Path.GetDirectoryName(g.ClientExe) is { } dir ? GameLog.QuitCleanly(dir, at) : null;
-            var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff);
-            history?.Add(run);
-            log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
-            var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
-            var cause = early ? Cause(code!.Value, retried) : null;
-            var ahead = early && code == 0 ? clock?.Ahead : null;
-            // a direct start that could not connect, early or not (the game's time-outs are 30 and 60 s), sends the next starts to the player kit when it is set up; without it the player is told whether the server answers
-            // the launcher (then the old setup is offered) or not; a direct session that lasted clears the mark
-            string? directOutcome = null;
-            if (held?.Connection == "direct" && direct?.Ended(code, elapsed) == true)
-                directOutcome = direct.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
-            if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
-            {
-                "kit" => "the next starts use the old connection setup",
-                "setup" => "the old connection setup is not in place, the server answers the launcher: the setup is offered",
-                _ => "the server does not answer the launcher either",
-            });
-            // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock
-            var warned = Interlocked.Exchange(ref displayWarning, null);
-            return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null, directOutcome);
+                var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
+                var cause = early ? Cause(code!.Value, retried) : null;
+                var ahead = early && code == 0 ? clock?.Ahead : null;
+                // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
+                var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
+                if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
+                {
+                    "kit" => "the next starts use the old connection setup",
+                    "setup" => "the old connection setup is not in place, the server answers the launcher: the setup is offered",
+                    _ => "the server does not answer the launcher either",
+                });
+                // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock
+                var warned = Interlocked.Exchange(ref displayWarning, null);
+                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null, directOutcome);
+            }
+            finally { game?.Dispose(); }
         }
-        finally { game?.Dispose(); }
+    }
+
+    /// <summary>
+    /// A direct session did not connect and the kit is set up: as after a refused host patch, the <c>setup</c> check runs again (it passed only because the start was direct), then the same start (server, number, Steam or not)
+    /// with the kit, at once, and the note says so (<see cref="StartNote"/>). Null when the check blocks or the game does not start: the mark holds, the next start uses the kit. Never tried twice: the kit start is not judged.
+    /// Nothing is started when another copy of the game runs (the player or Steam started it: a process of the exe started after the game was seen <paramref name="ended"/>), a newer start was made (<paramref name="generation"/>:
+    /// the count of starts when this watch began) or the player closed the game from the launcher.
+    /// </summary>
+    async Task<Started?> RetryWithKit(GameInstall g, Started failed, int generation, DateTime ended)
+    {
+        if (checks is not null && (await checks.RunAsync(false, true, false)).FirstOrDefault(r => r is { Id: "setup", Level: "block" }) is { } setup)
+        {
+            log?.LogWarning("The direct start could not connect and the old connection setup is not ready: {Problem}", setup.Text);
+            return null;
+        }
+        // another copy: Windows still lists the game that has just ended while the launcher holds its handle, and its browser's helpers (the same exe name) may outlive it by a moment; all of them started before it
+        // ended, so only a process started since is one (one whose start Windows does not tell is not)
+        var why = closedByPlayer ? "the player closed it" : Volatile.Read(ref starts) != generation ? "a newer start was made"
+            : (processes is null ? isRunning(g.ClientExe) : processes(g.ClientExe).Any(p => p.Started > ended)) ? "another copy of the game runs" : null;
+        if (why is not null)
+        {
+            log?.LogInformation("The direct start could not connect; the game is not started again: {Why}", why);
+            return null;
+        }
+        log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
+        if (Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _) is not { } kit) return null;
+        if (borderless) _ = Task.Run(() => KeepBorderless(kit.Game));
+        startNote = "Launch.DirectRetry";
+        StartStateChanged?.Invoke();
+        return kit;
     }
 
     /// <summary>How often the watch logs the running game's memory.</summary>
@@ -440,7 +494,13 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     // ponytail: one start at a time (the UI disables its button while one runs)
     readonly ManualResetEventSlim skipSteam = new();
     volatile bool waitingForSteam;
-    string? lastStartMode;
+    string? lastStartMode, startNote;
+    /// <summary>The count of starts (<see cref="StartGame"/>): a watch starts the game again only while it holds the last one.</summary>
+    int starts;
+    /// <summary>The player closed the game from the launcher since the last start.</summary>
+    volatile bool closedByPlayer;
+    /// <summary>The pre-flight of the last start (<see cref="DirectPlan.Preflight"/>), recorded with its runs.</summary>
+    string? preflight;
     /// <summary>The process of the last start, kept for the watch; the watch takes it.</summary>
     Started? started;
     /// <summary>The <c>display</c> warning of the last start's install check, until the watch takes it.</summary>
@@ -450,15 +510,19 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <param name="Connection">"direct" or "kit" (<see cref="GameRun.Connection"/>)</param>
     /// <param name="Patch">the host patch's result (<see cref="GameRun.HostPatch"/>)</param>
     /// <param name="CrashReporterOff">the game was started with <see cref="NoCrashReports"/> (<see cref="GameRun.CrashReporterOff"/>)</param>
-    sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false);
+    /// <param name="Url">the server and <paramref name="Param"/> the number it was started with: a start again with the kit uses them (<see cref="RetryWithKit"/>)</param>
+    /// <param name="Preflight">the start's pre-flight (<see cref="GameRun.Preflight"/>)</param>
+    sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false, string Url = "", int Param = 0,
+        string? Preflight = null);
 
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
+    public string? StartNote => startNote;
     public event Action? StartStateChanged;
     public void StartWithoutSteam() { if (waitingForSteam) skipSteam.Set(); }
 
     /// <summary>The exit code of a client that quit with Steam missing.</summary>
-    const int SteamMissing = 16010;
+    internal const int SteamMissing = 16010;
     // as the signed exit codes of Process: 3236495362 (blocked by Windows app control), 3221225781 (DLL not found) and 3221225785 (STATUS_ENTRYPOINT_NOT_FOUND)
     internal const int Blocked = unchecked((int)3236495362u), DllNotFound = unchecked((int)3221225781u), EntryPointNotFound = unchecked((int)3221225785u);
 
@@ -525,7 +589,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var reporter = off ? "off" : "on";
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
-        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off);
+        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off, Url: url, Param: param, Preflight: preflight);
     }
 
     /// <summary>Watches a client started with Steam for <c>quitWithin</c> (5 s) or until its window shows: its exit code when it quit, else null.</summary>

@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam wordt gestart…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starten zonder Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Gestart zonder Steam: Steam-prestaties staan uit voor deze sessie.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden: het start opnieuw met de oude verbindingsinstelling.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>EEN MULTIPLAYERSPEL ZOEKEN</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Zoek een spel of host...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Wissen</value></data>

@@ -41,10 +41,12 @@ public interface ILauncherBridge
     bool WaitingForSteam { get; }
     /// <summary>Ends the wait at once: this start goes on without Steam.</summary>
     void StartWithoutSteam();
-    /// <summary>Raised when <see cref="WaitingForSteam"/> or <see cref="LastStartMode"/> changes (any thread).</summary>
+    /// <summary>Raised when <see cref="WaitingForSteam"/>, <see cref="LastStartMode"/> or <see cref="StartNote"/> changes (any thread).</summary>
     event Action? StartStateChanged;
     /// <summary>"steam" or "nosteam" for the last start, null before any. A start that quit with 16010 (Steam missing) and was tried again reads "nosteam".</summary>
     string? LastStartMode { get; }
+    /// <summary>A text key the start's note line shows instead of the Steam one: <c>Launch.DirectRetry</c> once a direct session that could not connect was started again with the old connection setup; null until then, and again at the next start.</summary>
+    string? StartNote => null;
     /// <summary>Builds the problem report zip (never throws; a missing file is listed as missing).</summary>
     Task<ProblemReport> BuildReportAsync(string trigger);
     /// <summary>Sends a built report to the community server.</summary>

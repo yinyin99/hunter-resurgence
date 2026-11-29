@@ -48,13 +48,13 @@ public sealed class LauncherEnv
 
     DirectMode? direct;
     HttpClient? switchClient;
-    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most.</summary>
+    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most, and asks the announced name itself at the same time (the pre-flight, 3 s at most).</summary>
     public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
         hostsBlock: LauncherKit.HostsInPlace, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!),
-        read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null);
+        read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null, probe: DirectMode.ProbeAsync);
 
-    /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now).</summary>
-    public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe)).Host is not null;
+    /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now; no pre-flight, it only moves a start of a PC with the kit set up, which is never offered the setup).</summary>
+    public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe, false)).Host is not null;
 
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 

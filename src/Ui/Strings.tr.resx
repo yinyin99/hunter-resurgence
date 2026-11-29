@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam başlatılıyor…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Steam olmadan başlat</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Steam olmadan başlatıldı: Steam başarımları bu oturumda kapalı.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Oyun sunucuya doğrudan bağlanamadı: eski bağlantı kurulumuyla yeniden başlatılıyor.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>ÇOK OYUNCULU OYUN BUL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Oyun veya kurucu ara...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Temizle</value></data>

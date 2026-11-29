@@ -1,3 +1,4 @@
+using System.Net.Http;
 using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
@@ -14,8 +15,10 @@ namespace Resurgence.Launcher;
 /// <param name="hostsBlock">The player kit's hosts block is in place (<see cref="LauncherKit.HostsInPlace"/>): a direct start then keeps the game's crash reporter, whose reports reach the community server through the forwarder. Null: not in place.</param>
 /// <param name="log">Where a malformed announced name is logged (once per name).</param>
 /// <param name="read">Asks the server now (<c>GET /stats/game</c>, a short time-out) and announces its <c>direct_host</c> (<see cref="Announce"/>); true when it answered. Null: nothing is asked, the saved name is used.</param>
+/// <param name="probe">The pre-flight: asks the announced name itself (<see cref="ProbeAsync"/>). Null: none, the name counts as reachable.</param>
+/// <param name="preflightWithin">How long a start waits for the pre-flight (3 s); a later answer counts as unreachable.</param>
 public sealed class DirectMode(Prefs prefs, Action save, string version, string? canonical, Func<bool> kitSetUp, Func<string, string?>? sha = null, Func<DateTimeOffset>? now = null, Func<bool>? hostsBlock = null,
-    ILogger? log = null, Func<Task<bool>>? read = null)
+    ILogger? log = null, Func<Task<bool>>? read = null, Func<string, Task<Preflight>>? probe = null, TimeSpan? preflightWithin = null)
 {
     /// <summary>The exit code of a game that could not connect to its server.</summary>
     public const int CouldNotConnect = 16002;
@@ -25,6 +28,8 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     public static readonly TimeSpan RepeatedKept = TimeSpan.FromDays(7);
     /// <summary>A direct session longer than this proves the direct connection works: it clears a failure.</summary>
     public static readonly TimeSpan Lasting = TimeSpan.FromMinutes(5);
+    /// <summary>The reason of a start that uses the player kit because the pre-flight could not reach the announced name.</summary>
+    public const string Unreachable = "the direct host cannot be reached from this PC";
 
     DateTimeOffset Now => now?.Invoke() ?? DateTimeOffset.UtcNow;
 
@@ -50,13 +55,63 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
 
     /// <summary>
     /// The connection of one start of <paramref name="exe"/>: the switch is read from the server once, now (<c>read</c>; when it does not answer the saved name is used), and the result holds for the whole start,
-    /// whatever a later read says. Off the calling thread: the read and the exe's hash may take seconds.
+    /// whatever a later read says. With <paramref name="preflight"/> the pre-flight (<c>probe</c>) asks the saved name at the same time. With the kit set up the plan waits for it (the name the read announces is asked after it when
+    /// that differs): when it cannot reach the name, the start uses the kit (<see cref="Unreachable"/>, no failure mark). Without the kit the start stays direct whatever it says (the game may get through where the launcher did not),
+    /// so the plan never waits for it beyond the read: its result is kept only when it is already there. The dashboard's view asks no pre-flight. Off the calling thread: the read and the exe's hash may take seconds.
     /// </summary>
-    public Task<DirectPlan> PlanAsync(string exe) => Task.Run(async () =>
+    public Task<DirectPlan> PlanAsync(string exe, bool preflight = true) => Task.Run(async () =>
     {
+        var asked = Announced;
+        var probing = asked is null || !preflight ? null : PreflightAsync(asked);
         await ReachAsync();
-        return KitReason(exe) is { } why ? new DirectPlan(null, why) : new DirectPlan(Announced, "the server announces it");
+        if (KitReason(exe) is { } why) return new DirectPlan(null, why);
+        var host = Announced!;
+        if (!kitSetUp()) return new DirectPlan(host, "the server announces it", asked == host && probing is { IsCompleted: true } done ? (await done)?.Text : null);
+        if (!preflight) return new DirectPlan(host, "the server announces it");
+        var reach = await (asked == host ? probing! : PreflightAsync(host));
+        if (reach?.Reachable != false) return new DirectPlan(host, "the server announces it", reach?.Text);
+        log?.LogWarning("The direct host cannot be reached from this PC ({Preflight}): this start uses the old connection setup", reach.Text);
+        return new DirectPlan(null, Unreachable, reach.Text);
     });
+
+    /// <summary>The pre-flight of <paramref name="host"/> within <c>preflightWithin</c>; null without a probe. Never throws: a failure or a late answer is unreachable.</summary>
+    async Task<Preflight?> PreflightAsync(string host)
+    {
+        if (probe is null) return null;
+        try { return await probe(host).WaitAsync(preflightWithin ?? TimeSpan.FromSeconds(3)); }
+        catch (Exception e) when (e is not OutOfMemoryException) { return new(false, Failure(e)); }
+    }
+
+    static readonly HttpClient Head = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(3) };
+
+    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not.</summary>
+    public static async Task<Preflight> ProbeAsync(string host)
+    {
+        try
+        {
+            using var reply = await Head.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{host}/client"), HttpCompletionOption.ResponseHeadersRead);
+            return new(true, $"HTTP {(int)reply.StatusCode}");
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return new(false, Failure(e)); }
+    }
+
+    /// <summary>
+    /// What failed, for the report: the exception types from the outside in, the <see cref="HttpRequestError"/>, the Windows socket error (10061: refused, 11001: no such name) or the TLS error, unsigned as the exit codes are (2148074277: untrusted root).
+    /// Never the messages: they hold host names and addresses.
+    /// </summary>
+    internal static string Failure(Exception e)
+    {
+        var parts = new List<string>();
+        for (var x = e; x is not null; x = x.InnerException)
+            parts.Add(x switch
+            {
+                HttpRequestException { HttpRequestError: not HttpRequestError.Unknown } h => $"{nameof(HttpRequestException)}({h.HttpRequestError})",
+                System.Net.Sockets.SocketException s => $"{nameof(System.Net.Sockets.SocketException)} {s.ErrorCode}",
+                System.ComponentModel.Win32Exception w => $"{x.GetType().Name} {(uint)w.NativeErrorCode}",
+                _ => x.GetType().Name,
+            });
+        return string.Join("/", parts);
+    }
 
     /// <summary>Asks the server now (<c>read</c>); true when it answered, or when there is nothing to ask. Never throws.</summary>
     public async Task<bool> ReachAsync()
@@ -100,19 +155,33 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 
     /// <summary>
-    /// A direct start's game has exited after <paramref name="ran"/>: the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/>, early or not (the game's own connect and receive
-    /// time-outs are 30 and 60 s), marks a failure (true). A session over <see cref="Lasting"/> clears one, whatever its exit.
+    /// Whether a direct session connected. Not connected needs evidence that the game tried: the game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) with a status other than 200
+    /// (0: no reply), its connect request without an answer in a session under <see cref="Lasting"/>, or the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/> (the game's own connect and
+    /// receive time-outs are 30 and 60 s). Any connect answer 200 is connected. The server's own answers, 401 (a launch token expired, unknown or banned) and 500 to 599 (the server is down or deploying), prove the direct connection
+    /// works: unknown. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost) is unknown (null): counted as
+    /// connected, the exit's own cause decides what the player is told.
     /// </summary>
-    public bool Ended(int? code, TimeSpan ran)
+    public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran) =>
+        code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
+        : netlog is (true, 200) ? new(true, "netlog status 200")
+        : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
+        : netlog is (true, { } s) ? new(false, $"netlog status {s}")
+        : netlog is (true, null) ? (ran <= Lasting ? new(false, "netlog connect without answer") : new(null, "netlog connect without answer, over 5 minutes"))
+        : code == CouldNotConnect && ran <= Lasting ? new(false, $"exit code {CouldNotConnect}")
+        : new(null, "none");
+
+    /// <summary>The exit of a game that never reached the network: Windows app control blocked it, a DLL or a DLL's function is missing, or Steam is missing.</summary>
+    static bool StartUp(int code) => code is LauncherBridge.Blocked or LauncherBridge.DllNotFound or LauncherBridge.EntryPointNotFound or LauncherBridge.SteamMissing;
+
+    /// <summary>
+    /// A direct start's game has exited after <paramref name="ran"/>: one that did not connect (<see cref="Verdict"/>) marks a failure, whatever its exit and however long it ran; any other session over <see cref="Lasting"/> clears one.
+    /// </summary>
+    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null)
     {
-        if (ran > Lasting)
-        {
-            Clear();
-            return false;
-        }
-        if (code != CouldNotConnect) return false;
-        Fail();
-        return true;
+        var verdict = Verdict(netlog, code, ran);
+        if (verdict.Connected == false) Fail();
+        else if (ran > Lasting) Clear();
+        return verdict;
     }
 
     /// <summary>A failure holds now. A mark of another launcher version or for another announced name is cleared; a mark past its hold (or ahead of a clock set back) does not hold but is kept, so the next failure counts as a repeat.</summary>
@@ -156,5 +225,20 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
 /// <summary>The connection of the next start as the problem report tells it: <paramref name="Mode"/> direct or kit, <paramref name="Why"/>, the name the server announced last and the exe's SHA-256.</summary>
 public sealed record Connection(string Mode, string Why, string? Host, string? ExeSha256);
 
-/// <summary>The connection of one start (<see cref="DirectMode.PlanAsync"/>): <paramref name="Host"/> the name a direct start points the game at, null for a start with the player kit; <paramref name="Why"/> the reason.</summary>
-public sealed record DirectPlan(string? Host, string Why);
+/// <summary>The connection of one start (<see cref="DirectMode.PlanAsync"/>): <paramref name="Host"/> the name a direct start points the game at, null for a start with the player kit; <paramref name="Why"/> the reason;
+/// <paramref name="Preflight"/> the pre-flight's result (<see cref="Preflight.Text"/>), null when none was asked.</summary>
+public sealed record DirectPlan(string? Host, string Why, string? Preflight = null);
+
+/// <summary>The pre-flight's answer: the announced name is <paramref name="Reachable"/> from this PC; <paramref name="Detail"/> the HTTP status, or what failed (<see cref="DirectMode.Failure"/>).</summary>
+public sealed record Preflight(bool Reachable, string Detail)
+{
+    /// <summary>As runs.json records it: <c>reachable: HTTP 404</c>, <c>unreachable: HttpRequestException(NameResolutionError)/SocketException 11001</c>.</summary>
+    public string Text => (Reachable ? "reachable: " : "unreachable: ") + Detail;
+}
+
+/// <summary>Whether a direct session connected (<see cref="DirectMode.Verdict"/>): true, false or null (unknown, counted as connected), and the <paramref name="Evidence"/> used.</summary>
+public sealed record DirectVerdict(bool? Connected, string Evidence)
+{
+    /// <summary>As runs.json records it: true, false or unknown.</summary>
+    public string Text => Connected switch { true => "true", false => "false", null => "unknown" };
+}

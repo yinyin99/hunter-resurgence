@@ -1,6 +1,6 @@
 namespace Resurgence.Launcher;
 
-/// <summary>Reads the game's newest <c>*.netlog</c> to tell a quit from a failure. The client logs <c>CGameStateRun::OnEnter()</c> when a hunt starts (it has no state for the main menu) and <c>CGameStatePause::OnEnter()</c> for the pause.</summary>
+/// <summary>Reads the game's newest <c>*.netlog</c> to tell a quit from a failure, and whether a direct session connected. The client logs <c>CGameStateRun::OnEnter()</c> when a hunt starts (it has no state for the main menu) and <c>CGameStatePause::OnEnter()</c> for the pause.</summary>
 static class GameLog
 {
     /// <summary>The line the game's own Quit writes (the <c>exit_game</c> event, sent by the quit button and the in-game menu); it is not a window message, so a quit from the menu has no <c>WM_CLOSE</c>.</summary>
@@ -12,19 +12,59 @@ static class GameLog
     /// <summary>True: the run reached <c>CGameStateRun</c> or <c>CGameStatePause</c> and then closed on <c>WM_CLOSE</c>/<c>WM_DESTROY</c>, or ended on <c>CGame::m_ExitGameEvent</c>, with none of <see cref="Dropped"/> before the closing line; false: it did not; null: no folder, no log written since <paramref name="since"/>, or it cannot be read.</summary>
     public static bool? QuitCleanly(string folder, DateTimeOffset since)
     {
+        if (Read(folder, since) is not { } text) return null;
+        bool reached = false, closed = false, dropped = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            reached |= line.Contains("CGameStateRun::OnEnter", StringComparison.Ordinal) || line.Contains("CGameStatePause::OnEnter", StringComparison.Ordinal);
+            closed |= (line.Contains("WM_CLOSE", StringComparison.Ordinal) || line.Contains("WM_DESTROY", StringComparison.Ordinal) || line.Contains(ExitEvent, StringComparison.Ordinal)) && !dropped;
+            foreach (var d in Dropped) dropped |= line.Contains(d, StringComparison.Ordinal);
+        }
+        return reached && closed;
+    }
+
+    /// <summary>The game's connect call (<see cref="Connect(string)"/>) in the newest <c>*.netlog</c> written since <paramref name="since"/> (the file's write time, UTC); null: no such log, or it cannot be read. An older log never counts.</summary>
+    public static (bool Asked, int? Status)? Connect(string folder, DateTimeOffset since) => Read(folder, since) is { } text ? Connect(text) : null;
+
+    /// <summary>
+    /// The game's connect call in a netlog's text: <c>V1 -&gt; POST https://&lt;host&gt;/…/connect</c>, answered by <c>V1 &lt;- &lt;status&gt;: https://&lt;host&gt;/…/connect | body: …</c> (status 0: no reply). The game's threads
+    /// interleave their lines, so a request line may be lost, cut short or logged after its answer: an answer counts by itself. Asked: a connect request or answer is there. Status: 200 when any connect answer is 200, else the
+    /// last connect answer's; null when there is none.
+    /// </summary>
+    public static (bool Asked, int? Status) Connect(string text)
+    {
+        bool asked = false, ok = false;
+        int? status = null;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsConnect(line[(q + 11)..]))
+                asked = true;
+            else if (line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
+                && int.TryParse(answer[..colon], out var s) && IsConnect(answer[(colon + 2)..]))
+            {
+                (asked, status) = (true, s);
+                ok |= s == 200;
+            }
+        }
+        return (asked, ok ? 200 : status);
+    }
+
+    /// <summary>The address (up to <c> |</c> or the end of the line) is the game's connect call.</summary>
+    static bool IsConnect(ReadOnlySpan<char> rest)
+    {
+        var end = rest.IndexOf(" |", StringComparison.Ordinal);
+        return (end < 0 ? rest : rest[..end]).Trim().EndsWith("/connect", StringComparison.Ordinal);
+    }
+
+    /// <summary>The text of the newest <c>*.netlog</c> in <paramref name="folder"/> when it was written since <paramref name="since"/>; null otherwise or when it cannot be read.</summary>
+    static string? Read(string folder, DateTimeOffset since)
+    {
         try
         {
             var newest = new DirectoryInfo(folder).EnumerateFiles("*.netlog").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
-            bool reached = false, closed = false, dropped = false;
             using var r = new StreamReader(new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
-            while (r.ReadLine() is { } line)
-            {
-                reached |= line.Contains("CGameStateRun::OnEnter", StringComparison.Ordinal) || line.Contains("CGameStatePause::OnEnter", StringComparison.Ordinal);
-                closed |= (line.Contains("WM_CLOSE", StringComparison.Ordinal) || line.Contains("WM_DESTROY", StringComparison.Ordinal) || line.Contains(ExitEvent, StringComparison.Ordinal)) && !dropped;
-                dropped |= Array.Exists(Dropped, d => line.Contains(d, StringComparison.Ordinal));
-            }
-            return reached && closed;
+            return r.ReadToEnd();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // an empty, missing or invalid folder: unknown, never a throw into the exit path
     }

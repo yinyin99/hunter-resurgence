@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>A Steam indítása…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Indítás Steam nélkül</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Steam nélkül elindítva: a Steam-teljesítmények ki vannak kapcsolva ebben a munkamenetben.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>A játék nem tudott közvetlenül csatlakozni a szerverhez: újraindul a régi kapcsolatbeállítással.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>TÖBBJÁTÉKOS MÓD KERESÉSE</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Keress játékot vagy házigazdát...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Törlés</value></data>

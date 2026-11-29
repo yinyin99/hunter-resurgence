@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Uruchamianie Steama…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Uruchom bez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Uruchomiono bez Steama: osiągnięcia Steam są wyłączone w tej sesji.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Gra nie mogła połączyć się bezpośrednio z serwerem: uruchamia się ponownie ze starą konfiguracją połączenia.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>ZNAJDŹ GRĘ WIELOOSOBOWĄ</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Znajdź grę lub hosta...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Wyczyść</value></data>
