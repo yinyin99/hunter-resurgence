@@ -128,18 +128,18 @@ The copy of a game settings file the launcher makes before its first write.
 _Avoid_: backup
 
 **Player kit**:
-The part of the launcher that sends the game to the community server: a one-time setup (Settings has Remove) and the forwarder.
+What older launchers used to send the game to the community server: a hosts file block, a local certificate authority and the forwarder. The launcher no longer has it and removes what it left (the old connection setup).
 _Avoid_: remote play tool, helper
 
 **Forwarder**:
-The part of the player kit that answers the game on the player's PC and relays each request unchanged to the community server.
+The part of the player kit of older launchers that answered the game on the player's PC and relayed each request to the community server; the server still accepts its requests.
 
 **Direct connection**:
-A game start where the launcher points the game, in memory while it starts, at the community server's public name, so the PC needs no player kit; the server's switch turns it on or off for everyone.
+How the launcher starts the game: it points the game, in memory while it starts, at the community server's public name, so the PC needs no setup; the server's switch turns it on or off for everyone, and while it is off the game does not start.
 _Avoid_: new connection, kitless mode
 
 **Old connection setup**:
-The player kit as the launcher's texts name it to players: the fallback when a direct connection is off or fails.
+The player kit as the launcher's texts name it to players: what older launchers left on a PC, which the launcher offers to remove.
 _Avoid_: legacy setup, kit (in player-facing text)
 
 **Website**:

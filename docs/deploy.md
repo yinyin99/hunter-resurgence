@@ -271,7 +271,7 @@ ssh deploy@<vps> "cd ~/web && docker compose restart web"
 
 ## The game's direct host
 
-The launcher can start the game pointed at `play.<domain>` instead of using the player kit (hosts file block, local certificate, forwarder): [server.md](server.md#the-game-without-the-player-kit) says what the server does with such requests. The `Caddyfile` site `play.{$SITE_DOMAIN}` serves it on HTTPS with the origin certificate and sends every request to the server, `X-Game-Host` removed (Caddy is a trusted proxy: a visitor must not name another host), with no `encode`. Nothing changes for the website's site or for the kit.
+The launcher can start the game pointed at `play.<domain>` instead of using the player kit (hosts file block, local certificate, forwarder): [server.md](server.md#the-game-without-the-player-kit) says what the server does with such requests. The `Caddyfile` site `play.{$SITE_DOMAIN}` serves it on HTTPS with the origin certificate and sends every request to the server, `X-Game-Host` removed (Caddy is a trusted proxy: a visitor must not name another host), with no `encode`. Nothing changes for the website's site or for the kit: the current launcher starts the game only through `play.<domain>`, but launchers older than it still use the kit, whose forwarder's requests carry `X-Game-Host`.
 
 **Operator steps, in this order:**
 
