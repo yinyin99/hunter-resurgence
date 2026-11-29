@@ -233,6 +233,16 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void TestTheStartSaysWhichDirectHostIsInForceAndWhetherItIsAnnounced()
+    {
+        Assert.Equal($"direct host: {Direct}, answered as {Canonical}; game_direct off: not announced", DirectHost.StartLine(cfg));
+        cfg["game_direct"] = true;
+        Assert.Equal($"direct host: {Direct}, answered as {Canonical}; game_direct on: GET /stats/game announces it", DirectHost.StartLine(cfg));
+        cfg.Remove("game_direct_host");
+        Assert.Null(DirectHost.StartLine(cfg));
+    }
+
+    [Fact]
     public void TestABinaryBodyIsUntouchedAndAMissingContentTypeIsSniffed()
     {
         var direct = new DirectHost(Canonical, Direct);

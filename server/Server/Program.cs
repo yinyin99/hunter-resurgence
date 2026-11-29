@@ -945,6 +945,7 @@ async Task Serve()
             }
         });
         Console.WriteLine("listening on " + string.Join(", ", settings.Listeners.Select(l => $"{(l.Cert is null ? "http" : "https")}://{l.Address}:{l.Port}{(l.Admin ? " (admin)" : "")}")));
+        if (DirectHost.StartLine(settings.Cfg) is { } direct) Console.WriteLine(direct);  // docs/server.md#the-game-without-the-player-kit
         // the leaderboards are computed in the background at the start and again before they expire: no request waits for a cold board
         if (state is { Online: true })
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => state.KeepBoardsWarm(State.BoardRefresh, app.Lifetime.ApplicationStopping)));
