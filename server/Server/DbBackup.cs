@@ -6,8 +6,8 @@ namespace Resurgence.Server;
 public static class DbBackup
 {
     // The databases of data_dir the server opens itself (Program.cs, Replay.cs: state.db); anything else there, like an
-    // operator's safety copy, is not copied (#1125). The claims archive lives below data_dir and is not backed up (docs/deploy.md).
-    public static readonly string[] Databases = ["state.db"];
+    // operator's safety copy or the claims archive (archive_db), is not copied (#1125, docs/deploy.md).
+    internal static readonly string[] Databases = ["state.db"];
 
     // A consistent copy of each of Databases (VACUUM INTO, not a file copy: ADR 0001) as <name>-<yyyyMMdd>.db in
     // <folder>; only the newest <keep> copies of each database stay. Safe while the server runs.
