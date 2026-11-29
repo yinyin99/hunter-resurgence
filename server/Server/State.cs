@@ -1912,8 +1912,9 @@ public sealed partial class State
     /// <summary>What an item's page shows beyond the list (GET /catalog/item/{id}): `capacity` (the catalogue's inventory weight divided by 1000, the number the store shows as the capacity cost, which has no unit; 0 for none), `contents` (`{count, name}` of an item the catalogue gives units, else null),
     /// `fits` (`[{title, key, items: [{id, name, variant}]}]`: what fits it, the catalogue's `fit` lists by group under the title and store key of the group's category, the items the store shows) and `ethical`
     /// (`{ammo: [{id, name, variant}], species: [{id, name, permitted: [bool]}]}` for a weapon, over the ammunition that fits it, and for an ammunition, over itself; else null). A species row says whether the ammo is
-    /// permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. Null for an item the store does not show.</summary>
-    public JsonObject? StoreItemPage(long id)
+    /// permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. While the settings event runs for <paramref name="account"/> and it plays events, the page
+    /// stands in that event's hunt: a species the event names is judged as a kill in that hunt is (<see cref="KindOf"/>: its event list, silver only). Null for an item the store does not show.</summary>
+    public JsonObject? StoreItemPage(long id, long? account = null)
     {
         if (!items.TryGetValue(id, out var item) || Py.Truthy(G(item, "hidden", null))) return null;
         var categories = new Dictionary<string, JsonNode>();
@@ -1934,9 +1935,10 @@ public sealed partial class State
         // category 1 is the weapons, 3 the ammunition (the groups of `fit` are the categories'): a weapon lists its ammunition (group 3)
         JsonObject[] ammo = Is(item["cat"], 1) ? Fitting(fit["3"]) : Is(item["cat"], 3) ? [item] : [];
         var rows = new JsonArray();
+        var hunt = account is { } who && Seasonal is { } running && running.Running(Clock()) && Store.PlaysEvents(who) ? new HuntRule(running.Name) : default;
         if (ammo.Length > 0)
             foreach (var sp in Arr(G(application, "species", null)))
-                if (Allowed(sp!["id"], null) is { } allowed)
+                if (Allowed(sp!["id"], KindOf(sp["id"], null, hunt).Event) is { } allowed)
                     rows.Add(new JsonObject { ["id"] = C(sp["id"]), ["name"] = C(sp["name"]), ["permitted"] = new JsonArray([.. ammo.Select(a => (JsonNode?)Permits(allowed, a["id"]))]) });
         var weight = (item["inventory"] as JsonObject)?["weight"];
         return new JsonObject
