@@ -3,13 +3,14 @@
 @inject ModalService Modal
 @inject NavigationManager Nav
 
-@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal), which reads the panel. The banner asks only which event runs and
-   whether the player plays events; nothing while none runs or the player opted out. *@
+@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The banner asks which event runs and whether the player plays events; nothing
+   while none runs or the player opted out. While it shows it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
 @if (name is not null)
 {
     <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
         <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" />
     </button>
+    <div hidden aria-hidden="true"><AssetSlot Name="@($"event-{name}-background")" Width="1000" Height="701" /></div>
 }
 
 @code {
@@ -24,7 +25,11 @@
         Nav.LocationChanged += Moved;
     }
 
-    async Task Read() => name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
+    async Task Read()
+    {
+        name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
+        if (name is not null) _ = Events.PanelAsync();
+    }
 
     // the shell outlives the pages: asked again on every page (only the cheap read), so a changed setting or an ended event shows at the next one
     async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)

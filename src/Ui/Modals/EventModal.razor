@@ -5,7 +5,7 @@
 
 @* the window of the running event (docs/launcher.md#seasonal-events): the picture and intro, the lanterns and the community bar, the player's own bar, the event missions, the leaderboard and its store items *@
 <div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="event-title">
-    @if (panel is null) { <div class="loading"></div> }
+    @if (panel is null) { <p class="loading" role="status">@L["Splash.Loading"]</p> }  @* the window opens at once; the panel fills it when the read is done *@
     else
     {
         @* the window as the original lays it out: the picture is the header, our intro sits on its lower part, everything else is on a light page *@
@@ -121,7 +121,7 @@
     async Task Activate(int id)
     {
         await Missions.ActivateAsync(id);
-        panel = await Events.PanelAsync();
+        panel = await Events.PanelAsync(fresh: true);
     }
 
     static CampaignTier? Next(EventCampaign c) => c.Tiers.FirstOrDefault(t => !t.Reached);
