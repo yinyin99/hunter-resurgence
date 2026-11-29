@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Resurgence.Launcher;
 using Resurgence.Services;
@@ -89,12 +90,16 @@ public class DirectStartTests
             var id = 1000 * (Starts.Count + 1);
             int[] ids = [id, .. Enumerable.Range(id + 1, Helpers)];
             listed.AddRange(ids);
-            return new(game.WindowVisible, game.ExitCode, () => listed.RemoveAll(ids.Contains)) { Id = id };
+            return new(game.WindowVisible, game.ExitCode, () => listed.RemoveAll(ids.Contains)) { Id = id, Image = game.Image, Read = game.Read };
         }
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
+        public int WinHttpCalls;
+        public const string WinHttp = "proxy none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
+
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; },
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -514,6 +519,86 @@ public class DirectStartTests
         var run = Assert.Single(pc.History.Load());
         Assert.Equal(("true", "netlog status 200", true, "reachable: HTTP 404"), (run.Connected, run.ConnectEvidence, run.QuitCleanly, run.Preflight));
         Assert.Null(run.Trigger);
+    }
+
+    // #1150: the game's connect result read from its memory (no netlog here): status 0 with the Windows error is logged at once, recorded with the PC's WinHTTP setup, and decides; the kit starts once, as with the netlog
+    [Fact]
+    public async Task TheGamesConnectErrorIsLoggedRecordedAndTheKitStartsOnce()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => new(new GameConnectTests.Fake(0, 12175).Game());
+        var log = new GooseCallTests.Lines();
+        var b = pc.Bridge(log: log);
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        var runs = pc.History.Load();
+        Assert.Equal(("false", "game memory status 0, Windows error 12175 (secure failure)"), (runs[0].Connected, runs[0].ConnectEvidence));
+        Assert.Equal((0, "12175 secure failure", Pc.WinHttp), (runs[0].ConnectStatus, runs[0].ConnectError, runs[0].WinHttp));
+        Assert.Equal(((int?)null, (string?)null, (string?)null), (runs[1].ConnectStatus, runs[1].ConnectError, runs[1].WinHttp)); // the kit's game is never read
+        Assert.Equal(1, pc.WinHttpCalls);
+        Assert.Contains("\"connect_error\": \"12175 secure failure\"", File.ReadAllText(Path.Combine(pc.Folder, "runs.json")));
+        Assert.Contains("The game's connect: status 0, Windows error 12175 (secure failure)", log.Seen);
+        Assert.Contains("The PC's WinHTTP setup: " + Pc.WinHttp, log.Seen);
+    }
+
+    [Fact]
+    public async Task AGameThatReadsStatus200IsConnectedWithoutError()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => new(new GameConnectTests.Fake(200).Game());
+        var log = new GooseCallTests.Lines();
+        var b = pc.Bridge(log: log);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        Assert.Null(pc.Prefs.DirectFailed);
+        var run = Assert.Single(pc.History.Load());
+        Assert.Equal(("true", "game memory status 200", 200, (string?)null, (string?)null), (run.Connected, run.ConnectEvidence, run.ConnectStatus, run.ConnectError, run.WinHttp));
+        Assert.Equal(0, pc.WinHttpCalls);
+        Assert.Contains("The game's connect: status 200", log.Seen);
+    }
+
+    // a chain that never becomes valid (a null pointer, memory that cannot be read, a reader that throws): nothing is recorded and the netlog decides as before, without an exception
+    [Theory]
+    [InlineData("null")]
+    [InlineData("unreadable")]
+    [InlineData("throws")]
+    public async Task WithoutAReadTheNetlogDecides(string why)
+    {
+        using var pc = new Pc();
+        var fake = new GameConnectTests.Fake(0, 12175);
+        if (why == "null") fake.Values[GameConnectTests.Client + GameConnect.Known.Connection] = 0;
+        if (why == "unreadable") fake.Values.Clear();
+        if (why == "throws") fake.Throws = new InvalidOperationException("the process is gone");
+        pc.Direct = () =>
+        {
+            pc.Session(0);
+            return new(fake.Game());
+        };
+        var log = new GooseCallTests.Lines();
+        var b = pc.Bridge(log: log);
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.True(fake.Reads > 0);
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        var run = pc.History.Load()[0];
+        Assert.Equal(("false", "netlog status 0", (int?)null, (string?)null, Pc.WinHttp), (run.Connected, run.ConnectEvidence, run.ConnectStatus, run.ConnectError, run.WinHttp));
+        Assert.Contains(log.Seen, l => l.StartsWith("The game's connect result was not read", StringComparison.Ordinal));
+    }
+
+    // the order of the evidence: the read decides on 200 and 0, never against a game that did not start; another read status leaves it to the netlog
+    [Fact]
+    public void TheReadComesBeforeTheNetlogButNeverWeakensIt()
+    {
+        var twoHundred = new ConnectResult(200, 0);
+        var failed = new ConnectResult(0, 12029);
+        Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, 0), 0, TimeSpan.FromSeconds(5), twoHundred));
+        Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict(null, 0, TimeSpan.FromMinutes(30), failed));
+        Assert.Equal(new DirectVerdict(null, "exit code 3221225781, the game did not start"), DirectMode.Verdict(null, LauncherBridge.DllNotFound, TimeSpan.FromSeconds(1), failed));
+        Assert.Equal(new DirectVerdict(null, "netlog status 401, the server's own answer"), DirectMode.Verdict((true, 401), 0, TimeSpan.FromSeconds(5), new ConnectResult(401, 0)));
+        Assert.Equal(new DirectVerdict(false, "netlog status 0"), DirectMode.Verdict((true, 0), 0, TimeSpan.FromSeconds(5), null));
     }
 
     [Theory]

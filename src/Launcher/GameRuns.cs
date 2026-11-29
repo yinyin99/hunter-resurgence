@@ -17,6 +17,9 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     public int Id { get; init; }
     /// <summary>The process's memory (<see cref="GameMemory"/>); null for a process without one (a test's). Still answers after the process has exited, until it is disposed.</summary>
     public Func<GameMemory?>? Memory { get; init; }
+    /// <summary>Where the exe is loaded and a read-only view of the process's memory (the bytes, null when they cannot all be read): set only for a game started through the patches (<see cref="GameConnect"/>), so the known exe; null for any other.</summary>
+    public uint Image { get; init; }
+    public Func<uint, int, byte[]?>? Read { get; init; }
     public void Dispose() => dispose?.Invoke();
 
     /// <summary>

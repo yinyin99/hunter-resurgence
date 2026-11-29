@@ -599,13 +599,13 @@ sealed class SuspendedProcess : ISuspendedGame
 
     public bool Resume() => ResumeThread(thread) != uint.MaxValue;
 
-    /// <summary>The running game, which owns the process handle from now on.</summary>
+    /// <summary>The running game, which owns the process handle from now on; its memory stays readable (<see cref="GameProcess.Read"/>, read-only) until it is disposed.</summary>
     public GameProcess Started()
     {
         CloseHandle(thread);
         var (h, id) = (process, pid);
         int? code() => GetExitCodeProcess(h, out var c) && c != StillActive ? unchecked((int)c) : null;
-        return new(() => code() is null && GameProcess.HasVisibleWindow(id), code, () => CloseHandle(h)) { Id = (int)id, Memory = () => GameMemory.Read(h) };
+        return new(() => code() is null && GameProcess.HasVisibleWindow(id), code, () => CloseHandle(h)) { Id = (int)id, Memory = () => GameMemory.Read(h), Image = Image, Read = Read };
     }
 
     /// <summary>Ends a game that could not be resumed.</summary>
