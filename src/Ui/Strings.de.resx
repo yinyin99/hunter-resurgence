@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam wird gestartet…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Ohne Steam starten</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Ohne Steam gestartet: Steam-Erfolge sind in dieser Sitzung aus.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Das Spiel konnte sich nicht direkt mit dem Server verbinden: Es startet erneut mit der alten Verbindungseinrichtung.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>MULTIPLAYER-SPIEL FINDEN</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Spiel oder Host finden...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Löschen</value></data>

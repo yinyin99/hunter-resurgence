@@ -5,7 +5,8 @@ namespace Resurgence.Services.Mocks;
 /// <param name="mock">Development states of the "Game folder" window: "folder:two" (a second install seen), "folder:manual" (chosen by the player), "folder:gone" (the chosen folder lost the game), "folder:none" (no game; a start says so),
 /// "folder:refuse" (the picker refuses the folder). "licence:owned", "licence:not_owned" and "licence:unknown" (no game, and the Steam licence the server reports for the account), "licence:nosteam" (no game, no Steam). States of the game check (docs/website.md#the-game-check): "check:old", "check:updating", "check:newer", "check:files", "check:path", "check:steam",
 /// "check:setup", "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
-/// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.</param>
+/// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.
+/// "direct:retry": each start's note says the direct connection failed and the game started again with the old connection setup (<see cref="StartNote"/>).</param>
 public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? mock = null) : ILauncherBridge
 {
     const string Steam = @"C:\Program Files (x86)\Steam\steamapps\common\Hunter", Chosen = @"D:\Games\Hunter";
@@ -93,6 +94,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             WaitingForSteam = false;
         }
         LastStartMode = check is "steam" or "steam-none" ? "nosteam" : "steam";
+        StartNote = mock == "direct:retry" ? "Launch.DirectRetry" : null;
         StartStateChanged?.Invoke();
         return Result.Success;
     }
@@ -106,6 +108,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public void StartWithoutSteam() => skipWait.Set();
     public event Action? StartStateChanged;
     public string? LastStartMode { get; private set; }
+    public string? StartNote { get; private set; }
     /// <summary>No game runs here: after the old five seconds a normal hunt; "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|crash" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned).</summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {

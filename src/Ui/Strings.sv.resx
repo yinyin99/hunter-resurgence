@@ -256,6 +256,7 @@
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Startar Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starta utan Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startat utan Steam: Steam-prestationer är avstängda under den här sessionen.</value></data>
+  <data name="Launch.DirectRetry" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern: det startar igen med den gamla anslutningsinställningen.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>HITTA ETT FLERSPELARSPEL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Hitta ett spel eller en värd...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Rensa</value></data>
