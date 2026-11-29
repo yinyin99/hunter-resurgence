@@ -163,4 +163,19 @@ public class ClaimFriendsTests : StateTestBase
         state.CreateAccount(Xena, "own", "76561190000009991");
         Assert.Equal((long?)Xena, Holder());  // the account that has the id is the profile's
     }
+
+    /// <summary>A claim makes the account's `event_counts` row again (the claim may bring it another user id): it equals the recount afterwards, also for a hog the table was not told of.</summary>
+    [Fact]
+    public void TestAClaimMakesTheCampaignRowAgain()
+    {
+        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: EventCampaignTests.CampaignFacts,
+                          seasonal: new("season", "SEASON", [], new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero)));
+        var a = SignedIn("alice");
+        using (var con = state.Store.Open(a))
+            con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, 1, ?)", """{"species": 5, "texture_id": 45, "timestamp": "2031-03-11T00:00:00Z", "score": 1}""");  // stored without the table being told
+        Assert.Equal(["community 0"], state.CampaignLines(false)!.Where(l => l.StartsWith("community")));
+        Claim(a, "xena");
+        Assert.Equal(state.CampaignLines(true), state.CampaignLines(false));
+        Assert.Contains("community 1", state.CampaignLines(false)!);
+    }
 }

@@ -57,8 +57,8 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
 }
 
 /// <summary>A game reply: status, headers in order, body, and where it came from (state, stub, har, patch, archive,
-/// mirror, weak, sink, denied, miss, direct: the direct host's own) for the log. 204 has no Content-Length; HEAD gets the headers only.</summary>
-public sealed record Reply(int Status, List<(string Name, string Value)> Headers, byte[] Body, string Source) : IResult
+/// mirror, weak, sink, denied, miss, direct: the direct host's own) for the log, and a `Note` the log line ends with (null: none). 204 has no Content-Length; HEAD gets the headers only.</summary>
+public sealed record Reply(int Status, List<(string Name, string Value)> Headers, byte[] Body, string Source, string? Note = null) : IResult
 {
     public async Task ExecuteAsync(HttpContext ctx)
     {
@@ -126,7 +126,7 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         {
             if (show)
                 Console.WriteLine($"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + (r.Path == Replay.CONNECT ? $" {reply.Body.Length} bytes" : "")  // a connect's size: the game that cannot read its reply says so only as a parse failure (#1052)
-                                  + (r.DirectHost is { } direct ? " via " + direct : ""));  // the game that reached the direct host, told apart from the forwarded one
+                                  + (r.DirectHost is { } direct ? " via " + direct : "") + (reply.Note is { } note ? " " + note : ""));  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)

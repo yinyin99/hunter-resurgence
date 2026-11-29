@@ -76,7 +76,9 @@ public sealed partial class State
     /// `community` (id, title, progress, the divided target, gm, em), the top 10 `contributors` (handle, count), the player's personal event `missions`
     /// (id, title, state `active`, `available`, `completed` or `locked`, objectives with `done`, `rewards` as <see cref="RewardList"/>), the event's store `items` (id, name), its `campaign` (<see cref="CampaignPanel"/>; null
     /// without one) and the names of its picture slots `banner` and `background`. <paramref name="site"/> is the website's origin, for the avatars of the campaign's board.</summary>
-    public JsonObject? EventPanel(long account, string? lang = null, string site = "")
+    public JsonObject? EventPanel(long account, string? lang = null, string site = "") => EventPanelOf(account, lang, site, CampaignStanding);
+
+    JsonObject? EventPanelOf(long account, string? lang, string site, Func<SeasonalEvent, Standing> standing)
     {
         if (Seasonal is not { } e || !e.Running(Clock()) || !Store.PlaysEvents(account))
             return null;
@@ -115,7 +117,7 @@ public sealed partial class State
             ["start"] = e.Start.ToUnixTimeSeconds(), ["end"] = e.End.ToUnixTimeSeconds(),
             ["community"] = new JsonArray([.. shared]), ["contributors"] = new JsonArray([.. contributors]),
             ["missions"] = new JsonArray([.. personal]), ["items"] = new JsonArray([.. storeItems]),
-            ["campaign"] = CampaignPanel(account, e, site), ["banner"] = $"event-{e.Name}-banner", ["background"] = $"event-{e.Name}-background",
+            ["campaign"] = CampaignPanel(account, e, site, standing), ["banner"] = $"event-{e.Name}-banner", ["background"] = $"event-{e.Name}-background",
         };
     }
 }

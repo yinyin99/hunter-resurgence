@@ -27,6 +27,9 @@ public sealed class Db : IDisposable
     /// <summary>The account this connection serves, null for the shared tables only (accounts, tokens).</summary>
     public long? Account => account;
 
+    /// <summary>What the store was given to count the campaign's harvests (<see cref="EventCountsTable"/>); null for a store opened without a server state.</summary>
+    internal ICampaignCount? Campaign { get; init; }
+
     internal Db(string connectionString, long? account)
     {
         this.account = account;
@@ -53,7 +56,7 @@ public sealed class Db : IDisposable
 
     /// <summary>This connection, and the transaction it is in, as another account's: `$a` is `other` in what is run through the result, which is the one way a change spans two accounts in one transaction.
     /// It must not outlive this Db, which owns the connection and the transaction (a view's Begin and Commit throw).</summary>
-    public Db Sharing(long other) => new(con, other);
+    public Db Sharing(long other) => new(con, other) { Campaign = Campaign };
 
     /// <summary>Run statements as written, no account check: the schema and the pragmas.</summary>
     internal void Script(string sql)

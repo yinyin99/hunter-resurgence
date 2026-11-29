@@ -933,7 +933,7 @@ public sealed partial class State
                 if (named.Add(Py.L(i["id"])))
                     names.Add(new JsonObject { ["define"] = C(i["define"]), ["item_id"] = C(i["id"]), ["name"] = C(i["name"]), ["variationName"] = C(i["variationname"]) });
         }
-        Store = new Store(dbPath);
+        Store = new Store(dbPath, this);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
         Store.PurgeExpired();
         var local = connect["account"] as JsonObject ?? new JsonObject();
         LocalAccount = Py.L(G(local, "user_id", 1));

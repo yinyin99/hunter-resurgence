@@ -12,8 +12,9 @@ public interface IAggregate
     /// <summary>`CREATE TABLE` and `CREATE INDEX` statements, each with IF NOT EXISTS.</summary>
     string Schema { get; }
 
-    /// <summary>A text that changes when the rules that shape the rows change (a version constant of the code the rebuild reads, a table of facts it consults): the start fills the table again when it differs from the one it was filled under.</summary>
-    string Fingerprint { get; }
+    /// <summary>A text that changes when the rules that shape the rows change (a version constant of the code the rebuild reads, a table of facts it consults, the event setting): the start fills the table again when it differs from the one it was filled under.
+    /// Null when this connection cannot tell (an aggregate that needs the server state, <see cref="Db.Campaign"/>, on a store opened without one): the table is then created if it is missing and otherwise left as it is.</summary>
+    string? Fingerprint(Db con);
 
     /// <summary>A harvest was stored as <paramref name="kill"/> of the account of <paramref name="con"/>, in the harvest's transaction: update the rows it changes. Cheaper than <see cref="Rebuild"/>, and equal to it.</summary>
     void OnHarvest(Db con, long kill);
@@ -23,10 +24,24 @@ public interface IAggregate
     void Rebuild(Db con);
 }
 
+/// <summary>What an aggregate reads from the running server and cannot from the database: the event of the campaign that runs and how many of an account's harvests count for it (<see cref="State"/>, which judges their ammunition
+/// by today's rule). The store hands it to every connection it opens (<see cref="Db.Campaign"/>); a store opened by a tool with no server state has none, and then `event_counts` gets no rows.</summary>
+public interface ICampaignCount
+{
+    /// <summary>The event of the campaign that runs (null: none).</summary>
+    string? Event { get; }
+
+    /// <summary>The rule that shapes the counts: the event, its window, the campaign's animal and its possessed coats, and the version of the counting code. A change of it refills the table at the next start.</summary>
+    string Rule { get; }
+
+    /// <summary>How many of the harvests of the account of <paramref name="con"/> count for <see cref="Event"/>: all of them, or only the kill <paramref name="kill"/>.</summary>
+    long Count(Db con, long? kill);
+}
+
 /// <summary>The aggregates, and the entry every hook point calls (never an aggregate directly), in the caller's transaction.</summary>
 public static class Aggregates
 {
-    public static readonly IReadOnlyList<IAggregate> All = [BestsTable.Instance];
+    public static readonly IReadOnlyList<IAggregate> All = [BestsTable.Instance, EventCountsTable.Instance];
 
     /// <summary>A harvest was stored: <see cref="State.StoreHarvest"/>, for the account that holds it (a harvest credited to the member who shot the animal is stored for him). A banned account has no rows
     /// (a member banned during a session is still credited): nothing is updated for it, as <see cref="Rebuild"/> would leave it none.</summary>
@@ -54,12 +69,27 @@ public static class Aggregates
         foreach (var aggregate in All)
         {
             var made = (long)con.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?", aggregate.Table)! > 0;
-            if (made && con.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = ?", aggregate.Table) is string mark && mark == aggregate.Fingerprint) continue;
-            con.Script(aggregate.Schema);
-            con.Exec($"DELETE FROM {aggregate.Table}");
-            foreach (var id in con.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList())
-                aggregate.Rebuild(con.Sharing(id));
-            con.Exec("INSERT OR REPLACE INTO aggregate_marks (name, fingerprint) VALUES (?, ?)", aggregate.Table, aggregate.Fingerprint);
+            var fingerprint = aggregate.Fingerprint(con);
+            if (made && (fingerprint is null || con.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = ?", aggregate.Table) is string mark && mark == fingerprint)) continue;
+            if (fingerprint is null)
+            {
+                con.Script(aggregate.Schema);
+                continue;
+            }
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            Fill(con, aggregate, fingerprint);
+            Console.WriteLine($"{aggregate.Table}: filled from every account's data in {timer.ElapsedMilliseconds} ms (new table or new rule)");
         }
+    }
+
+    /// <summary>The aggregate's table made and filled for every account from the data its rebuild reads, and marked with <paramref name="fingerprint"/>, in the caller's transaction. <see cref="Migrate"/> does it when the table is missing or was made under another rule;
+    /// `admin campaign-check` times it.</summary>
+    internal static void Fill(Db con, IAggregate aggregate, string fingerprint)
+    {
+        con.Script(aggregate.Schema);
+        con.Exec($"DELETE FROM {aggregate.Table}");
+        foreach (var id in con.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList())
+            aggregate.Rebuild(con.Sharing(id));
+        con.Exec("INSERT OR REPLACE INTO aggregate_marks (name, fingerprint) VALUES (?, ?)", aggregate.Table, fingerprint);
     }
 }

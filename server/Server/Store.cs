@@ -443,15 +443,19 @@ public sealed class Store
 
     readonly string path;
 
-    public Store(string path)
+    /// <summary><paramref name="campaign"/>: the counter of the campaign's harvests every connection carries (<see cref="EventCountsTable"/> needs the ammunition rule of the <see cref="State"/>); a store opened without one (an admin tool) leaves `event_counts` as it is.</summary>
+    public Store(string path, ICampaignCount? campaign = null)
     {
         this.path = path;
+        Campaign = campaign;
         connectionString = new SqliteConnectionStringBuilder { DataSource = path, Pooling = true }.ToString();
         Migrate();
     }
 
     /// <summary>A pooled connection for one account (null: only the shared tables, accounts and tokens).</summary>
-    public Db Open(long? account = null) => new(connectionString, account);
+    public Db Open(long? account = null) => new(connectionString, account) { Campaign = Campaign };
+
+    internal ICampaignCount? Campaign { get; }
 
     /// <summary>When the taxidermy went live (Unix seconds; 0 for a database made with it) and when the window ends for the harvests made before then.</summary>
     public (long Start, long End) TaxidermyGrace()

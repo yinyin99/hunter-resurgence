@@ -411,9 +411,13 @@ public static class AccountApi
                              + "empty for every reserve), or null outside its window or with none set. The launcher shows the event's pictures only while `play` is true.")
             .Produces(200, contentType: "application/json");
 
-        group.MapGet("/events/panel", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.EventPanel(account, Lang(ctx), site) ?? new JsonObject { ["event"] = null })
-                : Refuse(401, "signed_out", "Sign in first."))
+        group.MapGet("/events/panel", (HttpContext ctx) =>
+            {
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                var panel = state.EventPanel(account, Lang(ctx), site) ?? new JsonObject { ["event"] = null };
+                return Json(200, panel) with { Note = $"{timer.Elapsed.TotalMilliseconds:F1} ms" };  // the panel's own time, in the log line (#1141)
+            })
             .WithName("AccountEventPanel").WithSummary("The running event's panel: community missions, the player's event missions, store items")
             .WithDescription("For a player who plays seasonal events while an event runs: `{name, title, start, end, community, contributors, missions, items, campaign, banner, background}` (`start` and `end` unix seconds; `community` `[{id, title, progress, target, gm, em}]` "
                              + "with the divided target, `contributors` the top 10 `[{handle, count}]`, `missions` the player's `[{id, title, state, objectives: [{title, done}], rewards: [{kind: gm|em|item|trophy, amount, item_id, name, slot}]}]`, `items` `[{id, name}]`, "

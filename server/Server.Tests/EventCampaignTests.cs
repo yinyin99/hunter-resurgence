@@ -11,7 +11,7 @@ public class EventCampaignTests : StateTestBase
     const long A = 12, B = 8, C = 9, D = 10, E = 11;  // ME is the recorded player's account, which no campaign count includes
 
     // the animal is species 5 with the coats 45 and 79; the tiers' numbers are 20 times the ones the divisor 20 gives
-    static readonly Facts CampaignFacts = Facts.Parse("""
+    const string CampaignFactsJson = """
         {"format": 1,
          "events": {"season": {"title": "Season", "missions": [1], "items": [10], "community": [], "mission_trophy": "Halloween 2026 Mission",
            "ethical": {"ammo": [1], "species": [5]}, "coats": {"5": {"possessed": [45, 79], "normal": []}},
@@ -19,7 +19,12 @@ public class EventCampaignTests : StateTestBase
              {"level": 1, "min": 400, "em": 150, "trophy_id": null, "name": "Season Campaign Turquoise", "image": "season_campaign_turquoise"},
              {"level": 2, "min": 800, "em": 300, "trophy_id": null, "name": "Season Campaign Hematite", "image": "season_campaign_hematite"},
              {"level": 3, "min": 1200, "em": 350, "trophy_id": 77, "name": "Season Campaign Bronze", "image": "season_campaign_bronze"}]}}}}
-        """);
+        """;
+
+    internal static readonly Facts CampaignFacts = Facts.Parse(CampaignFactsJson);
+
+    /// <summary>The same campaign under the name of another event.</summary>
+    static Facts CampaignFactsOf(string name) => Facts.Parse(CampaignFactsJson.Replace("\"season\": {", $"\"{name}\": {{"));
 
     static readonly DateTimeOffset Start = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
     static readonly long End = Start.AddDays(10).ToUnixTimeSeconds();
@@ -27,18 +32,19 @@ public class EventCampaignTests : StateTestBase
     int kills;
     readonly Dictionary<long, long> em0 = [];  // each account's em$ when the state was made (the local account's wallet is the recording's)
 
-    State New(int divisor = 20, Facts? facts = null, string rewards = """[{"text": "50 gm$"}]""")
+    State New(int divisor = 20, Facts? facts = null, string rewards = """[{"text": "50 gm$"}]""", string? db = null, SeasonalEvent? season = null)
     {
         var app = APP;
         foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint") })
             app["items"]!.AsArray().Add(O($$"""{"id": {{id}}, "name": "{{name}}"}"""));
         app["missions"] = JsonNode.Parse($$"""[{"id": 1, "title": "Personal", "dependencies": [], "rewards": {{rewards}}, "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]""");
-        var s = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? CampaignFacts,
-                          seasonal: new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
+        var s = new State(db ?? Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? CampaignFacts,
+                          seasonal: season ?? new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
         { CommunityDivisor = divisor };
         s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
-        foreach (var (id, handle) in new[] { (A, "hunter2"), (B, "second"), (C, "third"), (D, "fourth"), (E, "fifth") })
-            s.CreateAccount(id, handle);
+        if (db is null)  // a database of an earlier state has its accounts
+            foreach (var (id, handle) in new[] { (A, "hunter2"), (B, "second"), (C, "third"), (D, "fourth"), (E, "fifth") })
+                s.CreateAccount(id, handle);
         foreach (var id in new[] { A, B, C, D, E })
             em0[id] = (long)Py.D(s.Wallet(id)["em"]);
         return s;
@@ -46,13 +52,18 @@ public class EventCampaignTests : StateTestBase
 
     static string Iso(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
-    /// <summary>n harvest rows of this account: species, coat and time as given (by default the possessed hog, a day into the window).</summary>
-    void Hogs(long account, int n, long species = 5, long coat = 45, long? at = null)
+    /// <summary>n harvest rows of this account: species, coat and time as given (by default the possessed hog, a day into the window). Each is added to `event_counts` as a stored harvest is (<see cref="Aggregates.OnHarvest"/>),
+    /// unless <paramref name="counted"/> is false (a harvest from before the table).</summary>
+    void Hogs(long account, int n, long species = 5, long coat = 45, long? at = null, bool counted = true)
     {
         using var con = state.Store.Open(account);
         for (var i = 0; i < n; i++)
+        {
             con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, ?, ?)", ++kills,
                      $$"""{"species": {{species}}, "texture_id": {{coat}}, "timestamp": "{{Iso(at ?? Start.ToUnixTimeSeconds() + 86400)}}", "score": 1}""");
+            if (counted)
+                Aggregates.OnHarvest(con, kills);
+        }
     }
 
     JsonObject Campaign(long account = A) => state.EventPanel(account, null, "https://site.test")!["campaign"]!.AsObject();
@@ -289,21 +300,23 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
-    public void TestTheCampaignIsKeptForAMinuteAndCountedAgainAfterIt()
+    public void TestANewHogShowsAtOnceAndNoRequestCountsTheHarvests()
     {
         state = New();
         Hogs(A, 3);
         Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());
         Hogs(A, 2);
-        Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());  // the kept copy
-        state.Clock = () => Start.ToUnixTimeSeconds() + 3600 + 59;
-        Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());
-        state.Clock = () => Start.ToUnixTimeSeconds() + 3600 + 61;
+        Assert.Equal(5L, Campaign()["own"]!.GetValue<long>());  // at once: no copy is kept
+        Assert.Equal(5L, Campaign()["community"]!.GetValue<long>());
+        Hogs(A, 4, counted: false);  // harvests the table was not told of: the panel reads the table, it does not count the harvests
         Assert.Equal(5L, Campaign()["own"]!.GetValue<long>());
+        using (var con = state.Store.Open())
+            Aggregates.Rebuild(con, A);  // what every hook point does when a harvest may count differently
+        Assert.Equal(9L, Campaign()["own"]!.GetValue<long>());
     }
 
-    /// <summary>A hog of the event whose kill has a hit of this ammunition (id 10 is not on the event's list, id 1 is).</summary>
-    void HogHitWith(long account, long ammo)
+    /// <summary>A hog of the event whose kill has a hit of this ammunition (id 10 is not on the event's list, id 1 is); returns its kill id.</summary>
+    long HogHitWith(long account, long ammo)
     {
         using var con = state.Store.Open(account);
         var (kill, individual) = (++kills, 900 + kills);
@@ -313,6 +326,200 @@ public class EventCampaignTests : StateTestBase
         con.Exec("INSERT INTO kills (account_id, kill_id, individual, species, harvest) VALUES ($a, ?, ?, 5, ?)", kill, individual, harvest);
         con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, ?, ?)", kill,
                  $$"""{"species": 5, "texture_id": 45, "timestamp": "{{Iso(Start.ToUnixTimeSeconds() + 86400)}}", "score": 1}""");
+        Aggregates.OnHarvest(con, kill);
+        return kill;
+    }
+
+    /// <summary>The standing from `event_counts` is the recount of every account's harvests (own count, total, board, tiers: <see cref="State.CampaignLines"/>), whatever happened to the harvests.</summary>
+    [Fact]
+    public void TestTheStandingOfTheTableIsTheRecountThroughEveryChange()
+    {
+        state = New(40);
+        void Same(string what)
+        {
+            var recount = state.CampaignLines(true)!;
+            Assert.True(recount.Count > 4, what);
+            Assert.Equal(recount, state.CampaignLines(false));
+        }
+        long Community() => Campaign()["community"]!.GetValue<long>();
+        Hogs(A, 5);
+        Hogs(A, 2, coat: 79);
+        Hogs(A, 3, coat: 0);  // a normal coat
+        Hogs(A, 2, species: 6);  // another species
+        Hogs(A, 2, at: End);  // after the window
+        var hidden = HogHitWith(A, 1);  // permitted
+        HogHitWith(A, 10);  // disqualified
+        Hogs(B, 4);
+        state.Store.SetPlaysEvents(B, false);  // opted out: counted in the total, not on the board
+        HogHitWith(C, 10);  // its only hog is disqualified
+        Hogs(ME, 3);  // the recorded player's account is left out
+        var steam = "76561198000000070";
+        state.Store.CreateAccount(70, "banned", new JsonObject(), steam);
+        Hogs(70, 6);
+        Same("scene");
+        Assert.Equal(18L, Community());  // A 8 (the disqualified hog does not count), B 4 (opted out, still in the total), 70: 6
+        // a hidden harvest: the rule never looked at it, so it counts as before
+        Assert.Equal(200, state.HideTrophy(A, hidden, """{"hidden": true}"""u8.ToArray()));
+        Same("hidden");
+        Assert.Equal(18L, Community());
+        // a ban takes the account's hogs out of the total and the board, its lifting brings them back
+        state.Store.Ban(steam, "test", Start.ToUnixTimeSeconds());
+        Same("banned");
+        Assert.Equal(12L, Community());
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE account_id = 70"));
+        Assert.True(state.Store.Unban(steam, Start.ToUnixTimeSeconds() + 1));
+        Same("unbanned");
+        Assert.Equal(18L, Community());
+        // a multiplayer harvest moved to its shooter (State.MoveMpHarvests moves the rows and makes both accounts' rows again)
+        using (var con = state.Store.Open(A))
+        {
+            Assert.Equal(1, con.Exec("UPDATE harvests SET account_id = ?, kill_id = 9000 WHERE account_id = $a AND kill_id = 1", D));
+            Aggregates.Rebuild(con, A);
+            Aggregates.Rebuild(con, D);
+        }
+        Same("moved");
+        Assert.Equal(1L, Campaign(D)["own"]!.GetValue<long>());
+        Assert.Equal(7L, Campaign()["own"]!.GetValue<long>());
+        Assert.Equal(18L, Community());
+        // a new possessed hog shows at once, and a deleted account's go
+        Hogs(E, 1);
+        Same("new");
+        Assert.Equal(1L, Campaign(E)["own"]!.GetValue<long>());
+        state.Store.DeleteAccount(70);
+        Same("deleted");
+        Assert.Equal(13L, Community());
+    }
+
+    [Fact]
+    public void TestTheTableOfAnEarlierDatabaseIsFilledFromItsHarvestsAtTheStart()
+    {
+        state = New(40);
+        Hogs(A, 7, counted: false);  // harvests from before the table
+        Hogs(B, 3, counted: false);
+        HogHitWith(C, 10);
+        var want = state.CampaignLines(true)!;
+        Assert.Contains("community 10", want);
+        Assert.Equal("community 0", state.CampaignLines(false)!.Single(l => l.StartsWith("community")));  // nothing was told of them
+        var file = state.Store.Backup();  // a consistent copy: the live file's changes may still be in its log
+        using (var con = new Store(file).Open())
+            con.Exec("DROP TABLE event_counts");
+        var started = New(40, db: file);
+        Assert.Equal(want, started.CampaignLines(false));
+        state = started;
+        Assert.Equal(7L, Campaign()["own"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void TestASecondStartKeepsTheRowsAndAUnchangedRuleDoesNotCountAgain()
+    {
+        state = New(40);
+        Hogs(A, 7);
+        Hogs(B, 2);
+        var want = state.CampaignLines(false)!;
+        var file = state.Store.Backup();
+        using (var con = new Store(file).Open())  // a store opened without a state leaves the table and its mark alone
+            Assert.Equal(7L, con.Scalar("SELECT count FROM event_counts WHERE account_id = ?", A));
+        var again = New(40, db: file);
+        Assert.Equal(want, again.CampaignLines(false));  // the second start: same rule, no refill, nothing counted twice
+        using (var con = again.Store.Open())
+            con.Exec("UPDATE event_counts SET count = 99 WHERE account_id = ?", A);  // a row a refill would have written again
+        var third = New(40, db: file);
+        Assert.Equal("count 12 hunter2 True 99", third.CampaignLines(false)!.Single(l => l.StartsWith("count 12 ")));
+    }
+
+    /// <summary>A change of what the rule reads (the event's window, the possessed coats) refills the table at the next start: it equals the recount again.</summary>
+    [Theory]
+    [InlineData("window")]
+    [InlineData("coats")]
+    public void TestAChangedWindowOrCoatListRefillsAtTheNextStart(string change)
+    {
+        state = New(40);
+        Hogs(A, 5);
+        Hogs(A, 2, coat: 79);
+        Hogs(B, 3, at: Start.ToUnixTimeSeconds() + 3600);
+        Hogs(C, 4, at: End - 1000);
+        var before = state.CampaignLines(false)!;
+        Assert.Equal(before, state.CampaignLines(true));
+        var file = state.Store.Backup();
+        var changed = change == "window"
+            ? New(40, db: file, season: new("season", "SEASON", [], Start, Start.AddSeconds(86400 + 1)))  // the end moves in: C's hogs are out
+            : New(40, db: file, facts: Facts.Parse(CampaignFactsJson.Replace("[45, 79]", "[45]")));  // the coat 79 is no longer possessed: A's two are out
+        var after = changed.CampaignLines(false)!;
+        Assert.NotEqual(before, after);
+        Assert.Equal(changed.CampaignLines(true), after);
+        state = changed;
+        Assert.Equal(change == "window" ? 7L : 5L, Campaign()["own"]!.GetValue<long>());
+    }
+
+    /// <summary>A change of the ammunition the event permits changes which hogs count: the next start refills the table without `admin ethics`.</summary>
+    [Fact]
+    public void TestAChangedAmmunitionListRefillsAtTheNextStart()
+    {
+        state = New(40);
+        Hogs(A, 5);
+        HogHitWith(A, 10);  // ammunition 10 is not on the event's list: disqualified
+        var before = state.CampaignLines(false)!;
+        Assert.Equal(before, state.CampaignLines(true));
+        Assert.Contains("community 5", before);
+        var changed = New(40, db: state.Store.Backup(), facts: Facts.Parse(CampaignFactsJson.Replace("\"ammo\": [1]", "\"ammo\": [1, 10]")));
+        Assert.Equal(changed.CampaignLines(true), changed.CampaignLines(false));
+        Assert.Contains("community 6", changed.CampaignLines(false)!);
+        state = changed;
+    }
+
+    [Fact]
+    public void TestANewEventIsFilledAtTheStartAndTheOldOnesRowsAreNotTheStandingOfIt()
+    {
+        state = New(40);
+        Hogs(A, 6);
+        Hogs(B, 2);
+        var file = state.Store.Backup();
+        var winter = New(40, db: file, facts: CampaignFactsOf("winter"), season: new("winter", "WINTER", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
+        Assert.Equal(winter.CampaignLines(true), winter.CampaignLines(false));
+        Assert.Contains("community 8", winter.CampaignLines(false)!);
+        using var con = winter.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE event = 'season'"));
+        Assert.Equal(2L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE event = 'winter'"));
+        state = winter;
+    }
+
+    /// <summary>A rebuild through a store that has no counter (an admin tool) leaves the rows of a live account alone and still empties a banned one.</summary>
+    [Fact]
+    public void TestARebuildWithoutACounterLeavesTheRowsAndABannedAccountHasNone()
+    {
+        state = New(40);
+        Hogs(A, 3);
+        Hogs(B, 2);
+        var bare = new Store(state.Store.Backup());
+        using var con = bare.Open();
+        Aggregates.Rebuild(con, A);
+        Assert.Equal(3L, con.Scalar("SELECT count FROM event_counts WHERE account_id = ?", A));
+        con.Exec("UPDATE accounts SET banned = 1 WHERE id = ?", B);
+        Aggregates.Rebuild(con, B);
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE account_id = ?", B));
+    }
+
+    [Fact]
+    public void TestCampaignCheckExitsOneOnADifferenceAndPrintsTheThreePanelTimes()
+    {
+        state = New(40);
+        Hogs(A, 3);
+        Hogs(B, 2);
+        var output = new StringWriter();
+        Assert.Equal(0, CampaignCheck.Run(state, 2, output));
+        Assert.Contains("0 differ", output.ToString());
+        Assert.Contains("with the standing kept", output.ToString());
+        Assert.Contains("right after the standing expired", output.ToString());
+        Assert.Contains("whole panel answer, from event_counts", output.ToString());
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE event_counts SET count = count + 1 WHERE account_id = ?", A);
+        output = new StringWriter();
+        Assert.Equal(1, CampaignCheck.Run(state, 1, output));
+        Assert.Contains("only in event_counts: count 12 hunter2 True 4", output.ToString());
+        Assert.Contains("only in the recount: count 12 hunter2 True 3", output.ToString());
+        Assert.True(state.RefillCampaignCounts() >= 0);  // the fill alone, as the command times it, makes the table right again
+        Assert.Equal(0, CampaignCheck.Run(state, 1, new StringWriter()));
     }
 
     [Fact]

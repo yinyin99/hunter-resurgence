@@ -237,18 +237,60 @@ public class MpHarvestTests : StateTestBase
     // ---- the cleanup of the harvests stored before the rule
 
     /// <summary>A database as the live server had it: two players in one reserve, each in a hunt of his own (no game kept), the host skinning what the guest shot.</summary>
-    (State State, Func<long, long> Hs) Past()
+    (State State, Func<long, long> Hs) Past(bool campaign = false)
     {
         var facts = Facts.Parse("""
             {"format": 1, "ranks": {"cap": 1000, "rows": [{"id": 1, "title": "One", "category": "animal", "species": 1}, {"id": 3, "title": "Five", "category": "weapon", "items": [5]}]}}
             """);
-        var past = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: facts);
+        var past = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: campaign ? CampaignFacts : facts,
+                             seasonal: campaign ? new("season", "SEASON", [], DateTimeOffset.FromUnixTimeSeconds(0), DateTimeOffset.FromUnixTimeSeconds(2_000_000_000)) : null);
         state = past;
         past.NoteLaunch(HOST, Encoding.UTF8.GetBytes(Start));
         past.NoteLaunch(GUEST, Encoding.UTF8.GetBytes(Start));
         foreach (var who in new[] { HOST, GUEST })  // a game's players send their port and network id (event 29)
             Beat(who, O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}"""));
         return (past, account => past.Store.AccountJson(account)["hunterscore"] is { } h ? Py.L(h) : 0);
+    }
+
+    /// <summary>The mule deer (species 1) with the coat 1 is the possessed animal of an event whose campaign counts it, the hits of ammunition 10 and 962 are permitted on it.</summary>
+    static readonly Facts CampaignFacts = Facts.Parse("""
+        {"format": 1, "ranks": {"cap": 1000, "rows": [{"id": 1, "title": "One", "category": "animal", "species": 1}, {"id": 3, "title": "Five", "category": "weapon", "items": [5]}]},
+         "events": {"season": {"title": "Season", "missions": [], "items": [], "community": [], "ethical": {"ammo": [10, 962], "species": [1]}, "coats": {"1": {"possessed": [1, 77], "normal": []}},
+           "campaign": {"species": 1, "qualify": 1, "tiers": [{"level": 1, "min": 20, "em": 1, "trophy_id": null, "name": "Season Campaign Turquoise", "image": "season_campaign_turquoise"}]}}}}
+        """);
+
+    [Fact]
+    public void TestTheRealCleanupMovesTheCampaignCountWithTheHarvest()
+    {
+        var (past, _) = Past(campaign: true);
+        Beat(GUEST, Shot(460));
+        Beat(HOST, Skinned(460));  // the host was paid for the guest's animal: his harvest, counted for the campaign
+        Assert.Equal(past.CampaignLines(true), past.CampaignLines(false));
+        Assert.Contains($"count {HOST} host True 1", past.CampaignLines(false)!);
+        Assert.StartsWith("moved kill 1", past.MoveMpHarvests(apply: true).First());
+        Assert.Equal(past.CampaignLines(true), past.CampaignLines(false));
+        Assert.Contains($"count {GUEST} guest True 1", past.CampaignLines(false)!);
+        Assert.DoesNotContain(past.CampaignLines(false)!, l => l.StartsWith($"count {HOST} "));
+    }
+
+    [Fact]
+    public void TestTheAdminEthicsApplyMakesTheCampaignCountAgainForADisqualifiedKill()
+    {
+        var past = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: CampaignFacts,
+                             seasonal: new("season", "SEASON", [], DateTimeOffset.FromUnixTimeSeconds(0), DateTimeOffset.FromUnixTimeSeconds(2_000_000_000)))
+        { Clock = () => now };
+        state = past;
+        Game(GUEST);
+        Beat(GUEST, O("""{"event": 1, "individual": 460, "species": 2, "distance_cms": 8250, "organ1": 17, "organ2": 8388610, "weapon_id": 5, "ammunition_id": 962, "animal_state": 3}"""));
+        Beat(HOST, [O("""{"event": 7, "individual": 460, "species": 1, "gender": 0, "weight_grams": 98120, "texture": 77}"""), .. Skinned(460, spawn: false)]);  // credited to the shooter, a possessed coat
+        Assert.Equal(past.CampaignLines(true), past.CampaignLines(false));
+        Assert.Contains($"count {GUEST} guest True 1", past.CampaignLines(false)!);
+        using (var con = state.Store.Open(GUEST))
+            con.Exec("UPDATE events SET body = json_set(body, '$.ammunition_id', 5) WHERE account_id = $a AND event = 1 AND individual = 460");  // a round the event does not permit
+        Assert.NotEqual(past.CampaignLines(true), past.CampaignLines(false));  // the table is still the old rule's until the apply
+        Assert.Single(past.JudgeKills(GUEST, dryRun: false));
+        Assert.Equal(past.CampaignLines(true), past.CampaignLines(false));
+        Assert.Contains("community 0", past.CampaignLines(false)!);
     }
 
     [Fact]
