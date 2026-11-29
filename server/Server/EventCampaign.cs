@@ -93,21 +93,42 @@ public sealed partial class State : ICampaignCount
         return counts;
     }
 
-    /// <summary>The start of a server whose event has a campaign and no row in `event_counts` yet (the first start with the table, or a new event): every account's count is made from its harvests, in one transaction. A start after an event
-    /// with no hog yet does it again (nothing to write), until there is one.</summary>
-    void FillCampaignCounts()
+    /// <summary>The rule the rows of `event_counts` are made by (the table's fingerprint, <see cref="IAggregate.Fingerprint"/>): the event, its window, the campaign's animal and its possessed coats, and the version of the counting code (<see cref="CampaignCount"/>:
+    /// raise it when that changes). A start under another rule refills the table, so a moved window, another coat list or a changed counting code reaches the table like a harvest does.</summary>
+    string ICampaignCount.Rule => Seasonal is { } e && CampaignOf(e.Name) is { } c
+        ? string.Join(';', "campaign-1", e.Name, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds(), c.Species, string.Join(',', c.Coats.Order())) : "no campaign";
+
+    /// <summary>`event_counts` made again from every account's harvests under the rule of today, in one transaction, as the schema step does when the rule changed; returns the milliseconds it took (`admin campaign-check` prints it).</summary>
+    public long RefillCampaignCounts()
     {
-        if (Seasonal is not { } e || CampaignOf(e.Name) is null)
-            return;
-        using var con = Store.Open();
-        if (con.Scalar("SELECT 1 FROM event_counts WHERE event = ? LIMIT 1", e.Name) is not null)
-            return;
         var timer = System.Diagnostics.Stopwatch.StartNew();
+        using var con = Store.Open();
         con.Begin();
-        foreach (var id in con.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList())
-            EventCountsTable.Instance.Rebuild(con.Sharing(id));
+        Aggregates.Fill(con, EventCountsTable.Instance, ((ICampaignCount)this).Rule);
         con.Commit();
-        Console.WriteLine($"event {e.Name}: the campaign's counts made from the harvests in {timer.ElapsedMilliseconds} ms");
+        return timer.ElapsedMilliseconds;
+    }
+
+    /// <summary>The time of the whole panel answer for <paramref name="account"/>, the median of <paramref name="runs"/> in milliseconds, three ways: as it was with the standing kept (the 60 s copy), as it was right after the copy expired (a recount of every
+    /// account's harvests on that request) and now (the standing from `event_counts`). Null when no panel is answered for the account (no event running, no campaign, or it does not play events).</summary>
+    public (double Kept, double Expired, double Table)? PanelTimes(long account, int runs, string site = "")
+    {
+        if (Seasonal is not { } e || CampaignOf(e.Name) is not { } c || EventPanel(account, null, site) is null)
+            return null;
+        Standing Recount() => StandingOf([.. CampaignCounts(c, e).Where(n => n.Count > 0)]);
+        var kept = Recount();
+        double Median(Func<SeasonalEvent, Standing> standing)
+        {
+            var times = new List<double>();
+            for (var n = 0; n < runs; n++)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                EventPanelOf(account, null, site, standing);
+                times.Add(timer.Elapsed.TotalMilliseconds);
+            }
+            return times.Order().ElementAt(times.Count / 2);
+        }
+        return (Median(_ => kept), Median(_ => Recount()), Median(CampaignStanding));
     }
 
     /// <summary>The standing as text, one line per fact: each account's count (those with a hog), the community total, the whole board, each tier and whether it is reached. From `event_counts`, or with
@@ -125,11 +146,11 @@ public sealed partial class State : ICampaignCount
     /// <summary>The panel's `campaign` (null when the event has none): `qualify`, the player's `own` count and whether they `qualified`, the `community` total (every account but the banned, those who opted out included), the `tiers`
     /// (`level`, `min`, `em`, `trophy` slot, `reached`), the `leaderboard` (the top 50 hunters who play events and have a hog: `rank`, `handle`, `avatar`, `count`; equal counts by handle; `rank` the player's own place, null without a hog)
     /// and `ends` (ISO 8601 UTC). Read from <see cref="CampaignStanding"/>.</summary>
-    JsonObject? CampaignPanel(long account, SeasonalEvent e, string site)
+    JsonObject? CampaignPanel(long account, SeasonalEvent e, string site, Func<SeasonalEvent, Standing> standingOf)
     {
         if (CampaignOf(e.Name) is not { } c)
             return null;
-        var standing = CampaignStanding(e);
+        var standing = standingOf(e);
         var (counts, board) = (standing.Counts, standing.Board);
         var community = counts.Sum(n => n.Count);
         var own = counts.FirstOrDefault(n => n.Account == account)?.Count ?? 0;

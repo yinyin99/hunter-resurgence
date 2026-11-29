@@ -11,7 +11,7 @@ public class EventCampaignTests : StateTestBase
     const long A = 12, B = 8, C = 9, D = 10, E = 11;  // ME is the recorded player's account, which no campaign count includes
 
     // the animal is species 5 with the coats 45 and 79; the tiers' numbers are 20 times the ones the divisor 20 gives
-    static readonly Facts CampaignFacts = Facts.Parse("""
+    const string CampaignFactsJson = """
         {"format": 1,
          "events": {"season": {"title": "Season", "missions": [1], "items": [10], "community": [], "mission_trophy": "Halloween 2026 Mission",
            "ethical": {"ammo": [1], "species": [5]}, "coats": {"5": {"possessed": [45, 79], "normal": []}},
@@ -19,7 +19,12 @@ public class EventCampaignTests : StateTestBase
              {"level": 1, "min": 400, "em": 150, "trophy_id": null, "name": "Season Campaign Turquoise", "image": "season_campaign_turquoise"},
              {"level": 2, "min": 800, "em": 300, "trophy_id": null, "name": "Season Campaign Hematite", "image": "season_campaign_hematite"},
              {"level": 3, "min": 1200, "em": 350, "trophy_id": 77, "name": "Season Campaign Bronze", "image": "season_campaign_bronze"}]}}}}
-        """);
+        """;
+
+    internal static readonly Facts CampaignFacts = Facts.Parse(CampaignFactsJson);
+
+    /// <summary>The same campaign under the name of another event.</summary>
+    static Facts CampaignFactsOf(string name) => Facts.Parse(CampaignFactsJson.Replace("\"season\": {", $"\"{name}\": {{"));
 
     static readonly DateTimeOffset Start = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
     static readonly long End = Start.AddDays(10).ToUnixTimeSeconds();
@@ -27,14 +32,14 @@ public class EventCampaignTests : StateTestBase
     int kills;
     readonly Dictionary<long, long> em0 = [];  // each account's em$ when the state was made (the local account's wallet is the recording's)
 
-    State New(int divisor = 20, Facts? facts = null, string rewards = """[{"text": "50 gm$"}]""", string? db = null)
+    State New(int divisor = 20, Facts? facts = null, string rewards = """[{"text": "50 gm$"}]""", string? db = null, SeasonalEvent? season = null)
     {
         var app = APP;
         foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint") })
             app["items"]!.AsArray().Add(O($$"""{"id": {{id}}, "name": "{{name}}"}"""));
         app["missions"] = JsonNode.Parse($$"""[{"id": 1, "title": "Personal", "dependencies": [], "rewards": {{rewards}}, "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]""");
         var s = new State(db ?? Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? CampaignFacts,
-                          seasonal: new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
+                          seasonal: season ?? new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
         { CommunityDivisor = divisor };
         s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
         if (db is null)  // a database of an earlier state has its accounts
@@ -403,6 +408,102 @@ public class EventCampaignTests : StateTestBase
         Assert.Equal(want, started.CampaignLines(false));
         state = started;
         Assert.Equal(7L, Campaign()["own"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void TestASecondStartKeepsTheRowsAndAUnchangedRuleDoesNotCountAgain()
+    {
+        state = New(40);
+        Hogs(A, 7);
+        Hogs(B, 2);
+        var want = state.CampaignLines(false)!;
+        var file = state.Store.Backup();
+        using (var con = new Store(file).Open())  // a store opened without a state leaves the table and its mark alone
+            Assert.Equal(7L, con.Scalar("SELECT count FROM event_counts WHERE account_id = ?", A));
+        var again = New(40, db: file);
+        Assert.Equal(want, again.CampaignLines(false));  // the second start: same rule, no refill, nothing counted twice
+        using (var con = again.Store.Open())
+            con.Exec("UPDATE event_counts SET count = 99 WHERE account_id = ?", A);  // a row a refill would have written again
+        var third = New(40, db: file);
+        Assert.Equal("count 12 hunter2 True 99", third.CampaignLines(false)!.Single(l => l.StartsWith("count 12 ")));
+    }
+
+    /// <summary>A change of what the rule reads (the event's window, the possessed coats) refills the table at the next start: it equals the recount again.</summary>
+    [Theory]
+    [InlineData("window")]
+    [InlineData("coats")]
+    public void TestAChangedWindowOrCoatListRefillsAtTheNextStart(string change)
+    {
+        state = New(40);
+        Hogs(A, 5);
+        Hogs(A, 2, coat: 79);
+        Hogs(B, 3, at: Start.ToUnixTimeSeconds() + 3600);
+        Hogs(C, 4, at: End - 1000);
+        var before = state.CampaignLines(false)!;
+        Assert.Equal(before, state.CampaignLines(true));
+        var file = state.Store.Backup();
+        var changed = change == "window"
+            ? New(40, db: file, season: new("season", "SEASON", [], Start, Start.AddSeconds(86400 + 1)))  // the end moves in: C's hogs are out
+            : New(40, db: file, facts: Facts.Parse(CampaignFactsJson.Replace("[45, 79]", "[45]")));  // the coat 79 is no longer possessed: A's two are out
+        var after = changed.CampaignLines(false)!;
+        Assert.NotEqual(before, after);
+        Assert.Equal(changed.CampaignLines(true), after);
+        state = changed;
+        Assert.Equal(change == "window" ? 7L : 5L, Campaign()["own"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void TestANewEventIsFilledAtTheStartAndTheOldOnesRowsAreNotTheStandingOfIt()
+    {
+        state = New(40);
+        Hogs(A, 6);
+        Hogs(B, 2);
+        var file = state.Store.Backup();
+        var winter = New(40, db: file, facts: CampaignFactsOf("winter"), season: new("winter", "WINTER", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
+        Assert.Equal(winter.CampaignLines(true), winter.CampaignLines(false));
+        Assert.Contains("community 8", winter.CampaignLines(false)!);
+        using var con = winter.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE event = 'season'"));
+        Assert.Equal(2L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE event = 'winter'"));
+        state = winter;
+    }
+
+    /// <summary>A rebuild through a store that has no counter (an admin tool) leaves the rows of a live account alone and still empties a banned one.</summary>
+    [Fact]
+    public void TestARebuildWithoutACounterLeavesTheRowsAndABannedAccountHasNone()
+    {
+        state = New(40);
+        Hogs(A, 3);
+        Hogs(B, 2);
+        var bare = new Store(state.Store.Backup());
+        using var con = bare.Open();
+        Aggregates.Rebuild(con, A);
+        Assert.Equal(3L, con.Scalar("SELECT count FROM event_counts WHERE account_id = ?", A));
+        con.Exec("UPDATE accounts SET banned = 1 WHERE id = ?", B);
+        Aggregates.Rebuild(con, B);
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_counts WHERE account_id = ?", B));
+    }
+
+    [Fact]
+    public void TestCampaignCheckExitsOneOnADifferenceAndPrintsTheThreePanelTimes()
+    {
+        state = New(40);
+        Hogs(A, 3);
+        Hogs(B, 2);
+        var output = new StringWriter();
+        Assert.Equal(0, CampaignCheck.Run(state, 2, output));
+        Assert.Contains("0 differ", output.ToString());
+        Assert.Contains("with the standing kept", output.ToString());
+        Assert.Contains("right after the standing expired", output.ToString());
+        Assert.Contains("whole panel answer, from event_counts", output.ToString());
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE event_counts SET count = count + 1 WHERE account_id = ?", A);
+        output = new StringWriter();
+        Assert.Equal(1, CampaignCheck.Run(state, 1, output));
+        Assert.Contains("only in event_counts: count 12 hunter2 True 4", output.ToString());
+        Assert.Contains("only in the recount: count 12 hunter2 True 3", output.ToString());
+        Assert.True(state.RefillCampaignCounts() >= 0);  // the fill alone, as the command times it, makes the table right again
+        Assert.Equal(0, CampaignCheck.Run(state, 1, new StringWriter()));
     }
 
     [Fact]
