@@ -72,9 +72,13 @@ public static class Aggregates
             var fingerprint = aggregate.Fingerprint(con);
             if (made && (fingerprint is null || con.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = ?", aggregate.Table) is string mark && mark == fingerprint)) continue;
             if (fingerprint is null)
+            {
                 con.Script(aggregate.Schema);
-            else
-                Fill(con, aggregate, fingerprint);
+                continue;
+            }
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            Fill(con, aggregate, fingerprint);
+            Console.WriteLine($"{aggregate.Table}: filled from every account's data in {timer.ElapsedMilliseconds} ms (new table or new rule)");
         }
     }
 

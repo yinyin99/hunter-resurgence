@@ -94,9 +94,13 @@ public sealed partial class State : ICampaignCount
     }
 
     /// <summary>The rule the rows of `event_counts` are made by (the table's fingerprint, <see cref="IAggregate.Fingerprint"/>): the event, its window, the campaign's animal and its possessed coats, and the version of the counting code (<see cref="CampaignCount"/>:
-    /// raise it when that changes). A start under another rule refills the table, so a moved window, another coat list or a changed counting code reaches the table like a harvest does.</summary>
+    /// raise it when that changes), and the ammunition the rule permits on the animal: the event's list for its possessed coats and the species' own list (<see cref="Allowed"/>), which <see cref="Ethical"/> judges the hits by. A start under another rule refills the table,
+    /// so a moved window, another coat list, another ammunition list or a changed counting code reaches the table like a harvest does.</summary>
     string ICampaignCount.Rule => Seasonal is { } e && CampaignOf(e.Name) is { } c
-        ? string.Join(';', "campaign-1", e.Name, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds(), c.Species, string.Join(',', c.Coats.Order())) : "no campaign";
+        ? string.Join(';', "campaign-1", e.Name, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds(), c.Species, string.Join(',', c.Coats.Order()),
+                      AmmoOf(Allowed(c.Species, e.Name)), AmmoOf(Allowed(c.Species, null))) : "no campaign";
+
+    static string AmmoOf(JsonArray? ammo) => ammo is null ? "none" : string.Join(',', ammo.Select(a => a?.ToJsonString() ?? "null").Order(StringComparer.Ordinal));
 
     /// <summary>`event_counts` made again from every account's harvests under the rule of today, in one transaction, as the schema step does when the rule changed; returns the milliseconds it took (`admin campaign-check` prints it).</summary>
     public long RefillCampaignCounts()

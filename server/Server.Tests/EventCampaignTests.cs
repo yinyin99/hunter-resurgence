@@ -452,6 +452,22 @@ public class EventCampaignTests : StateTestBase
         Assert.Equal(change == "window" ? 7L : 5L, Campaign()["own"]!.GetValue<long>());
     }
 
+    /// <summary>A change of the ammunition the event permits changes which hogs count: the next start refills the table without `admin ethics`.</summary>
+    [Fact]
+    public void TestAChangedAmmunitionListRefillsAtTheNextStart()
+    {
+        state = New(40);
+        Hogs(A, 5);
+        HogHitWith(A, 10);  // ammunition 10 is not on the event's list: disqualified
+        var before = state.CampaignLines(false)!;
+        Assert.Equal(before, state.CampaignLines(true));
+        Assert.Contains("community 5", before);
+        var changed = New(40, db: state.Store.Backup(), facts: Facts.Parse(CampaignFactsJson.Replace("\"ammo\": [1]", "\"ammo\": [1, 10]")));
+        Assert.Equal(changed.CampaignLines(true), changed.CampaignLines(false));
+        Assert.Contains("community 6", changed.CampaignLines(false)!);
+        state = changed;
+    }
+
     [Fact]
     public void TestANewEventIsFilledAtTheStartAndTheOldOnesRowsAreNotTheStandingOfIt()
     {
