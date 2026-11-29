@@ -1686,6 +1686,8 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Użyj starej konfiguracji połączenia</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Tylko na prośbę wsparcia: gra łączy się wtedy przez konfigurację tego komputera (plik hosts, certyfikat i przekaźnik).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test gry wieloosobowej: zdobycze gospodarza</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Opcja testowa gry wieloosobowej: zwierzę, które ginie w grze gospodarza, ginie także u ciebie. Pełny efekt wymaga zaznaczenia jej przez gospodarza i każdego gościa. Zmiana zadziała przy następnym uruchomieniu gry.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Zmień…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Język gry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menu i strony gry. Zmiana zadziała przy następnym uruchomieniu gry.</value></data>

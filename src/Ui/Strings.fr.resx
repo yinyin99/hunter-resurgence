@@ -1686,6 +1686,8 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Utiliser l’ancienne configuration de connexion</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Seulement si le support le demande : le jeu se connecte alors par la configuration de ce PC (fichier hosts, certificat et relais).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test multijoueur : animaux tués par l’hôte</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Option de test pour le multijoueur : un animal qui meurt dans le jeu de l’hôte meurt aussi pour vous. L’hôte et chaque invité doivent la cocher pour l’effet complet. Pris en compte au prochain lancement du jeu.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Modifier…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Langue du jeu</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Les menus et les pages du jeu. Pris en compte au prochain lancement du jeu.</value></data>

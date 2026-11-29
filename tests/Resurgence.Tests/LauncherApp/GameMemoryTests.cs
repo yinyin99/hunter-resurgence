@@ -149,7 +149,7 @@ public class GameMemoryTests
     {
         using var probe = new Probe();
         // GameProcess.Start for an exe that is not the known one (Process.Start), and GameProcess.Find (the handle opened by id)
-        using (var started = GameProcess.Start(probe.Info, null)!)
+        using (var started = GameProcess.Start(probe.Info, false, null)!)
         {
             AssertReadsMemory(started);
             using var found = GameProcess.Find(probe.Exe)!;

@@ -1686,6 +1686,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Använd den gamla anslutningsinställningen</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bara när supporten ber om det: spelet ansluter då via den här datorns inställning (hosts-fil, certifikat och lokal proxy).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Flerspelartest: värdens fällningar</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Ett testval för flerspelarläge: ett djur som dör i värdens spel dör också för dig. Värden och varje gäst måste ha det ikryssat för full effekt. Gäller vid nästa spelstart.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spelets menyer och sidor. Gäller vid nästa spelstart.</value></data>

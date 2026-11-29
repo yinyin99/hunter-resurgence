@@ -104,10 +104,16 @@ public class LogLockTests
         public bool ResumeFails { get; set; }
         public uint Image => image;
 
-        public byte[]? Read(uint address, int count) =>
-            Throws is { } e ? throw e
-            : address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
-            : image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
+        /// <summary>Every read asked for, in order: the address and the count.</summary>
+        public List<(uint Address, int Count)> Reads { get; } = [];
+
+        public byte[]? Read(uint address, int count)
+        {
+            Reads.Add((address, count));
+            return Throws is { } e ? throw e
+                : address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
+                : image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
+        }
 
         public bool Write(uint address, byte[] bytes)
         {

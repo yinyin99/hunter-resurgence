@@ -1686,6 +1686,8 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>A régi kapcsolatbeállítás használata</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Csak ha a támogatás kéri: a játék ekkor ennek a gépnek a beállításán keresztül csatlakozik (hosts fájl, tanúsítvány és továbbító).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Többjátékos teszt: a házigazda elejtései</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Tesztbeállítás többjátékos módhoz: az az állat, amely a házigazda játékában elpusztul, nálad is elpusztul. A teljes hatáshoz a házigazdának és minden vendégnek be kell jelölnie. A játék következő indításakor lép érvénybe.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Módosítás…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>A játék nyelve</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüi és oldalai. A játék következő indításakor lép érvénybe.</value></data>

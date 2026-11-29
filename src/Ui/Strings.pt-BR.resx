@@ -1686,6 +1686,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usar a configuração de conexão antiga</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Só quando o suporte pedir: o jogo então se conecta pela configuração deste PC (arquivo hosts, certificado e encaminhador).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Teste multiplayer: abates do anfitrião</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Uma opção de teste para o multiplayer: um animal que morre no jogo do anfitrião também morre para você. O anfitrião e cada convidado precisam marcá-la para o efeito completo. Vale a partir da próxima vez que o jogo for iniciado.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Alterar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma do jogo</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Os menus e as páginas do jogo. Vale a partir da próxima vez que o jogo for iniciado.</value></data>

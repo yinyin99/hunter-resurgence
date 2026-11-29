@@ -218,7 +218,7 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         .. H("895C240C 5E 5B E95BFFFFFF"),
     ];
 
-    static byte[] Expect(string expected, uint image) =>
+    internal static byte[] Expect(string expected, uint image) =>
         H(Regex.Replace(expected, @"@(\d+)", m => Convert.ToHexString(D(image + uint.Parse(m.Groups[1].Value)))));
 
     /// <summary>Checks every place, then writes the function and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
@@ -372,6 +372,101 @@ public sealed record DogAnswer(string ExeSha256, uint Site, uint Target, (uint A
     {
         if (Apply(game) is { } why) log?.LogWarning("The game's dog answer patch is not applied, the game starts without it: {Why}", why);
         else log?.LogInformation("The game's dog answer patch is applied");
+    }
+}
+
+/// <summary>
+/// In a multiplayer game only the host decides that an animal dies, and each animal is simulated by one game, its owner: a guest owns an animal it shot, or one the host hands it because the host is far away.
+/// When the host's game killed an animal a guest's game owned, the guest's game ignored the host's death message (it handles that message only for animals it does not own): the animal stayed alive on the guest's screen,
+/// and the guest's updates of it turned the host's dead copy back to alive. At each start of the known exe (the one of <see cref="LogLock.Known"/>) with the Game settings' box ticked (<see cref="Prefs.RemoteKill"/>, off by default
+/// until it is proven in real multiplayer hunts), while the game is suspended, the launcher points two calls of the game at two routines in a page of the game's memory.
+/// The guest's routine, at the call of the game's handling of the death message: on a game that is not the host and owns the animal, it first hands the animal to the game that sent the death, through the game's own change of owner
+/// (which tells every other game), then jumps to the game's handling unchanged; the guest's game then plays the death like any other guest's. The host's routine, at the call of the game's state change in its handling of another game's
+/// state of an animal: on the host, an animal that is dead stays dead (only the change to "harvested" passes); every other case jumps to the game's state change unchanged. Single-player games reach neither routine.
+/// Every value is checked, and each of the two calls with the instructions around it must be in the game's code exactly once, before anything is written; on any other exe or any other value nothing is written and the game starts as it is.
+/// Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Code">Offset from the image base of the game's code section, where each of the first two checks must be found once.</param>
+/// <param name="CodeSize">Its size in bytes.</param>
+/// <param name="GuestSite">Offset of the call of <paramref name="Kill"/> in the game's handling of the death message: only its 4-byte target is changed, to the guest's routine.</param>
+/// <param name="HostSite">Offset of the call of <paramref name="SetState"/> in the game's handling of another game's state of an animal: only its 4-byte target is changed, to the host's routine.</param>
+/// <param name="HostFlag">Offset of the game's byte that is not zero on the host.</param>
+/// <param name="IsRemote">Offset of the game's test whether another game owns the animal (the animal in <c>ecx</c>, the answer in <c>al</c>).</param>
+/// <param name="SetOwner">Offset of the game's change of owner, which tells the other games (the animal in <c>ecx</c>, the owner and a flag on the stack, which it removes).</param>
+/// <param name="Kill">Offset of the game's handling of a kill (the animal in <c>eax</c>, four arguments on the stack), which the guest's routine jumps to.</param>
+/// <param name="SetState">Offset of the game's state change (the animal in <c>eax</c>, the state in <c>edx</c>), which the host's routine jumps to.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex, where <c>@N</c> stands for the 4 bytes of the image base plus <c>N</c>. The first ends with the guest's call, the second with the host's.</param>
+public sealed record RemoteKill(string ExeSha256, uint Code, uint CodeSize, uint GuestSite, uint HostSite, uint HostFlag, uint IsRemote, uint SetOwner, uint Kill, uint SetState, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly RemoteKill Known = new(LogLock.Known.ExeSha256, Code: 4096, CodeSize: 9798756, GuestSite: 1339868, HostSite: 2596239,
+        HostFlag: 12833191, IsRemote: 2439360, SetOwner: 2440352, Kill: 2470800, SetState: 2466160, Checks: [
+        // the guest's call: the death message's arguments pushed (the sender from the message's header second), the animal to eax, the call of the game's handling of the kill
+        (1339852, "0F B6 55 18 8D 4D 1C 51 8B 4B 04 52 51 50 8B C6 E8 AF 41 11 00"),
+        // the host's call: the incoming state to edx, the animal to eax, the call of the game's state change
+        (2596210, "8B 0E 8B 91 88 12 00 00 83 7A 08 0B 74 14 C0 E0 04 0F B6 D0 0F B6 44 24 0C 0B D0 8B C1 E8 DC 03 FE FF"),
+        // the game's handling of the kill: its first instructions take the animal from eax
+        (2470800, "51 0F 57 C0 56 57 8B F8 F3 0F 11 87 00 12 00 00"),
+        // the whole owner test: the animal in ecx, the answer in al
+        (2439360, "A1 @16310268 85 C0 75 0D 68 @10762532 E8 CD C2 23 00 83 C4 04 8B 40 20 8B 91 D0 13 00 00 3B 90 A0 01 00 00 0F 95 C0 C3"),
+        // the change of owner: its start (the animal in ecx) and its end (it removes its two arguments)
+        (2440352, "83 EC 4C A1 @12825424 33 C4 89 44 24 44 53 55 56 57 8B F9"),
+        (2440888, "54 5F 5E 5D 5B 33 CC E8 95 5F 5B 00 83 C4 4C C2 08 00"),
+        // a test of the host's byte in the game's own code, which shows its place
+        (2443475, "80 3D @12833191 00 74 24 F3 0F 10 8E A8 00 00 00"),
+        // the state change's first instructions: the animal in eax, the state in edx
+        (2466160, "8B 88 88 12 00 00 3B 51 08 74 64"),
+    ]);
+
+    /// <summary>The host's routine starts this many bytes into the page, after the guest's (41 bytes) and a filler; <see cref="Size"/> is the whole.</summary>
+    public const int HostAt = 48, Size = 80;
+
+    /// <summary>The two routines for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>: the guest's, then the host's at <see cref="HostAt"/>.</summary>
+    public byte[] Routines(uint image, uint page) => [
+        // the guest's: cmp byte [the host's byte], 0; jne to the last jump (the host: as before); push eax (the animal); mov ecx, eax; call the owner test
+        .. H("803D"), .. D(image + HostFlag), .. H("00 751B 50 8BC8 E8"), .. Rel(image + IsRemote, page + 17),
+        // test al, al; jne to the pop (another game owns it: as before); mov ecx, [esp] (the animal); push 0; push [esp+16] (the death's sender); call the change of owner
+        .. H("84C0 750E 8B0C24 6A00 FF742410 E8"), .. Rel(image + SetOwner, page + 35),
+        // pop eax (the animal); jmp the game's handling of the kill: it sees eax and the stack exactly as the direct call leaves them; on the owner's path ecx and edx were changed by the two calls before, and it does not read them
+        .. H("58 E9"), .. Rel(image + Kill, page + 41),
+        .. H("CCCCCCCCCCCCCC"),
+        // the host's: cmp byte [the host's byte], 0; je to the jump (a guest: as before); mov ecx, [eax+4744] (the animal's state); cmp dword [ecx+8], 7 (dead); jne to the jump
+        .. H("803D"), .. D(image + HostFlag), .. H("00 7412 8B8888120000 83790807 7506"),
+        // cmp edx, 11 (harvested); je to the jump; ret (the animal stays dead); jmp the game's state change
+        .. H("83FA0B 7401 C3 E9"), .. Rel(image + SetState, page + Size),
+    ];
+
+    /// <summary>The 4-byte target of a call or jump ending at <paramref name="end"/> that reaches <paramref name="target"/>.</summary>
+    static byte[] Rel(uint target, uint end) => D(unchecked(target - end));
+
+    /// <summary>Checks every place and that the two calls are each in the game's code once, then writes the routines and points the two calls at them; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = RabbitSound.Expect(Checks[i].Expected, image);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        if (game.Read(image + Code, (int)CodeSize) is not { } code) return "the game's code could not be read";
+        for (var i = 0; i < 2; i++)
+            if (Find(code, RabbitSound.Expect(Checks[i].Expected, image), image + Code) is { Count: not 1 } places) return $"check {i + 1} is found {places.Count} times in the game's code, not once";
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Routines(image, page))) return "the routines could not be written";
+        // only each call's 4-byte target changes, after the routines: the host's first, which alone only keeps an animal the host killed dead there, so a failure before the guest's leaves the guest's game as before
+        if (!game.Write(image + HostSite + 1, Rel(page + HostAt, image + HostSite + 5))) return "the host's call could not be written";
+        return game.Write(image + GuestSite + 1, Rel(page, image + GuestSite + 5)) ? null : "the guest's call could not be written (the host's is)";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's remote kill patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's remote kill patch is applied");
     }
 }
 
