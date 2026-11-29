@@ -586,7 +586,7 @@ public sealed partial class State
     /// `done` and the objectives are returned, the first one first: more than one when the rule says `together` (the other objectives with the same rule, each in its own order, kind and credit); empty when none is met.</summary>
     static List<Objective> Meet(MissionDef m, List<long> done, Kind kind, Func<Rule, long, bool> meets, long after = 0, bool credited = false, bool picked = false)
     {
-        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id))) && (!credited || AsksHarvest(o.Title)) && (!picked || !AsksHarvest(o.Title));
+        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id))) && (!credited || o.Rule.Asks) && (!picked || !o.Rule.Asks);
         for (var i = 0; i < m.Objectives.Length; i++)
         {
             var o = m.Objectives[i];

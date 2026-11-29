@@ -515,7 +515,7 @@ public sealed partial class State
                     // another objective took (an event finishes one objective); the one an open objective is met by now stays: that is the bug the report shows as "no condition refused"
                     var taken = judged.Value.Where(x => x.Objective.Id != o.Id).Select(x => x.At).ToHashSet();
                     var tests = rule.Tests ?? [];
-                    foreach (var e in events.Value.Where(e => e.Id > floor && !taken.Contains(e.Id) && e.Ts >= from && e.Kind == rule.Kind && (rule.Species is null || rule.Species == e.Species) && (rule.Gender is null || rule.Gender == e.Gender)
+                    foreach (var e in events.Value.Where(e => e.Id > floor && !taken.Contains(e.Id) && !(e.Picked && rule.Asks) && e.Ts >= from && e.Kind == rule.Kind && (rule.Species is null || rule.Species == e.Species) && (rule.Gender is null || rule.Gender == e.Gender)  // a pick is the picker's, never a candidate for the shooter's harvest objective (#1124)
                                                               && tests.Where(t => t.Check == Check.Species).All(t => Meets(t, e.Kill, since))))  // a title naming several species: the species is part of the kind
                     {
                         var refused = tests.Where(t => t.Check != Check.Species && !Meets(t, e.Kill, since, rule)).DistinctBy(t => t.Check).ToList();

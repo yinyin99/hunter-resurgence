@@ -556,7 +556,28 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Beat(HOST, Shot(1, hits: 0));  // the guest's deer, skinned by the host: the second
         Assert.Equal("1", Completed(HOST));
         Beat(GUEST);
-        Assert.Equal("", Completed(GUEST));  // the same animal finishes no harvest objective of the shooter's
+        Assert.Equal("[]", Scalar(GUEST, "SELECT objectives FROM missions WHERE account_id = $a AND mission_id = 1"));  // the same animal finishes no harvest objective of the shooter's: none of his two is done
+    }
+
+    [Fact]
+    public void TestTheShootersDailyMissionStillCountsAPickedHarvest()
+    {
+        state.DailyActivate(GUEST);
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Assert.True(Daily17(Beat(GUEST)));  // "Harvest a Test Deer" of the day is the shooter's, as the issue says
+    }
+
+    [Fact]
+    public void TestAHarvestStoredBeforeThePickedColumnStillCountsForTheShooterAsBefore()
+    {
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Assert.Equal("2,3", Completed(GUEST));
+        using (var con = state.Store.Open(GUEST))
+            con.Exec("UPDATE events SET picked = NULL WHERE account_id = $a AND event = 3");  // a row of the shooter's made before the column: no pick is known
+        Assert.NotEqual(0, state.ConfirmMissions());  // the credits it had given stay as they were: his harvest objectives are met by it, as they were
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));
     }
 
     [Fact]
@@ -629,5 +650,35 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         var updates = Beat(THIRD, Shot(1));
         Assert.Equal(("1,2,3,4,5,6", 1L), (Completed(THIRD), Kills(THIRD)));
         Assert.True(Daily17(updates));
+    }
+}
+
+/// <summary>`events.picked` (schema 53, #1124) is added at start to a database that lacks it, whatever its schema number says.</summary>
+public class EventsPickedColumnTests : StateTestBase
+{
+    [Fact]
+    public void TestADatabaseWithoutThePickedColumnGetsItAtStartAndKeepsItsEvents()
+    {
+        var file = Path.Combine(tmp, "picked.db");
+        var store = new Store(file);
+        store.CreateAccount(7, "someone", new JsonObject());
+        using (var con = store.Open())
+        {
+            con.Exec("INSERT INTO events (account_id, event, body, ts) VALUES (7, 3, '{}', 1.0)");
+            con.Exec("ALTER TABLE events DROP COLUMN picked");  // user_version stays at Store.Version, as when another branch's schema 53 made the database
+            Assert.Equal((long)Store.Version, con.Scalar("PRAGMA user_version"));
+        }
+        var check = new Store(file);
+        using var c2 = check.Open();
+        Assert.Equal(1L, c2.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'"));
+        Assert.Equal("picked", c2.Scalar("SELECT name FROM pragma_table_info('events') ORDER BY cid DESC LIMIT 1"));  // last, as in a new database
+        Assert.Equal((1L, (long?)null), ((long)c2.Scalar("SELECT COUNT(*) FROM events")!, c2.Scalar("SELECT picked FROM events") as long?));
+    }
+
+    [Fact]
+    public void TestANewDatabaseHasThePickedColumnLast()
+    {
+        using var con = new Store(Path.Combine(tmp, "new.db")).Open();
+        Assert.Equal("picked", con.Scalar("SELECT name FROM pragma_table_info('events') ORDER BY cid DESC LIMIT 1"));
     }
 }

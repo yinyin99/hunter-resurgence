@@ -401,9 +401,9 @@ public sealed class Store
             event_until INTEGER); -- the last event row that event judges: a tutorial started after it (NULL: every row of the hunt). Schema 41 adds event_undecided and event_backfilled (BackfillHuntEvents)
         CREATE INDEX expeditions_account ON expeditions (account_id, end_ts);
         CREATE TABLE events (
-            id INTEGER PRIMARY KEY, {A}, event INTEGER, body TEXT NOT NULL, ts REAL,  -- ts: when the server received it (NULL before schema 14); picked: schema 53, 1 for a harvest another member picked up (State.CreditHarvest)
-            picked INTEGER,
-            individual GENERATED ALWAYS AS (json_extract(body, '$.individual')) VIRTUAL);
+            id INTEGER PRIMARY KEY, {A}, event INTEGER, body TEXT NOT NULL, ts REAL,  -- ts: when the server received it (NULL before schema 14)
+            individual GENERATED ALWAYS AS (json_extract(body, '$.individual')) VIRTUAL,
+            picked INTEGER);  -- schema 53 (#1124): 1 for a harvest another member picked up that State.CreditHarvest stored for the member who shot the animal; last, as the step that adds it to an older database puts it
         CREATE INDEX events_account ON events (account_id, id);
         CREATE INDEX events_individual ON events (account_id, event, individual, id);
         CREATE TABLE pending (id INTEGER PRIMARY KEY, {A}, body TEXT NOT NULL);
@@ -625,10 +625,6 @@ public sealed class Store
             if (version < 31 && (long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'walked'")! == 0)
                 con.Script("ALTER TABLE expeditions ADD COLUMN last_x REAL; ALTER TABLE expeditions ADD COLUMN last_z REAL; ALTER TABLE expeditions ADD COLUMN walked REAL");
             if (version < 32) con.Script(SteamTables);
-            // schema 53 (#1124): `picked` is 1 on a harvest another member picked up that State.CreditHarvest stored for the member who shot the animal; the missions' objectives that ask for a harvest never count it, when it is
-            // made nor when they are checked again (NULL: every other event)
-            if (version < 53 && (long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'")! == 0)
-                con.Script("ALTER TABLE events ADD COLUMN picked INTEGER");
             // every start, guarded by its own checks and not by the version: a database made by another branch's schema number (merge or deploy in any order) gets the table and the columns too
             con.Script(EventsLog);
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('wallet_log') WHERE name = 'base'")! == 0)
@@ -684,6 +680,10 @@ public sealed class Store
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('photos') WHERE name = ?", column.Split(' ')[0])! == 0)
                 con.Script($"ALTER TABLE photos ADD COLUMN {column}");
         con.Script("CREATE INDEX IF NOT EXISTS photos_taker ON photos (taker) WHERE taker IS NOT NULL");
+        // schema 53 (#1124), guarded by the column and not by the version (every start), like the steps above: `picked` is 1 on a harvest another member picked up that State.CreditHarvest stored for the member who shot the
+        // animal; the missions' objectives that ask for a harvest never count it, when it is made nor when they are checked again (NULL: every other event, and every harvest stored before this column)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'")! == 0)
+            con.Script("ALTER TABLE events ADD COLUMN picked INTEGER");
         // schema 51 (#1032), guarded by the column and not by the version (every start): the event the hunt's first connect sent as `ingame_event` ('' none; NULL: decided before this column, then it is `event`'s), so that
         // every later connect of the hunt sends the same; `event` stays the event whose content was sent
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event_sent'")! == 0)
