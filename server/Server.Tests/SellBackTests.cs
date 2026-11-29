@@ -226,6 +226,18 @@ public class SellBackTests : StateTestBase
         Refused(derived, "not_sold");
     }
 
+    /// <summary>A restored copy of a start item sells when the account owns more copies than the kit gives; the last kit copy does not.</summary>
+    [Fact]
+    public void ARestoredStartItemSellsOnlyBeyondTheKitsCount()
+    {
+        using (var con = state.Store.Open(ME))
+            PlayerRows.MarkRestored(con, 100, 512);
+        var extra = Restored(512);
+
+        Assert.Equal(new State.SellBackOffer(512, "gm", 800), state.WebSell(ME, extra).Offer);  // 40 % of 2000
+        Refused(100, "start_kit");  // one copy left, the kit's
+    }
+
     long Restored(long item, long slot = 0)
     {
         Assert.True(state.GrantItems(ME, item));

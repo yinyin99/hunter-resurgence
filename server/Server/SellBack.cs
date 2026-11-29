@@ -32,7 +32,9 @@ public sealed partial class State
         var (currency, paid) = ((string)p[0], (long)p[1]);
         if ((long)p[2] == 1)
         {
-            if (StartItems().Any(k => Py.L(k!["item_id"]) == itemId)) return (null, "start_kit");
+            // a start item sells only beyond the copies the kit gives: the player keeps the kit's count
+            if (StartItems().Count(k => Py.L(k!["item_id"]) == itemId) is var kit and > 0
+                && (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ?", itemId)! <= kit) return (null, "start_kit");
             // only a catalogue gm$ price counts: the 17 x em$ one (Listed) is derived, and a restored copy was never paid for here
             if (Whole(G(item, "silver_price", null)) < 1 || !StoreSells(item, "silver_price")) return (null, "not_sold");
             paid = Whole(item["silver_price"]);
