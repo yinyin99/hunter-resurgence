@@ -429,9 +429,10 @@ public sealed partial class State
     }
 
     /// <summary>Hit events (event 1) on the animal of a kill since its latest spawn (individual ids are reused across
-    /// sessions). harvest is the kill's stored event 3 JSON, identical to its events row.</summary>
+    /// sessions). harvest is the kill's stored event 3 JSON, identical to its events row; it is found through `events_individual` (the kill's individual is its event 3's),
+    /// so a lookup costs the animal's own events, not a scan of the account's.</summary>
     public static List<JsonObject> KillHits(Db con, JsonNode? individual, string harvest) => con.Rows(
-        "WITH k AS (SELECT MAX(id) AS id FROM events WHERE account_id = $a AND event = 3 AND body = ?2)"
+        "WITH k AS (SELECT MAX(id) AS id FROM events WHERE account_id = $a AND event = 3 AND individual = ?1 AND body = ?2)"
         + " SELECT body FROM events, k WHERE account_id = $a AND event = 1 AND individual = ?1 AND events.id < k.id"
         + " AND events.id > COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a AND event = 7"
         + " AND individual = ?1 AND id < k.id), 0) ORDER BY events.id", individual, harvest)

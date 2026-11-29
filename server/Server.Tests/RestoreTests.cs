@@ -59,6 +59,26 @@ public class RestoreTests : StateTestBase
         return (long)con.Scalar($"SELECT COUNT(*) FROM {table} WHERE account_id = $a")!;
     }
 
+    [Fact]
+    public void TestARestoreWritesTheBoardRowsOfItsSavedBestsAndALaterOneReplacesThem()
+    {
+        static TestZip Backup(string score, int mm) =>
+            TestZip.Own().Reply("Leaderboard_personal__user_id=1001__season_no=0.json", "/v1/Leaderboard/personal",
+                                $$"""{"status": "done", "data": [{"specie": 1, "score": {{Rec(score, mm)}}, "distance": {{Rec(score, mm)}}}]}""", ("user_id", "1001"), ("season_no", "0"));
+        static string Rec(string score, int mm) =>
+            $$"""{"distance": {{mm}}, "confirm_ts": 1700000000, "weapon_id": 5, "animal_id": 900, "gender": 0, "texture": 0, "score": "{{score}}", "species": 1}""";
+        string Rows()
+        {
+            using var con = state.Store.Open();
+            return string.Join(" ", con.Rows("SELECT season, kind, value FROM bests WHERE account_id = 1001 ORDER BY season, kind").Select(r => $"{r[0]}/{r[1]}/{r[2]}"));
+        }
+        Restorer.Import(state, Zip(Backup("60.0000", 90000)), null, tmp);
+        Assert.Equal("0/0/60 0/1/90000 1/0/60 1/1/90000", Rows());
+        Restorer.Import(state, Zip(Backup("70.0000", 80000), "second.zip"), 1001, tmp);  // a second restore into the account
+        Assert.Equal("0/0/70 0/1/80000 1/0/70 1/1/80000", Rows());
+        Assert.Equal(70.0, state.Boards.Place(false, 1, 1, 1001)!.Value);
+    }
+
     JsonNode Connect(long account) => JsonNode.Parse(state.ConnectReply(account))!;
 
     /// <summary>JSON member of a node by name, as a node of its own.</summary>

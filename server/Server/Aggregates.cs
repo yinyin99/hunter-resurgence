@@ -12,11 +12,14 @@ public interface IAggregate
     /// <summary>`CREATE TABLE` and `CREATE INDEX` statements, each with IF NOT EXISTS.</summary>
     string Schema { get; }
 
+    /// <summary>A text that changes when the rules that shape the rows change (a version constant of the code the rebuild reads, a table of facts it consults): the start fills the table again when it differs from the one it was filled under.</summary>
+    string Fingerprint { get; }
+
     /// <summary>A harvest was stored as <paramref name="kill"/> of the account of <paramref name="con"/>, in the harvest's transaction: update the rows it changes. Cheaper than <see cref="Rebuild"/>, and equal to it.</summary>
     void OnHarvest(Db con, long kill);
 
     /// <summary>Write the account's rows again from its data, in the caller's transaction, replacing what it had: the one way to put right whatever changed whether a harvest counts. The account is that of <paramref name="con"/>;
-    /// one that does not exist (deleted) or is banned has no rows.</summary>
+    /// one that does not exist (deleted) or is banned has no rows. Its cost is the account's own data, once (no scan of the others').</summary>
     void Rebuild(Db con);
 }
 
@@ -25,9 +28,11 @@ public static class Aggregates
 {
     public static readonly IReadOnlyList<IAggregate> All = [BestsTable.Instance];
 
-    /// <summary>A harvest was stored: <see cref="State.StoreHarvest"/>, for the account that holds it (a harvest credited to the member who shot the animal is stored for him).</summary>
+    /// <summary>A harvest was stored: <see cref="State.StoreHarvest"/>, for the account that holds it (a harvest credited to the member who shot the animal is stored for him). A banned account has no rows
+    /// (a member banned during a session is still credited): nothing is updated for it, as <see cref="Rebuild"/> would leave it none.</summary>
     public static void OnHarvest(Db con, long kill)
     {
+        if (con.Scalar("SELECT banned FROM accounts WHERE id = ?", con.Account) is not 0L) return;
         foreach (var aggregate in All)
             aggregate.OnHarvest(con, kill);
     }
@@ -41,15 +46,20 @@ public static class Aggregates
             aggregate.Rebuild(mine);
     }
 
-    /// <summary>The schema step (every start, guarded by the tables): an aggregate whose table does not exist is created and filled for every account, from the data its rebuild reads. Once; the harvests after it keep it right.</summary>
+    /// <summary>The schema step (every start, guarded by the tables and their fingerprints): an aggregate whose table does not exist, or whose <see cref="IAggregate.Fingerprint"/> differs from the one it was filled under
+    /// (`aggregate_marks`), is created and filled for every account, from the data its rebuild reads. The harvests after it keep it right; a change of the rules that shape its rows refills it at the next start.</summary>
     public static void Migrate(Db con)
     {
+        con.Script("CREATE TABLE IF NOT EXISTS aggregate_marks (name TEXT PRIMARY KEY, fingerprint TEXT NOT NULL) WITHOUT ROWID");
         foreach (var aggregate in All)
         {
-            if ((long)con.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?", aggregate.Table)! > 0) continue;
+            var made = (long)con.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?", aggregate.Table)! > 0;
+            if (made && con.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = ?", aggregate.Table) is string mark && mark == aggregate.Fingerprint) continue;
             con.Script(aggregate.Schema);
+            con.Exec($"DELETE FROM {aggregate.Table}");
             foreach (var id in con.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList())
                 aggregate.Rebuild(con.Sharing(id));
+            con.Exec("INSERT OR REPLACE INTO aggregate_marks (name, fingerprint) VALUES (?, ?)", aggregate.Table, aggregate.Fingerprint);
         }
     }
 }

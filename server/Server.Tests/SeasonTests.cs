@@ -483,6 +483,54 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void TestARulesChangeRefillsTheTableAtTheNextStart()
+    {
+        Scene();
+        var want = BoardCheck.Lines(state.Boards.All());
+        var file = state.Store.Backup();
+        using (var con = new Store(file).Open())
+        {
+            con.Exec("UPDATE aggregate_marks SET fingerprint = 'an older rule' WHERE name = 'bests'");  // the rows were filled under other rules
+            con.Exec("DELETE FROM bests");
+        }
+        var check = new Store(file);
+        Assert.Equal(want, BoardCheck.Lines(new BoardQueries(check, state.LocalAccount).All()));
+        using var again = check.Open();
+        Assert.NotEqual("an older rule", again.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = 'bests'"));
+    }
+
+    [Fact]
+    public async Task TestABannedAccountsHarvestHasNoRowsAndAHarvestOfTheSecondASeasonStartsIsInTheNewSeason()
+    {
+        state.CreateAccount(60, "nine");
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE accounts SET banned = 1 WHERE id = 60");  // banned during a session: the shooter's rule still credits it a harvest
+        Harvest(60, 1, Deer, "99", Second + 5, cm: 1000);
+        using (var con = state.Store.Open())
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 60"));
+        state.CreateAccount(70, "oscar");
+        Harvest(70, 1, Deer, "98", Second + 2000, cm: 1000);  // stored in Season 2, the current one, just before the next starts at its second
+        Assert.Equal("oscar:98", await Board("score", Deer, 2));
+        Assert.NotNull(state.Store.StartSeason(Second + 2000));
+        Assert.Equal("oscar:98", await Board("score", Deer, 3));
+        Assert.Equal("", await Board("score", Deer, 2));
+        Assert.Equal(BoardCheck.Lines(BoardCheck.Scan(state.Store, state.LocalAccount)), BoardCheck.Lines(state.Boards.All()));
+    }
+
+    [Fact]
+    public void TestHidingNothingRebuildsNothingAndHidingAHarvestDoes()
+    {
+        Scene();
+        using (var con = state.Store.Open())  // a row no data of the account explains: only a rebuild removes it
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (22, 0, 99999, 0, 1, 0, 0, NULL, 0)");
+        long Stale() { using var con = state.Store.Open(); return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 22 AND species = 99999")!; }
+        Assert.Equal(404, state.HideTrophy(22, 12345, """{"hidden": true}"""u8.ToArray()));
+        Assert.Equal(1L, Stale());
+        Assert.Equal(200, state.HideTrophy(22, 1, """{"hidden": true}"""u8.ToArray()));
+        Assert.Equal(0L, Stale());
+    }
+
+    [Fact]
     public void TestASeasonStartsAfterTheCurrentOnesStartOnly()
     {
         Assert.Null(state.Store.StartSeason(Second));

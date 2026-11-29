@@ -420,6 +420,27 @@ public class MpHarvestTests : StateTestBase
         using (var con = state.Store.Open())
             Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", GUEST));  // and the kill leaves the boards in the same transaction
     }
+
+    [Fact]
+    public void TestMovingAHarvestToItsShooterMovesItsBoardRowsWithIt()
+    {
+        foreach (var id in new[] { HOST, GUEST })  // a game of two players that the credit rule did not see: the harvest is the harvester's
+        {
+            state.NoteLaunch(id, "start=101&reserve=2"u8.ToArray());
+            Beat(id, O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}"""));
+        }
+        Beat(GUEST, Shot(460));
+        Beat(HOST, Skinned(460));
+        long Rows(long account) { using var con = state.Store.Open(); return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", account)!; }
+        Assert.Equal((1L, 0L), (Count(HOST, "kills"), Count(GUEST, "kills")));
+        Assert.True(Rows(HOST) > 0);
+        Assert.Equal(0L, Rows(GUEST));
+        Assert.Contains(state.MoveMpHarvests(apply: true), l => l.StartsWith("moved 1 harvests"));
+        Assert.Equal((0L, 1L), (Count(HOST, "kills"), Count(GUEST, "kills")));
+        Assert.Equal(0L, Rows(HOST));  // the harvester loses the kill's rows and the shooter has them, in the move's transaction
+        Assert.True(Rows(GUEST) > 0);
+        Assert.Equal(BoardCheck.Lines(BoardCheck.Scan(state.Store, state.LocalAccount)), BoardCheck.Lines(state.Boards.All()));
+    }
 }
 
 /// <summary>The mission rollback of a moved harvest reopens only what that harvest finished.</summary>

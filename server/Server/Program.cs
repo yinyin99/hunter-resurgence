@@ -35,7 +35,7 @@ const string AdminUsage = """
     admin mission-weapons <folder> writes the two audit tables of the weapons the mission objectives accept into the folder: mission-objectives.md (every objective, its weapon condition and the accepted weapons) and weapon-missions.md (every weapon and the objectives that accept it). A community server's catalogue only; the same catalogue gives the same bytes (docs/server.md#weapons-of-a-mission).
     admin ban <account: user id or handle | Steam id (17 digits)> [reason] bans the Steam id for good (no sign-in with it, deleting the account does not lift it) and sets banned on its current account, if any. The player reads the reason on the sign-in page: write it for him.
     admin unban <Steam id> lifts the ban of the Steam id and of its account; the ban stays on record, the review list shows it on a claim of that Steam id.
-    admin boards-check <db file> [--local <account id>] opens a copy of a state.db (a schema before 54 is migrated and its `bests` table filled: never give it the live file) and makes every leaderboard twice, from the players' data as before schema 54 and from `bests`: it prints both times, the time of the best 100 of every species (score and range) of the current season and of the Hall of Fame of the season before, and the rows on which the two differ; exit 1 when any (docs/server.md#leaderboards-and-seasons). --local is the recorded player's account, on no board.
+    admin boards-check <db file> [--local <account id>] MIGRATES AND WRITES the copy of a state.db it is given (a schema before 54 gets its `bests` table filled): never give it the live file. It makes every leaderboard twice, from the players' data as before schema 54 and from `bests`, and prints both times, the time of the best 100 of every species (score and range) of the current season and of the Hall of Fame of the season before, the time of rebuilding every account's rows (the slowest, and its place by harvests; each rolled back) and the rows on which the two differ; exit 1 when any (docs/server.md#leaderboards-and-seasons). --local is the recorded player's account, on no board; without it, the settings' recorded player (the connect of the recordings, else the install's sample), as the server takes it.
     admin avatars [--account <id or handle>] [--dry-run] sets the uploaded avatar of every account (or one) whose avatar is the default or a dead upload link, from the avatar host (it must be in picture_link_hosts);
     it prints one line per account: id, handle, set / no uploaded avatar / fetch failed. --dry-run fetches nothing.
     admin rescore [--account <id or handle>] [--kill <id>] [--apply] scores the stored harvests again with today's rules (every account, one, or with --kill, that account's one harvest) and prints one JSON line per harvest whose score changes:
@@ -209,7 +209,9 @@ void Admin(string[] a)
     {
         if (a.Length is not (2 or 4) || a.Length == 4 && (a[2] != "--local" || !long.TryParse(a[3], out _))) { Die(AdminUsage); return; }
         if (!File.Exists(a[1])) { Die($"no database at {a[1]}"); return; }
-        if (BoardCheck.Run(a[1], a.Length == 4 ? long.Parse(a[3]) : -1, Console.Out) != 0) Environment.Exit(1);
+        var local = a.Length == 4 ? long.Parse(a[3]) : Replay.RecordedAccount(settings.Cfg, Table(out _)) ?? -1;
+        Console.WriteLine($"opening {a[1]}: it is migrated and filled if its schema is older than {Store.Version}, so this writes to it");
+        if (BoardCheck.Run(a[1], local, Console.Out) != 0) Environment.Exit(1);
         return;
     }
     if (a.Length > 0 && a[0] == "ethics")

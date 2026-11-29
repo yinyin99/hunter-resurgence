@@ -26,6 +26,9 @@ sealed class BestsTable : IAggregate
         CREATE INDEX IF NOT EXISTS bests_unsure ON bests (season) WHERE unsure = 1;
         """;
 
+    /// <summary>The version of what <see cref="State.Candidates"/> counts (raise it when that changes) and the variant bounds that put a restored rack on a board (<see cref="State.RestoredBoard"/>).</summary>
+    public string Fingerprint => "candidates-1;" + string.Join(';', Scoring.Variants.OrderBy(v => v.Key).Select(v => FormattableString.Invariant($"{v.Key}:{v.Value.Lo:R}:{v.Value.Hi:R}")));
+
     public void OnHarvest(Db con, long kill)
     {
         if (State.HarvestCand(con, Store.SeasonsOf(con), kill) is not { } c) return;
@@ -130,8 +133,8 @@ public sealed class BoardQueries(Store store, long local)
 
     sealed record Held(long Season, long Kind, long Species, double Value, long Ts);
 
-    static List<Held> HeldBy(Db con, long account) =>
-        [.. con.Rows("SELECT season, kind, species, value, ts FROM bests WHERE account_id = ?", account).Select(r => new Held((long)r[0], (long)r[1], (long)r[2], (double)r[3], (long)r[4]))];
+    List<Held> HeldBy(Db con, long account) =>
+        [.. con.Rows("SELECT season, kind, species, value, ts FROM bests WHERE account_id = ?1 AND account_id IS NOT ?2", account, local).Select(r => new Held((long)r[0], (long)r[1], (long)r[2], (double)r[3], (long)r[4]))];
 
     /// <summary>Whether a board shows <paramref name="other"/> to <paramref name="caller"/> (<see cref="State.OnView"/>): on the top 100 of any board of any season, or within the window of the caller's own place on one both are on.</summary>
     public bool Shows(long caller, long other)
@@ -222,14 +225,41 @@ public static class BoardCheck
         [.. boards.OrderBy(b => b.Key.Season).ThenBy(b => b.Key.Range).SelectMany(b => b.Value.SelectMany(s => s.Value.Select(r =>
             string.Join(' ', b.Key.Range ? "range" : "score", b.Key.Season, s.Key, r.Rank, r.Account, r.Handle, r.Value.ToString("R", CultureInfo.InvariantCulture), r.Weapon?.ToJsonString() ?? "null", r.Ts, r.Kill, r.Animal))))];
 
-    /// <summary>`admin boards-check <db> [--local <account>]`: opens the database (a schema before 54 is migrated and `bests` filled: give it a copy, and the time of that is printed), makes every board the old way and from `bests`, prints both times,
-    /// the time of each cold board query (the best 100 of every species of the current season, score and range, and the Hall of Fame of the season before) and the rows on which the two differ. 0: none differ.</summary>
+    /// <summary>Time <see cref="Aggregates.Rebuild"/> of every account (each in a transaction that is rolled back, so the file keeps its rows) and print the total, the median, the slowest and the place by harvests of the slowest's account (no ids).</summary>
+    static void RebuildTimes(Store store, TextWriter output)
+    {
+        List<long> ids;
+        using (var all = store.Open())
+            ids = [.. all.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0])];
+        var times = new List<(double Ms, long Kills)>();
+        foreach (var id in ids)
+        {
+            using var con = store.Open(id);
+            var kills = (long)con.Scalar("SELECT COUNT(*) FROM kills WHERE account_id = $a")!;
+            var timer = Stopwatch.StartNew();
+            con.Begin();
+            Aggregates.Rebuild(con, id);
+            timer.Stop();
+            con.Rollback();
+            times.Add((timer.Elapsed.TotalMilliseconds, kills));
+        }
+        if (times.Count == 0) return;
+        var slowest = times.MaxBy(t => t.Ms);
+        var place = 1 + times.Count(t => t.Kills > slowest.Kills);
+        output.WriteLine($"rebuild of one account's rows: {times.Count} accounts, total {times.Sum(t => t.Ms):F0} ms, median {times.OrderBy(t => t.Ms).ElementAt(times.Count / 2).Ms:F1} ms, slowest {slowest.Ms:F0} ms"
+                         + $" ({slowest.Kills} harvests, place {place} of {times.Count} by harvests, the most has {times.Max(t => t.Kills)})");
+    }
+
+    /// <summary>`admin boards-check <db> [--local <account>]`: opens the database (a schema before 54 is migrated and `bests` filled: it WRITES to it, so give it a copy, and the time of that is printed), makes every board the old way and from `bests`, prints both times,
+    /// the time of each cold board query (the best 100 of every species of the current season, score and range, and the Hall of Fame of the season before), the time of a rebuild of every account's rows (the slowest, and which place by harvests it holds;
+    /// each rolled back) and the rows on which the two differ. 0: none differ. <paramref name="local"/> is the recorded player's account, on no board (-1: none).</summary>
     public static int Run(string db, long local, TextWriter output)
     {
         var timer = Stopwatch.StartNew();
         var store = new Store(db);
-        output.WriteLine($"open (migrate and fill): {timer.ElapsedMilliseconds} ms");
+        output.WriteLine($"open (migrate and fill): {timer.ElapsedMilliseconds} ms (recorded player's account: {(local < 0 ? "none" : "left out")})");
         var queries = new BoardQueries(store, local);
+        RebuildTimes(store, output);
         timer.Restart();
         var scanned = Scan(store, local);
         output.WriteLine($"every board from the players' data (before schema 54): {timer.ElapsedMilliseconds} ms");

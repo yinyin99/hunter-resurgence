@@ -101,6 +101,36 @@ public class UploadTests : StateTestBase, IAsyncLifetime
         return path;
     }
 
+    /// <summary>A row of `bests` no data of the account explains (species 99999): a rebuild of the account removes it, so a path that rebuilds is told from one that does not.</summary>
+    void Stale(long account)
+    {
+        using var con = state.Store.Open();
+        con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (?, 0, 99999, 0, 1, 0, 0, NULL, 0)", account);
+    }
+
+    long StaleRows(long account)
+    {
+        using var con = state.Store.Open();
+        return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ? AND species = 99999", account)!;
+    }
+
+    [Fact]
+    public async Task TestApprovingABackupThatAdoptsItsUserIdMakesTheBoardRowsOfTheNewIdAndLeavesNoneUnderTheOldOne()
+    {
+        const string Record = """{"distance": 90000, "confirm_ts": 1700000000, "weapon_id": 5, "animal_id": 900, "gender": 0, "texture": 0, "score": "60.0000", "species": 1}""";
+        Stale(player);
+        var zip = TestZip.Own().Reply("Leaderboard_personal__user_id=1001__season_no=0.json", "/v1/Leaderboard/personal",
+                                      $$"""{"status": "done", "data": [{"specie": 1, "score": {{Record}}, "distance": {{Record}}}]}""", ("user_id", "1001"), ("season_no", "0"));
+        var id = await Keep(zip, "mine.zip", player, cookie);
+        Assert.Equal("restored", Operator.Approve(id).Kind);
+        Assert.False(state.Store.AccountExists(player));  // the account is 1001 now
+        using var con = state.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", player));
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = 1001 AND species = 99999"));
+        Eq("[[0, 0, 60.0], [0, 1, 90000.0], [1, 0, 60.0], [1, 1, 90000.0]]",
+           new JsonArray([.. con.Rows("SELECT season, kind, value FROM bests WHERE account_id = 1001 ORDER BY season, kind").Select(r => (JsonNode?)new JsonArray((long)r[0], (long)r[1], (double)r[2]))]));
+    }
+
     [Fact]
     public async Task TestApprovingAPublicSaveOnAnArchiveClaimLogsNoSlotWrite()
     {
@@ -124,6 +154,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
             PlayerRows.SetExtra(con, "Gallery_list__user_id=1001__offset=0__limit=24.json", new JsonObject { ["kept"] = true });
             PlayerRows.AddAudit(con, "archive:1001", "public", "claim");
         }
+        Stale(player);
         var uploads = new Uploads(state, tmp) { MinFreeBytes = 0 };
         var id = uploads.Start(player)!;
         await uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(PublicSave())));
@@ -131,6 +162,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
 
         var done = uploads.Approve(Waiting(player));
         Assert.Equal("restored", done.Kind);
+        Assert.Equal(0L, StaleRows(player));  // the merge made the account's board rows again
         using var after = state.Store.Open(player);
         Assert.Equal(["81"], after.Rows("SELECT id FROM trophies WHERE account_id = $a").Select(r => (string)r[0]));  // the save's own trophy is not added
         Assert.Equal(42.0, after.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = 'em'"));

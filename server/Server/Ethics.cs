@@ -47,23 +47,35 @@ public sealed partial class State
                 if (r[1] is long trophy)
                     mounts[trophy] = ((long)r[0], r[2] as long?);
             var cached = new Known(k => mounts.TryGetValue(k, out var m) ? m : null, k => paid.GetValueOrDefault($"CSS Reward (Animal Id: {k})"), k => paid.ContainsKey($"CSS Reward (Animal Id: {k})"));
-            foreach (var killId in con.Rows("SELECT kill_id FROM kills WHERE account_id = $a ORDER BY kill_id").Select(r => (long)r[0]).ToList())
+            var changed = false;
+            try
             {
-                if (JudgeKill(con, id, killId, places, cached, ruleStep, write: false) is not { } judged)
-                    continue;
-                if (!dryRun)
+                foreach (var killId in con.Rows("SELECT kill_id FROM kills WHERE account_id = $a ORDER BY kill_id").Select(r => (long)r[0]).ToList())
                 {
-                    beforeWrite?.Invoke(killId);
-                    // judged again inside the write, with the mounts and payments read again: a heartbeat may have changed the kill (a taxidermy, a mount) since the read
-                    con.Begin();
-                    judged = JudgeKill(con, id, killId, places, Live(con), ruleStep, write: true);
-                    if (judged?.Change is "disqualify" or "requalify")
-                        Aggregates.Rebuild(con, id);  // the kill leaves the boards or comes back to them, with the next best in its place
-                    con.Commit();
-                    if (judged is null)
+                    if (JudgeKill(con, id, killId, places, cached, ruleStep, write: false) is not { } judged)
                         continue;
+                    if (!dryRun)
+                    {
+                        beforeWrite?.Invoke(killId);
+                        // judged again inside the write, with the mounts and payments read again: a heartbeat may have changed the kill (a taxidermy, a mount) since the read
+                        con.Begin();
+                        judged = JudgeKill(con, id, killId, places, Live(con), ruleStep, write: true);
+                        con.Commit();
+                        if (judged is null)
+                            continue;
+                        changed |= judged.Change is "disqualify" or "requalify";
+                    }
+                    result.Add(judged);
                 }
-                result.Add(judged);
+            }
+            finally
+            {
+                if (changed)  // the kills that left the boards or came back to them: the account's rows again, once, in a short transaction of their own
+                {
+                    con.Begin();
+                    Aggregates.Rebuild(con, id);
+                    con.Commit();
+                }
             }
         }
         return result;

@@ -479,16 +479,28 @@ public sealed class Store
     public static long SeasonAt(IReadOnlyList<Season> seasons, long ts) =>
         seasons.LastOrDefault(s => ts >= s.Start)?.No ?? seasons[0].No;
 
-    /// <summary>Close the current season at `now - 1` and open the next number at `now`; the new season, or null when `now` is not after the current one's start (an empty season).</summary>
+    /// <summary>Close the current season at `now - 1` and open the next number at `now`; the new season, or null when `now` is not after the current one's start (an empty season). A harvest of the second
+    /// the season starts in, stored just before it, was put in the ended season by its own transaction and belongs to the new one (its time is `now` or later): the rows of the accounts that have one are made again.</summary>
     public Season? StartSeason(long now)
     {
         var current = Seasons().Last();  // one server process (ADR 0001): nothing starts a season between this read and the write
         if (now <= current.Start) return null;
-        using var con = Open();
-        con.Begin();
-        con.Exec("UPDATE seasons SET end = ? WHERE no = ?", now - 1, current.No);
-        con.Exec("INSERT INTO seasons VALUES (?, ?, NULL)", current.No + 1, now);
-        con.Commit();
+        using (var con = Open())
+        {
+            con.Begin();
+            con.Exec("UPDATE seasons SET end = ? WHERE no = ?", now - 1, current.No);
+            con.Exec("INSERT INTO seasons VALUES (?, ?, NULL)", current.No + 1, now);
+            con.Commit();
+        }
+        var from = DateTimeOffset.FromUnixTimeSeconds(now).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");  // the harvest page's time: text, in time order
+        foreach (var id in AccountIds())
+        {
+            using var con = Open(id);
+            if (con.Scalar("SELECT 1 FROM harvests WHERE account_id = $a AND json_extract(body, '$.timestamp') >= ? LIMIT 1", from) is null) continue;
+            con.Begin();
+            Aggregates.Rebuild(con, id);
+            con.Commit();
+        }
         return new(current.No + 1, now, null);
     }
 
