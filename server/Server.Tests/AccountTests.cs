@@ -52,6 +52,15 @@ public class StoreTests : IDisposable
     }
 
     [Fact]
+    public void TestADatabaseFromANewerServerIsRefusedWithTheTextTheRollOutLooksFor()
+    {
+        using (var con = store.Open())
+            con.Exec($"PRAGMA user_version = {Store.Version + 1}");
+        // deploy/rollout.sh greps an older image's output for this text and never rolls back onto the database when it is there: change both together
+        Assert.Contains("the database is from a newer server", Assert.Throws<InvalidOperationException>(() => new Store(file)).Message);
+    }
+
+    [Fact]
     public void TestIdHandleAndSteamIdAreUnique()
     {
         store.CreateAccount(1, "Hunter", Account(1, "Hunter"), "steam-1");
