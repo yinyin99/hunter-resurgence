@@ -13,7 +13,7 @@ public sealed class MockSeasonalEventsService(string? mock = null) : ISeasonalEv
     public Task<SeasonalEvents> GetAsync() => Task.FromResult(Running ? new SeasonalEvents(play, "halloween_2026", [0, 1, 2, 8, 9]) : new SeasonalEvents(play, null, []));
 
     /// <summary>Made-up numbers; the panel shows only for the mocks that run the event. The community has 1,240 hogs of the tiers 500 to 2,500, the player 18 of 30 (34 for "event:qualified").</summary>
-    public Task<EventPanelData?> PanelAsync()
+    public Task<EventPanelData?> PanelAsync(bool fresh = false)
     {
         if (!Running || !play) return Task.FromResult<EventPanelData?>(null);
         var (own, rank, state) = mock == "event:qualified" ? (34, 5, "active") : (18, 9, "available");

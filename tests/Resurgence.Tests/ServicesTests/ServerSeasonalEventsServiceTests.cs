@@ -45,6 +45,65 @@ public class ServerSeasonalEventsServiceTests
     }
 
     [Fact]
+    public async Task ThePanelIsKeptForAMinuteAskedAgainWhenFreshOrWhenThereWasNoneAndDroppedByTheSetting()
+    {
+        const string panel = """{"name":"e","title":"E","start":1,"end":2,"missions":[],"items":[]}""";
+        var body = panel;
+        var fake = new Fake(r => Json(HttpStatusCode.OK, r.Method == HttpMethod.Get && r.RequestUri!.AbsolutePath.EndsWith("/panel") ? body : "{}"));
+        var service = Make(fake);
+        int Asked() => fake.Seen.Count(s => s.Path == "/account/events/panel");
+
+        Assert.NotNull(await service.PanelAsync());
+        Assert.NotNull(await service.PanelAsync());
+        Assert.Equal(1, Asked());
+        Assert.NotNull(await service.PanelAsync(fresh: true));
+        Assert.Equal(2, Asked());
+        await service.SetAsync(false);  // the panel depends on the setting
+        Assert.NotNull(await service.PanelAsync());
+        Assert.Equal(3, Asked());
+
+        body = """{"event":null}""";
+        Assert.Null(await service.PanelAsync(fresh: true));
+        Assert.Null(await service.PanelAsync());  // no panel is not kept
+        Assert.Equal(5, Asked());
+    }
+
+    [Fact]
+    public async Task ASessionOrLanguageChangeAsksAgainAndAThrownReadIsNotKept()
+    {
+        const string panel = """{"name":"e","title":"E","start":1,"end":2,"missions":[],"items":[]}""";
+        var cookie = new ServerCookie { Value = "abc", Host = "site.test" };
+        var fail = false;
+        var fake = new Fake(_ => fail ? throw new InvalidOperationException("boom") : Json(HttpStatusCode.OK, panel));
+        var service = new ServerSeasonalEventsService(new HttpClient(fake) { BaseAddress = new Uri("http://server.test:8080") }, cookie, NullLogger<ServerSeasonalEventsService>.Instance);
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+            await service.PanelAsync();
+            await service.PanelAsync();
+            Assert.Single(fake.Seen);
+            cookie.Value = "other";  // another account: its own panel
+            await service.PanelAsync();
+            Assert.Equal(2, fake.Seen.Count);
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("fr");  // another language
+            await service.PanelAsync();
+            Assert.Equal(3, fake.Seen.Count);
+
+            fail = true;
+            cookie.Value = "third";
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.PanelAsync());
+            fail = false;
+            Assert.NotNull(await service.PanelAsync());  // the failed read was not kept
+            Assert.Equal(5, fake.Seen.Count);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
     public async Task TheRunningEventAndTheSettingAreTheServers()
     {
         var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"play":false,"event":{"name":"halloween_2026","define":"HALLOWEEN_2026","reserves":[0,1,9]}}"""));

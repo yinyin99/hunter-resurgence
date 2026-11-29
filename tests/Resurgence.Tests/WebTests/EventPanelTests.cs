@@ -30,9 +30,11 @@ public sealed class EventPanelTests : UiContext
     sealed class Fake(EventPanelData? panel) : ISeasonalEventsService
     {
         public int Panels { get; private set; }
-        public Task<EventPanelData?> PanelAsync()
+        public List<bool> Asked { get; } = [];
+        public Task<EventPanelData?> PanelAsync(bool fresh = false)
         {
             Panels++;
+            Asked.Add(fresh);
             return Task.FromResult(panel);
         }
 
@@ -84,7 +86,7 @@ public sealed class EventPanelTests : UiContext
     }
 
     [Fact]
-    public async Task TheBannerAsksOnlyWhichEventRunsAndTheWindowReadsThePanel()
+    public async Task TheBannerStartsThePanelsReadAndPreloadsTheWindowsPicture()
     {
         var events = new Fake(await Data());
         Services.AddSingleton<ISeasonalEventsService>(events);
@@ -93,8 +95,181 @@ public sealed class EventPanelTests : UiContext
 
         banner.WaitForAssertion(() => Assert.Equal("event-halloween_2026-banner", banner.Find(".banner .asset-slot").GetAttribute("aria-label")));
         Assert.Equal("Open the Halloween 2026 event", banner.Find(".banner").GetAttribute("aria-label"));
-        Assert.Equal(0, events.Panels);  // the full panel is the window's read
-        Render<EventModal>().WaitForAssertion(() => Assert.Equal(1, events.Panels));
+        banner.WaitForAssertion(() => Assert.Equal(1, events.Panels));  // read as the banner shows, not on the click
+        Assert.Equal("event-halloween_2026-background", banner.Find("[hidden] .asset-slot").GetAttribute("aria-label"));  // requested with the data
+    }
+
+    // the real service on a server whose panel answers when the test says so
+    sealed class Server : HttpMessageHandler
+    {
+        public int Panels { get; private set; }
+        public string Title { get; set; } = "Halloween 2026";
+        public TaskCompletionSource Gate { get; set; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.AbsolutePath != "/account/events/panel") return Json("""{"play":true,"event":{"name":"halloween_2026","define":"H","reserves":[]}}""");
+            Panels++;
+            await Gate.Task;
+            return Json($$"""{"name":"halloween_2026","title":"{{Title}}","start":1,"end":1797292800,"missions":[],"items":[]}""");
+        }
+
+        static HttpResponseMessage Json(string body) => new(System.Net.HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+    }
+
+    Server RealService()
+    {
+        var server = new Server();
+        Services.AddSingleton<ISeasonalEventsService>(new ServerSeasonalEventsService(new HttpClient(server) { BaseAddress = new Uri("http://server.test") },
+            new ServerCookie { Value = "abc", Host = "site.test" }, Microsoft.Extensions.Logging.Abstractions.NullLogger<ServerSeasonalEventsService>.Instance));
+        return server;
+    }
+
+    [Fact]
+    public void TheBannerTriggersOneRequestAndTheWindowOpensAtOnceAndFillsWhenItIsAnswered()
+    {
+        var server = RealService();
+        var banner = Render<EventPanel>();
+        banner.WaitForAssertion(() => Assert.Equal(1, server.Panels));
+        Assert.Single(banner.FindAll(".banner"));
+
+        banner.Find(".banner").Click();
+        var window = Render<EventModal>();
+
+        Assert.Equal(typeof(EventModal), Services.GetRequiredService<ModalService>().Type);  // open while the read is pending
+        Assert.Equal("Loading", window.Find(".event .loading").TextContent);
+        Assert.Equal("Loading", window.Find(".event").GetAttribute("aria-label"));  // a name before the title is there
+        Assert.Empty(window.FindAll(".content"));
+        server.Gate.SetResult();
+        window.WaitForAssertion(() => Assert.Equal("Halloween 2026", window.Find("#event-title").TextContent));
+        Assert.Empty(window.FindAll(".loading"));
+        Assert.Equal("event-title", window.Find(".event").GetAttribute("aria-labelledby"));
+        Assert.Equal(1, server.Panels);  // the window used the banner's request
+    }
+
+    [Fact]
+    public void TheLoadingWindowClosesWithItsButtonAndWithEscape()
+    {
+        var server = RealService();
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.Show<EventModal>();
+        var window = Render<EventModal>();
+        window.Find(".pending .close").Click();
+        Assert.Null(modal.Type);
+
+        modal.Show<EventModal>();
+        window.Find(".event").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
+        Assert.Null(modal.Type);
+        server.Gate.SetResult();
+    }
+
+    [Fact]
+    public async Task AReopenedWindowShowsTheKeptDataAtOnceAndRefreshesItWhileOpen()
+    {
+        var server = RealService();
+        server.Gate.SetResult();
+        var banner = Render<EventPanel>();
+        banner.WaitForAssertion(() => Assert.Equal(1, server.Panels));
+        await Services.GetRequiredService<ISeasonalEventsService>().PanelAsync();  // the banner's read is done
+        server.Title = "Halloween 2026 (new)";
+        server.Gate = new();  // the window's read waits
+
+        var window = Render<EventModal>();
+
+        Assert.Equal("Halloween 2026", window.Find("#event-title").TextContent);  // the kept answer, no loading state
+        server.Gate.SetResult();
+        window.WaitForAssertion(() => Assert.Equal("Halloween 2026 (new)", window.Find("#event-title").TextContent));  // the read made meanwhile
+        Assert.Equal(2, server.Panels);
+    }
+
+    [Fact]
+    public async Task AMissionsActivationReadsThePanelAgainFresh()
+    {
+        var fake = new Fake(await Data());
+        var cut = Window(fake);
+        var before = fake.Asked.Count(f => f);
+
+        cut.Find(".mission .btn").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(before + 1, fake.Asked.Count(f => f)));
+    }
+
+    // every read is answered by the test, in the order it likes; the first (kept) read is answered at once
+    sealed class Steered(EventPanelData first) : ISeasonalEventsService
+    {
+        public List<TaskCompletionSource<EventPanelData?>> Reads { get; } = [];
+
+        public Task<EventPanelData?> PanelAsync(bool fresh = false)
+        {
+            if (!fresh) return Task.FromResult<EventPanelData?>(first);
+            var read = new TaskCompletionSource<EventPanelData?>();
+            Reads.Add(read);
+            return read.Task;
+        }
+
+        public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(true, "halloween_2026", []));
+        public Task<Result> SetAsync(bool play) => Task.FromResult(Result.Success);
+    }
+
+    IRenderedComponent<EventModal> Steer(Steered events)
+    {
+        Services.AddSingleton<ISeasonalEventsService>(events);
+        Services.GetRequiredService<ModalService>().Show<EventModal>();
+        var cut = Render<EventModal>();
+        cut.WaitForAssertion(() => Assert.Single(events.Reads));
+        return cut;
+    }
+
+    [Fact]
+    public async Task ARefreshWithNoAnswerKeepsWhatTheWindowShows()
+    {
+        var data = await Data();
+        var events = new Steered(data);
+        var cut = Steer(events);
+
+        events.Reads[0].SetResult(null);  // the event ended, or the read failed, while the window shows data
+        await Task.Delay(50, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(typeof(EventModal), Services.GetRequiredService<ModalService>().Type);
+        Assert.Equal("Halloween 2026", cut.Find("#event-title").TextContent);
+    }
+
+    [Fact]
+    public async Task AnOlderAnswerArrivingAfterANewerOneIsIgnored()
+    {
+        var data = await Data();
+        var events = new Steered(data);
+        var cut = Steer(events);
+        cut.Find(".mission .btn").Click();  // a second read while the opening's refresh is still out
+        cut.WaitForAssertion(() => Assert.Equal(2, events.Reads.Count));
+
+        events.Reads[1].SetResult(data with { Title = "Newer" });
+        cut.WaitForAssertion(() => Assert.Equal("Newer", cut.Find("#event-title").TextContent));
+        events.Reads[0].SetResult(data with { Title = "Older" });
+        await Task.Delay(50, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Newer", cut.Find("#event-title").TextContent);
+    }
+
+    [Fact]
+    public async Task TheWindowTakesTheFocusSoEscapeReachesIt()
+    {
+        var cut = Window(new Fake(await Data()));
+
+        Assert.Equal("-1", cut.Find(".event").GetAttribute("tabindex"));
+        Assert.Contains(JSInterop.Invocations, i => i.Identifier == "Blazor._internal.domWrapper.focus");
+    }
+
+    [Fact]
+    public async Task WhenTheFirstAnswerIsNoneTheWindowCloses()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(new Fake(null));
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.Show<EventModal>();
+
+        var cut = Render<EventModal>();
+
+        cut.WaitForAssertion(() => Assert.Null(modal.Type));
     }
 
     [Fact]

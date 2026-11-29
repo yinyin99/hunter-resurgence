@@ -8,6 +8,10 @@ namespace Resurgence.Services;
 public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie cookie, ILogger<ServerSeasonalEventsService> log) : ISeasonalEventsService
 {
     static readonly SeasonalEvents None = new(true, null, []);
+    static readonly TimeSpan PanelLifetime = TimeSpan.FromMinutes(1);
+
+    // the panel asked last, for the player and the language it was asked for; a null answer (no event, or none) and a request that threw are asked again
+    (string Key, DateTimeOffset At, Task<EventPanelData?> Panel)? lastPanel;
 
     public async Task<SeasonalEvents> GetAsync()
     {
@@ -26,9 +30,21 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
         return None;
     }
 
-    public async Task<EventPanelData?> PanelAsync()
+    public Task<EventPanelData?> PanelAsync(bool fresh = false)
     {
-        if (cookie.Value is null) return null;
+        if (cookie.Value is null) return Task.FromResult<EventPanelData?>(null);
+        var key = $"{cookie.Value}|{System.Globalization.CultureInfo.CurrentUICulture.Name}";
+        if (!fresh && lastPanel is { } last && last.Key == key && DateTimeOffset.UtcNow - last.At < PanelLifetime && Keeps(last.Panel)) return last.Panel;
+        var panel = ReadPanel();
+        lastPanel = (key, DateTimeOffset.UtcNow, panel);
+        return panel;
+    }
+
+    // a read still on its way or answered is kept; one answered with nothing or failed is asked again
+    static bool Keeps(Task<EventPanelData?> read) => !read.IsCompleted || read.IsCompletedSuccessfully && read.Result is not null;
+
+    async Task<EventPanelData?> ReadPanel()
+    {
         try
         {
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.InLanguage(ServerAccountApi.EventPanel));
@@ -55,7 +71,11 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("play", play ? "1" : "0")]);
             using var response = await http.SendAsync(request);
-            if (response.IsSuccessStatusCode) return Result.Success;
+            if (response.IsSuccessStatusCode)
+            {
+                lastPanel = null;  // opting in or out changes the panel
+                return Result.Success;
+            }
             log.LogWarning("The server refused the seasonal events setting ({Status})", (int)response.StatusCode);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException)

@@ -26,8 +26,9 @@ public sealed record EventPanelData(string Title, DateTimeOffset Start, DateTime
 
 public interface ISeasonalEventsService
 {
-    /// <summary>The panel of the event that runs now; null when none runs, the player opted out, or there is no answer. Never throws.</summary>
-    Task<EventPanelData?> PanelAsync();
+    /// <summary>The panel of the event that runs now; null when none runs, the player opted out, or there is no answer. Never throws. The banner asks as it shows, the window asks again on the click:
+    /// an answer is kept for a minute, so the window opens with it at once; <paramref name="fresh"/> asks the server again (after the player changed something in the window).</summary>
+    Task<EventPanelData?> PanelAsync(bool fresh = false);
 
     /// <summary>Never throws: signed out or no answer is the default, no event and the player plays.</summary>
     Task<SeasonalEvents> GetAsync();
