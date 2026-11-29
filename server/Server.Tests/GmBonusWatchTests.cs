@@ -192,4 +192,34 @@ public class GmBonusWatchTests : StateTestBase
         Assert.Null(state.GameDirectMinLauncher);
         Assert.Equal($"game_direct_min_launcher: none, read from {SettingsFile}", log[^1]);
     }
+
+    [Fact]
+    public void WhileTheMinimumLauncherIsRefusedDirectModeIsOff()
+    {
+        var watch = Start(0);
+        watch = new GmBonusWatch(state, SettingsFile, null, directHost: "play.site.test") { Log = log.Add };
+        const string Host = "\"game_direct_host\": \"play.site.test\"";
+        // switched on in the same edit as a mistyped minimum: stays off, and says why
+        Write($$"""{{{Host}}, "game_direct": true, "game_direct_min_launcher": "0.48"}""");
+        watch.Check();
+        Assert.False(state.GameDirect);
+        Assert.Contains($"game_direct: direct mode stays off while game_direct_min_launcher is refused, read from {SettingsFile}", log);
+        // the minimum fixed: on, with it
+        Write($$"""{{{Host}}, "game_direct": true, "game_direct_min_launcher": "0.48.1"}""");
+        watch.Check();
+        Assert.True(state.GameDirect);
+        Assert.Equal(new Version(0, 48, 1), state.GameDirectMinLauncher);
+        // mistyped while on: off, the minimum in force kept
+        Write($$"""{{{Host}}, "game_direct": true, "game_direct_min_launcher": "0.49"}""");
+        watch.Check();
+        Assert.False(state.GameDirect);
+        Assert.Equal(new Version(0, 48, 1), state.GameDirectMinLauncher);
+        Assert.Equal($"game_direct: direct mode off while game_direct_min_launcher is refused, read from {SettingsFile}", log[^1]);
+        // `false` always applies
+        Write($$"""{{{Host}}, "game_direct": true, "game_direct_min_launcher": "0.48.1"}""");
+        watch.Check();
+        Write($$"""{{{Host}}, "game_direct": false, "game_direct_min_launcher": "x"}""");
+        watch.Check();
+        Assert.False(state.GameDirect);
+    }
 }
