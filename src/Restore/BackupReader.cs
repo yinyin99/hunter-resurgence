@@ -10,8 +10,8 @@ namespace Resurgence.Restore;
 /// MaxRatio applies to entries of at least RatioMinBytes (uncompressed bytes per compressed byte). JsonTotalBytes (manifest.json included) and JsonEntryBytes cap the
 /// .json entries that are parsed (a long-played profile's hunt details alone are 40 MB and more, and grow with every hunt; pictures are bounded by EntryBytes and TotalBytes only).
 /// A JSON entry is read whole and its parsed form stays in memory until the restore is mapped, so the JSON caps are what the server's memory has to carry.</summary>
-public sealed record Limits(int Entries = 100_000, long TotalBytes = 1L << 30, int EntryBytes = 128 << 20, int ManifestBytes = 32 << 20, int JsonDepth = 64,
-    int MaxRatio = 100, int RatioMinBytes = 1 << 20, long JsonTotalBytes = 256L << 20, int JsonEntryBytes = 128 << 20)
+public sealed record Limits(int Entries = 100_000, long TotalBytes = 1L << 30, int EntryBytes = 64 << 20, int ManifestBytes = 32 << 20, int JsonDepth = 64,
+    int MaxRatio = 100, int RatioMinBytes = 1 << 20, long JsonTotalBytes = 128L << 20, int JsonEntryBytes = 64 << 20)
 {
     public static readonly Limits Default = new();
 }
@@ -199,12 +199,11 @@ static class BackupReader
     /// <summary>A string or a number as text; null for anything else.</summary>
     internal static string? Text(JsonNode? n) => n is JsonValue v ? v.TryGetValue<string>(out var s) ? s : v.GetValueKind() == JsonValueKind.Number ? v.ToJsonString() : null : null;
 
-    /// <summary>The entry's bytes (hashed into h when given), or null over the cap. The declared sizes are not trusted: the bytes are counted as they come, and the declared size only
-    /// presizes the buffer (at most what the compressed size allows at MaxRatio) so that an honest entry is read into one array, not grown by doubling and copied again.</summary>
+    /// <summary>The entry's bytes (hashed into h when given), or null over the cap. The declared sizes are not trusted: the bytes are counted as they come.</summary>
     internal static byte[]? Bytes(ZipArchiveEntry e, int cap, Limits lim, ref long total, IncrementalHash? h)
     {
         using var s = e.Open();
-        using var ms = new MemoryStream((int)Math.Max(0, Math.Min(Math.Min(e.Length, cap), Math.Max(1, e.CompressedLength) * lim.MaxRatio)));
+        using var ms = new MemoryStream();
         var buf = new byte[81920];
         int n;
         while ((n = s.Read(buf)) > 0)
@@ -216,6 +215,6 @@ static class BackupReader
                 throw new RestoreException($"entry compressed more than {lim.MaxRatio}:1: {e.FullName}");
         }
         h?.AppendData(ms.GetBuffer(), 0, (int)ms.Length);
-        return ms.Length == ms.Capacity ? ms.GetBuffer() : ms.ToArray();
+        return ms.ToArray();
     }
 }
