@@ -453,7 +453,7 @@ public class MpHarvestMissionTests : MissionTestBase
 }
 
 /// <summary>A harvest of an animal another member shot also finishes the harvester's mission objectives worded `Harvest ...`, judged on the shooter's hit (#1041); nothing else of it is the harvester's,
-/// his daily mission included.</summary>
+/// his daily mission included. The shooter keeps the kill and the objectives that do not ask for a harvest, but his objectives that do are not finished by it (#1124), when it is made or when the missions are checked again.</summary>
 public class MpHarvesterObjectiveTests : MissionTestBase
 {
     const long HOST = 11, GUEST = 12, THIRD = 13;
@@ -473,9 +473,11 @@ public class MpHarvesterObjectiveTests : MissionTestBase
           "templates": [{"id": 11, "difficulty": 1, "title": "Harvest a Test Deer", "giver": {"id": 15, "alias": "TEST_GIVER"}, "objectives": ["Harvest a Test Deer"]}]}}
         """);
 
-    public MpHarvesterObjectiveTests()
+    public MpHarvesterObjectiveTests() => Setup(Catalogue(Titles), "mp.db");
+
+    void Setup(string catalogue, string file)
     {
-        state = New("mp.db", Catalogue(Titles), facts: Daily);
+        state = New(file, catalogue, facts: Daily);
         foreach (var (id, handle) in new[] { (HOST, "host"), (GUEST, "guest"), (THIRD, "third") })
             state.CreateAccount(id, handle);
         state.HostGame(HOST, "host-session", Encoding.UTF8.GetBytes($"{Start}&name=Camp&max_players=3"));
@@ -518,8 +520,43 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Assert.StartsWith("would reopen 0 objectives", state.RollbackMissions(apply: false, only: HOST).Last());
 
         Assert.DoesNotContain(Beat(GUEST), u => Py.Eq(u!["update"], 6));  // the shooter's game never opened a screen for it
-        Assert.Equal(("1,2,3,4,5,6", 1L), (Completed(GUEST), Kills(GUEST)));  // the shooter's as before
-        Assert.Equal(guest + 60 + KillGm(GUEST), Gm(account: GUEST));  // six rewards, and the kill's gm$ (this deer's css rounds to none)
+        Assert.Equal(("2,3", 1L), (Completed(GUEST), Kills(GUEST)));  // the shooter's kill and take, not the harvests the host made of the animal (#1124)
+        Assert.Equal(guest + 20 + KillGm(GUEST), Gm(account: GUEST));  // two rewards, and the kill's gm$ (this deer's css rounds to none)
+    }
+
+    [Fact]
+    public void TestTheShooterKeepsHisKillObjectivesAndGetsNoHarvestObjectiveEvenWhenTheMissionsAreCheckedAgain()
+    {
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Beat(GUEST);
+        Assert.Equal(("1,4,5,6", "2,3"), (Completed(HOST), Completed(GUEST)));  // the harvests are the host's, the kill and the take the guest's
+        Assert.Equal(0, state.ConfirmMissions());  // a restart finishes nothing late: the guest's stored harvest of it is the host's pick
+        Assert.StartsWith("would reopen 0 objectives", state.RollbackMissions(apply: false, only: GUEST).Last());
+        Assert.Equal(("2,3", "1,4,5,6"), (Completed(GUEST), Completed(HOST)));
+    }
+
+    [Fact]
+    public void TestAShooterWhoSkinsHisOwnAnimalFinishesHisHarvestAndKillObjectives()
+    {
+        Beat(GUEST, Shot(1));
+        Assert.Equal(("1,2,3,4,5,6", 1L, ""), (Completed(GUEST), Kills(GUEST), Completed(HOST)));
+        Assert.Equal(0, state.ConfirmMissions());
+    }
+
+    [Fact]
+    public void TestAnAnimalThePickerSkinsIsOneOfHisHarvestsForHisSecondHarvestObjective()
+    {
+        Setup("""
+            {"missions": [{"id": 1, "title": "Pair", "dependencies": [], "rewards": [{"text": "10 gm$"}], "objectives": [{"id": 0, "title": "Harvest a Test Deer"}, {"id": 1, "title": "Harvest a second Test Deer"}]}]}
+            """, "second.db");
+        Beat(HOST, Shot(2));  // the host's own deer: the first objective
+        Assert.Equal("", Completed(HOST));
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));  // the guest's deer, skinned by the host: the second
+        Assert.Equal("1", Completed(HOST));
+        Beat(GUEST);
+        Assert.Equal("", Completed(GUEST));  // the same animal finishes no harvest objective of the shooter's
     }
 
     [Fact]
@@ -529,7 +566,7 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Beat(HOST, Shot(1, hits: 0));
         Assert.Equal("4,5,6", Completed(HOST));
         Beat(GUEST);
-        Assert.Equal("2,3,4,5,6", Completed(GUEST));
+        Assert.Equal("2,3", Completed(GUEST));  // the kill and the take, not the harvests (#1124)
     }
 
     [Fact]
@@ -541,6 +578,8 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Beat(GUEST, Shot(1)[..2]);
         Beat(HOST, Shot(1, hits: 0));  // a second deer within 5 minutes, but the guest's
         Assert.Equal("1,2,3,4,5,6", Completed(HOST));
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));  // the host's pick is not the guest's second harvest (#1124)
+        Beat(GUEST, Shot(4));  // his own second deer within 5 minutes
         Assert.Equal("1,2,3,4,5,6,7", Completed(GUEST));  // the sequence is the shooter's
     }
 

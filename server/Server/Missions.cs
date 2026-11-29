@@ -508,8 +508,9 @@ public sealed partial class State
 
     /// <summary>The hunt's event as the missions see it (called by Heartbeat after each stored event): a harvest (3), a spotted animal (11), a clue (12) or a
     /// place entered (101) finishes the first objective of each active mission that it meets. update 15 goes into `updates` (this heartbeat's reply),
-    /// the toasts into `pending` (the next one's: after the trophy score update 6 of the harvest).</summary>
-    void MissionEvent(Db con, JsonObject e, JsonArray updates)
+    /// the toasts into `pending` (the next one's: after the trophy score update 6 of the harvest). `picked`: a harvest another member picked up that <see cref="CreditHarvest"/> stored as this account's (#1124):
+    /// the missions' objectives whose title asks for a harvest (<see cref="AsksHarvest"/>) are the picker's (<see cref="HarvesterEvent"/>) and get no progress here; the others, the daily mission and the community missions count it.</summary>
+    void MissionEvent(Db con, JsonObject e, JsonArray updates, bool picked = false)
     {
         var kind = Is(e["event"], 3) ? Kind.Harvest : Is(e["event"], 11) ? Kind.Spot : Is(e["event"], 12) ? Kind.Track : Is(e["event"], 101) ? Kind.Arrive : Kind.Other;
         if (kind == Kind.Other || (missions.Count == 0 && dailies.Count == 0 && community.Count == 0))
@@ -528,7 +529,7 @@ public sealed partial class State
         Advance(con, kind, (rule, after) =>
             kind == Kind.Arrive ? arrival is not null && ArrivesAt(rule, arrival)
             : (rule.Species is null || rule.Species == animalSpecies) && (rule.Gender is null || rule.Gender == gender) && (kill is null || Meets(rule, kill, after)),
-            Into(updates), eventId);
+            Into(updates), eventId, picked: picked);
     }
 
     /// <summary>One update 15 per currency in a reply, as the game's server sends: a kill's css and a mission's reward add into the last balance.</summary>
@@ -550,7 +551,7 @@ public sealed partial class State
 
     /// <summary>A harvest the heartbeat credited to the member who shot the animal last (#1041; <see cref="TryCredit"/>): `theirs` is the shooter's account, where it is event `shot`,
     /// `con` the harvester's, where it is still event `eventId`. The harvester's active missions (not the daily mission, the community missions or the challenges) get progress on the objectives
-    /// whose title asks for a harvest (<see cref="AsksHarvest"/>), judged on the shooter's hits and the animal's score as the shooter's are. The animal is the shooter's spawn of it, else, when the
+    /// whose title asks for a harvest (<see cref="AsksHarvest"/>), which the shooter's missions do not get (#1124, `picked` of <see cref="MissionEvent"/>), judged on the shooter's hits and the animal's score as the shooter's are. The animal is the shooter's spawn of it, else, when the
     /// shooter's events have none, the harvester's `e7` (the shooter's own missions then know no gender, coat or weight; the harvester's do). Not on an objective with a sequence (within a time, one
     /// after another, the same shot, different animals): it counts the harvester's own harvests, which this is not. The objectives it finishes are `kept` (<see cref="Mark"/>): the harvester's stored
     /// events have no harvest that meets them. update 15 goes into `updates`, the toasts into `pending`.</summary>
@@ -580,11 +581,11 @@ public sealed partial class State
     }
 
     /// <summary>Finish the first unfinished objective of this kind that `meets` accepts (`credited`, a harvest of an animal another member shot: only one whose title asks for a harvest,
-    /// <see cref="AsksHarvest"/>); an ordered objective only once every one before it is finished; `after` is the last event the progress is not owed from. The ids of what it finishes are added to
+    /// <see cref="AsksHarvest"/>; `picked`, a harvest of an animal another member picked up, credited to the shooter: only one whose title does not); an ordered objective only once every one before it is finished; `after` is the last event the progress is not owed from. The ids of what it finishes are added to
     /// `done` and the objectives are returned, the first one first: more than one when the rule says `together` (the other objectives with the same rule, each in its own order, kind and credit); empty when none is met.</summary>
-    static List<Objective> Meet(MissionDef m, List<long> done, Kind kind, Func<Rule, long, bool> meets, long after = 0, bool credited = false)
+    static List<Objective> Meet(MissionDef m, List<long> done, Kind kind, Func<Rule, long, bool> meets, long after = 0, bool credited = false, bool picked = false)
     {
-        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id))) && (!credited || AsksHarvest(o.Title));
+        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id))) && (!credited || AsksHarvest(o.Title)) && (!picked || !AsksHarvest(o.Title));
         for (var i = 0; i < m.Objectives.Length; i++)
         {
             var o = m.Objectives[i];
@@ -606,15 +607,15 @@ public sealed partial class State
 
     /// <summary>For each active mission that was activated before the event `eventId`, finish its first unfinished objective of this kind that `meets` accepts (and the ones it finishes together with it); then the same
     /// for today's daily mission, and the community missions count it. `credited`: a harvest of an animal another member shot (<see cref="HarvesterEvent"/>): only the missions, only objectives whose title
-    /// asks for a harvest, each kept (<see cref="Mark"/>).</summary>
-    void Advance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now, long eventId, bool credited = false)
+    /// asks for a harvest, each kept (<see cref="Mark"/>). `picked`: a harvest another member picked up, credited to the shooter (<see cref="MissionEvent"/>): not the objectives whose title asks for a harvest.</summary>
+    void Advance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now, long eventId, bool credited = false, bool picked = false)
     {
         var marks = Marks(con);
         foreach (var (id, (state, done)) in MissionRows(con))
         {
             if (state != 2 || !missions.TryGetValue(id, out var m) || marks[id].Seen >= eventId)
                 continue;
-            if (Meet(m, done, kind, meets, marks[id].Seen, credited) is not { Count: > 0 } finished)
+            if (Meet(m, done, kind, meets, marks[id].Seen, credited, picked) is not { Count: > 0 } finished)
                 continue;
             Stamp(con, m, finished);
             if (credited)

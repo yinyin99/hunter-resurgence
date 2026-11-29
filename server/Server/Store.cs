@@ -679,6 +679,10 @@ public sealed class Store
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('photos') WHERE name = ?", column.Split(' ')[0])! == 0)
                 con.Script($"ALTER TABLE photos ADD COLUMN {column}");
         con.Script("CREATE INDEX IF NOT EXISTS photos_taker ON photos (taker) WHERE taker IS NOT NULL");
+        // #1124, guarded by the column and not by the version (every start): `picked` is 1 on a harvest another member picked up that State.CreditHarvest stored for the member who shot the animal; the missions
+        // never finish an objective that asks for a harvest on it, when it is made nor when they are checked again (NULL: every other event)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'")! == 0)
+            con.Script("ALTER TABLE events ADD COLUMN picked INTEGER");
         // schema 51 (#1032), guarded by the column and not by the version (every start): the event the hunt's first connect sent as `ingame_event` ('' none; NULL: decided before this column, then it is `event`'s), so that
         // every later connect of the hunt sends the same; `event` stays the event whose content was sent
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event_sent'")! == 0)
