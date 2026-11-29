@@ -21,24 +21,48 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
 
     /// <summary>
     /// Starts the client; null when Windows does not start it. This process is the launcher's own child, so its exit code is known however fast it quit.
-    /// The known exe is started suspended and gets the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>) and the log lock (<see cref="LogLock"/>) first, each on its own; any other exe starts as it is.
+    /// The known exe is started suspended and gets the patches of <see cref="Patch"/>; any other exe starts as it is.
     /// </summary>
     public static GameProcess? Start(ProcessStartInfo info, ILogger? log)
     {
         var sha = LogLock.Sha256(info.FileName);
         if (sha != LogLock.Known.ExeSha256)
         {
-            log?.LogInformation("The game's log lock, goose call patch, rabbit sound patch, coat table patch and dog answer patch are not applied, the game starts without them: not the known exe ({Sha256})", sha ?? "unreadable");
+            log?.LogInformation("The game's patches are not applied, the game starts without them: not the known exe ({Sha256})", sha ?? "unreadable");
             return Start(info);
         }
         if (SuspendedProcess.Create(info) is not { } game) return null;
-        GooseCall.Known.ApplyAndLog(game, log);
-        RabbitSound.Known.ApplyAndLog(game, log);
-        CoatTable.Known.ApplyAndLog(game, log);
-        DogAnswer.Known.ApplyAndLog(game, log);
-        if (LogLock.Known.ApplyAndResume(game, log)) return game.Started();
-        game.Kill();
-        return null;
+        return Patch(game, null, log).Resumed ? game.Started() : null;
+    }
+
+    /// <summary>A direct start (docs/launcher.md#direct-connection) of the known exe (the caller checked its SHA-256): started suspended, pointed at <paramref name="host"/> instead of <paramref name="canonical"/> by the host patch, then patched as <see cref="Start(ProcessStartInfo, ILogger?)"/>.</summary>
+    public static GameStart StartDirect(ProcessStartInfo info, string canonical, string host, ILogger? log)
+    {
+        if (SuspendedProcess.Create(info) is not { } game) return new(null);
+        var (resumed, refused) = Patch(game, (canonical, host), log);
+        return new(resumed ? game.Started() : null, refused);
+    }
+
+    /// <summary>
+    /// Patches the known exe started suspended and resumes it. In a direct start (<paramref name="direct"/>: the name the game has built in and the one to use) the host patch (<see cref="HostPatch"/>) comes first and must hold: when it refuses,
+    /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>),
+    /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch), and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it.
+    /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: a game patched in part never runs.
+    /// </summary>
+    internal static (bool Resumed, string? Refused) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, ILogger? log)
+    {
+        var resumed = false;
+        try
+        {
+            if (direct is { } d && HostPatch.Known.Apply(game, d.Canonical, d.Host) is { } why) return (false, why);
+            GooseCall.Known.ApplyAndLog(game, log);
+            RabbitSound.Known.ApplyAndLog(game, log);
+            CoatTable.Known.ApplyAndLog(game, log);
+            DogAnswer.Known.ApplyAndLog(game, log);
+            if (direct is not null) KeyBindings.Known.ApplyAndLog(game, log);
+            return (resumed = LogLock.Known.ApplyAndResume(game, log), null);
+        }
+        finally { if (!resumed) game.Kill(); }
     }
 
     static GameProcess? Start(ProcessStartInfo info)
@@ -103,6 +127,9 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(nint process, out uint code);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(nint handle);
 }
+
+/// <summary>A direct start: the game, null when it did not start; <paramref name="Refused"/> is why the host patch refused (that game was ended, never resumed).</summary>
+public sealed record GameStart(GameProcess? Game, string? Refused = null);
 
 /// <summary>The last game starts the launcher watched, in runs.json next to launcher.json (at most <see cref="Keep"/>). A missing or damaged file is no history.</summary>
 public sealed class RunHistory(string path)

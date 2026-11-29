@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Igre ni bilo mogoče zapreti. Končajte jo v upravitelju opravil (zavihek Podrobnosti) in zaženite znova.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Igre ni bilo mogoče najti. Preverite njeno mapo v nastavitvah.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Igre ni bilo mogoče zagnati.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Ta kopija igre se ne more neposredno povezati s strežnikom skupnosti. Za igranje nastavite staro povezavo.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Zagon Steama …</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Zaženi brez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Zagnano brez Steama: Steamovi dosežki so v tej seji izklopljeni.</value></data>
@@ -1509,7 +1510,9 @@ Imena:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Nato bo Windows zahteval skrbniško dovoljenje za urejanje datoteke hosts (ločeno okno). Izberite Da. Kot skrbnik se izvede samo to urejanje.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena (dovoljenje zavrnjeno ali jo je blokiral varnostni program). Nastavite znova, da poskusite še enkrat; Odstrani nastavitev v Nastavitvah razveljavi, kar je bilo narejeno.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Končano. Naj bo launcher med igranjem odprt: igro pošilja na skupnostni strežnik. Ob prvem zagonu igre vas bo Windows Firewall vprašal zanjo: kliknite Dovoli.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni. Igra spet govori z lastnimi strežniki.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Igra se še naprej neposredno povezuje s strežnikom skupnosti.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Igra se ne bo mogla povezati, dokler znova ne nastavite.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Potrdila ni bilo mogoče najti: ta računalnik še ni nastavljen.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Potrdilo je poteklo. Nastavite znova: ustvari se novo.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Datoteka hosts nima bloka nastavitve (ni bila izvedena ali je odstranjena), zato igra še vedno govori z lastnimi strežniki.</value></data>
@@ -1517,7 +1520,7 @@ Imena:</value></data>
 Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), in znova zaženite launcher.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Nastavi</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Ne zdaj</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odstranim nastavitev? Blok hosts, overitelj potrdil in potrdilo bodo odstranjeni, igra pa bo spet govorila z lastnimi strežniki.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odstranim nastavitev? Blok hosts, overitelj potrdil in potrdilo bodo odstranjeni.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Nastavi za skupnostni strežnik</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Odstrani nastavitev</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Nastavitev v tem računalniku je bila narejena za druga imena strežnikov, kot jih navaja settings.json. Nastavite znova: zamenja blok hosts in potrdilo.</value></data>
@@ -1668,6 +1671,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Namesti komponente igre</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Igra se je zaprla sama, preden se je lov začel.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Pošljite poročilo o težavi, da si lahko ogledamo.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Naslednji zagon uporabi staro nastavitev povezave.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Za igranje na tem računalniku nastavite staro povezavo.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ura vašega računalnika prehiteva za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ura vašega računalnika zaostaja za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Datoteka igre je bila zamenjana (pogosto steam_api.dll ali DLL modifikacije). Preverite datoteke igre v Steamu.</value></data>
@@ -1678,6 +1683,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Uporabi staro nastavitev povezave</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Samo kadar to zahteva podpora: igra se takrat poveže prek nastavitve tega računalnika (datoteka hosts, potrdilo in posredovalnik).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniji in strani igre. Velja ob naslednjem zagonu igre.</value></data>

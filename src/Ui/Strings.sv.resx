@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Spelet kunde inte stängas. Avsluta det i Aktivitetshanteraren (fliken Information) och starta igen.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Spelet hittades inte. Kontrollera dess mapp i inställningarna.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spelet kunde inte startas.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Den här kopian av spelet kan inte ansluta direkt till communityservern. Konfigurera den gamla anslutningen för att spela.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Startar Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starta utan Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startat utan Steam: Steam-prestationer är avstängda under den här sessionen.</value></data>
@@ -1509,7 +1510,9 @@ Namnen:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sedan ber Windows om administratörsbehörighet för att ändra hosts-filen (en egen ruta). Välj Ja. Bara den ändringen körs som administratör.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen ändrades inte (behörighet nekades eller blockerades av ett säkerhetsprogram). Konfigurera igen för att försöka på nytt; Ta bort konfigurationen i Inställningar ångrar det som gjorts.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Klart. Låt launchern vara öppen medan du spelar: den skickar spelet till communityservern. Första gången spelet startar frågar Windows brandvägg om det: klicka på Tillåt.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blocket, certifikatutfärdaren och certifikatet har tagits bort. Spelet pratar med sina egna servrar igen.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blocket, certifikatutfärdaren och certifikatet har tagits bort.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spelet fortsätter att ansluta direkt till communityservern.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Spelet kan inte ansluta förrän du konfigurerar igen.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Inget certifikat hittades: den här datorn är inte konfigurerad än.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Certifikatet har gått ut. Konfigurera igen: då skapas ett nytt.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-filen har inget block från konfigurationen (inte gjord eller borttagen), så spelet pratar fortfarande med sina egna servrar.</value></data>
@@ -1517,7 +1520,7 @@ Namnen:</value></data>
 Stäng programmet som använder den (en annan server eller en andra kopia av launchern) och starta launchern igen.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Konfigurera</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Inte nu</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Ta bort konfigurationen? Hosts-blocket, certifikatutfärdaren och certifikatet tas bort, och spelet pratar med sina egna servrar igen.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Ta bort konfigurationen? Hosts-blocket, certifikatutfärdaren och certifikatet tas bort.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Konfigurera för communityservern</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Ta bort konfigurationen</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Konfigurationen på den här datorn gjordes för andra servernamn än de i settings.json. Konfigurera igen: det ersätter hosts-blocket och certifikatet.</value></data>
@@ -1668,6 +1671,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installera spelets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spelet stängdes av sig självt innan jakten började.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Skicka en problemrapport så att vi kan titta på det.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Nästa start använder den gamla anslutningsinställningen.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern. Konfigurera den gamla anslutningen på den här datorn för att spela.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Datorns klocka går {0} före: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Datorns klocka går {0} efter: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spelfil har ersatts (ofta steam_api.dll eller en mods DLL). Verifiera spelets filer i Steam.</value></data>
@@ -1678,6 +1683,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spelmappen har inga komponenter att installera: verifiera spelet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Använd den gamla anslutningsinställningen</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bara när supporten ber om det: spelet ansluter då via den här datorns inställning (hosts-fil, certifikat och lokal proxy).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spelets menyer och sidor. Gäller vid nästa spelstart.</value></data>

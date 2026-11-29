@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Impossibile chiudere il gioco. Termina il processo in Gestione attività (scheda Dettagli), poi riavvia.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Gioco non trovato. Controlla la sua cartella nelle impostazioni.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Impossibile avviare il gioco.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Questa copia del gioco non può connettersi direttamente al server della community. Configura la vecchia connessione per giocare.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Avvio di Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Avvia senza Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Avviato senza Steam: gli obiettivi di Steam sono disattivati in questa sessione.</value></data>
@@ -1509,7 +1510,9 @@ I nomi:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poi Windows chiederà l'autorizzazione di amministratore per modificare il file hosts (una richiesta a parte). Scegli Sì. Solo quella modifica viene eseguita come amministratore.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Il file hosts non è stato modificato (autorizzazione negata o bloccato da un programma di sicurezza). Configura di nuovo per riprovare; Rimuovi la configurazione, nelle Impostazioni, annulla quanto fatto.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fatto. Tieni aperto il launcher mentre giochi: invia il gioco al server della community. La prima volta che il gioco si avvia, Windows Firewall ti chiede di lui: fai clic su Consenti.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi. Il gioco torna a parlare con i propri server.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Il gioco continua a connettersi direttamente al server della community.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Il gioco non potrà connettersi finché non lo configuri di nuovo.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Nessun certificato trovato: questo PC non è ancora configurato.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Il certificato è scaduto. Configura di nuovo: ne crea uno nuovo.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Il file hosts non ha il blocco della configurazione (non eseguita o rimossa), quindi il gioco parla ancora con i propri server.</value></data>
@@ -1517,7 +1520,7 @@ I nomi:</value></data>
 Chiudi il programma che la usa (un altro server o una seconda copia del launcher) e avvia di nuovo il launcher.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Configura</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Non ora</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Rimuovere la configurazione? Il blocco hosts, l'autorità di certificazione e il certificato vengono rimossi e il gioco torna a parlare con i propri server.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Rimuovere la configurazione? Il blocco hosts, l'autorità di certificazione e il certificato vengono rimossi.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Configura per il server della community</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Rimuovi la configurazione</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>La configurazione di questo PC è stata fatta per nomi di server diversi da quelli di settings.json. Configura di nuovo: sostituisce il blocco hosts e il certificato.</value></data>
@@ -1668,6 +1671,8 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installa i componenti del gioco</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Il gioco si è chiuso da solo prima dell'inizio della caccia.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Invia una segnalazione del problema così possiamo dare un'occhiata.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Il gioco non è riuscito a connettersi direttamente al server. Il prossimo avvio userà la vecchia configurazione di connessione.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Il gioco non è riuscito a connettersi direttamente al server. Per giocare, configura la vecchia connessione su questo PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>L'orologio del PC è avanti di {0}: impostalo sull'aggiornamento automatico.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>L'orologio del PC è indietro di {0}: impostalo sull'aggiornamento automatico.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un file del gioco è stato sostituito (spesso steam_api.dll o la DLL di una mod). Verifica i file del gioco in Steam.</value></data>
@@ -1678,6 +1683,8 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>La cartella del gioco non contiene componenti da installare: verifica il gioco in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Completato</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usa la vecchia configurazione di connessione</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Solo se te lo chiede il supporto: il gioco si connette allora tramite la configurazione di questo PC (file hosts, certificato e inoltro).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Cambia…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Lingua del gioco</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>I menu e le pagine del gioco. Ha effetto al prossimo avvio del gioco.</value></data>

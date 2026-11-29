@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Das Spiel konnte nicht geschlossen werden. Beenden Sie es im Task-Manager (Registerkarte Details) und starten Sie erneut.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Das Spiel wurde nicht gefunden. Prüfen Sie seinen Ordner in den Einstellungen.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Das Spiel konnte nicht gestartet werden.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Diese Kopie des Spiels kann sich nicht direkt mit dem Community-Server verbinden. Richte die alte Verbindung ein, um zu spielen.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam wird gestartet…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Ohne Steam starten</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Ohne Steam gestartet: Steam-Erfolge sind in dieser Sitzung aus.</value></data>
@@ -1509,7 +1510,9 @@ Die Namen:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Danach fragt Windows nach Administratorrechten, um die Hosts-Datei zu ändern (eigene Abfrage). Wähle Ja. Nur diese Änderung läuft als Administrator.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert (Berechtigung verweigert oder von einem Sicherheitsprogramm blockiert). Richte erneut ein, um es noch einmal zu versuchen; „Einrichtung entfernen“ in den Einstellungen macht das Getane rückgängig.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fertig. Lass den Launcher beim Spielen geöffnet: Er schickt das Spiel zum Community-Server. Beim ersten Start des Spiels fragt die Windows-Firewall danach: Klicke auf Zugriff zulassen.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-Block, Zertifizierungsstelle und Zertifikat entfernt. Das Spiel spricht wieder mit seinen eigenen Servern.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-Block, Zertifizierungsstelle und Zertifikat entfernt.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Das Spiel verbindet sich weiterhin direkt mit dem Community-Server.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Das Spiel kann sich erst wieder verbinden, wenn du es erneut einrichtest.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Kein Zertifikat gefunden: Dieser PC ist noch nicht eingerichtet.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Das Zertifikat ist abgelaufen. Richte erneut ein: Dabei wird ein neues erstellt.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Die Hosts-Datei hat keinen Block der Einrichtung (nicht ausgeführt oder entfernt), das Spiel spricht also weiter mit seinen eigenen Servern.</value></data>
@@ -1517,7 +1520,7 @@ Die Namen:</value></data>
 Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie des Launchers), und starte den Launcher erneut.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Einrichten</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Nicht jetzt</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Einrichtung entfernen? Der Hosts-Block, die Zertifizierungsstelle und das Zertifikat werden entfernt, und das Spiel spricht wieder mit seinen eigenen Servern.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Einrichtung entfernen? Der Hosts-Block, die Zertifizierungsstelle und das Zertifikat werden entfernt.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Für den Community-Server einrichten</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Einrichtung entfernen</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Die Einrichtung auf diesem PC wurde für andere Servernamen erstellt als in settings.json stehen. Neu einrichten: Hosts-Block und Zertifikat werden ersetzt.</value></data>
@@ -1668,6 +1671,8 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Komponenten des Spiels installieren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Das Spiel wurde von selbst beendet, bevor die Jagd begann.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Senden Sie einen Problembericht, damit wir es uns ansehen können.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Das Spiel konnte sich nicht direkt mit dem Server verbinden. Der nächste Start verwendet die alte Verbindungseinrichtung.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Das Spiel konnte sich nicht direkt mit dem Server verbinden. Richte auf diesem PC die alte Verbindung ein, um zu spielen.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} vor: Stellen Sie sie auf automatische Aktualisierung.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} nach: Stellen Sie sie auf automatische Aktualisierung.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Eine Spieldatei wurde ersetzt (oft steam_api.dll oder die DLL einer Mod). Überprüfen Sie die Spieldateien in Steam.</value></data>
@@ -1678,6 +1683,8 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Alte Verbindungseinrichtung verwenden</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Nur wenn der Support darum bittet: Das Spiel verbindet sich dann über die Einrichtung dieses PCs (hosts-Datei, Zertifikat und Weiterleitung).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menüs und Seiten des Spiels. Gilt ab dem nächsten Spielstart.</value></data>

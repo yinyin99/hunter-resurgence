@@ -22,6 +22,9 @@ public interface IKitService
     /// <summary>Trusts the local authority, writes the hosts block (one administrator prompt) and starts the forwarder. A failure's <see cref="Result.Error"/> is a translated text, not a key.</summary>
     Task<Result> SetUpAsync();
 
+    /// <summary>Whether the next game start is direct (docs/launcher.md#direct-connection): the same decision a start makes, the server's switch read now; false when it cannot be decided.</summary>
+    Task<bool> DirectAsync();
+
     /// <summary>Undoes everything setup changed and stops the forwarder. A failure's <see cref="Result.Error"/> is a translated text, not a key.</summary>
     Task<Result> RemoveAsync();
 }

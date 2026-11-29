@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>The game could not be closed. End it in Task Manager (Details tab), then start again.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>The game was not found. Check its folder in the settings.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>The game could not be started.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>This copy of the game cannot connect to the community server directly. Set up the old connection to play.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Starting Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start without Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Started without Steam: Steam achievements are off for this session.</value></data>
@@ -1509,7 +1510,9 @@ The names:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Then Windows will ask for administrator permission to edit the hosts file (a prompt of its own). Choose Yes. Only that edit runs as administrator.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>The hosts file was not changed (permission refused, or a security program blocked it). Set up again to retry; Remove the setup in Settings undoes what was done.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Done. Keep the launcher open while you play: it sends the game to the community server. The first time the game starts, Windows Firewall asks about it: click Allow.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Removed the hosts block, the certificate authority and the certificate. The game talks to its own servers again.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Removed the hosts block, the certificate authority and the certificate.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>The game keeps connecting to the community server directly.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>The game cannot connect until you set up again.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>No certificate found: this PC is not set up yet.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>The certificate has expired. Set up again: it makes a new one.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>The hosts file has no block from setup (not run, or removed), so the game still talks to its own servers.</value></data>
@@ -1517,7 +1520,7 @@ The names:</value></data>
 Close the program that uses it (another server, or a second copy of the launcher), then start the launcher again.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Set up</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Not now</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Remove the setup? The hosts block, the certificate authority and the certificate are removed, and the game talks to its own servers again.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Remove the setup? The hosts block, the certificate authority and the certificate are removed.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Set up for the community server</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Remove the setup</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>The setup on this PC was made for other server names than settings.json lists. Set up again: it replaces the hosts block and the certificate.</value></data>
@@ -1668,6 +1671,8 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Install the game's components</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>The game closed by itself before the hunt started.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send a problem report so we can look.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>The game could not connect to the server directly. The next start uses the old connection setup.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>The game could not connect to the server directly. To play, set up the old connection on this PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Your PC's clock is {0} ahead: set it to update automatically.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Your PC's clock is {0} behind: set it to update automatically.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>A game file was replaced (often steam_api.dll or a mod's DLL). Verify the game's files in Steam.</value></data>
@@ -1678,6 +1683,8 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>The game folder has no components to install: verify the game in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Done</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start the game using Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Use the old connection setup</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Only when support asks for it: the game then connects through this PC's setup (hosts file, certificate and forwarder).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Change…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Game language</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>The game's menus and pages. Takes effect at the next game start.</value></data>

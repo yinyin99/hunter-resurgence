@@ -93,16 +93,29 @@ public class LogLockTests
         public int WritesAllowed { get; set; } = int.MaxValue;
         public int Allocated { get; private set; }
         public bool Resumed { get; private set; }
+        public bool Killed { get; private set; }
+        /// <summary>The allocated page's bytes (every allocation returns <see cref="Page"/>).</summary>
+        public byte[] PageMemory { get; } = new byte[4096];
+        /// <summary>The index of a write that reports success but does not land, so that reading it back differs; null: every write lands.</summary>
+        public int? Lost { get; set; }
+        /// <summary>Thrown by every read: a game whose memory cannot be read at all.</summary>
+        public Exception? Throws { get; set; }
+        /// <summary>The game cannot be resumed.</summary>
+        public bool ResumeFails { get; set; }
         public uint Image => image;
 
         public byte[]? Read(uint address, int count) =>
-            image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
+            Throws is { } e ? throw e
+            : address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
+            : image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
 
         public bool Write(uint address, byte[] bytes)
         {
             if (Writes.Count >= WritesAllowed) return false;
             Writes.Add((address, bytes));
-            if (address >= image && address - image + bytes.Length <= memory.Length) bytes.CopyTo(memory, address - image);
+            if (Writes.Count - 1 == Lost) return true;
+            if (address >= Page && address - Page + bytes.Length <= PageMemory.Length) bytes.CopyTo(PageMemory, address - Page);
+            else if (address >= image && address - image + bytes.Length <= memory.Length) bytes.CopyTo(memory, address - image);
             return true;
         }
 
@@ -112,6 +125,7 @@ public class LogLockTests
             return CanAllocate ? Page : 0;
         }
 
-        public bool Resume() => Resumed = true;
+        public bool Resume() => Resumed = !ResumeFails;
+        public void Kill() => Killed = true;
     }
 }

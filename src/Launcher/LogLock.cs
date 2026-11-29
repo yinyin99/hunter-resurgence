@@ -81,6 +81,14 @@ public sealed record LogLock(string ExeSha256, uint Table, uint Cleanup, uint Wr
 
     internal static byte[] D(uint value) => BitConverter.GetBytes(value);
     internal static byte[] H(string hex) => Convert.FromHexString(hex.Replace(" ", ""));
+
+    /// <summary>Every place of <paramref name="needle"/> in <paramref name="haystack"/> (overlaps included), as addresses: <paramref name="at"/> is the address of the first byte.</summary>
+    internal static List<uint> Find(byte[] haystack, byte[] needle, uint at)
+    {
+        var found = new List<uint>();
+        for (int from = 0, i; (i = haystack.AsSpan(from).IndexOf(needle)) >= 0; from += i + 1) found.Add(at + (uint)(from + i));
+        return found;
+    }
 }
 
 /// <summary>
@@ -367,7 +375,66 @@ public sealed record DogAnswer(string ExeSha256, uint Site, uint Target, (uint A
     }
 }
 
-/// <summary>The game started suspended, as the log lock, the goose call patch, the rabbit sound patch, the coat table patch and the dog answer patch read and write it: the seam a test replaces with a byte array.</summary>
+/// <summary>
+/// The game hands its pages four kinds of calls (a key picked in the options, the error page's message, the lost-connection page's message and the countdown of a player who lost the connection) as text it formats from four templates,
+/// and each template calls a function of an object the pages do not define, so nothing happens (#768: a key cannot be rebound without the server's page workaround). At each direct start of the known exe (the one of <see cref="LogLock.Known"/>; <see cref="GameProcess.Patch"/>: a start with the player kit runs the game as before),
+/// while the game is suspended, the launcher replaces the start of each template by one of the same length that calls the same function on the pages' callback object, and only when that object and the function exist; the rest of each
+/// template (the values it formats) stays, a space after it keeps the length. Every template and the one place of the game's code that uses each are checked, and the start of the templates must be found exactly four times in the game's
+/// read-only data, before anything is written: on any other value nothing is written and the game starts as it is. A write or a read-back that fails is logged and the game starts anyway: each template keeps its length,
+/// so a template that was written calls the page's callback object and one that was not does nothing, as before. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Data">Offset from the image base of the game's read-only data, where the four templates are.</param>
+/// <param name="DataSize">Its size in bytes.</param>
+/// <param name="Templates">Each template: its offset, the offset of the one instruction that pushes its address (checked, never changed), and the hex of its part after <see cref="Old"/> (the values it formats).</param>
+public sealed record KeyBindings(string ExeSha256, uint Data, uint DataSize, (uint At, uint Push, string Tail)[] Templates)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly KeyBindings Known = new(LogLock.Known.ExeSha256, Data: 9805824, DataSize: 2046265, Templates: [
+        (10783732, 373748, "25642C2022257322293B"),
+        (10783788, 374106, "222573222C2022257322293B"),
+        (10783844, 374524, "222573222C2025642C2022257322293B"),
+        (10783904, 374910, "25642C2025642C2025752C2022257322293B"),
+    ]);
+
+    /// <summary>The start of every template (43 bytes): the call of a function of the object the pages do not define, when it is a function.</summary>
+    public const string Old = "69662028747970656F662067616D652E2573203D3D3D202766756E6374696F6E27292067616D652E257328";
+    /// <summary>What replaces it (42 bytes): the same call on the pages' callback object, when that object and the function exist; with the space after the template the length is the same.</summary>
+    public const string New = "2877696E646F772E657763616C6C6261636B7C7C7B7D292E25732626657763616C6C6261636B2E257328";
+
+    /// <summary>Checks every template and its use, then writes the four and reads them back; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        var old = H(Old);
+        for (var i = 0; i < Templates.Length; i++)
+        {
+            var (at, push, tail) = Templates[i];
+            byte[] before = [.. old, .. H(tail), 0];
+            if (game.Read(image + at, before.Length) is not { } found || !found.AsSpan().SequenceEqual(before)) return $"template {i + 1} holds other values";
+            if (game.Read(image + push, 5) is not { } use || !use.AsSpan().SequenceEqual((byte[])[104, .. D(image + at)])) return $"the use of template {i + 1} holds other values";
+        }
+        if (game.Read(image + Data, (int)DataSize) is not { } data) return "the game's read-only data could not be read";
+        var starts = Find(data, old, image + Data);
+        if (!starts.SequenceEqual(Templates.Select(t => image + t.At).Order())) return $"the templates' start is found {starts.Count} times in the game's data, not at exactly the {Templates.Length} known places";
+        var writes = Templates.Select(t => (At: image + t.At, Bytes: (byte[])[.. H(New), .. H(t.Tail), 32])).ToList();
+        for (var i = 0; i < writes.Count; i++)
+            if (!game.Write(writes[i].At, writes[i].Bytes)) return $"template {i + 1} could not be written ({i} written before it)";
+        for (var i = 0; i < writes.Count; i++)
+            if (game.Read(writes[i].At, writes[i].Bytes.Length) is not { } back || !back.AsSpan().SequenceEqual(writes[i].Bytes)) return $"template {i + 1} reads back otherwise";
+        return null;
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/> in every case.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's key binding patch is not applied, the game starts anyway (each template keeps its length, a template written calls the pages' callback object, one not written does nothing as before): {Why}", why);
+        else log?.LogInformation("The game's key binding patch is applied");
+    }
+}
+
+/// <summary>The game started suspended, as the host patch, the log lock and the other patches read and write it: the seam a test replaces with a byte array.</summary>
 public interface ISuspendedGame
 {
     /// <summary>Where the exe is loaded; 0 when not known.</summary>
@@ -380,6 +447,8 @@ public interface ISuspendedGame
     uint Allocate(int size);
     /// <summary>Lets the game run; false when it fails.</summary>
     bool Resume();
+    /// <summary>Ends the game without letting it run (a game patched in part must never run).</summary>
+    void Kill();
 }
 
 /// <summary>A game process created suspended (<c>CreateProcess</c>), with the same exe, arguments, folder and environment as <see cref="Process.Start(ProcessStartInfo)"/> would use.</summary>

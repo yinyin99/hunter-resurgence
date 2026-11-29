@@ -134,6 +134,14 @@ _Avoid_: remote play tool, helper
 **Forwarder**:
 The part of the player kit that answers the game on the player's PC and relays each request unchanged to the community server.
 
+**Direct connection**:
+A game start where the launcher points the game, in memory while it starts, at the community server's public name, so the PC needs no player kit; the server's switch turns it on or off for everyone.
+_Avoid_: new connection, kitless mode
+
+**Old connection setup**:
+The player kit as the launcher's texts name it to players: the fallback when a direct connection is off or fails.
+_Avoid_: legacy setup, kit (in player-facing text)
+
 **Website**:
 This project's website: profiles, trophies, leaderboards and account pages.
 

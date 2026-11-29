@@ -89,13 +89,14 @@ public class InstallChecksTests
     }
 
     [Fact]
-    public async Task WithoutAManifestThereIsNoVersionToCheckAndTheServerIsNotAsked()
+    public async Task WithoutAManifestThereIsNoVersionToCheckButTheServerIsStillAskedForTheDirectConnection()
     {
         using var t = new TempDir("checks-");
         var asked = 0;
         var r = await Check(Make(Game(t), null, serverBuild: () => { asked++; return Task.FromResult<long?>(5); }), "version");
         Assert.Equal("ok", r.Level);
-        Assert.Equal(0, asked);
+        Assert.Null(r.Args?.GetValueOrDefault("server"));
+        Assert.Equal(1, asked);
     }
 
     [Fact]

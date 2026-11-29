@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net.Http;
 using System.Reflection;
 using System.Windows;
 using Resurgence.Services;
@@ -44,6 +45,16 @@ public sealed class LauncherEnv
     InstallChecks? checks;
     /// <summary>The install check of this PC (one instance: it remembers the server's build for a few minutes).</summary>
     public InstallChecks Checks => checks ??= InstallChecks.For(this);
+
+    DirectMode? direct;
+    HttpClient? switchClient;
+    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most.</summary>
+    public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
+        hostsBlock: LauncherKit.HostsInPlace, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!),
+        read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null);
+
+    /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now).</summary>
+    public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe)).Host is not null;
 
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 

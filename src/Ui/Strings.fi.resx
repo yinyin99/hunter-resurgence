@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Peliä ei voitu sulkea. Lopeta se Tehtävienhallinnassa (Tiedot-välilehti) ja aloita uudelleen.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Peliä ei löytynyt. Tarkista sen kansio asetuksista.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Peliä ei voitu käynnistää.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Tämä pelin kopio ei voi yhdistää yhteisöpalvelimeen suoraan. Ota vanha yhteys käyttöön pelataksesi.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Käynnistetään Steamia…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Käynnistä ilman Steamia</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Käynnistetty ilman Steamia: Steam-saavutukset ovat pois päältä tässä istunnossa.</value></data>
@@ -1509,7 +1510,9 @@ Nimet:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sen jälkeen Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen (oma kehotteensa). Valitse Kyllä. Vain tämä muokkaus suoritetaan järjestelmänvalvojana.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu (lupa evättiin tai tietoturvaohjelma esti sen). Määritä uudelleen yrittääksesi uudestaan; Asetusten Poista määritys peruu tehdyn.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Valmis. Pidä launcher auki pelatessasi: se lähettää pelin yhteisöpalvelimelle. Kun peli käynnistyy ensimmäisen kerran, Windowsin palomuuri kysyy siitä: valitse Salli.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-lohko, varmenteen myöntäjä ja varmenne poistettu. Peli keskustelee taas omien palvelimiensa kanssa.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-lohko, varmenteen myöntäjä ja varmenne poistettu.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Peli yhdistää edelleen suoraan yhteisöpalvelimeen.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Peli ei voi yhdistää, ennen kuin määrität sen uudelleen.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Varmennetta ei löytynyt: tätä tietokonetta ei ole vielä määritetty.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Varmenne on vanhentunut. Määritä uudelleen: se luo uuden.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-tiedostossa ei ole määrityksen lohkoa (ei tehty tai poistettu), joten peli keskustelee yhä omien palvelimiensa kanssa.</value></data>
@@ -1517,7 +1520,7 @@ Nimet:</value></data>
 Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopio), ja käynnistä launcher uudelleen.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Määritä</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Ei nyt</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Poistetaanko määritys? Hosts-lohko, varmenteen myöntäjä ja varmenne poistetaan, ja peli keskustelee taas omien palvelimiensa kanssa.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Poistetaanko määritys? Hosts-lohko, varmenteen myöntäjä ja varmenne poistetaan.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Määritä yhteisöpalvelinta varten</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Poista määritys</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Tämän tietokoneen asennus tehtiin eri palvelinnimille kuin settings.json luettelee. Asenna uudelleen: se korvaa hosts-lohkon ja varmenteen.</value></data>
@@ -1668,6 +1671,8 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Asenna pelin osat</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Peli sulkeutui itsestään ennen kuin metsästys alkoi.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Lähetä ongelmaraportti, niin voimme tutkia asiaa.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan. Seuraava käynnistys käyttää vanhaa yhteysasetusta.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan. Ota vanha yhteys käyttöön tällä tietokoneella pelataksesi.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Tietokoneesi kello on {0} edellä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Tietokoneesi kello on {0} jäljessä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Pelitiedosto on korvattu (usein steam_api.dll tai modin DLL). Tarkista pelin tiedostot Steamissa.</value></data>
@@ -1678,6 +1683,8 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Käytä vanhaa yhteysasetusta</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Vain jos tuki pyytää: peli yhdistää silloin tämän tietokoneen asetusten kautta (hosts-tiedosto, varmenne ja välittäjä).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikot ja sivut. Tulee voimaan pelin seuraavalla käynnistyskerralla.</value></data>

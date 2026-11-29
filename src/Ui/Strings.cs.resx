@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Hru se nepodařilo zavřít. Ukončete ji ve Správci úloh (karta Podrobnosti) a spusťte ji znovu.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Hra nebyla nalezena. Zkontrolujte její složku v nastavení.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Hru se nepodařilo spustit.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Tato kopie hry se nemůže připojit ke komunitnímu serveru přímo. Pro hraní nastavte staré připojení.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Spouští se Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Spustit bez Steamu</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Spuštěno bez Steamu: úspěchy Steamu jsou pro tuto relaci vypnuté.</value></data>
@@ -1509,7 +1510,9 @@ Názvy:</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poté Windows požádá o oprávnění správce k úpravě souboru hosts (samostatné okno). Zvolte Ano. Jako správce běží jen tato úprava.</value></data>
   <data name="Kit.HostsFailed" xml:space="preserve"><value>Soubor hosts nebyl změněn (oprávnění odepřeno nebo jej zablokoval bezpečnostní program). Nastavte znovu a zkuste to ještě jednou; Odebrat nastavení v Nastavení vrátí zpět, co bylo provedeno.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Hotovo. Nechte launcher otevřený, dokud hrajete: posílá hru na komunitní server. Při prvním spuštění hry se na ni Windows Firewall zeptá: klikněte na Povolit.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány. Hra opět komunikuje se svými vlastními servery.</value></data>
+  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány.</value></data>
+  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Hra se dál připojuje ke komunitnímu serveru přímo.</value></data>
+  <data name="Kit.RemoveOff" xml:space="preserve"><value>Hra se nepřipojí, dokud nastavení znovu neprovedete.</value></data>
   <data name="Kit.NoLeaf" xml:space="preserve"><value>Certifikát nebyl nalezen: tento počítač ještě není nastaven.</value></data>
   <data name="Kit.LeafExpired" xml:space="preserve"><value>Certifikát vypršel. Nastavte znovu: vytvoří se nový.</value></data>
   <data name="Kit.NoHosts" xml:space="preserve"><value>Soubor hosts nemá blok z nastavení (neproběhlo nebo bylo odebráno), takže hra stále komunikuje se svými vlastními servery.</value></data>
@@ -1517,7 +1520,7 @@ Názvy:</value></data>
 Zavřete program, který jej používá (jiný server nebo druhá kopie launcheru), a launcher spusťte znovu.</value></data>
   <data name="Kit.SetUp" xml:space="preserve"><value>Nastavit</value></data>
   <data name="Kit.NotNow" xml:space="preserve"><value>Teď ne</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odebrat nastavení? Blok hosts, certifikační autorita a certifikát budou odebrány a hra opět bude komunikovat se svými vlastními servery.</value></data>
+  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odebrat nastavení? Blok hosts, certifikační autorita a certifikát budou odebrány.</value></data>
   <data name="Settings.KitSetup" xml:space="preserve"><value>Nastavit pro komunitní server</value></data>
   <data name="Settings.KitRemove" xml:space="preserve"><value>Odebrat nastavení</value></data>
   <data name="Kit.OtherNames" xml:space="preserve"><value>Nastavení na tomto počítači bylo vytvořeno pro jiné názvy serverů, než uvádí settings.json. Nastavte znovu: nahradí blok hosts a certifikát.</value></data>
@@ -1668,6 +1671,8 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Nainstalovat součásti hry</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Hra se sama zavřela dříve, než lov začal.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Odešlete hlášení o problému, abychom se na to mohli podívat.</value></data>
+  <data name="Exit.DirectFailed" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo. Příští spuštění použije staré nastavení připojení.</value></data>
+  <data name="Exit.DirectSetup" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo. Pro hraní nastavte na tomto počítači staré připojení.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Hodiny vašeho počítače předcházejí o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Hodiny vašeho počítače se zpožďují o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Soubor hry byl nahrazen (často steam_api.dll nebo DLL modu). Ověřte soubory hry ve službě Steam.</value></data>
@@ -1678,6 +1683,8 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Složka hry neobsahuje žádné součásti k instalaci: ověřte hru ve Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Hotovo</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spouštět hru přes Steam</value></data>
+  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Použít staré nastavení připojení</value></data>
+  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Jen když o to požádá podpora: hra se pak připojuje přes nastavení tohoto počítače (soubor hosts, certifikát a přeposílání).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Změnit…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jazyk hry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Nabídky a stránky hry. Projeví se při příštím spuštění hry.</value></data>

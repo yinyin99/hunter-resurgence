@@ -24,11 +24,14 @@ namespace Resurgence.Launcher;
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: every start goes without Steam. Null: checked.</param>
 /// <param name="memoryEvery">How often the watch logs the running game's memory (<see cref="GameMemory"/>); 30 s when null.</param>
 /// <param name="display">Before a start (<c>/steam</c> or not): writes the graphics file for the display mode (<see cref="GameSettingsService.PrepareStart"/>); true when the game's window is to be made borderless.</param>
+/// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
+/// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
-    Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null) : ILauncherBridge
+    Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -37,7 +40,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         pictures: Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), clearBrowser: MainWindow.ClearBrowserCache,
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: GameFiles.StopClientAsync,
-        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect)
+        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
+        direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, bridgeLog))
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -47,14 +51,18 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var settings = new[] { env.Settings.GraphicsFile, env.Settings.GraphicsFileNoSteam, env.Settings.OptionsFile }.OfType<string>().Select(f => Path.Combine(GameFiles.AppData, f)).ToList();
         var http = env.Settings.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromMinutes(2)) : null;
         // Build runs off the UI thread (ProblemReporter.BuildAsync), so waiting for the checks is fine here
-        return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath), env.Prefs, env.Save, http, cookie);
+        return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
+            connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
     public GameRun? LastRun { get; private set; }
 
-    /// <summary>The client's arguments: the server, a random number with bit 128 clear, and <c>/steam</c> when the game starts with Steam.</summary>
-    public static string Arguments(string url, int param, bool steam) => $"/connect:{url} /param:{param & int.MaxValue & ~128}{(steam ? " /steam" : "")}";
+    /// <summary>The client's arguments: the switch that turns the game's crash reporter off when asked (<see cref="NoCrashReports"/>; the game's own parser reads only the tokens that start with <c>/</c>), the server, a random number with bit 128 clear, and <c>/steam</c> when the game starts with Steam.</summary>
+    public static string Arguments(string url, int param, bool steam, bool noCrashReports = false) => $"{(noCrashReports ? NoCrashReports + " " : "")}/connect:{url} /param:{param & int.MaxValue & ~128}{(steam ? " /steam" : "")}";
+
+    /// <summary>The command-line switch the game's crash reporter checks: with it the reporter never starts.</summary>
+    public const string NoCrashReports = "-nosentry";
 
     public bool IsSteam => rest.IsSteam;
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;
@@ -230,26 +238,59 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             }
             return Result.Fail("Launch.LeftOver");
         }
-        // version, files, exe and setup block a start with the dashboard's text; display is probed too: when the game then closes right away, its warning is named (WhenGameExitsAsync); ponytail: the first start after a cold cache waits for the server's answer (5 s at most) on this thread
-        var results = checks?.RunAsync(false, true).GetAwaiter().GetResult();
+        // direct or the player kit (docs/launcher.md#direct-connection): the server's switch is read once, now, and the decision holds for this whole start
+        var plan = direct is null || startDirect is null ? new DirectPlan(null, "this launcher has no direct connection") : direct.PlanAsync(g.ClientExe).GetAwaiter().GetResult();
+        // version, files, exe and setup block a start with the dashboard's text (setup never for a direct start); display is probed too: when the game then closes right away, its warning is named (WhenGameExitsAsync); ponytail: the first start after a cold cache waits for the server's answer (5 s at most) on this thread
+        var results = checks?.RunAsync(false, true, plan.Host is not null).GetAwaiter().GetResult();
         if (results?.FirstOrDefault(r => r.Level == "block" && r.Id is "version" or "files" or "exe" or "setup") is { } blocked) return Result.Fail(blocked.Text);
         displayWarning = results?.FirstOrDefault(r => r is { Id: "display", Level: "warn" });
+        var (host, why) = (plan.Host, plan.Why);
+        string? patch = null, failed = null;
         var param = Random.Shared.Next();
         // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails
         lastStartMode = null;
         StartStateChanged?.Invoke();
         var withSteam = SteamUp();
         CarryGraphics(withSteam);
-        var game = Launch(g, url, param, withSteam);
-        if (game is null) return Result.Fail("Launch.StartFailed");
+
+        // one start of the game (the first, or the retry without Steam): a refused host patch falls back to the kit when it is set up, else the start fails with Launch.Unsupported
+        Started? Go(bool steam)
+        {
+            var game = Launch(g, url, param, steam, host, why, patch, out var refused);
+            if (refused is null) return game;
+            // the host patch refused: that game was ended, never resumed
+            patch = "refused: " + refused;
+            SendReport("patch");
+            if (!direct!.KitSetUp)
+            {
+                log?.LogWarning("The direct start was refused and the old connection setup is not in place, the start fails: {Why}", refused);
+                history?.Add(new(DateTimeOffset.Now, TimeSpan.Zero, null, false, steam ? "steam" : "nosteam", null, "direct", patch, direct.CrashReporterOff));
+                failed = "Launch.Unsupported";
+                return null;
+            }
+            direct.Fail();
+            log?.LogWarning("The direct start was refused, starting with the old connection setup instead: {Why}", refused);
+            // the setup check passed because the start was direct: the kit start needs it now (a port another program holds, a setup that is gone)
+            if (checks?.RunAsync(false, true, false).GetAwaiter().GetResult().FirstOrDefault(r => r is { Id: "setup", Level: "block" }) is { } setup)
+            {
+                log?.LogWarning("The old connection setup is not ready, the start fails: {Problem}", setup.Text);
+                failed = setup.Text;
+                return null;
+            }
+            (host, why) = (null, "the direct start was refused");
+            return Launch(g, url, param, steam, null, why, patch, out _);
+        }
+
+        var game = Go(withSteam);
+        if (game is null) return Result.Fail(failed ?? "Launch.StartFailed");
         // the client quit at once because Steam is not there: once more without Steam, and never again
         if (withSteam && QuitEarly(game.Game) == SteamMissing)
         {
             log?.LogInformation("The game quit with {Code} after {Seconds} s when started with Steam; starting it again without Steam", SteamMissing, (int)game.Ran.Elapsed.TotalSeconds);
             game.Game.Dispose();
             CarryGraphics(false);
-            game = Launch(g, url, param, false) is { } retry ? retry with { Retried = true } : null;
-            if (game is null) return Result.Fail("Launch.StartFailed");
+            game = Go(false) is { } retry ? retry with { Retried = true } : null;
+            if (game is null) return Result.Fail(failed ?? "Launch.StartFailed");
             withSteam = false;
         }
         // the process of the last start is the one watched (a process the watch never took is let go)
@@ -325,15 +366,26 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var (code, elapsed) = (game?.ExitCode(), ran.Elapsed);
             // a short run that quit normally (the log shows a hunt, then WM_CLOSE or the game's own exit) is not a failure
             var quit = code == 0 && window && elapsed < TimeSpan.FromSeconds(60) && Path.GetDirectoryName(g.ClientExe) is { } dir ? GameLog.QuitCleanly(dir, at) : null;
-            var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit);
+            var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff);
             history?.Add(run);
             log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
             var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
             var cause = early ? Cause(code!.Value, retried) : null;
             var ahead = early && code == 0 ? clock?.Ahead : null;
+            // a direct start that could not connect, early or not (the game's time-outs are 30 and 60 s), sends the next starts to the player kit when it is set up; without it the player is told whether the server answers
+            // the launcher (then the old setup is offered) or not; a direct session that lasted clears the mark
+            string? directOutcome = null;
+            if (held?.Connection == "direct" && direct?.Ended(code, elapsed) == true)
+                directOutcome = direct.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
+            if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
+            {
+                "kit" => "the next starts use the old connection setup",
+                "setup" => "the old connection setup is not in place, the server answers the launcher: the setup is offered",
+                _ => "the server does not answer the launcher either",
+            });
             // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock
             var warned = Interlocked.Exchange(ref displayWarning, null);
-            return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null);
+            return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null, directOutcome);
         }
         finally { game?.Dispose(); }
     }
@@ -374,6 +426,17 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         set { if (reports is null) rest.ReportConsent = value; else reports.Consent = value; }
     }
 
+    /// <summary>Builds and sends a problem report by itself, off the calling thread, when the player agreed to that (<c>report_consent</c> auto); the outcome is logged.</summary>
+    void SendReport(string trigger)
+    {
+        if (reports is not { Consent: "auto" } r) return;
+        _ = Task.Run(async () =>
+        {
+            var sent = await r.SendAsync(await r.BuildAsync(trigger));
+            log?.LogInformation("Problem report ({Trigger}) sent by itself: {Result}", trigger, sent.Reference ?? sent.Error);
+        });
+    }
+
     // ponytail: one start at a time (the UI disables its button while one runs)
     readonly ManualResetEventSlim skipSteam = new();
     volatile bool waitingForSteam;
@@ -384,7 +447,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     InstallCheck? displayWarning;
 
     /// <param name="Retried">a start with Steam quit with 16010 and this process is the start without Steam that followed it</param>
-    sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false);
+    /// <param name="Connection">"direct" or "kit" (<see cref="GameRun.Connection"/>)</param>
+    /// <param name="Patch">the host patch's result (<see cref="GameRun.HostPatch"/>)</param>
+    /// <param name="CrashReporterOff">the game was started with <see cref="NoCrashReports"/> (<see cref="GameRun.CrashReporterOff"/>)</param>
+    sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false);
 
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
@@ -433,17 +499,33 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         return false;
     }
 
-    /// <summary>Starts the client in the exe's own folder (it finds its data and writes its logs relative to the working folder); null when it does not start.</summary>
-    Started? Launch(GameInstall g, string url, int param, bool withSteam)
+    /// <summary>
+    /// Starts the client in the exe's own folder (it finds its data and writes its logs relative to the working folder); null when it does not start. With <paramref name="host"/> the start is direct (<c>startDirect</c>):
+    /// <paramref name="refused"/> is then why the host patch refused (that game was ended). One line in the log per start: the mode, the connection and why, the host patch's result.
+    /// </summary>
+    /// <param name="patch">The host patch's result of an earlier try of this start (a refused direct start before this kit one).</param>
+    Started? Launch(GameInstall g, string url, int param, bool withSteam, string? host, string why, string? patch, out string? refused)
     {
-        var info = new ProcessStartInfo(g.ClientExe, Arguments(url, param, withSteam)) { WorkingDirectory = Path.GetDirectoryName(g.ClientExe) };
+        // a direct start without the hosts block: the crash reporter would send to its original service, with the player's id
+        var off = host is not null && direct!.CrashReporterOff;
+        var info = new ProcessStartInfo(g.ClientExe, Arguments(url, param, withSteam, off)) { WorkingDirectory = Path.GetDirectoryName(g.ClientExe) };
         // with the app id set the client does not ask Steam to start it again (that would run Steam's launch option), in either mode
         if (steamAppId is not null) info.Environment["SteamAppId"] = info.Environment["SteamGameId"] = steamAppId;
         var mode = withSteam ? "steam" : "nosteam";
-        var game = start(info);
-        if (game is null) log?.LogWarning("The game did not start, mode {Mode}", mode);
-        else log?.LogInformation("Game process started, mode {Mode}", mode);
-        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew());
+        var connection = host is null ? "kit" : "direct";
+        GameProcess? game;
+        refused = null;
+        if (host is null) game = start(info);
+        else
+        {
+            (game, refused) = startDirect!(info, host);
+            // a game that did not start or could not be resumed was ended: whatever was written, nothing of it runs
+            patch = refused is not null ? "refused: " + refused : game is null ? "none: the game did not start" : "applied";
+        }
+        var reporter = off ? "off" : "on";
+        if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
+        else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
+        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off);
     }
 
     /// <summary>Watches a client started with Steam for <c>quitWithin</c> (5 s) or until its window shows: its exit code when it quit, else null.</summary>

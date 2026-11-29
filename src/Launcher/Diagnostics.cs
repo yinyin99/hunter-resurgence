@@ -26,9 +26,10 @@ namespace Resurgence.Launcher;
 /// <param name="cleanDlls">The DLLs of a clean install by name (docs/launcher.md#the-install-check); default <see cref="CleanDlls.Files"/>.</param>
 /// <param name="dumps">Crash dump files that may be the game exe's, by its file name (the default looks where Windows writes them); the newest one written after the last run's start, of up to 32 MiB (a full-memory .hdmp gives way to a .dmp or .mdmp of the same crash), that opens and fits the report limit goes into the zip.</param>
 /// <param name="launcherLog">The launcher's own log (<see cref="LauncherLog"/>); it and its older copy <c>launcher.1.log</c> go into the zip. Null: none.</param>
+/// <param name="connection">The connection of the next start (<see cref="DirectMode.Describe"/>): its mode, why, the name the server announced and the exe's SHA-256 go into system.txt and report.json (the SHA-256 into report.json only: the line scrub would remove it). Null: none.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
-    Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null)
+    Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -85,7 +86,8 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         var exe = install() is { } g ? Path.GetFileName(g.ClientExe) : null;
         var checks = installChecks is null ? null : Try(() => installChecks(), missing, "install checks");
         var history = Try(() => runs(), missing, "runs.json") ?? [];
-        var system = SystemText(missing, exe, checks);
+        var link = connection is null ? null : Try(() => connection()!, missing, "connection");
+        var system = SystemText(missing, exe, checks, link);
         var events = EventsText(missing, exe, history.Count > 0 ? history[^1].ExitCode : null);
         var run = JsonSerializer.Serialize(history, RunHistory.Json);
         var candidates = exe is null ? [] : Dumps(missing, exe, history.Count > 0 ? history[^1].Start : null);
@@ -93,14 +95,14 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         // the newest dump that fits first; one that would push the zip over the limit (it cannot be cut) gives way to the next, then to none
         foreach (var dump in candidates)
         {
-            r = Zip(trigger, LogBytes, new(missing), system, events, run, checks, dump);
+            r = Zip(trigger, LogBytes, new(missing), system, events, run, checks, link, dump);
             var name = $"game/{Path.GetFileName(dump)}";
             if (!r.Files.Contains(name)) missing.Add(name); // it could not be opened: the next one
             else if (r.Bytes <= Limit) return r;
             else missing.Add($"{name} (the report would be over the size limit)");
         }
         for (var cap = LogBytes; ; cap /= 4)
-            if ((r = Zip(trigger, cap, new(missing), system, events, run, checks, null)).Bytes <= Limit || cap < 4096) return r;
+            if ((r = Zip(trigger, cap, new(missing), system, events, run, checks, link, null)).Bytes <= Limit || cap < 4096) return r;
     }
 
     const int DumpTries = 3;
@@ -153,7 +155,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         return found;
     }
 
-    ProblemReport Zip(string trigger, int cap, List<string> missing, string system, string events, string runsJson, IReadOnlyList<InstallCheck>? checks, string? dump)
+    ProblemReport Zip(string trigger, int cap, List<string> missing, string system, string events, string runsJson, IReadOnlyList<InstallCheck>? checks, Connection? link, string? dump)
     {
         var files = new List<string>();
         using var ms = new MemoryStream();
@@ -206,7 +208,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             }
             files.Add("report.json");
             // JSON is scrubbed by value, not by line (a replaced line is no longer JSON; a name with a non-ASCII letter next to a word such as jwt is escaped into a boundary by the serializer)
-            Add("report.json", JsonSerializer.Serialize(new { trigger, created = DateTimeOffset.UtcNow, launcher = version, files = files.Select(Scrub), missing = missing.Select(Scrub), checks = checks?.Select(c => c with { Args = c.Args?.ToDictionary(a => a.Key, a => Scrub(a.Value)) }) }, RunHistory.Json), Encoding.UTF8, scrub: false);
+            Add("report.json", JsonSerializer.Serialize(new { trigger, created = DateTimeOffset.UtcNow, launcher = version, connection = link?.Mode, connection_why = link?.Why, direct_host = link?.Host, exe_sha256 = link?.ExeSha256, files = files.Select(Scrub), missing = missing.Select(Scrub), checks = checks?.Select(c => c with { Args = c.Args?.ToDictionary(a => a.Key, a => Scrub(a.Value)) }) }, RunHistory.Json), Encoding.UTF8, scrub: false);
         }
         var folderOut = outFolder ?? Path.Combine(Path.GetTempPath(), "hunter-resurgence");
         try
@@ -265,7 +267,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         return head.Length >= 4 && even + odd >= head.Length / 4 && Math.Min(even, odd) * 8 < Math.Max(even, odd) ? odd >= even ? Encoding.Unicode : Encoding.BigEndianUnicode : null;
     }
 
-    string SystemText(List<string> missing, string? exe, IReadOnlyList<InstallCheck>? checks)
+    string SystemText(List<string> missing, string? exe, IReadOnlyList<InstallCheck>? checks, Connection? link)
     {
         var sb = new StringBuilder();
         sb.AppendLine($"Launcher: {version}");
@@ -282,6 +284,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             sb.AppendLine("Install checks:");
             foreach (var c in checks) sb.AppendLine($"  {c.Id}: {c.Level} {c.Text}" + (c.Args is { Count: > 0 } a ? " (" + string.Join(", ", a.Select(kv => $"{kv.Key}={kv.Value}")) + ")" : ""));
         }
+        if (link is not null) sb.AppendLine($"Connection of the next start: {link.Mode} ({link.Why}), announced host: {link.Host ?? "none"}");
         foreach (var line in DllLines(missing, checks)) sb.AppendLine(line);
         return sb.ToString();
     }
