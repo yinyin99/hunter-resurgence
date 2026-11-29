@@ -47,35 +47,23 @@ public sealed partial class State
                 if (r[1] is long trophy)
                     mounts[trophy] = ((long)r[0], r[2] as long?);
             var cached = new Known(k => mounts.TryGetValue(k, out var m) ? m : null, k => paid.GetValueOrDefault($"CSS Reward (Animal Id: {k})"), k => paid.ContainsKey($"CSS Reward (Animal Id: {k})"));
-            var changed = false;
-            try
+            foreach (var killId in con.Rows("SELECT kill_id FROM kills WHERE account_id = $a ORDER BY kill_id").Select(r => (long)r[0]).ToList())
             {
-                foreach (var killId in con.Rows("SELECT kill_id FROM kills WHERE account_id = $a ORDER BY kill_id").Select(r => (long)r[0]).ToList())
+                if (JudgeKill(con, id, killId, places, cached, ruleStep, write: false) is not { } judged)
+                    continue;
+                if (!dryRun)
                 {
-                    if (JudgeKill(con, id, killId, places, cached, ruleStep, write: false) is not { } judged)
-                        continue;
-                    if (!dryRun)
-                    {
-                        beforeWrite?.Invoke(killId);
-                        // judged again inside the write, with the mounts and payments read again: a heartbeat may have changed the kill (a taxidermy, a mount) since the read
-                        con.Begin();
-                        judged = JudgeKill(con, id, killId, places, Live(con), ruleStep, write: true);
-                        con.Commit();
-                        if (judged is null)
-                            continue;
-                        changed |= judged.Change is "disqualify" or "requalify";
-                    }
-                    result.Add(judged);
-                }
-            }
-            finally
-            {
-                if (changed)  // the kills that left the boards or came back to them: the account's rows again, once, in a short transaction of their own
-                {
+                    beforeWrite?.Invoke(killId);
+                    // judged again inside the write, with the mounts and payments read again: a heartbeat may have changed the kill (a taxidermy, a mount) since the read
                     con.Begin();
-                    Aggregates.Rebuild(con, id);
+                    judged = JudgeKill(con, id, killId, places, Live(con), ruleStep, write: true);
+                    if (judged?.Change is "disqualify" or "requalify")
+                        Aggregates.Rebuild(con, id);  // in the kill's transaction: a kill that left the boards, or came back to them, never stays on the wrong side of a failure or a stop
                     con.Commit();
+                    if (judged is null)
+                        continue;
                 }
+                result.Add(judged);
             }
         }
         return result;
