@@ -194,27 +194,80 @@ public sealed class EventPanelTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(before + 1, fake.Asked.Count(f => f)));
     }
 
-    sealed class Gone : ISeasonalEventsService
+    // every read is answered by the test, in the order it likes; the first (kept) read is answered at once
+    sealed class Steered(EventPanelData first) : ISeasonalEventsService
     {
-        EventPanelData? data;
-        public Gone(EventPanelData d) => data = d;
-        public Task<EventPanelData?> PanelAsync(bool fresh = false) => Task.FromResult(fresh && calls++ > 0 ? null : data);
-        int calls;
+        public List<TaskCompletionSource<EventPanelData?>> Reads { get; } = [];
+
+        public Task<EventPanelData?> PanelAsync(bool fresh = false)
+        {
+            if (!fresh) return Task.FromResult<EventPanelData?>(first);
+            var read = new TaskCompletionSource<EventPanelData?>();
+            Reads.Add(read);
+            return read.Task;
+        }
+
         public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(true, "halloween_2026", []));
         public Task<Result> SetAsync(bool play) => Task.FromResult(Result.Success);
     }
 
-    [Fact]
-    public async Task WhenTheEventEndsAfterAnActivationTheWindowClosesInsteadOfLoadingForEver()
+    IRenderedComponent<EventModal> Steer(Steered events)
     {
-        Services.AddSingleton(new Gone(await Data()));
-        Services.AddSingleton<ISeasonalEventsService>(sp => sp.GetRequiredService<Gone>());
+        Services.AddSingleton<ISeasonalEventsService>(events);
+        Services.GetRequiredService<ModalService>().Show<EventModal>();
+        var cut = Render<EventModal>();
+        cut.WaitForAssertion(() => Assert.Single(events.Reads));
+        return cut;
+    }
+
+    [Fact]
+    public async Task ARefreshWithNoAnswerKeepsWhatTheWindowShows()
+    {
+        var data = await Data();
+        var events = new Steered(data);
+        var cut = Steer(events);
+
+        events.Reads[0].SetResult(null);  // the event ended, or the read failed, while the window shows data
+        await Task.Delay(50, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(typeof(EventModal), Services.GetRequiredService<ModalService>().Type);
+        Assert.Equal("Halloween 2026", cut.Find("#event-title").TextContent);
+    }
+
+    [Fact]
+    public async Task AnOlderAnswerArrivingAfterANewerOneIsIgnored()
+    {
+        var data = await Data();
+        var events = new Steered(data);
+        var cut = Steer(events);
+        cut.Find(".mission .btn").Click();  // a second read while the opening's refresh is still out
+        cut.WaitForAssertion(() => Assert.Equal(2, events.Reads.Count));
+
+        events.Reads[1].SetResult(data with { Title = "Newer" });
+        cut.WaitForAssertion(() => Assert.Equal("Newer", cut.Find("#event-title").TextContent));
+        events.Reads[0].SetResult(data with { Title = "Older" });
+        await Task.Delay(50, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal("Newer", cut.Find("#event-title").TextContent);
+    }
+
+    [Fact]
+    public async Task TheWindowTakesTheFocusSoEscapeReachesIt()
+    {
+        var cut = Window(new Fake(await Data()));
+
+        Assert.Equal("-1", cut.Find(".event").GetAttribute("tabindex"));
+        Assert.Contains(JSInterop.Invocations, i => i.Identifier == "Blazor._internal.domWrapper.focus");
+    }
+
+    [Fact]
+    public async Task WhenTheFirstAnswerIsNoneTheWindowCloses()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(new Fake(null));
         var modal = Services.GetRequiredService<ModalService>();
         modal.Show<EventModal>();
-        var cut = Render<EventModal>();
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".content")));  // the refresh of the opening is the first fresh read: it still answers
 
-        cut.Find(".mission .btn").Click();
+        var cut = Render<EventModal>();
 
         cut.WaitForAssertion(() => Assert.Null(modal.Type));
     }

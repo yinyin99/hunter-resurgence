@@ -5,7 +5,7 @@
 @implements IDisposable
 
 @* the window of the running event (docs/launcher.md#seasonal-events): the picture and intro, the lanterns and the community bar, the player's own bar, the event missions, the leaderboard and its store items *@
-<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="@(panel is null ? null : "event-title")" aria-label="@(panel is null ? L["Splash.Loading"].Value : null)" @onkeydown="Key">
+<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="@(panel is null ? null : "event-title")" aria-label="@(panel is null ? L["Splash.Loading"].Value : null)" tabindex="-1" @onkeydown="Key" @ref="box">
     @if (panel is null)
     {
         @* the window opens at once; the panel fills it when the read is done. It can be closed meanwhile *@
@@ -121,6 +121,8 @@
     bool boardOpen = true;
 
     bool disposed;
+    ElementReference box;
+    int started, applied;  // the reads asked in this window, and the newest one whose answer is shown
 
     public void Dispose() => disposed = true;
 
@@ -130,24 +132,31 @@
         if (kept.IsCompleted && await kept is { } old)
         {
             panel = old;  // the answer kept from the banner's read (or an earlier opening) shows at once, and is read again meanwhile
-            await Show(await Events.PanelAsync(fresh: true));
+            await Show(Events.PanelAsync(fresh: true));
         }
-        else await Show(await kept);  // still on its way: it is as fresh as a read now
+        else await Show(kept);  // still on its way: it is as fresh as a read now
     }
+
+    // the window takes the focus, so Escape reaches it
+    protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) await box.FocusAsync(); }
 
     async Task Activate(int id)
     {
         await Missions.ActivateAsync(id);
-        await Show(await Events.PanelAsync(fresh: true));
+        await Show(Events.PanelAsync(fresh: true));
     }
 
-    /// <summary>The answer fills the window; none means the event ended or the player opted out, so the window closes (unless it was closed already: it must not close another one).</summary>
-    Task Show(EventPanelData? answer)
+    /// <summary>The answer of a read fills the window. An older read answering after a newer one is ignored. No answer means the event ended or the player opted out: the window closes when it shows
+    /// nothing yet, else it keeps what it shows (a refresh that failed). A closed window is left alone: it must not close another one.</summary>
+    async Task Show(Task<EventPanelData?> read)
     {
-        if (disposed) return Task.CompletedTask;
-        if (answer is null) Modal.Close();
-        else panel = answer;
-        return InvokeAsync(StateHasChanged);
+        var mine = ++started;
+        var answer = await read;
+        if (disposed || mine < applied) return;
+        applied = mine;
+        if (answer is not null) panel = answer;
+        else if (panel is null) Modal.Close();
+        await InvokeAsync(StateHasChanged);
     }
 
     // Escape does nothing in the dialog (shell.js), so the window takes the key itself
