@@ -30,21 +30,11 @@ public class LoadoutWriteLogTests : StateTestBase
         return Convert.ToInt64(con.Scalar("SELECT id FROM loadouts WHERE account_id = $a"));
     }
 
-    /// <summary>The console lines `act` writes.</summary>
-    static List<string> Console_(Action act)
-    {
-        var (old, output) = (Console.Out, new StringWriter());
-        Console.SetOut(output);
-        try { act(); }
-        finally { Console.SetOut(old); }
-        return [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
-    }
-
     [Fact]
     public void TestALaunchSaysWhichLoadoutItPutOn()
     {
         var id = LoadoutId();
-        var lines = Console_(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes($"start=100&reserve=2&loadout_id={id}")));
+        var lines = ConsoleLines(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes($"start=100&reserve=2&loadout_id={id}")));
         Assert.Contains($"loadout applied at start: account {OWNER} loadout {id} items 3", lines);
     }
 
@@ -55,7 +45,7 @@ public class LoadoutWriteLogTests : StateTestBase
     [InlineData("")]
     public void TestALaunchWithNoLoadoutSaysNone(string form)
     {
-        var lines = Console_(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes("start=100&reserve=2&" + form)));
+        var lines = ConsoleLines(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes("start=100&reserve=2&" + form)));
         Assert.Contains($"loadout applied at start: account {OWNER} loadout none items 3", lines);  // the start kit's item in slot 1, the rifle and the scope that were already equipped; the placed item is not equipped
     }
 
@@ -63,16 +53,28 @@ public class LoadoutWriteLogTests : StateTestBase
     public void TestTheInventoryPagesSaveSaysItsSourceAndTheCount()
     {
         var form = Encoding.ASCII.GetBytes("mapping=" + Uri.EscapeDataString("""[{"item_guid": 302, "slot_id": 4}]"""));
-        var lines = Console_(() => state.MoveMultiple2Reply(OWNER, form));
+        var lines = ConsoleLines(() => state.MoveMultiple2Reply(OWNER, form));
         Assert.Equal([$"equipped set changed: account {OWNER} source inventory-save items 4"], lines);
     }
 
     [Fact]
     public void TestAMoveFromTheGameSaysItsSourceAndAPlacementDoesNot()
     {
-        var lines = Console_(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 302, "slot": 4}]}"""u8.ToArray()));
+        var lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 302, "slot": 4}]}"""u8.ToArray()));
         Assert.Contains($"equipped set changed: account {OWNER} source move items 4", lines);
-        lines = Console_(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()));
+        lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()));
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
+    }
+
+    [Fact]
+    public void TestAFullRestoreSaysItsSourceAndTheItemsItLeftEquippedOnceItCommitted()
+    {
+        var lines = ConsoleLines(() => Restorer.Import(state, TestZip.Own().Write(tmp), null, tmp));  // the zip's item 9001 is in slot 1, its dog (slot 23) is a placed item
+        long equipped;
+        using (var con = state.Store.Open(1001))
+            equipped = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, 23)")!;
+        Assert.True(equipped > 0);
+        Assert.Single(lines, l => l.StartsWith("equipped set changed"));
+        Assert.Contains($"equipped set changed: account 1001 source restore items {equipped}", lines);
     }
 }

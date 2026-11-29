@@ -2542,8 +2542,8 @@ public sealed partial class State
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");
         var applied = ApplyLoadout(con, Form1(form, "loadout_id"));
-        var equipped = EquippedCount(con);
         RefillAmmo(con);
+        var equipped = EquippedCount(con);  // after the ammunition the launch puts in the weapons' ammunition slots
         con.Commit();
         Console.WriteLine($"loadout applied at start: account {account} loadout {applied?.ToString() ?? "none"} items {equipped}");
         if (closed)

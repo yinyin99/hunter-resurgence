@@ -10,6 +10,7 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>Archive claims: a fake archive.db of two made-up players (alpha, hunterscore 500, with a full profile; bravo, 12,000, with one item),
 /// the rules of a claim and the two /account/archive endpoints (a community server, signed in with a cookie).</summary>
+[Collection("ProcessState")]  // a test captures the console
 public class ClaimsTests : StateTestBase, IAsyncLifetime
 {
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
@@ -234,6 +235,32 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         con.Commit();
         Directory.CreateDirectory(Path.Combine(tmp, "photos", account.ToString(CultureInfo.InvariantCulture)));
         File.WriteAllBytes(Path.Combine(tmp, "photos", account.ToString(CultureInfo.InvariantCulture), "p.jpg"), [1, 2, 3]);
+    }
+
+    /// <summary>The console lines of a claim by `player`'s account, fresh.</summary>
+    List<string> ClaimLines(long player) => ConsoleLines(() => Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind));
+
+    [Fact]
+    public void TestAClaimOverABackupThatHasItemsDoesNotLogASlotWrite()
+    {
+        var (player, _) = SignedIn("player");
+        RestoreOwnBackup(player);  // an item of its own: the claim's fill leaves the items alone
+        Assert.DoesNotContain(ClaimLines(player), l => l.StartsWith("equipped set changed"));
+    }
+
+    [Fact]
+    public void TestAClaimOverABackupWithNoItemsLogsTheRestoreOfTheArchivedItems()
+    {
+        var (player, _) = SignedIn("player");
+        RestoreOwnBackup(player);
+        using (var con = state.Store.Open(player))
+            con.Exec("DELETE FROM items WHERE account_id = $a");  // the backup left the items empty: the fill takes the archive's
+        var lines = ClaimLines(player);
+        long equipped;
+        using (var con = state.Store.Open(player))
+            equipped = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, 23)")!;
+        Assert.True(equipped > 0);
+        Assert.Contains($"equipped set changed: account {player} source restore items {equipped}", lines);
     }
 
     [Fact]
