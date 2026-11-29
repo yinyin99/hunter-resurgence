@@ -107,14 +107,24 @@ public class DirectStartTests
 
         public string ReportsFolder => Path.Combine(dir.Path, "reports");
 
-        /// <summary>The report.json of the first report built, waiting for it: the bridge builds it off the start's thread.</summary>
+        /// <summary>The report.json of the first report built, waiting for it: the bridge builds it off the start's thread, and the zip is listed while it is still being written (it cannot be opened then).</summary>
         public async Task<string> SentReport()
         {
-            string? zip = null;
-            for (var i = 0; i < 1000 && (zip = Directory.Exists(ReportsFolder) ? Directory.GetFiles(ReportsFolder, "*.zip").FirstOrDefault() : null) is null; i++) await Task.Delay(10);
-            using var z = ZipFile.OpenRead(zip!);
-            using var json = new StreamReader(z.GetEntry("report.json")!.Open());
-            return json.ReadToEnd();
+            for (var i = 0; ; i++)
+            {
+                try
+                {
+                    if ((Directory.Exists(ReportsFolder) ? Directory.GetFiles(ReportsFolder, "*.zip").FirstOrDefault() : null) is { } zip)
+                    {
+                        using var z = ZipFile.OpenRead(zip);
+                        using var json = new StreamReader(z.GetEntry("report.json")!.Open());
+                        return json.ReadToEnd();
+                    }
+                }
+                catch (IOException) when (i < 1000) { } // still being written
+                if (i >= 1000) throw new TimeoutException("no report was built");
+                await Task.Delay(10);
+            }
         }
 
         public void Dispose() => dir.Dispose();
