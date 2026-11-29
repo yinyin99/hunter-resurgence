@@ -92,9 +92,9 @@ public class DirectStartTests
             return new(game.WindowVisible, game.ExitCode, () => listed.RemoveAll(ids.Contains)) { Id = id };
         }
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(),
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -409,19 +409,20 @@ public class DirectStartTests
         Assert.Equal(new(null, "none"), DirectMode.Verdict(null, 1, TimeSpan.FromSeconds(90)));
     }
 
-    /// <summary>The connect request as the game logs it on the player's PC (host scrubbed).</summary>
-    const string ConnectUrl = "https://" + Host + "/v1/json/hunter_gameclient/connect";
+    /// <summary>An invented connect address, in the shape the game logs it.</summary>
+    const string ConnectUrl = "https://" + Host + "/v1/json/client/connect";
 
     [Fact]
-    public void TheRealIncidentAndHealthyLinesAreRead()
+    public void TheIncidentsAndAHealthySessionsLineShapesAreRead()
     {
-        // the incident (24950_20261129_1939.netlog): no reply 0.12 s after the request, an empty body, the game's local error page
-        var incident = $"19:39:33.459\tV1 -> POST {ConnectUrl}\n19:39:33.459\tV1 -> body: {{\"client_version\":4616968,\"g_data\":{{\"_cpubrandstring\":\"x\",\"_is64bit\":true}}}}\n" +
-            $"19:39:33.580\tV1 <- 0: {ConnectUrl} | body:\n19:39:33.624\tLoadBrowserSite: webgui/error_loading.html\n";
+        // the incident's shape: tab-separated, no reply a moment after the request, "| body: " with nothing after it, then the game's local error page
+        var incident = $"08:15:02.100\tV1 -> POST {ConnectUrl}\n08:15:02.100\tV1 -> body: {{\"client_version\":1,\"g_data\":{{\"_is64bit\":true}}}}\n" +
+            $"08:15:02.220\tV1 <- 0: {ConnectUrl} | body: \n08:15:02.260\tLoadBrowserSite: webgui/error_loading.html\n";
         Assert.Equal((true, (int?)0), GameLog.Connect(incident));
         Assert.Equal((true, (int?)0), GameLog.Connect(incident.Replace("\n", "\r\n"))); // Windows line ends
-        // a healthy session
-        var healthy = $"17:18:52.324\tV1 -> POST {ConnectUrl}\n17:18:53.101\tV1 <- 200: {ConnectUrl} | body: {{\"account\": {{\"account_id\": 1\n";
+        Assert.Equal((true, (int?)0), GameLog.Connect(incident.Replace("| body: \n", "| body:\n"))); // the line trimmed
+        // a healthy session's shape: its answer's body cut where the line ends
+        var healthy = $"09:40:10.300\tV1 -> POST {ConnectUrl}\n09:40:11.050\tV1 <- 200: {ConnectUrl} | body: {{\"account\": {{\"account_id\": 1\n";
         Assert.Equal((true, (int?)200), GameLog.Connect(healthy));
     }
 
@@ -429,9 +430,9 @@ public class DirectStartTests
     public void ARequestLineCutShortIsNoRequestWithoutAnAnswer()
     {
         // the game's debug line can be cut short and logged again whole in the same millisecond
-        const string Cut = "19:39:33.459\tV1 -> POST https://" + Host + "/v1/json/hunter_gamecli\n";
-        Assert.Equal((true, (int?)200), GameLog.Connect(Cut + $"19:39:33.459\tV1 -> POST {ConnectUrl}\n19:39:33.580\tV1 <- 200: {ConnectUrl} | body: {{}}\n"));
-        Assert.Equal((true, (int?)200), GameLog.Connect($"19:39:33.459\tV1 -> POST {ConnectUrl}\n19:39:33.580\tV1 <- 200: {ConnectUrl} | body: {{}}\n" + Cut));
+        const string Cut = "08:15:02.100\tV1 -> POST https://" + Host + "/v1/json/cli\n";
+        Assert.Equal((true, (int?)200), GameLog.Connect(Cut + $"08:15:02.100\tV1 -> POST {ConnectUrl}\n08:15:02.220\tV1 <- 200: {ConnectUrl} | body: {{}}\n"));
+        Assert.Equal((true, (int?)200), GameLog.Connect($"08:15:02.100\tV1 -> POST {ConnectUrl}\n08:15:02.220\tV1 <- 200: {ConnectUrl} | body: {{}}\n" + Cut));
         Assert.Equal((false, (int?)null), GameLog.Connect(Cut)); // alone it is no connect request: the other evidence decides
     }
 
@@ -440,14 +441,14 @@ public class DirectStartTests
     {
         using var dir = new TempDir("netlog-");
         // the start, in this PC's local time (UTC+1): 12:00:00 UTC
-        var start = new DateTimeOffset(2026, 11, 29, 13, 0, 0, TimeSpan.FromHours(1));
-        var older = Path.Combine(dir.Path, "100_20261129_1159.netlog");
+        var start = new DateTimeOffset(2026, 3, 4, 13, 0, 0, TimeSpan.FromHours(1));
+        var older = Path.Combine(dir.Path, "100_20260304_1159.netlog");
         File.WriteAllText(older, Netlog(200));
-        File.SetLastWriteTimeUtc(older, new DateTime(2026, 11, 29, 11, 59, 0, DateTimeKind.Utc));
+        File.SetLastWriteTimeUtc(older, new DateTime(2026, 3, 4, 11, 59, 0, DateTimeKind.Utc));
         Assert.Null(GameLog.Connect(dir.Path, start)); // an older session's 200 never counts
-        var mine = Path.Combine(dir.Path, "200_20261129_1200.netlog");
+        var mine = Path.Combine(dir.Path, "200_20260304_1200.netlog");
         File.WriteAllText(mine, Netlog(0));
-        File.SetLastWriteTimeUtc(mine, new DateTime(2026, 11, 29, 12, 0, 4, DateTimeKind.Utc));
+        File.SetLastWriteTimeUtc(mine, new DateTime(2026, 3, 4, 12, 0, 4, DateTimeKind.Utc));
         Assert.Equal((true, (int?)0), GameLog.Connect(dir.Path, start));
         Assert.Null(GameLog.Connect(dir.Path, start.AddSeconds(5)));
         Assert.Null(GameLog.Connect(Path.Combine(dir.Path, "gone"), start));
@@ -546,9 +547,9 @@ public class DirectStartTests
     public void AConnectAnswerCountsWithoutItsRequestLine()
     {
         // the game's threads interleave: the request line may be lost or mangled, its answer is there
-        Assert.Equal((true, (int?)200), GameLog.Connect($"17:18:53.101\tV1 <- 200: {ConnectUrl} | body: {{\"account\": {{\"account_id\": 1\n"));
-        Assert.Equal((true, (int?)0), GameLog.Connect($"19:39:33.580\tV1 <- 0: {ConnectUrl} | body:\n"));
-        Assert.Equal((true, (int?)200), GameLog.Connect($"17:18:53.101\tV1 <- 200: {ConnectUrl} | body: {{}}\n17:18:53.102\tV1 -> POST {ConnectUrl}\n")); // logged after its answer
+        Assert.Equal((true, (int?)200), GameLog.Connect($"09:40:11.050\tV1 <- 200: {ConnectUrl} | body: {{\"account\": {{\"account_id\": 1\n"));
+        Assert.Equal((true, (int?)0), GameLog.Connect($"08:15:02.220\tV1 <- 0: {ConnectUrl} | body: \n"));
+        Assert.Equal((true, (int?)200), GameLog.Connect($"09:40:11.050\tV1 <- 200: {ConnectUrl} | body: {{}}\n09:40:11.051\tV1 -> POST {ConnectUrl}\n")); // logged after its answer
     }
 
     [Fact]
@@ -641,6 +642,69 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
+    }
+
+    [Fact]
+    public async Task AManualStartMadeWhileTheRetryDecidesHoldsIt()
+    {
+        // the player clicks Start as soon as the failed game closes; his start's switch read takes its time while the watch decides
+        var reading = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+        var reads = 0;
+        using var pc = new Pc();
+        pc.Read = async () =>
+        {
+            if (Interlocked.Increment(ref reads) == 2)
+            {
+                reading.SetResult();
+                await release.Task;
+            }
+            return true;
+        };
+        pc.Direct = () =>
+        {
+            pc.Session(0);
+            return new(new GameProcess(() => true, () => reading.Task.IsCompleted ? 0 : null)); // ends once the manual start is under way
+        };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var watch = b.WhenGameExitsAsync();
+        var manual = Task.Run(() => b.StartGame("srv://x"), TestContext.Current.CancellationToken);
+        await watch;
+        release.SetResult();
+        Assert.True((await manual).Ok);
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts); // one game: the player's
+    }
+
+    [Theory]
+    [InlineData(401, null)] // the server's own answer: an expired, unknown or banned token
+    [InlineData(500, null)] // the server is down or deploying
+    [InlineData(503, null)]
+    [InlineData(403, false)]
+    [InlineData(0, false)] // no reply
+    public async Task TheServersOwnAnswersAreNoConnectionFailure(int status, bool? connected)
+    {
+        Assert.Equal(connected, DirectMode.Verdict((true, status), 0, TimeSpan.FromSeconds(3)).Connected);
+        using var pc = new Pc();
+        pc.Direct = () => pc.Session(status);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(connected == false ? ["direct:" + Host, "kit"] : ["direct:" + Host], pc.Starts);
+        Assert.Equal(connected == false ? T0 : null, pc.Prefs.DirectFailed);
+    }
+
+    [Fact]
+    public async Task ARunOverFiveMinutesIsMarkedButNotStartedAgain()
+    {
+        // a game left on its error page for an hour, closed by the player: retryWithin zero stands for the 5 minutes run out
+        using var pc = new Pc();
+        pc.Direct = () => pc.Session(0);
+        var b = pc.Bridge(retryWithin: TimeSpan.Zero);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
     }
 
     [Fact]

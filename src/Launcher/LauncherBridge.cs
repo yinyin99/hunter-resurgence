@@ -26,12 +26,13 @@ namespace Resurgence.Launcher;
 /// <param name="display">Before a start (<c>/steam</c> or not): writes the graphics file for the display mode (<see cref="GameSettingsService.PrepareStart"/>); true when the game's window is to be made borderless.</param>
 /// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
+/// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -226,6 +227,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
 
     public Result StartGame(string url)
     {
+        // first of all: a watch deciding now to start the game again with the kit sees this start, however long its checks take
+        Interlocked.Increment(ref starts);
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
         if (isRunning(g.ClientExe))
@@ -248,11 +251,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         string? patch = null, failed = null;
         var param = Random.Shared.Next();
         preflight = plan.Preflight;
-        // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails, nor the last one's note; a watch of an earlier start no longer starts the game again
+        // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails, nor the last one's note
         lastStartMode = null;
         startNote = null;
         closedByPlayer = false;
-        Interlocked.Increment(ref starts);
         StartStateChanged?.Invoke();
         var withSteam = SteamUp();
         CarryGraphics(withSteam);
@@ -385,8 +387,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 history?.Add(run);
                 log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
                 if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
-                // not connected, with the kit set up: the game starts again at once with it, and the operator hears of it as of any failed start
-                if (verdict?.Connected == false && direct!.KitSetUp && await RetryWithKit(g, held!, generation, ended) is { } kit)
+                // not connected, with the kit set up, in a run under 5 minutes (a game left on its error page for an hour is not started again when the player closes it): the game starts again at once with the kit, and the operator hears of it
+                // as of any failed start
+                if (verdict?.Connected == false && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
                 {
                     SendReport(run.Trigger ?? "short");
                     held = kit;
