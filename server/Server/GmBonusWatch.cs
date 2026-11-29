@@ -32,12 +32,20 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             Apply("harvest_gm_bonus", "bonuses", () => Settings.ParseHarvestGmBonus(root["harvest_gm_bonus"], (long)state.Clock()), state.LoadHarvestGmBonuses, ref applied);
             Apply("store_sales", "sales", () => Settings.ParseStoreSales(root["store_sales"]), n => { foreach (var line in state.LoadStoreSales(n)) Log(line); }, ref appliedSales);
             Apply("referral", "referral settings", () => Settings.ParseReferral(root["referral"]), state.LoadReferral, ref appliedReferral);
-            Apply("game_direct", "direct mode settings", () => JsonValue.Create(Settings.ParseGameDirect(root)), n => state.GameDirect = (bool)n!, ref appliedDirect,
-                n => (bool)n! && directHost is null ? $"game_direct: on in {file}, but game_direct_host is not in force: direct mode stays off until a restart"
-                    : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
+            // the minimum first, so a switch turned on in the same edit never runs without it; and while the file's minimum is refused, direct mode is off (fail closed), `false` always applies
             Apply("game_direct_min_launcher", "direct mode settings", () => Settings.ParseGameDirectMinLauncher(root)?.ToString(3) is { } min ? JsonValue.Create(min) : null,
                 n => state.GameDirectMinLauncher = n is null ? null : Version.Parse((string)n!), ref appliedMinLauncher,
                 n => $"game_direct_min_launcher: {(string?)n ?? "none"}, read from {file}");
+            string? minRefused = null;
+            try { Settings.ParseGameDirectMinLauncher(root); }
+            catch (InvalidDataException e) { minRefused = e.Message; }
+            var wasOn = state.GameDirect;
+            Apply("game_direct", "direct mode settings", () => JsonValue.Create(minRefused is null && Settings.ParseGameDirect(root)), n => state.GameDirect = (bool)n!, ref appliedDirect,
+                n => minRefused is not null ? $"game_direct: direct mode off while game_direct_min_launcher is refused, read from {file}"
+                    : (bool)n! && directHost is null ? $"game_direct: on in {file}, but game_direct_host is not in force: direct mode stays off until a restart"
+                    : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
+            if (minRefused is not null && !wasOn && WantsDirect(root))  // already off: said all the same, the file asks for it on
+                Log($"game_direct: direct mode stays off while game_direct_min_launcher is refused, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)
@@ -51,6 +59,13 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             if (line != lastError) Log(line);  // a failure that persists is said once, not at every look
             lastError = line;
         }
+    }
+
+    /// <summary>Whether the file asks for direct mode (a wrong `game_direct` asks for nothing).</summary>
+    static bool WantsDirect(JsonObject root)
+    {
+        try { return Settings.ParseGameDirect(root); }
+        catch (InvalidDataException) { return false; }
     }
 
     /// <summary>said: the line logged when the setting is applied; default: how many entries were read.</summary>

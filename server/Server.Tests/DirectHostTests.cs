@@ -409,12 +409,17 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
                      ("HunterResurgence-Launcher/0.48.1-test.654", true), ("HunterResurgence-Launcher/0.48.0-test.654", false), ("HunterResurgence-Launcher/0.48.1+abc", true),  // the numeric core counts
                      (null, false), ("Mozilla/5.0", false), ("OtherLauncher/0.49.0", false), ("XHunterResurgence-Launcher/0.49.0", false),  // no or another product
                      ("HunterResurgence-Launcher/x", false), ("HunterResurgence-Launcher/0.49", false), ("HunterResurgence-Launcher/0.49.0.1", false),  // no version it can read
+                     ("HunterResurgence-Launcher/0.100.0", true), ("Mozilla/5.0 HunterResurgence-Launcher/0.48.1", true),  // numbers, not text; another product first
+                     ("HunterResurgence-Launcher/0.0.0-dev", false),  // a local build without a version
                  })
         {
             var reply = await Stats(agent);
             Assert.True((gets ? announced : """{"build": null}""") == reply.Text, $"{agent}: {reply.Text}");
             Assert.Contains(("Cache-Control", "no-store"), reply.Headers);  // the answer depends on the requester: never kept
         }
+        state.GameDirectMinLauncher = new Version(0, 48, 9);  // a text comparison would order 0.48.10 before 0.48.9
+        Assert.Equal(announced, (await Stats("HunterResurgence-Launcher/0.48.10")).Text);
+        Assert.Equal("""{"build": null}""", (await Stats("HunterResurgence-Launcher/0.48.8")).Text);
         state.GameDirect = false;  // the switch off wins
         Assert.Equal("""{"build": null}""", (await Stats("HunterResurgence-Launcher/0.49.0")).Text);
     }
