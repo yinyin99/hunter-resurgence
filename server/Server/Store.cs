@@ -507,7 +507,7 @@ public sealed class Store
         con.Begin();
         var version = (long)con.Scalar("PRAGMA user_version")!;
         if (version > Version)
-            // deploy/rollout.sh looks for this text in an older image's output: it never rolls back onto a migrated database
+            // deploy/rollout.sh looks for this text in an older image's output (pinned by StoreTests): it never rolls back onto a migrated database
             throw new InvalidOperationException($"the database is from a newer server (schema {version}, this one knows {Version})");
         if (version == 0)
         {
