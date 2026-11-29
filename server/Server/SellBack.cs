@@ -16,7 +16,7 @@ public sealed partial class State
 
     /// <summary>The offer for one inventory copy, or null and why not (the reason key `POST /account/sell` answers: `unknown`, `hunting`, `equipped`, `placed`, `ammunition`, `consumable`,
     /// `license`, `lodge`, `service`, `start_kit`, `not_sold`, `no_proof`, `no_wallet`, `too_cheap`). Only a copy in the lodge (slot 0, not placed, on no weapon rack) that a purchase of this server (its price paid, in its currency) or a restore
-    /// (the catalogue's gm$ price; never a start item, never an item the store does not sell for gm$) tied to it in `purchases` is sold; no time limit. Call inside the account's connection.</summary>
+    /// (the catalogue's gm$ price; a start item only beyond the kit's count, never an item the store does not sell for gm$) tied to it in `purchases` is sold; no time limit. Call inside the account's connection.</summary>
     (SellBackOffer? Offer, string Why) SellCheck(Db con, long guid, long itemId, long slot, string metadata, object? units, bool hunting)
     {
         if (hunting) return (null, "hunting");
@@ -32,7 +32,9 @@ public sealed partial class State
         var (currency, paid) = ((string)p[0], (long)p[1]);
         if ((long)p[2] == 1)
         {
-            if (StartItems().Any(k => Py.L(k!["item_id"]) == itemId)) return (null, "start_kit");
+            // a start item sells only beyond the copies the kit gives: the player keeps the kit's count
+            if (StartItems().Count(k => Py.L(k!["item_id"]) == itemId) is var kit and > 0
+                && (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ?", itemId)! <= kit) return (null, "start_kit");
             // only a catalogue gm$ price counts: the 17 x em$ one (Listed) is derived, and a restored copy was never paid for here
             if (Whole(G(item, "silver_price", null)) < 1 || !StoreSells(item, "silver_price")) return (null, "not_sold");
             paid = Whole(item["silver_price"]);

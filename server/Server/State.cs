@@ -1956,7 +1956,7 @@ public sealed partial class State
     /// <summary>The signed-in player's own items, `GET /account/inventory`: `{items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, a row per owned copy oldest first.
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
     /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
-    /// ponytail: two lookups per row for `sell`; a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
+    /// ponytail: two lookups per row for `sell` (three for a restored start item); a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
     public JsonObject WebInventory(long account)
     {
         var titles = new Dictionary<string, JsonNode?>();
