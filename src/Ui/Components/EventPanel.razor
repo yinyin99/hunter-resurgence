@@ -3,27 +3,33 @@
 @inject ModalService Modal
 @inject NavigationManager Nav
 
-@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). Nothing while no event runs or the player opted out (the service answers no panel). *@
-@if (panel is not null)
+@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal), which reads the panel. The banner asks only which event runs and
+   whether the player plays events; nothing while none runs or the player opted out. *@
+@if (name is not null)
 {
-    <button type="button" class="banner" aria-label="@L["Events.Open", panel.Title]" @onclick="() => Modal.Show<EventModal>()">
-        <AssetSlot Name="@panel.Banner" Width="1220" Height="220" />
+    <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
+        <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" />
     </button>
 }
 
 @code {
-    EventPanelData? panel;
+    string? name;
+
+    /// <summary>"halloween_2026" as "Halloween 2026": the window has the real title.</summary>
+    string Title => string.Join(' ', (name ?? "").Split('_', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
     protected override async Task OnInitializedAsync()
     {
-        panel = await Events.PanelAsync();
+        await Read();
         Nav.LocationChanged += Moved;
     }
 
-    // the shell outlives the pages: read again on every page, so a changed setting or an ended event shows at the next one
+    async Task Read() => name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
+
+    // the shell outlives the pages: asked again on every page (only the cheap read), so a changed setting or an ended event shows at the next one
     async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        panel = await Events.PanelAsync();
+        await Read();
         await InvokeAsync(StateHasChanged);
     }
 

@@ -13,9 +13,29 @@ namespace Resurgence.Tests.WebTests;
 /// <summary>The event's banner (dashboard, feed) and its window (<see cref="EventModal"/>), docs/launcher.md#seasonal-events.</summary>
 public sealed class EventPanelTests : UiContext
 {
+    // the numbers are written in the UI culture (N0): a test that reads one pins the culture, so it does not depend on the machine
+    sealed class Culture(string name) : IDisposable
+    {
+        readonly System.Globalization.CultureInfo old = System.Globalization.CultureInfo.CurrentCulture;
+
+        public Culture Set()
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo(name);
+            return this;
+        }
+
+        public void Dispose() => System.Globalization.CultureInfo.CurrentCulture = old;
+    }
+
     sealed class Fake(EventPanelData? panel) : ISeasonalEventsService
     {
-        public Task<EventPanelData?> PanelAsync() => Task.FromResult(panel);
+        public int Panels { get; private set; }
+        public Task<EventPanelData?> PanelAsync()
+        {
+            Panels++;
+            return Task.FromResult(panel);
+        }
+
         public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(true, "halloween_2026", []));
         public Task<Result> SetAsync(bool play) => Task.FromResult(Result.Success);
     }
@@ -61,6 +81,31 @@ public sealed class EventPanelTests : UiContext
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".page")));
         cut.WaitForAssertion(() => Assert.Equal(shown, cut.FindAll(".banner").Count == 1));
+    }
+
+    [Fact]
+    public async Task TheBannerAsksOnlyWhichEventRunsAndTheWindowReadsThePanel()
+    {
+        var events = new Fake(await Data());
+        Services.AddSingleton<ISeasonalEventsService>(events);
+
+        var banner = Render<EventPanel>();
+
+        banner.WaitForAssertion(() => Assert.Equal("event-halloween_2026-banner", banner.Find(".banner .asset-slot").GetAttribute("aria-label")));
+        Assert.Equal("Open the Halloween 2026 event", banner.Find(".banner").GetAttribute("aria-label"));
+        Assert.Equal(0, events.Panels);  // the full panel is the window's read
+        Render<EventModal>().WaitForAssertion(() => Assert.Equal(1, events.Panels));
+    }
+
+    [Fact]
+    public async Task TheCountsAreWrittenInTheUiCulture()
+    {
+        using var _ = new Culture("de-DE").Set();
+
+        var cut = Window(await Service("events:running", true));
+
+        Assert.Contains("1.240", cut.Find(".community .line").TextContent);
+        Assert.Equal("2.500", cut.FindAll(".tier .min")[4].TextContent);
     }
 
     [Fact]
@@ -117,14 +162,15 @@ public sealed class EventPanelTests : UiContext
     [Fact]
     public async Task TheCommunityBarShowsTheReachedLevelsTheFillAndTheHogsToTheNextLevel()
     {
+        using var _ = new Culture("en-US").Set();
         var cut = Window(await Service("events:running", true));
 
         Assert.Equal([true, true, false, false, false], cut.FindAll(".tier").Select(t => t.ClassList.Contains("reached")));
         Assert.Equal("Level 1 reward: 500 hogs, +150 em$, lantern", cut.FindAll(".tier")[0].GetAttribute("data-tip"));
-        Assert.Equal("Level 5 reward: 2500 hogs, +500 em$, lantern", cut.FindAll(".tier")[4].GetAttribute("data-tip"));
+        Assert.Equal("Level 5 reward: 2,500 hogs, +500 em$, lantern", cut.FindAll(".tier")[4].GetAttribute("data-tip"));
         Assert.Equal("trophy-halloween-2026-campaign-gold", cut.FindAll(".tier .asset-slot")[4].GetAttribute("aria-label"));
         Assert.Equal("width:49.6%", cut.Find(".community .bar i").GetAttribute("style"));  // two levels of five (40%) and 240 of the 500 hogs to the third
-        Assert.Equal("Community: 1240 hogs - 260 until next level", cut.Find(".community .line").TextContent);
+        Assert.Equal("Community: 1,240 hogs - 260 until next level", cut.Find(".community .line").TextContent);
     }
 
     [Fact]

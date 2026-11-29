@@ -15,7 +15,7 @@
             <div class="intro">
                 <h1 id="event-title" class="visually-hidden">@panel.Title</h1>
                 <p class="until">@L["Events.Until", panel.End.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)]</p>
-                @if (panel.Campaign is { } c) { <p>@L["Events.Rule", c.Qualify]</p> }
+                @if (panel.Campaign is { } c) { <p>@L["Events.Rule", c.Qualify.ToString("N0")]</p> }
             </div>
         </header>
         <div class="content">
@@ -25,26 +25,26 @@
                     <ol class="tiers">
                         @foreach (var t in campaign.Tiers)
                         {
-                            var tip = L["Events.TierTip", t.Level, t.Min, t.Em].Value;
+                            var tip = L["Events.TierTip", t.Level, t.Min.ToString("N0"), t.Em.ToString("N0")].Value;
                             var label = t.Reached ? $"{tip} ({L["Events.TierReached"]})" : tip;
                             <li class="tier @(t.Reached ? "reached" : "")" data-tip="@tip">
                                 <AssetSlot Name="@t.Trophy" Width="128" Height="128" />
-                                <span class="min">@t.Min</span>
-                                <span class="em">+@t.Em em$</span>
+                                <span class="min">@t.Min.ToString("N0")</span>
+                                <span class="em">+@t.Em.ToString("N0") em$</span>
                                 <span class="visually-hidden">@label</span>
                             </li>
                         }
                     </ol>
                     <div class="bar" role="progressbar" aria-valuenow="@(Fmt.Num(Fill(campaign), "0.##"))" aria-valuemin="0" aria-valuemax="100">
                         <i style="width:@(Fmt.Num(Fill(campaign), "0.##"))%"></i>
-                        <p class="line">@(Next(campaign) is { } next ? L["Events.CommunityLine", campaign.Community, next.Min - campaign.Community] : L["Events.AllReached"])</p>
+                        <p class="line">@(Next(campaign) is { } next ? L["Events.CommunityLine", campaign.Community.ToString("N0"), (next.Min - campaign.Community).ToString("N0")] : L["Events.AllReached"])</p>
                     </div>
                 </section>
                 <section class="own" aria-labelledby="event-bring">
                     <h2 id="event-bring">@L["Events.Bring"]</h2>
                     <div class="bar" role="progressbar" aria-valuenow="@Own(campaign)" aria-valuemin="0" aria-valuemax="100">
                         <i style="width:@(Own(campaign))%"></i>
-                        <p class="line">@(campaign.Qualified ? L["Events.Qualified"] : L["Events.OwnScore", campaign.Own, campaign.Qualify - campaign.Own])</p>
+                        <p class="line">@(campaign.Qualified ? L["Events.Qualified"] : L["Events.OwnScore", campaign.Own.ToString("N0"), (campaign.Qualify - campaign.Own).ToString("N0")])</p>
                     </div>
                     <p class="note">@L["Events.Ammo"]</p>
                 </section>
@@ -88,7 +88,7 @@
                                     <span class="n">@row.Rank</span>
                                     <AssetSlot Name="@(row.Avatar ?? "avatar-default")" Width="50" Height="50" Class="avatar" />
                                     <a href="/profile/@row.Handle" @onclick="Modal.Close">@row.Handle</a>
-                                    <span class="count">@L["Events.Hogs", row.Count]</span>
+                                    <span class="count">@L["Events.Hogs", row.Count.ToString("N0")]</span>
                                 </li>
                             }
                         </ol>
