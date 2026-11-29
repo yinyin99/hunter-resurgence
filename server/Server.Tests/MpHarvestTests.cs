@@ -584,6 +584,16 @@ public class MpHarvesterObjectiveTests : MissionTestBase
     }
 
     [Fact]
+    public void TestAHarvestTheShooterDidNotMakeIsNoStepOfHisHarvestSequence()
+    {
+        Beat(GUEST, Shot(1)[..2]);  // the guest shoots, the host skins it
+        Beat(HOST, Shot(1, hits: 0));
+        Beat(GUEST, Shot(2));  // then the guest's own deer, within 5 minutes: his first harvest, with the host's pick not counted
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));  // not "Harvest two Test Deer within 5 minutes"
+        Assert.Equal(0, state.ConfirmMissions());  // nor late, when the missions are checked again
+    }
+
+    [Fact]
     public void TestASecondHarvestOfTheAnimalFinishesNothing()
     {
         Beat(GUEST, Shot(1));  // the guest shoots and skins it
