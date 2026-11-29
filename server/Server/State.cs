@@ -797,6 +797,9 @@ public sealed partial class State
     /// <summary>settings.json `game_direct`: GET /stats/game announces `game_direct_host` (docs/server.md#the-game-without-the-player-kit). Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
     public volatile bool GameDirect;
 
+    /// <summary>settings.json `game_direct_min_launcher`: GET /stats/game announces `game_direct_host` only to a launcher of at least this version; null: to every requester. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
+    public volatile Version? GameDirectMinLauncher;
+
     /// <summary>Sets the bonuses from the settings' `harvest_gm_bonus` (Settings.cs); a period with no `from` starts now.</summary>
     public void LoadHarvestGmBonuses(JsonNode? cfg) =>
         SetHarvestGmBonuses([.. (cfg as JsonArray ?? []).Select(n => new GmBonus(Py.D(n!["multiplier"]), n["from"] is { } start ? Py.D(start) : Clock(), Py.D(n["until"]), (string?)n["name"]))]);

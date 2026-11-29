@@ -1,28 +1,39 @@
 // How many hunters are online and how many multiplayer games are open, on the website's host: public, no cookie, counts only; and the server-wide hunting statistics, for a signed-in player only (the session cookie).
 // The launcher calls them on the public domain and the website's server over SERVER_URL, so the reverse proxy routes /stats/ here. Online only.
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using static Resurgence.Server.Replay;
 
 namespace Resurgence.Server;
 
 public static class StatsApi
 {
+    /// <summary>A launcher version's numeric core, `0.48.1` of `0.48.1-test.654` or `0.48.1+abc`.</summary>
+    public static readonly Regex LauncherVersion = new(@"\A\d{1,9}\.\d{1,9}\.\d{1,9}\z", RegexOptions.ECMAScript);
+    /// <summary>The launcher's User-Agent product (`HunterResurgence-Launcher/&lt;version&gt;`, src/Launcher/LauncherServices.cs), its version's numeric core in `v`.</summary>
+    static readonly Regex LauncherAgent = new(@"(?:^|\s)HunterResurgence-Launcher/(?<v>\d{1,9}\.\d{1,9}\.\d{1,9})(?:[-+]\S*)?(?:\s|$)", RegexOptions.ECMAScript);
+
+    /// <summary>Whether a request of this User-Agent may be told the direct host: always without a minimum; with one, only a launcher whose version (its numeric core) is at least it.</summary>
+    public static bool LauncherAtLeast(string? userAgent, Version? minimum) =>
+        minimum is null || LauncherAgent.Match(userAgent ?? "") is { Success: true } m && Version.Parse(m.Groups["v"].Value) >= minimum;
+
     public static void MapStats(this WebApplication app, Game game)
     {
         var state = game.State!;
         if (!state.Online) return;
         var stats = app.MapGroup("/stats").RequireHost(game.Web).WithGroupName("game").WithTags("Stats (web_host)");
         var directHost = (string?)game.Cfg["game_direct_host"];
-        stats.MapGet("/game", () =>
+        stats.MapGet("/game", (HttpContext ctx) =>
             {
                 var body = new JsonObject { ["build"] = game.Cfg["game_build"]?.DeepClone() };
-                if (state.GameDirect && directHost is not null) body["direct_host"] = directHost;
+                if (state.GameDirect && directHost is not null && LauncherAtLeast(ctx.Request.Headers.UserAgent.ToString(), state.GameDirectMinLauncher)) body["direct_host"] = directHost;
                 return new Reply(200, [("Content-Type", "application/json"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")], Py.DumpBytes(body), "stats");  // never kept: the switch reaches a launcher at its next start
             })
             .WithName("GameStats").WithSummary("The game build the server supports, and the host the game talks to without the player kit")
             .WithDescription("`{build, direct_host}`: `build` the Steam build id of the game version the server supports (settings.json `game_build`), null when the operator set none; the launcher compares it with the installed game's. "
                              + "`direct_host`, only while direct mode is on (`game_direct`, read again within 5 s of a change of settings.json), is `game_direct_host`: the launcher starts the game pointed at that name instead of using the player kit; "
-                             + "absent, the launcher uses the kit. Sent with `Cache-Control: no-store`, so the switch is never held in a cache.")
+                             + "with `game_direct_min_launcher` set, only to a request whose `User-Agent` is `HunterResurgence-Launcher/<version>` of at least that version (its numeric core: `0.48.1-test.654` counts as 0.48.1); "
+                             + "absent, the launcher uses the kit. The answer depends on the requester and is sent with `Cache-Control: no-store`, so it is never held in a cache.")
             .Produces(200, contentType: "application/json");
         stats.MapGet("/online", () =>
             {
