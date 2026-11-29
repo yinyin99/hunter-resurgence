@@ -600,7 +600,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             Connect: host is null ? null : ReadConnect(game));
     }
 
-    /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>) and logs it at once; off the start's thread. Never throws.</summary>
+    /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>) and logs it at once; off the start's thread. Ends when the game's object is disposed. Never throws.</summary>
     Task<ConnectResult?> ReadConnect(GameProcess game)
     {
         // the known exe only: any other has no reader, and nothing is read
@@ -608,7 +608,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var since = Stopwatch.StartNew();
         return Task.Run(async () =>
         {
-            var read = await GameConnect.Known.WatchAsync(game, () => since.Elapsed, every => Task.Delay(connectEvery ?? every));
+            // a disposed game (the Steam retry's first process, a start the watch never took) ends the wait at once, and the next look sees it gone
+            var read = await GameConnect.Known.WatchAsync(game, () => since.Elapsed, every => Task.Delay(connectEvery ?? every, game.Disposed).ContinueWith(_ => { }, TaskScheduler.Default));
             if (read is not null) log?.LogInformation("The game's connect: {Result}", read.Text);
             else log?.LogInformation("The game's connect result was not read (not there before the game exited or within {Seconds} s)", (int)GameConnect.Within.TotalSeconds);
             return read;

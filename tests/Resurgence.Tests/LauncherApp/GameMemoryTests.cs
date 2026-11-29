@@ -165,5 +165,9 @@ public class GameMemoryTests
         AssertReadsMemory(game);
         Assert.NotEqual(0u, game.Image);
         Assert.Equal("MZ"u8.ToArray(), game.Read!(game.Image, 2));
+        // still suspended, so running: once disposed its handle is closed, and it is gone whatever the exit code read through the closed handle says
+        Assert.False(game.Gone);
+        game.Dispose();
+        Assert.True(game.Gone);
     }
 }

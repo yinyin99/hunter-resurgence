@@ -95,10 +95,12 @@ public class DirectStartTests
 
         /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
         public int WinHttpCalls;
-        public const string WinHttp = "proxy none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
+        public const string WinHttp = "proxy 64-bit none, 32-bit none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
+        /// <summary>The memory of every game a kit start makes: readable, with a failed connect in it, so that a read of a kit start would show (#1150: never read).</summary>
+        public readonly GameConnectTests.Fake KitMemory = new(0, 12029);
 
         public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
-            i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
+            i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
             direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; },
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
@@ -536,7 +538,8 @@ public class DirectStartTests
         var runs = pc.History.Load();
         Assert.Equal(("false", "game memory status 0, Windows error 12175 (secure failure)"), (runs[0].Connected, runs[0].ConnectEvidence));
         Assert.Equal((0, "12175 secure failure", Pc.WinHttp), (runs[0].ConnectStatus, runs[0].ConnectError, runs[0].WinHttp));
-        Assert.Equal(((int?)null, (string?)null, (string?)null), (runs[1].ConnectStatus, runs[1].ConnectError, runs[1].WinHttp)); // the kit's game is never read
+        Assert.Equal(((int?)null, (string?)null, (string?)null), (runs[1].ConnectStatus, runs[1].ConnectError, runs[1].WinHttp));
+        Assert.Equal(0, pc.KitMemory.Reads); // the kit's game is never read
         Assert.Equal(1, pc.WinHttpCalls);
         Assert.Contains("\"connect_error\": \"12175 secure failure\"", File.ReadAllText(Path.Combine(pc.Folder, "runs.json")));
         Assert.Contains("The game's connect: status 0, Windows error 12175 (secure failure)", log.Seen);
@@ -588,17 +591,43 @@ public class DirectStartTests
         Assert.Contains(log.Seen, l => l.StartsWith("The game's connect result was not read", StringComparison.Ordinal));
     }
 
-    // the order of the evidence: the read decides on 200 and 0, never against a game that did not start; another read status leaves it to the netlog
+    // the order of the evidence: the netlog's answer line first (200, the server's own answers, any other status), then the read (200, 0 with an error), then a request without answer and the exit code; never against a game that did not start
     [Fact]
-    public void TheReadComesBeforeTheNetlogButNeverWeakensIt()
+    public void TheNetlogsAnswerComesBeforeTheRead()
     {
         var twoHundred = new ConnectResult(200, 0);
         var failed = new ConnectResult(0, 12029);
-        Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, 0), 0, TimeSpan.FromSeconds(5), twoHundred));
+        var five = TimeSpan.FromSeconds(5);
+        Assert.Equal(new DirectVerdict(false, "netlog status 0"), DirectMode.Verdict((true, 0), 0, five, twoHundred));
+        Assert.Equal(new DirectVerdict(true, "netlog status 200"), DirectMode.Verdict((true, 200), 0, five, failed));
+        Assert.Equal(new DirectVerdict(null, "netlog status 401, the server's own answer"), DirectMode.Verdict((true, 401), 0, five, twoHundred));
+        // only the request line: the read decides
+        Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, null), 0, five, twoHundred));
+        Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict((true, null), 0, five, failed));
         Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict(null, 0, TimeSpan.FromMinutes(30), failed));
+        // another read status leaves it to the rest
+        Assert.Equal(new DirectVerdict(false, "netlog connect without answer"), DirectMode.Verdict((true, null), 0, five, new ConnectResult(403, 0)));
+        Assert.Equal(new DirectVerdict(null, "none"), DirectMode.Verdict(null, 0, five, new ConnectResult(403, 0)));
         Assert.Equal(new DirectVerdict(null, "exit code 3221225781, the game did not start"), DirectMode.Verdict(null, LauncherBridge.DllNotFound, TimeSpan.FromSeconds(1), failed));
-        Assert.Equal(new DirectVerdict(null, "netlog status 401, the server's own answer"), DirectMode.Verdict((true, 401), 0, TimeSpan.FromSeconds(5), new ConnectResult(401, 0)));
-        Assert.Equal(new DirectVerdict(false, "netlog status 0"), DirectMode.Verdict((true, 0), 0, TimeSpan.FromSeconds(5), null));
+    }
+
+    // a start the watch never took is disposed by the next start: its read ends with it, though that game never says it exited
+    [Fact]
+    public async Task ADisposedStartsReadEnds()
+    {
+        using var pc = new Pc();
+        var running = new GameConnectTests.Fake(16170, 0);
+        var games = new Queue<GameProcess>([running.Game(() => false), new GameConnectTests.Fake(0, 12029).Game()]);
+        pc.Direct = () => new(games.Dequeue());
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(b.StartGame("srv://x").Ok);
+        await Task.Delay(200);
+        var reads = running.Reads;
+        Assert.True(reads > 0);
+        await Task.Delay(200);
+        Assert.Equal(reads, running.Reads);
+        await b.WhenGameExitsAsync();
     }
 
     [Theory]

@@ -12,7 +12,7 @@ namespace Resurgence.Services;
 /// <param name="Preflight">The start's pre-flight of the announced name: "reachable: HTTP &lt;n&gt;" or "unreachable: &lt;exception types and the Windows socket or TLS error&gt;"; null when none was asked.</param>
 /// <param name="ConnectStatus">A direct session: the HTTP status of the game's connect request as read from the game's memory (0: no reply); null when nothing was read, and for any other run.</param>
 /// <param name="ConnectError">With it, the Windows error code of that request and its WinHTTP name when known ("12175 secure failure"); null without an error.</param>
-/// <param name="WinHttp">A direct session that did not connect: the PC's WinHTTP proxy kind and default protocols ("proxy none; DefaultSecureProtocols 64-bit 2720, 32-bit not set"); null otherwise.</param>
+/// <param name="WinHttp">A direct session that did not connect: the PC's WinHTTP proxy state and default protocols in both registry views ("proxy 64-bit none, 32-bit set; DefaultSecureProtocols 64-bit 2720, 32-bit not set"); null otherwise.</param>
 public sealed record GameRun(DateTimeOffset Start, TimeSpan Ran, int? ExitCode, bool WindowSeen, string? Mode = null, bool? QuitCleanly = null, string? Connection = null, string? HostPatch = null, bool? CrashReporterOff = null,
     string? Connected = null, string? ConnectEvidence = null, string? Preflight = null, int? ConnectStatus = null, string? ConnectError = null, string? WinHttp = null)
 {
