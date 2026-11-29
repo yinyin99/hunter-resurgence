@@ -93,7 +93,7 @@ public sealed class GameExitTests : UiContext
         Assert.DoesNotContain("send report exitcode", log.Seen);
     }
 
-    // a tutorial is a start like any other: its game is watched, so its exit dialogs open and a direct start's failure mark is set and cleared
+    // a tutorial is watched like a hunt for its failures: its exit dialogs open and a direct start's failure mark is set and cleared (a normal exit stays silent: below)
     [Theory]
     [InlineData("tutorials")]
     [InlineData("signup")]
@@ -110,6 +110,39 @@ public sealed class GameExitTests : UiContext
         }
         SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(10));
         Assert.Equal(typeof(GameExitDialog), modal.Type);
+    }
+
+    // as before, a tutorial that ends normally opens nothing (no "Done hunting for now?"); a direct start that could not connect opens its dialog
+    [Theory]
+    [InlineData("tutorials")]
+    [InlineData("signup")]
+    public void ATutorialThatEndsNormallyStaysSilent(string page)
+    {
+        var bridge = Use(null); // the mock's normal hunt: it ends after five seconds
+        var modal = Services.GetRequiredService<ModalService>();
+        if (page == "tutorials") Render<Ui.Pages.Tutorials>().WaitForElement(".cards .btn").Click();
+        else
+        {
+            var signup = Render<Ui.Pages.Signup.Page4>();
+            signup.WaitForAssertion(() => Assert.False(signup.Find(".su-btn.large").HasAttribute("disabled")));
+            signup.Find(".su-btn.large").Click();
+        }
+        Assert.True(SpinWait.SpinUntil(() => bridge.LastRun is not null, TimeSpan.FromSeconds(15)));
+        Thread.Sleep(300); // the watch's continuation
+        Assert.Null(modal.Type);
+    }
+
+    [Fact]
+    public void ATutorialsDirectFailureOpensItsDialog()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameStarted(Task.FromResult<GameExit?>(new(0, 1800, "steam", false, null)), tutorial: true);
+        Assert.False(SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromMilliseconds(300)));
+        modal.GameStarted(Task.FromResult<GameExit?>(Late("kit")), tutorial: true);
+        Assert.True(SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(5)));
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+        Assert.Equal("kit", ((GameExit)modal.Parameters![nameof(GameExitDialog.Exit)]!).Direct);
     }
 
     // a refused host patch with no old setup: the report goes out by itself when the player agreed to that, else it is offered as after any failed start

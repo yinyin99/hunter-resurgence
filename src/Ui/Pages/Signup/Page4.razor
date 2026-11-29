@@ -76,7 +76,7 @@
         {
             var r = await Servers.StartTutorialAsync(1);
             if (!r.Ok) { Modal.StartFailed(r); return; }
-            Modal.GameStarted(Bridge); // watched like every start (docs/launcher.md#direct-connection)
+            Modal.GameStarted(Bridge, tutorial: true); // watched for the direct connection (docs/launcher.md#direct-connection)
             Nav.NavigateTo("/signup/page5");
         }
         finally { starting = false; }

@@ -153,23 +153,24 @@ public sealed class ModalService
 
     /// <summary>"Done hunting for now?" once the started game has closed (<see cref="ILauncherBridge.WhenGameExitsAsync"/>), whatever else is open then; none when the game never appeared.
     /// The old app opened it five seconds after the start: its texts then read like an error while the game loads, and players started it again.</summary>
-    public void GameStarted(ILauncherBridge bridge) => GameStarted(bridge.WhenGameExitsAsync());
+    /// <param name="tutorial">A tutorial's start: watched for the direct connection's mark and the failure dialogs, but a normal exit opens nothing, as before.</param>
+    public void GameStarted(ILauncherBridge bridge, bool tutorial = false) => GameStarted(bridge.WhenGameExitsAsync(), tutorial);
 
-    /// <summary><see cref="GameStarted(ILauncherBridge)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>
-    public void GameStarted(Task<GameExit?> exits)
+    /// <summary><see cref="GameStarted(ILauncherBridge, bool)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>
+    public void GameStarted(Task<GameExit?> exits, bool tutorial = false)
     {
         int mine;
         lock (gate) { gameClosedByPlayer = false; mine = ++watch; }
-        _ = exits.ContinueWith(ran => { lock (gate) { if (mine == watch) GameEnded(ran.Result); } }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        _ = exits.ContinueWith(ran => { lock (gate) { if (mine == watch) GameEnded(ran.Result, tutorial); } }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
     }
 
-    /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?", within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>), and the same dialog for a direct start
-    /// that could not connect, however long it took (it says the next start uses the old connection setup); nothing when it never appeared (null).</summary>
-    public void GameEnded(GameExit? exit)
+    /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),
+    /// and the same dialog for a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
+    public void GameEnded(GameExit? exit, bool tutorial = false)
     {
         if (exit is null || gameClosedByPlayer) return;
         if (exit.Early || exit.Direct is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
-        else Show<GameStartedModal>();
+        else if (!tutorial) Show<GameStartedModal>();
     }
 
     /// <summary>Yes/No dialog; true for Yes.</summary>
