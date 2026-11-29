@@ -107,7 +107,7 @@ Yes, on Steam. This repository contains no game files or game data.
 
 ### Is it safe? Does it change my game?
 
-The game's files are never changed. The launcher edits the Windows hosts file and trusts a local certificate good only for the game's server names, so the game reaches the community server; Settings, **Remove the setup** undoes both. The source is here for anyone to read. What it changes: [docs/launcher.md](docs/launcher.md#the-player-kit).
+The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server; nothing on disk changes. The old connection setup, Windows hosts file entries and a local certificate good only for the game's server names, is still used as a fallback until you remove it with Settings, **Remove the setup**. The source is here for anyone to read. What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
 
 ### Can I get my old profile back?
 
