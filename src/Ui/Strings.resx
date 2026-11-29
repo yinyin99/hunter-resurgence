@@ -2251,4 +2251,15 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="MI.AgendaAll" xml:space="preserve"><value>You have no active mission.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Your items and mission progress update while this page is open.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Best next purchase: {0} (earns {1} gm$, costs {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Remove the old connection setup</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>The game now connects to the community server directly, so the old connection setup on this PC is no longer needed. Removing it takes away:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>the game's server names in the Windows hosts file</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>the certificate authority Hunter Resurgence local CA in your Windows trust list</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>its certificate and key ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows asks for administrator permission to edit the hosts file: choose Yes.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows asks you to confirm deleting the certificate: choose Yes.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Remove now</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>The old connection setup is removed.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Not removed (a Windows prompt was refused): {0}. It does nothing any more: the game no longer uses those names, and the certificate authority cannot sign anything (its key was destroyed when it was made) and is valid only for the game's old server names. You can remove it later in Settings.</value></data>
 </root>

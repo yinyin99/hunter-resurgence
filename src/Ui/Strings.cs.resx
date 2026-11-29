@@ -2251,4 +2251,15 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nemáte žádnou aktivní misi.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Vaše předměty a postup v misích se aktualizují, dokud je stránka otevřená.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Nejlepší další nákup: {0} (vydělá {1} gm$, stojí {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Odebrat staré nastavení připojení</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Hra se nyní připojuje ke komunitnímu serveru přímo, takže staré nastavení připojení na tomto počítači už není potřeba. Odebráním zmizí:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>názvy serverů hry v souboru hosts systému Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>certifikační autorita Hunter Resurgence local CA ve vašem seznamu důvěryhodných ve Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>její certifikát a klíč ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows požádá o oprávnění správce k úpravě souboru hosts: zvolte Ano.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vás požádá o potvrzení odstranění certifikátu: zvolte Ano.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Odebrat nyní</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Později</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Staré nastavení připojení bylo odebráno.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Neodebráno (okno Windows bylo odmítnuto): {0}. Už nic nedělá: hra tyto názvy nepoužívá a certifikační autorita nemůže nic podepsat (její klíč byl při vytvoření zničen) a platí jen pro staré názvy serverů hry. Později to můžete odebrat v Nastavení.</value></data>
 </root>

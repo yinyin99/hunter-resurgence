@@ -2251,4 +2251,15 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="MI.AgendaAll" xml:space="preserve"><value>Não tem nenhuma missão ativa.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Os seus itens e o progresso das missões atualizam-se enquanto esta página estiver aberta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Melhor próxima compra: {0} (rende {1} gm$, custa {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Remover a configuração de ligação antiga</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>O jogo liga-se agora diretamente ao servidor da comunidade, por isso a configuração de ligação antiga deste PC já não é necessária. Removê-la retira:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>os nomes de servidor do jogo no ficheiro hosts do Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>a autoridade de certificação Hunter Resurgence local CA da sua lista de confiança do Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>o respetivo certificado e chave ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>O Windows vai pedir permissão de administrador para editar o ficheiro hosts: escolha Sim.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>O Windows vai pedir para confirmar a eliminação do certificado: escolha Sim.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Remover agora</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Mais tarde</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>A configuração de ligação antiga foi removida.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Não removido (uma janela do Windows foi recusada): {0}. Isto já não faz nada: o jogo já não usa esses nomes, e a autoridade de certificação não consegue assinar nada (a chave foi destruída quando foi criada) e só é válida para os nomes de servidor antigos do jogo. Pode removê-lo mais tarde nas Definições.</value></data>
 </root>

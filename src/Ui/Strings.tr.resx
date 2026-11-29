@@ -2251,4 +2251,15 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="MI.AgendaAll" xml:space="preserve"><value>Aktif göreviniz yok.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Eşyalarınız ve görev ilerlemeniz bu sayfa açıkken güncellenir.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>En iyi sonraki alım: {0} ({1} gm$ kazandırır, {2} gm$ tutar)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Eski bağlantı kurulumunu kaldır</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Oyun artık topluluk sunucusuna doğrudan bağlanıyor, bu yüzden bu bilgisayardaki eski bağlantı kurulumuna gerek kalmadı. Kaldırınca şunlar silinir:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>Windows hosts dosyasındaki oyunun sunucu adları</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>Windows güven listendeki Hunter Resurgence local CA sertifika yetkilisi</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>onun sertifikası ve anahtarı ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows, hosts dosyasını düzenlemek için yönetici izni isteyecek: Evet'i seç.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows, sertifikanın silinmesini onaylamanı isteyecek: Evet'i seç.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Şimdi kaldır</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Daha sonra</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Eski bağlantı kurulumu kaldırıldı.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Kaldırılmadı (bir Windows penceresi reddedildi): {0}. Artık hiçbir işe yaramaz: oyun bu adları kullanmıyor, sertifika yetkilisi de hiçbir şey imzalayamaz (anahtarı oluşturulurken yok edildi) ve yalnızca oyunun eski sunucu adları için geçerlidir. Daha sonra Ayarlar'dan kaldırabilirsin.</value></data>
 </root>

@@ -11,5 +11,6 @@ namespace Resurgence.Services;
 /// <param name="Direct">A direct start whose game did not connect (docs/launcher.md#direct-connection: a connect answer other than 200 in its netlog, or within 5 minutes its connect request without an answer or exit 16002), and what the player is told:
 /// "kit" (the old connection setup is in place but the start again with it could not be made: the next start uses it), "setup" (the old setup is not in place and the server answers the launcher: it is offered), "offline" (the server
 /// does not answer the launcher either); null for any other exit, and when the game was started again with the old setup (that game's exit is the one told). The dialog opens for it even after the early window.</param>
+/// <param name="LegacyCleanup">A direct session over 5 minutes proved the direct connection on this PC and the old connection setup is still on it: its removal is offered now (<see cref="ILegacyCleanupService"/>).</param>
 /// <param name="Mods">Only for cause mods: the files the game folder has that a clean install does not (#1253).</param>
-public sealed record GameExit(int ExitCode, int Seconds, string Mode, bool Early, string? Cause, TimeSpan? ClockAhead = null, InstallCheck? Display = null, string? Direct = null, bool Router = false, ModFiles? Mods = null);
+public sealed record GameExit(int ExitCode, int Seconds, string Mode, bool Early, string? Cause, TimeSpan? ClockAhead = null, InstallCheck? Display = null, string? Direct = null, bool Router = false, ModFiles? Mods = null, bool LegacyCleanup = false);

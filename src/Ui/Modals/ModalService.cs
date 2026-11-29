@@ -211,12 +211,19 @@ public sealed class ModalService(RunningGame? game = null)
     }
 
     /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),
-    /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
+    /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null). After a session that proved the direct connection (<see cref="GameExit.LegacyCleanup"/>) the removal of the old connection setup follows, once that dialog is closed.</summary>
     public void GameEnded(GameExit? exit, bool tutorial = false)
     {
         if (exit is null) return;
         game.DismissRun(); // not from a watch: the latest run
         ShowEnd(exit, tutorial, game.Run);
+        if (exit.LegacyCleanup && !gameClosedByPlayer) _ = OfferLegacyCleanupAsync();
+    }
+
+    async Task OfferLegacyCleanupAsync()
+    {
+        while (Type is not null) await WhenClosedAsync(() => Type is null);
+        Show<LegacyCleanupModal>(new Dictionary<string, object?> { [nameof(LegacyCleanupModal.Offered)] = true });
     }
 
     void ShowEnd(GameExit? exit, bool tutorial, int run)

@@ -41,5 +41,6 @@ public static class MockServices
         .AddSingleton<ILauncherBridge, MockLauncherBridge>()
         .AddSingleton<IKitService, MockKitService>()
         .AddSingleton<ICleanupService, MockCleanupService>()
+        .AddSingleton<ILegacyCleanupService, MockLegacyCleanupService>()
         .AddSingleton<ISteamOptionService, MockSteamOptionService>();
 }

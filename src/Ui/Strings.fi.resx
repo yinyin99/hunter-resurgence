@@ -2251,4 +2251,15 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="MI.AgendaAll" xml:space="preserve"><value>Sinulla ei ole aktiivista tehtävää.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Esineesi ja tehtäväedistymisesi päivittyvät, kun tämä sivu on auki.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Paras seuraava ostos: {0} (tuottaa {1} gm$, maksaa {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Poista vanha yhteysasetus</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Peli yhdistää nyt suoraan yhteisöpalvelimeen, joten tämän tietokoneen vanhaa yhteysasetusta ei enää tarvita. Poistaminen vie pois:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>pelin palvelinnimet Windowsin hosts-tiedostossa</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>varmenteen myöntäjän Hunter Resurgence local CA Windowsin luotettujen luettelostasi</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>sen varmenteen ja avaimen ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen: valitse Kyllä.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows pyytää vahvistamaan varmenteen poistamisen: valitse Kyllä.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Poista nyt</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Myöhemmin</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Vanha yhteysasetus on poistettu.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Ei poistettu (Windowsin kehote hylättiin): {0}. Se ei enää tee mitään: peli ei käytä niitä nimiä, eikä varmenteen myöntäjä voi allekirjoittaa mitään (sen avain tuhottiin, kun se luotiin), ja se kelpaa vain pelin vanhoille palvelinnimille. Voit poistaa sen myöhemmin Asetuksista.</value></data>
 </root>

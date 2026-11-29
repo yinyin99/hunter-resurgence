@@ -2251,4 +2251,15 @@
   <data name="MI.AgendaAll" xml:space="preserve"><value>У вас нет активных миссий.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Ваши предметы и ход миссий обновляются, пока эта страница открыта.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Лучшая следующая покупка: {0} (прибыль {1} gm$, цена {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Удалить старую настройку подключения</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Теперь игра подключается к серверу сообщества напрямую, поэтому старая настройка подключения на этом ПК больше не нужна. При удалении исчезнут:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>имена серверов игры в файле hosts Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>центр сертификации Hunter Resurgence local CA в вашем списке доверия Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>его сертификат и ключ ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows запросит права администратора на изменение файла hosts: выберите «Да».</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows попросит подтвердить удаление сертификата: выберите «Да».</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Удалить сейчас</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Позже</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Старая настройка подключения удалена.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Не удалено (окно Windows было отклонено): {0}. Это больше ни на что не влияет: игра не использует эти имена, а центр сертификации ничего не может подписать (его ключ уничтожен при создании) и действует только для старых имён серверов игры. Удалить это можно позже в «Настройках».</value></data>
 </root>

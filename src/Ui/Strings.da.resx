@@ -2251,4 +2251,15 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du har ingen aktiv mission.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Dine genstande og din missionsfremgang opdateres, mens siden er åben.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bedste næste køb: {0} (indbringer {1} gm$, koster {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Fjern den gamle forbindelsesopsætning</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Spillet forbinder nu direkte til fællesskabsserveren, så den gamle forbindelsesopsætning på denne pc er ikke længere nødvendig. Når den fjernes, forsvinder:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>spillets servernavne i Windows' hosts-fil</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>certifikatmyndigheden Hunter Resurgence local CA i din tillidsliste i Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>dens certifikat og nøgle ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows beder om administratorrettigheder til at ændre hosts-filen: vælg Ja.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows beder dig bekræfte sletningen af certifikatet: vælg Ja.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Fjern nu</value></data>
+  <data name="Legacy.Later" xml:space="preserve"><value>Senere</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Den gamle forbindelsesopsætning er fjernet.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Ikke fjernet (en Windows-dialog blev afvist): {0}. Det gør ikke længere noget: spillet bruger ikke de navne mere, og certifikatmyndigheden kan ikke signere noget (dens nøgle blev destrueret, da den blev lavet) og gælder kun for spillets gamle servernavne. Du kan fjerne det senere under Indstillinger.</value></data>
 </root>
