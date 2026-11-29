@@ -417,6 +417,19 @@ public class ProblemReportTests
     }
 
     [Fact]
+    public void ARunIsKeptWhileAReportReadsTheHistory()
+    {
+        // the automatic report of a failed direct run reads runs.json while the watch records the next run (the start again with the kit)
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "runs.json");
+        var history = new RunHistory(path);
+        var at = DateTimeOffset.Parse("2026-01-02T03:04:05Z");
+        history.Add(new(at, TimeSpan.FromSeconds(3), 0, true, Connection: "direct"));
+        using (RunHistory.OpenRead(path)) history.Add(new(at, TimeSpan.FromSeconds(9), 0, true, Connection: "kit"));
+        Assert.Equal(["direct", "kit"], history.Load().Select(r => r.Connection));
+    }
+
+    [Fact]
     public async Task TheWatcherRecordsTheRunAndKeepsTheLastTen()
     {
         using var temp = new TempDir("resurgence-test-");

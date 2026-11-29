@@ -141,11 +141,18 @@ public sealed class RunHistory(string path)
 
     public IReadOnlyList<GameRun> Load()
     {
-        try { return JsonSerializer.Deserialize<List<GameRun>>(File.ReadAllBytes(path), Json) ?? []; }
+        try
+        {
+            using var f = OpenRead(path);
+            return JsonSerializer.Deserialize<List<GameRun>>(f, Json) ?? [];
+        }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return []; }
     }
 
-    /// <summary>Appends the run; a write that fails loses only that record.</summary>
+    /// <summary>runs.json opened for reading, sharing write and delete: the problem report reads it off the watch's thread, and a reader that held it unshared made the watch's replace (<see cref="Add"/>) fail, losing that run.</summary>
+    internal static FileStream OpenRead(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    /// <summary>Appends the run; a write that fails loses only that record. The new file replaces the old one whole (a reader that has it open, the problem report, keeps the old one and does not stop the replace).</summary>
     public void Add(GameRun run)
     {
         try
@@ -153,7 +160,7 @@ public sealed class RunHistory(string path)
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var tmp = path + ".part";
             File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(Load().Append(run).TakeLast(Keep), Json));
-            File.Move(tmp, path, true);
+            if (File.Exists(path)) File.Replace(tmp, path, null, true); else File.Move(tmp, path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
