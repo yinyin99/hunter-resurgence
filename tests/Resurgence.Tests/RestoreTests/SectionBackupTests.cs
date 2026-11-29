@@ -361,6 +361,30 @@ public class SectionBackupTests
         Assert.Contains("json_poll.json: not JSON, nested deeper than 64 or with a duplicate key", deep.Report.Rejected);
     }
 
+    /// <summary>The hunt details of a long-played profile: one real hunt and one with a long note (random text, which a zip barely shrinks), over 37 MiB in all.</summary>
+    static byte[] BigHuntDetails(byte[] pad) => Encoding.UTF8.GetBytes("{\"9100\":" + Hunt + ",\"9101\":{\"stats\":null,\"kills\":[],\"expedition\":{\"id\":9101,\"reserve\":2},\"note\":\"" + Convert.ToBase64String(pad) + "\"}}");
+
+    [Fact]
+    public void HuntDetailsOver32MiBRestoreAndAnEntryOverTheCapIsRefused()
+    {
+        var pad = new byte[28 << 20];
+        new Random(1117).NextBytes(pad);
+        var big = BigHuntDetails(pad);
+        var details = big.Length;
+        var zip = new SectionZip().Section("me", Me).Section("hunt_details", big).Build();
+        Assert.True(details > 32 << 20);
+        var read = Importer.Read(new MemoryStream(zip));
+        Assert.Equal(Uid, read.Model.Identity.Uid);
+        Assert.DoesNotContain(read.Report.Rejected, r => r.Contains("hunt_details"));
+        // both hunts of the big file are in the restored model, the big one whole
+        Assert.Equal(["Public_user_expedition__user_id=1001__expedition_id=9100.json", "Public_user_expedition__user_id=1001__expedition_id=9101.json"],
+            read.Model.Extras.Keys.Where(k => k.StartsWith("Public_user_expedition", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+        Assert.Equal(Convert.ToBase64String(pad).Length, read.Model.Extras["Public_user_expedition__user_id=1001__expedition_id=9101.json"]!["note"]!.GetValue<string>().Length);
+        var cap = details - 1;
+        var refused = Assert.Throws<RestoreException>(() => Importer.Read(new MemoryStream(zip), limits: new Limits(JsonEntryBytes: cap)));
+        Assert.Equal($"JSON entry over {cap} bytes: json_hunt_details.json", refused.Message);
+    }
+
     /// <summary>A zip of tens of thousands of folders, each with an index.json (within the entry cap): refused at once, not after a scan per folder.</summary>
     [Fact]
     public void ManyFoldersAreRefusedQuickly()
