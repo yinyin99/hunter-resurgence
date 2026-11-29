@@ -155,34 +155,57 @@ jobs:
           grep -qx -- '-A CLOUDFLARE -s 198.51.100.0/24 -j RETURN' "$LOG"
           grep -qx -- '-A CLOUDFLARE -j DROP' "$LOG"
           grep -qx -- '-I DOCKER-USER -i eth0 -p tcp -m multiport --dports 80,443 -j CLOUDFLARE' "$LOG"
-      # docker, curl and sleep are stubs that log their calls: a healthy roll-out writes the new tags and nothing more, an unhealthy one (a container restarting, Caddy answering 502, or the game's direct host not answering) writes the previous tags back
+      # docker, curl, date and sleep are stubs (sleep moves the stub clock, no real waiting; docker logs each call with the SERVER_TAG of .env at that moment): a healthy roll-out, also one whose
+      # server answers after 150 s, writes the new tags and nothing more; an unhealthy one (a container restarting, Caddy answering 502, or the game's direct host not answering) writes the
+      # previous tags back; one whose previous server refuses the migrated database starts the new images again and says the release is not in place
       - name: Roll-out script with stubbed docker
         run: |
           dir=$(mktemp -d)
-          printf '%s\n' '#!/bin/sh' 'echo "docker $*" >> "$LOG"' 'case "$*" in "compose ps"*) printf "%b" "$PS";; esac' > "$dir/docker"
+          cat > "$dir/docker" <<'EOF'
+          #!/bin/sh
+          echo "docker $* [$(sed -n 's/^SERVER_TAG=//p' .env)]" >> "$LOG"
+          case "$*" in
+            "compose ps"*) if [ "$(cat "$NOW")" -lt "$START" ]; then echo 'server running starting'; else printf '%b' "$PS"; fi;;
+            "compose run"*) echo "$REFUSE";;
+          esac
+          EOF
           printf '%s\n' '#!/bin/sh' 'case "$*" in *://play.*) echo "${PLAY:-$CODE}";; *) echo "$CODE";; esac' > "$dir/curl"
-          printf '%s\n' '#!/bin/sh' 'exit 0' > "$dir/sleep"
+          printf '%s\n' '#!/bin/sh' 'cat "$NOW"' > "$dir/date"
+          printf '%s\n' '#!/bin/sh' 'echo $(($(cat "$NOW") + $1)) > "$NOW"' > "$dir/sleep"
           chmod +x "$dir"/*
-          export PATH="$dir:$PATH" LOG="$dir/log"
+          export PATH="$dir:$PATH" LOG="$dir/log" NOW="$dir/now" START=0 REFUSE=
           script=$PWD/deploy/rollout.sh
           cd "$dir"
-          run() { # PS, CODE, and the code of the game's direct host when it differs
+          run() { # PS, CODE, and the code of the game's direct host when it differs; START: the stub second the server answers from, REFUSE: what the previous server prints
             printf '%s\n' SITE_DOMAIN=site.test WEB_TAG=old1 SERVER_TAG=old2 NATPT_TAG=latest SERVER_DIR=/srv > .env
             : > "$LOG"
-            PS=$1 CODE=$2 PLAY=${3:-} sh "$script" 0123abc
+            echo 0 > "$NOW"
+            s=0
+            PS=$1 CODE=$2 PLAY=${3:-} sh "$script" 0123abc > out 2>&1 || s=$?
+            cat out
+            return $s
           }
-          run 'web running healthy\nserver running healthy\ncaddy running\n' 200
+          healthy='web running healthy\nserver running healthy\ncaddy running\n'
+          run "$healthy" 200
           grep -qx WEB_TAG=0123abc .env && grep -qx SERVER_TAG=0123abc .env && grep -qx NATPT_TAG=0123abc .env
           [ "$(grep -c 'compose up -d' "$LOG")" = 1 ]
           if grep -q 'compose logs' "$LOG"; then exit 1; fi
+          START=150 run "$healthy" 200
+          grep -qx SERVER_TAG=0123abc .env && [ "$(cat "$NOW")" -ge 150 ]
+          if grep -q 'compose logs' "$LOG"; then exit 1; fi
           if run 'web running healthy\nserver restarting \ncaddy running\n' 200; then exit 1; fi
           grep -qx WEB_TAG=old1 .env && grep -qx SERVER_TAG=old2 .env && grep -qx NATPT_TAG=latest .env
-          [ "$(grep -c 'compose up -d' "$LOG")" = 2 ]
-          grep -qx 'docker compose logs --no-color --tail 30 server' "$LOG"
+          [ "$(grep -c 'compose up -d' "$LOG")" = 2 ] && grep -q 'compose up -d \[old2\]' "$LOG" && grep -q 'compose run .* \[old2\]' "$LOG"
+          grep -qxF 'docker compose logs --no-color --tail 30 server [0123abc]' "$LOG"
           if run 'web running healthy\nserver running healthy\n' 502; then exit 1; fi
           grep -qx WEB_TAG=old1 .env
-          if run 'web running healthy\nserver running healthy\ncaddy running\n' 200 502; then exit 1; fi
+          if run "$healthy" 200 502; then exit 1; fi
           grep -qx WEB_TAG=old1 .env
+          if REFUSE='Unhandled exception. System.InvalidOperationException: the database is from a newer server (schema 9, this one knows 8)' run 'web running healthy\nserver restarting \ncaddy running\n' 200; then exit 1; fi
+          grep -qx WEB_TAG=0123abc .env && grep -qx SERVER_TAG=0123abc .env && grep -qx NATPT_TAG=0123abc .env
+          if grep -q 'compose up -d \[old2\]' "$LOG"; then exit 1; fi
+          [ "$(grep -c 'compose up -d \[0123abc\]' "$LOG")" = 2 ] && [ "$(grep -c 'caddy reload' "$LOG")" = 2 ]
+          grep -q 'the release 0123abc is NOT in place' out
       # the real Caddyfile in front of two stub backends that answer their own name: each path must reach the right one (docs/deploy.md)
       - name: Proxy routes
         run: |
