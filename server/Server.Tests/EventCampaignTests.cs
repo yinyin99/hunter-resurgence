@@ -1,0 +1,343 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Resurgence.Server;
+using static Resurgence.Server.Tests.Fixtures;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The event's campaign (#962): the community count of the possessed animal of the event, the tiers, the board, the panel's mission rewards and `admin event-prizes`.</summary>
+public class EventCampaignTests : StateTestBase
+{
+    const long B = 8, C = 9, D = 10, E = 11;
+
+    // the animal is species 5 with the coats 45 and 79; the tiers' numbers are 20 times the ones the divisor 20 gives
+    static readonly Facts CampaignFacts = Facts.Parse("""
+        {"format": 1,
+         "events": {"season": {"title": "Season", "missions": [1], "items": [10], "community": [], "mission_trophy": "Halloween 2026 Mission",
+           "ethical": {"ammo": [1], "species": [5]}, "coats": {"5": {"possessed": [45, 79], "normal": []}},
+           "campaign": {"species": 5, "qualify": 5, "tiers": [
+             {"level": 1, "min": 400, "em": 150, "trophy_id": null, "name": "Season Campaign Turquoise", "image": "season_campaign_turquoise"},
+             {"level": 2, "min": 800, "em": 300, "trophy_id": null, "name": "Season Campaign Hematite", "image": "season_campaign_hematite"},
+             {"level": 3, "min": 1200, "em": 350, "trophy_id": 77, "name": "Season Campaign Bronze", "image": "season_campaign_bronze"}]}}}}
+        """);
+
+    static readonly DateTimeOffset Start = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
+    static readonly long End = Start.AddDays(10).ToUnixTimeSeconds();
+
+    int kills;
+    readonly Dictionary<long, long> em0 = [];  // each account's em$ when the state was made (the local account's wallet is the recording's)
+
+    State New(int divisor = 20, Facts? facts = null, string rewards = """[{"text": "50 gm$"}]""")
+    {
+        var app = APP;
+        foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint") })
+            app["items"]!.AsArray().Add(O($$"""{"id": {{id}}, "name": "{{name}}"}"""));
+        app["missions"] = JsonNode.Parse($$"""[{"id": 1, "title": "Personal", "dependencies": [], "rewards": {{rewards}}, "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]""");
+        var s = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? CampaignFacts,
+                          seasonal: new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
+        { CommunityDivisor = divisor };
+        s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
+        foreach (var (id, handle) in new[] { (B, "second"), (C, "third"), (D, "fourth"), (E, "fifth") })
+            s.CreateAccount(id, handle);
+        foreach (var id in new[] { ME, B, C, D, E })
+            em0[id] = (long)Py.D(s.Wallet(id)["em"]);
+        return s;
+    }
+
+    static string Iso(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+
+    /// <summary>n harvest rows of this account: species, coat and time as given (by default the possessed hog, a day into the window).</summary>
+    void Hogs(long account, int n, long species = 5, long coat = 45, long? at = null)
+    {
+        using var con = state.Store.Open(account);
+        for (var i = 0; i < n; i++)
+            con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, ?, ?)", ++kills,
+                     $$"""{"species": {{species}}, "texture_id": {{coat}}, "timestamp": "{{Iso(at ?? Start.ToUnixTimeSeconds() + 86400)}}", "score": 1}""");
+    }
+
+    JsonObject Campaign(long account = ME) => state.EventPanel(account, null, "https://site.test")!["campaign"]!.AsObject();
+
+    long Em(long account) => (long)Py.D(state.Wallet(account)["em"]);
+
+    /// <summary>The `Trophy/list` row the prize gave ME (the connection is closed at once, or the folder cannot be deleted).</summary>
+    JsonNode PrizeRow()
+    {
+        using var con = state.Store.Open(ME);
+        return JsonNode.Parse((string)con.Scalar("SELECT node FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list'")!)!;
+    }
+
+    [Fact]
+    public void TestOnlyPossessedCoatsOfTheSpeciesInTheWindowCountAndEveryAccountIsInTheTotal()
+    {
+        state = New();
+        Hogs(ME, 5);
+        Hogs(ME, 2, coat: 79);
+        Hogs(ME, 3, coat: 0);  // a normal coat
+        Hogs(ME, 2, species: 6);  // another species
+        Hogs(ME, 2, at: Start.ToUnixTimeSeconds() - 1);  // before the start
+        Hogs(ME, 1, at: Start.ToUnixTimeSeconds());  // the start counts
+        Hogs(ME, 2, at: End);  // the end does not
+        Hogs(B, 4);
+        state.Store.SetPlaysEvents(B, false);  // an opted-out player's hogs count in the total
+        Hogs(C, 9);
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE accounts SET banned = 1 WHERE id = ?", C);  // a banned one's do not
+        var campaign = Campaign();
+        Assert.Equal(8L, campaign["own"]!.GetValue<long>());
+        Assert.Equal(12L, campaign["community"]!.GetValue<long>());
+        Assert.Equal(5L, campaign["qualify"]!.GetValue<long>());
+        Assert.True(campaign["qualified"]!.GetValue<bool>());
+        Assert.Equal(Iso(End), (string)campaign["ends"]!);
+        Assert.Null(state.EventPanel(B));  // opted out: no panel
+    }
+
+    [Fact]
+    public void TestAHunterBelowTheQualifyCountIsNotQualified()
+    {
+        state = New();
+        Hogs(ME, 4);
+        Assert.False(Campaign()["qualified"]!.GetValue<bool>());
+    }
+
+    [Theory]
+    [InlineData(20, "[20, 40, 60]", "[false, false, false]")]
+    [InlineData(40, "[10, 20, 30]", "[true, false, false]")]
+    [InlineData(10, "[40, 80, 120]", "[false, false, false]")]
+    public void TestTheTiersAreDividedByTheDivisorAndReachedByTheCommunityTotal(int divisor, string mins, string reached)
+    {
+        state = New(divisor);
+        Hogs(ME, 6);
+        Hogs(B, 5);
+        Hogs(C, 3);
+        var tiers = Campaign()["tiers"]!.AsArray();
+        Eq(mins, new JsonArray([.. tiers.Select(t => t!["min"]!.DeepClone())]));
+        Eq(reached, new JsonArray([.. tiers.Select(t => t!["reached"]!.DeepClone())]));
+        Eq("""[[1, 150, "trophy-season-campaign-turquoise"], [2, 300, "trophy-season-campaign-hematite"], [3, 350, "trophy-season-campaign-bronze"]]""",
+           new JsonArray([.. tiers.Select(t => (JsonNode?)T(t!["level"], t["em"], t["trophy"]))]));
+    }
+
+    [Fact]
+    public void TestTheBoardIsByCountThenHandleWithTheOwnRankAndWithoutOptedOutHunters()
+    {
+        state = New();
+        Hogs(ME, 7);  // "hunter"
+        Hogs(B, 7);  // "second": ties with hunter, after it by handle
+        Hogs(C, 9);  // "third"
+        Hogs(D, 20);  // "fourth" opted out: counted, not listed
+        state.Store.SetPlaysEvents(D, false);
+        // E ("fifth") has none: not listed
+        var board = Campaign(B)["leaderboard"]!;
+        Eq("""[[1, "third", 9], [2, "hunter", 7], [3, "second", 7]]""", new JsonArray([.. board["rows"]!.AsArray().Select(r => (JsonNode?)T(r!["rank"], r["handle"], r["count"]))]));
+        Assert.Equal(3L, board["rank"]!.GetValue<int>());
+        Assert.Equal(1L, Campaign(C)["leaderboard"]!["rank"]!.GetValue<int>());
+        Assert.Null(Campaign(E)["leaderboard"]!["rank"]);
+        Assert.Equal(43L, Campaign()["community"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void TestTheBoardHoldsTheTop50AndTheOwnRankStillShows()
+    {
+        state = New();
+        for (var i = 0; i < 55; i++)
+            state.CreateAccount(1000 + i, $"h{i:00}");
+        for (var i = 0; i < 55; i++)
+            Hogs(1000 + i, 1);
+        Hogs(ME, 1);
+        var board = Campaign()["leaderboard"]!;
+        Assert.Equal(50, board["rows"]!.AsArray().Count);
+        Assert.Equal(56L, board["rank"]!.GetValue<int>());  // equal counts: "hunter" is after every h<nn> by handle
+    }
+
+    [Fact]
+    public void TestAMissionsRewardsAreStructuredAndEveryNumberIsAnInteger()
+    {
+        // the reward texts of the original's mission 1201 (repeated entries and all), the last one being its trophy
+        state = New(rewards: """
+            [{"text": "15000 gm$"}, {"text": "Unlimited Ammo Subscription"}, {"text": "First Aid Kit"}, {"text": "450 em$"}, {"text": "Camping Supplies"}, {"text": "Scent Eliminator Mini"},
+             {"text": "Wind Indicator"}, {"text": "Face Paint"}, {"text": "Camping Supplies"}, {"text": "Face Paint"}, {"text": "Halloween 2026 Mission"}]
+            """);
+        Hogs(ME, 6);
+        var panel = state.EventPanel(ME, null, "https://site.test")!;
+        Eq("""
+            [{"kind": "gm", "amount": 15000, "item_id": null, "name": "15000 gm$", "slot": null},
+             {"kind": "item", "amount": null, "item_id": 9001, "name": "Unlimited Ammo Subscription", "slot": "item-9001"},
+             {"kind": "item", "amount": null, "item_id": 9002, "name": "First Aid Kit", "slot": "item-9002"},
+             {"kind": "em", "amount": 450, "item_id": null, "name": "450 em$", "slot": null},
+             {"kind": "item", "amount": null, "item_id": 9003, "name": "Camping Supplies", "slot": "item-9003"},
+             {"kind": "item", "amount": null, "item_id": 9004, "name": "Scent Eliminator Mini", "slot": "item-9004"},
+             {"kind": "item", "amount": null, "item_id": 9005, "name": "Wind Indicator", "slot": "item-9005"},
+             {"kind": "item", "amount": null, "item_id": 9006, "name": "Face Paint", "slot": "item-9006"},
+             {"kind": "item", "amount": null, "item_id": 9003, "name": "Camping Supplies", "slot": "item-9003"},
+             {"kind": "item", "amount": null, "item_id": 9006, "name": "Face Paint", "slot": "item-9006"},
+             {"kind": "trophy", "amount": null, "item_id": null, "name": "Halloween 2026 Mission", "slot": "trophy-season-mission"}]
+            """, panel["missions"]![0]!["rewards"]);
+        Eq("""["event-season-banner", "event-season-background"]""", T(panel["banner"], panel["background"]));
+        Assert.DoesNotMatch(new Regex(@"\d\.0\b"), Py.Dumps(panel));
+    }
+
+    [Fact]
+    public void TestAnEventWithoutACampaignHasNullAndNoPrizes()
+    {
+        state = New(facts: Facts.Parse("""{"format": 1, "events": {"season": {"title": "Season", "missions": [1], "items": [], "community": []}}}"""));
+        Assert.Null(state.EventPanel(ME)!["campaign"]);
+        Assert.Equal(["no event with a campaign is set: nothing to give"], state.EventPrizes(true));
+    }
+
+    [Fact]
+    public void TestTheShippedHalloweenCampaignIsTheOriginalsFiveTiers()
+    {
+        var campaign = Facts.Default.EventOf("halloween_2026")!["campaign"]!;
+        Eq("[5, 30]", T(campaign["species"], campaign["qualify"]));
+        Eq("[[1, 10000, 150], [2, 20000, 300], [3, 30000, 350], [4, 40000, 400], [5, 50000, 500]]",
+           new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => (JsonNode?)T(t!["level"], t["min"], t["em"]))]));
+        Eq("""["turquoise", "hematite", "bronze", "silver", "gold"]""",
+           new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => (JsonNode?)((string)t!["image"]!).Replace("halloween_2026_campaign_", ""))]));
+    }
+
+    // ---- admin event-prizes
+
+    /// <summary>Divisor 40: the tiers are 10, 20 and 30. ME and B qualify (12 each), C opted out (10), D has too few (3): the community made 37, so all three tiers.</summary>
+    void PrizeHunt()
+    {
+        state = New(40);
+        Hogs(ME, 12);
+        Hogs(B, 12);
+        Hogs(C, 10);
+        state.Store.SetPlaysEvents(C, false);
+        Hogs(D, 3);
+    }
+
+    [Fact]
+    public void TestThePrizesWaitForTheEnd()
+    {
+        PrizeHunt();
+        Assert.Single(state.EventPrizes(true), l => l.Contains("ends at"));
+        Assert.Equal(em0[ME], Em(ME));
+        state.Clock = () => End - 1;
+        Assert.Single(state.EventPrizes(true), l => l.Contains("ends at"));
+    }
+
+    [Fact]
+    public void TestADryRunListsTheAccountsAndWritesNothing()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        var lines = state.EventPrizes(false);
+        Assert.Equal(3, lines.Count);
+        Assert.Contains("hunter: 12: would give 800 em$ and Season Campaign Bronze", lines[0]);
+        Assert.Contains("second: 12: would give 800 em$ and Season Campaign Bronze", lines[1]);
+        Assert.StartsWith("dry run: would give 800 em$ and Season Campaign Bronze to 2 accounts (the community made 37, tiers reached: 3)", lines[2]);
+        Assert.Equal(em0[ME], Em(ME));
+        Assert.Equal(0, (int)state.PublicTrophies(ME, 1)["total"]!);
+        using var con = state.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_prizes"));
+    }
+
+    [Fact]
+    public void TestApplyGivesTheSumOfTheTiersAndOnlyTheHighestLanternOnceToTheQualifiedWhoPlay()
+    {
+        PrizeHunt();
+        state.Clock = () => End + 5;
+        Assert.Equal(3, state.EventPrizes(true).Count);
+        foreach (var account in new[] { ME, B })
+        {
+            Assert.Equal(em0[account] + 800, Em(account));  // 150 + 300 + 350 = 800
+            var trophies = state.PublicTrophies(account, 1);
+            Assert.Equal(1, (int)trophies["total"]!);
+            var row = trophies["rows"]![0]!;
+            Eq("""["Season Campaign Bronze", "season_campaign_bronze"]""", T(row["name"], row["image"]));  // the trophies tab draws the slot trophy-season-campaign-bronze
+            Assert.Contains(state.WalletPage(account, "em", 0), r => (string)r!["summary"]! == "Season community prize" && (double)r["amount"]! == 800);
+        }
+        Assert.Equal(em0[C], Em(C));  // opted out
+        Assert.Equal(em0[D], Em(D));  // 3 is below the qualify count
+        Assert.Equal(0, (int)state.PublicTrophies(D, 1)["total"]!);
+
+        var stored = PrizeRow();
+        Eq($$"""[1, 77, "https://gameserver.test/static/img/trophies/season_campaign_bronze.png", "Season Campaign Bronze", null, null, {{End + 5}}]""",
+           T(stored["id"], stored["trophy_id"], stored["image"], stored["name"], stored["competition_id"], stored["competition_name"], stored["ts"]));
+
+        // a second run gives nothing
+        var again = state.EventPrizes(true);
+        Assert.Single(again);
+        Assert.Contains("to 0 accounts", again[0]);
+        Assert.Equal(em0[ME] + 800, Em(ME));
+        Assert.Equal(1, (int)state.PublicTrophies(ME, 1)["total"]!);
+        using var con = state.Store.Open();
+        Assert.Equal(2L, con.Scalar("SELECT COUNT(*) FROM event_prizes"));
+    }
+
+    [Fact]
+    public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
+    {
+        state = New();  // divisor 20: the tiers are 20, 40 and 60
+        Hogs(ME, 25);
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var stored = PrizeRow().AsObject();
+        Assert.False(stored.ContainsKey("trophy_id"));
+        Assert.Equal("Season Campaign Turquoise", (string)stored["name"]!);
+    }
+
+    [Fact]
+    public void TestWithNoTierReachedNothingIsGiven()
+    {
+        state = New();  // divisor 20: the first tier needs 20
+        Hogs(ME, 6);
+        state.Clock = () => End;
+        Assert.Single(state.EventPrizes(true), l => l.Contains("no prize"));
+        Assert.Equal(em0[ME], Em(ME));
+    }
+
+    // ---- the website's service reads the real reply
+
+    static readonly JsonObject WebCfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
+
+    /// <summary>Sends a service's requests through the loopback server, whatever host they name.</summary>
+    sealed class Via(HttpClient server) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var copy = new HttpRequestMessage(request.Method, request.RequestUri);
+            foreach (var h in request.Headers) copy.Headers.TryAddWithoutValidation(h.Key, h.Value);
+            return server.SendAsync(copy, ct);
+        }
+    }
+
+    [Fact]
+    public async Task TestTheWebsiteReadsTheEventPanelWithItsCampaignBoardAndRewards()
+    {
+        state = New(40, rewards: """[{"text": "15000 gm$"}, {"text": "Test Scope"}, {"text": "Halloween 2026 Mission"}]""");
+        Hogs(ME, 12);
+        Hogs(B, 3);
+        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        var browser = new Resurgence.Services.ServerCookie { Value = state.Store.CreateWebSession(ME, TimeSpan.FromHours(1)), Host = "web.test" };
+        var service = new Resurgence.Services.ServerSeasonalEventsService(new HttpClient(new Via(server.Http)) { BaseAddress = new Uri("http://web.test/") }, browser,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.ServerSeasonalEventsService>.Instance);
+
+        var panel = await service.PanelAsync();
+
+        Assert.NotNull(panel);
+        Assert.Equal("Season", panel.Title);
+        Assert.Equal((Start, DateTimeOffset.FromUnixTimeSeconds(End)), (panel.Start, panel.End));
+        Assert.Equal(("event-season-banner", "event-season-background"), (panel.Banner, panel.Background));
+        var mission = Assert.Single(panel.Missions);
+        Assert.Equal("Personal", mission.Mission.Name);
+        Assert.Equal(
+            new (string, int?, int?, string, string?)[]
+            {
+                ("gm", 15000, null, "15000 gm$", null), ("item", null, 2, "Test Scope", "item-2"), ("trophy", null, null, "Halloween 2026 Mission", "trophy-season-mission"),
+            },
+            mission.Rewards.Select(r => (r.Kind, r.Amount, r.ItemId, r.Name, r.Slot)));
+        var campaign = panel.Campaign!;
+        Assert.Equal((5, 12, true, 15), (campaign.Qualify, campaign.Own, campaign.Qualified, campaign.Community));
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(End), campaign.Ends);
+        Assert.Equal(
+            new (int, int, int, string, bool)[]
+            {
+                (1, 10, 150, "trophy-season-campaign-turquoise", true), (2, 20, 300, "trophy-season-campaign-hematite", false), (3, 30, 350, "trophy-season-campaign-bronze", false),
+            },
+            campaign.Tiers.Select(t => (t.Level, t.Min, t.Em, t.Trophy, t.Reached)));
+        Assert.Equal(1, campaign.Leaderboard.Rank);
+        Assert.Equal(new (int, string, int)[] { (1, "hunter", 12), (2, "second", 3) }, campaign.Leaderboard.Rows.Select(r => (r.Rank, r.Handle, r.Count)));
+    }
+}

@@ -107,6 +107,8 @@ if (builder.Configuration["SERVER_URL"] is { Length: > 0 })
     // the feed's posts: the server's (the pictures are on the site's own domain, which the proxy routes to the server)
     builder.Services.Replace(ServiceDescriptor.Scoped<INewsFeedService>(sp => new ServerNewsFeedService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), "", sp.GetRequiredService<ILogger<ServerNewsFeedService>>())));
     builder.Services.Replace(ServiceDescriptor.Scoped<IRestoreOfferService>(sp => new ServerRestoreOfferService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreOfferService>>())));
+    // the running event's banner on the feed and its window (docs/website.md#seasonal-events)
+    builder.Services.Replace(ServiceDescriptor.Scoped<ISeasonalEventsService>(sp => new ServerSeasonalEventsService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerSeasonalEventsService>>())));
     // the player's avatar and the choices of the settings and the sign-up page are the server's (docs/website.md#avatars); the rest of the account settings is the mock's, and the live site does not offer it
     builder.Services.Replace(ServiceDescriptor.Scoped<IAccountService>(sp => new ServerAccountService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(),
         new MockAccountService(), sp.GetRequiredService<ILogger<ServerAccountService>>())));

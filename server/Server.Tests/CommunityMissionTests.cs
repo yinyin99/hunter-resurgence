@@ -136,7 +136,8 @@ public class CommunityMissionTests : StateTestBase
         Eq($$"""["season", "Season", {{Start.ToUnixTimeSeconds()}}]""", T(panel["name"], panel["title"], panel["start"]));
         Eq("""[["hunter", 2], ["second", 1]]""", JsonNode.Parse(Py.Dumps(new JsonArray([.. panel["contributors"]!.AsArray().Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["count"]!.DeepClone()))]))));
         var mission = panel["missions"]![0]!;
-        Eq("""[1, "Personal", "available", "50 gm$, Test Scope"]""", T(mission["id"], mission["title"], mission["state"], mission["reward"]));
+        Eq("""[1, "Personal", "available", [{"kind": "gm", "amount": 50, "item_id": null, "name": "50 gm$", "slot": null}, {"kind": "item", "amount": null, "item_id": 2, "name": "Test Scope", "slot": "item-2"}]]""",
+           T(mission["id"], mission["title"], mission["state"], mission["rewards"]));
         Eq("[false, false]", new JsonArray([.. mission["objectives"]!.AsArray().Select(o => o!["done"]!.DeepClone())]));
     }
 

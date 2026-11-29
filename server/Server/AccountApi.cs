@@ -412,11 +412,12 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/events/panel", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.EventPanel(account, Lang(ctx)) ?? new JsonObject { ["event"] = null })
+                ? Json(200, state.EventPanel(account, Lang(ctx), site) ?? new JsonObject { ["event"] = null })
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountEventPanel").WithSummary("The running event's panel: community missions, the player's event missions, store items")
-            .WithDescription("For a player who plays seasonal events while an event runs: `{name, title, start, end, community, contributors, missions, items}` (`start` and `end` unix seconds; `community` `[{id, title, progress, target, gm, em}]` "
-                             + "with the divided target, `contributors` the top 10 `[{handle, count}]`, `missions` the player's `[{id, title, state, objectives: [{title, done}], reward}]`, `items` `[{id, name}]`). Otherwise `{event: null}`. Optional query `lang`: the mission texts in that language (`fr`, `pt-BR`), English where it has none.")
+            .WithDescription("For a player who plays seasonal events while an event runs: `{name, title, start, end, community, contributors, missions, items, campaign, banner, background}` (`start` and `end` unix seconds; `community` `[{id, title, progress, target, gm, em}]` "
+                             + "with the divided target, `contributors` the top 10 `[{handle, count}]`, `missions` the player's `[{id, title, state, objectives: [{title, done}], rewards: [{kind: gm|em|item|trophy, amount, item_id, name, slot}]}]`, `items` `[{id, name}]`, "
+                             + "`campaign` `{qualify, own, qualified, community, tiers: [{level, min, em, trophy, reached}], leaderboard: {rank, rows: [{rank, handle, avatar, count}]}, ends}` or null (docs/server.md, Seasonal events), `banner` and `background` the names of the event's picture slots). Otherwise `{event: null}`. Optional query `lang`: the mission texts in that language (`fr`, `pt-BR`), English where it has none.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/events", async (HttpContext ctx) =>

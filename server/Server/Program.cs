@@ -17,6 +17,7 @@ const string AdminUsage = """
     admin faces [--apply] makes every account's face a 3D face of its body's gender (dry run without --apply: prints the counts).
     admin event list | admin event add <name> <start> <end> [--kind seasonal] writes the events log (the periods that changed what a hunt paid or how it was played): a gm$ or mission bonus is written by the server when its setting starts, add a period without a money bonus (a seasonal event) with add;
     <start> and <end> are ISO times, no zone means UTC; list prints one line per event.
+    admin event-prizes [--apply] after the end of the event of settings.json that has a campaign (docs/server.md#seasonal-events): every account that plays events and made at least the campaign's `qualify` of its animals gets the em$ of every tier the community reached and the lantern trophy of the highest one, once. It refuses before the end; without --apply it only lists the accounts, the em$ and the trophy.
     admin sales lists the store sales of settings.json (docs/server.md#store-sales): each sale, then its current and its next period with the items (and bundles) on sale in it and what each costs then, so the picks of a random sale can be read before it starts. Nothing is written.
     admin referral list [--account <id or handle>] lists the recruiters with their code, their recruits (hours and hunterscore since the entry of 'referral' in settings.json, and the state: waiting, qualified over the weekly cap, paid, dropped) and the tiers and Discord milestones reached (docs/server.md#referrals); with --account, that account as recruiter and as recruit. Nothing is written.
     admin referral revoke <recruit: id or handle> drops his entry while the recruiter has not been paid for him (the entry stays on record: he cannot enter another code; paid rewards stay).
@@ -377,6 +378,15 @@ void Admin(string[] a)
         Directory.CreateDirectory(settings.DataDir);
         foreach (var line in RewardEvents.Backfill(new Store(Path.Combine(settings.DataDir, "state.db")), specs, apply)) Console.WriteLine(line);
         Console.WriteLine(apply ? "applied" : "dry run: nothing written; add --apply to write");
+        return;
+    }
+    if (a.Length > 0 && a[0] == "event-prizes")
+    {
+        if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        if (loaded == null) { Die("no recorded connect: nothing to give the prizes from"); return; }
+        foreach (var line in loaded.EventPrizes(a.Contains("--apply"))) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "faces")
