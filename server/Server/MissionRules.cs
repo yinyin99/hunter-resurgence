@@ -146,7 +146,7 @@ public sealed partial class State
         var tests = (r.Tests ?? []).Where(t => !(t.Check == Check.Species && t.Ids is { Count: 1 } && species is not null)).ToArray();
         var zone = r.Zone is { } z ? $"{(z.Point is { } p ? $"{Num(Math.Round(p.X, 3))},{Num(Math.Round(p.Z, 3))}" : "-")}/{Ids(z.Reserves)}/{string.Join(',', z.Places.Order(StringComparer.Ordinal))}" : "-";  // a point from a title in thousands of metres carries float noise below a millimetre: printed rounded
         var arrive = r.Kind == Kind.Arrive;  // an arrival is met by its place: no species or gender
-        return string.Join('|', r.Kind, !arrive ? species?.ToString(CultureInfo.InvariantCulture) ?? "-" : "-", !arrive ? r.Gender?.ToString(CultureInfo.InvariantCulture) ?? "-" : "-", r.Ordered, r.After?.ToString(CultureInfo.InvariantCulture) ?? "-", r.Together, r.Unknown, zone,
+        return string.Join('|', r.Kind, !arrive ? species?.ToString(CultureInfo.InvariantCulture) ?? "-" : "-", !arrive ? r.Gender?.ToString(CultureInfo.InvariantCulture) ?? "-" : "-", r.Ordered, r.After?.ToString(CultureInfo.InvariantCulture) ?? "-", r.Together, r.Asks, r.Unknown, zone,
             r.Kind == Kind.Arrive && !tests.Any(t => t.Check == Check.Place) ? r.Text : "-", string.Join(';', tests.Select(Of).Order(StringComparer.Ordinal)));
     }
 

@@ -453,7 +453,7 @@ public class MpHarvestMissionTests : MissionTestBase
 }
 
 /// <summary>A harvest of an animal another member shot also finishes the harvester's mission objectives worded `Harvest ...`, judged on the shooter's hit (#1041); nothing else of it is the harvester's,
-/// his daily mission included.</summary>
+/// his daily mission included. The shooter keeps the kill and the objectives that do not ask for a harvest, but his objectives that do are not finished by it (#1124), when it is made or when the missions are checked again.</summary>
 public class MpHarvesterObjectiveTests : MissionTestBase
 {
     const long HOST = 11, GUEST = 12, THIRD = 13;
@@ -473,9 +473,11 @@ public class MpHarvesterObjectiveTests : MissionTestBase
           "templates": [{"id": 11, "difficulty": 1, "title": "Harvest a Test Deer", "giver": {"id": 15, "alias": "TEST_GIVER"}, "objectives": ["Harvest a Test Deer"]}]}}
         """);
 
-    public MpHarvesterObjectiveTests()
+    public MpHarvesterObjectiveTests() => Setup(Catalogue(Titles), "mp.db");
+
+    void Setup(string catalogue, string file)
     {
-        state = New("mp.db", Catalogue(Titles), facts: Daily);
+        state = New(file, catalogue, facts: Daily);
         foreach (var (id, handle) in new[] { (HOST, "host"), (GUEST, "guest"), (THIRD, "third") })
             state.CreateAccount(id, handle);
         state.HostGame(HOST, "host-session", Encoding.UTF8.GetBytes($"{Start}&name=Camp&max_players=3"));
@@ -518,8 +520,64 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Assert.StartsWith("would reopen 0 objectives", state.RollbackMissions(apply: false, only: HOST).Last());
 
         Assert.DoesNotContain(Beat(GUEST), u => Py.Eq(u!["update"], 6));  // the shooter's game never opened a screen for it
-        Assert.Equal(("1,2,3,4,5,6", 1L), (Completed(GUEST), Kills(GUEST)));  // the shooter's as before
-        Assert.Equal(guest + 60 + KillGm(GUEST), Gm(account: GUEST));  // six rewards, and the kill's gm$ (this deer's css rounds to none)
+        Assert.Equal(("2,3", 1L), (Completed(GUEST), Kills(GUEST)));  // the shooter's kill and take, not the harvests the host made of the animal (#1124)
+        Assert.Equal(guest + 20 + KillGm(GUEST), Gm(account: GUEST));  // two rewards, and the kill's gm$ (this deer's css rounds to none)
+    }
+
+    [Fact]
+    public void TestTheShooterKeepsHisKillObjectivesAndGetsNoHarvestObjectiveEvenWhenTheMissionsAreCheckedAgain()
+    {
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Beat(GUEST);
+        Assert.Equal(("1,4,5,6", "2,3"), (Completed(HOST), Completed(GUEST)));  // the harvests are the host's, the kill and the take the guest's
+        Assert.Equal(0, state.ConfirmMissions());  // a restart finishes nothing late: the guest's stored harvest of it is the host's pick
+        Assert.StartsWith("would reopen 0 objectives", state.RollbackMissions(apply: false, only: GUEST).Last());
+        Assert.Equal(("2,3", "1,4,5,6"), (Completed(GUEST), Completed(HOST)));
+    }
+
+    [Fact]
+    public void TestAShooterWhoSkinsHisOwnAnimalFinishesHisHarvestAndKillObjectives()
+    {
+        Beat(GUEST, Shot(1));
+        Assert.Equal(("1,2,3,4,5,6", 1L, ""), (Completed(GUEST), Kills(GUEST), Completed(HOST)));
+        Assert.Equal(0, state.ConfirmMissions());
+    }
+
+    [Fact]
+    public void TestAnAnimalThePickerSkinsIsOneOfHisHarvestsForHisSecondHarvestObjective()
+    {
+        Setup("""
+            {"missions": [{"id": 1, "title": "Pair", "dependencies": [], "rewards": [{"text": "10 gm$"}], "objectives": [{"id": 0, "title": "Harvest a Test Deer"}, {"id": 1, "title": "Harvest a second Test Deer"}]}]}
+            """, "second.db");
+        Beat(HOST, Shot(2));  // the host's own deer: the first objective
+        Assert.Equal("", Completed(HOST));
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));  // the guest's deer, skinned by the host: the second
+        Assert.Equal("1", Completed(HOST));
+        Beat(GUEST);
+        Assert.Equal("[]", Scalar(GUEST, "SELECT objectives FROM missions WHERE account_id = $a AND mission_id = 1"));  // the same animal finishes no harvest objective of the shooter's: none of his two is done
+    }
+
+    [Fact]
+    public void TestTheShootersDailyMissionStillCountsAPickedHarvest()
+    {
+        state.DailyActivate(GUEST);
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Assert.True(Daily17(Beat(GUEST)));  // "Harvest a Test Deer" of the day is the shooter's, as the issue says
+    }
+
+    [Fact]
+    public void TestAHarvestStoredBeforeThePickedColumnStillCountsForTheShooterAsBefore()
+    {
+        Beat(GUEST, Shot(1)[..2]);
+        Beat(HOST, Shot(1, hits: 0));
+        Assert.Equal("2,3", Completed(GUEST));
+        using (var con = state.Store.Open(GUEST))
+            con.Exec("UPDATE events SET picked = NULL WHERE account_id = $a AND event = 3");  // a row of the shooter's made before the column: no pick is known
+        Assert.NotEqual(0, state.ConfirmMissions());  // the credits it had given stay as they were: his harvest objectives are met by it, as they were
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));
     }
 
     [Fact]
@@ -529,7 +587,7 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Beat(HOST, Shot(1, hits: 0));
         Assert.Equal("4,5,6", Completed(HOST));
         Beat(GUEST);
-        Assert.Equal("2,3,4,5,6", Completed(GUEST));
+        Assert.Equal("2,3", Completed(GUEST));  // the kill and the take, not the harvests (#1124)
     }
 
     [Fact]
@@ -541,7 +599,19 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Beat(GUEST, Shot(1)[..2]);
         Beat(HOST, Shot(1, hits: 0));  // a second deer within 5 minutes, but the guest's
         Assert.Equal("1,2,3,4,5,6", Completed(HOST));
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));  // the host's pick is not the guest's second harvest (#1124)
+        Beat(GUEST, Shot(4));  // his own second deer within 5 minutes
         Assert.Equal("1,2,3,4,5,6,7", Completed(GUEST));  // the sequence is the shooter's
+    }
+
+    [Fact]
+    public void TestAHarvestTheShooterDidNotMakeIsNoStepOfHisHarvestSequence()
+    {
+        Beat(GUEST, Shot(1)[..2]);  // the guest shoots, the host skins it
+        Beat(HOST, Shot(1, hits: 0));
+        Beat(GUEST, Shot(2));  // then the guest's own deer, within 5 minutes: his first harvest, with the host's pick not counted
+        Assert.Equal("1,2,3,4,5,6", Completed(GUEST));  // not "Harvest two Test Deer within 5 minutes"
+        Assert.Equal(0, state.ConfirmMissions());  // nor late, when the missions are checked again
     }
 
     [Fact]
@@ -580,5 +650,37 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         var updates = Beat(THIRD, Shot(1));
         Assert.Equal(("1,2,3,4,5,6", 1L), (Completed(THIRD), Kills(THIRD)));
         Assert.True(Daily17(updates));
+    }
+}
+
+/// <summary>`events.picked` (schema 53, #1124) is added at start to a database that lacks it, whatever its schema number says.</summary>
+public class EventsPickedColumnTests : StateTestBase
+{
+    [Fact]
+    public void TestADatabaseWithoutThePickedColumnGetsItAtStartAndKeepsItsEvents()
+    {
+        var file = Path.Combine(tmp, "picked.db");
+        var store = new Store(file);
+        store.CreateAccount(7, "someone", new JsonObject());
+        using (var mine = store.Open(7))
+            mine.Exec("INSERT INTO events (account_id, event, body, ts) VALUES ($a, 3, '{}', 1.0)");
+        using (var con = store.Open())
+        {
+            con.Exec("ALTER TABLE events DROP COLUMN picked");  // user_version stays at Store.Version, as when another branch's schema 53 made the database
+            Assert.Equal((long)Store.Version, con.Scalar("PRAGMA user_version"));
+        }
+        var check = new Store(file);
+        using var c2 = check.Open();
+        Assert.Equal(1L, c2.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'"));
+        Assert.Equal("picked", c2.Scalar("SELECT name FROM pragma_table_info('events') ORDER BY cid DESC LIMIT 1"));  // last, as in a new database
+        using var c3 = check.Open(7);
+        Assert.Equal((1L, (long?)null), ((long)c3.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a")!, c3.Scalar("SELECT picked FROM events WHERE account_id = $a") as long?));
+    }
+
+    [Fact]
+    public void TestANewDatabaseHasThePickedColumnLast()
+    {
+        using var con = new Store(Path.Combine(tmp, "new.db")).Open();
+        Assert.Equal("picked", con.Scalar("SELECT name FROM pragma_table_info('events') ORDER BY cid DESC LIMIT 1"));
     }
 }

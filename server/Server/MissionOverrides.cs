@@ -93,7 +93,7 @@ public sealed partial class State
                         Text = stated.Tests is { Length: > 0 } ? stated.Text : title.Text,
                     };
                 }
-                m.Objectives[i] = m.Objectives[i] with { Rule = rule };
+                m.Objectives[i] = m.Objectives[i] with { Rule = rule with { Asks = m.Objectives[i].Rule.Asks } };
                 if (undone)
                     unordered.Add((mission, objective));
                 overridden.Add((mission, objective));
