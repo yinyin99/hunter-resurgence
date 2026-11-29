@@ -1,4 +1,5 @@
-// Applies `harvest_gm_bonus`, `store_sales` and `referral` of settings.json again when the file changes, so the operator schedules a bonus or a sale, or sets a referral reward, without a restart (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals).
+// Applies `harvest_gm_bonus`, `store_sales`, `referral` and `game_direct` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, or turns direct mode on or off, without a restart
+// (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit).
 // It polls the file's time and size instead of a FileSystemWatcher: the server's container has the folder bind-mounted, and an editor that replaces the file (a new inode)
 // or a mount that does not carry change notifications would leave a watcher blind, where a stat every few seconds cannot miss it.
 using System.Text.Json;
@@ -6,14 +7,14 @@ using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
 
-public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, JsonNode? loadedSales = null, JsonNode? loadedReferral = null)
+public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, JsonNode? loadedSales = null, JsonNode? loadedReferral = null, string? directHost = null)
 {
     public static readonly TimeSpan Every = TimeSpan.FromSeconds(5);
 
     public Action<string> Log { get; set; } = Console.WriteLine;
 
     (DateTime Time, long Length)? seen;  // none yet: the first look reads the file, so an edit made during the start is not missed
-    string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString();
+    string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false";
     string? lastError;
 
     static (DateTime, long)? Stamp(string file) => new FileInfo(file) is { Exists: true } f ? (f.LastWriteTimeUtc, f.Length) : null;
@@ -30,6 +31,9 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             Apply("harvest_gm_bonus", "bonuses", () => Settings.ParseHarvestGmBonus(root["harvest_gm_bonus"], (long)state.Clock()), state.LoadHarvestGmBonuses, ref applied);
             Apply("store_sales", "sales", () => Settings.ParseStoreSales(root["store_sales"]), n => { foreach (var line in state.LoadStoreSales(n)) Log(line); }, ref appliedSales);
             Apply("referral", "referral settings", () => Settings.ParseReferral(root["referral"]), state.LoadReferral, ref appliedReferral);
+            Apply("game_direct", "direct mode settings", () => JsonValue.Create(Settings.ParseGameDirect(root)), n => state.GameDirect = (bool)n!, ref appliedDirect,
+                n => (bool)n! && directHost is null ? $"game_direct: on in {file}, but game_direct_host is not in force: direct mode stays off until a restart"
+                    : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)
@@ -45,7 +49,8 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
         }
     }
 
-    void Apply(string key, string what, Func<JsonNode?> read, Action<JsonNode?> load, ref string? inForce)
+    /// <summary>said: the line logged when the setting is applied; default: how many entries were read.</summary>
+    void Apply(string key, string what, Func<JsonNode?> read, Action<JsonNode?> load, ref string? inForce, Func<JsonNode?, string>? said = null)
     {
         try
         {
@@ -53,7 +58,7 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             if (node?.ToJsonString() == inForce) return;  // else another setting changed
             load(node);
             inForce = node?.ToJsonString();
-            Log($"{key}: {(node as JsonArray)?.Count ?? (node is null ? 0 : 1)} read from {file}");
+            Log(said?.Invoke(node) ?? $"{key}: {(node as JsonArray)?.Count ?? (node is null ? 0 : 1)} read from {file}");
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)
         {

@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.Http.Features;
 namespace Resurgence.Server;
 
 /// <summary>A game request: method, lowercase host without port, raw path and query (not percent-decoded: recorded
-/// replies are keyed by the raw URL), headers and body. Ip: the address it came from (a trusted proxy's `X-Forwarded-For` counts), null if unknown.</summary>
-public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null)
+/// replies are keyed by the raw URL), headers and body. Ip: the address it came from (a trusted proxy's `X-Forwarded-For` counts), null if unknown.
+/// DirectHost: the name the client used when it was `game_direct_host` (Host is then `game_web_host`'s, or the host the path mapping moved it to; <see cref="Server.DirectHost"/>), else null.</summary>
+public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null)
 {
     public const string IpKey = "client_ip";
 
@@ -28,7 +29,8 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
         var q = target.IndexOf('?');
         var headers = ctx.Request.Headers;
         var req = new Req(ctx.Request.Method, host, q < 0 ? target : target[..q], q < 0 ? "" : target[(q + 1)..],
-                          k => headers.TryGetValue(k, out var v) && v.Count > 0 ? v[0] : null, body.ToArray(), ctx.Request.IsHttps, ctx.Items[IpKey] as string);
+                          k => headers.TryGetValue(k, out var v) && v.Count > 0 ? v[0] : null, body.ToArray(), ctx.Request.IsHttps, ctx.Items[IpKey] as string,
+                          (ctx.Items[Server.DirectHost.Key] as Server.DirectHost)?.Name);
         ctx.Items[typeof(Req)] = req;
         return req;
     }
@@ -61,19 +63,20 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
     public async Task ExecuteAsync(HttpContext ctx)
     {
         var req = await Req.ReadAsync(ctx);
-        ctx.RequestServices.GetRequiredService<RequestLog>().Write(req, this);
+        var reply = ctx.Items[DirectHost.Key] is DirectHost direct ? direct.Rewrite(this) : this;  // a reply to the direct host names it, never the canonical one
+        ctx.RequestServices.GetRequiredService<RequestLog>().Write(req, reply);
         var response = ctx.Response;
-        response.StatusCode = Status;
-        foreach (var (name, value) in Headers)
+        response.StatusCode = reply.Status;
+        foreach (var (name, value) in reply.Headers)
             response.Headers.Append(name, value);
         // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
         if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
             response.Headers.AccessControlAllowOrigin = req.Header("Origin");
-        if (Status == 204)
+        if (reply.Status == 204)
             return;
-        response.ContentLength = Body.Length;
+        response.ContentLength = reply.Body.Length;
         if (!HttpMethods.IsHead(req.Method))
-            await response.Body.WriteAsync(Body);
+            await response.Body.WriteAsync(reply.Body);
     }
 }
 
@@ -85,7 +88,7 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
 {
     readonly Lock gate = new();
 
-    /// <summary>Every reply as the handlers built it, before it is written (coverage and tests read these).</summary>
+    /// <summary>Every reply as it is written: as the handlers built it, named for the direct host when the request was (coverage and tests read these).</summary>
     public event Action<Req, Reply>? Replied;
 
     public void Write(Req r, Reply reply)
@@ -122,7 +125,8 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         lock (gate)
         {
             if (show)
-                Console.WriteLine($"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + (r.Path == Replay.CONNECT ? $" {reply.Body.Length} bytes" : ""));  // a connect's size: the game that cannot read its reply says so only as a parse failure (#1052)
+                Console.WriteLine($"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + (r.Path == Replay.CONNECT ? $" {reply.Body.Length} bytes" : "")  // a connect's size: the game that cannot read its reply says so only as a parse failure (#1052)
+                                  + (r.DirectHost is { } direct ? " via " + direct : ""));  // the game that reached the direct host, told apart from the forwarded one
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)

@@ -140,4 +140,37 @@ public class GmBonusWatchTests : StateTestBase
         watch.Check();
         Assert.Equal([2.0, 2, 1], new[] { at, until - 1, until }.Select(t => state.GmAt(t).Multiplier));
     }
+
+    [Fact]
+    public void TheDirectModeSwitchIsReadAgainAndAWrongValueKeepsTheOneInForce()
+    {
+        var watch = Start(0);
+        watch = new GmBonusWatch(state, SettingsFile, null, directHost: "play.site.test") { Log = log.Add };
+        Assert.False(state.GameDirect);
+        Write("""{"game_direct_host": "play.site.test", "game_direct": true}""");
+        watch.Check();
+        Assert.True(state.GameDirect);
+        Assert.Equal($"game_direct: direct mode on, read from {SettingsFile}", Assert.Single(log));
+        foreach (var wrong in new[] { """{"game_direct": true}""", """{"game_direct_host": "play.site.test", "game_direct": "off"}""" })
+        {
+            Write(wrong);
+            watch.Check();
+            Assert.True(state.GameDirect);
+        }
+        Assert.Equal(3, log.Count);
+        Assert.All(log.Skip(1), line => Assert.StartsWith("game_direct: not applied", line));
+        Write("""{"game_direct_host": "play.site.test"}""");  // left out: off
+        watch.Check();
+        Assert.False(state.GameDirect);
+        Assert.Equal($"game_direct: direct mode off, read from {SettingsFile}", log[^1]);
+    }
+
+    [Fact]
+    public void TheSwitchTurnedOnWithoutTheHostInForceSaysDirectModeStaysOffUntilARestart()
+    {
+        var watch = Start(0);  // started without game_direct_host
+        Write("""{"game_direct_host": "play.site.test", "game_direct": true}""");
+        watch.Check();
+        Assert.Equal($"game_direct: on in {SettingsFile}, but game_direct_host is not in force: direct mode stays off until a restart", Assert.Single(log));
+    }
 }

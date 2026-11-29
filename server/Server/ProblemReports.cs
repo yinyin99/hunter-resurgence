@@ -14,7 +14,7 @@ public sealed class ProblemReports(State state, string dataDir)
 {
     public const long MaxBytes = 6L << 20;
     public const int PerDay = 5, KeepDays = 30;
-    public static readonly string[] Triggers = ["manual", "short", "exitcode", "nowindow"];
+    public static readonly string[] Triggers = ["manual", "short", "exitcode", "nowindow", "patch"];
 
     /// <summary>Called with the account, handle, reference, trigger and size in bytes when a new report is kept (the server sets it to <see cref="Alerts.ProblemReport"/> on the review webhook).</summary>
     public Action<long, string, string, string, long> Alert { get; init; } = (_, _, _, _, _) => { };

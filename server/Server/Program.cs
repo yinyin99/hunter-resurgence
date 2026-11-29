@@ -146,7 +146,16 @@ switch (cmd)
         if (words.Count is not (2 or 3)) Die("usage: backup <folder> [keep, default 7]");
         DbBackup.Run(settings.DataDir, words[1], words.Count == 3 ? int.Parse(words[2], CultureInfo.InvariantCulture) : 7);
         break;
-    default: Die($"unknown command {cmd}: serve | admin | import | review | claim | coverage | backup | mission-texts"); break;
+    case "check-hosts":  // docs/server.md#the-game-without-the-player-kit
+    {
+        List<string> allow = [];
+        for (var i = 1; i < words.Count; i++)
+            if (words[i] == "--allow" && i + 1 < words.Count) allow.Add(words[++i]);
+            else Die("usage: check-hosts [--allow <host name or source>]...");
+        var db = Path.Combine(settings.DataDir, "state.db");
+        return CheckHosts.Run(new Replay.Game(Table(out _), settings.Cfg, null, settings.MirrorDir), File.Exists(db) ? db : null, allow, Console.Out);  // read-only: safe beside a running server
+    }
+    default: Die($"unknown command {cmd}: serve | admin | import | review | claim | coverage | backup | check-hosts | mission-texts"); break;
 }
 return 0;
 
@@ -936,13 +945,14 @@ async Task Serve()
             }
         });
         Console.WriteLine("listening on " + string.Join(", ", settings.Listeners.Select(l => $"{(l.Cert is null ? "http" : "https")}://{l.Address}:{l.Port}{(l.Admin ? " (admin)" : "")}")));
+        if (DirectHost.StartLine(settings.Cfg) is { } direct) Console.WriteLine(direct);  // docs/server.md#the-game-without-the-player-kit
         // the leaderboards are computed in the background at the start and again before they expire: no request waits for a cold board
         if (state is { Online: true })
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => state.KeepBoardsWarm(State.BoardRefresh, app.Lifetime.ApplicationStopping)));
         if (state is not null)
         {
             state.LiveReferrals = true;  // the settings are loaded and the start pass is over: a recruit's progress now settles his recruiter's rewards (Referrals.cs)
-            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"]);
+            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
         await app.RunAsync();

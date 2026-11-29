@@ -47,6 +47,8 @@ public sealed class Settings
         foreach (var key in Replay.HostKeys)
             cfg[key] = Text(root, key) ?? (key is "web_host" or "game_web_host" ? throw new InvalidDataException($"{key}: missing") : key[..^"_host".Length] + ".invalid");
         cfg["nat_host"] = Text(root, "nat_host");  // optional: the punch-through server's name (Install.PtServer)
+        cfg["game_direct_host"] = GameDirectHost(root, cfg);  // optional: the project's public name the patched game talks to (DirectHost.cs); unset: no such host
+        cfg["game_direct"] = ParseGameDirect(root);  // whether GET /stats/game announces it, read again by GmBonusWatch
         cfg["geoip_file"] = Text(root, "geoip_file") is { } geoip ? Path.GetFullPath(geoip, baseDir) : null;  // optional: the offline city-level IP database (MMDB) behind the multiplayer list's distance dots (HostDistance.cs); unset or missing: no dots
         cfg["install_dir"] = Path_("install_dir");
         // true: a request that no token resolves is the local account's (a player's own PC); false: a community server refuses it
@@ -204,6 +206,31 @@ public sealed class Settings
         }
         return parsed as JsonObject ?? throw new InvalidDataException($"{path}: not a JSON object");  // valid JSON that is no object (`[]`, `2`, `null`) is a wrong file too
     }
+
+    /// <summary>`game_direct_host`: a lower-case DNS name with a dot, 1 to 127 letters, digits, dots and hyphens, that the game accepts (no `dev` or `beta`, no `map_host` in it) and that is no other host of the settings; absent: null.</summary>
+    static string? GameDirectHost(JsonObject root, JsonObject cfg)
+    {
+        if (Text(root, "game_direct_host") is not { } name) return null;
+        if (name.Length > 127 || !name.Contains('.') || name.Split('.').Any(label => label.Length == 0) || !name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '.' or '-')
+            || Uri.CheckHostName(name) != UriHostNameType.Dns)
+            throw new InvalidDataException("game_direct_host: a lower-case DNS name with a dot, at most 127 letters, digits, dots and hyphens");
+        if (name.Contains("dev", StringComparison.Ordinal) || name.Contains("beta", StringComparison.Ordinal))
+            throw new InvalidDataException("game_direct_host: must not contain dev or beta (the game turns to its developer mode on them)");
+        if (name.Contains(((string)cfg["map_host"]!).ToLowerInvariant(), StringComparison.Ordinal))
+            throw new InvalidDataException("game_direct_host: must not contain map_host (the game's browser answers any address holding it from its own files)");
+        foreach (var key in Replay.HostKeys.Append("nat_host"))
+            if ((string?)cfg[key] is { } other && other.Equals(name, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"game_direct_host: must differ from {key}");
+        return name;
+    }
+
+    /// <summary>`game_direct`: true or false (absent: false); true needs `game_direct_host`. Read at the start and again by <see cref="GmBonusWatch"/>; InvalidDataException says what is wrong.</summary>
+    public static bool ParseGameDirect(JsonObject root) => root["game_direct"] switch
+    {
+        null => false,
+        JsonValue v when v.TryGetValue<bool>(out var on) => on && Text(root, "game_direct_host") is null ? throw new InvalidDataException("game_direct: true needs game_direct_host") : on,
+        _ => throw new InvalidDataException("game_direct: true or false"),
+    };
 
     /// <summary>`referral`: checked as <see cref="ReferralConfig.Parse"/> does (InvalidDataException says what is wrong; the item ids are checked by <see cref="State.LoadReferral"/>); returns the setting as it is, absent: null.</summary>
     public static JsonNode? ParseReferral(JsonNode? node)

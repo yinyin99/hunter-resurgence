@@ -86,6 +86,16 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAReportOfTheHostPatchIsStoredAndAnUnknownTriggerIsStillRefused()
+    {
+        var (reply, body) = await Send(Zip(), "patch");
+        Assert.Equal(200, reply.Status);
+        var note = JsonNode.Parse(File.ReadAllText(Path.Combine(Dir(player), (string)body["reference"]! + ".json")))!;
+        Assert.Equal("patch", (string)note["trigger"]!);
+        Assert.Equal(400, (await Send(Zip("other.txt"), "patches")).Reply.Status);
+    }
+
+    [Fact]
     public async Task TestABodyOver6MiBIs413AndLeavesNothing()
     {
         Assert.Equal(413, (await Send(new byte[(6 << 20) + 1])).Reply.Status);

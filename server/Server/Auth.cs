@@ -196,7 +196,8 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
 
     static string Rand(int bytes = 16) => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(bytes));
 
-    static string Origin(Req r) => "https://" + r.Host;
+    /// <summary>This request's own origin: the host the client named (the direct host's for a page loaded from it).</summary>
+    static string Origin(Req r) => "https://" + (r.DirectHost ?? r.Host);
 
     static string ReturnTo(Req r, string login) => Origin(r) + "/auth/steam/return?login=" + login;
 
