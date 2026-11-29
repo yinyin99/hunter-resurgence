@@ -1493,6 +1493,7 @@ When the game fails on a player's PC the launcher builds one zip (its contents: 
 | `short` | The game ran less than 60 s |
 | `exitcode` | The game's exit code was not 0 |
 | `nowindow` | No visible game window was ever seen |
+| `patch` | The launcher could not point the game at the server: its host patch refused a game file |
 
 | Reply | When |
 |---|---|
@@ -1620,7 +1621,7 @@ Every alert to `review_webhook` and `signup_webhook` is plain text (no embeds) i
 | `📦 Backup waiting for review` | review | `id`, `handle`, `account`, `backup user id`, `steam`, `run: review list` |
 | `📜 Claim waiting for review` | review | `claim` (`c<id>`), `handle`, `account`, `archived id`, `hunterscore`, `steam`, `backup restored` (only when the account has a restore of its own backup), `earlier ban` (only when the Steam id was banned before), `run: review list` |
 | `⛔ Upload refused` | review | `handle`, `account`, `steam`, `reason`, `kept` (`r<account id>-<8 hex>`) |
-| `🩺 Problem report` | review | `handle`, `account`, `reference`, `trigger` (`manual`, `short`, `exitcode`, `nowindow`), `size` |
+| `🩺 Problem report` | review | `handle`, `account`, `reference`, `trigger` (`manual`, `short`, `exitcode`, `nowindow`, `patch`), `size` |
 | `🚨 Read limit hit` | review | `handle`, `account`, `limits` (the three caps of [Read limits](#read-limits)); at most one an hour per account |
 | `🚫 Banned Steam id tried to sign in` | review | `steam id`, `steam`, `account` (when there is one), `route` (`web`, `launcher link`, `app`), `attempts` (when the Steam id has a ban row), `time`; one for the first attempt and one after an hour without one |
 | `🆕 New account` | signup | `handle`, `account`, `steam`, `archived` (the claimed handle and its hunterscore, when the sign-up came with a claim), `outcome` (`fresh start`, `claim restored`, `claim waiting for review` or `claim refused (<kind>)`) |

@@ -84,7 +84,7 @@ public static class Alerts
     /// <summary>A zip's size for an alert: KiB below 1 MiB, else MiB with one decimal.</summary>
     static string Size(long bytes) => bytes < 1 << 20 ? $"{(bytes + 1023) / 1024} KiB" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes / 1048576.0:0.0} MiB");
 
-    /// <summary>A problem report arrived (review channel): who sent it, its reference, what started it and its size. `trigger` is manual, short, exitcode or nowindow.</summary>
+    /// <summary>A problem report arrived (review channel): who sent it, its reference, what started it and its size. `trigger` is manual, short, exitcode, nowindow or patch.</summary>
     public static void ProblemReport(JsonObject cfg, long account, string handle, string reference, string trigger, long bytes, HttpClient? http = null) =>
         Review(cfg, Text("\U0001FA7A", "Problem report", null,
             ("handle", Handle(handle)), ("account", account), ("reference", $"`{Name(reference)}`"), ("trigger", Name(trigger)), ("size", Size(bytes))), http);
