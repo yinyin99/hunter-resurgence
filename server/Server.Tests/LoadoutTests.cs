@@ -7,6 +7,7 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>Loadouts: read and saved through the real HTTP pipeline on both hosts of the current build, put on at a launch, and made by a purchase.</summary>
+[Collection("ProcessState")]  // a test captures the console, which every log line goes to
 public class LoadoutTests : StateTestBase, IAsyncLifetime
 {
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
@@ -245,6 +246,83 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
         Assert.Equal("", Rows(7));  // a file that is not a list
         using var check = migrated.Open();
         Assert.Equal((long)Store.Version, check.Scalar("PRAGMA user_version"));
+    }
+
+    /// <summary>What the server prints while <paramref name="act"/> runs, trimmed.</summary>
+    static async Task<string> Logged(Func<Task> act)
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try { await act(); }
+        finally { Console.SetOut(old); }
+        return output.ToString().Trim();
+    }
+
+    static string Counts(int entries, int weapons = 0, int scopes = 0, int ammunition = 0, int gear = 0, int backpack = 0, int dog = 0, int clothing = 0) =>
+        $"entries {entries} (weapons {weapons}, scopes {scopes}, ammunition {ammunition}, gear {gear}, backpack {backpack}, dog {dog}, clothing {clothing})";
+
+    [Fact]
+    public async Task TestASaveOfEveryEquippedItemIsStoredReadBackInOrderAndPutOnAtALaunch()
+    {
+        state.GrantItems(OWNER, 811);
+        var id = Ids(OWNER)[0];
+        // (guid, item, slot): the clothing, the three weapons, scopes and ammunition, two backpack items; the dog (guid 304) is the owner's own row
+        (long Guid, long Item, long Slot)[] rows =
+        [
+            (401, 286, 18), (402, 287, 19), (403, 288, 20), (404, 289, 21), (405, 290, 22), (406, 175, 24), (407, 763, 33), (408, 1128, 34),
+            (301, 5, 2), (409, 6, 3), (410, 7, 4), (303, 2, 5), (411, 3, 6), (412, 4, 7), (307, 15, 8), (413, 16, 9), (414, 17, 10), (415, 20, 1), (416, 21, 1), (304, 700, 29),
+        ];
+        using (var con = state.Store.Open(OWNER))
+        {
+            con.Begin();
+            foreach (var (guid, item, _) in rows.Where(r => r.Guid >= 400))
+                PlayerRows.AddItem(con, guid, item, 0, null, new JsonObject());
+            con.Commit();
+        }
+        var entries = rows.Select(r => "{\"slot_id\": " + r.Slot + ", \"item_id\": " + r.Item + (r.Item == 700 ? ", \"item_guid\": " + r.Guid : "") + "}").ToArray();
+
+        Reply? reply = null;
+        var line = await Logged(async () => reply = await Call("PUT", Web, $"/v1/game/user/loadout/{id}?locale=en_US", owner, Items(entries), "application/json; charset=UTF-8"));
+        Assert.Equal(("state", 200), (reply!.Source, reply.Status));
+        Assert.Equal($"loadout save: account {OWNER} loadout {id} 200 " + Counts(20, weapons: 3, scopes: 3, ammunition: 3, backpack: 2, dog: 1, clothing: 5), line);
+        Assert.DoesNotContain("owner", line);  // no handle
+
+        var stored = (await Read(Web, "/v1/game/user/loadout?locale=en_US", owner))[0]!["items"]!.AsArray();
+        Assert.Equal(rows.Select(r => (r.Slot, r.Item)), stored.Select(e => ((long)e!["slot_id"]!, (long)e["item_id"]!)));  // every entry, in the order sent
+        Assert.Equal(304L, (long)stored[^1]!["item_guid"]!);
+
+        state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes($"start=100&reserve=2&loadout_id={id}"));
+        var slotOf = state.Inventory(OWNER).ToDictionary(i => long.Parse(i!["guid"]!.ToString()), i => long.Parse(i!["slot"]!.ToString()));  // the inventory sends its guids as text
+        Assert.Equal(rows.Select(r => (r.Guid, r.Slot)), rows.Select(r => (r.Guid, slotOf[r.Guid])));
+    }
+
+    [Fact]
+    public async Task TestEverySaveIsOneLogLineWithItsOutcomeAndSlotGroups()
+    {
+        state.GrantItems(OWNER, 811);
+        var id = Ids(OWNER)[0];
+        var many = string.Join(", ", Enumerable.Repeat("""{"slot_id": 3, "item_id": 5}""", 201));
+        (string Body, long Loadout, string Outcome, string Counts)[] cases =
+        [
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 3, "item_id": 5}, {"slot_id": 35, "item_id": 5}, {"slot_id": 11, "item_id": 5}, {"slot_id": 32, "item_id": 5}, {"slot_id": 24, "item_id": 5}]}""", id,
+             "200", Counts(5, weapons: 1, gear: 1, backpack: 1, dog: 1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 3, "item_id": 5}]}""", 99999, "404", Counts(1, weapons: 1)),
+            ("""{"name": "x", "color": 1, "items": [{"slot_id": 3, "item_id": 5}]}""", id, "400 name", Counts(1, weapons: 1)),
+            ("""{"name": "ok", "color": 12, "items": [{"slot_id": 18, "item_id": 5}]}""", id, "400 colour", Counts(1, clothing: 1)),
+            ("""{"name": "ok", "color": 1, "items": {}}""", id, "400 items count", Counts(0)),
+            ($$"""{"name": "ok", "color": 1, "items": [{{many}}]}""", id, "400 items count", Counts(201, weapons: 201)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 23, "item_id": 5}]}""", id, "400 slot", Counts(1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 0, "item_id": 5}]}""", id, "400 slot", Counts(1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 18, "item_id": 0}]}""", id, "400 item_id", Counts(1, clothing: 1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 29, "item_id": 700, "item_guid": "x"}]}""", id, "400 item_guid", Counts(1, dog: 1)),
+            ("""{"name": "ok", "color": 1, "items": [5]}""", id, "400 item", Counts(1)),
+            ("not json", id, "400 body", Counts(0)),
+        ];
+        foreach (var (body, loadout, outcome, counts) in cases)
+        {
+            var line = await Logged(() => { state.SaveLoadout(OWNER, loadout, Encoding.UTF8.GetBytes(body)); return Task.CompletedTask; });
+            Assert.Equal($"loadout save: account {OWNER} loadout {loadout} {outcome} {counts}", line);
+        }
     }
 
     // ---- at a launch
