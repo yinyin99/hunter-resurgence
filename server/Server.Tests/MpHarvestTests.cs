@@ -662,9 +662,10 @@ public class EventsPickedColumnTests : StateTestBase
         var file = Path.Combine(tmp, "picked.db");
         var store = new Store(file);
         store.CreateAccount(7, "someone", new JsonObject());
+        using (var mine = store.Open(7))
+            mine.Exec("INSERT INTO events (account_id, event, body, ts) VALUES ($a, 3, '{}', 1.0)");
         using (var con = store.Open())
         {
-            con.Exec("INSERT INTO events (account_id, event, body, ts) VALUES (7, 3, '{}', 1.0)");
             con.Exec("ALTER TABLE events DROP COLUMN picked");  // user_version stays at Store.Version, as when another branch's schema 53 made the database
             Assert.Equal((long)Store.Version, con.Scalar("PRAGMA user_version"));
         }
@@ -672,7 +673,8 @@ public class EventsPickedColumnTests : StateTestBase
         using var c2 = check.Open();
         Assert.Equal(1L, c2.Scalar("SELECT COUNT(*) FROM pragma_table_info('events') WHERE name = 'picked'"));
         Assert.Equal("picked", c2.Scalar("SELECT name FROM pragma_table_info('events') ORDER BY cid DESC LIMIT 1"));  // last, as in a new database
-        Assert.Equal((1L, (long?)null), ((long)c2.Scalar("SELECT COUNT(*) FROM events")!, c2.Scalar("SELECT picked FROM events") as long?));
+        using var c3 = check.Open(7);
+        Assert.Equal((1L, (long?)null), ((long)c3.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a")!, c3.Scalar("SELECT picked FROM events WHERE account_id = $a") as long?));
     }
 
     [Fact]
