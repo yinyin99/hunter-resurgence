@@ -31,9 +31,10 @@ public class CatalogTests : StateTestBase
                      {"id": 13, "name": "Test Gone Pack", "price": 20, "items": [1, 404]}]}
         """;
 
-    async Task<Loopback> Start(string application, bool offline = false)
+    async Task<Loopback> Start(string application, bool offline = false, Facts? facts = null, SeasonalEvent? seasonal = null, JsonObject? connect = null, Action<State>? setup = null)
     {
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(application)!, LOCALE, TEXTURES, offline: offline);
+        state = new State(Db, Py.DumpBytes(connect ?? CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(application)!, LOCALE, TEXTURES, offline: offline, facts: facts, seasonal: seasonal);
+        setup?.Invoke(state);
         state.LoadStoreSales(SALES(1, 50));  // item 1 is half price
         var table = new Replay.HarTable();
         table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
@@ -41,9 +42,9 @@ public class CatalogTests : StateTestBase
     }
 
     /// <summary>A GET of the catalogue as the website's server sends it: signed in as ME, the store is for signed-in players only.</summary>
-    async Task<Reply> Get(string application, bool offline = false, string path = "/catalog/store", bool signedIn = true)
+    async Task<Reply> Get(string application, bool offline = false, string path = "/catalog/store", bool signedIn = true, Facts? facts = null, SeasonalEvent? seasonal = null, JsonObject? connect = null, Action<State>? setup = null)
     {
-        await using var server = await Start(application, offline);
+        await using var server = await Start(application, offline, facts, seasonal, connect, setup);
         return await server.SendAsync("GET", "web.test", path, signedIn ? [("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}")] : []);
     }
 
@@ -278,9 +279,9 @@ public class CatalogTests : StateTestBase
     }
 
     // fictional: a rifle (5) that takes two ammunitions (14, a pack of 30, and 300) and a scope, a hidden ammunition (99) it also lists; species 17 (the connect's) is permitted 14 and 241,
-    // species 117 is its non-typical variant, species 1 has no list (no rule)
+    // species 117 is its non-typical variant, species 1 has no list (no rule); species 18 and 19 are the event tests' (CONNECT gives them lists there): 18 a normal species, 19 the event's creature
     const string Fitting = """
-        {"species": [{"id": 17, "name": "Test Rabbit"}, {"id": 117, "name": "Test Rabbit (Non-Typical)"}, {"id": 1, "name": "Test Deer"}], "reserves": [], "locations": [], "bundles": [],
+        {"species": [{"id": 17, "name": "Test Rabbit"}, {"id": 117, "name": "Test Rabbit (Non-Typical)"}, {"id": 1, "name": "Test Deer"}, {"id": 18, "name": "Test Hare"}, {"id": 19, "name": "Test Creature"}], "reserves": [], "locations": [], "bundles": [],
          "items": [
            {"id": 5, "name": "Test Rifle", "variationname": "Blue", "cat": 1, "subcat": {"id": 0}, "price": 100, "inventory": {"weight": 3250}, "fit": {"2": [{"id": 2}], "3": [{"id": 14}, {"id": 99}, {"id": 300}]}},
            {"id": 2, "name": "Test Scope", "cat": 2, "subcat": {"id": 5}, "price": 20, "inventory": {"weight": 0}, "fit": {"1": [{"id": 5}]}},
@@ -337,6 +338,37 @@ public class CatalogTests : StateTestBase
         Assert.Equal(0.0, (double)scope["capacity"]!);
         Assert.Equal(404, (await Get(Fitting, path: "/catalog/item/99")).Status);  // hidden
         Assert.Equal(404, (await Get(Fitting, path: "/catalog/item/404")).Status);
+    }
+
+    // the event "season" names species 17 (and its non-typical 117) and the creature 19, and permits the slug (300) on them; species 18 is a normal one; 14 is in the lists of 17 and 18, 300 in the one of 19
+    static readonly Facts SilverFacts = Facts.Parse("""
+        {"format": 1, "events": {"season": {"title": "Season", "missions": [], "items": [], "creatures": [19], "ethical": {"ammo": [300], "species": [17, 19]}}}}
+        """);
+    static readonly DateTimeOffset EventStart = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
+
+    /// <summary>The rows of the rifle's page (ammunition 14, then 300) for a player at <paramref name="now"/> seconds after the event's start, one "id:flags" per species.</summary>
+    async Task<string[]> Rows(long now, bool plays = true)
+    {
+        var connect = CONNECT;
+        var lists = (JsonArray)connect["ethical"]!;
+        lists.Add(new JsonArray(14, 241));  // species 18
+        lists.Add(new JsonArray(300));  // species 19, the creature
+        var reply = await Get(Fitting, path: "/catalog/item/5", facts: SilverFacts, seasonal: new("season", "SEASON", [], EventStart, EventStart.AddDays(10)), connect: connect,
+                              setup: s => { s.Clock = () => EventStart.ToUnixTimeSeconds() + now; s.Store.SetPlaysEvents(ME, plays); });
+        return [.. JsonNode.Parse(reply.Body)!["ethical"]!["species"]!.AsArray().Select(s => $"{s!["id"]}:{string.Join(",", s["permitted"]!.AsArray().Select(p => (bool)p! ? "yes" : "no"))}")];
+    }
+
+    [Fact]
+    public async Task DuringTheEventTheItemPageShowsTheEventAmmunitionOnItsSpeciesOnly() =>
+        Assert.Equal(["17:no,yes", "117:no,yes", "18:yes,no", "19:no,yes"], await Rows(3600));  // the creature keeps its own list (the werewolf's and the wendigo's `species_rules`)
+
+    [Fact]
+    public async Task OutsideTheEventOrOptedOutTheItemPageIsTheNormalOne()
+    {
+        var normal = new[] { "17:yes,no", "117:yes,no", "18:yes,no", "19:no,yes" };
+        Assert.Equal(normal, await Rows(-1));
+        Assert.Equal(normal, await Rows(11 * 86400));
+        Assert.Equal(normal, await Rows(3600, plays: false));
     }
 
     [Fact]
