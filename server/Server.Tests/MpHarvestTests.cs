@@ -424,11 +424,7 @@ public class MpHarvestTests : StateTestBase
     [Fact]
     public void TestMovingAHarvestToItsShooterMovesItsBoardRowsWithIt()
     {
-        foreach (var id in new[] { HOST, GUEST })  // a game of two players that the credit rule did not see: the harvest is the harvester's
-        {
-            state.NoteLaunch(id, "start=101&reserve=2"u8.ToArray());
-            Beat(id, O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}"""));
-        }
+        Past();  // two players in one reserve, each in a hunt of his own with a network event: the harvest the credit rule did not see is the harvester's
         Beat(GUEST, Shot(460));
         Beat(HOST, Skinned(460));
         long Rows(long account) { using var con = state.Store.Open(); return (long)con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", account)!; }
