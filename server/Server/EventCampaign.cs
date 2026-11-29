@@ -33,28 +33,71 @@ public sealed partial class State
                          .OrderBy(t => t.Level)]);
     }
 
-    /// <summary>Each account's harvests of the campaign's animal with a possessed coat of the event, whose time is in the event's window (a harvest page's `timestamp`); accounts with none are listed with 0, banned ones left out.
-    /// ponytail: one query per account on every panel read; cache the counts when the number of accounts makes that slow.</summary>
+    /// <summary>How long the campaign's counts are kept (the panel is read by every player's page).</summary>
+    public TimeSpan CampaignTtl { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>The counts of every account, and the board made of them (hunters who play events and have a hog: most first, equal counts by handle).</summary>
+    sealed record Standing(double At, List<HogCount> Counts, List<HogCount> Board);
+
+    readonly object campaignGate = new();
+    readonly Dictionary<string, Standing> campaignKept = [];
+
+    Standing CampaignStanding(CampaignDef c, SeasonalEvent e, bool fresh = false)
+    {
+        lock (campaignGate)
+        {
+            var now = Clock();
+            if (!fresh && campaignKept.TryGetValue(e.Name, out var kept) && now >= kept.At && now - kept.At < CampaignTtl.TotalSeconds)
+                return kept;
+            var counts = CampaignCounts(c, e);
+            var board = counts.Where(n => n.Plays && n.Count > 0).OrderByDescending(n => n.Count).ThenBy(n => n.Handle, StringComparer.OrdinalIgnoreCase).ToList();
+            return campaignKept[e.Name] = new(now, counts, board);
+        }
+    }
+
+    /// <summary>Each account's harvests of the campaign's animal with a possessed coat of the event, whose time is in the event's window (a harvest page's `timestamp`) and that are not disqualified (judged by today's ammunition
+    /// rule like the statistics and the hunterscore, <see cref="Ethical"/>); accounts with none are listed with 0, banned ones and the recorded player's account left out.
+    /// ponytail: scans every account on its own connection, as <see cref="KeptHunting"/>; <see cref="CampaignStanding"/> keeps the result.</summary>
     List<HogCount> CampaignCounts(CampaignDef c, SeasonalEvent e)
     {
-        using var all = Store.Open();
+        List<(long Id, string Handle, bool Plays)> accounts;
+        using (var all = Store.Open())
+            accounts = [.. all.Rows("SELECT id, handle, seasonal_events FROM accounts WHERE banned = 0 AND id IS NOT ?", LocalAccount).Select(a => ((long)a[0], (string)a[1], (long)a[2] != 0))];
         var coats = string.Join(',', c.Coats);
-        return [.. all.Rows("SELECT id, handle, seasonal_events FROM accounts WHERE banned = 0").Select(a => new HogCount((long)a[0], (string)a[1], (long)a[2] != 0,
-            (long)all.Sharing((long)a[0]).Scalar($"SELECT COUNT(*) FROM harvests WHERE account_id = $a AND json_extract(body, '$.species') = ? AND json_extract(body, '$.texture_id') IN ({coats})"
-                                                 + " AND CAST(strftime('%s', json_extract(body, '$.timestamp')) AS INTEGER) >= ? AND CAST(strftime('%s', json_extract(body, '$.timestamp')) AS INTEGER) < ?",
-                                                 c.Species, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds())!))];
+        var counts = new List<HogCount>();
+        foreach (var (id, handle, plays) in accounts)
+        {
+            using var con = Con(id);
+            long count = 0;
+            foreach (var r in con.Rows($"SELECT h.body, k.individual, k.harvest FROM harvests h LEFT JOIN kills k ON k.account_id = $a AND k.kill_id = h.kill_id"
+                                       + $" WHERE h.account_id = $a AND json_extract(h.body, '$.species') = ? AND json_extract(h.body, '$.texture_id') IN ({coats})"
+                                       + " AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) >= ? AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) < ?",
+                                       c.Species, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds()))
+                try
+                {
+                    var page = Parse(r[0]);
+                    if (r[2] is not string harvest || Ethical(page["species"], page["texture_id"], KillHits(con, Py.FromSql(r[1]), harvest), HarvestEvent(con, harvest)))
+                        count++;
+                }
+                catch (Exception ex) when (ex is not Microsoft.Data.Sqlite.SqliteException)  // a value a player sent, of any kind: the animal is not counted
+                {
+                    Console.WriteLine($"campaign of account {id}: a harvest is not counted: {ex.Message}");
+                }
+            counts.Add(new(id, handle, plays, count));
+        }
+        return counts;
     }
 
     /// <summary>The panel's `campaign` (null when the event has none): `qualify`, the player's `own` count and whether they `qualified`, the `community` total (every account but the banned, those who opted out included), the `tiers`
     /// (`level`, `min`, `em`, `trophy` slot, `reached`), the `leaderboard` (the top 50 hunters who play events and have a hog: `rank`, `handle`, `avatar`, `count`; equal counts by handle; `rank` the player's own place, null without a hog)
-    /// and `ends` (ISO 8601 UTC).</summary>
+    /// and `ends` (ISO 8601 UTC). Read from <see cref="CampaignStanding"/>, kept for <see cref="CampaignTtl"/>.</summary>
     JsonObject? CampaignPanel(long account, SeasonalEvent e, string site)
     {
         if (CampaignOf(e.Name) is not { } c)
             return null;
-        var counts = CampaignCounts(c, e);
+        var standing = CampaignStanding(c, e);
+        var (counts, board) = (standing.Counts, standing.Board);
         var community = counts.Sum(n => n.Count);
-        var board = counts.Where(n => n.Plays && n.Count > 0).OrderByDescending(n => n.Count).ThenBy(n => n.Handle, StringComparer.OrdinalIgnoreCase).ToList();
         var own = counts.FirstOrDefault(n => n.Account == account)?.Count ?? 0;
         var rank = board.FindIndex(n => n.Account == account);
         return new JsonObject
@@ -98,19 +141,28 @@ public sealed partial class State
         var (em, top) = (reached.Sum(t => t.Em), reached[^1]);
         var title = Py.Str(G(facts.EventOf(e.Name) ?? new JsonObject(), "title", e.Name));
         var lines = new List<string>();
-        var given = 0;
+        var (given, failed) = (0, 0);
         foreach (var n in counts.Where(n => n.Plays && n.Count >= c.Qualify).OrderBy(n => n.Account))
         {
             using var con = Con(n.Account);
             con.Begin();
             if (con.Scalar("SELECT 1 FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is not null)
                 continue;
-            lines.Add($"{n.Account} {n.Handle}: {n.Count}: {(apply ? "gave" : "would give")} {em} em$ and {top.Name}");
-            given++;
             if (!apply)
+            {
+                lines.Add($"{n.Account} {n.Handle}: {n.Count}: would give {em} em$ and {top.Name}");
+                given++;
                 continue;
-            if (AddCurrency(con, "em", em, $"{title} community prize") is { } balance)
-                con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
+            }
+            if (AddCurrency(con, "em", em, $"{title} community prize") is not { } balance)  // no em wallet row: nothing is given or recorded, the account can be paid once it has one
+            {
+                lines.Add($"{n.Account} {n.Handle}: {n.Count}: NOT given, the account has no em$ wallet");
+                failed++;
+                continue;
+            }
+            lines.Add($"{n.Account} {n.Handle}: {n.Count}: gave {em} em$ and {top.Name}");
+            given++;
+            con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
             // a row like the restored award rows: the picture is the one the game's host serves (#1086, as Facts.FixTrophyYear builds it); `trophy_id` only where the original's id is known
             var row = new JsonObject
             {
@@ -123,7 +175,7 @@ public sealed partial class State
             con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES (?, $a, ?, ?, ?)", e.Name, top.Level, em, (long)Clock());
             con.Commit();
         }
-        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
+        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts{(failed > 0 ? $", {failed} not given (no em$ wallet)" : "")} (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
         return lines;
     }
 }

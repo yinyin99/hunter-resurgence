@@ -8,7 +8,7 @@ namespace Resurgence.Server.Tests;
 /// <summary>The event's campaign (#962): the community count of the possessed animal of the event, the tiers, the board, the panel's mission rewards and `admin event-prizes`.</summary>
 public class EventCampaignTests : StateTestBase
 {
-    const long B = 8, C = 9, D = 10, E = 11;
+    const long A = 12, B = 8, C = 9, D = 10, E = 11;  // ME is the recorded player's account, which no campaign count includes
 
     // the animal is species 5 with the coats 45 and 79; the tiers' numbers are 20 times the ones the divisor 20 gives
     static readonly Facts CampaignFacts = Facts.Parse("""
@@ -37,9 +37,9 @@ public class EventCampaignTests : StateTestBase
                           seasonal: new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
         { CommunityDivisor = divisor };
         s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
-        foreach (var (id, handle) in new[] { (B, "second"), (C, "third"), (D, "fourth"), (E, "fifth") })
+        foreach (var (id, handle) in new[] { (A, "hunter2"), (B, "second"), (C, "third"), (D, "fourth"), (E, "fifth") })
             s.CreateAccount(id, handle);
-        foreach (var id in new[] { ME, B, C, D, E })
+        foreach (var id in new[] { A, B, C, D, E })
             em0[id] = (long)Py.D(s.Wallet(id)["em"]);
         return s;
     }
@@ -55,14 +55,14 @@ public class EventCampaignTests : StateTestBase
                      $$"""{"species": {{species}}, "texture_id": {{coat}}, "timestamp": "{{Iso(at ?? Start.ToUnixTimeSeconds() + 86400)}}", "score": 1}""");
     }
 
-    JsonObject Campaign(long account = ME) => state.EventPanel(account, null, "https://site.test")!["campaign"]!.AsObject();
+    JsonObject Campaign(long account = A) => state.EventPanel(account, null, "https://site.test")!["campaign"]!.AsObject();
 
     long Em(long account) => (long)Py.D(state.Wallet(account)["em"]);
 
-    /// <summary>The `Trophy/list` row the prize gave ME (the connection is closed at once, or the folder cannot be deleted).</summary>
+    /// <summary>The `Trophy/list` row the prize gave A (the connection is closed at once, or the folder cannot be deleted).</summary>
     JsonNode PrizeRow()
     {
-        using var con = state.Store.Open(ME);
+        using var con = state.Store.Open(A);
         return JsonNode.Parse((string)con.Scalar("SELECT node FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list'")!)!;
     }
 
@@ -70,13 +70,13 @@ public class EventCampaignTests : StateTestBase
     public void TestOnlyPossessedCoatsOfTheSpeciesInTheWindowCountAndEveryAccountIsInTheTotal()
     {
         state = New();
-        Hogs(ME, 5);
-        Hogs(ME, 2, coat: 79);
-        Hogs(ME, 3, coat: 0);  // a normal coat
-        Hogs(ME, 2, species: 6);  // another species
-        Hogs(ME, 2, at: Start.ToUnixTimeSeconds() - 1);  // before the start
-        Hogs(ME, 1, at: Start.ToUnixTimeSeconds());  // the start counts
-        Hogs(ME, 2, at: End);  // the end does not
+        Hogs(A, 5);
+        Hogs(A, 2, coat: 79);
+        Hogs(A, 3, coat: 0);  // a normal coat
+        Hogs(A, 2, species: 6);  // another species
+        Hogs(A, 2, at: Start.ToUnixTimeSeconds() - 1);  // before the start
+        Hogs(A, 1, at: Start.ToUnixTimeSeconds());  // the start counts
+        Hogs(A, 2, at: End);  // the end does not
         Hogs(B, 4);
         state.Store.SetPlaysEvents(B, false);  // an opted-out player's hogs count in the total
         Hogs(C, 9);
@@ -95,7 +95,7 @@ public class EventCampaignTests : StateTestBase
     public void TestAHunterBelowTheQualifyCountIsNotQualified()
     {
         state = New();
-        Hogs(ME, 4);
+        Hogs(A, 4);
         Assert.False(Campaign()["qualified"]!.GetValue<bool>());
     }
 
@@ -106,7 +106,7 @@ public class EventCampaignTests : StateTestBase
     public void TestTheTiersAreDividedByTheDivisorAndReachedByTheCommunityTotal(int divisor, string mins, string reached)
     {
         state = New(divisor);
-        Hogs(ME, 6);
+        Hogs(A, 6);
         Hogs(B, 5);
         Hogs(C, 3);
         var tiers = Campaign()["tiers"]!.AsArray();
@@ -120,14 +120,14 @@ public class EventCampaignTests : StateTestBase
     public void TestTheBoardIsByCountThenHandleWithTheOwnRankAndWithoutOptedOutHunters()
     {
         state = New();
-        Hogs(ME, 7);  // "hunter"
+        Hogs(A, 7);  // "hunter2"
         Hogs(B, 7);  // "second": ties with hunter, after it by handle
         Hogs(C, 9);  // "third"
         Hogs(D, 20);  // "fourth" opted out: counted, not listed
         state.Store.SetPlaysEvents(D, false);
         // E ("fifth") has none: not listed
         var board = Campaign(B)["leaderboard"]!;
-        Eq("""[[1, "third", 9], [2, "hunter", 7], [3, "second", 7]]""", new JsonArray([.. board["rows"]!.AsArray().Select(r => (JsonNode?)T(r!["rank"], r["handle"], r["count"]))]));
+        Eq("""[[1, "third", 9], [2, "hunter2", 7], [3, "second", 7]]""", new JsonArray([.. board["rows"]!.AsArray().Select(r => (JsonNode?)T(r!["rank"], r["handle"], r["count"]))]));
         Assert.Equal(3L, board["rank"]!.GetValue<int>());
         Assert.Equal(1L, Campaign(C)["leaderboard"]!["rank"]!.GetValue<int>());
         Assert.Null(Campaign(E)["leaderboard"]!["rank"]);
@@ -142,10 +142,10 @@ public class EventCampaignTests : StateTestBase
             state.CreateAccount(1000 + i, $"h{i:00}");
         for (var i = 0; i < 55; i++)
             Hogs(1000 + i, 1);
-        Hogs(ME, 1);
+        Hogs(A, 1);
         var board = Campaign()["leaderboard"]!;
         Assert.Equal(50, board["rows"]!.AsArray().Count);
-        Assert.Equal(56L, board["rank"]!.GetValue<int>());  // equal counts: "hunter" is after every h<nn> by handle
+        Assert.Equal(56L, board["rank"]!.GetValue<int>());  // equal counts: "hunter2" is after every h<nn> by handle
     }
 
     [Fact]
@@ -156,8 +156,8 @@ public class EventCampaignTests : StateTestBase
             [{"text": "15000 gm$"}, {"text": "Unlimited Ammo Subscription"}, {"text": "First Aid Kit"}, {"text": "450 em$"}, {"text": "Camping Supplies"}, {"text": "Scent Eliminator Mini"},
              {"text": "Wind Indicator"}, {"text": "Face Paint"}, {"text": "Camping Supplies"}, {"text": "Face Paint"}, {"text": "Halloween 2026 Mission"}]
             """);
-        Hogs(ME, 6);
-        var panel = state.EventPanel(ME, null, "https://site.test")!;
+        Hogs(A, 6);
+        var panel = state.EventPanel(A, null, "https://site.test")!;
         Eq("""
             [{"kind": "gm", "amount": 15000, "item_id": null, "name": "15000 gm$", "slot": null},
              {"kind": "item", "amount": null, "item_id": 9001, "name": "Unlimited Ammo Subscription", "slot": "item-9001"},
@@ -179,7 +179,7 @@ public class EventCampaignTests : StateTestBase
     public void TestAnEventWithoutACampaignHasNullAndNoPrizes()
     {
         state = New(facts: Facts.Parse("""{"format": 1, "events": {"season": {"title": "Season", "missions": [1], "items": [], "community": []}}}"""));
-        Assert.Null(state.EventPanel(ME)!["campaign"]);
+        Assert.Null(state.EventPanel(A)!["campaign"]);
         Assert.Equal(["no event with a campaign is set: nothing to give"], state.EventPrizes(true));
     }
 
@@ -196,11 +196,11 @@ public class EventCampaignTests : StateTestBase
 
     // ---- admin event-prizes
 
-    /// <summary>Divisor 40: the tiers are 10, 20 and 30. ME and B qualify (12 each), C opted out (10), D has too few (3): the community made 37, so all three tiers.</summary>
+    /// <summary>Divisor 40: the tiers are 10, 20 and 30. A and B qualify (12 each), C opted out (10), D has too few (3): the community made 37, so all three tiers.</summary>
     void PrizeHunt()
     {
         state = New(40);
-        Hogs(ME, 12);
+        Hogs(A, 12);
         Hogs(B, 12);
         Hogs(C, 10);
         state.Store.SetPlaysEvents(C, false);
@@ -212,7 +212,7 @@ public class EventCampaignTests : StateTestBase
     {
         PrizeHunt();
         Assert.Single(state.EventPrizes(true), l => l.Contains("ends at"));
-        Assert.Equal(em0[ME], Em(ME));
+        Assert.Equal(em0[A], Em(A));
         state.Clock = () => End - 1;
         Assert.Single(state.EventPrizes(true), l => l.Contains("ends at"));
     }
@@ -224,11 +224,11 @@ public class EventCampaignTests : StateTestBase
         state.Clock = () => End;
         var lines = state.EventPrizes(false);
         Assert.Equal(3, lines.Count);
-        Assert.Contains("hunter: 12: would give 800 em$ and Season Campaign Bronze", lines[0]);
-        Assert.Contains("second: 12: would give 800 em$ and Season Campaign Bronze", lines[1]);
+        Assert.Contains("second: 12: would give 800 em$ and Season Campaign Bronze", lines[0]);
+        Assert.Contains("hunter2: 12: would give 800 em$ and Season Campaign Bronze", lines[1]);
         Assert.StartsWith("dry run: would give 800 em$ and Season Campaign Bronze to 2 accounts (the community made 37, tiers reached: 3)", lines[2]);
-        Assert.Equal(em0[ME], Em(ME));
-        Assert.Equal(0, (int)state.PublicTrophies(ME, 1)["total"]!);
+        Assert.Equal(em0[A], Em(A));
+        Assert.Equal(0, (int)state.PublicTrophies(A, 1)["total"]!);
         using var con = state.Store.Open();
         Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_prizes"));
     }
@@ -239,7 +239,7 @@ public class EventCampaignTests : StateTestBase
         PrizeHunt();
         state.Clock = () => End + 5;
         Assert.Equal(3, state.EventPrizes(true).Count);
-        foreach (var account in new[] { ME, B })
+        foreach (var account in new[] { A, B })
         {
             Assert.Equal(em0[account] + 800, Em(account));  // 150 + 300 + 350 = 800
             var trophies = state.PublicTrophies(account, 1);
@@ -260,8 +260,8 @@ public class EventCampaignTests : StateTestBase
         var again = state.EventPrizes(true);
         Assert.Single(again);
         Assert.Contains("to 0 accounts", again[0]);
-        Assert.Equal(em0[ME] + 800, Em(ME));
-        Assert.Equal(1, (int)state.PublicTrophies(ME, 1)["total"]!);
+        Assert.Equal(em0[A] + 800, Em(A));
+        Assert.Equal(1, (int)state.PublicTrophies(A, 1)["total"]!);
         using var con = state.Store.Open();
         Assert.Equal(2L, con.Scalar("SELECT COUNT(*) FROM event_prizes"));
     }
@@ -270,7 +270,7 @@ public class EventCampaignTests : StateTestBase
     public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
     {
         state = New();  // divisor 20: the tiers are 20, 40 and 60
-        Hogs(ME, 25);
+        Hogs(A, 25);
         state.Clock = () => End;
         state.EventPrizes(true);
         var stored = PrizeRow().AsObject();
@@ -282,10 +282,99 @@ public class EventCampaignTests : StateTestBase
     public void TestWithNoTierReachedNothingIsGiven()
     {
         state = New();  // divisor 20: the first tier needs 20
-        Hogs(ME, 6);
+        Hogs(A, 6);
         state.Clock = () => End;
         Assert.Single(state.EventPrizes(true), l => l.Contains("no prize"));
-        Assert.Equal(em0[ME], Em(ME));
+        Assert.Equal(em0[A], Em(A));
+    }
+
+    [Fact]
+    public void TestTheCampaignIsKeptForAMinuteAndCountedAgainAfterIt()
+    {
+        state = New();
+        Hogs(A, 3);
+        Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());
+        Hogs(A, 2);
+        Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());  // the kept copy
+        state.Clock = () => Start.ToUnixTimeSeconds() + 3600 + 59;
+        Assert.Equal(3L, Campaign()["own"]!.GetValue<long>());
+        state.Clock = () => Start.ToUnixTimeSeconds() + 3600 + 61;
+        Assert.Equal(5L, Campaign()["own"]!.GetValue<long>());
+    }
+
+    /// <summary>A hog of the event whose kill has a hit of this ammunition (id 10 is not on the event's list, id 1 is).</summary>
+    void HogHitWith(long account, long ammo)
+    {
+        using var con = state.Store.Open(account);
+        var (kill, individual) = (++kills, 900 + kills);
+        var harvest = $$"""{"event": 3, "individual": {{individual}}, "extended_species": 5}""";
+        con.Exec("INSERT INTO events (account_id, event, body, ts) VALUES ($a, 1, ?, 0)", $$"""{"event": 1, "individual": {{individual}}, "ammunition_id": {{ammo}}}""");
+        con.Exec("INSERT INTO events (account_id, event, body, ts) VALUES ($a, 3, ?, 0)", harvest);
+        con.Exec("INSERT INTO kills (account_id, kill_id, individual, species, harvest) VALUES ($a, ?, ?, 5, ?)", kill, individual, harvest);
+        con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, ?, ?)", kill,
+                 $$"""{"species": 5, "texture_id": 45, "timestamp": "{{Iso(Start.ToUnixTimeSeconds() + 86400)}}", "score": 1}""");
+    }
+
+    [Fact]
+    public void TestADisqualifiedHogCountsNowhere()
+    {
+        state = New(40);
+        Hogs(A, 5);  // no hit recorded: counts
+        HogHitWith(A, 1);  // permitted: counts
+        HogHitWith(A, 10);  // ammunition outside the event's list: disqualified
+        HogHitWith(B, 10);
+        var campaign = Campaign();
+        Assert.Equal(6L, campaign["own"]!.GetValue<long>());
+        Assert.Equal(6L, campaign["community"]!.GetValue<long>());
+        Eq("""[[1, "hunter2", 6]]""", new JsonArray([.. campaign["leaderboard"]!["rows"]!.AsArray().Select(r => (JsonNode?)T(r!["rank"], r["handle"], r["count"]))]));
+        Assert.Null(Campaign(B)["leaderboard"]!["rank"]);  // its only hog is disqualified
+    }
+
+    [Fact]
+    public void TestADisqualifiedHogDoesNotQualifyOrEarnAPrize()
+    {
+        state = New(40);  // tiers 10, 20, 30; qualify 5
+        Hogs(A, 4);
+        HogHitWith(A, 10);  // the fifth is disqualified: 4 counted
+        Hogs(B, 8);
+        Hogs(C, 3);
+        state.Clock = () => End;
+        var lines = state.EventPrizes(true);
+        Assert.Equal(2, lines.Count);
+        Assert.Contains("second: 8: gave", lines[0]);
+        Assert.StartsWith("gave 150 em$ and Season Campaign Turquoise to 1 accounts (the community made 15,", lines[1]);
+    }
+
+    [Fact]
+    public void TestTheRecordedPlayersAccountIsNotCounted()
+    {
+        state = New();
+        Hogs(A, 2);
+        Hogs(ME, 9);
+        var campaign = Campaign();
+        Assert.Equal(2L, campaign["community"]!.GetValue<long>());
+        Assert.DoesNotContain(campaign["leaderboard"]!["rows"]!.AsArray(), r => (string)r!["handle"]! == "hunter");
+    }
+
+    [Fact]
+    public void TestAnAccountWithNoEmWalletIsReportedAndNotRecorded()
+    {
+        PrizeHunt();
+        using (var con = state.Store.Open(B))
+            con.Exec("DELETE FROM wallet WHERE account_id = $a AND currency = 'em'");
+        state.Clock = () => End;
+        var lines = state.EventPrizes(true);
+        Assert.Contains(lines, l => l.StartsWith("8 second: 12: NOT given"));
+        Assert.Contains(lines, l => l.StartsWith("12 hunter2: 12: gave 800 em$"));
+        Assert.Contains("1 not given (no em$ wallet)", lines[^1]);
+        using (var con = state.Store.Open())
+            Eq("[12]", new JsonArray([.. con.Rows("SELECT account_id FROM event_prizes").Select(r => (JsonNode?)(long)r[0])]));
+        Assert.Equal(0, (int)state.PublicTrophies(B, 1)["total"]!);
+        // once it has a wallet row again the next run gives it the prize, and only it
+        using (var con = state.Store.Open(B))
+            con.Exec("INSERT INTO wallet (account_id, currency, amount) VALUES ($a, 'em', 0)");
+        Assert.Contains(state.EventPrizes(true), l => l.StartsWith("8 second: 12: gave 800 em$"));
+        Assert.Equal(1, (int)state.PublicTrophies(B, 1)["total"]!);
     }
 
     // ---- the website's service reads the real reply
@@ -307,10 +396,10 @@ public class EventCampaignTests : StateTestBase
     public async Task TestTheWebsiteReadsTheEventPanelWithItsCampaignBoardAndRewards()
     {
         state = New(40, rewards: """[{"text": "15000 gm$"}, {"text": "Test Scope"}, {"text": "Halloween 2026 Mission"}]""");
-        Hogs(ME, 12);
+        Hogs(A, 12);
         Hogs(B, 3);
         await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
-        var browser = new Resurgence.Services.ServerCookie { Value = state.Store.CreateWebSession(ME, TimeSpan.FromHours(1)), Host = "web.test" };
+        var browser = new Resurgence.Services.ServerCookie { Value = state.Store.CreateWebSession(A, TimeSpan.FromHours(1)), Host = "web.test" };
         var service = new Resurgence.Services.ServerSeasonalEventsService(new HttpClient(new Via(server.Http)) { BaseAddress = new Uri("http://web.test/") }, browser,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.ServerSeasonalEventsService>.Instance);
 
@@ -338,6 +427,6 @@ public class EventCampaignTests : StateTestBase
             },
             campaign.Tiers.Select(t => (t.Level, t.Min, t.Em, t.Trophy, t.Reached)));
         Assert.Equal(1, campaign.Leaderboard.Rank);
-        Assert.Equal(new (int, string, int)[] { (1, "hunter", 12), (2, "second", 3) }, campaign.Leaderboard.Rows.Select(r => (r.Rank, r.Handle, r.Count)));
+        Assert.Equal(new (int, string, int)[] { (1, "hunter2", 12), (2, "second", 3) }, campaign.Leaderboard.Rows.Select(r => (r.Rank, r.Handle, r.Count)));
     }
 }
