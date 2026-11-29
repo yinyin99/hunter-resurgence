@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
 
-public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, JsonNode? loadedSales = null, JsonNode? loadedReferral = null)
+public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, JsonNode? loadedSales = null, JsonNode? loadedReferral = null, string? directHost = null)
 {
     public static readonly TimeSpan Every = TimeSpan.FromSeconds(5);
 
@@ -32,7 +32,8 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             Apply("store_sales", "sales", () => Settings.ParseStoreSales(root["store_sales"]), n => { foreach (var line in state.LoadStoreSales(n)) Log(line); }, ref appliedSales);
             Apply("referral", "referral settings", () => Settings.ParseReferral(root["referral"]), state.LoadReferral, ref appliedReferral);
             Apply("game_direct", "direct mode settings", () => JsonValue.Create(Settings.ParseGameDirect(root)), n => state.GameDirect = (bool)n!, ref appliedDirect,
-                n => $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
+                n => (bool)n! && directHost is null ? $"game_direct: on in {file}, but game_direct_host is not in force: direct mode stays off until a restart"
+                    : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)

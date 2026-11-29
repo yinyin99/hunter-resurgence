@@ -151,9 +151,9 @@ switch (cmd)
         List<string> allow = [];
         for (var i = 1; i < words.Count; i++)
             if (words[i] == "--allow" && i + 1 < words.Count) allow.Add(words[++i]);
-            else Die("usage: check-hosts [--allow <host name>]...");
+            else Die("usage: check-hosts [--allow <host name or source>]...");
         var db = Path.Combine(settings.DataDir, "state.db");
-        return CheckHosts.Run(new Replay.Game(Table(out _), settings.Cfg, null, settings.MirrorDir), File.Exists(db) ? new Store(db) : null, allow, Console.Out);
+        return CheckHosts.Run(new Replay.Game(Table(out _), settings.Cfg, null, settings.MirrorDir), File.Exists(db) ? db : null, allow, Console.Out);  // read-only: safe beside a running server
     }
     default: Die($"unknown command {cmd}: serve | admin | import | review | claim | coverage | backup | check-hosts | mission-texts"); break;
 }
@@ -951,7 +951,7 @@ async Task Serve()
         if (state is not null)
         {
             state.LiveReferrals = true;  // the settings are loaded and the start pass is over: a recruit's progress now settles his recruiter's rewards (Referrals.cs)
-            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"]);
+            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
         await app.RunAsync();

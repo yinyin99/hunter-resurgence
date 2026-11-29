@@ -403,7 +403,8 @@ public static class Replay
 
     public static bool Has(byte[]? b) => b is { Length: > 0 };
 
-    static string ContentType(string name) => Mime.TryGetContentType(name, out var ct) ? ct : "application/octet-stream";
+    /// <summary>The Content-Type the server sends a file of this name or path with (the mirror, the archives); <see cref="CheckHosts"/> reads them by it too.</summary>
+    public static string ContentType(string name) => Mime.TryGetContentType(name, out var ct) ? ct : "application/octet-stream";
 
     /// <summary>The in-game page's Teams tab reads the round timer as a number, but the game answers a record
     /// `{time, running}`; the page then recurses until it fails. Served here, the page's script accepts both forms

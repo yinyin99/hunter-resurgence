@@ -789,7 +789,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     {
         var unset = await Send("GET", "web.test", "/stats/game");
         Eq("""{"build": null}""", Json(unset));
-        Assert.Contains(("Cache-Control", "public, max-age=300"), unset.Headers);
+        Assert.Contains(("Cache-Control", "no-store"), unset.Headers);
         Cfg["game_build"] = 123;
         Eq("""{"build": 123}""", Json(await Send("GET", "web.test", "/stats/game")));
     }

@@ -17,12 +17,12 @@ public static class StatsApi
             {
                 var body = new JsonObject { ["build"] = game.Cfg["game_build"]?.DeepClone() };
                 if (state.GameDirect && directHost is not null) body["direct_host"] = directHost;
-                return new Reply(200, [("Content-Type", "application/json"), ("Cache-Control", "public, max-age=300"), ("X-Content-Type-Options", "nosniff")], Py.DumpBytes(body), "stats");
+                return new Reply(200, [("Content-Type", "application/json"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")], Py.DumpBytes(body), "stats");  // never kept: the switch reaches a launcher at its next start
             })
             .WithName("GameStats").WithSummary("The game build the server supports, and the host the game talks to without the player kit")
             .WithDescription("`{build, direct_host}`: `build` the Steam build id of the game version the server supports (settings.json `game_build`), null when the operator set none; the launcher compares it with the installed game's. "
                              + "`direct_host`, only while direct mode is on (`game_direct`, read again within 5 s of a change of settings.json), is `game_direct_host`: the launcher starts the game pointed at that name instead of using the player kit; "
-                             + "absent, the launcher uses the kit. Sent with `Cache-Control: public, max-age=300`.")
+                             + "absent, the launcher uses the kit. Sent with `Cache-Control: no-store`, so the switch is never held in a cache.")
             .Produces(200, contentType: "application/json");
         stats.MapGet("/online", () =>
             {

@@ -448,12 +448,19 @@ public class SettingsTests : IDisposable
         cfg = Load(on).Cfg;
         Assert.Equal(("play.site-1.test", true), ((string?)cfg["game_direct_host"], (bool)cfg["game_direct"]!));
         on["nat_host"] = "nat.example";
-        foreach (var bad in new[] { "Play.site.test", "playsite", new string('a', 124) + ".test", "play_site.test", "play.site.test.", "1.2.3.4", "play site.test",
-                                    "dev.site.test", "play.beta.test", "a.map.test.b", "web.test", "game_web.test", "nat.example" })
+        on["game_web_host"] = "www.game-web.test";
+        const string Shape = "game_direct_host: a lower-case DNS name with a dot, at most 127 letters, digits, dots and hyphens";
+        foreach (var (bad, rule) in new[]
+        {
+            ("Play.site.test", Shape), ("playsite", Shape), (new string('a', 124) + ".test", Shape), ("play_site.test", Shape), ("play.site.test.", Shape), ("1.2.3.4", Shape), ("play site.test", Shape),
+            ("dev.site.test", "game_direct_host: must not contain dev or beta"), ("play.beta.test", "game_direct_host: must not contain dev or beta"),
+            ("a.map.test.b", "game_direct_host: must not contain map_host"),
+            ("web.test", "game_direct_host: must differ from web_host"), ("www.game-web.test", "game_direct_host: must differ from game_web_host"), ("nat.example", "game_direct_host: must differ from nat_host"),
+        })
         {
             var o = on.DeepClone().AsObject();
             o["game_direct_host"] = bad;
-            Assert.Contains("game_direct_host", Assert.Throws<InvalidDataException>(() => Load(o)).Message);
+            Assert.StartsWith(rule, Assert.Throws<InvalidDataException>(() => Load(o)).Message);
         }
         var noHost = Minimal();
         noHost["game_direct"] = true;

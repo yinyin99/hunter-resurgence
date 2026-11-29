@@ -23,11 +23,15 @@ public sealed class DirectHost
     public DirectHost(string canonicalHost, string name)
     {
         Name = name;
-        var c = Regex.Escape(canonicalHost);
+        var c = Whole(canonicalHost);
         // `http` before `://`, `:\/\/` (JSON) or `%3A%2F%2F` (URL-encoded) and the host; and the host's name wherever it is (after `https://`, `//`, or bare), except the launch URL's:
         // its host stays `game_web_host` (the game only looks in it for its word and never connects to it)
         canonical = new($@"(?<scheme>http)(?=(?::|%3A)(?:\\?/|%2F){{2}}{c})|(?<!{Regex.Escape(ProtocolLiterals.LaunchScheme)}:(?:\\?/){{2}}){c}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
+
+    /// <summary>A pattern of the host name as a whole name, never part of a longer one: not after a letter, digit, hyphen or dot (but after `%2F`, a URL-encoded `/`), and not before a letter,
+    /// digit or hyphen, or a dot and another label (a dot that ends a sentence, a `:port`, `/`, a quote or the end are fine). Shared by the rewrite and <see cref="CheckHosts"/>.</summary>
+    public static string Whole(string host) => $@"(?:(?<=%2F)|(?<![a-z0-9.-])){Regex.Escape(host)}(?![a-z0-9-]|\.[a-z0-9-])";
 
     string Named(Match m) => m.Groups["scheme"].Success ? PlainHttp : Name;
 
