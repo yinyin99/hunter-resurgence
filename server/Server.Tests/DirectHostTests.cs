@@ -72,7 +72,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    sealed record Got(int Status, List<(string Name, string Value)> Headers, byte[] Body)
+    /// <summary>A reply as written; Robots: the values of its `X-Robots-Tag`, kept apart from the headers (only a direct reply has it, so the comparisons leave it out).</summary>
+    sealed record Got(int Status, List<(string Name, string Value)> Headers, byte[] Body, string[] Robots)
     {
         public bool Binary => Headers.Any(h => h.Name == "Content-Type" && (h.Value.StartsWith("image/", StringComparison.Ordinal) || h.Value == "application/octet-stream"));
         public string Text => Encoding.Latin1.GetString(Body);
@@ -93,7 +94,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         var bytes = await response.Content.ReadAsByteArrayAsync();
         if (response.StatusCode != HttpStatusCode.NoContent && method != "HEAD")
             Assert.Equal(bytes.Length, response.Content.Headers.ContentLength);
-        return new((int)response.StatusCode, [.. response.Headers.Concat(response.Content.Headers).Where(h => h.Key != "Date").SelectMany(h => h.Value.Select(v => (h.Key, v)))], bytes);
+        List<(string Name, string Value)> all = [.. response.Headers.Concat(response.Content.Headers).Where(h => h.Key != "Date").SelectMany(h => h.Value.Select(v => (h.Key, v)))];
+        return new((int)response.StatusCode, [.. all.Where(h => h.Name != "X-Robots-Tag")], bytes, [.. all.Where(h => h.Name == "X-Robots-Tag").Select(h => h.Value)]);
     }
 
     Task<Got> Fetch(string host, string method, string path, IEnumerable<(string, string)>? headers = null, byte[]? body = null) => Fetch(server, host, method, path, headers, body);
@@ -114,10 +116,13 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     /// <summary>Tokens, ids and times differ from one call to the next.</summary>
     static string Mask(string s) => Regex.Replace(s, @"[A-Za-z0-9_-]{20,}|\d+", "#");
 
-    /// <summary>The direct host's reply is the canonical one naming the direct host: a text body and the headers with the name replaced, a binary body byte for byte. Neither names the other host.</summary>
+    /// <summary>The direct host's reply is the canonical one naming the direct host: a text body and the headers with the name replaced, a binary body byte for byte. Neither names the other host.
+    /// Only the direct one is marked not to be indexed.</summary>
     static void SameButNamed(Got canonical, Got direct, bool names = true)
     {
         Assert.Equal(canonical.Status, direct.Status);
+        Assert.Empty(canonical.Robots);
+        Assert.Equal([DirectHost.NoIndex], direct.Robots);
         Assert.DoesNotContain(Direct, canonical.All, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(Canonical, Bare(direct.All), StringComparison.OrdinalIgnoreCase);
         if (names) Assert.Contains(Canonical, canonical.All, StringComparison.Ordinal);  // there was something to rewrite
@@ -214,11 +219,11 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         using var named = new HttpRequestMessage(HttpMethod.Get, "http://proxy.test/client");
         named.Headers.TryAddWithoutValidation("X-Game-Host", Direct);
         Assert.Equal(HttpStatusCode.NotFound, (await untrusted.Http.SendAsync(named)).StatusCode);
-        // the admin API and the website's own routes are not the game web host's
-        foreach (var path in new[] { "/admin/status", "/stats/game", "/account/me", "/swagger/index.html" })
+        // the admin API and the website's own routes are not the game web host's (the website's /stats pages redirect: TestTheWebsitesPathsRedirectToTheProjectsSiteOnTheDirectHostOnly)
+        foreach (var path in new[] { "/admin/status", "/account/me", "/swagger/index.html" })
         {
             var reply = await Fetch(Direct, "GET", path);
-            Assert.Equal((404, ""), (reply.Status, reply.Text));
+            Assert.Equal((404, "", DirectHost.NoIndex), (reply.Status, reply.Text, Assert.Single(reply.Robots)));
         }
         Assert.Equal(200, (await Fetch("web.test", "GET", "/stats/game")).Status);
     }
@@ -228,8 +233,69 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     {
         cfg.Remove("game_direct_host");
         await using var plain = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror")), tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
-        Assert.Equal(404, (await Fetch(plain, Direct, "GET", "/client")).Status);
+        var direct = await Fetch(plain, Direct, "GET", "/client");
+        Assert.Equal((404, 0), (direct.Status, direct.Robots.Length));  // nor marked
         Assert.Equal(200, (await Fetch(plain, Canonical, "GET", "/client")).Status);
+    }
+
+    /// <summary>The website's pages and files, which the game never asks for (docs/server.md#the-game-without-the-player-kit): on the direct host a redirect to the same path and query
+    /// on the project's site (`web_host`), naming neither game host; under the canonical name served from the mirror as before.</summary>
+    [Theory]
+    [InlineData("/", "index.html")]
+    [InlineData("/login", "login/index.html")]
+    [InlineData("/store", "store/index.html")]
+    [InlineData("/store/", "store/index.html")]
+    [InlineData("/stats", "stats/index.html")]
+    [InlineData("/stats/hunters", "stats/hunters/index.html")]
+    [InlineData("/static/app/1.0/web.js", "static/app/1.0/web.js")]
+    [InlineData("/static/app/1.0/web.css", "static/app/1.0/web.css")]
+    [InlineData("/static/app/1.0/manifest.webmanifest", "static/app/1.0/manifest.webmanifest")]
+    [InlineData("/static/app/1.0/browserconfig.xml", "static/app/1.0/browserconfig.xml")]
+    [InlineData("/favicon.ico", "favicon.ico")]
+    [InlineData("/apple-touch-icon.png", "apple-touch-icon.png")]
+    [InlineData("/apple-touch-icon-precomposed.png", "apple-touch-icon-precomposed.png")]
+    [InlineData("/static/icon-192x192.png", "static/icon-192x192.png")]
+    [InlineData("/static/favicon.ico", "static/favicon.ico")]
+    [InlineData("/static/favicon.png", "static/favicon.png")]
+    public async Task TestTheWebsitesPathsRedirectToTheProjectsSiteOnTheDirectHostOnly(string path, string file)
+    {
+        var body = Encoding.ASCII.GetBytes("the website's https://" + Canonical + "/");
+        var mirrored = Path.Combine(tmp, "mirror", Canonical, file);
+        Directory.CreateDirectory(Path.GetDirectoryName(mirrored)!);
+        File.WriteAllBytes(mirrored, body);
+
+        var canonical = await Fetch(Canonical, "GET", path + "?a=1");
+        Assert.Equal(200, canonical.Status);
+        Assert.Equal(body, canonical.Body);
+        Assert.Empty(canonical.Robots);
+        foreach (var method in new[] { "GET", "HEAD" })
+        {
+            var direct = await Fetch(Direct, method, path + "?a=1");
+            Assert.Equal((302, $"https://web.test{path}?a=1"), (direct.Status, direct.Headers.Single(h => h.Name == "Location").Value));
+            Assert.Empty(direct.Body);
+            Assert.Equal([DirectHost.NoIndex], direct.Robots);
+            Assert.DoesNotContain(Canonical, direct.All, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>A path that only looks like a website one, the game page's files in the same versioned folder among them, is answered as the game web host's.</summary>
+    [Fact]
+    public async Task TestAPathThatOnlyLooksLikeAWebsitePathIsTheGamesOnTheDirectHost()
+    {
+        Assert.Equal(200, (await Twice("GET", "/static/app/1.0/client.js", [])).Status);
+        foreach (var path in new[] { "/store-items.json", "/statsx", "/stats.json", "/loginx", "/static/app/1.0/libs.js", "/static/app/1.0/client.css", "/static/app/1.0/locale/en_us.js",
+                     "/static/app/1.0/webgui/index.html", "/static/app/1.0/x/web.js", "/static/app/web.js", "/static/static/img/favicon.ico", "/static/favicon", "/static/icons.png", "/robots.txt.bak" })
+            Assert.NotEqual(302, (await Twice("GET", path, [], names: false)).Status);
+    }
+
+    [Fact]
+    public async Task TestRobotsTxtOnTheDirectHostDisallowsEverything()
+    {
+        var robots = await Fetch(Direct, "GET", "/robots.txt");
+        Assert.Equal((200, "User-agent: *\nDisallow: /\n", DirectHost.NoIndex), (robots.Status, robots.Text, Assert.Single(robots.Robots)));
+        Assert.Contains(("Content-Type", "text/plain; charset=utf-8"), robots.Headers);
+        var canonical = await Fetch(Canonical, "GET", "/robots.txt");
+        Assert.Equal((404, 0), (canonical.Status, canonical.Robots.Length));  // the canonical host's as before
     }
 
     [Fact]
