@@ -12,11 +12,11 @@ tags() { while IFS='=' read -r k v; do sed -i "s/^$k=.*/$k=$v/" .env; done; } # 
 # the services that are not running (restarting, exited) or whose own health check says so
 bad() { docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}' | awk '$2 != "running" || $3 == "starting" || $3 == "unhealthy" {print $1}'; }
 # Caddy answers on this host with the site's Host header and its origin certificate (not trusted here): anything but a failed dial or Caddy's 502/503/504 counts
-answers() {
-	code=$(curl -ks -o /dev/null -w '%{http_code}' --max-time 5 --resolve "$domain:443:127.0.0.1" "https://$domain$1") || return 1
+answers() { # host path
+	code=$(curl -ks -o /dev/null -w '%{http_code}' --max-time 5 --resolve "$1:443:127.0.0.1" "https://$1$2") || return 1
 	case $code in 000|502|503|504) return 1;; esac
 }
-healthy() { [ -z "$(bad)" ] && answers / && answers /stats/game; } # the website, then the server's own path
+healthy() { [ -z "$(bad)" ] && answers "$domain" / && answers "$domain" /stats/game && answers "play.$domain" /; } # the website, the server's own path, the game's direct host
 wait_healthy() { for _ in $(seq 12); do healthy && return 0; sleep 5; done; return 1; }
 
 printf '%s\n' "WEB_TAG=$sha" "SERVER_TAG=$sha" "NATPT_TAG=$sha" | tags

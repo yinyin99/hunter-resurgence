@@ -55,5 +55,13 @@
 	}
 }
 
+# the game without the player kit (docs/deploy.md, "The game's direct host"): the launcher points the game's web host at this name, and the server routes by the Host
+# (a visitor's X-Game-Host is removed). No encode: the game reads the reply's Content-Length
+play.{$SITE_DOMAIN} {
+	tls /certs/origin.pem /certs/origin.key
+	header -Server
+	import to_server
+}
+
 # other projects' sites on this host (docs/deploy.md)
 import /etc/caddy/sites/*.caddy

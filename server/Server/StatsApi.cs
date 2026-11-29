@@ -12,10 +12,17 @@ public static class StatsApi
         var state = game.State!;
         if (!state.Online) return;
         var stats = app.MapGroup("/stats").RequireHost(game.Web).WithGroupName("game").WithTags("Stats (web_host)");
-        stats.MapGet("/game", () => new Reply(200, [("Content-Type", "application/json"), ("Cache-Control", "public, max-age=300"), ("X-Content-Type-Options", "nosniff")],
-                Py.DumpBytes(new JsonObject { ["build"] = game.Cfg["game_build"]?.DeepClone() }), "stats"))
-            .WithName("GameStats").WithSummary("The game build the server supports")
-            .WithDescription("`{build}`: the Steam build id of the game version the server supports (settings.json `game_build`), null when the operator set none. The launcher compares it with the installed game's. Sent with `Cache-Control: public, max-age=300`.")
+        var directHost = (string?)game.Cfg["game_direct_host"];
+        stats.MapGet("/game", () =>
+            {
+                var body = new JsonObject { ["build"] = game.Cfg["game_build"]?.DeepClone() };
+                if (state.GameDirect && directHost is not null) body["direct_host"] = directHost;
+                return new Reply(200, [("Content-Type", "application/json"), ("Cache-Control", "public, max-age=300"), ("X-Content-Type-Options", "nosniff")], Py.DumpBytes(body), "stats");
+            })
+            .WithName("GameStats").WithSummary("The game build the server supports, and the host the game talks to without the player kit")
+            .WithDescription("`{build, direct_host}`: `build` the Steam build id of the game version the server supports (settings.json `game_build`), null when the operator set none; the launcher compares it with the installed game's. "
+                             + "`direct_host`, only while direct mode is on (`game_direct`, read again within 5 s of a change of settings.json), is `game_direct_host`: the launcher starts the game pointed at that name instead of using the player kit; "
+                             + "absent, the launcher uses the kit. Sent with `Cache-Control: public, max-age=300`.")
             .Produces(200, contentType: "application/json");
         stats.MapGet("/online", () =>
             {

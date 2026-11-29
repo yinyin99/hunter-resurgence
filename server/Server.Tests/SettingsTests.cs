@@ -436,4 +436,29 @@ public class SettingsTests : IDisposable
             Assert.Contains("avatar_uploads", Assert.Throws<InvalidDataException>(() => Load(o)).Message);
         }
     }
+
+    [Fact]
+    public void TheDirectHostIsADnsNameTheGameAcceptsAndNoOtherHost()
+    {
+        var cfg = Load(Minimal()).Cfg;
+        Assert.Equal((null, false), ((string?)cfg["game_direct_host"], (bool)cfg["game_direct"]!));
+        var on = Minimal();
+        on["game_direct_host"] = "play.site-1.test";
+        on["game_direct"] = true;
+        cfg = Load(on).Cfg;
+        Assert.Equal(("play.site-1.test", true), ((string?)cfg["game_direct_host"], (bool)cfg["game_direct"]!));
+        on["nat_host"] = "nat.example";
+        foreach (var bad in new[] { "Play.site.test", "playsite", new string('a', 124) + ".test", "play_site.test", "play.site.test.", "1.2.3.4", "play site.test",
+                                    "dev.site.test", "play.beta.test", "a.map.test.b", "web.test", "game_web.test", "nat.example" })
+        {
+            var o = on.DeepClone().AsObject();
+            o["game_direct_host"] = bad;
+            Assert.Contains("game_direct_host", Assert.Throws<InvalidDataException>(() => Load(o)).Message);
+        }
+        var noHost = Minimal();
+        noHost["game_direct"] = true;
+        Assert.Contains("game_direct: true needs game_direct_host", Assert.Throws<InvalidDataException>(() => Load(noHost)).Message);
+        noHost["game_direct"] = "yes";
+        Assert.Contains("game_direct: true or false", Assert.Throws<InvalidDataException>(() => Load(noHost)).Message);
+    }
 }

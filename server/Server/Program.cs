@@ -146,7 +146,16 @@ switch (cmd)
         if (words.Count is not (2 or 3)) Die("usage: backup <folder> [keep, default 7]");
         DbBackup.Run(settings.DataDir, words[1], words.Count == 3 ? int.Parse(words[2], CultureInfo.InvariantCulture) : 7);
         break;
-    default: Die($"unknown command {cmd}: serve | admin | import | review | claim | coverage | backup | mission-texts"); break;
+    case "check-hosts":  // docs/server.md#the-game-without-the-player-kit
+    {
+        List<string> allow = [];
+        for (var i = 1; i < words.Count; i++)
+            if (words[i] == "--allow" && i + 1 < words.Count) allow.Add(words[++i]);
+            else Die("usage: check-hosts [--allow <host name>]...");
+        var db = Path.Combine(settings.DataDir, "state.db");
+        return CheckHosts.Run(new Replay.Game(Table(out _), settings.Cfg, null, settings.MirrorDir), File.Exists(db) ? new Store(db) : null, allow, Console.Out);
+    }
+    default: Die($"unknown command {cmd}: serve | admin | import | review | claim | coverage | backup | check-hosts | mission-texts"); break;
 }
 return 0;
 

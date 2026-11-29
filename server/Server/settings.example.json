@@ -2,6 +2,8 @@
   "web_host": "<site-domain>",
   "game_web_host": "<game-web-host>",
   "crash_host": "<crash-host>",
+  "game_direct_host": "play.site.invalid",
+  "game_direct": false,
   "install_dir": "<install-dir>",
   "data_dir": "data",
   "recordings_dir": "recordings",

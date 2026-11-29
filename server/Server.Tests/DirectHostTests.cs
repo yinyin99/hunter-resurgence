@@ -1,0 +1,277 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using static Resurgence.Server.Tests.Fixtures;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The game's web host under the project's own name (`game_direct_host`): routed as `game_web_host`, every reply naming the direct host (docs/server.md#the-game-without-the-player-kit). Through the real HTTP pipeline.</summary>
+public class DirectHostTests : StateTestBase, IAsyncLifetime
+{
+    const string Canonical = "www.game.test", Direct = "play.site.test";  // a canonical name a proxy's header may carry (no `_`)
+    const long Account = Store.FirstServerId;
+    const long Avatar = 1000000;
+    static readonly byte[] Picture = [0x89, (byte)'P', (byte)'N', (byte)'G', 0, .. Encoding.ASCII.GetBytes("https://" + Canonical + " " + Canonical), 0, 0xff];
+    // the canonical host in every written form: after https:// and http://, protocol-relative, JSON-escaped, URL-encoded, bare
+    const string Forms = "https://" + Canonical + "/a http://" + Canonical + "/b //" + Canonical + "/c https:\\/\\/" + Canonical + "\\/d http:\\/\\/" + Canonical + "\\/e "
+                         + "https%3A%2F%2F" + Canonical + "%2Ff http%3A%2F%2F" + Canonical + "%2Fg " + Canonical;
+
+    readonly JsonObject cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
+    Loopback server = null!;
+    Replay.Game game = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        var connect = CONNECT;
+        connect["account"]!["avatar_url"] = $"https://{Canonical}/media/avatar/256/{Avatar}.png";
+        connect["config"] = new JsonObject { ["domains"] = new JsonObject { ["web"] = $"https://{Canonical}", ["subdomains"] = new JsonObject { ["avatar"] = $"https://{Canonical}/media/avatar/" } } };
+        state = new State(Db, Py.DumpBytes(connect), $"https://{Canonical}", $"https://{Canonical}/icon.png", APP, LOCALE, TEXTURES, offline: false,
+            avatars: (JsonArray)JsonNode.Parse($$"""[{"id": {{Avatar}}, "url": "https://{{Canonical}}/media/avatar/256/{{Avatar}}.png", "gender": "m"}]""")!);
+        state.CreateAccount(Account, "tester");
+        state.Store.SetAvatar(Account, $"https://{Canonical}/photos/{Account}/avatar.jpg", null);  // an imported avatar's stored link
+        using (var con = state.Store.Open(Account))
+        {
+            con.Begin();
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "51", O("""{"id": 51, "trophy_id": 1756, "name": "Halloween 2026 Run", "image": "https://www.test/content/trophies/halloween_2026_mission.png", "hidden": false, "ts": 1666000000}"""));
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "52", O($$"""{"id": 52, "trophy_id": 7, "name": "Stored", "image": "https://{{Canonical}}/content/trophies/stored.png", "hidden": false, "ts": 1666000000}"""));  // a stored picture link
+            con.Commit();
+        }
+        var mirror = Path.Combine(tmp, "mirror", Canonical);
+        void Mirror(string path, byte[] body)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(mirror, path))!);
+            File.WriteAllBytes(Path.Combine(mirror, path), body);
+        }
+        Mirror("client/index.html", Encoding.ASCII.GetBytes($"<html><head><link rel=\"manifest\" href=\"/manifest.webmanifest\"></head><body><script>var x=\"{Forms}\";</script></body></html>"));
+        Mirror("static/app/1.0/client.js", Encoding.ASCII.GetBytes($"var x=\"{Forms}\";"));
+        Mirror("manifest.webmanifest", Encoding.ASCII.GetBytes($"{{\"start_url\": \"https://{Canonical}/client\"}}"));
+        Mirror("dist/main.js", Encoding.ASCII.GetBytes(LodgeEditor));
+        Mirror("content/pictures/deer.png", Picture);
+        Mirror("content/hosts.txt", Encoding.ASCII.GetBytes("see api.game.test, game.test and http://map.test/x"));  // only check-hosts reads it
+        Directory.CreateDirectory(Path.Combine(tmp, "images"));
+        File.WriteAllBytes(Path.Combine(tmp, "images", $"avatar-{Avatar}.png"), Picture);
+        cfg["images_dir"] = Path.Combine(tmp, "images");
+        cfg["install_dir"] = Path.Combine(tmp, "install");  // no archives: the mirror answers
+        cfg["game_web_host"] = Canonical;
+        cfg["game_direct_host"] = Direct;
+        game = new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror"));
+        server = await Loopback.StartAsync(game, tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
+    }
+
+    protected override ValueTask StopServersAsync() => server.DisposeAsync();
+
+    sealed record Got(int Status, List<(string Name, string Value)> Headers, byte[] Body)
+    {
+        public bool Binary => Headers.Any(h => h.Name == "Content-Type" && h.Value.StartsWith("image/", StringComparison.Ordinal));
+        public string Text => Encoding.Latin1.GetString(Body);
+        /// <summary>The headers and a text body: a binary body may hold any bytes, the host's among them.</summary>
+        public string All => string.Join("\n", Headers.Select(h => $"{h.Name}: {h.Value}")) + "\n" + (Binary ? "" : Text);
+    }
+
+    /// <summary>The request as the client sends it to <paramref name="host"/>: the direct host, or the canonical one through the trusted proxy's header. The reply as written, its Content-Length checked.</summary>
+    static async Task<Got> Fetch(Loopback on, string host, string method, string path, IEnumerable<(string, string)>? headers = null, byte[]? body = null)
+    {
+        var url = new Uri($"http://{(host == Canonical ? "proxy.test" : host)}{path}", new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true });
+        using var request = new HttpRequestMessage(new HttpMethod(method), url) { Content = new ByteArrayContent(body ?? []) };
+        if (host == Canonical) request.Headers.TryAddWithoutValidation("X-Game-Host", Canonical);
+        foreach (var (name, value) in headers ?? [])
+            if (!request.Headers.TryAddWithoutValidation(name, value))
+                request.Content.Headers.TryAddWithoutValidation(name, value);
+        using var response = await on.Http.SendAsync(request);
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        if (response.StatusCode != HttpStatusCode.NoContent)
+            Assert.Equal(bytes.Length, response.Content.Headers.ContentLength);
+        return new((int)response.StatusCode, [.. response.Headers.Concat(response.Content.Headers).Where(h => h.Key != "Date").SelectMany(h => h.Value.Select(v => (h.Key, v)))], bytes);
+    }
+
+    Task<Got> Fetch(string host, string method, string path, IEnumerable<(string, string)>? headers = null, byte[]? body = null) => Fetch(server, host, method, path, headers, body);
+
+    static string Named(string s) => s.Replace("http://" + Canonical, "https://" + Direct).Replace("http:\\/\\/" + Canonical, "https:\\/\\/" + Direct)
+        .Replace("http%3A%2F%2F" + Canonical, "https%3A%2F%2F" + Direct).Replace(Canonical, Direct);
+
+    /// <summary>Tokens, ids and times differ from one call to the next.</summary>
+    static string Mask(string s) => Regex.Replace(s, @"[A-Za-z0-9_-]{20,}|\d+", "#");
+
+    /// <summary>The direct host's reply is the canonical one naming the direct host: a text body and the headers with the name replaced, a binary body byte for byte. Neither names the other host.</summary>
+    static void SameButNamed(Got canonical, Got direct, bool names = true)
+    {
+        Assert.Equal(canonical.Status, direct.Status);
+        Assert.DoesNotContain(Direct, canonical.All, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Canonical, direct.All, StringComparison.OrdinalIgnoreCase);
+        if (names) Assert.Contains(Canonical, canonical.All, StringComparison.Ordinal);  // there was something to rewrite
+        if (canonical.Binary)
+            Assert.Equal(canonical.Body, direct.Body);
+        Assert.Equal(Mask(Named(canonical.All)), Mask(direct.All));
+    }
+
+    async Task<Got> Twice(string method, string path, (string, string)[] headers, byte[]? body = null, bool names = true)
+    {
+        var canonical = await Fetch(Canonical, method, path, headers, body);
+        var direct = await Fetch(Direct, method, path, headers, body);
+        SameButNamed(canonical, direct, names);
+        return direct;
+    }
+
+    static byte[] Json(string json) => Encoding.UTF8.GetBytes(json);
+
+    /// <summary>The lodge editor's three address builders: the game's built-in domain with a prefix, a name no certificate covers.</summary>
+    const string LodgeEditor = "var a='https://api.' + getObj().getServer() + '/v1',b='https://apiv2.' + getObj().getServer(),c='https://static.' + getObj().getServer();";
+
+    /// <summary>No leak (docs/server.md#the-game-without-the-player-kit): every reply to the direct host is the game web host's, naming the direct host and never the canonical one, and the other way round.</summary>
+    [Fact]
+    public async Task TestNoLeakTheDirectHostIsAnsweredAsTheGameWebHostAndEveryReplyNamesIt()
+    {
+        var access = game.Tokens!.Access(Account, GameTokens.GameScope);
+        (string, string)[] bearer = [("Authorization", "Bearer " + access), ("Content-Type", "application/json")];
+
+        // the mirror: the page, its script and manifest (text, rewritten), a picture (binary, untouched)
+        var page = await Twice("GET", "/client", []);
+        Assert.Contains("https://" + Direct + "/b", page.Text);  // plain http becomes https
+        await Twice("GET", "/static/app/1.0/client.js", []);
+        await Twice("GET", "/manifest.webmanifest", []);
+        var picture = await Twice("GET", "/content/pictures/deer.png", [], names: false);
+        Assert.Equal(Picture, picture.Body);
+        Assert.Equal(Picture, (await Twice("GET", $"/media/avatar/256/{Avatar}.png", [], names: false)).Body);
+
+        // the lodge editor's builders become the page's own origin, the direct host's, never a prefixed name
+        var editor = (await Twice("GET", "/dist/main.js", [], names: false)).Text;
+        Assert.DoesNotContain("getServer()", editor);
+        Assert.Equal(3, Regex.Count(editor, Regex.Escape("window.location.origin")));
+
+        // /v1/ calls the path mapping moves to the api role: the avatar list, the trophy rows (a stored picture link among them)
+        await Twice("POST", "/v1/avatar/getavatars", bearer, Json("{}"));
+        Assert.Contains($"https://{Direct}/content/trophies/stored.png", (await Twice("POST", "/v1/trophy/list", bearer, Json($$"""{"user_id": {{Account}}}"""))).Text);
+        await Twice("POST", "/auth/jwt/refresh", [("Content-Type", "application/json"), ("Cookie", $"{ProtocolLiterals.RefreshCookie}={game.Tokens!.Refresh(Account, 1)}"), ("X-App-Id", "client")],
+            Json("""{"application_token": "x"}"""), names: false);
+
+        // the game server's RPCs: connect, then a heartbeat with the connect's toast and a photo's upload URL, the upload and the photo
+        async Task<Got[]> Hunt(string host)
+        {
+            var session = state.Store.CreateToken(Account, Lifetimes.Session);
+            (string, string)[] client = [.. bearer, ("X-Hun-Session", session), ("X-App-Id", "client")];
+            var connect = await Fetch(host, "POST", ProtocolLiterals.WebRpcBase + "/connect", client, Json("""{"client_version": 1, "g_data": {}, "suspicious_dll": 0}"""));
+            var beat = await Fetch(host, "POST", ProtocolLiterals.WebRpcBase + "/heartbeat", client, Json("""{"events": [{"event": 4, "hash": 5, "photo_type": 2}]}"""));
+            var url = new Uri((string)JsonNode.Parse(beat.Body)!["updates"]!.AsArray().Single(u => u!["url"] is not null)!["url"]!);
+            Assert.Equal(host, url.Host);
+            var upload = await Fetch(host, "POST", url.PathAndQuery, client, [0xff, 0xd8, 0, 1]);
+            var photo = await Fetch(host, "GET", new Uri((string)JsonNode.Parse(upload.Body)!["mediaLink"]!).AbsolutePath);
+            return [connect, beat, upload, photo];
+        }
+        var (canonicalHunt, directHunt) = (await Hunt(Canonical), await Hunt(Direct));
+        Assert.Contains(JsonNode.Parse(directHunt[1].Body)!["updates"]!.AsArray(), u => (string?)u!["destination"] == $"https://{Direct}/icon.png");  // the toast
+        Assert.Equal($"https://{Direct}/photos/{Account}/avatar.jpg", (string?)JsonNode.Parse(directHunt[0].Body)!["account"]!["avatar_url"]);  // the imported avatar's stored link
+        for (var i = 0; i < canonicalHunt.Length; i++)
+            SameButNamed(canonicalHunt[i], directHunt[i], names: i < 3);
+        Assert.Equal([0xff, 0xd8, 0, 1], directHunt[3].Body);
+    }
+
+    [Fact]
+    public async Task TestThePagesOriginIsTheDirectHostsForADirectRequestAndAForeignOneIsStillRefused()
+    {
+        Assert.Equal(204, (await Fetch(Direct, "POST", "/auth/signout", [("Origin", "https://" + Direct)])).Status);
+        Assert.Equal(204, (await Fetch(Canonical, "POST", "/auth/signout", [("Origin", "https://" + Canonical)])).Status);
+        foreach (var foreign in new[] { "https://" + Canonical, "https://evil.test", "http://" + Direct })
+            Assert.Equal(400, (await Fetch(Direct, "POST", "/auth/signout", [("Origin", foreign)])).Status);
+        Assert.Equal(400, (await Fetch(Canonical, "POST", "/auth/signout", [("Origin", "https://" + Direct)])).Status);
+    }
+
+    [Fact]
+    public async Task TestAnUntrustedPeerCannotNameTheDirectHostAndTheDirectHostReachesNoOtherRoute()
+    {
+        Assert.Equal(200, (await Fetch(Direct, "GET", "/client")).Status);
+        await using var untrusted = await Loopback.StartAsync(game, tmp);
+        using var named = new HttpRequestMessage(HttpMethod.Get, "http://proxy.test/client");
+        named.Headers.TryAddWithoutValidation("X-Game-Host", Direct);
+        Assert.Equal(HttpStatusCode.NotFound, (await untrusted.Http.SendAsync(named)).StatusCode);
+        // the admin API and the website's own routes are not the game web host's
+        foreach (var path in new[] { "/admin/status", "/stats/game", "/account/me", "/swagger/index.html" })
+        {
+            var reply = await Fetch(Direct, "GET", path);
+            Assert.Equal((404, ""), (reply.Status, reply.Text));
+        }
+        Assert.Equal(200, (await Fetch("web.test", "GET", "/stats/game")).Status);
+    }
+
+    [Fact]
+    public async Task TestWithoutTheSettingTheDirectNameIsAnUnknownHost()
+    {
+        cfg.Remove("game_direct_host");
+        await using var plain = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror")), tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
+        Assert.Equal(404, (await Fetch(plain, Direct, "GET", "/client")).Status);
+        Assert.Equal(200, (await Fetch(plain, Canonical, "GET", "/client")).Status);
+    }
+
+    [Fact]
+    public void TestABinaryBodyIsUntouchedAndAMissingContentTypeIsSniffed()
+    {
+        var direct = new DirectHost(Canonical, Direct);
+        var text = Encoding.ASCII.GetBytes("see https://" + Canonical + "/x");
+        Assert.Equal("see https://" + Direct + "/x", Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [], text, "har")).Body));
+        Assert.Same(Picture, direct.Rewrite(new Reply(200, [], Picture, "har")).Body);  // a NUL byte: binary
+        Assert.Same(Picture, direct.Rewrite(new Reply(200, [("Content-Type", "image/png")], Picture, "mirror")).Body);
+        Assert.Same(text, direct.Rewrite(new Reply(200, [("Content-Type", "application/octet-stream")], text, "mirror")).Body);
+        var moved = direct.Rewrite(new Reply(302, [("Location", "http://" + Canonical.ToUpperInvariant() + "/next")], [], "auth"));
+        Assert.Equal(("Location", "https://" + Direct + "/next"), Assert.Single(moved.Headers));
+        // the launch URL keeps the canonical host: the game only looks in it for its word
+        var launch = $"{{\"url\": \"{ProtocolLiterals.LaunchScheme}://{Canonical}/s/lang/en_US\", \"page\": \"https://{Canonical}/\"}}";
+        Assert.Equal($"{{\"url\": \"{ProtocolLiterals.LaunchScheme}://{Canonical}/s/lang/en_US\", \"page\": \"https://{Direct}/\"}}",
+            Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [("Content-Type", "application/json")], Encoding.ASCII.GetBytes(launch), "auth")).Body));
+    }
+
+    [Fact]
+    public async Task TestStatsGameAnnouncesTheDirectHostWhileTheSwitchIsOn()
+    {
+        async Task<string> Stats() => (await Fetch("web.test", "GET", "/stats/game")).Text;
+        Assert.Equal("""{"build": null}""", await Stats());
+        state.GameDirect = true;
+        Assert.Equal($$"""{"build": null, "direct_host": "{{Direct}}"}""", await Stats());
+
+        // flipped at run time by an edit of settings.json
+        var file = Path.Combine(tmp, "settings.json");
+        var log = new List<string>();
+        var watch = new GmBonusWatch(state, file, null) { Log = log.Add };
+        File.WriteAllText(file, $$"""{"game_direct_host": "{{Direct}}", "game_direct": false}""");
+        watch.Check();
+        Assert.Equal("""{"build": null}""", await Stats());
+        Assert.Equal($"game_direct: direct mode off, read from {file}", Assert.Single(log));
+
+        // without the host in force nothing is announced
+        cfg.Remove("game_direct_host");
+        await using var plain = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror")), tmp);
+        state.GameDirect = true;
+        Assert.Equal("""{"build": null}""", (await Fetch(plain, "web.test", "GET", "/stats/game")).Text);
+    }
+
+    [Fact]
+    public void TestCheckHostsCountsTheFormsAndListsTheNamesTheRewriteDoesNotCover()
+    {
+        string Run(out int code, params string[] allow)
+        {
+            var output = new StringWriter();
+            code = CheckHosts.Run(game, state.Store, allow, output);
+            return output.ToString().ReplaceLineEndings("\n");
+        }
+        state.CreateAccount(Account + 1, "zebra");
+        state.Store.SetAvatar(Account + 1, "https://img.game.test/a.jpg", null);
+        using (var con = state.Store.Open(Account))
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "53", O("""{"id": 53, "image": "https://cdn.game.test/x.png"}"""));
+        var report = Run(out var code);
+        Assert.Equal(1, code);
+        // the page and the script each hold every form once; the picture is binary and not read
+        foreach (var form in new[] { "relative", "json_https", "json_http", "encoded_https", "encoded_http" })
+            Assert.Contains($"\n  {form,-14} 2\n", report);
+        Assert.Contains("\n  api.game.test 1 in mirror/content/hosts.txt\n", report);
+        Assert.Contains("\n  game.test 1 in mirror/content/hosts.txt\n", report);
+        Assert.Contains("\n  http://map.test 1 in mirror/content/hosts.txt\n", report);
+        Assert.Contains("\n  http://www.game.test 2 in mirror/client/index.html, mirror/static/app/1.0/client.js\n", report);
+        Assert.Matches(@"\n  https +\d+\n", report);
+        Assert.Contains("\n  img.game.test 1 in accounts.avatar_url\n", report);  // the stored links are read
+        Assert.Contains("\n  cdn.game.test 1 in trophies.node\n", report);
+        Assert.DoesNotContain("zebra", report);  // counts and sources, never a row's content
+        Assert.Contains("api.game.test 1 (allowed)", Run(out code, "api.game.test", "GAME.test", "img.game.test"));
+        Assert.Equal(1, code);
+        var allowed = Run(out code, "api.game.test", "GAME.test", "img.game.test", "cdn.game.test");
+        Assert.True(code == 0, allowed);
+    }
+}

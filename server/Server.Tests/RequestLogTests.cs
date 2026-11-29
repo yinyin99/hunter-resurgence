@@ -36,13 +36,13 @@ public class RequestLogTests : IDisposable
         Assert.Equal(65536, ((string)line["body"]!).Length);
     }
 
-    static string ConsoleOf(Reply reply, string path)
+    static string ConsoleOf(Reply reply, string path, string? direct = null)
     {
         var (old, output) = (Console.Out, new StringWriter());
         Console.SetOut(output);
         try
         {
-            new RequestLog(console: true, null).Write(new Req("GET", "signup.test", path, "", _ => null, [], false), reply);
+            new RequestLog(console: true, null).Write(new Req("GET", "signup.test", path, "", _ => null, [], false, DirectHost: direct), reply);
             return output.ToString();
         }
         finally
@@ -66,5 +66,12 @@ public class RequestLogTests : IDisposable
     {
         Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 1234 bytes", ConsoleOf(R(200, new string('x', 1234)), Replay.CONNECT).TrimEnd());
         Assert.Equal("state  200 GET signup.test/v1/heartbeat", ConsoleOf(R(200, "{}"), "/v1/heartbeat").TrimEnd());
+    }
+
+    [Fact]
+    public void TestARequestToTheDirectHostNamesItAndTheOthersAreAsBefore()
+    {
+        Assert.Equal("state  200 GET signup.test/v1/heartbeat via play.site.test", ConsoleOf(R(200, "{}"), "/v1/heartbeat", "play.site.test").TrimEnd());
+        Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 2 bytes via play.site.test", ConsoleOf(R(200, "{}"), Replay.CONNECT, "play.site.test").TrimEnd());
     }
 }
