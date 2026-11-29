@@ -23,10 +23,21 @@ public interface IAggregate
     void Rebuild(Db con);
 }
 
+/// <summary>What an aggregate reads from the running server and cannot from the database: the event of the campaign that runs and how many of an account's harvests count for it (<see cref="State"/>, which judges their ammunition
+/// by today's rule). The store hands it to every connection it opens (<see cref="Db.Campaign"/>); a store opened by a tool with no server state has none, and then `event_counts` gets no rows.</summary>
+public interface ICampaignCount
+{
+    /// <summary>The event of the campaign that runs (null: none).</summary>
+    string? Event { get; }
+
+    /// <summary>How many of the harvests of the account of <paramref name="con"/> count for <see cref="Event"/>: all of them, or only the kill <paramref name="kill"/>.</summary>
+    long Count(Db con, long? kill);
+}
+
 /// <summary>The aggregates, and the entry every hook point calls (never an aggregate directly), in the caller's transaction.</summary>
 public static class Aggregates
 {
-    public static readonly IReadOnlyList<IAggregate> All = [BestsTable.Instance];
+    public static readonly IReadOnlyList<IAggregate> All = [BestsTable.Instance, EventCountsTable.Instance];
 
     /// <summary>A harvest was stored: <see cref="State.StoreHarvest"/>, for the account that holds it (a harvest credited to the member who shot the animal is stored for him). A banned account has no rows
     /// (a member banned during a session is still credited): nothing is updated for it, as <see cref="Rebuild"/> would leave it none.</summary>

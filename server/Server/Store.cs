@@ -451,7 +451,10 @@ public sealed class Store
     }
 
     /// <summary>A pooled connection for one account (null: only the shared tables, accounts and tokens).</summary>
-    public Db Open(long? account = null) => new(connectionString, account);
+    public Db Open(long? account = null) => new(connectionString, account) { Campaign = Campaign };
+
+    /// <summary>The counter of the campaign's harvests every connection carries, set by the <see cref="State"/> that owns this store (<see cref="EventCountsTable"/> needs its ammunition rule).</summary>
+    internal ICampaignCount? Campaign { get; set; }
 
     /// <summary>When the taxidermy went live (Unix seconds; 0 for a database made with it) and when the window ends for the harvests made before then.</summary>
     public (long Start, long End) TaxidermyGrace()

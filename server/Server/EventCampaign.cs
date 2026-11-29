@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
 
-public sealed partial class State
+public sealed partial class State : ICampaignCount
 {
     /// <summary>A tier: reached when the community has `Min` (the facts' number divided by `event_community_divisor`, rounded up) hogs; `Em` is paid, `Name` the lantern trophy of the highest tier reached, `Image` its picture's file name
     /// (slot `trophy-<image>`), `TrophyId` the original's id of that award where it is known (null: the row has none).</summary>
@@ -33,69 +33,103 @@ public sealed partial class State
                          .OrderBy(t => t.Level)]);
     }
 
-    /// <summary>How long the campaign's counts are kept (the panel is read by every player's page).</summary>
-    public TimeSpan CampaignTtl { get; init; } = TimeSpan.FromSeconds(60);
+    /// <summary>The counts of the accounts that have a hog, and the board made of them (hunters who play events: most first, equal counts by handle).</summary>
+    sealed record Standing(List<HogCount> Counts, List<HogCount> Board);
 
-    /// <summary>The counts of every account, and the board made of them (hunters who play events and have a hog: most first, equal counts by handle).</summary>
-    sealed record Standing(double At, List<HogCount> Counts, List<HogCount> Board);
+    static Standing StandingOf(List<HogCount> counts) =>
+        new(counts, counts.Where(n => n.Plays && n.Count > 0).OrderByDescending(n => n.Count).ThenBy(n => n.Handle, StringComparer.OrdinalIgnoreCase).ToList());
 
-    readonly object campaignGate = new();
-    readonly Dictionary<string, Standing> campaignKept = [];
-
-    Standing CampaignStanding(CampaignDef c, SeasonalEvent e, bool fresh = false)
+    /// <summary>The standing of the event from `event_counts` (<see cref="EventCountsTable"/>): one query, over the hunters that have a hog, banned accounts and the recorded player's account left out. No request recounts.</summary>
+    Standing CampaignStanding(SeasonalEvent e)
     {
-        lock (campaignGate)
-        {
-            var now = Clock();
-            if (!fresh && campaignKept.TryGetValue(e.Name, out var kept) && now >= kept.At && now - kept.At < CampaignTtl.TotalSeconds)
-                return kept;
-            var counts = CampaignCounts(c, e);
-            var board = counts.Where(n => n.Plays && n.Count > 0).OrderByDescending(n => n.Count).ThenBy(n => n.Handle, StringComparer.OrdinalIgnoreCase).ToList();
-            return campaignKept[e.Name] = new(now, counts, board);
-        }
+        using var con = Store.Open();
+        return StandingOf([.. con.Rows("SELECT a.id, a.handle, a.seasonal_events, n.count FROM event_counts n JOIN accounts a ON a.id = n.account_id WHERE n.event = ? AND n.count > 0 AND a.banned = 0 AND a.id IS NOT ?",
+                                       e.Name, LocalAccount).Select(r => new HogCount((long)r[0], (string)r[1], (long)r[2] != 0, (long)r[3]))]);
     }
 
-    /// <summary>Each account's harvests of the campaign's animal with a possessed coat of the event, whose time is in the event's window (a harvest page's `timestamp`) and that are not disqualified (judged by today's ammunition
-    /// rule like the statistics and the hunterscore, <see cref="Ethical"/>); accounts with none are listed with 0, banned ones and the recorded player's account left out.
-    /// ponytail: scans every account on its own connection, as <see cref="KeptHunting"/>; <see cref="CampaignStanding"/> keeps the result.</summary>
+    string? ICampaignCount.Event => Seasonal is { } e && CampaignOf(e.Name) is not null ? e.Name : null;
+
+    long ICampaignCount.Count(Db con, long? kill) => Seasonal is { } e && CampaignOf(e.Name) is { } c ? CampaignCount(con, c, e, kill) : 0;
+
+    /// <summary>The harvests of the account of <paramref name="con"/> (only the kill <paramref name="kill"/>, or all) of the campaign's animal with a possessed coat of the event, whose time is in the event's window (a harvest page's `timestamp`)
+    /// and that are not disqualified (judged by today's ammunition rule like the statistics and the hunterscore, <see cref="Ethical"/>). The one rule: <see cref="EventCountsTable"/> adds a harvest and rebuilds an account with it,
+    /// and <see cref="CampaignCounts"/>, the recount the table is checked against, calls it for every account.</summary>
+    long CampaignCount(Db con, CampaignDef c, SeasonalEvent e, long? kill = null)
+    {
+        long count = 0;
+        var coats = string.Join(',', c.Coats);
+        object?[] args = kill is { } k ? [c.Species, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds(), k] : [c.Species, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds()];
+        foreach (var r in con.Rows($"SELECT h.body, k.individual, k.harvest FROM harvests h LEFT JOIN kills k ON k.account_id = $a AND k.kill_id = h.kill_id"
+                                   + $" WHERE h.account_id = $a AND json_extract(h.body, '$.species') = ? AND json_extract(h.body, '$.texture_id') IN ({coats})"
+                                   + " AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) >= ? AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) < ?"
+                                   + (kill is null ? "" : " AND h.kill_id = ?"), args))
+            try
+            {
+                var page = Parse(r[0]);
+                if (r[2] is not string harvest || Ethical(page["species"], page["texture_id"], KillHits(con, Py.FromSql(r[1]), harvest), HarvestEvent(con, harvest)))
+                    count++;
+            }
+            catch (Exception ex) when (ex is not Microsoft.Data.Sqlite.SqliteException)  // a value a player sent, of any kind: the animal is not counted
+            {
+                Console.WriteLine($"campaign of account {con.Account}: a harvest is not counted: {ex.Message}");
+            }
+        return count;
+    }
+
+    /// <summary>Each account's <see cref="CampaignCount"/>, recounted from every account's own harvests (accounts with none are listed with 0, banned ones and the recorded player's account left out): what the panel did before `event_counts`,
+    /// kept for `admin event-prizes`, which pays by it, and to check the table against (<see cref="CampaignLines"/>).
+    /// ponytail: scans every account on its own connection, as <see cref="KeptHunting"/>.</summary>
     List<HogCount> CampaignCounts(CampaignDef c, SeasonalEvent e)
     {
         List<(long Id, string Handle, bool Plays)> accounts;
         using (var all = Store.Open())
             accounts = [.. all.Rows("SELECT id, handle, seasonal_events FROM accounts WHERE banned = 0 AND id IS NOT ?", LocalAccount).Select(a => ((long)a[0], (string)a[1], (long)a[2] != 0))];
-        var coats = string.Join(',', c.Coats);
         var counts = new List<HogCount>();
         foreach (var (id, handle, plays) in accounts)
         {
             using var con = Con(id);
-            long count = 0;
-            foreach (var r in con.Rows($"SELECT h.body, k.individual, k.harvest FROM harvests h LEFT JOIN kills k ON k.account_id = $a AND k.kill_id = h.kill_id"
-                                       + $" WHERE h.account_id = $a AND json_extract(h.body, '$.species') = ? AND json_extract(h.body, '$.texture_id') IN ({coats})"
-                                       + " AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) >= ? AND CAST(strftime('%s', json_extract(h.body, '$.timestamp')) AS INTEGER) < ?",
-                                       c.Species, e.Start.ToUnixTimeSeconds(), e.End.ToUnixTimeSeconds()))
-                try
-                {
-                    var page = Parse(r[0]);
-                    if (r[2] is not string harvest || Ethical(page["species"], page["texture_id"], KillHits(con, Py.FromSql(r[1]), harvest), HarvestEvent(con, harvest)))
-                        count++;
-                }
-                catch (Exception ex) when (ex is not Microsoft.Data.Sqlite.SqliteException)  // a value a player sent, of any kind: the animal is not counted
-                {
-                    Console.WriteLine($"campaign of account {id}: a harvest is not counted: {ex.Message}");
-                }
-            counts.Add(new(id, handle, plays, count));
+            counts.Add(new(id, handle, plays, CampaignCount(con, c, e)));
         }
         return counts;
     }
 
+    /// <summary>The start of a server whose event has a campaign and no row in `event_counts` yet (the first start with the table, or a new event): every account's count is made from its harvests, in one transaction. A start after an event
+    /// with no hog yet does it again (nothing to write), until there is one.</summary>
+    void FillCampaignCounts()
+    {
+        if (Seasonal is not { } e || CampaignOf(e.Name) is null)
+            return;
+        using var con = Store.Open();
+        if (con.Scalar("SELECT 1 FROM event_counts WHERE event = ? LIMIT 1", e.Name) is not null)
+            return;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        con.Begin();
+        foreach (var id in con.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList())
+            EventCountsTable.Instance.Rebuild(con.Sharing(id));
+        con.Commit();
+        Console.WriteLine($"event {e.Name}: the campaign's counts made from the harvests in {timer.ElapsedMilliseconds} ms");
+    }
+
+    /// <summary>The standing as text, one line per fact: each account's count (those with a hog), the community total, the whole board, each tier and whether it is reached. From `event_counts`, or with
+    /// <paramref name="recount"/> from every account's harvests (<see cref="CampaignCounts"/>): the tests and `admin campaign-check` compare the two. Null for no campaign.</summary>
+    public List<string>? CampaignLines(bool recount)
+    {
+        if (Seasonal is not { } e || CampaignOf(e.Name) is not { } c)
+            return null;
+        var standing = recount ? StandingOf([.. CampaignCounts(c, e).Where(n => n.Count > 0)]) : CampaignStanding(e);
+        var community = standing.Counts.Sum(n => n.Count);
+        return [.. standing.Counts.OrderBy(n => n.Account).Select(n => $"count {n.Account} {n.Handle} {n.Plays} {n.Count}"), $"community {community}",
+                .. standing.Board.Select((n, i) => $"board {i + 1} {n.Account} {n.Handle} {n.Count}"), .. c.Tiers.Select(t => $"tier {t.Level} {t.Min} {community >= t.Min}")];
+    }
+
     /// <summary>The panel's `campaign` (null when the event has none): `qualify`, the player's `own` count and whether they `qualified`, the `community` total (every account but the banned, those who opted out included), the `tiers`
     /// (`level`, `min`, `em`, `trophy` slot, `reached`), the `leaderboard` (the top 50 hunters who play events and have a hog: `rank`, `handle`, `avatar`, `count`; equal counts by handle; `rank` the player's own place, null without a hog)
-    /// and `ends` (ISO 8601 UTC). Read from <see cref="CampaignStanding"/>, kept for <see cref="CampaignTtl"/>.</summary>
+    /// and `ends` (ISO 8601 UTC). Read from <see cref="CampaignStanding"/>.</summary>
     JsonObject? CampaignPanel(long account, SeasonalEvent e, string site)
     {
         if (CampaignOf(e.Name) is not { } c)
             return null;
-        var standing = CampaignStanding(c, e);
+        var standing = CampaignStanding(e);
         var (counts, board) = (standing.Counts, standing.Board);
         var community = counts.Sum(n => n.Count);
         var own = counts.FirstOrDefault(n => n.Account == account)?.Count ?? 0;

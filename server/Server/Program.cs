@@ -36,6 +36,7 @@ const string AdminUsage = """
     admin ban <account: user id or handle | Steam id (17 digits)> [reason] bans the Steam id for good (no sign-in with it, deleting the account does not lift it) and sets banned on its current account, if any. The player reads the reason on the sign-in page: write it for him.
     admin unban <Steam id> lifts the ban of the Steam id and of its account; the ban stays on record, the review list shows it on a claim of that Steam id.
     admin boards-check <db file> [--local <account id>] MIGRATES AND WRITES the copy of a state.db it is given (a schema before 54 gets its `bests` table filled): never give it the live file. It makes every leaderboard twice, from the players' data as before schema 54 and from `bests`, and prints both times, the time of the best 100 of every species (score and range) of the current season and of the Hall of Fame of the season before, the time of rebuilding every account's rows (the slowest, and its place by harvests; each rolled back) and the rows on which the two differ; exit 1 when any (docs/server.md#leaderboards-and-seasons). --local is the recorded player's account, on no board; without it, the settings' recorded player (the connect of the recordings, else the install's sample), as the server takes it.
+    admin campaign-check <db file> [runs] copies a state.db (a copy of the live one: never give it the live file; the copy is read, the scratch copy it makes is migrated and has `event_counts` filled, and is deleted) and makes the standing of the event of settings.json that has a campaign twice, recounted from every account's harvests, as the panel did before the table, and read from `event_counts`: it prints both times (median of `runs`, 5 by default) and the lines on which the two differ (each account's count, the total, the board, the tiers); exit 1 when any (docs/server.md#per-player-aggregates).
     admin avatars [--account <id or handle>] [--dry-run] sets the uploaded avatar of every account (or one) whose avatar is the default or a dead upload link, from the avatar host (it must be in picture_link_hosts);
     it prints one line per account: id, handle, set / no uploaded avatar / fetch failed. --dry-run fetches nothing.
     admin rescore [--account <id or handle>] [--kill <id>] [--apply] scores the stored harvests again with today's rules (every account, one, or with --kill, that account's one harvest) and prints one JSON line per harvest whose score changes:
@@ -212,6 +213,33 @@ void Admin(string[] a)
         var local = a.Length == 4 ? long.Parse(a[3]) : Replay.RecordedAccount(settings.Cfg, Table(out _)) ?? -1;
         Console.WriteLine($"opening {a[1]}: it is migrated and filled if its schema is older than {Store.Version}, so this writes to it");
         if (BoardCheck.Run(a[1], local, Console.Out) != 0) Environment.Exit(1);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "campaign-check")
+    {
+        var campaignRuns = 5;
+        if (a.Length is not (2 or 3) || a.Length == 3 && !(int.TryParse(a[2], out campaignRuns) && campaignRuns > 0)) { Die(AdminUsage); return; }
+        if (!File.Exists(a[1])) { Die($"no database at {a[1]}"); return; }
+        var scratch = Directory.CreateTempSubdirectory("campaign-check").FullName;
+        var different = 0;
+        try
+        {
+            File.Copy(a[1], Path.Combine(scratch, "state.db"));
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            var loaded = Replay.LoadState(settings.Cfg, Table(out _), scratch, readOnly: true);
+            if (loaded == null) { Console.Error.WriteLine("no recorded connect and no connect sample in the install: nothing to open the copy with"); different = 1; }
+            else
+            {
+                Console.WriteLine($"open (migrate and fill): {timer.ElapsedMilliseconds} ms");
+                different = CampaignCheck.Run(loaded, campaignRuns, Console.Out);
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(scratch, true);
+        }
+        if (different != 0) Environment.Exit(1);
         return;
     }
     if (a.Length > 0 && a[0] == "ethics")
