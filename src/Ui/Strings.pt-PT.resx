@@ -1686,6 +1686,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo através do Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usar a configuração de ligação antiga</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Só quando o suporte o pedir: o jogo liga-se então através da configuração deste PC (ficheiro hosts, certificado e reencaminhador).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Teste multijogador: abates do anfitrião</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Uma opção de teste para o multijogador: um animal que morre no jogo do anfitrião também morre para ti. O anfitrião e cada convidado têm de a marcar para o efeito completo.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Alterar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma do jogo</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Os menus e as páginas do jogo. Aplica-se no próximo arranque do jogo.</value></data>

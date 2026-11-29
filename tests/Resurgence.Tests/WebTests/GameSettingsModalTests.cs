@@ -40,17 +40,29 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.OldConnection);
     }
 
-    // the tutorial's graphics dialog saves the same options: what it does not show (the two launcher boxes) stays as it was
+    // #1143: the multiplayer test box is shown to every player, off by default, and saved with the other settings
+    [Fact]
+    public async Task TheRemoteKillBoxIsOffByDefaultAndSaved()
+    {
+        var cut = Render<GameSettingsModal>();
+        Assert.False(cut.Find("#remote_kill").HasAttribute("checked"));
+        cut.Find("#remote_kill").Change(true);
+        cut.Find(".btn-primary").Click();
+        Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.RemoteKill);
+    }
+
+    // the tutorial's graphics dialog saves the same options: what it does not show (the three launcher boxes) stays as it was
     [Fact]
     public async Task ATutorialSaveKeepsTheLauncherBoxes()
     {
         var service = Services.GetRequiredService<IGameSettingsService>();
-        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false });
+        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, RemoteKill = true });
         var cut = Render<TutorialDialog>();
         cut.Find("form").Submit();
         var saved = (await service.ReadAsync()).Options;
         Assert.True(saved.OldConnection);
         Assert.False(saved.StartWithSteam);
+        Assert.True(saved.RemoteKill);
     }
 
     // #654: "Remove the setup" says what is removed and what the game does then, by the decision its next start makes (the official servers are closed)

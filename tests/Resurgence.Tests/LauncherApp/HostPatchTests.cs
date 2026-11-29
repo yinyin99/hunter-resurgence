@@ -176,7 +176,7 @@ public class HostPatchTests
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         game.Memory[(int)HostPatch.Known.Pushes[2] + 1]++;
-        var (resumed, refused) = GameProcess.Patch(game, (Canonical, Direct), null);
+        var (resumed, refused) = GameProcess.Patch(game, (Canonical, Direct), true, null);
         Assert.False(resumed);
         Assert.Contains("place 8 ", refused);
         Assert.True(game.Killed);
@@ -186,7 +186,7 @@ public class HostPatchTests
         // a failure after the first write ends the game too
         var half = Game(HostPatch.Known, size: 10_800_000);
         half.WritesAllowed = 3;
-        Assert.NotNull(GameProcess.Patch(half, (Canonical, Direct), null).Refused);
+        Assert.NotNull(GameProcess.Patch(half, (Canonical, Direct), true, null).Refused);
         Assert.True(half.Killed);
         Assert.False(half.Resumed);
     }
@@ -195,13 +195,13 @@ public class HostPatchTests
     public void ADirectStartPatchesThenResumesAndAKitStartLeavesTheHostAlone()
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), null));
+        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), false, null));
         Assert.True(game.Resumed);
         Assert.False(game.Killed);
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
 
         var kit = Game(HostPatch.Known, size: 10_800_000);
-        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, null));
+        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, false, null));
         Assert.True(kit.Resumed);
         Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
     }
@@ -213,13 +213,13 @@ public class HostPatchTests
         {
             var throws = Game(HostPatch.Known, size: 10_800_000);
             throws.Throws = new InvalidOperationException("the memory went away");
-            Assert.Throws<InvalidOperationException>(() => GameProcess.Patch(throws, direct, null));
+            Assert.Throws<InvalidOperationException>(() => GameProcess.Patch(throws, direct, false, null));
             Assert.True(throws.Killed);
             Assert.False(throws.Resumed);
 
             var stuck = Game(HostPatch.Known, size: 10_800_000);
             stuck.ResumeFails = true;
-            Assert.Equal((false, (string?)null), GameProcess.Patch(stuck, direct, null));
+            Assert.Equal((false, (string?)null), GameProcess.Patch(stuck, direct, false, null));
             Assert.True(stuck.Killed);
         }
     }
@@ -240,10 +240,10 @@ public class HostPatchTests
         bool Bound(FakeGame game) => game.Writes.Any(w => KeyBindings.Known.Templates.Any(t => w.Address == Image + t.At));
 
         var kit = Both();
-        Assert.True(GameProcess.Patch(kit, null, null).Resumed);
+        Assert.True(GameProcess.Patch(kit, null, false, null).Resumed);
         Assert.False(Bound(kit)); // a kit start runs today's bytes
         var direct = Both();
-        Assert.True(GameProcess.Patch(direct, (Canonical, Direct), null).Resumed);
+        Assert.True(GameProcess.Patch(direct, (Canonical, Direct), false, null).Resumed);
         Assert.True(Bound(direct));
     }
 

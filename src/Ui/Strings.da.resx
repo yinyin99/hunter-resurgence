@@ -1686,6 +1686,8 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Brug den gamle forbindelsesopsætning</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Kun når supporten beder om det: spillet forbinder så gennem denne pc's opsætning (hosts-fil, certifikat og videresender).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Multiplayer-test: værtens drab</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>En testindstilling til multiplayer: et dyr, der dør i værtens spil, dør også for dig. Værten og hver gæst skal have den markeret for den fulde virkning.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Skift…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets sprog</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spillets menuer og sider. Træder i kraft ved næste spilstart.</value></data>

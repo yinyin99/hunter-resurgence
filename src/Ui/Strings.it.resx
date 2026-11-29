@@ -1686,6 +1686,8 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usa la vecchia configurazione di connessione</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Solo se te lo chiede il supporto: il gioco si connette allora tramite la configurazione di questo PC (file hosts, certificato e inoltro).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test multiplayer: abbattimenti dell'host</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Un'opzione di prova per il multiplayer: un animale che muore nel gioco dell'host muore anche per te. Per l'effetto completo devono spuntarla l'host e ogni ospite.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Cambia…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Lingua del gioco</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>I menu e le pagine del gioco. Ha effetto al prossimo avvio del gioco.</value></data>

@@ -1686,6 +1686,8 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Gebruik de oude verbindingsinstelling</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Alleen als support erom vraagt: het spel verbindt dan via de instelling van deze pc (hosts-bestand, certificaat en doorstuurprogramma).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Multiplayertest: afschot van de host</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Een testoptie voor multiplayer: een dier dat in het spel van de host sterft, sterft ook voor jou. Voor het volledige effect moeten de host en elke gast het aanvinken.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>

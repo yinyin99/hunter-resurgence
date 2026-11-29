@@ -1686,6 +1686,8 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Eski bağlantı kurulumunu kullan</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Yalnızca destek isterse: oyun o zaman bu bilgisayarın kurulumu üzerinden bağlanır (hosts dosyası, sertifika ve yönlendirici).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Çok oyunculu test: ev sahibinin avları</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Çok oyunculu için bir test seçeneği: ev sahibinin oyununda ölen bir hayvan sizin için de ölür. Tam etki için ev sahibinin ve her konuğun bunu işaretlemesi gerekir.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Değiştir…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Oyun dili</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Oyunun menüleri ve sayfaları. Oyun bir sonraki başlatıldığında geçerli olur.</value></data>

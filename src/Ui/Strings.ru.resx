@@ -1686,6 +1686,8 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Использовать старую настройку подключения</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Только по просьбе поддержки: тогда игра подключается через настройку этого ПК (файл hosts, сертификат и локальный прокси).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Тест мультиплеера: убийства хоста</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Тестовая опция для мультиплеера: животное, погибшее в игре хоста, погибает и у вас. Для полного эффекта её должны отметить хост и каждый гость.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Меню и страницы игры. Вступает в силу при следующем запуске игры.</value></data>

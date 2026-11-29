@@ -1686,6 +1686,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Uporabi staro nastavitev povezave</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Samo kadar to zahteva podpora: igra se takrat poveže prek nastavitve tega računalnika (datoteka hosts, potrdilo in posredovalnik).</value></data>
+  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Preizkus skupinskega lova: odstreli gostitelja</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Preizkusna možnost za skupinski lov: žival, ki pogine v igri gostitelja, pogine tudi pri vas. Za polni učinek jo morajo označiti gostitelj in vsi gostje.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniji in strani igre. Velja ob naslednjem zagonu igre.</value></data>
