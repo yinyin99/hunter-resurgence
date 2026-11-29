@@ -279,7 +279,7 @@ public class CatalogTests : StateTestBase
     }
 
     // fictional: a rifle (5) that takes two ammunitions (14, a pack of 30, and 300) and a scope, a hidden ammunition (99) it also lists; species 17 (the connect's) is permitted 14 and 241,
-    // species 117 is its non-typical variant, species 1 has no list (no rule)
+    // species 117 is its non-typical variant, species 1 has no list (no rule); species 18 and 19 are the event tests' (CONNECT gives them lists there): 18 a normal species, 19 the event's creature
     const string Fitting = """
         {"species": [{"id": 17, "name": "Test Rabbit"}, {"id": 117, "name": "Test Rabbit (Non-Typical)"}, {"id": 1, "name": "Test Deer"}, {"id": 18, "name": "Test Hare"}, {"id": 19, "name": "Test Creature"}], "reserves": [], "locations": [], "bundles": [],
          "items": [

@@ -1912,9 +1912,9 @@ public sealed partial class State
     /// <summary>What an item's page shows beyond the list (GET /catalog/item/{id}): `capacity` (the catalogue's inventory weight divided by 1000, the number the store shows as the capacity cost, which has no unit; 0 for none), `contents` (`{count, name}` of an item the catalogue gives units, else null),
     /// `fits` (`[{title, key, items: [{id, name, variant}]}]`: what fits it, the catalogue's `fit` lists by group under the title and store key of the group's category, the items the store shows) and `ethical`
     /// (`{ammo: [{id, name, variant}], species: [{id, name, permitted: [bool]}]}` for a weapon, over the ammunition that fits it, and for an ammunition, over itself; else null). A species row says whether the ammo is
-    /// permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. While the settings event runs for <paramref name="account"/> and it plays events, the page
+    /// permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. While the seasonal event runs for <paramref name="account"/> and it plays events, the page
     /// stands in that event's hunt: a species the event names is judged as a kill in that hunt is (<see cref="KindOf"/>: its event list, silver only). Null for an item the store does not show.</summary>
-    public JsonObject? StoreItemPage(long id, long? account = null)
+    public JsonObject? StoreItemPage(long id, long? account)
     {
         if (!items.TryGetValue(id, out var item) || Py.Truthy(G(item, "hidden", null))) return null;
         var categories = new Dictionary<string, JsonNode>();
