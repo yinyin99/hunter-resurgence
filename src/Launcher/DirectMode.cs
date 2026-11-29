@@ -155,17 +155,20 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 
     /// <summary>
-    /// Whether a direct session connected. Not connected needs evidence that the game tried: the game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) with a status other than 200
-    /// (0: no reply), its connect request without an answer in a session under <see cref="Lasting"/>, or the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/> (the game's own connect and
-    /// receive time-outs are 30 and 60 s). Any connect answer 200 is connected. The server's own answers, 401 (a launch token expired, unknown or banned) and 500 to 599 (the server is down or deploying), prove the direct connection
-    /// works: unknown. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost) is unknown (null): counted as
-    /// connected, the exit's own cause decides what the player is told.
+    /// Whether a direct session connected. Not connected needs evidence that the game tried. The game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) decides first: 200 is connected;
+    /// the server's own answers, 401 (a launch token expired, unknown or banned) and 500 to 599 (the server is down or deploying), prove the direct connection works: unknown; another status (0: no reply) is not connected.
+    /// Without an answer line the game's connect result read from its memory (<see cref="GameConnect"/>) decides: status 200 is connected, status 0 with an error is not; another read status, or none, leaves it to the rest:
+    /// the connect request without an answer in a session under <see cref="Lasting"/>, or the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session under <see cref="Lasting"/> (the game's own connect and receive
+    /// time-outs are 30 and 60 s), is not connected. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost)
+    /// is unknown (null): counted as connected, the exit's own cause decides what the player is told.
     /// </summary>
-    public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran) =>
+    public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran, ConnectResult? read = null) =>
         code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
         : netlog is (true, 200) ? new(true, "netlog status 200")
         : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
         : netlog is (true, { } s) ? new(false, $"netlog status {s}")
+        : read is { Status: 200 } ? new(true, "game memory status 200")
+        : read is { Status: 0, Error: not 0 } r ? new(false, "game memory " + r.Text)
         : netlog is (true, null) ? (ran <= Lasting ? new(false, "netlog connect without answer") : new(null, "netlog connect without answer, over 5 minutes"))
         : code == CouldNotConnect && ran <= Lasting ? new(false, $"exit code {CouldNotConnect}")
         : new(null, "none");
@@ -176,9 +179,9 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>
     /// A direct start's game has exited after <paramref name="ran"/>: one that did not connect (<see cref="Verdict"/>) marks a failure, whatever its exit and however long it ran; any other session over <see cref="Lasting"/> clears one.
     /// </summary>
-    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null)
+    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null, ConnectResult? read = null)
     {
-        var verdict = Verdict(netlog, code, ran);
+        var verdict = Verdict(netlog, code, ran, read);
         if (verdict.Connected == false) Fail();
         else if (ran > Lasting) Clear();
         return verdict;

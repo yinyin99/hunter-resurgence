@@ -17,7 +17,37 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     public int Id { get; init; }
     /// <summary>The process's memory (<see cref="GameMemory"/>); null for a process without one (a test's). Still answers after the process has exited, until it is disposed.</summary>
     public Func<GameMemory?>? Memory { get; init; }
-    public void Dispose() => dispose?.Invoke();
+    /// <summary>Where the exe is loaded and a read-only view of the process's memory (the bytes, null when they cannot all be read): set only for a game started through the patches (<see cref="GameConnect"/>), so the known exe; null for any other.</summary>
+    public uint Image { get; init; }
+    public Func<uint, int, byte[]?>? Read { get; init; }
+
+    readonly CancellationTokenSource disposed = new();
+
+    /// <summary>Cancelled when this object is disposed (its handle closed), before anything else: what still reads the process stops.</summary>
+    public CancellationToken Disposed => disposed.Token;
+
+    /// <summary>
+    /// The process has exited, or this object is disposed: its handle is closed then, and an exit code read through it fails and says null, which must not read as running. A delegate that throws because the process is gone
+    /// says gone too.
+    /// </summary>
+    public bool Gone
+    {
+        get
+        {
+            if (disposed.IsCancellationRequested) return true;
+            // the token is cancelled before the handle closes: a read that failed on a handle closed meanwhile is seen by the second look
+            try { return ExitCode() is not null || disposed.IsCancellationRequested; }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException) { return true; }
+        }
+    }
+
+    /// <summary>Once: the token first, then the handle.</summary>
+    public void Dispose()
+    {
+        if (disposed.IsCancellationRequested) return;
+        disposed.Cancel();
+        dispose?.Invoke();
+    }
 
     /// <summary>
     /// Starts the client; null when Windows does not start it. This process is the launcher's own child, so its exit code is known however fast it quit.

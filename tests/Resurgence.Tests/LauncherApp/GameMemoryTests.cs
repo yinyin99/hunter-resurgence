@@ -124,10 +124,11 @@ public class GameMemoryTests
     {
         readonly string dir = Directory.CreateTempSubdirectory("resurgence-test-").FullName;
         public readonly string Exe, Name = "memprobe" + Environment.ProcessId + Random.Shared.Next(1000);
-        public Probe()
+        /// <param name="x86">The 32-bit cmd.exe, as the game is 32-bit: its image base is read from its 32-bit PEB.</param>
+        public Probe(bool x86 = false)
         {
             Exe = Path.Combine(dir, Name + ".exe");
-            File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Exe);
+            File.Copy(x86 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "cmd.exe") : Path.Combine(Environment.SystemDirectory, "cmd.exe"), Exe);
         }
         public ProcessStartInfo Info => new(Exe, "/c ping -n 30 127.0.0.1 >nul") { UseShellExecute = false, CreateNoWindow = true };
         public void Dispose()
@@ -148,16 +149,25 @@ public class GameMemoryTests
     public void EveryFactoryOfTheRealGameProcessSetsTheMemoryReader()
     {
         using var probe = new Probe();
-        // GameProcess.Start for an exe that is not the known one (Process.Start), and GameProcess.Find (the handle opened by id)
+        // GameProcess.Start for an exe that is not the known one (Process.Start), and GameProcess.Find (the handle opened by id): neither can be read for the connect result (#1150), so nothing is read from an unknown exe
         using (var started = GameProcess.Start(probe.Info, false, null)!)
         {
             AssertReadsMemory(started);
+            Assert.Null(started.Read);
             using var found = GameProcess.Find(probe.Exe)!;
             AssertReadsMemory(found);
+            Assert.Null(found.Read);
         }
-        // the suspended start of the known exe, whose handle the running game owns (SuspendedProcess.Started)
-        var suspended = SuspendedProcess.Create(probe.Info)!;
+        // the suspended start of the known exe, whose handle the running game owns (SuspendedProcess.Started): its memory reads as the process's own (a 32-bit exe, as the game)
+        using var x86 = new Probe(x86: true);
+        var suspended = SuspendedProcess.Create(x86.Info)!;
         using var game = suspended.Started();
         AssertReadsMemory(game);
+        Assert.NotEqual(0u, game.Image);
+        Assert.Equal("MZ"u8.ToArray(), game.Read!(game.Image, 2));
+        // still suspended, so running: once disposed its handle is closed, and it is gone whatever the exit code read through the closed handle says
+        Assert.False(game.Gone);
+        game.Dispose();
+        Assert.True(game.Gone);
     }
 }
