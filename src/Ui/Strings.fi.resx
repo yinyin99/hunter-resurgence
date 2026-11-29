@@ -1687,7 +1687,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Käytä vanhaa yhteysasetusta</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Vain jos tuki pyytää: peli yhdistää silloin tämän tietokoneen asetusten kautta (hosts-tiedosto, varmenne ja välittäjä).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Moninpelitesti: isännän kaadot</value></data>
-  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Testiasetus moninpeliin: eläin, joka kuolee isännän pelissä, kuolee myös sinulle. Täysi vaikutus vaatii, että isäntä ja jokainen vieras ovat valinneet sen.</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Testiasetus moninpeliin: eläin, joka kuolee isännän pelissä, kuolee myös sinulle. Täysi vaikutus vaatii, että isäntä ja jokainen vieras ovat valinneet sen. Tulee voimaan pelin seuraavalla käynnistyskerralla.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikot ja sivut. Tulee voimaan pelin seuraavalla käynnistyskerralla.</value></data>

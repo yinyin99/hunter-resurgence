@@ -428,7 +428,7 @@ public sealed record RemoteKill(string ExeSha256, uint Code, uint CodeSize, uint
         .. H("803D"), .. D(image + HostFlag), .. H("00 751B 50 8BC8 E8"), .. Rel(image + IsRemote, page + 17),
         // test al, al; jne to the pop (another game owns it: as before); mov ecx, [esp] (the animal); push 0; push [esp+16] (the death's sender); call the change of owner
         .. H("84C0 750E 8B0C24 6A00 FF742410 E8"), .. Rel(image + SetOwner, page + 35),
-        // pop eax (the animal); jmp the game's handling of the kill, which sees the registers and the stack of the direct call
+        // pop eax (the animal); jmp the game's handling of the kill: it sees eax and the stack exactly as the direct call leaves them; on the owner's path ecx and edx were changed by the two calls before, and it does not read them
         .. H("58 E9"), .. Rel(image + Kill, page + 41),
         .. H("CCCCCCCCCCCCCC"),
         // the host's: cmp byte [the host's byte], 0; je to the jump (a guest: as before); mov ecx, [eax+4744] (the animal's state); cmp dword [ecx+8], 7 (dead); jne to the jump

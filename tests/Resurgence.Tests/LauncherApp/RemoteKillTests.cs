@@ -201,6 +201,9 @@ public class RemoteKillTests
         var log = new GooseCallTests.Lines();
         Assert.Equal((true, (string?)null), GameProcess.Patch(game, null, ticked, log));
         Assert.True(game.Resumed);
+        // the patch's reads: each of its 8 places, and its code section once
+        var own = game.Reads.Where(r => known.Checks.Any(c => r.Address == Image + c.At) || r == (Image + known.Code, (int)known.CodeSize)).ToList();
+        Assert.Equal(ticked ? 9 : 0, own.Count);
         if (ticked)
         {
             Assert.Equal([Page, Image + known.HostSite + 1, Image + known.GuestSite + 1], game.Writes.Select(w => w.Address));

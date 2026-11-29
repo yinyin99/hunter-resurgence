@@ -1687,7 +1687,7 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usar la configuración de conexión antigua</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Solo si el soporte te lo pide: el juego se conecta entonces mediante la configuración de este PC (archivo hosts, certificado y reenviador).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Prueba multijugador: muertes del anfitrión</value></data>
-  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Una opción de prueba para el multijugador: un animal que muere en el juego del anfitrión también muere para ti. El anfitrión y cada invitado deben marcarla para el efecto completo.</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Una opción de prueba para el multijugador: un animal que muere en el juego del anfitrión también muere para ti. El anfitrión y cada invitado deben marcarla para el efecto completo. Se aplica en el próximo inicio del juego.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Cambiar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma del juego</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Los menús y las páginas del juego. Se aplica en el próximo inicio del juego.</value></data>

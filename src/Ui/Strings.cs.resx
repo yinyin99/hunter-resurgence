@@ -1687,7 +1687,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Použít staré nastavení připojení</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Jen když o to požádá podpora: hra se pak připojuje přes nastavení tohoto počítače (soubor hosts, certifikát a přeposílání).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test hry s ostatními: úlovky hostitele</value></data>
-  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Testovací volba pro hru s ostatními: zvíře, které zemře ve hře hostitele, zemře i u vás. Pro plný účinek ji musí zaškrtnout hostitel i každý host.</value></data>
+  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Testovací volba pro hru s ostatními: zvíře, které zemře ve hře hostitele, zemře i u vás. Pro plný účinek ji musí zaškrtnout hostitel i každý host. Projeví se při příštím spuštění hry.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Změnit…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jazyk hry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Nabídky a stránky hry. Projeví se při příštím spuštění hry.</value></data>

@@ -191,19 +191,25 @@ public class HostPatchTests
         Assert.False(half.Resumed);
     }
 
+    // the remote kill box is ticked in both starts: its places are not in this image, so it is refused, logged, and the game still starts
     [Fact]
     public void ADirectStartPatchesThenResumesAndAKitStartLeavesTheHostAlone()
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), false, null));
+        var log = new GooseCallTests.Lines();
+        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), true, log));
         Assert.True(game.Resumed);
         Assert.False(game.Killed);
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
+        Assert.Contains("The game's remote kill patch is not applied, the game starts without it: check 1 holds other values", log.Seen);
 
         var kit = Game(HostPatch.Known, size: 10_800_000);
-        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, false, null));
+        log = new GooseCallTests.Lines();
+        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, true, log));
         Assert.True(kit.Resumed);
+        Assert.False(kit.Killed);
         Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
+        Assert.Contains("The game's remote kill patch is not applied, the game starts without it: check 1 holds other values", log.Seen);
     }
 
     [Fact]
