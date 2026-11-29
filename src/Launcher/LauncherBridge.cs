@@ -373,6 +373,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     }
                     // the run ends when the process held has exited; without one, when the exe is gone or the process found has exited (a process that is still listed after its exit, or a second one started at once, must not keep the watch going)
                 } while ((held is not null || isRunning(g.ClientExe)) && game?.ExitCode() is null && await Delay(step));
+                // seen ended now: every process of that game (its browser's helpers have the same exe name and may outlive it by a moment) started before
+                var ended = DateTime.UtcNow;
                 if (game is not null) LogMemory(game, true);
                 var (code, elapsed) = (game?.ExitCode(), ran.Elapsed);
                 // a short run that quit normally (the log shows a hunt, then WM_CLOSE or the game's own exit) is not a failure
@@ -384,7 +386,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
                 if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
                 // not connected, with the kit set up: the game starts again at once with it, and the operator hears of it as of any failed start
-                if (verdict?.Connected == false && direct!.KitSetUp && await RetryWithKit(g, held!, generation) is { } kit)
+                if (verdict?.Connected == false && direct!.KitSetUp && await RetryWithKit(g, held!, generation, ended) is { } kit)
                 {
                     SendReport(run.Trigger ?? "short");
                     held = kit;
@@ -412,18 +414,20 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>
     /// A direct session did not connect and the kit is set up: as after a refused host patch, the <c>setup</c> check runs again (it passed only because the start was direct), then the same start (server, number, Steam or not)
     /// with the kit, at once, and the note says so (<see cref="StartNote"/>). Null when the check blocks or the game does not start: the mark holds, the next start uses the kit. Never tried twice: the kit start is not judged.
-    /// Nothing is started when the game runs already (the player or Steam started it), a newer start was made (<paramref name="generation"/>: the count of starts when this watch began) or the player closed the game from the launcher.
+    /// Nothing is started when another copy of the game runs (the player or Steam started it: a process of the exe started after the game was seen <paramref name="ended"/>), a newer start was made (<paramref name="generation"/>:
+    /// the count of starts when this watch began) or the player closed the game from the launcher.
     /// </summary>
-    async Task<Started?> RetryWithKit(GameInstall g, Started failed, int generation)
+    async Task<Started?> RetryWithKit(GameInstall g, Started failed, int generation, DateTime ended)
     {
         if (checks is not null && (await checks.RunAsync(false, true, false)).FirstOrDefault(r => r is { Id: "setup", Level: "block" }) is { } setup)
         {
             log?.LogWarning("The direct start could not connect and the old connection setup is not ready: {Problem}", setup.Text);
             return null;
         }
-        // another copy: Windows still lists the game that has just exited while the launcher holds its handle (the watch disposes it later), so it is never one
+        // another copy: Windows still lists the game that has just ended while the launcher holds its handle, and its browser's helpers (the same exe name) may outlive it by a moment; all of them started before it
+        // ended, so only a process started since is one (one whose start Windows does not tell is not)
         var why = closedByPlayer ? "the player closed it" : Volatile.Read(ref starts) != generation ? "a newer start was made"
-            : (processes is null ? isRunning(g.ClientExe) : processes(g.ClientExe).Any(p => p.Id != failed.Game.Id)) ? "another copy of the game runs" : null;
+            : (processes is null ? isRunning(g.ClientExe) : processes(g.ClientExe).Any(p => p.Started > ended)) ? "another copy of the game runs" : null;
         if (why is not null)
         {
             log?.LogInformation("The direct start could not connect; the game is not started again: {Why}", why);

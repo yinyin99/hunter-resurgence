@@ -7,8 +7,8 @@ using System.Text.RegularExpressions;
 
 namespace Resurgence.Launcher;
 
-/// <summary>One process of the client: its id and its main window (0 when it has none).</summary>
-public readonly record struct ClientProcess(int Id, nint Window);
+/// <summary>One process of the client: its id, its main window (0 when it has none) and when it started (UTC; null when Windows does not tell).</summary>
+public readonly record struct ClientProcess(int Id, nint Window, DateTime? Started = null);
 
 public enum FileProblem { None, NotConfigured, Missing, BadFormat }
 
@@ -79,8 +79,14 @@ public static class GameFiles
     {
         if (string.IsNullOrEmpty(clientExe)) return [];
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
-        try { return [.. all.Select(p => new ClientProcess(p.Id, p.MainWindowHandle))]; }
+        try { return [.. all.Select(p => new ClientProcess(p.Id, p.MainWindowHandle, StartTime(p)))]; }
         finally { foreach (var p in all) p.Dispose(); }
+    }
+
+    static DateTime? StartTime(Process p)
+    {
+        try { return p.StartTime.ToUniversalTime(); }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { return null; }
     }
 
     /// <summary>Asks every process named like the client exe to close like its window's × (the hunt ends as a normal quit) and stops those still running after <paramref name="grace"/>.

@@ -66,23 +66,30 @@ public class DirectStartTests
         public string Folder => dir.Path;
         public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock, read: Read, probe: Probe, preflightWithin: PreflightWithin);
 
-        /// <summary>Another copy of the game runs (started by the player, Steam or the launcher's next start).</summary>
+        /// <summary>Another copy of the game runs (started by the player, Steam or the launcher's next start), started after the last game ended.</summary>
         public bool Running;
         /// <summary>
-        /// As on Windows: a game the launcher started stays listed by name after its exit while the launcher holds its handle (until the watch disposes it). Off by default: most tests start twice without a watch between.
+        /// As on Windows: a game the launcher started stays listed by name after its exit while the launcher holds its handle (until the watch disposes it), with its <see cref="Helpers"/>. Off by default: most tests start twice
+        /// without a watch between.
         /// </summary>
         public bool Zombies;
+        /// <summary>With <see cref="Zombies"/>: the helper processes of the game's embedded browser (the same exe name), started with the game, still listed a moment after it ended.</summary>
+        public int Helpers;
         readonly List<int> listed = [];
 
-        /// <summary>The client processes listed by name: the games this launcher started while their handles are open (<see cref="Zombies"/>), and another copy (<see cref="Running"/>).</summary>
-        IReadOnlyList<ClientProcess> Listed() => [.. listed.Select(id => new ClientProcess(id, 0)), .. Running ? [new ClientProcess(1, 0)] : Array.Empty<ClientProcess>()];
+        /// <summary>Before any game ended, and after: the start times of the processes listed.</summary>
+        static readonly DateTime Before = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc), After = new(2100, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        /// <summary>The client processes listed by name: the games this launcher started and their helpers while their handles are open (<see cref="Zombies"/>), and another copy (<see cref="Running"/>).</summary>
+        IReadOnlyList<ClientProcess> Listed() => [.. listed.Select(id => new ClientProcess(id, 0, Before)), .. Running ? [new ClientProcess(1, 0, After)] : Array.Empty<ClientProcess>()];
 
         GameProcess Listing(GameProcess game)
         {
             if (!Zombies) return game;
-            var id = 1000 + Starts.Count;
-            listed.Add(id);
-            return new(game.WindowVisible, game.ExitCode, () => listed.Remove(id)) { Id = id };
+            var id = 1000 * (Starts.Count + 1);
+            int[] ids = [id, .. Enumerable.Range(id + 1, Helpers)];
+            listed.AddRange(ids);
+            return new(game.WindowVisible, game.ExitCode, () => listed.RemoveAll(ids.Contains)) { Id = id };
         }
 
         public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
@@ -580,6 +587,27 @@ public class DirectStartTests
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
         Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
         Assert.Equal("Launch.DirectRetry", b.StartNote);
+    }
+
+    [Fact]
+    public async Task OnlyACopyStartedAfterTheGameEndedHoldsTheStartAgain()
+    {
+        // two helpers of the game's browser (the same exe name, started with it) outlive it by a moment: no other copy
+        using var pc = new Pc { Zombies = true, Helpers = 2 };
+        pc.Direct = () => pc.Session(0);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+
+        // the same, and a copy started after the game ended: it is not started again
+        using var other = new Pc { Zombies = true, Helpers = 2 };
+        other.Direct = () => other.Session(0);
+        b = other.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        other.Running = true;
+        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host], other.Starts);
     }
 
     [Fact]
