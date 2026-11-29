@@ -23,7 +23,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## How to play
 
 1. Download `HunterResurgence-win-Setup.exe` from the [latest release](https://github.com/yinyin99/hunter-resurgence/releases/latest) and run it. It installs for your Windows user only, with no admin prompt. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway** (the exe is not code-signed; see [Is it safe?](#is-it-safe-does-it-change-my-game)).
-2. The Setup starts the launcher. Usually there is nothing to set up: the launcher connects the game to the community server by itself. If the direct connection is off or does not work on your PC, it asks to set up the old connection instead: answer **Yes** to Windows' two questions.
+2. The Setup starts the launcher. There is nothing to set up: the launcher connects the game to the community server by itself.
 3. The launcher offers to take over Steam's **Play** button: accept, and **Play** in Steam opens the launcher from then on. Until you do, **Play** opens the game's own launcher, which cannot connect; start ours from its Start menu shortcut or the website's **Hunt now**. The offer comes back at most once a day, until you accept or tick **Don't ask again**.
 4. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails.
 
@@ -135,7 +135,7 @@ Yes, on Steam. The game is no longer sold, so only an account that already has i
 
 ### Is it safe? Does it change my game?
 
-The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server, and it [fixes some of the game's bugs](#game-bugs-the-launcher-fixes) the same way; nothing on disk changes. The old connection setup, Windows hosts file entries and a local certificate good only for the game's server names, is still used as a fallback until you remove it with Settings, **Remove the setup**. What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
+The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server, and it [fixes some of the game's bugs](#game-bugs-the-launcher-fixes) the same way; nothing on disk changes. Older launchers used Windows hosts file entries and a local certificate good only for the game's server names instead; this launcher offers to remove them after a hunt (or Settings, **Remove the old connection setup**). What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
 
 The launcher is not code-signed, and a few antivirus programs flag new unsigned files. Each [release](https://github.com/yinyin99/hunter-resurgence/releases/latest) lists the SHA-256 of its Setup, to compare with your download, and its VirusTotal results. The source is here for anyone to read, and the releases are built from it on GitHub.
 
@@ -174,7 +174,7 @@ One document per part:
 
 - [docs/guide.md](docs/guide.md): the player guide, from your old profile to playing on the community server.
 - [docs/backup.md](docs/backup.md): the backup tool.
-- [docs/launcher.md](docs/launcher.md): the launcher and its player kit.
+- [docs/launcher.md](docs/launcher.md): the launcher.
 - [docs/website.md](docs/website.md): the website and the shared UI library.
 - [docs/restore.md](docs/restore.md): the restore library.
 - [docs/server.md](docs/server.md): the server (local and community), including multiplayer.

@@ -76,7 +76,7 @@ public partial class MainWindow : Window
                 if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
                 return;
             }
-            // #1256: the page and the forwarder are cleaned up first, while the window and its message loop still run; the window then closes again
+            // #1256: the page is cleaned up first, while the window and its message loop still run; the window then closes again
             if (!clean.Cleaning) RememberPlace();
             clean.OnClosing(e);
         };
@@ -88,7 +88,7 @@ public partial class MainWindow : Window
     string startPath;
     readonly System.Windows.Threading.DispatcherTimer redraw = new() { Interval = GameWindow.RedrawQuiet };
 
-    /// <summary>The longest the launcher waits for its page and the forwarder to stop when it closes.</summary>
+    /// <summary>The longest the launcher waits for its page to stop when it closes.</summary>
     static readonly TimeSpan CleanUpTimeout = TimeSpan.FromSeconds(5);
 
     // the event comes on the thread that started SystemEvents
@@ -219,7 +219,7 @@ public partial class MainWindow : Window
         Dispatcher.InvokeAsync(() => { if (!clean.Cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
-    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
+    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page:). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
     void RecreatePage()
     {
         var old = Blazor;

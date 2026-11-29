@@ -1241,7 +1241,7 @@ public sealed record LodgeFar(string ExeSha256, (uint Site, string Now)[] Writes
 }
 
 /// <summary>
-/// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
+/// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. Every start turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
 /// the address the reports go to becomes <c>https://&lt;key&gt;@&lt;direct host&gt;/34</c> (a key of zeros: the community server ignores it) and the text the reporter looks for in the command line becomes one that never occurs there, so <c>-nosentry</c> (which stays in the arguments)

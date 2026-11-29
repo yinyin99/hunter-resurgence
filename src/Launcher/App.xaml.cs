@@ -11,7 +11,7 @@ public partial class App : System.Windows.Application
         // (LauncherLanguageSwitcher) shows after the reload: assigning CurrentCulture/CurrentUICulture here would pin this thread
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
             CultureInfo.GetCultureInfo(Pick(Prefs.Load(Prefs.DefaultPath).Language, CultureInfo.CurrentUICulture.Name));
-        // the window ends the launcher itself (MainWindow.Closed), after its page and the forwarder have been cleaned up while the message loop still runs
+        // the window ends the launcher itself (MainWindow.Closed), after its page has been cleaned up while the message loop still runs
         ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
     }
 
