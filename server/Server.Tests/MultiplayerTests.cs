@@ -868,11 +868,13 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     // the punch-through server's list of clients ("guid ip port time"); 2001:db8::/32 and 192.0.2.0/24 are documentation addresses
+    TimeSpan skew;  // the punch-through reader's clock runs this far ahead of the file's write times
+
     string Natpt(params string[] lines)
     {
         var file = Path.Combine(tmp, "clients");
         File.WriteAllText(file, string.Concat(lines.Select(l => l + "\n")));
-        state.Nat = new NatClients(file);
+        state.Nat = new NatClients(file, () => DateTime.UtcNow + skew);
         return file;
     }
 
@@ -986,6 +988,74 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await Beat(copier, GUEST, Port(Guid1));  // copies it into his own heartbeat
         Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, host, "2001:db8::1"))["network"]!["ip"]);  // the host's reconnect still resolves
         Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the copier gets nothing
+    }
+
+    /// <summary>The owner binds Guid1 at 192.0.2.7 (IPv6 connect), then the punch-through server is down for two hours (the file goes stale) while a second account copies Guid1 into his own heartbeat.</summary>
+    async Task<(Loopback Proxied, string Copier, string File)> OutageWithACopier()
+    {
+        var file = Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        var proxied = await Proxied();
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+        skew = TimeSpan.FromHours(2);
+        now += 7200;  // both sessions are long gone, the binding is not
+        var copier = await Host(who: GUEST);
+        await ConnectFrom(proxied, copier, "2001:db8::2");
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);
+        return (proxied, copier, file);
+    }
+
+    [Fact]
+    public async Task TestABindingSurvivesAnOutageOfThePunchThroughServerWhileACopierClaims()
+    {
+        var (proxied, copier, file) = await OutageWithACopier();
+        await using var _ = proxied;
+        skew = default;
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");  // it is back and lists the id again
+        now += 70;
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);
+        var owner = await Host();  // the owner's next game with the same id
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestABindingSurvivesARestartOfThePunchThroughServerBeforeTheOwnerRegistersAgain()
+    {
+        var (proxied, copier, file) = await OutageWithACopier();
+        await using var _ = proxied;
+        skew = default;
+        File.WriteAllText(file, "");  // restarted: an empty list until the games register again
+        now += 70;
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the sweep does not drop it: unlisted for 70 s only
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");  // the owner's game registered again
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestAnAccountHoldsAtMostEightNetworkIdsAndTheOldestIsReleased()
+    {
+        Natpt("1 192.0.2.1 32303 1000000");
+        await using var proxied = await Proxied();
+        var greedy = await Host(who: GUEST);
+        for (var id = 1; id <= 9; id++)  // a new id with every heartbeat
+        {
+            await Beat(greedy, GUEST, Port(id.ToString()));
+            now += 1;
+        }
+        var owner = await Host();  // the first id is free again
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port("1"));
+        Assert.Equal("192.0.2.1", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
     }
 
     [Fact]

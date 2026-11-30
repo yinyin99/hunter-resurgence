@@ -20,7 +20,12 @@ public sealed class NatClients(string path, Func<DateTime>? clock = null)
         path is null ? (null, "punch-through addresses: off (no natpt_clients_file)") : (new NatClients(path), "punch-through addresses: from " + Path.GetFileName(path));
 
     /// <summary>The IPv4 address the punch-through server has for the network id `guid` (decimal text), null when it has none. The file is read again when its write time or length changed (a stat per call); a file not written for over <see cref="Stale"/> knows nobody.</summary>
-    public string? Ipv4Of(string guid)
+    public string? Ipv4Of(string guid) => Current(out var clients) ? clients.GetValueOrDefault(guid) : null;
+
+    /// <summary>Whether the file is there, readable and written within <see cref="Stale"/>: the punch-through server is running and its list is to be believed (an empty list then is a server that just started). False for a missing, unreadable or stale file.</summary>
+    public bool IsCurrent() => Current(out _);
+
+    bool Current(out Dictionary<string, string> clients)
     {
         lock (gate)
         {
@@ -39,7 +44,8 @@ public sealed class NatClients(string path, Func<DateTime>? clock = null)
                 table = [];
                 read = null;  // read again next time: the writer may have been replacing the file
             }
-            return read is { } r && clock() - r.Written > Stale ? null : table.GetValueOrDefault(guid);
+            clients = table;
+            return read is { } r && clock() - r.Written <= Stale;
         }
     }
 

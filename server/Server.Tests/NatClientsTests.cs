@@ -62,6 +62,19 @@ public class NatClientsTests : IDisposable
     }
 
     [Fact]
+    public void TestTheListIsCurrentOnlyWhenTheFileIsThereAndFresh()
+    {
+        var clock = DateTime.UtcNow;
+        var clients = new NatClients(File_, () => clock);
+        Assert.False(clients.IsCurrent());  // missing
+        File.WriteAllText(File_, "");
+        File.SetLastWriteTimeUtc(File_, clock);
+        Assert.True(clients.IsCurrent());  // empty is a server that just started
+        clock += NatClients.Stale + TimeSpan.FromSeconds(1);
+        Assert.False(clients.IsCurrent());  // stopped
+    }
+
+    [Fact]
     public void TestWithoutASettingThereIsNoList()
     {
         Assert.Null(NatClients.Open(null).Clients);

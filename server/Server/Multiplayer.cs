@@ -64,20 +64,37 @@ public sealed class Games
 
     static bool IsIpv6(string? ip) => IPAddress.TryParse(ip, out var address) && address.AddressFamily == AddressFamily.InterNetworkV6;
 
-    /// <summary>Seconds a network id stays its first reporter's after it was last seen reported or listed by the punch-through server (a game's id is made at its start, so a later game has another).</summary>
+    /// <summary>Seconds a network id stays its first reporter's after the punch-through server stopped listing it (a game's id is made at its start, so a later game has another).</summary>
     public const double BindingGrace = 3600;
 
-    readonly Dictionary<string, (long Account, double Seen)> owners = [];
+    /// <summary>Seconds between the sweeps of the bindings, and the live ids one account may hold (a player sending a new one with every heartbeat loses his oldest).</summary>
+    const double SweepSeconds = 60;
+    const int BindingsPerAccount = 8;
 
-    /// <summary>The account that first reported the network id (event 29) owns it for as long as the punch-through server lists it, and for <see cref="BindingGrace"/> after it was last seen: ids are public (the games list) and a
-    /// player's game stays on the punch-through server after he left the session, so another account's claim of the id must never get the owner's address. True when `me` owns `me.Guid` (now, or because it was free). Inside the lock.</summary>
+    readonly Dictionary<string, (long Account, double Seen)> owners = [];
+    double swept;
+
+    /// <summary>The account that first reported the network id (event 29) owns it while the punch-through server lists it and for <see cref="BindingGrace"/> after it stopped, whether or not that account is in a session now: ids are public
+    /// (the games list) and a player's game stays on the punch-through server after he left the session, so another account's claim must never get the owner's address. Once a minute (not per request) every listed binding is renewed and
+    /// an unlisted one older than the grace is dropped; while the list is not to be believed (a stopped, missing or stale file) nothing is dropped, and neither after a gap in the sweeps (nobody was watching), so the grace counts from when
+    /// the list was last seen at work. (An account that plays under another account on the same game loses the id until the grace is over.) True when `me` owns `me.Guid` (now, or because it was free). Inside the lock.</summary>
     bool Owns(Member me, double now)
     {
-        foreach (var (guid, (_, seen)) in owners.ToList())
-            if (now - seen >= BindingGrace)
-                if (Nat?.Ipv4Of(guid) is not null) owners[guid] = (owners[guid].Account, now);
-                else owners.Remove(guid);
-        if (owners.TryGetValue(me.Guid, out var owner) && owner.Account != me.Account) return false;
+        if (now - swept >= SweepSeconds)
+        {
+            var watching = swept != 0 && now - swept < 2 * SweepSeconds && Nat!.IsCurrent();
+            swept = now;
+            foreach (var (guid, (account, seen)) in owners.ToList())
+                if (!watching || Nat!.Ipv4Of(guid) is not null) owners[guid] = (account, now);
+                else if (now - seen >= BindingGrace) owners.Remove(guid);
+        }
+        if (owners.TryGetValue(me.Guid, out var owner))
+        {
+            if (owner.Account == me.Account) owners[me.Guid] = (owner.Account, now);
+            return owner.Account == me.Account;
+        }
+        var mine = owners.Where(o => o.Value.Account == me.Account).ToList();
+        if (mine.Count >= BindingsPerAccount) owners.Remove(mine.MinBy(o => o.Value.Seen).Key);
         owners[me.Guid] = (me.Account, now);
         return true;
     }
