@@ -22,6 +22,11 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
              "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0], "capacity": 0, "weight": 0},
              "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": true, "subcat": {"id": 87}, "hidden": 0}
             """));
+        app["items"]!.AsArray().Add(O("""
+            {"id": 7010, "name": "Rustic Gun Rack", "description": "", "define": "TROPHY_LODGE_RUSTIC_GUNRACK", "type": 40, "group": 19, "cat": 19, "client_type": 4,
+             "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0], "capacity": 0, "weight": 0},
+             "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": false, "subcat": {"id": 95}, "hidden": 0}
+            """));
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
         state.CreateAccount(OWNER, "owner");
         state.CreateAccount(VIEWER, "viewer");
@@ -119,6 +124,31 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         var list = await Read(V2, $"/game/user/{OWNER}/lodges", viewer);
         Eq("""[[3, "lodge 3", false, 1], [4, "mine", true, 7]]""", new JsonArray(list.AsArray().Select(l => (JsonNode?)T(l!["id"], l["name"], l["locked"], l["style_id"])).ToArray()));
         Eq(list[1], await Read(Web, $"/v1/game/user/{OWNER}/lodges/4", viewer));
+    }
+
+    [Fact]
+    public async Task TestAGunRackLodgeSavesItsWeaponsAndTheGameIsToldToDrawThemWhileTheRackIsOwned()  // the game reads `weapon_slots` only when `weapon_slots_unlocked` is true (#1155)
+    {
+        var lodge = O("""{"id": 7, "name": "racks", "locked": false, "style_id": 0, "lodge_engine_id": 3, "animal_slots": [], "weapon_slots": []}""");  // layout 3: the rustic one, whose rack item is 7010 here
+        using (var con = state.Store.Open(OWNER))
+        {
+            PlayerRows.AddLodge(con, "/game/user/lodges", "7", lodge);
+            PlayerRows.AddLodge(con, "/game/user/lodge", "7", lodge.DeepClone());
+        }
+        const string Weapons = """[{"slot_id": 500, "weapon_id": 41, "rotation": 0}, {"slot_id": 525, "weapon_id": 42, "rotation": 1.5}]""";  // a wall slot and a cabinet slot of the layout
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/7", owner, $$"""{"name": "racks", "weapon_slots": {{Weapons}}}"""));
+        var one = await Read(V2, $"/game/user/{OWNER}/lodges/7", viewer);
+        Eq(Weapons, one["weapon_slots"]);  // saved
+        Assert.False((bool)one["weapon_slots_unlocked"]!);  // no rack owned: the game would hide them
+        using (var con = state.Store.Open(OWNER))
+            con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, 70, 7010, 0, '{}', NULL)");
+        one = await Read(V2, $"/game/user/{OWNER}/lodges/7", viewer);
+        Assert.True((bool)one["weapon_slots_unlocked"]!);
+        Eq(Weapons, one["weapon_slots"]);
+        Assert.True((bool)(await Read(Web, $"/v1/game/user/{OWNER}/lodges/7", viewer))["weapon_slots_unlocked"]!);
+        using (var con = state.Store.Open(OWNER))
+            con.Exec("DELETE FROM items WHERE account_id = $a AND guid = 70");
+        Assert.False((bool)(await Read(V2, $"/game/user/{OWNER}/lodges/7", viewer))["weapon_slots_unlocked"]!);  // a rack no longer owned
     }
 
     [Fact]

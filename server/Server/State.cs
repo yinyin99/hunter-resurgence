@@ -2372,7 +2372,7 @@ public sealed partial class State
     /// <summary>A tent's catalogue `define`: `TENT` and digits (`TENT06`). It is also the `loctype` a hunt at a placed tent is started with.</summary>
     static readonly System.Text.RegularExpressions.Regex TentDefine = new(@"^TENT\d*$");
 
-    /// <summary>The placed items the launcher's map shows, by catalogue define (the first pattern that matches): the word a placed item with no catalogue name is called by.</summary>
+    /// <summary>The placed items the launcher's map shows, by catalogue define (the first pattern that matches): the word a placed item with no catalogue name is called by. The bait sites are not here: <see cref="PlacedKind"/> takes them by their row's `bait_item`.</summary>
     static readonly (string Kind, string Word, System.Text.RegularExpressions.Regex Rx)[] PlacedKinds =
     [
         ("tent", "Tent", TentDefine), ("caller", "Caller", new("ELECTRONIC_CALLER")), ("groundblind", "Blind", new("GROUND_BLIND|WATERFOWL_BLIND")),
@@ -2383,16 +2383,18 @@ public sealed partial class State
     /// <summary>The map kind of a catalogue item (or an install definition), or null for an item the map does not show.</summary>
     (string Kind, string Word)? PlacedKind(long itemId)
     {
-        if ((items.GetValueOrDefault(itemId) ?? installItems.GetValueOrDefault(itemId))?["define"] is not { } define || !Py.IsStr(define))
+        if ((items.GetValueOrDefault(itemId) ?? installItems.GetValueOrDefault(itemId)) is not { } item || item["define"] is not { } define || !Py.IsStr(define))
             return null;
+        if (Py.IsStr(item["bait_item"]))  // a bait site, as Feeders tells one: the barrel has a picture of its own, the other feeders share one
+            return ((string)define!).Contains("BAIT_BARREL") ? ("bait", "Bait barrel") : ("feeder", "Feeder");
         foreach (var (kind, word, rx) in PlacedKinds)
             if (rx.IsMatch((string)define!))
                 return (kind, word);
         return null;
     }
 
-    /// <summary>`GET /account/placed`: the player's own placed tents, callers, blinds, stands, tripods, towers and climbing ropes that have a position and a reserve, `{items: [{id, reserve, kind, name, x, y}]}`: `id` the
-    /// item's guid, `reserve` the web's number, `kind` one of <see cref="PlacedKinds"/>, `name` the catalogue's (else the kind's word), `x` and `y` percent of the reserve's
+    /// <summary>`GET /account/placed`: the player's own placed tents, callers, blinds, stands, tripods, towers, climbing ropes and bait sites (barrels and feeders) that have a position and a reserve, `{items: [{id, reserve, kind, name, x, y}]}`: `id` the
+    /// item's guid, `reserve` the web's number, `kind` one of <see cref="PlacedKinds"/>, `bait` (a bait barrel) or `feeder` (another bait site), `name` the catalogue's (else the kind's word), `x` and `y` percent of the reserve's
     /// map picture as in <see cref="LaunchCatalogue"/>. With `onlyReserve` (the web's number) the items of that reserve only.</summary>
     public JsonObject PlacedItems(long account, long? onlyReserve = null)
     {

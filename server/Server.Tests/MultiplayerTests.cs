@@ -220,6 +220,78 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAHostThatWasSilentLongerThanTheListsTimeoutIsListedAgainAtItsNextHeartbeat()
+    {
+        var hostSession = await ReadyHost();
+        var id = await NetworkId();
+        now += State.HEARTBEAT_TIMEOUT + 30;  // a dropped connection: the game goes on, its heartbeats do not arrive
+        Assert.Empty(await List());  // not listed, and nobody can join it
+        Refused(await Send("POST", Api, "/v1/Launch/join", GUEST, $"start=101&loctype=LODGE&network_id={id}&loadout_id=0"));
+        await Beat(hostSession, HOST, "");  // the same session heartbeats again; its port and network id are not sent again
+        var game = Assert.Single(await List())!;
+        Assert.Equal(Guid1, (string)game["clients"]![0]!["guid"]!);
+        Joined(await Join(GUEST));
+
+        now += Games.Grace;  // silent for as long as a game that never started may take: the session is gone for good
+        await Beat(hostSession, HOST, "");
+        Assert.Empty(await List());
+    }
+
+    /// <summary>The server started again on the same database: a new State whose Games has only what the file of `KeepGames` holds.</summary>
+    State Restart() => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Clock = () => now };
+
+    static JsonArray Listed(State s) => JsonNode.Parse(s.NetworkListReply())!.AsArray();
+
+    [Fact]
+    public async Task TestAHostSessionSurvivesARestartAndEndsAfterGraceWithoutAHeartbeat()
+    {
+        var file = Path.Combine(tmp, "games.json");
+        state.KeepGames(file);  // no file yet: no session taken back
+        var hostSession = await ReadyHost("&password=s3cret");
+        await Connect(hostSession, HOST);  // the host's address
+        var id = await NetworkId();
+        var guestSession = Joined(await Join(GUEST, "&password=s3cret"));
+        var text = File.ReadAllText(file);
+        Assert.Contains("s3cret", text);  // data_dir is private: the password is kept with the session
+        Assert.DoesNotContain(hostSession, text);  // a session token is kept as its hash only
+        Assert.DoesNotContain(guestSession, text);
+        now += 30;
+
+        var restarted = Restart();
+        restarted.KeepGames(file);
+        var game = Assert.Single(Listed(restarted))!;
+        Assert.Equal((id, "Test Camp", Guid1, true), ((long)game["id"]!, (string)game["name"]!, (string)game["clients"]![0]!["guid"]!, (bool)game["password"]!));
+        Assert.Equal([HOST, GUEST], game["clients"]!.AsArray().Select(c => (long)c!["user_id"]!));  // the joiner survives too
+        now += 200;  // heard from at the start, then silent
+        Assert.Empty(Listed(restarted));
+        restarted.HeartbeatReply(HOST, """{"events": []}"""u8.ToArray());
+        game = Assert.Single(Listed(restarted))!;
+        Assert.Equal(id, (long)game["id"]!);
+        Assert.Equal([HOST], game["clients"]!.AsArray().Select(c => (long)c!["user_id"]!));  // the joiner sent nothing: the 120 s rule dropped him
+        Assert.Null(restarted.JoinGame(GUEST, Encoding.UTF8.GetBytes($"start=101&loctype=LODGE&network_id={id}&loadout_id=0&password=s3cret")).Error);  // its port and network id came with the file
+
+        var again = Restart();  // a second restart, and the host sends nothing
+        again.KeepGames(file);
+        Assert.Single(Listed(again));
+        now += Games.Grace;
+        Assert.Empty(Listed(again));
+        again.HeartbeatReply(HOST, """{"events": []}"""u8.ToArray());
+        Assert.Empty(Listed(again));
+        Assert.Equal("[]", File.ReadAllText(file));  // the ended session is out of the file
+    }
+
+    [Fact]
+    public async Task TestAnUnreadableSessionsFileGivesNoSessionsAndIsWrittenAgain()
+    {
+        var file = Path.Combine(tmp, "games.json");
+        File.WriteAllText(file, "{not json");
+        state.KeepGames(file);
+        Assert.Empty(await List());
+        await Host();
+        Assert.Single(JsonNode.Parse(File.ReadAllText(file))!.AsArray());
+    }
+
+    [Fact]
     public async Task TestAGameThatNeverStartsEndsAfterItsGrace()
     {
         await Host();
