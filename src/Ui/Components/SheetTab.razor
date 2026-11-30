@@ -69,7 +69,8 @@
                 <div><dt>Trophy integrity:</dt><dd>@sheet.Integrity%</dd></div>
                 <div><dt>Player's Shot Location:</dt><dd>@sheet.ShotLocation</dd></div>
                 <div><dt>Shots:</dt><dd>@sheet.Shots</dd></div>
-                <div><dt>Harvest Time:</dt><dd><a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@sheet.When.ToString("yyyy-MM-dd HH:mm")</a></dd></div>
+                @* a kill with no hunt (expeditionId 0, a tutorial kill) has no hunt page to open *@
+                <div><dt>Harvest Time:</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@sheet.When.ToString("yyyy-MM-dd HH:mm")</a> } else { @sheet.When.ToString("yyyy-MM-dd HH:mm") }</dd></div>
                 <div><dt>Hunter:</dt><dd>@Handle</dd></div>
             </dl>
             <div class="aside">
