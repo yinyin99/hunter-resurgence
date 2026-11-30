@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <Content Include="..\facts\facts.json" Link="facts\facts.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="fonts\*" LogicalName="fonts/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="leaflet\**" LogicalName="leaflet/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

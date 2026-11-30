@@ -522,6 +522,17 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>The lodge inventory's carry grids (the player's backpack, the dog's, the vehicle's: `.backpack-view` in `.inventory-bottom`) grow with their rows, and the strip's container (`.backpack-view-container`, `overflow:hidden`, as high as the strip) clips them, so a full backpack's last rows could not be reached (#1039). Each grid now scrolls vertically when it has more rows than fit, and its drop target (`.backpack-slot`, the box inside it) is as tall as its rows, so a drop on the lower rows still lands.</summary>
         const string CarryFix = "<style>.inventory-bottom .backpack-view-container>.backpack-view{overflow-y:auto}.inventory-bottom .backpack-view-container>.backpack-view>.backpack-slot{align-self:flex-start;min-height:100%}</style>";
         static readonly (string From, string To)[] ClientPageSrc = [("</head>", KeybindingScript + PaintFix + CarryFix + ClientStyle)];
+        /// <summary>The in-game page (`/client`) loaded Roboto 400 from Google Fonts (`css?family=Roboto`, with `dns-prefetch` links to Google's two hosts) and the lodge editor's frame page the family in 300, 400, 500 and 700 and the italic 400, 500 and 700, so the game told Google, and its DNS, that a player is playing (#1132). The in-game page's three links are removed: its own `client.css` declares the Roboto 400 that wins over Google's face, so the link was never used. The frame page's link is replaced by a style with the server's own Roboto
+        /// (<see cref="GameAssets.RobotoFaces"/>: the same faces, weights and `unicode-range` subsets as Google's CSS for that link, from files of the server). Each page's texts must be found exactly once, else it keeps its Google links and one warning is logged.</summary>
+        static readonly string RobotoRange = "<style>" + GameAssets.RobotoFaces + "</style>";
+        static readonly (string From, string To)[] ClientFontsSrc =
+            [("<link rel=\"dns-prefetch\" href=\"//fonts.googleapis.com\">", ""), ("<link rel=\"dns-prefetch\" href=\"//fonts.gstatic.com\">", ""),
+             ("<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>", "")];
+        static readonly (string From, string To)[] FrameFontsSrc =
+            [("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400,400italic,500,500italic,700,700italic\">", RobotoRange)];
+        /// <summary>The frame page also links Leaflet 0.7.1's style sheet (the map) from a public CDN, `//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css`, a third party that is told a player is in the lodge editor; the server's own copy (<see cref="GameAssets.LeafletCss"/>, with its two pictures beside it) is linked instead, by the same exact replacement, one warning when the link is not found once.</summary>
+        static readonly (string From, string To)[] FrameLeafletSrc = [("<link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css\" />", "<link rel=\"stylesheet\" href=\"" + GameAssets.LeafletCss + "\" />")];
+        static int warnedClientFonts, warnedFrameFonts, warnedFrameLeaflet;
         public static Reply Apply(Req r, Reply reply)
         {
             if (reply.Status != 200 || r.Method != "GET") return reply;
@@ -530,14 +541,21 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 var was = Encoding.Latin1.GetString(reply.Body);
                 var page = TrackerIds.Replace(Token.Replace(was, "$1?t=" + Version), "$1\"\"");
                 if (ReplaceOnce(page, ClientPageSrc, ref warnedPage, "the in-game page's head") is { } styled) page = styled;
+                if (ReplaceOnce(page, ClientFontsSrc, ref warnedClientFonts, "the in-game page's Google Fonts links") is { } fonted) page = fonted;
                 return page == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(page));
             }
             if (Locale.IsMatch(r.Path)) return AddHide(reply);  // no-cache too, so a copy cached before is not used
             // Latin1 keeps every byte of the rest of a file as it was
             if (AppScript.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppUrls, ref warnedApp, "the lodge editor's server addresses") is { } app)
                 return NoCache(reply, Encoding.Latin1.GetBytes(DragGhost.Replace(PictureDir.Replace(FixedPictureHost.Replace(app, "'/content/"), "/content/"), "$1")));
-            if (AppFrame.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppFrameSrc, ref warnedFrame, "the lodge editor's script tag") is { } frame)
-                return NoCache(reply, Encoding.Latin1.GetBytes(frame));
+            if (AppFrame.IsMatch(r.Path))
+            {
+                var text = Encoding.Latin1.GetString(reply.Body);
+                var frame = ReplaceOnce(text, AppFrameSrc, ref warnedFrame, "the lodge editor's script tag") ?? text;
+                frame = ReplaceOnce(frame, FrameFontsSrc, ref warnedFrameFonts, "the lodge editor frame's Google Fonts link") ?? frame;
+                frame = ReplaceOnce(frame, FrameLeafletSrc, ref warnedFrameLeaflet, "the lodge editor frame's Leaflet style sheet link") ?? frame;
+                return frame == text ? reply : NoCache(reply, Encoding.Latin1.GetBytes(frame));
+            }
             if (!Script.IsMatch(r.Path)) return reply;
             var src = Encoding.Latin1.GetString(reply.Body);
             var t = ReplaceOnce(src, Trackers, ref warnedTrackers, "the in-game page's picture preload or error reporting") ?? src;
@@ -690,6 +708,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             if (get)
             {
                 if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", "image/png")], File.ReadAllBytes(avatar), "image");
+                if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");
                 data = ArchiveFile(Cfg, r.Host, r.Path, exact: false);

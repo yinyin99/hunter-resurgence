@@ -353,6 +353,82 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestThePagesLoadRobotoFromThisServerAndNotFromGoogle()
+    {
+        void Put(string path, string text)
+        {
+            var f = Path.Combine(mirror, "game_web.test", path);
+            Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+            File.WriteAllText(f, text);
+        }
+        const string Prefetch = "<link rel=\"dns-prefetch\" href=\"//fonts.googleapis.com\">\n        <link rel=\"dns-prefetch\" href=\"//fonts.gstatic.com\">\n        ";
+        const string Sheet = "<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>";
+        Put("client/index.html", "<html><head>" + Prefetch + Sheet + "<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\"></head><body></body></html>");
+        var reply = await R("GET", "game_web.test", "/client");
+        var page = Encoding.UTF8.GetString(reply.Body);
+        Assert.DoesNotContain("googleapis", page);
+        Assert.DoesNotContain("gstatic", page);
+        Assert.DoesNotContain("dns-prefetch", page);
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
+        Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
+        Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
+        Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
+
+        var cfg = (JsonObject)Cfg.DeepClone();
+        cfg["install_dir"] = tmp;
+        await using var own = await Loopback.StartAsync(new Game(table, cfg, null, mirror));
+        Put("static/app/9.9.9/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400,400italic,500,500italic,700,700italic\"><link rel=\"stylesheet\" href=\"//cdnjs.example.test/leaflet.css\" /></head><script src=\"/dist/main.js\"></script>");
+        var frame = Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.9/webgui/index.html")).Body);
+        Assert.DoesNotContain("googleapis", frame);
+        Assert.StartsWith("<head><style>@font-face{font-family:'Roboto';font-style:normal;font-weight:300 700;src:url(/static/font/roboto-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}", frame);  // Google's subsets and ranges, upright first
+        Assert.Contains("@font-face{font-family:'Roboto';font-style:italic;font-weight:400 700;src:url(/static/font/roboto-latin-ext-italic.woff2) format('woff2');unicode-range:U+0100-02BA, ", frame);
+        Assert.Contains("}</style><link rel=\"stylesheet\" href=\"//cdnjs.example.test/leaflet.css\" /></head>", frame);
+        Assert.Contains("s.src=\"/dist/main.js?t=urls2\"", frame);  // the script rewrite of the same page still applies
+        Put("static/app/9.9.8/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>");  // another list of weights: not ours to replace
+        Same(("<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>"u8.ToArray(), "mirror"), await own.SendAsync("GET", "game_web.test", "/static/app/9.9.8/webgui/index.html"));
+        Put("static/app/9.9.7/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css\" /></head>");
+        Assert.Equal("<head><link rel=\"stylesheet\" href=\"/static/leaflet/0.7.1/leaflet.css\" /></head>", Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.7/webgui/index.html")).Body));  // the map's style sheet from this server
+        Put("static/app/9.9.6/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.2/leaflet.css\" /></head>");  // another version: not ours
+        Assert.Contains("0.7.2", Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.6/webgui/index.html")).Body));
+    }
+
+    [Fact]
+    public async Task TestTheEmbeddedRobotoFilesAreServedWithTheirLicenceOnTheGameWebHostOnly()
+    {
+        List<(string, string, string)> files = [(GameAssets.Licence, "text/plain; charset=utf-8", "Copyright 2011 The Roboto Project Authors")];
+        foreach (var subset in new[] { "cyrillic-ext", "cyrillic", "latin-ext", "latin" })
+            files.AddRange([(GameAssets.FontPath(subset, false), "font/woff2", "wOF2"), (GameAssets.FontPath(subset, true), "font/woff2", "wOF2")]);
+        foreach (var (path, type, start) in files)
+        {
+            var reply = await R("GET", "game_web.test", path);
+            Assert.Equal(200, reply.Status);
+            Assert.Equal("font", reply.Source);
+            Assert.Contains(("Content-Type", type), reply.Headers);
+            Assert.Contains(("Cache-Control", "public, max-age=604800"), reply.Headers);
+            Assert.StartsWith(start, Encoding.UTF8.GetString(reply.Body));
+            Assert.Equal("miss", (await R("GET", "static.test", path)).Source);  // the game web host's own path, not the static host's
+        }
+        Assert.True((await R("GET", "game_web.test", GameAssets.FontPath("latin", false))).Body.Length > 20000);
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/static/font/roboto-latin.woff")).Source);  // only the listed names
+    }
+
+    [Fact]
+    public async Task TestTheEmbeddedLeafletFilesAreServedWithTheirLicenceOnTheGameWebHostOnly()
+    {
+        foreach (var (path, type, magic) in new[] { (GameAssets.LeafletCss, "text/css", "/* required styles */"), (GameAssets.LeafletFolder + "images/layers.png", "image/png", "\u0089PNG"),
+                                                    (GameAssets.LeafletFolder + "images/layers-2x.png", "image/png", "\u0089PNG"), (GameAssets.LeafletFolder + "LICENSE.txt", "text/plain; charset=utf-8", "Copyright (c) 2010-2013, Vladimir Agafonkin") })
+        {
+            var reply = await R("GET", "game_web.test", path);
+            Assert.Equal(200, reply.Status);
+            Assert.Contains(("Content-Type", type), reply.Headers);
+            Assert.StartsWith(magic, Encoding.Latin1.GetString(reply.Body));
+            Assert.Equal("miss", (await R("GET", "static.test", path)).Source);
+        }
+        Assert.Contains("url(images/layers.png)", Encoding.UTF8.GetString((await R("GET", "game_web.test", GameAssets.LeafletCss)).Body));  // the pictures are asked relative to the style sheet
+        Assert.Equal("miss", (await R("GET", "game_web.test", GameAssets.LeafletFolder + "images/other.png")).Source);
+    }
+
+    [Fact]
     public async Task TestThePageCopiesAnAmmunitionStackAsItIs()
     {
         var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.6/client.js");
