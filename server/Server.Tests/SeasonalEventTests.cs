@@ -578,6 +578,16 @@ public class SeasonalEventTests : StateTestBase
     }
 
     [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void TestTheEventAnimalsOfTheStoreIncludeTheCoyoteAndBlacktail(int species)  // #1209's table lists the species `Facts.Possessing` names, with the event's silver permitted
+    {
+        Assert.Equal("halloween_2026", Facts.Default.Possessing(JsonValue.Create(species), "halloween_2026"));
+        Assert.Contains(962, Facts.Default.EventEthical("halloween_2026")!.Value.Ammo.Select(a => (int)Py.L(a)));
+        Assert.Contains(species, Facts.Default.EventEthical("halloween_2026")!.Value.Species.Select(x => (int)x));
+    }
+
+    [Theory]
     [InlineData(4, 42)]
     [InlineData(6, 3)]
     public void TestACoyoteOrBlacktailInANormalCoatIsNormalInAnyHunt(int species, int coat)
