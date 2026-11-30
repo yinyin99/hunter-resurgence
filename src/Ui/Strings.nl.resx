@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starten zonder Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Gestart zonder Steam: Steam-prestaties staan uit voor deze sessie.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Het spel kon niet rechtstreeks met de server verbinden: het start opnieuw met de oude verbindingsinstelling.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Een jacht starten kan tot 30 seconden duren terwijl het spel naar je router zoekt. Het venster reageert mogelijk niet: wacht even.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>EEN MULTIPLAYERSPEL ZOEKEN</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Zoek een spel of host...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Wissen</value></data>
@@ -1658,6 +1659,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Settings" xml:space="preserve"><value>Het grafische-instellingenbestand van het spel heeft niet het formaat dat het spel verwacht. Schrijf het opnieuw met de knop hieronder en start het spel daarna opnieuw.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Het spel kon zijn graphics (Direct3D 9) niet instellen. Werk je grafische stuurprogramma bij en controleer of het spel op je hoofdscherm draait. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Het spel opende geen venster, dus de launcher heeft het afgesloten. Werk je grafische stuurprogramma bij, sluit eventuele andere kopieën van het spel en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Het spel is gesloten terwijl de jacht startte. Dat kan tot 30 seconden duren terwijl het spel naar je router zoekt, en het venster reageert mogelijk niet. Start opnieuw en wacht.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>

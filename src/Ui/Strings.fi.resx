@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Käynnistä ilman Steamia</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Käynnistetty ilman Steamia: Steam-saavutukset ovat pois päältä tässä istunnossa.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Peli ei voinut yhdistää palvelimeen suoraan: se käynnistyy uudelleen vanhalla yhteysasetuksella.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Metsästyksen aloittaminen voi kestää jopa 30 sekuntia, kun peli etsii reititintäsi. Ikkuna ei välttämättä vastaa: odota.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>ETSI MONINPELI</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Etsi peli tai isäntä...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Tyhjennä</value></data>
@@ -1658,6 +1659,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Settings" xml:space="preserve"><value>Pelin grafiikka-asetustiedosto ei ole siinä muodossa, jota peli odottaa. Kirjoita se uudelleen alla olevalla painikkeella ja käynnistä peli sitten uudelleen.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Peli ei saanut grafiikkaansa (Direct3D 9) käyttöön. Päivitä näytönohjaimen ajuri ja varmista, että peli toimii päänäytöllä. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Peli ei avannut ikkunaa, joten käynnistin sulki sen. Päivitä näytönohjaimen ajuri, sulje muut pelin kopiot ja käynnistä peli uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Peli suljettiin metsästyksen alkaessa. Se voi kestää jopa 30 sekuntia, kun peli etsii reititintäsi, eikä sen ikkuna välttämättä vastaa. Käynnistä uudelleen ja odota.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>

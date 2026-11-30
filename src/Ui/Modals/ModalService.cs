@@ -169,8 +169,11 @@ public sealed class ModalService
     /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
     public void GameEnded(GameExit? exit, bool tutorial = false)
     {
-        if (exit is null || gameClosedByPlayer) return;
-        if (exit.Early || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+        if (exit is null) return;
+        SteamNoteGone = true; // the game is gone: the start panel (the router hint, the Steam note) must not stay over the dialog or on the page
+        Changed?.Invoke();
+        if (gameClosedByPlayer) return;
+        if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else if (!tutorial) Show<GameStartedModal>();
     }
 

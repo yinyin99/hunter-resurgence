@@ -23,6 +23,22 @@ static class GameLog
         return reached && closed;
     }
 
+    /// <summary>The run ended in <c>CGameStateNetworkStartup</c> (<see cref="InNetworkStartup(string)"/>) in the newest <c>*.netlog</c> written since <paramref name="since"/>; null: no such log, or it cannot be read.</summary>
+    public static bool? InNetworkStartup(string folder, DateTimeOffset since) => Read(folder, since) is { } text ? InNetworkStartup(text) : null;
+
+    /// <summary>
+    /// A netlog's last state is <c>CGameStateNetworkStartup</c>: it logged <c>OnEnter()</c> and no <c>OnExit()</c> after it. The state looks for the router (UPnP, <c>UPNP_GetValidIGD</c>: up to ~30 s with the window not responding) and then
+    /// waits for the punch-through server. The game logs the search's lines only when it is done, so a run closed during the search has none of them: the state is the evidence, not the UPnP lines.
+    /// </summary>
+    public static bool InNetworkStartup(string text)
+    {
+        var inside = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+            if (line.Contains("CGameStateNetworkStartup::OnEnter", StringComparison.Ordinal)) inside = true;
+            else if (line.Contains("CGameStateNetworkStartup::OnExit", StringComparison.Ordinal)) inside = false;
+        return inside;
+    }
+
     /// <summary>The game's connect call (<see cref="Connect(string)"/>) in the newest <c>*.netlog</c> written since <paramref name="since"/> (the file's write time, UTC); null: no such log, or it cannot be read. An older log never counts.</summary>
     public static (bool Asked, int? Status)? Connect(string folder, DateTimeOffset since) => Read(folder, since) is { } text ? Connect(text) : null;
 

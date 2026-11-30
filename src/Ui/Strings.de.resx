@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Ohne Steam starten</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Ohne Steam gestartet: Steam-Erfolge sind in dieser Sitzung aus.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Das Spiel konnte sich nicht direkt mit dem Server verbinden: Es startet erneut mit der alten Verbindungseinrichtung.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Der Start einer Jagd kann bis zu 30 Sekunden dauern, während das Spiel nach Ihrem Router sucht. Das Fenster reagiert eventuell nicht: bitte warten.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>MULTIPLAYER-SPIEL FINDEN</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Spiel oder Host finden...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Löschen</value></data>
@@ -1658,6 +1659,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Exit.Settings" xml:space="preserve"><value>Die Grafikeinstellungsdatei des Spiels hat nicht das Format, das das Spiel erwartet. Schreiben Sie sie mit der Schaltfläche unten neu und starten Sie das Spiel dann erneut.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Das Spiel konnte seine Grafik (Direct3D 9) nicht einrichten. Aktualisieren Sie Ihren Grafiktreiber und stellen Sie sicher, dass das Spiel auf Ihrem Hauptbildschirm läuft. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Das Spiel hat kein Fenster geöffnet, deshalb hat der Launcher es beendet. Aktualisieren Sie Ihren Grafiktreiber, schließen Sie alle anderen Kopien des Spiels und starten Sie erneut. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Das Spiel wurde geschlossen, während die Jagd startete. Das kann bis zu 30 Sekunden dauern, während das Spiel nach Ihrem Router sucht, und das Fenster reagiert eventuell nicht. Starten Sie erneut und warten Sie.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>

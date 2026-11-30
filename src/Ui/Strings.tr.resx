@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Steam olmadan başlat</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Steam olmadan başlatıldı: Steam başarımları bu oturumda kapalı.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Oyun sunucuya doğrudan bağlanamadı: eski bağlantı kurulumuyla yeniden başlatılıyor.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Oyun yönlendiricinizi ararken bir avı başlatmak 30 saniyeye kadar sürebilir. Pencere yanıt vermeyebilir: lütfen bekleyin.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>ÇOK OYUNCULU OYUN BUL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Oyun veya kurucu ara...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Temizle</value></data>
@@ -1658,6 +1659,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.Settings" xml:space="preserve"><value>Oyunun grafik ayarları dosyası, oyunun beklediği biçimde değil. Aşağıdaki düğmeyle yeniden yazın, sonra oyunu yeniden başlatın.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Oyun grafiklerini (Direct3D 9) hazırlayamadı. Ekran kartı sürücünüzü güncelleyin ve oyunun ana ekranınızda çalıştığından emin olun. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Oyun bir pencere açmadı, bu yüzden başlatıcı onu kapattı. Ekran kartı sürücünüzü güncelleyin, oyunun diğer kopyalarını kapatın ve yeniden başlatın. Yine olursa bir sorun raporu gönderin.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Oyun, av başlarken kapatıldı. Oyun yönlendiricinizi ararken bu 30 saniyeye kadar sürebilir ve penceresi yanıt vermeyebilir. Yeniden başlatın ve bekleyin.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Oyun klasöründe yüklenecek bileşen yok: oyunu Steam'de doğrulayın.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>
