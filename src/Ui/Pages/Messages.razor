@@ -89,7 +89,7 @@
         await OpenThread();
     }
 
-    // opening a thread reads it: the unread dot of the conversation goes (the status bar follows with its next read)
+    // opening a thread reads it (the server marks its notices read): the unread dot of the conversation goes, and the status bar's at once (IMessagesService.Changed)
     async Task OpenThread()
     {
         thread = current.Length > 0 ? await Service.ThreadAsync(current) : [];

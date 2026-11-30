@@ -69,4 +69,49 @@ public sealed class StatusBarTests : UiContext
 
         cut.WaitForAssertion(() => Assert.Equal($"{state.Ems}", cut.Find(".pill.ems").TextContent));
     }
+
+    // something waits: an orange dot on the icon, the number in the tooltip and the label; opening the conversation takes the dot at once, on the live site too
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnUnreadMessageShowsADotThatOpeningItsConversationClears(bool live)
+    {
+        var messages = new Resurgence.Services.Mocks.MockMessagesService("messages:unread");
+        Services.AddSingleton<Resurgence.Services.IMessagesService>(messages);
+        Services.GetRequiredService<HostMode>().Live = live;
+        var cut = Render<StatusBar>(p => p.Add(b => b.Session, new Resurgence.Services.Session("Fox", 5)));
+        var link = cut.Find("a[href='/messages']");
+        Assert.Single(link.QuerySelectorAll(".dot"));
+        Assert.Contains("1", link.GetAttribute("aria-label"));
+        Assert.Equal(link.GetAttribute("aria-label"), link.GetAttribute("data-tip"));
+
+        await cut.InvokeAsync(() => messages.MarkReadAsync("Moss_Walker"));
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.Find("a[href='/messages']").QuerySelectorAll(".dot")));
+    }
+
+    // a received request shows the dot on the friends icon; answering the last one in the list takes it
+    [Fact]
+    public void AFriendRequestShowsADotThatAnsweringTheLastOneClears()
+    {
+        Services.AddSingleton<Resurgence.Services.IFriendsService>(new Resurgence.Services.Mocks.MockFriendsService("friends:requests"));
+        var cut = Render<StatusBar>(p => p.Add(b => b.Session, new Resurgence.Services.Session("Fox", 5)));
+        Assert.Single(cut.FindAll("button.friends .dot"));
+        Assert.Contains("3", cut.Find("button.friends").GetAttribute("aria-label"));
+
+        cut.Find("button.friends").Click();
+        cut.Find(".answer .btn-primary").Click();
+        cut.Find(".answer .btn-inverse").Click();
+        Assert.Single(cut.FindAll("button.friends .dot"));  // one still waits
+        cut.Find(".answer .btn-primary").Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("button.friends .dot")));
+    }
+
+    [Fact]
+    public void NoDotWhenNothingWaits()
+    {
+        var cut = Render<StatusBar>(p => p.Add(b => b.Session, new Resurgence.Services.Session("Fox", 5)));
+        Assert.Empty(cut.FindAll(".dot"));
+    }
 }
