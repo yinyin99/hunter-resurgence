@@ -1328,7 +1328,7 @@ public sealed class Store
         con.Exec("DELETE FROM steam_deletions WHERE ts <= ?", now - Claims.CooldownHours * 3600L);
     }
 
-    static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    internal static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
     internal static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 }

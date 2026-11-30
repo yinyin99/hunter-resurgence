@@ -71,12 +71,12 @@ public sealed class LaunchMapTests : UiContext
     [Fact]
     public void APlacedTentIsPickedAsTheStartAndTheOtherPlacedItemsAreOnlyShown()
     {
-        var service = new Recording { Markers = [new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(-501, MarkerKind.Tent, "Test Tent", 50, 50), new(-502, MarkerKind.TreeStand, "Test Stand", 20, 20), new(-503, MarkerKind.Caller, "Test Caller", 70, 70)] };
+        var service = new Recording { Markers = [new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(-501, MarkerKind.Tent, "Test Tent", 50, 50), new(-502, MarkerKind.TreeStand, "Test Stand", 20, 20), new(-503, MarkerKind.Caller, "Test Caller", 70, 70), new(-504, MarkerKind.Bait, "Test Barrel", 40, 60)] };
         Services.AddSingleton<IServersService>(service);
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
 
         cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
-        Assert.Equal(["Test Stand", "Test Caller"], cut.FindAll("button.marker[disabled]").Select(b => b.GetAttribute("aria-label")));  // shown, not a start
+        Assert.Equal(["Test Stand", "Test Caller", "Test Barrel"], cut.FindAll("button.marker[disabled]").Select(b => b.GetAttribute("aria-label")));  // shown, not a start
         Assert.Empty(cut.FindAll("p.no-tents"));
         cut.FindAll("a").Single(a => a.TextContent == "Test Tent").Click();
         cut.Find("button.go").Click();

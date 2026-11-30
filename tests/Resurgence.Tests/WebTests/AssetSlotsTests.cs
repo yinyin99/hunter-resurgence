@@ -105,10 +105,11 @@ public partial class AssetSlotsTests
         Assert.DoesNotContain($"item-{item.Id}", keys);
         Assert.DoesNotContain("em-pack", keys);
         Assert.Contains("mission-giver-vera-herzschlag", keys);
-        // /competitions and /invite-friends are mock-only pages (LauncherGuard.MockData), and the server never sends the bait and feeder markers
+        // /competitions and /invite-friends are mock-only pages (LauncherGuard.MockData)
         Assert.DoesNotContain(expected, e => e.Area == "competitions");
         Assert.DoesNotContain("recruit-hero", keys);
-        Assert.DoesNotContain(keys, k => k.StartsWith("marker-bait") || k.StartsWith("marker-feeder"));
+        Assert.Contains("marker-bait", keys);  // the server sends the player's placed bait sites
+        Assert.Contains("marker-feeder-active", keys);
         Assert.Contains("marker-tripod-active", keys);
     }
 

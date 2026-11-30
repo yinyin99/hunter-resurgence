@@ -965,6 +965,7 @@ async Task Serve()
         var (nat, natMessage) = NatClients.Open((string?)settings.Cfg["natpt_clients_file"]);
         state.Nat = nat;
         Console.WriteLine(natMessage);
+        state.KeepGames(Path.Combine(settings.DataDir, "games.json"));
     }
     if (state?.OverriddenObjectives is > 0 and var overrides)
         Console.WriteLine($"missions: {overrides} objective rules from {State.MissionRulesFile}");

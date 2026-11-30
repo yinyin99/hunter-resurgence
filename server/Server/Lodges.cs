@@ -30,7 +30,6 @@ public sealed partial class State
             ["id"] = id, ["locked"] = false, ["lodge_engine_id"] = type.Engine, ["lodge_type_define"] = type.Define, ["lodge_type_id"] = item, ["name"] = type.Name, ["style_id"] = 0,
         };
         PlayerRows.AddLodge(con, LodgeList, id.ToString(), row);
-        row["weapon_slots_unlocked"] = false;
         row["animal_slots"] = new JsonArray();
         row["weapon_slots"] = new JsonArray();
         PlayerRows.AddLodge(con, LodgeOne, id.ToString(), row);
@@ -282,9 +281,24 @@ public sealed partial class State
     /// <summary>`/game/user/<id>/lodges` of an account: its lodges, each animal slot with its `trophy_details`.</summary>
     public byte[] LodgesReply(long account) => Py.DumpBytes(new JsonArray(WithTrophies(account, Restored(account, "lodges", LodgeList)).ToArray()));
 
-    /// <summary>One lodge as `/game/user/<id>/lodges/<lodge>` sends it; null when the account has none with this id.</summary>
-    public byte[]? LodgeReply(long account, long id) =>
-        WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString())).FirstOrDefault() is { } node ? Py.DumpBytes(node) : null;
+    /// <summary>One lodge as `/game/user/<id>/lodges/<lodge>` sends it; null when the account has none with this id. The game draws the lodge's `weapon_slots` only when `weapon_slots_unlocked` is true, and that is the
+    /// account owning the gun rack item of the lodge's layout (the layout's `weapon_slots_item_define`; the recorded lodges agree for every layout but one lodge), so it is set from the inventory here: a rack bought later,
+    /// or a restored lodge that lacked the flag, shows its weapons, and a sold rack hides them. A lodge whose layout or rack item is unknown keeps what is stored.</summary>
+    public byte[]? LodgeReply(long account, long id)
+    {
+        if (WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString())).FirstOrDefault() is not { } node) return null;
+        if (node is JsonObject lodge && RackOwned(account, lodge["lodge_engine_id"]) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
+        return Py.DumpBytes(node);
+    }
+
+    /// <summary>Whether the account owns the gun rack item of the layout; null when the layout or its rack item is not known.</summary>
+    bool? RackOwned(long account, JsonNode? engine)
+    {
+        if (!TryKey(engine, out var layout) || facts.LodgeCatalogue($"lodge/{layout}")?["weapon_slots_item_define"] is not JsonValue define || !Py.IsStr(define)) return null;
+        if (items.Values.FirstOrDefault(i => Py.IsStr(i["define"]) && (string)i["define"]! == (string)define!) is not { } rack) return null;
+        using var con = Con(account);
+        return con.Scalar("SELECT 1 FROM items WHERE account_id = $a AND item_id = ? LIMIT 1", Py.L(rack["id"])) is not null;
+    }
 
     /// <summary>Fill each mounted slot's `trophy_details` from the account's trophy row of that id (a hidden one too: the owner mounted it),
     /// unless the slot came with some.</summary>

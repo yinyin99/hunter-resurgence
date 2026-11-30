@@ -31,3 +31,8 @@ test('section: links and results, the reputation sentence only when an engine fl
   assert.ok(both.includes('reputation-based engines'));
   assert.ok(!section([{ name: 'backup.zip', sha: b, analysis: clean }]).includes('reputation-based'));
 });
+
+test('section shows a file name with a space as it is', () => {
+  const sha = 'c'.repeat(64);
+  assert.ok(section([{ name: 'Hunter Resurgence_ExecutionStub.exe', sha, analysis: clean }]).includes('- Hunter Resurgence_ExecutionStub.exe: VirusTotal: 0/70\n'));
+});
