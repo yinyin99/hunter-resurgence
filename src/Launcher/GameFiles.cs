@@ -129,7 +129,7 @@ public static class GameFiles
         try
         {
             foreach (var p in processes)
-                try { log?.LogInformation("Close the game: close sent to {Id} (window {Window}): {Sent}", p.Id, p.MainWindowHandle, p.CloseMainWindow()); }
+                try { var sent = p.CloseMainWindow(); log?.LogInformation("Close the game: close sent to {Id} (window {Window}): {Sent}", p.Id, p.MainWindowHandle, sent); }
                 catch (Exception e) when (e is InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: {Id} is gone already ({Error})", p.Id, e.Message); }
             var waited = Stopwatch.StartNew();
             using var cts = new CancellationTokenSource(grace);
