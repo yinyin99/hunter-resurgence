@@ -52,10 +52,10 @@ public class GameManagementTests : StateTestBase
 
     /// <summary>The numbers the contract calls int are written without a fraction (`12.0` is refused by an int field).</summary>
     static void AssertIntegers(string text) =>
-        Assert.DoesNotMatch(new Regex("\"(id|style_id|trophies|weapons|item_id|reserve|bait_amount|bait_max|bait_owned|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
+        Assert.DoesNotMatch(new Regex("\"(id|item_id|reserve|bait_amount|bait_max|bait_owned|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
 
     [Fact]
-    public async Task LodgesAreListedWithCountsAndEditedByTheirOwner()
+    public async Task LodgesAreListedWithTheirTypeAndEditedByTheirOwner()
     {
         await using var server = await Start_();
         using (var con = state.Store.Open(ME))
@@ -66,7 +66,7 @@ public class GameManagementTests : StateTestBase
                  "animal_slots": [{"slot_id": 0, "trophy_id": 21}, {"slot_id": 1, "trophy_id": null}, {"slot_id": 2, "trophy_id": 22}],
                  "weapon_slots": [{"slot_id": 0, "weapon_id": 5}, {"slot_id": 1, "weapon_id": null}]}
                 """);
-            var four = O("""{"id": 4, "name": "lodge 4", "locked": true, "style_id": 0, "animal_slots": [], "weapon_slots": []}""");
+            var four = O("""{"id": 4, "name": "lodge 4", "locked": true, "style_id": 0, "lodge_type_id": 999, "animal_slots": [], "weapon_slots": []}""");  // a type the facts lack
             foreach (var (id, lodge) in new[] { ("3", three), ("4", four) })
             {
                 PlayerRows.AddLodge(con, "/game/user/lodges", id, lodge);
@@ -83,8 +83,10 @@ public class GameManagementTests : StateTestBase
         var (status, text) = await Call(server, "GET", "/account/lodges", me);
         Assert.Equal(200, status);
         AssertIntegers(text);
-        Assert.Equal(["3 lodge 3 false 1 2 1", "4 lodge 4 true 0 0 0"],
-            JsonNode.Parse(text)!["lodges"]!.AsArray().Select(l => $"{l!["id"]} {l["name"]} {l["locked"]} {l["style_id"]} {l["trophies"]} {l["weapons"]}"));
+        Eq("""
+            {"lodges": [{"id": "3", "name": "lodge 3", "locked": false, "lodge_type": "Rustic Lodge"},
+                        {"id": "4", "name": "lodge 4", "locked": true, "lodge_type": null}]}
+            """, JsonNode.Parse(text));  // only what the page shows
 
         Assert.Equal((200, """{"ok": true}"""), await Call(server, "PUT", "/account/lodges/3/settings", me, """{"name": "My Cabin", "locked": true, "style_id": 2}"""));
         var game = JsonNode.Parse(Encoding.UTF8.GetString(state.LodgesReply(ME)))!.AsArray().Single(l => (long)l!["id"]! == 3)!;
@@ -214,9 +216,9 @@ public class GameManagementTests : StateTestBase
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.ServerGameManagementService>.Instance);
 
         var lodgeRow = Assert.Single(await service.LodgesAsync());
-        Assert.Equal(new Resurgence.Services.LodgeRow("3", "lodge 3", true, null, 1, 0), lodgeRow);
+        Assert.Equal(new Resurgence.Services.LodgeRow("3", "lodge 3", true, null), lodgeRow);
         Assert.True((await service.SaveLodgeAsync(lodgeRow, "My Cabin", false)).Ok);
-        Assert.Equal(new Resurgence.Services.LodgeRow("3", "My Cabin", false, null, 1, 0), Assert.Single(await service.LodgesAsync()));
+        Assert.Equal(new Resurgence.Services.LodgeRow("3", "My Cabin", false, null), Assert.Single(await service.LodgesAsync()));
 
         var feeders = await service.FeedersAsync();
         Assert.Equal((2, 5, 85), (feeders.Packs, feeders.RefillPrice.Em, feeders.RefillPrice.Gm));
@@ -225,5 +227,7 @@ public class GameManagementTests : StateTestBase
         var refill = await service.RefillAsync("300", "gm", 50);
         Assert.True(refill.Ok);
         Assert.Equal(new Resurgence.Services.RefillReply(true, 85, 40, Start + 8640 * 40), refill.Value);
+        var refused = await service.RefillAsync("300", "gm", 50);  // no bait left: the server answers `success: false`
+        Assert.Equal((false, "GM.RefillFailed"), (refused.Ok, refused.Error));
     }
 }
