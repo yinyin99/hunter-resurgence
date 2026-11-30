@@ -424,7 +424,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/client\.js)(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "timer6";
+        public const string Version = "timer7";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -434,6 +434,10 @@ public static class Replay
         public static readonly (string From, string To)[] Reads =
             [("timer:e[4]", "timer:function(t){return t&&typeof t==\"object\"?t.time:t}(e[4])"),
              ("timer:e[2]", "timer:function(t){return t&&typeof t==\"object\"?t.time:t}(e[2])")];
+        /// <summary>The script passes every string of an API reply through a rewrite (`a.replace(/^.*\/(avatar\/256\/…|uploads\/…)([?#].*)?$/i, "https://<the original's avatar host>/uploads/$1$2")`, then `/uploads/uploads/thumb/242x242` to `/uploads`), so every avatar
+        /// address with `/avatar/256/` or `/uploads/` in it, this server's `<game host>/media/avatar/256/<id>.png` too, was sent to the original's avatar host before the page used it (#1132). The server's replies already hold the right address
+        /// of each picture (<see cref="Game.OwnAvatars"/>), so the rewrite is removed: the string stays as it is. Matched by pattern (the variable's name is minified, the host is not written here); not found exactly once: skipped, one warning.</summary>
+        static readonly Regex AvatarRewrite = new(@"(\w)\.replace\(/\^\.\*\\/\(avatar\\/256\\/\[\^\?#\]\+\|uploads\\/\[\^\?#\]\+\)\(\[\?#\]\.\*\)\?\$/i,""https://[\w.-]+/uploads/\$1\$2""\)\.replace\(""/uploads/uploads/thumb/242x242"",""/uploads""\)", RegexOptions.ECMAScript);
         /// <summary>The in-game missions panel's writes (Activate, Activate All, the favourite toggle, the automatic-activation and filter switches) call the page's API helper with no token and no auth mode, so it sends none and the
         /// server answers token expired (the list call passes `oauth_access_token`, so it loaded). Each of the six calls (empty options, no token of its own) is given the helper's own `authMode:"required"` option: the helper then waits
         /// for the game's token and sends it as `Authorization: Bearer`, which the server already accepts.</summary>
@@ -453,7 +457,7 @@ public static class Replay
         static readonly Regex Taxidermy = new(@"(\w)\.ethical\?(\w)\(!0,\1\):\2\(!1\)", RegexOptions.ECMAScript);
         const string AskTaxidermy = "$1.ethical?($2(!1),Promise.resolve(" + ProtocolLiterals.PageBridge + ".getAccessToken()).then(function(t){return fetch(\"/v1/harvest/screen\",{headers:{Authorization:\"Bearer \"+t},cache:\"no-store\"})})"
             + ".then(function(r){return r.json()}).then(function(x){x&&x.taxidermy===false||$2(!0,$1)},function(){$2(!0,$1)})):$2(!1)";
-        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy;
+        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedAvatars;
 
         /// <summary>The trophy lodge editor builds its server addresses from the game's built-in domain (`api.`, `apiv2.` and `static.` names the player's PC does not send here); rewritten, each is this host's own origin, where `/v1/...` and `/static/...` are answered. Its frame page replaces the script tag by <see cref="FrameScript"/>, which loads the script under a new `?t=` token once the game's bridge is ready for it.</summary>
         static readonly Regex AppScript = new(@"\A/dist/main\.js\z", RegexOptions.ECMAScript), AppFrame = new(@"\A/static/app/[^/]+/webgui/index\.html\z", RegexOptions.ECMAScript);
@@ -566,6 +570,10 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 script = Taxidermy.Replace(script, AskTaxidermy);
             else if (Interlocked.Exchange(ref warnedTaxidermy, 1) == 0)
                 Console.Error.WriteLine("warning: the confirm-kill page's Taxidermize button was not found; that rewrite is skipped");
+            if (AvatarRewrite.Matches(script).Count == 1)
+                script = AvatarRewrite.Replace(script, "$1");
+            else if (Interlocked.Exchange(ref warnedAvatars, 1) == 0)
+                Console.Error.WriteLine("warning: the in-game page's rewrite of avatar addresses was not found; that rewrite is skipped");
             return script == src ? reply : NoCache(reply, Encoding.Latin1.GetBytes(script));
         }
 
@@ -612,6 +620,37 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             CrashHost = S(cfg, "crash_host").ToLowerInvariant();
             Signup = S(cfg, "signup_host").ToLowerInvariant();
             Tokens = state is null ? null : new GameTokens(state.Store, S(cfg, "game_web_host"));
+            avatarHost = Encoding.ASCII.GetBytes(S(cfg, "avatar_host").ToLowerInvariant());
+            avatarLinks = new($@"https?:(?<sl>\\?/\\?/){DirectHost.Whole(S(cfg, "avatar_host"))}(?<end>\\?/)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        }
+
+        readonly byte[] avatarHost;
+        readonly Regex avatarLinks;
+
+        /// <summary>Is the (lower-case ASCII) host in the body, whatever its case? A byte search, no copy, so a reply without it costs next to nothing.</summary>
+        static bool ContainsIgnoreCase(ReadOnlySpan<byte> body, byte[] lower)
+        {
+            for (var at = 0; at <= body.Length - lower.Length;)
+            {
+                var i = body[at..].IndexOfAny(lower[0], (byte)char.ToUpperInvariant((char)lower[0]));
+                if (i < 0) return false;
+                at += i;
+                if (at + lower.Length <= body.Length && System.Text.Ascii.EqualsIgnoreCase(body.Slice(at, lower.Length), lower)) return true;
+                at++;
+            }
+            return false;
+        }
+
+        /// <summary>The links of a JSON reply to the original's avatar host (`avatar_host`: `https://&lt;host&gt;/…` or `http://`, also JSON-escaped; the scheme is required, so a protocol-relative address, `wss://` and a typed text stay) are this server's own: `https://&lt;game_web_host&gt;/media/avatar/…`, the rest of the address as it was. What the game
+        /// and its pages show of the other players (boards, friends, the multiplayer list, a profile, a conversation) holds such links where a player's picture, or a recorded reply, names the original's host, which the publisher may switch off and which
+        /// is told that a player plays. The pictures are answered here (<see cref="AvatarPicture"/>). A reply without the host is returned as it is, the same instance.</summary>
+        public Reply OwnAvatars(Reply reply)
+        {
+            if (avatarHost.Length == 0 || reply.Body.Length == 0 || !ContainsIgnoreCase(reply.Body, avatarHost) || DirectHost.ContentType(reply.Headers) is not { } type || !type.Contains("json", StringComparison.OrdinalIgnoreCase))
+                return reply;
+            var text = Encoding.Latin1.GetString(reply.Body);  // Latin1 keeps every other byte as it was
+            var swapped = avatarLinks.Replace(text, m => $"https:{m.Groups["sl"].Value}{GameWeb}{m.Groups["end"].Value}media{m.Groups["end"].Value}avatar{m.Groups["end"].Value}");
+            return ReferenceEquals(swapped, text) ? reply : reply with { Body = Encoding.Latin1.GetBytes(swapped) };
         }
 
         /// <summary>The API paths of the recordings by lower-case name, as recorded (the recordings are keyed by the raw path).</summary>
@@ -661,22 +700,40 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 ? MirrorPath(MirrorDir, S(Cfg, "map_host").ToLowerInvariant(), "/" + m.Groups[1].Value) : null;
         }
 
-        static readonly Regex WebAvatar = new(@"\A/media/avatar/256/([1-9]\d{0,17})\.png\z", RegexOptions.ECMAScript);
-        static readonly Regex HostAvatar = new(@"\A/256/([1-9]\d{0,17})\.png\z", RegexOptions.ECMAScript);
+        /// <summary>The pictures of the avatar host as they are asked on the game web host (`/media/avatar/…`): a listed avatar's `256/&lt;id&gt;.png` (group 1), the grey avatar `256/avatar_grey.jpg` (2), an uploaded avatar's thumbnail `uploads/thumb/242x242/&lt;uid&gt;.jpg` (3). The avatar host's own paths are these under `/media/avatar`.</summary>
+        static readonly Regex AvatarPath = new(@"\A/media/avatar/(?:256/(?:([1-9]\d{0,17})\.png|(avatar_grey)\.jpg)|uploads/thumb/242x242/([1-9]\d{0,17})\.jpg)\z", RegexOptions.ECMAScript);
 
-        /// <summary>The picture of one of the game's avatars, `/media/avatar/256/&lt;id&gt;.png` on the game web host and `/256/&lt;id&gt;.png` on the avatar host (the avatar list's own address):
-        /// the operator's `avatar-&lt;id&gt;.png` in `images_dir`, else the stock copy `avatars/256/&lt;id&gt;.png` there, else the default avatar's. Only an id of the list (or the notice sender's, <see cref="State.SenderAvatar"/>) is read, so the path never leaves the folder; null for anything else, or no picture at all.</summary>
-        string? AvatarPicture(Req r)
+        /// <summary>The picture of one of the avatar host's addresses, on the game web host (`/media/avatar/…`) and on the avatar host (the same path without that prefix): a listed avatar, `256/&lt;id&gt;.png`
+        /// (the operator's `avatar-&lt;id&gt;.png` in `images_dir`, else the stock copy `avatars/256/&lt;id&gt;.png` there; only an id of the list or the notice sender's, <see cref="State.SenderAvatar"/>), the grey avatar `256/avatar_grey.jpg`
+        /// (the stock copy `avatars/256/avatar_grey.jpg`, else the avatar host's copy in the mirror), or an uploaded avatar, `uploads/thumb/242x242/&lt;uid&gt;.jpg` (the operator's saved copy `&lt;avatar_uploads_dir&gt;/242/&lt;uid&gt;.jpg`, else the mirror's copy; a JPEG). Where no file
+        /// is found the picture is the default avatar's. The names are digits or fixed, so the path never leaves the folder; null for anything else, or no picture at all.</summary>
+        (byte[] Body, string Type)? AvatarPicture(Req r)
         {
             if (State is null || Cfg["images_dir"]?.GetValue<string>() is not { } dir) return null;
-            var m = r.Host == GameWeb ? WebAvatar.Match(r.Path) : r.Host == S(Cfg, "avatar_host").ToLowerInvariant() ? HostAvatar.Match(r.Path) : null;
-            if (m is not { Success: true }) return null;
-            var num = long.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            if (num != State.SenderAvatar && !State.AvatarIds.Contains(num)) return null;
+            var host = S(Cfg, "avatar_host").ToLowerInvariant();
+            var path = r.Host == GameWeb ? r.Path : r.Host == host ? "/media/avatar" + r.Path : null;
+            if (path is null || AvatarPath.Match(path) is not { Success: true } m) return null;
             string Own(string id) => System.IO.Path.Combine(dir, $"avatar-{id}.png");
             string Stock(string id) => System.IO.Path.Combine(dir, "avatars", "256", $"{id}.png");
             var fallback = State.DefaultAvatar.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            return new[] { Own(m.Groups[1].Value), Stock(m.Groups[1].Value), Own(fallback), Stock(fallback) }.FirstOrDefault(File.Exists);
+            string?[] wanted;
+            if (m.Groups[1].Success)
+            {
+                if (long.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var num && num != State.SenderAvatar && !State.AvatarIds.Contains(num)) return null;
+                wanted = [Own(m.Groups[1].Value), Stock(m.Groups[1].Value)];
+            }
+            else if (m.Groups[2].Success) wanted = [System.IO.Path.Combine(dir, "avatars", "256", "avatar_grey.jpg"), MirrorPath(MirrorDir, host, "/256/avatar_grey.jpg")];
+            else wanted = [Cfg["avatar_uploads_dir"]?.GetValue<string>() is { } saved ? System.IO.Path.Combine(saved, "242", m.Groups[3].Value + ".jpg") : null,
+                           MirrorPath(MirrorDir, host, $"/uploads/thumb/242x242/{m.Groups[3].Value}.jpg")];  // the operator's saved copy, else the avatar host's copy in the mirror
+            string?[] chain = [.. wanted, Own(fallback), Stock(fallback)];
+            foreach (var file in chain)
+            {
+                if (file is null || !File.Exists(file)) continue;
+                var jpeg = file.EndsWith(".jpg", StringComparison.Ordinal);
+                var body = File.ReadAllBytes(file);  // opened once: the check and the reply read the same bytes
+                if (!jpeg || PictureLinks.IsJpeg(body)) return (body, jpeg ? "image/jpeg" : "image/png");
+            }
+            return null;
         }
 
         /// <summary>Everything the player state does not answer, in order: archive file pinned to the URL's directory,
@@ -707,7 +764,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             }
             if (get)
             {
-                if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", "image/png")], File.ReadAllBytes(avatar), "image");
+                if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", avatar.Type)], avatar.Body, "image");
                 if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");

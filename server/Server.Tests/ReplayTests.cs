@@ -222,7 +222,7 @@ public class ReplayTests : IAsyncLifetime
         Same(("a({timer:e[4]});b({timer:e[4]});b({timer:e[2]});"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.7/client.js"));
         Same(("unrelated script"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.8/client.js"));
         var page = await R("GET", "game_web.test", "/client");
-        Assert.Contains("client.js?t=timer6", Encoding.UTF8.GetString(page.Body));
+        Assert.Contains("client.js?t=timer7", Encoding.UTF8.GetString(page.Body));
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public class ReplayTests : IAsyncLifetime
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
         Assert.Contains("\"google_tag_manager_id\": \"\"", page);
         Assert.Contains("\"google_analytics_id\": \"\"", page);
-        Assert.Contains("client.js?t=timer6", page);
+        Assert.Contains("client.js?t=timer7", page);
     }
 
     [Fact]
@@ -324,6 +324,24 @@ public class ReplayTests : IAsyncLifetime
         }
         File.WriteAllText(f, "a.ethical?f(!0,a):f(!1);b.ethical?f(!0,b):f(!1)");  // found twice: left as it is
         Assert.DoesNotContain("/v1/harvest/screen", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body));
+    }
+
+    [Fact]
+    public async Task TestThePageKeepsAnAvatarAddressAsTheServerSentItInsteadOfSendingItToTheOriginalsHost()
+    {
+        var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.8/client.js");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        // the page's rewrite of every string of an API reply, as minified in 3.0.81 (the variable's name differs between builds; the host here is a stand-in)
+        const string Rewrite = "a.replace(/^.*\\/(avatar\\/256\\/[^?#]+|uploads\\/[^?#]+)([?#].*)?$/i,\"https://avatar.example.test/uploads/$1$2\").replace(\"/uploads/uploads/thumb/242x242\",\"/uploads\")";
+        foreach (var name in new[] { "a", "t" })
+        {
+            File.WriteAllText(f, $"x=function({name}){{return\"string\"==typeof {name}?" + Rewrite.Replace("a.replace", name + ".replace") + $":{name}}}");
+            Assert.Equal($"x=function({name}){{return\"string\"==typeof {name}?{name}:{name}}}", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body));  // the string stays as it is
+        }
+        File.WriteAllText(f, Rewrite + ";" + Rewrite);  // found twice: left as it is
+        Assert.Equal(Rewrite + ";" + Rewrite, Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body));
+        File.WriteAllText(f, "a.replace(/^.*\\/(avatar\\/256\\/[^?#]+)([?#].*)?$/i,\"https://avatar.example.test/uploads/$1$2\")");  // another rewrite: not ours
+        Assert.Contains("avatar.example.test", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body));
     }
 
     [Fact]
