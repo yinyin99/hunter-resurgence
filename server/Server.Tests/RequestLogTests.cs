@@ -1,4 +1,8 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
 using Resurgence.Server;
 
@@ -61,17 +65,77 @@ public class RequestLogTests : IDisposable
         Assert.Single(ConsoleOf(R(404, """{"status":"expired"}"""), "/auth/link/abc").Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    [Fact]
-    public void TestAConnectLineSaysHowManyBytesItsReplyHas()
+    class FailingBody : MemoryStream
     {
-        Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 1234 bytes", ConsoleOf(R(200, new string('x', 1234)), Replay.CONNECT).TrimEnd());
-        Assert.Equal("state  200 GET signup.test/v1/heartbeat", ConsoleOf(R(200, "{}"), "/v1/heartbeat").TrimEnd());
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => throw new IOException("cut");
+    }
+
+    /// <summary>What a connect's console line says once <see cref="Reply.ExecuteAsync"/> has written the reply (to <paramref name="body"/>, a stream that may fail); no line before it, none for another path.</summary>
+    static async Task<string> SentConsoleOf(Reply reply, string path = Replay.CONNECT, string? direct = null, Stream? body = null, bool gone = false)
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try
+        {
+            var ctx = new DefaultHttpContext { RequestServices = new ServiceCollection().AddSingleton(new RequestLog(console: true, null)).BuildServiceProvider() };
+            ctx.Request.Method = "POST";
+            ctx.Request.Host = new("signup.test");
+            ctx.Request.Path = path;
+            ctx.Features.GetRequiredFeature<IHttpRequestFeature>().RawTarget = path;
+            ctx.Response.Body = body ?? new MemoryStream();
+            if (direct is not null)
+                ctx.Items[DirectHost.Key] = new DirectHost("signup.test", direct);
+            if (gone)
+                ctx.RequestAborted = new CancellationToken(true);
+            try { await reply.ExecuteAsync(ctx); }
+            catch (IOException) { }
+            return output.ToString();
+        }
+        finally
+        {
+            Console.SetOut(old);
+        }
+    }
+
+    const string ReplyText = """{"account": {"account_id": 4711, "handle": "someone"}, "err": 0}""";  // a connect reply opens with the account's own data
+
+    [Fact]
+    public async Task TestAConnectIsOneLineAfterItsReplyWasWrittenWithWhatWasSentAndNoContent()
+    {
+        var text = await SentConsoleOf(new(200, Replay.Json(), Encoding.ASCII.GetBytes(ReplyText), "state"));
+        var line = Assert.Single(text.Split('\n', StringSplitOptions.RemoveEmptyEntries)).TrimEnd();
+        Assert.Matches($@"\Astate  200 POST signup\.test{Regex.Escape(Replay.CONNECT)} {ReplyText.Length} bytes, type application/json, encoding none, transfer content-length {ReplyText.Length}, \d+ ms, first byte \{{, json, err 0\z", line);
+        Assert.DoesNotContain("4711", line);
+        Assert.DoesNotContain("account", line);
+        Assert.Equal("state  200 POST signup.test/v1/heartbeat", (await SentConsoleOf(new(200, [], "{}"u8.ToArray(), "state"), "/v1/heartbeat")).TrimEnd());
     }
 
     [Fact]
-    public void TestARequestToTheDirectHostNamesItAndTheOthersAreAsBefore()
+    public async Task TestAConnectLineNamesTheDirectHostRightAfterTheTimeThenTheCutAndTheShape()
+    {
+        var ok = new Reply(200, Replay.Json(), "{}"u8.ToArray(), "state");
+        Assert.Matches(@" \d+ ms via play\.site\.test, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test"));
+        Assert.Contains("encoding gzip,", await SentConsoleOf(ok with { Headers = [.. ok.Headers, ("Content-Encoding", "gzip")] }));
+        Assert.Matches(@" \d+ ms via play\.site\.test, write failed: IOException, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test", body: new FailingBody()));
+        // Kestrel does not throw for a client that closed the connection: it drops the bytes, the abort token is the only trace
+        Assert.Matches(@" \d+ ms via play\.site\.test, client gone, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test", gone: true));
+    }
+
+    [Fact]
+    public void TestTheShapeOfABodyIsItsFirstByteAndWhetherItParsesNeverItsContent()
+    {
+        Assert.Equal("empty", RequestLog.Shape([]));
+        Assert.Equal("first byte {, json, err 0", RequestLog.Shape(Encoding.ASCII.GetBytes(ReplyText)));
+        Assert.Equal("first byte {, json, err 3", RequestLog.Shape("""{"err": 3}"""u8.ToArray()));
+        Assert.Equal("first byte {, json", RequestLog.Shape("""{"err": "x"}"""u8.ToArray()));
+        Assert.Equal("first byte {, not json", RequestLog.Shape("""{"account": {"acc"""u8.ToArray()));  // a cut body
+        Assert.Equal(@"first byte \x1f, not json", RequestLog.Shape([0x1f, 0x8b, 8]));  // a gzip body
+        Assert.Equal(@"first byte \n, not json", RequestLog.Shape([10]));
+    }
+
+    [Fact]
+    public void TestARequestToTheDirectHostNamesIt()
     {
         Assert.Equal("state  200 GET signup.test/v1/heartbeat via play.site.test", ConsoleOf(R(200, "{}"), "/v1/heartbeat", "play.site.test").TrimEnd());
-        Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 2 bytes via play.site.test", ConsoleOf(R(200, "{}"), Replay.CONNECT, "play.site.test").TrimEnd());
     }
 }

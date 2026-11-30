@@ -23,6 +23,11 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
              "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": true, "subcat": {"id": 87}, "hidden": 0}
             """));
         app["items"]!.AsArray().Add(O("""
+            {"id": 7011, "name": "Classy Gun Rack", "description": "", "define": "TROPHY_LODGE_CLASSY_GUNRACK", "type": 40, "group": 19, "cat": 19, "client_type": 4,
+             "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0], "capacity": 0, "weight": 0},
+             "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": false, "subcat": {"id": 95}, "hidden": 0}
+            """));
+        app["items"]!.AsArray().Add(O("""
             {"id": 7010, "name": "Rustic Gun Rack", "description": "", "define": "TROPHY_LODGE_RUSTIC_GUNRACK", "type": 40, "group": 19, "cat": 19, "client_type": 4,
              "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0], "capacity": 0, "weight": 0},
              "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": false, "subcat": {"id": 95}, "hidden": 0}
@@ -149,6 +154,24 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         using (var con = state.Store.Open(OWNER))
             con.Exec("DELETE FROM items WHERE account_id = $a AND guid = 70");
         Assert.False((bool)(await Read(V2, $"/game/user/{OWNER}/lodges/7", viewer))["weapon_slots_unlocked"]!);  // a rack no longer owned
+    }
+
+    [Fact]
+    public async Task TestAnUnknownLayoutKeepsItsStoredFlagAndAnotherLayoutsRackDoesNotUnlockALodge()
+    {
+        using (var con = state.Store.Open(OWNER))
+        {
+            foreach (var (id, engine, flag) in new[] { (8, 2, true), (9, 3, false), (10, 1, false) })  // layout 2: none in the catalogue; 3 (rustic) and 1 (classy) have a rack item
+            {
+                var lodge = O($$"""{"id": {{id}}, "name": "l", "locked": false, "style_id": 0, "lodge_engine_id": {{engine}}, "weapon_slots_unlocked": {{(flag ? "true" : "false")}}, "animal_slots": [], "weapon_slots": []}""");
+                PlayerRows.AddLodge(con, "/game/user/lodges", id.ToString(), lodge);
+                PlayerRows.AddLodge(con, "/game/user/lodge", id.ToString(), lodge.DeepClone());
+            }
+            con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, 71, 7011, 0, '{}', NULL)");  // the classy rack only
+        }
+        Assert.True((bool)(await Read(V2, $"/game/user/{OWNER}/lodges/8", viewer))["weapon_slots_unlocked"]!);  // an unknown layout: the stored flag stays, rack or none
+        Assert.False((bool)(await Read(V2, $"/game/user/{OWNER}/lodges/9", viewer))["weapon_slots_unlocked"]!);  // a rustic lodge, only the classy rack owned
+        Assert.True((bool)(await Read(V2, $"/game/user/{OWNER}/lodges/10", viewer))["weapon_slots_unlocked"]!);  // the classy lodge: its own rack
     }
 
     [Fact]

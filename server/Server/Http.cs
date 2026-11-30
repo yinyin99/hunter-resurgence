@@ -1,5 +1,7 @@
 // HTTP glue for the game hosts: the request as handlers see it (Req), the reply they build (Reply, written byte for
 // byte) and the request log (one console line per request, the miss log).
+using System.Diagnostics;
+using System.Text.Json;
 using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http.Features;
@@ -12,12 +14,17 @@ namespace Resurgence.Server;
 public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null)
 {
     public const string IpKey = "client_ip";
+    const string StartKey = "started";
+
+    /// <summary>The time since the request's handler started reading it (null: not read yet).</summary>
+    public static TimeSpan? Elapsed(HttpContext ctx) => ctx.Items[StartKey] is long t ? Stopwatch.GetElapsedTime(t) : null;
 
     /// <summary>The request of this context, read once (the body is buffered).</summary>
     public static async Task<Req> ReadAsync(HttpContext ctx)
     {
         if (ctx.Items[typeof(Req)] is Req read)
             return read;
+        ctx.Items[StartKey] = Stopwatch.GetTimestamp();
         using var body = new MemoryStream();
         await ctx.Request.Body.CopyToAsync(body);
         var host = ctx.Request.Headers.Host.ToString().ToLowerInvariant();
@@ -64,19 +71,34 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
     {
         var req = await Req.ReadAsync(ctx);
         var reply = ctx.Items[DirectHost.Key] is DirectHost direct ? direct.Rewrite(this) : this;  // a reply to the direct host names it, never the canonical one
-        ctx.RequestServices.GetRequiredService<RequestLog>().Write(req, reply);
-        var response = ctx.Response;
-        response.StatusCode = reply.Status;
-        foreach (var (name, value) in reply.Headers)
-            response.Headers.Append(name, value);
-        // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
-        if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
-            response.Headers.AccessControlAllowOrigin = req.Header("Origin");
-        if (reply.Status == 204)
-            return;
-        response.ContentLength = reply.Body.Length;
-        if (!HttpMethods.IsHead(req.Method))
-            await response.Body.WriteAsync(reply.Body);
+        var log = ctx.RequestServices.GetRequiredService<RequestLog>();
+        log.Write(req, reply);
+        string? cut = null;
+        try
+        {
+            var response = ctx.Response;
+            response.StatusCode = reply.Status;
+            foreach (var (name, value) in reply.Headers)
+                response.Headers.Append(name, value);
+            // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
+            if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
+                response.Headers.AccessControlAllowOrigin = req.Header("Origin");
+            if (reply.Status == 204)
+                return;
+            response.ContentLength = reply.Body.Length;
+            if (!HttpMethods.IsHead(req.Method))
+                await response.Body.WriteAsync(reply.Body);
+        }
+        catch (Exception e) when (req.Path == Replay.CONNECT)
+        {
+            cut = "write failed: " + e.GetType().Name;
+            throw;
+        }
+        finally
+        {
+            if (req.Path == Replay.CONNECT)  // Kestrel does not throw when the client closed the connection: it drops the bytes, so the abort token says it
+                log.ConnectSent(req, reply, ctx.Response, Req.Elapsed(ctx), cut ?? (ctx.RequestAborted.IsCancellationRequested ? "client gone" : null));
+        }
     }
 }
 
@@ -124,13 +146,59 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
             return;
         lock (gate)
         {
-            if (show)
-                Console.WriteLine($"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + (r.Path == Replay.CONNECT ? $" {reply.Body.Length} bytes" : "")  // a connect's size: the game that cannot read its reply says so only as a parse failure (#1052)
-                                  + (r.DirectHost is { } direct ? " via " + direct : "") + (reply.Note is { } note ? " " + note : ""));  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+            if (show && r.Path != Replay.CONNECT)  // a connect's line is written after its reply was sent (ConnectSent)
+                Console.WriteLine(Line(r, reply));
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)
                 File.AppendAllText(telemetryPath!, Py.Dumps(tele) + Environment.NewLine, new UTF8Encoding(false));
+        }
+    }
+
+    /// <summary>The one console line of a connect (#1052: the game that cannot read its reply says only "parse failed" and not what it got): the status, the size, the content type, the content encoding and transfer
+    /// as the response actually carries them (the reverse proxy in front is not seen here), the time since the request was read (the wait for the database included), the direct host (`via` and its name) when the game used it,
+    /// <paramref name="cut"/> when the reply did not get through (a write that threw, or a client that was gone when the write ended: Kestrel then drops the bytes without an error; a cut after the bytes reached the socket stays invisible),
+    /// and the shape of the body (<see cref="Shape"/>), never its content. Written after the body was written.</summary>
+    public void ConnectSent(Req r, Reply reply, HttpResponse sent, TimeSpan? elapsed, string? cut)
+    {
+        if (!console)
+            return;
+        var headers = sent.Headers;
+        var transfer = headers.TransferEncoding.Count > 0 ? headers.TransferEncoding.ToString() : sent.ContentLength is { } n ? $"content-length {n}" : "none";
+        var tail = $" {reply.Body.Length} bytes, type {sent.ContentType ?? "none"}, encoding {(headers.ContentEncoding.Count > 0 ? headers.ContentEncoding.ToString() : "none")}, transfer {transfer}, {elapsed?.TotalMilliseconds:0} ms";
+        var line = Line(r, reply, tail, (cut is null ? "" : ", " + cut) + ", " + Shape(reply.Body));  // the JSON parse of the whole body stays outside the lock
+        lock (gate)
+            Console.WriteLine(line);
+    }
+
+    /// <summary>A connect that threw before it had a reply: the game gets Kestrel's empty 500, a status it ends its start on (16002). Kestrel prints the exception on the same console; this line adds the host, the path and the duration.</summary>
+    public void ConnectFailed(Req r, Exception e, TimeSpan? elapsed)
+    {
+        if (!console)
+            return;
+        lock (gate)
+            Console.WriteLine($"error  500 {r.Method} {r.Host}{r.Path} 0 bytes, no reply, {elapsed?.TotalMilliseconds:0} ms" + (r.DirectHost is { } direct ? " via " + direct : "") + $", {e.GetType().Name}: {e.Message}");
+    }
+
+    string Line(Req r, Reply reply, string tail = "", string after = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
+        + (r.DirectHost is { } direct ? " via " + direct : "") + after + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+
+    /// <summary>What a body looks like, never what it says (the connect reply opens with the account's own data): `empty`, or its first byte (printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte as <c>\xNN</c>),
+    /// whether the whole body parses as JSON and, for a JSON object, its numeric `err` (the game ends its start with 16002 on an `err` other than 0 and 3).</summary>
+    public static string Shape(byte[] body)
+    {
+        if (body.Length == 0)
+            return "empty";
+        var first = body[0] switch { (byte)'\\' => @"\\", (byte)'\r' => @"\r", (byte)'\n' => @"\n", (byte)'\t' => @"\t", >= 0x20 and < 0x7F and var b => ((char)b).ToString(), var b => $@"\x{b:x2}" };
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            var err = json.RootElement is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("err", out var e) && e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var code) ? $", err {code}" : "";
+            return $"first byte {first}, json{err}";
+        }
+        catch (JsonException)
+        {
+            return $"first byte {first}, not json";
         }
     }
 
