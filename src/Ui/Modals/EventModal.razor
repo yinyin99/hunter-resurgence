@@ -140,12 +140,6 @@
     protected override async Task OnInitializedAsync()
     {
         var kept = Events.PanelAsync();
-        var seasonal = await Events.GetAsync();
-        if (!seasonal.Play)
-        {
-            off = seasonal;
-            return;
-        }
         if (kept.IsCompleted && await kept is { } old)
         {
             panel = old;  // the answer kept from the banner's read (or an earlier opening) shows at once, and is read again meanwhile
@@ -173,8 +167,9 @@
         await Show(Events.PanelAsync(fresh: true));
     }
 
-    /// <summary>The answer of a read fills the window. An older read answering after a newer one is ignored. No answer means the event ended or the player opted out: the window closes when it shows
-    /// nothing yet, else it keeps what it shows (a refresh that failed). A closed window is left alone: it must not close another one.</summary>
+    /// <summary>The answer of a read fills the window. An older read answering after a newer one is ignored. No answer means the event ended or the player opted out (the server's panel is for players who play events
+    /// only): the window shows the "off" view for a player who opted out of a running event, else closes when it shows nothing yet; it keeps what it shows on a refresh that failed. A closed window is left alone: it must not
+    /// close another one.</summary>
     async Task Show(Task<EventPanelData?> read)
     {
         var mine = ++started;
@@ -182,7 +177,13 @@
         if (disposed || mine < applied) return;
         applied = mine;
         if (answer is not null) panel = answer;
-        else if (panel is null) Modal.Close();
+        else if (panel is null)
+        {
+            var seasonal = await Events.GetAsync();
+            if (disposed) return;
+            if (seasonal is { Play: false, Event: not null }) off = seasonal;
+            else Modal.Close();
+        }
         await InvokeAsync(StateHasChanged);
     }
 

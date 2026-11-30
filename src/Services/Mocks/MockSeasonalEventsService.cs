@@ -28,7 +28,7 @@ public sealed class MockSeasonalEventsService(string? mock = null) : ISeasonalEv
         var objectives = Enumerable.Range(1, 30).Select(n => new MissionObjective("Harvest a Halloween Feral Hog.", n <= own)).ToArray();
         return Task.FromResult<EventPanelData?>(new("Halloween 2026", new(2026, 11, 12, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero),
             [new(new(1201, "Progressive Pursuits", state, "Complete the objectives in any order; earlier ones are easier, and they gradually get harder. Finish them all to gain the trophy.", objectives, "", "", "", ""), objectives.Count(o => o.Done), rewards)],
-            [new(962, "Mock Silver Bullets")],
+            [new(962, "Silver 12 GA Slug")],
             new(30, own, own >= 30, 1240, tiers, new(rank, rows), new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)),
             "event-halloween_2026-banner", "event-halloween_2026-background"));
     }

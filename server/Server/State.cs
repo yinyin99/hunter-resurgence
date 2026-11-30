@@ -1973,7 +1973,7 @@ public sealed partial class State
         JsonObject? Matrix(JsonArray rows) =>
             rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]), ["species"] = rows } : null;
         // the event whose animals the second table lists: the one running, else the one that owns the item
-        var running = Seasonal is { } now && now.Running(Clock()) ? now.Name : facts.EventNames.FirstOrDefault(n => Arr(facts.EventOf(n)?["items"]).Any(i => Py.L(i) == id));
+        var eventName = Seasonal is { } now && now.Running(Clock()) ? now.Name : facts.EventNames.FirstOrDefault(n => Arr(facts.EventOf(n)?["items"]).Any(i => Py.L(i) == id));
         var weight = (item["inventory"] as JsonObject)?["weight"];
         return new JsonObject
         {
@@ -1981,7 +1981,7 @@ public sealed partial class State
             ["contents"] = item["units"] is JsonObject { } u && Py.Truthy(u["count"]) ? new JsonObject { ["count"] = C(u["count"]), ["name"] = C(u["name"]) ?? "" } : null,
             ["fits"] = fits,
             ["ethics"] = Matrix(Table(null)),
-            ["eventEthics"] = running is null ? null : Matrix(Table(running)),
+            ["eventEthics"] = eventName is null ? null : Matrix(Table(eventName)),
         };
     }
 
