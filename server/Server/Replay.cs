@@ -620,13 +620,17 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return ReplayScope.Find(this, r) is { Global: false } rule ? new Hit(2, "", rule.Status, JsonAnyOrigin(), Encoding.UTF8.GetBytes(rule.Empty!)) : null;
         }
 
-        /// <summary>A corrected trophy picture's address on the game web host (<see cref="Facts.FixTrophyYear"/>): the static host's folder of the mirror holds the file.</summary>
-        static readonly Regex TrophyPictureUrl = new(@"\A/static/img/trophies/[a-z0-9][a-z0-9_]{0,79}\.png\z", RegexOptions.ECMAScript);
+        /// <summary>An award's picture on the game web host, `/content/trophies/&lt;file&gt;.png` (<see cref="Facts.TrophyPicturePath"/>, the address <see cref="Facts.FixTrophyPicture"/> gives a restored row and the event prize row has): the file is in the static host's folder of the mirror.</summary>
+        static readonly Regex TrophyPictureUrl = new(@"\A/content/trophies/([A-Za-z0-9][A-Za-z0-9_]{0,79}\.png)\z", RegexOptions.ECMAScript);
 
-        /// <summary>The kill screen's organ pictures and the lodge pictures (the lodge editor's own too), when the archive lacks one, and the corrected trophy pictures: the static host's folder of the mirror.</summary>
-        string? PictureMirror(Req r) => r.Host != GameWeb ? null
-            : PictureUrl.Match(r.Path) is { Success: true } m ? MirrorPath(MirrorDir, S(Cfg, "static_host").ToLowerInvariant(), "/static/img/" + m.Groups[1].Value)
-            : TrophyPictureUrl.IsMatch(r.Path) ? MirrorPath(MirrorDir, S(Cfg, "static_host").ToLowerInvariant(), r.Path) : null;
+        /// <summary>The kill screen's organ pictures and the lodge pictures (the lodge editor's own too), when the archive lacks one, and the award pictures: the static host's folder of the mirror.</summary>
+        string? PictureMirror(Req r)
+        {
+            if (r.Host != GameWeb) return null;
+            var staticHost = S(Cfg, "static_host").ToLowerInvariant();
+            return PictureUrl.Match(r.Path) is { Success: true } m ? MirrorPath(MirrorDir, staticHost, "/static/img/" + m.Groups[1].Value)
+                : TrophyPictureUrl.Match(r.Path) is { Success: true } t ? MirrorPath(MirrorDir, staticHost, "/static/img/trophies/" + t.Groups[1].Value) : null;
+        }
 
         static readonly Regex TileUrl = new(@"\A/content/map/(v7/tiles/([1-5])/(\d{1,4})/(\d{1,4})\.jpg)\z", RegexOptions.ECMAScript);
 

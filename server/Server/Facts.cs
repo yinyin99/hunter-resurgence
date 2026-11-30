@@ -227,10 +227,8 @@ public sealed class Facts
     }
 
     /// <summary>The original's Halloween 2022 awards (`trophy_year_fixes.ids`) carry the 2026 name and picture: a `Trophy/list` row of such an id awarded in `year` (`ts`) gets `year` in place of `wrong_year`
-    /// in its name and in its picture's file name. A picture that is a URL outside `image_path` (the original's wrong rows: the game web host's `/content/trophies/`, which nothing serves) becomes
-    /// <paramref name="gameWebOrigin"/> (this server's `scheme://game_web_host`, the one host the player's setup redirects here) + `image_path` + the file, which the server answers from the static mirror;
-    /// a URL already in that path form, and a bare file name, keep their form. The row is changed in place (a parsed copy; the stored one is not).</summary>
-    public void FixTrophyYear(JsonNode? row, string gameWebOrigin)
+    /// in its name and in its picture's file name. The row is changed in place (a parsed copy; the stored one is not).</summary>
+    public void FixTrophyYear(JsonNode? row)
     {
         var fix = Obj("trophy_year_fixes");
         if (row is not JsonObject r || !Py.IsNum(r["trophy_id"]) || !Py.IsNum(r["ts"]) || fix["ids"] is not JsonArray ids || !ids.Any(i => Py.L(i) == Py.L(r["trophy_id"])))
@@ -243,11 +241,23 @@ public sealed class Facts
         {
             var image = Py.Str(r["image"]);
             var slash = image.LastIndexOf('/') + 1;
-            var file = image[slash..].Replace(wrong, year);
-            r["image"] = Uri.TryCreate(image, UriKind.Absolute, out var u) && Py.Str(fix["image_path"]) is { Length: > 0 } dir && u.AbsolutePath != dir + file
-                ? gameWebOrigin + dir + file
-                : string.Concat(image.AsSpan(0, slash), file);
+            r["image"] = string.Concat(image.AsSpan(0, slash), image[slash..].Replace(wrong, year));
         }
+    }
+
+    /// <summary>Where the game web host answers an award's picture (`Replay`'s trophy picture route, from the static host's folder of the mirror).</summary>
+    public const string TrophyPicturePath = "/content/trophies/";
+
+    /// <summary>A restored award's picture that is an absolute http(s) address whose path is `/content/trophies/&lt;file&gt;` or `/static/img/trophies/&lt;file&gt;` (the original's two forms; the host is not checked: whatever it was, it is not this server's), without a query,
+    /// becomes <paramref name="gameWebOrigin"/> (this server's `scheme://game_web_host`, the one host the player's setup redirects here; the static host is not) + <see cref="TrophyPicturePath"/> + the file,
+    /// which the server answers from the mirror. A bare file name and any other address keep their form. The row is changed in place (a parsed copy; the stored one is not).</summary>
+    public static void FixTrophyPicture(JsonNode? row, string gameWebOrigin)
+    {
+        if (row is not JsonObject r || !Py.IsStr(r["image"]) || !Uri.TryCreate(Py.Str(r["image"]), UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https") || u.Query.Length > 0)
+            return;
+        foreach (var dir in new[] { TrophyPicturePath, "/static/img/trophies/" })
+            if (u.AbsolutePath.StartsWith(dir, StringComparison.Ordinal) && u.AbsolutePath.Length > dir.Length && !u.AbsolutePath.AsSpan(dir.Length).Contains('/'))
+                r["image"] = gameWebOrigin + TrophyPicturePath + u.AbsolutePath[dir.Length..];
     }
 
     /// <summary>The facts of the event <paramref name="name"/> (`events.<name>`): `title`, `missions`, `community`, `items`, `reserves`; null for an event the file lacks.</summary>
