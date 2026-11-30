@@ -349,18 +349,37 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             using (o) yield return $"Graphics: {o["Name"]}, driver {o["DriverVersion"]}, screen {o["CurrentHorizontalResolution"]}x{o["CurrentVerticalResolution"]} at {o["CurrentRefreshRate"]} Hz";
     }
 
-    /// <summary>The last <see cref="EventDays"/> days of Application Error (1000) and Windows Error Reporting (1001) events whose text names one of the exes, newest first, at most <see cref="EventsMax"/>.</summary>
-    internal static IEnumerable<string> ReadEvents(IReadOnlyList<string> names)
+    /// <summary>The last <see cref="EventDays"/> days of Application Error (1000) and Windows Error Reporting (1001) events whose text names one of the exes, newest first, at most <see cref="EventsMax"/>, without the game's known helper exits (<see cref="HelperExit"/>).</summary>
+    internal static IEnumerable<string> ReadEvents(IReadOnlyList<string> names) => PickEvents(LogEvents(), names);
+
+    /// <summary>One Windows event as read: its text and the values of its properties (the same in every Windows language).</summary>
+    internal sealed record WinEvent(DateTime? Time, int Id, string Provider, string Text, IReadOnlyList<string?> Values);
+
+    static IEnumerable<WinEvent> LogEvents()
     {
         var age = (long)TimeSpan.FromDays(EventDays).TotalMilliseconds;
         // an event id means something per provider: Application Error is 1000, Windows Error Reporting 1001
         using var reader = new EventLogReader(new EventLogQuery("Application", PathType.LogName, $"*[System[((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Windows Error Reporting'] and EventID=1001)) and TimeCreated[timediff(@SystemTime) <= {age}]]]") { ReverseDirection = true });
-        var found = new List<string>();
-        while (found.Count < EventsMax && reader.ReadEvent() is { } e)
+        while (reader.ReadEvent() is { } e)
             using (e)
-                if (e.FormatDescription() is { } text && names.Any(n => text.Contains(n, StringComparison.OrdinalIgnoreCase)))
-                    found.Add(FormatEvent(e.TimeCreated, e.Id, e.ProviderName, text));
-        return found;
+                if (e.FormatDescription() is { } text)
+                    yield return new(e.TimeCreated, e.Id, e.ProviderName, text, [.. e.Properties.Select(p => p.Value?.ToString())]);
+    }
+
+    /// <summary>The events for events.txt: those whose text names one of the exes, newest first, at most <see cref="EventsMax"/>; a known helper exit is left out, so it never pushes a real crash out of the list.</summary>
+    internal static List<string> PickEvents(IEnumerable<WinEvent> events, IReadOnlyList<string> names) =>
+        [.. events.Where(e => names.Any(n => e.Text.Contains(n, StringComparison.OrdinalIgnoreCase)) && !HelperExit(e, names)).Take(EventsMax).Select(e => FormatEvent(e.Time, e.Id, e.Provider, e.Text))];
+
+    /// <summary>The game's built-in browser runs its helper processes from the game's exe, and each one, as it ends normally, faults in its last step: an access violation (c0000005) at offset 5c5a of the game's exe (docs/launcher.md, "Report a problem"). The game itself is not affected.</summary>
+    internal static bool HelperExit(WinEvent e, IReadOnlyList<string> names)
+    {
+        // the faulting module, exception code and offset: Application Error 1000 has them at 3, 6 and 7, Windows Error Reporting's APPCRASH (1001) at 8, 11 and 12
+        var (module, code, offset) = e.Id == 1000 ? (3, 6, 7) : (8, 11, 12);
+        string? At(int i) => i < e.Values.Count ? e.Values[i] : null;
+        if (e.Id == 1001 && At(2) != "APPCRASH") return false;
+        return At(module) is { } m && !OwnExes.Contains(m, StringComparer.OrdinalIgnoreCase) && names.Contains(m, StringComparer.OrdinalIgnoreCase)
+            && string.Equals(At(code), "c0000005", StringComparison.OrdinalIgnoreCase)
+            && long.TryParse(At(offset), NumberStyles.HexNumber, null, out var o) && o == 0x5c5a;
     }
 
     /// <summary>One event for events.txt: scrubbed first, then cut at <see cref="EventChars"/>, so that a credential on the cut is not left half (a prefix too short for the line scrub).</summary>

@@ -184,6 +184,24 @@ public class ProblemReportTests
     }
 
     [Fact]
+    public void AKnownHelperExitIsLeftOutAndARealCrashStaysInTheList()
+    {
+        // made-up events with the property values Windows gives them: Application Error 1000 (module, code, offset at 3, 6, 7) and the Windows Error Reporting APPCRASH (1001) beside it (8, 11, 12)
+        static Diagnostics.WinEvent Crash(string exe, string offset) => new(null, 1000, "Application Error", $"Faulting application name: {exe}, offset {offset}", [exe, "1.0.0.1", "0", exe, "1.0.0.1", "0", "c0000005", offset]);
+        static Diagnostics.WinEvent Report(string exe, string offset) => new(null, 1001, "Windows Error Reporting", $"APPCRASH {exe} {offset}", ["1", "1", "APPCRASH", "", "0", exe, "1.0.0.1", "0", exe, "1.0.0.1", "0", "c0000005", offset]);
+        string[] names = ["client.exe", .. Diagnostics.OwnExes];
+        // three sessions of helper exits, newer than the real crash: before, they filled the 20 places
+        var log = Enumerable.Range(0, 12).SelectMany(_ => new[] { Crash("client.exe", "00005c5a"), Report("client.exe", "00005c5a") })
+            .Append(Crash("client.exe", "0012abcd")).Append(Crash("resurgence-launcher.exe", "00005c5a")).ToList();
+
+        var picked = Diagnostics.PickEvents(log, names);
+        Assert.Equal(2, picked.Count);
+        Assert.Contains("0012abcd", picked[0]); // the game's real crash
+        Assert.Contains("resurgence-launcher.exe", picked[1]); // the same fault in another exe is not the helper's
+        Assert.DoesNotContain(picked, p => p.Contains("00005c5a") && p.Contains("client.exe"));
+    }
+
+    [Fact]
     public void TheLauncherLogAndItsOlderCopyGoIntoTheReport()
     {
         using var temp = new TempDir("resurgence-test-");
