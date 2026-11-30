@@ -118,9 +118,70 @@ public sealed class Games
     /// <summary>Silent players go; a host silent for <see cref="Grace"/> takes its session along. Inside the lock.</summary>
     void Prune(double now)
     {
+        var before = games.Count;
         foreach (var g in games.Values.ToList())
             if (Gone(g.Members[0], now, host: true)) games.Remove(g.Id);
             else g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now));
+        if (games.Count != before) Save();
+    }
+
+    string? file;
+    string saved = "";
+
+    /// <summary>A host's session as <see cref="Keep"/> stores it: the form's settings (with the password, if any), the host's address, port and network id; no joiner.</summary>
+    static JsonObject Dump(Game g) => new()
+    {
+        ["id"] = g.Id, ["host"] = g.Host, ["reserve"] = g.Reserve, ["name"] = g.Name, ["description"] = g.Description, ["password"] = g.Password, ["time"] = g.Time, ["language"] = g.Language,
+        ["public"] = g.Public, ["free"] = g.Free, ["hs_min"] = g.HsMin, ["hs_max"] = g.HsMax, ["max"] = g.Max, ["start"] = g.Start,
+        ["session"] = g.Members[0].Session, ["ip"] = g.Members[0].Ip, ["port"] = g.Members[0].Port, ["guid"] = g.Members[0].Guid, ["color"] = g.Members[0].Color,
+    };
+
+    /// <summary>The host of a session as <see cref="Dump"/> wrote it, heard from at `now` (so the silence rules count from the start).</summary>
+    static Game Read(JsonNode j, double now) => new()
+    {
+        Id = (long)j["id"]!, Host = (long)j["host"]!, Reserve = (long)j["reserve"]!, Name = (string)j["name"]!, Description = (string)j["description"]!, Password = (string)j["password"]!,
+        Time = (string)j["time"]!, Language = (string)j["language"]!, Public = (bool)j["public"]!, Free = (bool)j["free"]!, HsMin = (long?)j["hs_min"], HsMax = (long?)j["hs_max"],
+        Max = (int)j["max"]!, Start = (double)j["start"]!,
+        Members = [new((long)j["host"]!, (string)j["session"]!, now) { Seen = now, Ip = (string?)j["ip"], Port = (int)j["port"]!, Guid = (string)j["guid"]!, Color = (string)j["color"]! }],
+    };
+
+    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts, ends or its host's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
+    /// file gives no sessions (logged, never a failed start). Returns the number taken back.</summary>
+    public int Keep(string path, double now)
+    {
+        lock (gate)
+        {
+            file = path;
+            try
+            {
+                if (File.Exists(path))
+                    foreach (var g in JsonNode.Parse(File.ReadAllText(path))!.AsArray().Select(j => Read(j!, now)).ToList())
+                        games[g.Id] = g;
+            }
+            catch (Exception ex)  // a damaged file of any shape: the sessions are lost, the server starts
+            {
+                Console.WriteLine($"multiplayer: the sessions kept in {Path.GetFileName(path)} could not be read, none taken back: {ex.Message}");
+            }
+            return games.Count;
+        }
+    }
+
+    /// <summary>Write the sessions to the file of <see cref="Keep"/> when they differ from what it holds. Inside the lock.</summary>
+    void Save()
+    {
+        if (file is null) return;
+        var text = new JsonArray([.. games.Values.OrderBy(g => g.Id).Select(g => (JsonNode?)Dump(g))]).ToJsonString();
+        if (text == saved) return;
+        saved = text;  // ponytail: a failed write is tried again only when a session changes, not at every heartbeat
+        try
+        {
+            File.WriteAllText(file + ".tmp", text);
+            File.Move(file + ".tmp", file, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"multiplayer: the sessions could not be kept in {Path.GetFileName(file)}: {ex.Message}");
+        }
     }
 
     Game? Of(long account) => games.Values.FirstOrDefault(g => g.Members.Any(m => m.Account == account));
@@ -134,7 +195,7 @@ public sealed class Games
     void LeaveLocked(long account)
     {
         if (Of(account) is not { } g) return;
-        if (g.Host == account) games.Remove(g.Id);
+        if (g.Host == account) { games.Remove(g.Id); Save(); }
         else g.Members.RemoveAll(m => m.Account == account);
     }
 
@@ -161,6 +222,7 @@ public sealed class Games
             g.Start = now;
             g.Members = [new(g.Host, session, now)];
             games[g.Id] = g;
+            Save();
         }
     }
 
@@ -209,6 +271,7 @@ public sealed class Games
                 {
                     me.Ip = ip;
                     TakeNatAddress(me, now);
+                    if (me == g.Members[0]) Save();
                     return (g.Copy(), me.Copy());
                 }
             return null;
@@ -225,6 +288,7 @@ public sealed class Games
             {
                 change(g, me);
                 TakeNatAddress(me, now);
+                if (me == g.Members[0]) Save();
             }
         }
     }
@@ -367,6 +431,10 @@ public sealed partial class State
 
     /// <summary>The punch-through server's list of connected clients, from the `natpt_clients_file` setting; null without one: an IPv6 host stays `network`.</summary>
     public NatClients? Nat { set => games.Nat = value; }
+
+    /// <summary>Keep the open sessions in `file` (the server's `games.json` in `data_dir`) and take back those the last run left in it: their hosts count as heard from now, so a host that does not send a heartbeat within
+    /// <see cref="Games.Grace"/> loses its session (docs/server.md, Multiplayer). Logs the number taken back.</summary>
+    public void KeepGames(string file) => Console.WriteLine($"multiplayer: {games.Keep(file, Clock())} sessions taken back from {Path.GetFileName(file)}");
 
     long HunterScore(long account) => Store.AccountJson(account)["hunterscore"] is { } h && Py.IsNum(h) ? Py.L(h) : 0;
 
