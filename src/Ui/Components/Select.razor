@@ -1,11 +1,11 @@
 <div class="select" style="width:@(Width)px">
     <button type="button" id="@Id" class="field" popovertarget="@uid" aria-haspopup="listbox">
-        <span>@FlagOf(Value)@Value</span><span class="arrow"><Icon Name="chevron-down" /></span>
+        <span class="text" title="@Value">@FlagOf(Value)@Value</span><span class="arrow"><Icon Name="chevron-down" /></span>
     </button>
     <ul id="@uid" class="pop @(Flag is null ? "" : "flagged")" popover role="listbox">
         @foreach (var option in Options)
         {
-            <li role="option"><button type="button" popovertarget="@uid" popovertargetaction="hide" @onclick="() => ValueChanged.InvokeAsync(option)">@FlagOf(option)@option</button></li>
+            <li role="option"><button type="button" popovertarget="@uid" popovertargetaction="hide" title="@option" @onclick="() => ValueChanged.InvokeAsync(option)">@FlagOf(option)@option</button></li>
         }
     </ul>
 </div>
