@@ -105,7 +105,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
                     : "This account has played. A claim replaces its items, skills, achievements, trophies and lodges; hunts, kills and photos made here stay. Confirm to go on.");
             if (player.Hunterscore >= ReviewScore) return Review(account, player, useOldName, $"waiting for the operator: hunterscore {ReviewScore} or more");
             using (var con = Store.Open())
-                if (con.Scalar("SELECT 1 FROM claims WHERE archived_uid = ? AND account_id <> ?", player.Uid, account) is not null)
+                if (con.Scalar("SELECT 1 FROM claims WHERE archived_uid = ? AND account_id <> ? AND state <> 'revoked'", player.Uid, account) is not null)
                     return Review(account, player, useOldName, "waiting for the operator: already claimed by another account");
             var done = Restore(account, player, useOldName);
             if (announce && done.Kind == "restored")
@@ -255,4 +255,132 @@ public sealed class Claims(State state, Archive archive, string dataDir)
             return true;
         }
     }
+
+    /// <summary>What <see cref="Revoke"/> found or did. Status 200 (not refused), 404 (no such account) or 409 (refused: Message says why). Applied: the database was written. Counts: what the revoke removes, one entry per kind:
+    /// the rows of each profile table (items, purchases, wallet (only when a backup zip, which replaces the wallet, or `delete` is concerned), skills, profile, statistics, achievements, trophies, lodges, extras (saved replies), loadouts, missions, mission_prefs, challenges),
+    /// gallery (restored pictures), restoredFiles (the picture, kill, image and avatar files they leave on disk), friends (edges), restoredIds, restoreAudit, uploadResults, keptZips (kept for the operator, not removed);
+    /// what the account did since the earliest restore (huntsSinceRestore, eventsSinceRestore, walletChangesSinceRestore); ownBackups (restores of a backup zip, which a claim's revoke takes back too);
+    /// with `delete` also what goes with the account (hunts, harvests, kills, photos taken here). Present whenever the account has a restore, also for a refusal and a dry run.</summary>
+    public sealed record Revocation(int Status, bool Applied, string Message, Dictionary<string, long> Counts);
+
+    /// <summary>The operator's revoke of a wrong restore (an archive claim or a restored backup zip): the account starts over with the starting profile, and the archived profile (and the zip's user id) is free again;
+    /// or, with `delete`, the account is deleted as `POST /account/delete` does (`uploads`). Nothing is written without `apply`. Refused (409) without `force`: the account has played since its earliest restore (hunts, events, wallet changes),
+    /// or it restored a backup zip as well as a claim (the revoke takes both back; a claim over its own backup only filled what that left empty, so the two cannot be told apart).
+    /// Without `delete`: the profile rows, the restored gallery and the account's friend edges (the restore's cannot be told from the others) go, the start kit, skills and, when a backup zip was restored, the wallet are written as for a new account
+    /// (a claim never replaced the wallet: the account keeps its own), the restore records and `restored_ids` rows go, the claim row becomes `revoked` with the reason, the player gets the reason in the inbox, and a name the restore gave the account
+    /// (the archived handle) is replaced by `user-&lt;id&gt;`. Hunts, kills and the photos taken here stay, and the zips kept under restores/. The play is counted again inside the write transaction, so a hunt that starts in between is not lost without `force`.
+    /// The boards read the `bests` table, which the same transaction makes again. A backup zip that gave the account its user id is not undone here: Status 409, `delete` it.</summary>
+    public Revocation Revoke(long account, bool delete, bool force, bool apply, string? reason, Uploads uploads)
+    {
+        reason = reason?.Trim() ?? "";
+        lock (decide)
+        {
+            if (!Store.AccountExists(account)) return new(404, false, $"No account {account}.", new());
+            OwnClaim? claim;
+            List<(long Uid, long Ts)> ids;
+            using (var con = Store.Open())
+            {
+                claim = con.Rows("SELECT state, handle, COALESCE(decided_ts, ts) FROM claims WHERE account_id = ?", account).Select(r => new OwnClaim((string)r[0], (string)r[1], (long)r[2])).SingleOrDefault();
+                ids = [.. con.Rows("SELECT user_id, ts FROM restored_ids WHERE account_id = ?", account).Select(r => ((long)r[0], (long)r[1]))];
+            }
+            List<(long Ts, bool Zip)> audit;  // Zip: a backup zip's restore (not an archive claim, not a later merge of the claim's profile)
+            List<string> given;  // the names a restore gave the account: the claim's archived handle and the handle of each restored backup that was taken
+            using (var mine = Store.Open(account))
+            {
+                audit = [.. mine.Rows("SELECT ts, zip_sha256, mode FROM restore_audit WHERE account_id = $a").Select(r => ((long)r[0], !((string)r[1]).StartsWith("archive:", StringComparison.Ordinal) && (string)r[2] != "merge"))];
+                given = [.. mine.Rows("SELECT handle FROM upload_results WHERE account_id = $a AND kind = 'restored' AND handle_kept = 0").Select(r => (string)r[0])];
+            }
+            var restoredClaim = claim is { State: "restored" };
+            var zipRestored = ids.Count > 0 || audit.Any(a => a.Zip);
+            if (!restoredClaim && !zipRestored)
+                return new(409, false, claim is { State: "revoked" } ? "The restore of this account was revoked already." : "This account has no restore to revoke.", new());
+            if (!delete && ids.Any(i => i.Uid == account))
+                return new(409, false, $"The user id {account} of this account is the one a backup restored onto it, so it cannot be freed: delete the account (--delete) instead.", new());
+            var since = new[] { restoredClaim ? claim!.Ts : long.MaxValue }.Concat(ids.Select(i => i.Ts)).Concat(audit.Select(a => a.Ts)).Min();  // the earliest: the revoke takes back every restore
+            var handle = Store.HandleOf(account)!;
+            var counts = new Dictionary<string, long>();
+            using (var mine = Store.Open(account))
+            {
+                long N(string sql, params object[] args) => (long)mine.Scalar(sql, args)!;
+                foreach (var table in PlayerRows.ModelTables.Where(t => t != "wallet"))
+                    counts[table] = N($"SELECT COUNT(*) FROM {table} WHERE account_id = $a");
+                if (zipRestored || delete) counts["wallet"] = N("SELECT COUNT(*) FROM wallet WHERE account_id = $a");
+                counts["gallery"] = N("SELECT COUNT(*) FROM photos WHERE account_id = $a AND saved IS NOT NULL");
+                counts["restoredFiles"] = state.RestoredFiles(mine, account);
+                counts["friends"] = N("SELECT COUNT(*) FROM friends WHERE account_id = ?1 OR other_id = ?1", account);
+                counts["restoredIds"] = ids.Count;
+                counts["restoreAudit"] = audit.Count;
+                counts["uploadResults"] = N("SELECT COUNT(*) FROM upload_results WHERE account_id = $a AND kind = 'restored'");
+                var zips = Path.Combine(dataDir, "restores", account.ToString(CultureInfo.InvariantCulture));
+                counts["keptZips"] = Directory.Exists(zips) ? Directory.GetFiles(zips).Length : 0;
+                counts["ownBackups"] = audit.Count(a => a.Zip);
+                foreach (var (k, v) in Played(mine, since)) counts[k] = v;
+                if (delete)
+                {
+                    counts["hunts"] = N("SELECT COUNT(*) FROM expeditions WHERE account_id = $a");
+                    counts["harvests"] = N("SELECT COUNT(*) FROM harvests WHERE account_id = $a");
+                    counts["kills"] = N("SELECT COUNT(*) FROM kills WHERE account_id = $a");
+                    counts["photos"] = N("SELECT COUNT(*) FROM photos WHERE account_id = $a AND saved IS NULL");
+                }
+            }
+            if (restoredClaim) given.Add(claim!.Handle);
+            var named = given.Contains(handle, StringComparer.OrdinalIgnoreCase) ? $"user-{account}" : handle;
+            if (named != handle && Store.AccountByHandle(named) is not null) named += $"-{Store.Now()}";
+            var because = new List<string>();
+            if (Played(counts) > 0) because.Add($"the account has played since the restore ({counts["huntsSinceRestore"]} hunts, {counts["eventsSinceRestore"]} events, {counts["walletChangesSinceRestore"]} wallet changes)");
+            if (restoredClaim && zipRestored) because.Add($"it restored a backup of its own as well as the claim ({audit.Count(a => a.Zip)}), and the revoke takes both back");
+            if (because.Count > 0 && !force)
+                return new(409, false, $"Refused: {string.Join("; ", because)}. Add --force to revoke anyway and lose what the counts show.", counts);
+            if (!apply)
+                return new(200, false, delete
+                    ? "Dry run: nothing was written. Add --apply to delete the account (and with it its hunts, harvests, kills and photos, as counted)."
+                    : "Dry run: nothing was written. Add --apply to reset the account to the starting profile: the rows counted are removed, the start kit, skills and statistics of a new account are written"
+                      + (zipRestored ? ", the wallet is the start's" : ", the wallet is kept as it is") + ", its avatar and gender are a new account's, the restored files are deleted, the restore records and the account's friend edges go, "
+                      + $"the claim is set to revoked{(named != handle ? $" and the account is renamed {named}" : "")}; hunts, kills and the photos taken here stay.", counts);
+            if (delete)
+            {
+                uploads.Delete(account);
+                return new(200, true, $"Deleted account {account}. Its Steam id can claim again after {CooldownHours} hours.", counts);
+            }
+            var text = "The operator took back the old profile restored onto your account: it is back to the starting profile."
+                       + (named != handle ? $" Your name is now {named}." : "") + (reason == "" ? "" : $" Reason: {reason}");
+            State.Unpacking pictures;
+            using (var con = Store.Open(account))
+            {
+                con.Begin();  // the write lock: the play is counted again under it, as the command line does not share the server's lock
+                if (!force && Played(con, since).Values.Sum() > 0)
+                {
+                    foreach (var (k, v) in Played(con, since)) counts[k] = v;
+                    con.Rollback();
+                    return new(409, false, $"Refused: the account has played since the restore ({counts["huntsSinceRestore"]} hunts, {counts["eventsSinceRestore"]} events, {counts["walletChangesSinceRestore"]} wallet changes). Add --force to revoke anyway and lose what the counts show.", counts);
+                }
+                var before = State.ScoreOf(con, account);
+                state.ResetToStart(con, account, named, keepWallet: !zipRestored);
+                pictures = state.DropRestoredPictures(con);
+                con.Exec("DELETE FROM restore_audit WHERE account_id = $a");
+                con.Exec("DELETE FROM upload_results WHERE account_id = $a AND kind = 'restored'");
+                con.Exec("DELETE FROM restored_ids WHERE account_id = ?", account);
+                con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", account);
+                con.Exec("UPDATE claims SET state = 'revoked', decided_ts = ?, note = ? WHERE account_id = ? AND state = 'restored'", Store.Now(), reason, account);
+                Uploads.Notify(con, text);
+                Aggregates.Rebuild(con, account);
+                state.HunterscoreIn(con, account, true, before);
+                con.Commit();
+            }
+            state.Unpack(account, null, null, pictures);
+            if (state.Online) state.BackfillLodges(account);
+            return new(200, true, $"Revoked: account {account} is back to the starting profile"
+                                  + (restoredClaim ? $" and the archived profile {claim!.Handle} is free" : "") + (ids.Count > 0 ? $", user id {string.Join(", ", ids.Select(i => i.Uid))} is free" : "") + ".", counts);
+        }
+    }
+
+    static long Played(Dictionary<string, long> counts) => counts["huntsSinceRestore"] + counts["eventsSinceRestore"] + counts["walletChangesSinceRestore"];
+
+    /// <summary>What the account did since `since` (a restore): hunts started, events received and wallet changes, on the account's own Db.</summary>
+    static Dictionary<string, long> Played(Db mine, long since) => new()
+    {
+        ["huntsSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM expeditions WHERE account_id = $a AND start_ts >= ?", since)!,
+        ["eventsSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a AND ts >= ?", since)!,
+        ["walletChangesSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM wallet_log WHERE account_id = $a AND ts >= ?", since)!,
+    };
 }

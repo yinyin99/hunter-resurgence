@@ -82,6 +82,26 @@ public sealed partial class State
         return new(have, entries);
     }
 
+    /// <summary>The files <see cref="DropRestoredPictures"/> and <see cref="Unpack"/> remove: the restored gallery pictures and their thumbnails, the kill and image files and the imported avatar that exist in the account's folder.</summary>
+    internal long RestoredFiles(Db con, long account)
+    {
+        var dir = AccountPhotos(account);
+        if (!Directory.Exists(dir)) return 0;
+        var names = con.Rows("SELECT file FROM photos WHERE account_id = $a AND saved IS NOT NULL AND file IS NOT NULL").Select(r => (string)r[0]).SelectMany(f => new[] { f, ThumbName(f) }).ToHashSet();
+        names.UnionWith(Directory.EnumerateFiles(dir).Select(f => Path.GetFileName(f)).Where(f => StoredFolders.Any(s => f.StartsWith(s + "_", StringComparison.Ordinal))));
+        names.Add(ImportedAvatar);
+        return names.Count(n => File.Exists(Path.Combine(dir, n)));
+    }
+
+    /// <summary>Inside the caller's transaction (an operator's revoke of a restore): delete the account's restored gallery rows. What <see cref="Unpack"/> then removes from disk once the transaction has committed
+    /// is the returned value: the restored pictures, the kill and image files and the imported avatar. The photos taken here stay.</summary>
+    internal Unpacking DropRestoredPictures(Db con)
+    {
+        var stale = con.Rows("SELECT file FROM photos WHERE account_id = $a AND saved IS NOT NULL AND file IS NOT NULL").Select(r => (string)r[0]).ToList();
+        con.Exec("DELETE FROM photos WHERE account_id = $a AND saved IS NOT NULL");
+        return new([], stale, "", true);
+    }
+
     /// <summary>Inside the restore's transaction: with `replace`, delete the account's restored gallery rows; then add one per saved gallery entry whose picture the zip holds, or the fetched pictures
     /// hold under its link (oldest first; its `type`, `label`, `animal` and `kill_id` as saved). A picture the account already has (the same file hash, from <see cref="HashPictures"/>) is not added again.
     /// The kill photos, score pages and images need no row: they are named by their zip path.

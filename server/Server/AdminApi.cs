@@ -242,6 +242,25 @@ public static class AdminApi
              .WithName("MessageAll").WithSummary("Write every player an inbox message from the server")
              .WithDescription("As `POST /admin/accounts/{account}/message`, to every account: an announcement. `{sent}` is the number of accounts that got it. There is no confirmation here: the command line asks for one.")
              .ProducesProblem(400).ProducesProblem(503);
+
+        admin.MapPost("/accounts/{account}/revoke", Results<JsonHttpResult<Claims.Revocation>, ProblemHttpResult> ([Description("User id or handle of the account")] string account, [Description("true: delete the account, as `POST /account/delete` does")] bool? delete,
+                                                                                                                   [Description("true: revoke although the account has played since its earliest restore or has a claim over a backup of its own")] bool? force, [Description("true: write; default false: a dry run")] bool? apply,
+                                                                                                                   [Description("Why; the player gets it in the inbox, at most 500 characters")] string? reason) =>
+            {
+                if (state is null) return NoState();
+                if (app.Services.GetService<Claims>() is not { } claims || app.Services.GetService<Uploads>() is not { } uploads)
+                    return TypedResults.Problem("revoking a restore needs a community server (offline_mode false)", statusCode: 503, title: "Claims off");
+                if (ResolveAccount(state, account) is not { } id || string.IsNullOrWhiteSpace(account)) return NoAccount(account);
+                if (reason is { Length: > MaxReason }) return TypedResults.Problem($"the reason is {reason.Length} characters: at most {MaxReason}", statusCode: 400, title: "Bad reason");
+                var done = claims.Revoke(id, delete ?? false, force ?? false, apply ?? false, reason, uploads);
+                return TypedResults.Json(done, statusCode: done.Status);
+            })
+             .WithName("RevokeRestore").WithSummary("Undo a wrong restore of an archive claim or a backup zip")
+             .WithDescription("Dry run unless `apply` is true: `{status, applied, message, counts}` with what the revoke removes and what the account did since the restore (see docs/server.md#archive-claims). "
+                              + "Without `delete` the account is back to the starting profile, its restored user ids and the archived profile are free again, its claim row is `revoked` with the reason and the player gets the reason in the inbox. "
+                              + "With `delete` the account is deleted as `POST /account/delete` does (its Steam id waits 24 hours before it can claim). 409 (nothing written): no restore to revoke, the account has played since its earliest restore or has a claim over a backup of its own and `force` is not true, "
+                              + "or the restored backup gave the account its user id (delete it); 404 for an account that does not exist; 503 without claims. Boards read the `bests` table, which the same transaction makes again.")
+             .ProducesProblem(400).ProducesProblem(404).ProducesProblem(503);
     }
 
     public const int MaxStacks = 1000;  // one transaction per grant
@@ -286,6 +305,26 @@ public static class AdminApi
         if (!IsSteamId(steam)) return (null, 400, "a Steam id is 17 digits");
         if (!state.Store.Unban(steam, (long)state.Clock())) return (null, 404, $"{steam} is not banned");
         return (new BanResult(steam, state.Store.AccountBySteam(steam)), 200, null);
+    }
+
+    /// <summary>The longest reason of a revoke, in characters (the player reads it in the inbox).</summary>
+    public const int MaxReason = 500;
+
+    /// <summary>The arguments after `admin revoke`: the account (user id or handle) first, then `--delete`, `--force`, `--apply` in any order and the reason (every other word, joined by spaces, at most <see cref="MaxReason"/> characters);
+    /// null when they are not that (no account, an unknown or repeated option, a reason that is too long).</summary>
+    public static (string Account, bool Delete, bool Force, bool Apply, string Reason)? ParseRevokeArgs(string[] a)
+    {
+        if (a.Length == 0 || a[0].StartsWith("--", StringComparison.Ordinal) || string.IsNullOrWhiteSpace(a[0])) return null;
+        bool delete = false, force = false, apply = false;
+        List<string> words = [];
+        foreach (var w in a.Skip(1))
+            if (w == "--delete" && !delete) delete = true;
+            else if (w == "--force" && !force) force = true;
+            else if (w == "--apply" && !apply) apply = true;
+            else if (w.StartsWith("--", StringComparison.Ordinal)) return null;
+            else words.Add(w);
+        var reason = string.Join(' ', words);
+        return reason.Length > MaxReason ? null : (a[0], delete, force, apply, reason);
     }
 
     /// <summary>The arguments after `admin rescore`: `[--account <id or handle>] [--kill <id>] [--apply]` in any order; null when they are not that

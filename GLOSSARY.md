@@ -76,6 +76,9 @@ Bringing a profile back on a server from a backup zip, or from the operator's ar
 **Claim**:
 A signed-in player taking the archived profile of their old in-game name onto their account; one per account. It is restored at once below hunterscore 10,000, and waits for the operator at 10,000 or more or when another account claimed the same profile.
 
+**Revoke**:
+The operator's undoing of a wrong restore (`admin revoke`): the account starts over with the starting profile and the archived profile is free again, or the account is deleted.
+
 **Refused**:
 Said of a whole backup zip that a restore does not read.
 

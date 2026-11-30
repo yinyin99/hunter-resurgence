@@ -688,4 +688,253 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.False(Owns(third, 9501));
         Assert.Null(Make().Of(player));
     }
+
+    Claims.Revocation Revoke(long account, bool apply, string? reason = null, bool delete = false, bool force = false) =>
+        Make().Revoke(account, delete, force, apply, reason, new Uploads(state, tmp));
+
+    List<long> Kit(long account) => [.. state.Inventory(account).Select(i => (long)i!["item_id"]!).Order()];
+
+    string PhotoDir(long account) => Path.Combine(tmp, "photos", account.ToString(CultureInfo.InvariantCulture));
+
+    [Fact]
+    public async Task TestRevokingAnArchiveRestoreFreesTheProfileResetsTheAccountRecordsRevokedAndTellsThePlayer()
+    {
+        var (first, cookie) = SignedIn("player");
+        var (fourth, _) = SignedIn("fourth");
+        var (fresh, _) = SignedIn("fresh");
+        var claims = Make();
+        using (var con = state.Store.Open(first)) PlayerRows.SetWallet(con, "gm", 20000);  // earned here, before the claim
+        var em = ((double)state.Wallet(first)["em"]!).ToString(CultureInfo.InvariantCulture);
+        Assert.Equal("restored", claims.Claim(first, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Directory.CreateDirectory(PhotoDir(first));
+        File.WriteAllBytes(Path.Combine(PhotoDir(first), "p.jpg"), [1]);
+        File.WriteAllBytes(Path.Combine(PhotoDir(first), "mine.jpg"), [2]);
+        using (var con = state.Store.Open(first))
+        {
+            con.Exec("INSERT INTO photos (account_id, file, saved) VALUES ($a, 'p.jpg', '{}')");  // a restored gallery picture
+            con.Exec("INSERT INTO photos (account_id, file) VALUES ($a, 'mine.jpg')");  // a photo taken here
+            con.Exec("INSERT INTO friends (account_id, other_id, state) VALUES ($a, ?, 'friend')", fresh);
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (?, 0, 99999, 0, 1, 0, 0, NULL, 0)", first);  // a board row no data explains: only a rebuild removes it
+        }
+        Assert.True(Owns(first, 9001));
+        Assert.Equal("Alpha", state.Store.HandleOf(first));
+
+        var done = Revoke(first, apply: true, "not yours");
+        Assert.Equal((200, true), (done.Status, done.Applied));
+        Assert.False(Owns(first, 9001));
+        Assert.False(Owns(first, 9101));
+        Assert.Equal(Kit(fresh), Kit(first));  // the starting kit, as a new account has it
+        Eq($$"""{"em": {{em}}, "gm": 20000}""", state.Wallet(first));  // a claim never replaced the wallet: what the player earned here stays
+        Assert.Equal(Count(fresh, "skills"), Count(first, "skills"));
+        foreach (var table in new[] { "trophies", "lodges", "achievements", "extras", "restore_audit", "loadouts" }) Assert.Equal(Count(fresh, table), Count(first, table));
+        Assert.Equal(0.0, (double)state.Store.AccountJson(first)["hunterscore"]!);
+        Assert.Equal($"user-{first}", state.Store.HandleOf(first));  // the archived name is free
+        Assert.Equal(["mine.jpg"], PhotoFiles(first));  // the restored picture and its file are gone, the one taken here stays
+        Assert.False(File.Exists(Path.Combine(PhotoDir(first), "p.jpg")));
+        Assert.True(File.Exists(Path.Combine(PhotoDir(first), "mine.jpg")));
+        using (var con = state.Store.Open())
+        {
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ? AND species = 99999", first));
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM friends WHERE account_id = ?1 OR other_id = ?1", first));
+            Assert.Equal(("revoked", "not yours"), ((string)con.Scalar("SELECT state FROM claims WHERE account_id = ?", first)!, (string)con.Scalar("SELECT note FROM claims WHERE account_id = ?", first)!));
+        }
+        Assert.Equal("revoked", claims.Of(first)!.State);
+        Assert.Contains("not yours", Notices(first).Last());
+        Assert.Contains($"user-{first}", Notices(first).Last());
+        Assert.Equal("rejected", (string)(await Call("GET", "/account/archive", cookie)).Body["claimed"]!["state"]!);  // the page shows a revoked claim as a rejected one
+        Assert.Equal("refused", claims.Claim(first, "bravo", true, false).Kind);  // the account's one claim is used
+
+        var again = Revoke(first, apply: true);  // nothing left to revoke
+        Assert.Equal((409, false), (again.Status, again.Applied));
+
+        Assert.Equal("restored", claims.Claim(fourth, "alpha", true, false).Kind);  // the profile is free: the revoked row blocks nobody
+        Assert.True(Owns(fourth, 9001));
+        Assert.Equal("Alpha", state.Store.HandleOf(fourth));  // and so is its name
+    }
+
+    List<string> PhotoFiles(long account)
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT file FROM photos WHERE account_id = $a ORDER BY id").Select(r => (string)r[0])];
+    }
+
+    [Fact]
+    public void TestTheDryRunPrintsTheCountsAndWritesNothing()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        var items = Kit(player);
+        var notices = Notices(player);
+        var done = Revoke(player, apply: false, "why");
+        Assert.Equal((200, false), (done.Status, done.Applied));
+        Assert.Contains("Dry run", done.Message);
+        Assert.Equal((Count(player, "items"), Count(player, "trophies"), Count(player, "lodges")), (done.Counts["items"], done.Counts["trophies"], done.Counts["lodges"]));
+        Assert.Equal((0L, 0L), (done.Counts["restoredIds"], done.Counts["huntsSinceRestore"]));
+        Assert.False(done.Counts.ContainsKey("hunts"));
+        foreach (var table in PlayerRows.ModelTables.Where(t => t != "wallet")) Assert.Equal(Count(player, table), done.Counts[table]);  // every table the apply clears is counted
+        Assert.False(done.Counts.ContainsKey("wallet"));  // a claim keeps the wallet: nothing of it goes
+        foreach (var key in new[] { "gallery", "restoredFiles", "friends", "restoreAudit", "uploadResults", "keptZips", "ownBackups", "walletChangesSinceRestore" }) Assert.True(done.Counts.ContainsKey(key), key);
+        Assert.Equal(1L, done.Counts["restoreAudit"]);
+        Assert.Contains("renamed user-", done.Message);  // the new name is shown before it is written
+        Assert.Equal(items, Kit(player));
+        Assert.Equal("Alpha", state.Store.HandleOf(player));
+        Assert.Equal("restored", Make().Of(player)!.State);
+        Assert.Equal(notices, Notices(player));
+        Assert.Equal(1L, Count(player, "restore_audit"));
+        Assert.Equal(1L, Count(player, "trophies"));
+        // with --delete the counts add what goes with the account
+        var dry = Revoke(player, apply: false, delete: true);
+        Assert.True(dry.Counts.ContainsKey("hunts"));
+        Assert.True(state.Store.AccountExists(player));
+    }
+
+    [Fact]
+    public void TestAnAccountThatPlayedSinceTheRestoreIsRefusedUnlessForcedAndKeepsItsHunts()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        state.ConnectReply(player);  // a hunt after the restore
+        var hunts = Count(player, "expeditions");
+        var refused = Revoke(player, apply: true);
+        Assert.Equal((409, false), (refused.Status, refused.Applied));
+        Assert.Contains("--force", refused.Message);
+        Assert.True(refused.Counts["huntsSinceRestore"] >= 1);  // what would be lost is listed
+        Assert.Equal(Count(player, "items"), refused.Counts["items"]);
+        Assert.True(Owns(player, 9001));
+        Assert.Equal("restored", Make().Of(player)!.State);
+        Assert.Equal(409, Revoke(player, apply: false).Status);  // a dry run says the same
+
+        var forced = Revoke(player, apply: true, force: true);
+        Assert.Equal((200, true), (forced.Status, forced.Applied));
+        Assert.False(Owns(player, 9001));
+        Assert.Equal(hunts, Count(player, "expeditions"));  // the hunt stays
+    }
+
+    [Fact]
+    public void TestRevokingWithDeleteDeletesTheAccountKeepsTheClaimCooldownAndEmptiesTheBoards()
+    {
+        var now = 1_800_000_000.0;
+        state.Clock = () => now;
+        var (player, _) = SignedIn("player");
+        var (other, _) = SignedIn("other");
+        var steam = state.Store.SteamId64(player)!;
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        Directory.CreateDirectory(PhotoDir(player));
+        File.WriteAllBytes(Path.Combine(PhotoDir(player), "mine.jpg"), [2]);
+        using (var con = state.Store.Open())
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (?, 0, 99999, 0, 1, 0, 0, NULL, 0)", player);
+
+        var done = Revoke(player, apply: true, "stolen name", delete: true);
+        Assert.Equal((200, true), (done.Status, done.Applied));
+        Assert.False(state.Store.AccountExists(player));
+        Assert.DoesNotContain(player, state.Store.AccountIds());
+        Assert.False(Directory.Exists(PhotoDir(player)));
+        Assert.Equal((long)now, state.Store.DeletedAt(steam));  // the Steam id's cooldown
+        using (var con = state.Store.Open())
+        {
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM bests WHERE account_id = ?", player));  // the boards read this table
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM claims WHERE account_id = ?", player));
+        }
+        var again = state.Store.NextServerId();
+        state.CreateAccount(again, "second", steam);  // the same Steam id signs in again
+        var refused = Make().Claim(again, "alpha", true, false);
+        Assert.Equal((409, "refused"), (refused.Status, refused.Kind));
+        Assert.Equal("restored", Make().Claim(other, "alpha", false, false).Kind);  // the profile is free for another account
+        Assert.Equal(404, Revoke(player, apply: true).Status);
+    }
+
+    [Fact]
+    public void TestRevokingNeedsARestoreAndFreesARestoredBackupsUserId()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal((409, "This account has no restore to revoke."), (Revoke(player, apply: true).Status, Revoke(player, apply: true).Message));
+        var (zip, _) = SignedIn("zipper");
+        using (var con = state.Store.Open())
+        {
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (777, ?, ?)", player, DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // a backup restored onto the account, which kept its own id
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (?, ?, ?)", zip, zip, DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // another whose id the backup gave
+        }
+        using (var mine = state.Store.Open(player))
+            mine.Exec("INSERT INTO upload_results (account_id, ts, kind, user_id, handle, handle_kept, reason) VALUES ($a, ?, 'restored', 777, 'Gone', 0, '')", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        Assert.Equal(player, state.Store.RestoredBy(777));
+        Assert.Equal(409, Revoke(zip, apply: true).Status);  // its own id is the restored one: only a delete undoes it
+        Assert.Contains("--delete", Revoke(zip, apply: false).Message);
+        Assert.Equal(1L, Revoke(player, apply: false).Counts["restoredIds"]);
+        Assert.Equal(200, Revoke(player, apply: true, "wrong zip").Status);
+        Assert.Null(state.Store.RestoredBy(777));
+        Assert.Equal(0L, Count(player, "upload_results"));
+        Assert.Contains("wrong zip", Notices(player).Last());
+        Assert.Equal(200, Revoke(zip, apply: true, delete: true).Status);
+        Assert.Null(state.Store.RestoredBy(zip));
+    }
+
+    [Fact]
+    public void TestRevokingABackupZipResetsTheWalletButAClaimKeepsIt()
+    {
+        var (player, _) = SignedIn("player");
+        var (fresh, _) = SignedIn("fresh");
+        using (var wallet = state.Store.Open(player)) PlayerRows.SetWallet(wallet, "gm", 40000);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        using (var con = state.Store.Open())
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (777, ?, ?)", player, now);
+        using (var mine = state.Store.Open(player))
+            mine.Exec("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, 'abc', 'replace', '')", now);
+        var dry = Revoke(player, apply: false);
+        Assert.Equal((200, 1L, 2L), (dry.Status, dry.Counts["ownBackups"], dry.Counts["wallet"]));  // the zip's wallet (a row each of em and gm) goes
+        Assert.Equal(200, Revoke(player, apply: true).Status);
+        Eq(state.Wallet(fresh), state.Wallet(player));
+    }
+
+    [Fact]
+    public void TestAClaimOverABackupRestoreIsRefusedUnlessForcedAndAWalletChangeCountsAsPlay()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        using (var mine = state.Store.Open(player))
+            mine.Exec("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, 'abc', 'my-account', '')", DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 5);  // a backup restored earlier than the claim
+        var refused = Revoke(player, apply: true);
+        Assert.Equal((409, false), (refused.Status, refused.Applied));
+        Assert.Contains("backup of its own", refused.Message);
+        Assert.True(Owns(player, 9001));
+        Assert.Equal(200, Revoke(player, apply: true, force: true).Status);
+        Assert.False(Owns(player, 9001));
+
+        var (spender, _) = SignedIn("spender");
+        Assert.Equal("restored", Make().Claim(spender, "charlie", true, false).Kind);
+        state.Give(spender, "gm", 5);  // earned after the restore
+        var played = Revoke(spender, apply: false);
+        Assert.Equal(409, played.Status);
+        Assert.True(played.Counts["walletChangesSinceRestore"] >= 1);
+        Assert.Equal(200, Revoke(spender, apply: true, force: true).Status);
+    }
+
+    [Fact]
+    public async Task TestTheAdminEndpointRevokesInsideTheServer()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        var dry = JsonNode.Parse(await (await server.Http.PostAsync($"http://localhost/admin/accounts/Alpha/revoke?reason=x", null)).Content.ReadAsStringAsync())!;
+        Assert.Equal((200, false, Count(player, "items")), ((int)dry["status"]!, (bool)dry["applied"]!, (long)dry["counts"]!["items"]!));
+        Assert.True(Owns(player, 9001));
+        var done = await server.Http.PostAsync($"http://localhost/admin/accounts/{player}/revoke?apply=true&reason=not%20yours", null);
+        Assert.Equal(System.Net.HttpStatusCode.OK, done.StatusCode);
+        Assert.False(Owns(player, 9001));
+        Assert.Equal("revoked", Make().Of(player)!.State);
+        Assert.Contains("not yours", Notices(player).Last());
+        var again = await server.Http.PostAsync($"http://localhost/admin/accounts/{player}/revoke?apply=true", null);
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, (await server.Http.PostAsync("http://localhost/admin/accounts/nobody/revoke", null)).StatusCode);
+    }
+
+    [Fact]
+    public void TestTheRevokeArgumentsAreTheAccountTheFlagsAndTheReason()
+    {
+        Assert.Equal(("Alpha", false, false, false, ""), AdminApi.ParseRevokeArgs(["Alpha"]));
+        Assert.Equal(("12", true, true, true, "not yours at all"), AdminApi.ParseRevokeArgs(["12", "--apply", "not", "--delete", "yours", "--force", "at all"]));
+        Assert.Null(AdminApi.ParseRevokeArgs([]));
+        Assert.Null(AdminApi.ParseRevokeArgs(["--apply", "12"]));
+        Assert.Null(AdminApi.ParseRevokeArgs(["12", "--apply", "--apply"]));
+        Assert.Null(AdminApi.ParseRevokeArgs(["12", "--nope"]));
+        Assert.Null(AdminApi.ParseRevokeArgs(["12", new string('x', AdminApi.MaxReason + 1)]));
+    }
 }

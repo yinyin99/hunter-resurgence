@@ -85,7 +85,7 @@ public static class AccountApi
                     return Json(200, new JsonObject
                     {
                         ["enabled"] = claims.Enabled,
-                        ["claimed"] = claims.Of(account) is { } c ? new JsonObject { ["state"] = c.State, ["handle"] = c.Handle, ["ts"] = c.Ts } : null,
+                        ["claimed"] = claims.Of(account) is { } c ? new JsonObject { ["state"] = c.State == "revoked" ? "rejected" : c.State, ["handle"] = c.Handle, ["ts"] = c.Ts } : null,  // a revoked claim reads as a rejected one: it stays the account's one claim
                     });
                 var found = claims.Lookup(account, name);
                 if (found.Limited) return Json(429, new JsonObject { ["status"] = "limit", ["message"] = "You used your lookups for today. Try again tomorrow." });
