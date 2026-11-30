@@ -220,6 +220,24 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAHostThatWasSilentLongerThanTheListsTimeoutIsListedAgainAtItsNextHeartbeat()
+    {
+        var hostSession = await ReadyHost();
+        var id = await NetworkId();
+        now += State.HEARTBEAT_TIMEOUT + 30;  // a dropped connection: the game goes on, its heartbeats do not arrive
+        Assert.Empty(await List());  // not listed, and nobody can join it
+        Refused(await Send("POST", Api, "/v1/Launch/join", GUEST, $"start=101&loctype=LODGE&network_id={id}&loadout_id=0"));
+        await Beat(hostSession, HOST, "");  // the same session heartbeats again; its port and network id are not sent again
+        var game = Assert.Single(await List())!;
+        Assert.Equal(Guid1, (string)game["clients"]![0]!["guid"]!);
+        Joined(await Join(GUEST));
+
+        now += Games.Grace;  // silent for as long as a game that never started may take: the session is gone for good
+        await Beat(hostSession, HOST, "");
+        Assert.Empty(await List());
+    }
+
+    [Fact]
     public async Task TestAGameThatNeverStartsEndsAfterItsGrace()
     {
         await Host();

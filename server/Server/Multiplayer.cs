@@ -11,7 +11,7 @@ namespace Resurgence.Server;
 
 public sealed class Games
 {
-    /// <summary>Seconds a launched player may take to send the first heartbeat (the game starts first); after it, State.HEARTBEAT_TIMEOUT of silence ends the player.</summary>
+    /// <summary>Seconds a launched player may take to send the first heartbeat (the game starts first), and a silent host's session is kept (<see cref="Silent"/>); after the first heartbeat, State.HEARTBEAT_TIMEOUT of silence ends a joiner.</summary>
     public const int Grace = 600;
 
     public sealed class Member(long account, string session, double now)
@@ -109,13 +109,17 @@ public sealed class Games
         me.Natted = true;
     }
 
-    static bool Gone(Member m, double now) => now - (m.Seen ?? m.Joined) >= (m.Seen is null ? Grace : State.HEARTBEAT_TIMEOUT);
+    static bool Gone(Member m, double now, bool host = false) => now - (m.Seen ?? m.Joined) >= (m.Seen is null || host ? Grace : State.HEARTBEAT_TIMEOUT);
 
-    /// <summary>Silent players go; a silent host takes its session along. Inside the lock.</summary>
+    /// <summary>The host has been silent for <see cref="State.HEARTBEAT_TIMEOUT"/>: its session is not listed and cannot be joined, but it is kept (with its port and network id, which the game sends once) until <see cref="Grace"/>
+    /// of silence, so that a host whose connection dropped for a while and came back is listed again by its next heartbeat. Inside the lock.</summary>
+    static bool Silent(Game g, double now) => g.Members[0].Seen is not null && Gone(g.Members[0], now);
+
+    /// <summary>Silent players go; a host silent for <see cref="Grace"/> takes its session along. Inside the lock.</summary>
     void Prune(double now)
     {
         foreach (var g in games.Values.ToList())
-            if (Gone(g.Members[0], now)) games.Remove(g.Id);
+            if (Gone(g.Members[0], now, host: true)) games.Remove(g.Id);
             else g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now));
     }
 
@@ -183,7 +187,7 @@ public sealed class Games
         lock (gate)
         {
             Prune(now);
-            if (!games.TryGetValue(id, out var g)) return (null, "gone", null);
+            if (!games.TryGetValue(id, out var g) || Silent(g, now)) return (null, "gone", null);
             if (Why(g, account, score, friendOf, bannedBy, password) is { } why)
                 return (null, why switch { "own" => "own_game", "friends" or "hunterscore" => "not_allowed", "starting" => "host_not_ready", "network" => "host_network", _ => why }, null);
             if (!startOk) return (null, "bad_start", null);
@@ -230,7 +234,7 @@ public sealed class Games
         lock (gate)
         {
             Prune(now);
-            return [.. games.Values.OrderBy(g => g.Start).Select(g => g.Copy())];
+            return [.. games.Values.Where(g => !Silent(g, now)).OrderBy(g => g.Start).Select(g => g.Copy())];
         }
     }
 
