@@ -406,6 +406,9 @@ public sealed class Facts
         return ([.. (free["items"] as JsonArray ?? []).Select(Py.L)], free["boxes"] is { } b ? Py.L(b) : 0);
     }
 
+    /// <summary><c>start.free_items</c>: the items (the water bottle) whose free copy every hunt starts with full, one stack each.</summary>
+    public long[] FreeItems() => [.. (Obj("start")["free_items"] as JsonArray ?? []).Select(Py.L)];
+
     /// <summary>What a taxidermy or a skull mount costs, <c>taxidermy.ems</c> and <c>taxidermy.gms</c> (a price of 0 makes it free; the original's 10 em$ and 2,000 gm$ when the file has none).</summary>
     public (long Ems, long Gms) TaxidermyPrice()
     {

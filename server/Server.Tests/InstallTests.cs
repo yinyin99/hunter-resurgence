@@ -170,6 +170,8 @@ public class InstallTests : IDisposable
         Assert.Equal([10L, 14, 69, 113], ammo);
         Assert.Equal(3, boxes);
         Assert.All(ammo, id => Assert.Contains(id, items));
+        Assert.Equal([812L], Facts.Default.FreeItems());  // the original's refill list beside the free ammunition: the water bottle
+        Assert.Contains(812L, Facts.Default.StartStored());  // the kit's bottle is the free one every hunt refills
     }
 
     [Fact]

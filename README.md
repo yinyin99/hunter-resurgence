@@ -38,7 +38,7 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 | Hunt on all 12 reserves; pick the start on a map and the time of day | Competitions and antler boards |
 | Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password) | Bait-site pages in the game |
 | Every species licensed for every player, for now | Full in-game map tiles |
-| A free start kit (two weapons, ammunition, binoculars); the free ammunition is topped up at every hunt start | |
+| A free start kit (two weapons, ammunition, binoculars); the free ammunition and the free water bottle are refilled at every hunt start | |
 | Kills, harvest, score sheets, gold and XP | |
 | Leaderboards by season: score and range per species, Hall of Fame, personal bests | |
 | Tutorial for new players | |
