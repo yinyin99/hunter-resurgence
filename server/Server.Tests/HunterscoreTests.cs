@@ -261,7 +261,9 @@ public class HunterscoreTests : StateTestBase
         Eq("944.5", Total(B)["distance"]);  // the zip's 12.5 plus the hunts'
         Assert.Equal(4, Stored(B));
 
-        // a hunt closed before its statistics were stored gets the same ones at the next start (its events end where the next hunt's begin)
+        // a hunt closed before its statistics were stored gets the same ones at the next start (its events end where the next hunt's begin);
+        // the hunt the connect above opened closes first: an open one lasts until now, so its duration grows with the clock (#1197)
+        state.Disconnect(B, "{}"u8.ToArray());
         var before = Total(B);
         using (var con = state.Store.Open(B))
             con.Exec("UPDATE expeditions SET stats = NULL WHERE account_id = $a");
