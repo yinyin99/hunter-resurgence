@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Sezonluk etkinlikler</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Sezonluk bir etkinlik sürerken topluluk sunucusu hayvanlarını oyuna ekler ve başlatıcı görsellerini gösterir. Etkinlik olmadan oynamak için bunu kapatın. Değişiklik oyunu bir sonraki başlatışınızda geçerli olur.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Sezonluk etkinlikleri oyna</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Etkinlik sizin için kapalı: avlarınızda içeriğinden hiçbir şey yok. Katılmak için "Sezonluk etkinlikleri oyna" seçeneğini açın; bir sonraki avdan itibaren geçerli olur.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Ayar kaydedilemedi. Tekrar deneyin.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>{0} etkinliğini aç</value></data>
   <data name="Events.Until" xml:space="preserve"><value>{0} tarihine kadar</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Avlanma İzinleri</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>{1} avlarken {0} kullanmak etiktir</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>{1} avlarken {0} kullanmak etik değildir</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Etkinlik hayvanları için avlanma izinleri</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Bu ürünü satın almak mümkün değil</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Buna zaten sahipsiniz</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Bu paketi satın almak mümkün değil. İçerdiği ürünlerden en az biri için sahip olma sınırına ulaşıldı.</value></data>

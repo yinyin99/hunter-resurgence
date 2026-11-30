@@ -1932,11 +1932,12 @@ public sealed partial class State
     }
 
     /// <summary>What an item's page shows beyond the list (GET /catalog/item/{id}): `capacity` (the catalogue's inventory weight divided by 1000, the number the store shows as the capacity cost, which has no unit; 0 for none), `contents` (`{count, name}` of an item the catalogue gives units, else null),
-    /// `fits` (`[{title, key, items: [{id, name, variant}]}]`: what fits it, the catalogue's `fit` lists by group under the title and store key of the group's category, the items the store shows) and `ethical`
-    /// (`{ammo: [{id, name, variant}], species: [{id, name, permitted: [bool]}]}` for a weapon, over the ammunition that fits it, and for an ammunition, over itself; else null). A species row says whether the ammo is
-    /// permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. While the seasonal event runs for <paramref name="account"/> and it plays events, the page
-    /// stands in that event's hunt: a species the event names is judged as a kill in that hunt is (<see cref="KindOf"/>: its event list, silver only). Null for an item the store does not show.</summary>
-    public JsonObject? StoreItemPage(long id, long? account)
+    /// `fits` (`[{title, key, items: [{id, name, variant}]}]`: what fits it, the catalogue's `fit` lists by group under the title and store key of the group's category, the items the store shows), `ethics`
+    /// (`{ammo: [{id, name, variant}], species: [{id, name, permitted: [bool]}]}` for a weapon, over the ammunition that fits it, and for an ammunition, over itself; else null) and `eventEthics` (the same for the event's animals). A species row
+    /// says whether the ammo is permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. `ethics` is the normal animals' (the species' own list, no creature), `eventEthics` the animals
+    /// <see cref="Facts.Possessing"/> names, each by its own rule (<see cref="KindOf"/>: a possessed animal the event's list, a creature its own); it is null when no event runs and none owns the item (`events.<name>.items`).
+    /// Neither depends on the player (#1205). Null for an item the store does not show.</summary>
+    public JsonObject? StoreItemPage(long id)
     {
         if (!items.TryGetValue(id, out var item) || Py.Truthy(G(item, "hidden", null))) return null;
         var categories = new Dictionary<string, JsonNode>();
@@ -1956,19 +1957,31 @@ public sealed partial class State
                 });
         // category 1 is the weapons, 3 the ammunition (the groups of `fit` are the categories'): a weapon lists its ammunition (group 3)
         JsonObject[] ammo = Is(item["cat"], 1) ? Fitting(fit["3"]) : Is(item["cat"], 3) ? [item] : [];
-        var rows = new JsonArray();
-        var hunt = account is { } who && Seasonal is { } running && running.Running(Clock()) && Store.PlaysEvents(who) ? new HuntRule(running.Name) : default;
-        if (ammo.Length > 0)
+        JsonArray Table(string? eventName)
+        {
+            var rows = new JsonArray();
+            if (ammo.Length == 0) return rows;
             foreach (var sp in Arr(G(application, "species", null)))
-                if (Allowed(sp!["id"], KindOf(sp["id"], null, hunt).Event) is { } allowed)
+            {
+                facts.Proves(sp!["id"], null, out var creature);
+                if (eventName is null ? creature : facts.Possessing(sp["id"], eventName) is null) continue;
+                if (Allowed(sp["id"], KindOf(sp["id"], null, new HuntRule(eventName)).Event) is { } allowed)
                     rows.Add(new JsonObject { ["id"] = C(sp["id"]), ["name"] = C(sp["name"]), ["permitted"] = new JsonArray([.. ammo.Select(a => (JsonNode?)Permits(allowed, a["id"]))]) });
+            }
+            return rows;
+        }
+        JsonObject? Matrix(JsonArray rows) =>
+            rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]), ["species"] = rows } : null;
+        // the event whose animals the second table lists: the one running, else the one that owns the item
+        var running = Seasonal is { } now && now.Running(Clock()) ? now.Name : facts.EventNames.FirstOrDefault(n => Arr(facts.EventOf(n)?["items"]).Any(i => Py.L(i) == id));
         var weight = (item["inventory"] as JsonObject)?["weight"];
         return new JsonObject
         {
             ["capacity"] = Py.IsNum(weight) ? Math.Round(Py.D(weight) / 1000, 3) : 0,
             ["contents"] = item["units"] is JsonObject { } u && Py.Truthy(u["count"]) ? new JsonObject { ["count"] = C(u["count"]), ["name"] = C(u["name"]) ?? "" } : null,
             ["fits"] = fits,
-            ["ethical"] = rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]), ["species"] = rows } : null,
+            ["ethics"] = Matrix(Table(null)),
+            ["eventEthics"] = running is null ? null : Matrix(Table(running)),
         };
     }
 

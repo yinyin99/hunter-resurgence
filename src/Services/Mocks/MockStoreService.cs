@@ -50,10 +50,21 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
     // weapons list the sights and ammunition that fit, ammunition the weapons that fire it; weapons and ammunition show for which species each ammunition is permitted
     static readonly EthicalMatrix Ethics = new(Ammo.Select(a => new StoreFit(a.Id, a.Name, a.Variant)).ToList(), Species.Select((s, r) => new EthicalRow(s.Id, s.Name, Ammo.Select((_, c) => (r + c) % 3 != 0).ToList())).ToList());
 
-    static StoreItem Extras(StoreItem i) => i.Category switch
+    // the event's animals, whatever the player's setting: silver is permitted on them, the normal ammunition is not
+    static readonly (int Id, string Name)[] EventSpecies = [(8, "Moose"), (14, "Red Fox"), (50, "Werewolf"), (58, "Wendigo")];
+
+    static EthicalMatrix EventTable(IReadOnlyList<StoreFit> columns, bool silver) => new(columns, EventSpecies.Select(s => new EthicalRow(s.Id, s.Name, columns.Select(_ => silver).ToList())).ToList());
+
+    // the event's own ammunition (the event window's item), whose page shows the event table whenever, like the server's for an item the event owns
+    static readonly StoreItem SilverSlug = new(962, "Silver 12 GA Slug", "", "10", 12, null, 480, 0, true, 0.85, "A box of silver slug shells, the ammunition permitted on the event's animals.", MultiBuy: true, Contents: new(5, "shotshells"),
+        Ethics: new([new(962, "Silver 12 GA Slug")], Species.Select(s => new EthicalRow(s.Id, s.Name, [false])).ToList()), EventEthics: EventTable([new(962, "Silver 12 GA Slug")], true));
+
+    bool Running => mock is "events:running" or "event:qualified";
+
+    StoreItem Extras(StoreItem i) => i.Category switch
     {
-        "0" => i with { Fits = [new("Sights", Sights.Select(s => new StoreFit(s.Id, s.Name)).ToList(), "5"), new("Ammo", Ammo.Select(a => new StoreFit(a.Id, a.Name)).ToList(), "10")], Ethics = Ethics },
-        "10" => i with { Contents = new(10, "cartridges"), Fits = [new("Weapons", Weapons.Select(w => new StoreFit(w.Id, w.Name, w.Variant)).ToList(), "0")], Ethics = new([new(i.Id, i.Name, i.Variant)], Ethics.Rows.Select(r => r with { Permitted = [r.Permitted[0]] }).ToList()) },
+        "0" => i with { Fits = [new("Sights", Sights.Select(s => new StoreFit(s.Id, s.Name)).ToList(), "5"), new("Ammo", Ammo.Select(a => new StoreFit(a.Id, a.Name)).ToList(), "10")], Ethics = Ethics, EventEthics = Running ? EventTable(Ethics.Columns, false) : null },
+        "10" => i with { Contents = new(10, "cartridges"), Fits = [new("Weapons", Weapons.Select(w => new StoreFit(w.Id, w.Name, w.Variant)).ToList(), "0")], Ethics = new([new(i.Id, i.Name, i.Variant)], Ethics.Rows.Select(r => r with { Permitted = [r.Permitted[0]] }).ToList()), EventEthics = Running ? EventTable([new(i.Id, i.Name, i.Variant)], false) : null },
         _ => i,
     };
 
@@ -110,7 +121,7 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
 
     public Task<bool> HasSalesAsync() => Task.FromResult(mock != "store:nosales");
 
-    public Task<StoreItem?> ItemAsync(int id) => Task.FromResult(Items.Where(i => i.Id == id).Select(Live).FirstOrDefault());
+    public Task<StoreItem?> ItemAsync(int id) => Task.FromResult(id == SilverSlug.Id ? SilverSlug : Items.Where(i => i.Id == id).Select(Live).FirstOrDefault());
 
     public Task<StoreBundle?> BundleAsync(int id) => Task.FromResult(Bundles.Where(b => b.Id == id).Select(Live).FirstOrDefault());
 

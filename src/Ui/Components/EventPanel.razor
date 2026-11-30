@@ -3,8 +3,8 @@
 @inject ModalService Modal
 @inject NavigationManager Nav
 
-@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The banner asks which event runs and whether the player plays events; nothing
-   while none runs or the player opted out. Once it shows in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
+@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The banner asks which event runs; nothing while none runs. It shows to every signed-in player,
+   the one who opted out too (the window offers the switch). Once it shows for a player who plays events in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
 @if (name is not null)
 {
     <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
@@ -29,8 +29,9 @@
 
     async Task Read()
     {
-        name = await Events.GetAsync() is { Play: true, Event: { } running } ? running : null;
-        prefetch = name is not null;
+        var seasonal = await Events.GetAsync();
+        name = seasonal.Event;
+        prefetch = name is not null && seasonal.Play;  // an opted-out player has no panel
     }
 
     // after the first interactive render, not in the website's prerender: its scope and the answer kept in it are thrown away, and the circuit would ask again

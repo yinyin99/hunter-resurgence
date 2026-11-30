@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Saisonale Events</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Solange ein saisonales Event läuft, fügt der Community-Server dem Spiel seine Tiere hinzu und der Launcher zeigt seine Bilder. Schalte das aus, um ohne das Event zu spielen. Die Änderung gilt ab dem nächsten Spielstart.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Saisonale Events spielen</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Das Event ist für dich ausgeschaltet: Deine Jagden haben nichts von seinen Inhalten. Schalte „Saisonale Events spielen“ ein, um ab deiner nächsten Jagd teilzunehmen.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Event {0} öffnen</value></data>
   <data name="Events.Until" xml:space="preserve"><value>bis {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Waidgerecht für</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Es ist waidgerecht, {0} bei der Jagd auf {1} zu verwenden</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Es ist nicht waidgerecht, {0} bei der Jagd auf {1} zu verwenden</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Waidgerecht für Event-Tiere</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Dieser Artikel kann nicht gekauft werden</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Sie besitzen diesen Artikel bereits</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Dieses Paket kann nicht gekauft werden. Für mindestens einen der enthaltenen Artikel ist das Besitzlimit erreicht</value></data>

@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Seasonal events</value></data>
   <data name="Events.Info" xml:space="preserve"><value>While a seasonal event runs, the community server adds its creatures to the game and the launcher shows its pictures. Turn this off to play without the event. It applies the next time you start the game.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Play seasonal events</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>The event is off for you: your hunts have none of its content. Turn on "Play seasonal events" to join it from your next hunt.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>The setting could not be saved. Try again.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Open the {0} event</value></data>
   <data name="Events.Until" xml:space="preserve"><value>until {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Permitted for</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>It is ethical to use {0} when hunting {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>It is not ethical to use {0} when hunting {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Permitted for event animals</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>It isn't possible to buy this item</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>You already own this item</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>It's not possible to buy this bundle. Max own limit reached for at least one of the included items</value></data>

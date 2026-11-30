@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Kausitapahtumat</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Kun kausitapahtuma on käynnissä, yhteisöpalvelin lisää sen eläimet peliin ja launcher näyttää sen kuvat. Poista tämä käytöstä, jos haluat pelata ilman tapahtumaa. Muutos tulee voimaan, kun seuraavan kerran käynnistät pelin.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Pelaa kausitapahtumia</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Tapahtuma on sinulta pois päältä: metsästyksissäsi ei ole mitään sen sisällöstä. Laita päälle "Pelaa kausitapahtumia", niin pääset mukaan seuraavasta metsästyksestä alkaen.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Asetusta ei voitu tallentaa. Yritä uudelleen.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Avaa tapahtuma {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>{0} asti</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Sallittu seuraaville lajeille</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>{0} on eettinen valinta metsästettäessä: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>{0} ei ole eettinen valinta metsästettäessä: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Sallittu tapahtuman eläimille</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Tätä tuotetta ei voi ostaa</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Sinä omistat jo tämän tavaran</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tätä pakettia ei voi ostaa. Vähintään yhden sisältyvän tuotteen omistusraja on täynnä</value></data>

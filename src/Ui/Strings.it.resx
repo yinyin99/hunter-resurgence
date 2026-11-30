@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Eventi stagionali</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Mentre un evento stagionale è in corso, il server della community aggiunge i suoi animali al gioco e il launcher mostra le sue immagini. Disattivalo per giocare senza l'evento. La modifica si applica al prossimo avvio del gioco.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Partecipa agli eventi stagionali</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>L'evento è disattivato per te: le tue cacce non ne hanno alcun contenuto. Attiva «Partecipa agli eventi stagionali» per parteciparvi dalla tua prossima caccia.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Impossibile salvare l'impostazione. Riprova.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Apri l'evento {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>fino al {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Consentito per</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>È etico usare {0} quando si caccia: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Non è etico usare {0} quando si caccia: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Consentito per gli animali dell'evento</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Non è possibile acquistare questo articolo</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Possiedi già questo oggetto</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Non è possibile acquistare questo pacchetto. È stato raggiunto il limite massimo di possesso per almeno uno degli articoli inclusi</value></data>

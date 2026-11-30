@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Seizoensevenementen</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Zolang een seizoensevenement loopt, voegt de communityserver de dieren ervan toe aan het spel en toont de launcher de bijbehorende afbeeldingen. Schakel dit uit om zonder het evenement te spelen. De wijziging geldt vanaf de volgende keer dat je het spel start.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Seizoensevenementen spelen</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Het evenement staat voor jou uit: je jachten hebben niets van de inhoud ervan. Zet "Seizoensevenementen spelen" aan om vanaf je volgende jacht mee te doen.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Evenement {0} openen</value></data>
   <data name="Events.Until" xml:space="preserve"><value>tot {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Toegestaan voor</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Het is ethisch om {0} te gebruiken bij de jacht op: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Het is niet ethisch om {0} te gebruiken bij de jacht op: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Toegestaan voor dieren van het evenement</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Dit item kan niet worden gekocht</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Je bezit dit object al</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Deze bundel kan niet worden gekocht. Voor minstens één van de inbegrepen items is het maximumaantal dat je mag bezitten al bereikt</value></data>

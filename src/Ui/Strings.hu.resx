@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Szezonális események</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Amíg egy szezonális esemény tart, a közösségi szerver hozzáadja az állatait a játékhoz, az indító pedig megjeleníti a képeit. Kapcsold ki, ha esemény nélkül szeretnél játszani. A változás a játék következő indításakor lép életbe.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Szezonális események játszása</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Az esemény ki van kapcsolva nálad: a vadászataidon nincs semmi a tartalmából. Kapcsold be a „Szezonális események játszása” beállítást, hogy a következő vadászatodtól részt vehess benne.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>A beállítást nem sikerült elmenteni. Próbáld újra.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>{0} esemény megnyitása</value></data>
   <data name="Events.Until" xml:space="preserve"><value>eddig: {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Megengedett</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Etikus a(z) {0} használata a következő vadászatánál: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Nem etikus a(z) {0} használata a következő vadászatánál: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Megengedett az esemény állataira</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Ezt a tárgyat nem lehet megvásárolni</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Már megvan ez a tárgy</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Ezt a csomagot nem vásárolhatod meg. Legalább egy benne lévő tárgyból már elérted a maximálisan birtokolható mennyiséget.</value></data>

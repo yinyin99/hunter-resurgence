@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Evenimente sezoniere</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Cât timp rulează un eveniment sezonier, serverul comunității adaugă animalele sale în joc, iar launcherul îi afișează imaginile. Dezactivează opțiunea pentru a juca fără eveniment. Modificarea se aplică la următoarea pornire a jocului.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Joacă evenimente sezoniere</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Evenimentul este oprit pentru tine: vânătorile tale nu au nimic din conținutul lui. Activează „Joacă evenimente sezoniere” ca să participi de la următoarea vânătoare.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Setarea nu a putut fi salvată. Încearcă din nou.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Deschide evenimentul {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>până pe {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Acceptat(ă) pentru</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Este etic să folosiți {0} la vânătoarea de: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Nu este etic să folosiți {0} la vânătoarea de: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Acceptat pentru animalele evenimentului</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Acest articol nu poate fi cumpărat</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Deţineţi deja acest obiect</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Acest pachet nu poate fi cumpărat. S-a atins limita maximă de deținere pentru cel puțin unul dintre articolele incluse</value></data>

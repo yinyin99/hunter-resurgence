@@ -155,7 +155,8 @@ public class ServerStoreServiceTests
     const string Page = """
         {"capacity": 0.45, "contents": {"count": 10, "name": "cartridges"},
          "fits": [{"title": "Weapons", "key": "0", "items": [{"id": 1, "name": "Test Rifle", "variant": "Blue"}]}],
-         "ethical": {"ammo": [{"id": 9, "name": "Test Cartridge", "variant": "Red"}], "species": [{"id": 14, "name": "Test Fox", "permitted": [true]}, {"id": 8, "name": "Test Moose", "permitted": [false]}]}}
+         "ethics": {"ammo": [{"id": 9, "name": "Test Cartridge", "variant": "Red"}], "species": [{"id": 14, "name": "Test Fox", "permitted": [true]}, {"id": 8, "name": "Test Moose", "permitted": [false]}]},
+         "eventEthics": {"ammo": [{"id": 9, "name": "Test Cartridge", "variant": "Red"}], "species": [{"id": 50, "name": "Test Beast", "permitted": [false]}]}}
         """;
 
     // the list holds a thousand items, so what belongs to one (capacity, contents, fits, the species table) is the server's item route, asked with the cookie
@@ -169,6 +170,8 @@ public class ServerStoreServiceTests
         Assert.Equal(("Weapons", "0", 1, "Test Rifle", "Blue"), (fit.Title, fit.Key, fit.Items[0].Id, fit.Items[0].Name, fit.Items[0].Variant));
         Assert.Equal([new StoreFit(9, "Test Cartridge", "Red")], item.Ethics!.Columns);
         Assert.Equal([(14, "Test Fox", true), (8, "Test Moose", false)], item.Ethics.Rows.Select(r => (r.Id, r.Species, r.Permitted[0])));
+        Assert.Equal([new StoreFit(9, "Test Cartridge", "Red")], item.EventEthics!.Columns);
+        Assert.Equal([(50, "Test Beast", false)], item.EventEthics.Rows.Select(r => (r.Id, r.Species, r.Permitted[0])));
         var request = fake.Seen[^1];
         Assert.Equal(("/catalog/item/1", "site.test", true), (request.RequestUri!.AbsolutePath, request.Headers.Host, request.Headers.Contains("Cookie")));
     }
@@ -181,6 +184,7 @@ public class ServerStoreServiceTests
         Assert.Null(item.Contents);
         Assert.Null(item.Fits);
         Assert.Null(item.Ethics);
+        Assert.Null(item.EventEthics);
     }
 
     sealed class Items(params InventoryItem[] items) : IInventoryService

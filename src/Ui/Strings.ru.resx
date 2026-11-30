@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Сезонные события</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Пока идёт сезонное событие, сервер сообщества добавляет в игру его животных, а лаунчер показывает его картинки. Отключите это, чтобы играть без события. Изменение вступит в силу при следующем запуске игры.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Участвовать в сезонных событиях</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Событие для вас отключено: в ваших охотах нет ничего из его содержимого. Включите «Участвовать в сезонных событиях», чтобы участвовать со следующей охоты.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Не удалось сохранить настройку. Попробуйте ещё раз.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Открыть событие {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>до {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Оружие разрешено для охоты на этих животных:</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>{0} разрешено для охоты: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>{0} не разрешено для охоты: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Разрешено для охоты на животных события:</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Этот предмет нельзя купить</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>У вас уже есть этот предмет.</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Этот комплект нельзя купить: достигнут предел владения хотя бы для одного из входящих в него предметов</value></data>
