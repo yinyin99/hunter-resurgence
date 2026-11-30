@@ -262,6 +262,7 @@ public sealed class GameExitTests : UiContext
     [Theory]
     [InlineData("closed")]
     [InlineData("crash")]
+    [InlineData("graphics")]
     public void ADisplayWarningReplacesTheGenericTextAndItsButtonWritesTheScreensMode(string cause)
     {
         Use(null);

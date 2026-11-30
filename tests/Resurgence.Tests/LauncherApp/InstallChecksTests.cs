@@ -736,6 +736,8 @@ public class InstallChecksTests
     [Theory]
     [InlineData(0, true)]            // closed
     [InlineData(3, true)]            // crash
+    [InlineData(16011, true)]        // the game's graphics code: the warning is its likely cause
+    [InlineData(16004, false)]       // another own code: a cause of its own
     [InlineData(16010, false)]       // Steam: a cause of its own
     [InlineData(3221225785, false)]  // a replaced game file: a cause of its own
     public async Task AnEarlyExitAfterADisplayWarningNamesItOnlyWhereTheGenericTextWouldShow(long code, bool named)

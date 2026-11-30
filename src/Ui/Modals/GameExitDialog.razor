@@ -33,7 +33,7 @@
             case "dll":
                 <button class="btn btn-primary" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Exit.Verify"]</button>
                 break;
-            case "closed" or "crash" when Exit.Display?.Fix == "fix-display": // the display warning is the cause: its fix first
+            case "closed" or "crash" or "graphics" when Exit.Display?.Fix == "fix-display": // the display warning is the cause: its fix first
                 <button class="btn btn-primary" id="exit-fix" @onclick="FixDisplay">@L["Check.FixDisplay"]</button>
                 break;
             case "closed" when Exit.ClockAhead is not null: // the clock is the cause: nothing to send
