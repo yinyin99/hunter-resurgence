@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Çok oyunculu bağlantılar hakkında bilgi</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Çok uzak mesafedeki kişilerle çok oyunculu modda oynamak bağlantı sorunlarına veya gecikmeye neden olabilir. Kurucusu size yakın olan oyunlara katılmanız önerilir. Sunucu listesinde bayrakların yanında yer alan renkli noktalar, oyunun kurucusundan ne kadar uzakta olduğunuzu gösterir.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Bağlantılar hakkında daha fazla bilgi için buraya tıklayın</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Katılım sık sık başarısız oluyor</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Oyuncular bu oyuna son zamanlarda katılamadı; ev sahibinin ağı gelen bağlantıları engelliyor olabilir (UPnP kapalı, UDP 32303 portu kapalı veya bir VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kısa mesafe</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Orta mesafe</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Uzun mesafe</value></data>

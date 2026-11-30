@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Information om flerspelaranslutningar</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Om du spelar flerspelarspel med personer som befinner sig långt ifrån dig kan det ge anslutningsproblem eller lagg. Vi rekommenderar att du går med i spel där värden befinner sig nära dig. De färgade prickarna bredvid flaggorna i serverlistan visar ungefär hur långt du är från spelets värd.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klicka här för mer information om anslutningar</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Det misslyckas ofta att gå med</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Spelare har nyligen inte kunnat gå med i det här spelet; värdens nätverk kanske blockerar inkommande anslutningar (UPnP av, UDP-port 32303 stängd eller ett VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kort avstånd</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Medellångt avstånd</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Långt avstånd</value></data>

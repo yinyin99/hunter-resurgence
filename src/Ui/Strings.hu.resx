@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Információ a többjátékos kapcsolatokról</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Ha olyan játékosokkal játszol többjátékos módban, akik nagyon messze vannak tőled, kapcsolódási problémák vagy késleltetés léphet fel. Ajánlott olyan játékokhoz csatlakozni, amelyeknek a házigazdája a közeledben van. A szerverlistában a zászlók melletti színes pontok jelzik, milyen messze vagy a játék házigazdájától.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Kattints ide a kapcsolatokról szóló további információkért</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>A csatlakozás gyakran sikertelen</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>A játékosok mostanában nem tudtak csatlakozni ehhez a játékhoz; a házigazda hálózata talán blokkolja a bejövő kapcsolatokat (kikapcsolt UPnP, zárt 32303-as UDP-port vagy VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Rövid távolság</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Közepes távolság</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Nagy távolság</value></data>

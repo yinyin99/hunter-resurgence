@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Информация о многопользовательских подключениях</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Игра с людьми, которые находятся очень далеко от вас, может привести к проблемам с соединением и задержкам. Рекомендуем присоединяться к играм, где хост находится рядом с вами. Цветные точки рядом с флагами в списке серверов показывают, как далеко от вас находится хост игры.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Нажмите здесь, чтобы узнать больше о подключениях</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Присоединиться часто не удаётся</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>В последнее время игроки не могли присоединиться к этой игре; сеть хозяина, возможно, блокирует входящие подключения (UPnP выключен, UDP-порт 32303 закрыт или VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Близкое расстояние</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Среднее расстояние</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Большое расстояние</value></data>

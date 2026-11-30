@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Información sobre conexiones multijugador</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Jugar en multijugador con personas que se encuentran a grandes distancias de ti puede causar problemas de conexión o de latencia. Se recomienda unirse a partidas cuyo host esté cerca de ti. Los puntos de colores junto a las banderas de la lista de servidores te indican a qué distancia estás del host de la partida.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Haz clic aquí para obtener más información sobre las conexiones</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Unirse suele fallar</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Los jugadores no han podido unirse a esta partida últimamente; la red del anfitrión puede estar bloqueando conexiones entrantes (UPnP desactivado, puerto UDP 32303 cerrado o una VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Corta distancia</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Media distancia</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Larga distancia</value></data>

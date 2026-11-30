@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informatie over multiplayerverbindingen</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Multiplayer spelen met mensen die ver bij je vandaan zijn, kan verbindingsproblemen of lag veroorzaken. Het is aan te raden deel te nemen aan spellen waarvan de host dicht bij je in de buurt zit. De gekleurde stippen naast de vlaggen in de serverlijst geven aan hoe ver je van de host van het spel verwijderd bent.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klik hier voor meer informatie over verbindingen</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Meedoen mislukt vaak</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Spelers konden de laatste tijd niet meedoen aan dit spel; het netwerk van de host blokkeert mogelijk inkomende verbindingen (UPnP uit, UDP-poort 32303 dicht of een VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Korte afstand</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Middellange afstand</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Lange afstand</value></data>
