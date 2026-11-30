@@ -1,4 +1,6 @@
 using System.Net.Http;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
@@ -82,17 +84,42 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         catch (Exception e) when (e is not OutOfMemoryException) { return new(false, Failure(e)); }
     }
 
-    static readonly HttpClient Head = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(3) };
+    static readonly HttpClient Head = new(ProbeHandler()) { Timeout = TimeSpan.FromSeconds(3) };
 
-    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not.</summary>
-    public static async Task<Preflight> ProbeAsync(string host)
+    internal static readonly HttpRequestOptionsKey<string> ChainKey = new("tls-chain");
+
+    /// <summary>The pre-flight's handler: no redirect followed, and a certificate that fails validation is described on the request (<see cref="Validate"/>).</summary>
+    internal static HttpClientHandler ProbeHandler() => new() { AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = Validate };
+
+    /// <summary>
+    /// The default validation (it passes only with no policy errors), exactly as strict as without a callback. A failed one is first written to the request (<paramref name="request"/>) for the report:
+    /// the <see cref="SslPolicyErrors"/> and, for each element of the chain the PC built, subject, issuer, thumbprint (with colons: a bare hash would pass for a credential in the report's scrub), validity and status flags. Nothing else.
+    /// </summary>
+    internal static bool Validate(HttpRequestMessage request, X509Certificate2? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
+        if (errors != SslPolicyErrors.None)
+            request.Options.Set(ChainKey, $"TLS {errors}; chain: " + (chain is null ? "none" : string.Join("; ", chain.ChainElements.Select((e, i) =>
+                $"[{i}] subject {e.Certificate.Subject} | issuer {e.Certificate.Issuer} | thumbprint {BitConverter.ToString(e.Certificate.GetCertHash()).Replace('-', ':')}"
+                + $" | valid {e.Certificate.NotBefore.ToUniversalTime():yyyy-MM-dd} to {e.Certificate.NotAfter.ToUniversalTime():yyyy-MM-dd} | status "
+                + (e.ChainElementStatus.Length == 0 ? "none" : string.Join(",", e.ChainElementStatus.Select(s => s.Status)))))));
+        return errors == SslPolicyErrors.None;
+    }
+
+    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not; a failed certificate comes with the chain the PC received (<see cref="Validate"/>).</summary>
+    public static Task<Preflight> ProbeAsync(string host) => ProbeAsync(Head, host);
+
+    internal static async Task<Preflight> ProbeAsync(HttpClient http, string host)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, $"https://{host}/client");
         try
         {
-            using var reply = await Head.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{host}/client"), HttpCompletionOption.ResponseHeadersRead);
+            using var reply = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
             return new(true, $"HTTP {(int)reply.StatusCode}");
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return new(false, Failure(e)); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
+        {
+            return new(false, Failure(e) + (request.Options.TryGetValue(ChainKey, out var tls) ? "; " + tls : ""));
+        }
     }
 
     /// <summary>

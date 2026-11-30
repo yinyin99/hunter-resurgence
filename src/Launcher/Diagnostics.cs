@@ -27,9 +27,11 @@ namespace Resurgence.Launcher;
 /// <param name="dumps">Crash dump files that may be the game exe's, by its file name (the default looks where Windows writes them); the newest one written after the last run's start, of up to 32 MiB (a full-memory .hdmp gives way to a .dmp or .mdmp of the same crash), that opens and fits the report limit goes into the zip.</param>
 /// <param name="launcherLog">The launcher's own log (<see cref="LauncherLog"/>); it and its older copy <c>launcher.1.log</c> go into the zip. Null: none.</param>
 /// <param name="connection">The connection of the next start (<see cref="DirectMode.Describe"/>): its mode, why, the name the server announced and the exe's SHA-256 go into system.txt and report.json (the SHA-256 into report.json only: the line scrub would remove it). Null: none.</param>
+/// <param name="clockOffset">This PC's clock minus the server's (<see cref="ServerClock.Offset"/>), a line in system.txt (null from it: not measured). Null: no line.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
-    Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null)
+    Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
+    Func<TimeSpan?>? clockOffset = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -285,6 +287,8 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             foreach (var c in checks) sb.AppendLine($"  {c.Id}: {c.Level} {c.Text}" + (c.Args is { Count: > 0 } a ? " (" + string.Join(", ", a.Select(kv => $"{kv.Key}={kv.Value}")) + ")" : ""));
         }
         if (link is not null) sb.AppendLine($"Connection of the next start: {link.Mode} ({link.Why}), announced host: {link.Host ?? "none"}");
+        if (clockOffset is not null)
+            sb.AppendLine("PC clock minus the server's: " + (Try(() => clockOffset() is { } o ? $"{Math.Round(o.TotalSeconds):+0;-0;0} s" : "not measured", missing, "clock offset") ?? "unknown"));
         foreach (var line in DllLines(missing, checks)) sb.AppendLine(line);
         return sb.ToString();
     }
