@@ -123,12 +123,13 @@ public class WebAppTests(WebSite site) : IClassFixture<WebSite>
     }
 
     /// <summary>Answers every request with <paramref name="body"/>; with <paramref name="path"/> a signed-in player's server: <c>/auth/me</c> names the player, that path answers
-    /// <paramref name="body"/> and any other 404.</summary>
-    sealed class ServerStub(string body, HttpStatusCode status = HttpStatusCode.OK, string? path = null) : HttpMessageHandler
+    /// <paramref name="body"/> and any other 404. <paramref name="seen"/> collects the paths asked.</summary>
+    sealed class ServerStub(string body, HttpStatusCode status = HttpStatusCode.OK, string? path = null, List<string>? seen = null) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var asked = request.RequestUri!.AbsolutePath;
+            if (seen is not null) lock (seen) seen.Add(asked);
             var (code, reply) = path is null || asked == path ? (status, body)
                 : asked == ServerSessionApi.Me ? (HttpStatusCode.OK, """{"userId": 1, "handle": "Me", "hunterscore": 1}""") : (HttpStatusCode.NotFound, "{}");
             return Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json") });
@@ -157,6 +158,26 @@ public class WebAppTests(WebSite site) : IClassFixture<WebSite>
 
         Assert.Equal(server, r.StatusCode);
         Assert.Contains(shown, await Html(r));
+    }
+
+    // a crawler resolves the site's file names against a hunt page: a hunt or sheet id that is no whole number above 0 is "Page not found" and the server is not asked
+    [Theory]
+    [InlineData("/profile/Fox/expedition/favicon.ico")]
+    [InlineData("/profile/Fox/expedition/apple-touch-icon.png")]
+    [InlineData("/profile/Fox/score/0")]
+    [InlineData("/profile/Fox/antler/x")]
+    public async Task AHuntIdThatIsNoNumberIsNotFoundWithoutAskingTheServer(string url)
+    {
+        List<string> seen = [];
+        using var withServer = site.WithWebHostBuilder(b => b.UseSetting("SERVER_URL", "http://server.test")
+            .ConfigureTestServices(s => s.AddHttpClient("server").ConfigurePrimaryHttpMessageHandler(() => new ServerStub("""{"handle": "Fox", "hunterscore": 5, "rank": 3, "membership": "", "avatar": null}""", path: "/hunters/Fox", seen: seen))));
+        using var client = SignedIn(withServer);
+
+        var r = await Get(client, url);
+
+        Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);
+        Assert.Contains("Page not found", await Html(r));
+        lock (seen) Assert.DoesNotContain(seen, p => p.StartsWith("/hunters/", StringComparison.Ordinal));
     }
 
     // the store page of the real website, with a fake answer of the server: its items, not the mock's (to a signed-in player)
