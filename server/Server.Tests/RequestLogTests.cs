@@ -1,4 +1,8 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
 using Resurgence.Server;
 
@@ -61,17 +65,78 @@ public class RequestLogTests : IDisposable
         Assert.Single(ConsoleOf(R(404, """{"status":"expired"}"""), "/auth/link/abc").Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    [Fact]
-    public void TestAConnectLineSaysHowManyBytesItsReplyHas()
+    class FailingBody : MemoryStream
     {
-        Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 1234 bytes", ConsoleOf(R(200, new string('x', 1234)), Replay.CONNECT).TrimEnd());
-        Assert.Equal("state  200 GET signup.test/v1/heartbeat", ConsoleOf(R(200, "{}"), "/v1/heartbeat").TrimEnd());
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => throw new IOException("cut");
+    }
+
+    /// <summary>What a connect's console line says once <see cref="Reply.ExecuteAsync"/> has written the reply (to <paramref name="body"/>, a stream that may fail); no line before it, none for another path.</summary>
+    static async Task<string> SentConsoleOf(Reply reply, string path = Replay.CONNECT, string? direct = null, Stream? body = null, string? contentEncoding = null)
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try
+        {
+            var ctx = new DefaultHttpContext { RequestServices = new ServiceCollection().AddSingleton(new RequestLog(console: true, null)).BuildServiceProvider() };
+            ctx.Request.Method = "POST";
+            ctx.Request.Host = new("signup.test");
+            ctx.Request.Path = path;
+            ctx.Features.GetRequiredFeature<IHttpRequestFeature>().RawTarget = path;
+            ctx.Response.Body = body ?? new MemoryStream();
+            if (direct is not null)
+                ctx.Items[DirectHost.Key] = new DirectHost("signup.test", direct);
+            if (contentEncoding is not null)
+                reply.Headers.Add(("Content-Encoding", contentEncoding));
+            try { await reply.ExecuteAsync(ctx); }
+            catch (IOException) { }
+            return output.ToString();
+        }
+        finally
+        {
+            Console.SetOut(old);
+        }
     }
 
     [Fact]
-    public void TestARequestToTheDirectHostNamesItAndTheOthersAreAsBefore()
+    public async Task TestAConnectIsOneLineAfterItsReplyWasWrittenWithWhatWasSent()
+    {
+        var line = Assert.Single((await SentConsoleOf(new(200, Replay.Json(), "{\"err\": 0}"u8.ToArray(), "state"))).Split('\n', StringSplitOptions.RemoveEmptyEntries)).TrimEnd();
+        Assert.Matches($@"\Astate  200 POST signup\.test{Regex.Escape(Replay.CONNECT)} 10 bytes, type application/json, encoding none, transfer content-length 10, \d+ ms, starts \{{""err"": 0\}}\z", line);
+        Assert.DoesNotContain("via", line);  // the canonical name: the hosts file or the forwarder
+        Assert.Equal("state  200 POST signup.test/v1/heartbeat", (await SentConsoleOf(new(200, [], "{}"u8.ToArray(), "state"), "/v1/heartbeat")).TrimEnd());
+    }
+
+    [Fact]
+    public async Task TestAConnectLineNamesTheDirectHostTheEncodingAndAFailedWrite()
+    {
+        var direct = await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), direct: "play.site.test");
+        Assert.Matches(@" 2 bytes, .*, \d+ ms via play\.site\.test, starts \{\}\s*\z", direct);
+        Assert.Contains("encoding gzip,", await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), contentEncoding: "gzip"));
+        var failed = await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), body: new FailingBody());
+        Assert.Matches(@" ms, write failed: IOException, starts \{\}\s*\z", failed);
+    }
+
+    [Fact]
+    public void TestAConnectThatThrewIsLoggedAsAnEmpty500AndTheFirstBytesAreEscaped()
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try
+        {
+            new RequestLog(console: true, null).ConnectFailed(new("POST", "signup.test", Replay.CONNECT, "", _ => null, [], false, DirectHost: "play.site.test"), new InvalidOperationException("database is locked"), TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            Console.SetOut(old);
+        }
+        Assert.Equal($"error  500 POST signup.test{Replay.CONNECT} 0 bytes, no reply, 5000 ms via play.site.test, InvalidOperationException: database is locked", output.ToString().TrimEnd());
+        Assert.Equal(@"{\x1f\x8b\\\r\n\t\xe9", RequestLog.FirstBytes([(byte)'{', 0x1f, 0x8b, (byte)'\\', 13, 10, 9, 0xe9]));
+        Assert.Equal(32, RequestLog.FirstBytes(new byte[100].Select(_ => (byte)'a').ToArray()).Length);
+    }
+
+    [Fact]
+    public void TestARequestToTheDirectHostNamesIt()
     {
         Assert.Equal("state  200 GET signup.test/v1/heartbeat via play.site.test", ConsoleOf(R(200, "{}"), "/v1/heartbeat", "play.site.test").TrimEnd());
-        Assert.Equal($"state  200 GET signup.test{Replay.CONNECT} 2 bytes via play.site.test", ConsoleOf(R(200, "{}"), Replay.CONNECT, "play.site.test").TrimEnd());
     }
 }

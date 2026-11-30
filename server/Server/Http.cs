@@ -1,5 +1,6 @@
 // HTTP glue for the game hosts: the request as handlers see it (Req), the reply they build (Reply, written byte for
 // byte) and the request log (one console line per request, the miss log).
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http.Features;
@@ -12,12 +13,17 @@ namespace Resurgence.Server;
 public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null)
 {
     public const string IpKey = "client_ip";
+    const string StartKey = "started";
+
+    /// <summary>The time since the request's handler started reading it (null: not read yet).</summary>
+    public static TimeSpan? Elapsed(HttpContext ctx) => ctx.Items[StartKey] is long t ? Stopwatch.GetElapsedTime(t) : null;
 
     /// <summary>The request of this context, read once (the body is buffered).</summary>
     public static async Task<Req> ReadAsync(HttpContext ctx)
     {
         if (ctx.Items[typeof(Req)] is Req read)
             return read;
+        ctx.Items[StartKey] = Stopwatch.GetTimestamp();
         using var body = new MemoryStream();
         await ctx.Request.Body.CopyToAsync(body);
         var host = ctx.Request.Headers.Host.ToString().ToLowerInvariant();
@@ -64,19 +70,34 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
     {
         var req = await Req.ReadAsync(ctx);
         var reply = ctx.Items[DirectHost.Key] is DirectHost direct ? direct.Rewrite(this) : this;  // a reply to the direct host names it, never the canonical one
-        ctx.RequestServices.GetRequiredService<RequestLog>().Write(req, reply);
-        var response = ctx.Response;
-        response.StatusCode = reply.Status;
-        foreach (var (name, value) in reply.Headers)
-            response.Headers.Append(name, value);
-        // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
-        if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
-            response.Headers.AccessControlAllowOrigin = req.Header("Origin");
-        if (reply.Status == 204)
-            return;
-        response.ContentLength = reply.Body.Length;
-        if (!HttpMethods.IsHead(req.Method))
-            await response.Body.WriteAsync(reply.Body);
+        var log = ctx.RequestServices.GetRequiredService<RequestLog>();
+        log.Write(req, reply);
+        string? failed = null;
+        try
+        {
+            var response = ctx.Response;
+            response.StatusCode = reply.Status;
+            foreach (var (name, value) in reply.Headers)
+                response.Headers.Append(name, value);
+            // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
+            if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
+                response.Headers.AccessControlAllowOrigin = req.Header("Origin");
+            if (reply.Status == 204)
+                return;
+            response.ContentLength = reply.Body.Length;
+            if (!HttpMethods.IsHead(req.Method))
+                await response.Body.WriteAsync(reply.Body);
+        }
+        catch (Exception e) when (req.Path == Replay.CONNECT)
+        {
+            failed = e.GetType().Name;
+            throw;
+        }
+        finally
+        {
+            if (req.Path == Replay.CONNECT)
+                log.ConnectSent(req, reply, ctx.Response, Req.Elapsed(ctx), failed);
+        }
     }
 }
 
@@ -124,14 +145,49 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
             return;
         lock (gate)
         {
-            if (show)
-                Console.WriteLine($"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + (r.Path == Replay.CONNECT ? $" {reply.Body.Length} bytes" : "")  // a connect's size: the game that cannot read its reply says so only as a parse failure (#1052)
-                                  + (r.DirectHost is { } direct ? " via " + direct : "") + (reply.Note is { } note ? " " + note : ""));  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+            if (show && r.Path != Replay.CONNECT)  // a connect's line is written after its reply was sent (ConnectSent)
+                Console.WriteLine(Line(r, reply));
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)
                 File.AppendAllText(telemetryPath!, Py.Dumps(tele) + Environment.NewLine, new UTF8Encoding(false));
         }
+    }
+
+    /// <summary>The one console line of a connect (#1052: the game that cannot read its reply says only "parse failed" and not what it got): the status, the size, the content type, the content encoding and transfer
+    /// as the response actually carries them (the reverse proxy in front is not seen here), the time since the request was read (the wait for the account's database included), and the first 32 bytes of the body (<see cref="FirstBytes"/>), nothing else of it.
+    /// Written after the body was written; <paramref name="failed"/> names the exception of a write that failed (the connection was cut).</summary>
+    public void ConnectSent(Req r, Reply reply, HttpResponse sent, TimeSpan? elapsed, string? failed)
+    {
+        if (!console)
+            return;
+        var headers = sent.Headers;
+        var transfer = headers.TransferEncoding.Count > 0 ? headers.TransferEncoding.ToString() : sent.ContentLength is { } n ? $"content-length {n}" : "none";
+        var tail = $" {reply.Body.Length} bytes, type {sent.ContentType ?? "none"}, encoding {(headers.ContentEncoding.Count > 0 ? headers.ContentEncoding.ToString() : "none")}, transfer {transfer}, {elapsed?.TotalMilliseconds:0} ms"
+                   + (failed is null ? "" : ", write failed: " + failed);
+        lock (gate)
+            Console.WriteLine(Line(r, reply, tail) + ", starts " + FirstBytes(reply.Body));
+    }
+
+    /// <summary>A connect that threw before it had a reply: the game gets Kestrel's empty 500, a status it ends its start on (16002), and no other line says it.</summary>
+    public void ConnectFailed(Req r, Exception e, TimeSpan? elapsed)
+    {
+        if (!console)
+            return;
+        lock (gate)
+            Console.WriteLine($"error  500 {r.Method} {r.Host}{r.Path} 0 bytes, no reply, {elapsed?.TotalMilliseconds:0} ms" + (r.DirectHost is { } direct ? " via " + direct : "") + $", {e.GetType().Name}: {e.Message}");
+    }
+
+    string Line(Req r, Reply reply, string tail = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
+        + (r.DirectHost is { } direct ? " via " + direct : "") + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+
+    /// <summary>The first 32 bytes of a body as one line of text: printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte as <c>\xNN</c> (the launcher's connect line is the same, <c>Forwarder.FirstBytes</c>).</summary>
+    public static string FirstBytes(byte[] body)
+    {
+        var text = new StringBuilder();
+        foreach (var b in body.AsSpan(0, Math.Min(body.Length, 32)))
+            text.Append(b switch { (byte)'\\' => @"\\", (byte)'\r' => @"\r", (byte)'\n' => @"\n", (byte)'\t' => @"\t", >= 0x20 and < 0x7F => ((char)b).ToString(), _ => $@"\x{b:x2}" });
+        return text.ToString();
     }
 
     /// <summary>The logged misses, oldest first; read under the log's lock so a miss being appended can't collide.</summary>

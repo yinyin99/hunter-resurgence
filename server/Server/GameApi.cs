@@ -674,7 +674,15 @@ public static class GameApi
     static Func<HttpContext, Task<Reply>> Handle(Game game, Func<Req, Reply?> handle) => async ctx =>
     {
         var r = await Req.ReadAsync(ctx);
-        return handle(r) ?? game.Fallback(r);
+        try
+        {
+            return handle(r) ?? game.Fallback(r);
+        }
+        catch (Exception e) when (r.Path == Replay.CONNECT)  // the game gets Kestrel's empty 500 and ends its start with 16002 (#1052): the only line of it
+        {
+            ctx.RequestServices.GetRequiredService<RequestLog>().ConnectFailed(r, e, Req.Elapsed(ctx));
+            throw;
+        }
     };
 
     /// <summary>The reply of a session start: `{session_id, network_id}` and the two launch cookies, which the launcher reads from either path.</summary>
