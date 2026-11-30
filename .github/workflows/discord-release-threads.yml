@@ -1,29 +1,30 @@
 name: discord-release-threads
-# After the release workflow succeeds (its last step publishes the release), resolves the Discord forum threads linked in the merged pull requests of the release and in the issues they close (docs/deploy.md, "Discord threads at release").
-# A release published with the workflow's GITHUB_TOKEN does not fire `release: published`, so this follows the release run (workflow_run). By hand: Actions, discord-release-threads, Run workflow, with the tag.
+# After the release workflow (vX.Y.Z, its last step publishes the release) or the deploy workflow (server-X.Y.Z) succeeds, tells the Discord forum threads linked in the merged pull requests of the range, and in the issues they close, that their launcher or server side is out (docs/deploy.md, "Discord threads at release").
+# A release published with the workflow's GITHUB_TOKEN does not fire `release: published`, so this follows the run (workflow_run). By hand: Actions, discord-release-threads, Run workflow, with the tag.
 # The tag comes from the run, never from a shell line. Without the secrets DISCORD_BOT_TOKEN and DISCORD_GUILD_ID (a fork) the script ends with a notice.
 on:
   workflow_run:
-    workflows: [release]
+    workflows: [release, deploy]
     types: [completed]
   workflow_dispatch:
     inputs:
       tag:
-        description: "The release tag, vMAJOR.MINOR.PATCH (a thread that is already resolved is skipped, so a re-run posts nothing twice)"
+        description: "The launcher release tag vMAJOR.MINOR.PATCH or the server tag server-MAJOR.MINOR.PATCH (a reply already posted is not posted again, so a re-run posts nothing twice)"
         required: true
       from:
-        description: "Start the range at this tag instead of the previous stable release (optional)"
+        description: "Start the range at this tag instead of the previous tag of the same kind (optional)"
         required: false
 permissions:
   contents: read
   pull-requests: read
   issues: read
+  actions: read # the deploy runs that succeeded: a server-X.Y.Z tag whose deploy failed shipped nothing
 concurrency:
   group: discord-release-threads
   cancel-in-progress: false
 jobs:
   threads:
-    # a tag push of release that succeeded: for those, head_branch is the tag
+    # a tag push of release or deploy that succeeded: for those, head_branch is the tag
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     env:
