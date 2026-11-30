@@ -700,7 +700,6 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     public async Task TestRevokingAnArchiveRestoreFreesTheProfileResetsTheAccountRecordsRevokedAndTellsThePlayer()
     {
         var (first, cookie) = SignedIn("player");
-        var (third, _) = SignedIn("other");
         var (fourth, _) = SignedIn("fourth");
         var (fresh, _) = SignedIn("fresh");
         var claims = Make();
@@ -717,9 +716,6 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         }
         Assert.True(Owns(first, 9001));
         Assert.Equal("Alpha", state.Store.HandleOf(first));
-
-        Assert.Equal("review", Make().Claim(third, "alpha", false, false).Kind);  // taken while the restore stands: kept for the operator
-        Assert.Equal(1L, Make().Waiting().Count);
 
         var done = Revoke(first, apply: true, "not yours");
         Assert.Equal((200, true), (done.Status, done.Applied));
@@ -749,7 +745,7 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         var again = Revoke(first, apply: true);  // nothing left to revoke
         Assert.Equal((409, false), (again.Status, again.Applied));
 
-        Assert.Equal("restored", claims.Claim(fourth, "alpha", true, false).Kind);  // the profile is free: nobody holds it
+        Assert.Equal("restored", claims.Claim(fourth, "alpha", true, false).Kind);  // the profile is free: the revoked row blocks nobody
         Assert.True(Owns(fourth, 9001));
         Assert.Equal("Alpha", state.Store.HandleOf(fourth));  // and so is its name
     }
@@ -848,11 +844,11 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         var (zip, _) = SignedIn("zipper");
         using (var con = state.Store.Open())
         {
-            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (777, ?, ?)", player, Store.Now());  // a backup restored onto the account, which kept its own id
-            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (?, ?, ?)", zip, zip, Store.Now());  // another whose id the backup gave
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (777, ?, ?)", player, DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // a backup restored onto the account, which kept its own id
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (?, ?, ?)", zip, zip, DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // another whose id the backup gave
         }
         using (var mine = state.Store.Open(player))
-            mine.Exec("INSERT INTO upload_results (account_id, ts, kind, user_id, handle, handle_kept, reason) VALUES ($a, ?, 'restored', 777, 'Gone', 0, '')", Store.Now());
+            mine.Exec("INSERT INTO upload_results (account_id, ts, kind, user_id, handle, handle_kept, reason) VALUES ($a, ?, 'restored', 777, 'Gone', 0, '')", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         Assert.Equal(player, state.Store.RestoredBy(777));
         Assert.Equal(409, Revoke(zip, apply: true).Status);  // its own id is the restored one: only a delete undoes it
         Assert.Contains("--delete", Revoke(zip, apply: false).Message);

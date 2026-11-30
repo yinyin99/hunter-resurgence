@@ -105,7 +105,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
                     : "This account has played. A claim replaces its items, skills, achievements, trophies and lodges; hunts, kills and photos made here stay. Confirm to go on.");
             if (player.Hunterscore >= ReviewScore) return Review(account, player, useOldName, $"waiting for the operator: hunterscore {ReviewScore} or more");
             using (var con = Store.Open())
-                if (con.Scalar("SELECT 1 FROM claims WHERE archived_uid = ? AND account_id <> ?", player.Uid, account) is not null)
+                if (con.Scalar("SELECT 1 FROM claims WHERE archived_uid = ? AND account_id <> ? AND state <> 'revoked'", player.Uid, account) is not null)
                     return Review(account, player, useOldName, "waiting for the operator: already claimed by another account");
             var done = Restore(account, player, useOldName);
             if (announce && done.Kind == "restored")
