@@ -93,16 +93,39 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
 
     /// <summary>
     /// The default validation (it passes only with no policy errors), exactly as strict as without a callback. A failed one is first written to the request (<paramref name="request"/>) for the report:
-    /// the <see cref="SslPolicyErrors"/> and, for each element of the chain the PC built, subject, issuer, thumbprint (with colons: a bare hash would pass for a credential in the report's scrub), validity and status flags. Nothing else.
+    /// the <see cref="SslPolicyErrors"/> and, for each element of the chain the PC built, the common name and organization of its subject and issuer (never the rest of the names), thumbprint (with colons: a bare hash would pass for a
+    /// credential in the report's scrub), validity and status flags. Nothing else. The names are the server's, or whoever answered's: free text, so line breaks and other control characters become spaces and the text is cut short
+    /// (a name <see cref="NameMax"/> characters, an element <see cref="ElementMax"/>, the whole <see cref="ChainMax"/>).
     /// </summary>
     internal static bool Validate(HttpRequestMessage request, X509Certificate2? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
         if (errors != SslPolicyErrors.None)
-            request.Options.Set(ChainKey, $"TLS {errors}; chain: " + (chain is null ? "none" : string.Join("; ", chain.ChainElements.Select((e, i) =>
-                $"[{i}] subject {e.Certificate.Subject} | issuer {e.Certificate.Issuer} | thumbprint {BitConverter.ToString(e.Certificate.GetCertHash()).Replace('-', ':')}"
+            request.Options.Set(ChainKey, Cut($"TLS {errors}; chain: " + (chain is null ? "none" : string.Join("; ", chain.ChainElements.Select((e, i) => Cut(
+                $"[{i}] subject {Name(e.Certificate.SubjectName)} | issuer {Name(e.Certificate.IssuerName)} | thumbprint {BitConverter.ToString(e.Certificate.GetCertHash()).Replace('-', ':')}"
                 + $" | valid {e.Certificate.NotBefore.ToUniversalTime():yyyy-MM-dd} to {e.Certificate.NotAfter.ToUniversalTime():yyyy-MM-dd} | status "
-                + (e.ChainElementStatus.Length == 0 ? "none" : string.Join(",", e.ChainElementStatus.Select(s => s.Status)))))));
+                + (e.ChainElementStatus.Length == 0 ? "none" : string.Join(",", e.ChainElementStatus.Select(s => s.Status))), ElementMax)))), ChainMax));
         return errors == SslPolicyErrors.None;
+    }
+
+    internal const int NameMax = 100, ElementMax = 600, ChainMax = 2000;
+
+    /// <summary>A name as <c>CN=…, O=…</c> (the parts it has), control, line-break and format characters replaced by spaces, each part cut at <see cref="NameMax"/>; <c>none</c> without either.</summary>
+    static string Name(X500DistinguishedName name)
+    {
+        string? Part(string oid) => name.EnumerateRelativeDistinguishedNames().Where(r => !r.HasMultipleElements && r.GetSingleElementType().Value == oid).Select(r => r.GetSingleElementValue()).FirstOrDefault();
+        var parts = new[] { ("CN", Part("2.5.4.3")), ("O", Part("2.5.4.10")) }.Where(p => p.Item2 is not null).Select(p => $"{p.Item1}={Cut(p.Item2!, NameMax)}").ToList();
+        return parts.Count == 0 ? "none" : string.Join(", ", parts);
+    }
+
+    /// <summary><paramref name="text"/> with every control, line-separator and format character a space, and at most <paramref name="max"/> characters (a cut one ends in <c>...</c>).</summary>
+    static string Cut(string text, int max)
+    {
+        var clean = string.Create(text.Length, text, (span, t) =>
+        {
+            for (var i = 0; i < t.Length; i++)
+                span[i] = char.GetUnicodeCategory(t[i]) is System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator or System.Globalization.UnicodeCategory.Format ? ' ' : t[i];
+        });
+        return clean.Length > max ? clean[..max] + "..." : clean;
     }
 
     /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not; a failed certificate comes with the chain the PC received (<see cref="Validate"/>).</summary>

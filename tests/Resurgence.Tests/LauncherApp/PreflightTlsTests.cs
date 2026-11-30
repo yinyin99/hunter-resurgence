@@ -21,7 +21,7 @@ public class PreflightTlsTests
         public Server()
         {
             using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            var request = new CertificateRequest("CN=tls-test.example", key, HashAlgorithmName.SHA256);
+            var request = new CertificateRequest("CN=tls-test.example, O=Test Org, OU=Unit, L=Town, C=FR", key, HashAlgorithmName.SHA256);
             var names = new SubjectAlternativeNameBuilder();
             names.AddIpAddress(IPAddress.Loopback);
             request.CertificateExtensions.Add(names.Build());
@@ -63,10 +63,36 @@ public class PreflightTlsTests
         var answer = await DirectMode.ProbeAsync(http, server.Host);
 
         Assert.False(answer.Reachable, answer.Detail);
-        Assert.True(answer.Detail.StartsWith("HttpRequestException(SecureConnectionError)/AuthenticationException; TLS RemoteCertificateChainErrors; chain: [0] subject CN=tls-test.example | issuer CN=tls-test.example | thumbprint "), answer.Detail);
-        Assert.Contains($"thumbprint {BitConverter.ToString(server.Cert.GetCertHash()).Replace('-', ':')} | valid {DateTime.UtcNow.AddDays(-1):yyyy-MM-dd} to {DateTime.UtcNow.AddDays(30):yyyy-MM-dd} | status UntrustedRoot", answer.Detail);
+        Assert.True(answer.Detail.StartsWith("HttpRequestException(SecureConnectionError)/AuthenticationException; TLS RemoteCertificateChainErrors; chain: [0] subject CN=tls-test.example, O=Test Org | issuer CN=tls-test.example, O=Test Org | thumbprint "), answer.Detail);
+        Assert.Contains($"thumbprint {BitConverter.ToString(server.Cert.GetCertHash()).Replace('-', ':')} | valid {server.Cert.NotBefore.ToUniversalTime():yyyy-MM-dd} to {server.Cert.NotAfter.ToUniversalTime():yyyy-MM-dd} | status UntrustedRoot", answer.Detail);
         Assert.DoesNotContain('\n', answer.Detail);
-        Assert.DoesNotMatch("[0-9A-Fa-f]{32}", answer.Detail); // the report's scrub would remove a bare hash's whole line
+        Assert.DoesNotContain("OU=", answer.Detail); // only the common name and the organization of a name
+        Assert.Equal(answer.Detail, Diagnostics.Scrub(answer.Detail)); // nothing in it is taken for a credential or a user name
+    }
+
+    [Fact]
+    public void ANameThatIsFreeTextIsOneShortLineOfSpaces()
+    {
+        var evil = "evil\r\n2026-01-01 00:00:00Z Information fake log line\u2028and more" + new string('x', 50_000);
+        var name = new X500DistinguishedNameBuilder();
+        name.AddCommonName(evil);
+        name.AddOrganizationName("o\n" + evil);
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var cert = new CertificateRequest(name.Build(), key, HashAlgorithmName.SHA256).CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        using var chain = new X509Chain { ChainPolicy = { RevocationMode = X509RevocationMode.NoCheck } };
+        chain.Build(cert);
+        using var request = new HttpRequestMessage();
+
+        Assert.False(DirectMode.Validate(request, cert, chain, SslPolicyErrors.RemoteCertificateChainErrors));
+
+        Assert.True(request.Options.TryGetValue(DirectMode.ChainKey, out var text));
+        Assert.DoesNotContain(text, char.IsControl);
+        Assert.DoesNotContain('\u2028', text);
+        Assert.Contains("evil  2026-01-01 00:00:00Z Information fake log line and more", text); // the fake line is part of the name, not a line of its own
+        Assert.InRange(text.Length, 1, DirectMode.ChainMax + 3);
+        var element = text[text.IndexOf("[0]", StringComparison.Ordinal)..];
+        Assert.InRange(element.Length, 1, DirectMode.ElementMax + 3);
+        Assert.Contains("...", element);
     }
 
     [Fact]
