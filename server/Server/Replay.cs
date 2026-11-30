@@ -620,8 +620,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return ReplayScope.Find(this, r) is { Global: false } rule ? new Hit(2, "", rule.Status, JsonAnyOrigin(), Encoding.UTF8.GetBytes(rule.Empty!)) : null;
         }
 
-        /// <summary>An award's picture on the game web host, `/content/trophies/&lt;file&gt;.png` (<see cref="Facts.TrophyPicturePath"/>, what <see cref="Facts.FixTrophyPicture"/> makes of a restored row's address) and the toast's `/static/img/trophies/&lt;file&gt;.png`: the file is in the static host's folder of the mirror.</summary>
-        static readonly Regex TrophyPictureUrl = new(@"\A/(?:content|static/img)/trophies/([A-Za-z0-9][A-Za-z0-9_]{0,79}\.png)\z", RegexOptions.ECMAScript);
+        /// <summary>An award's picture on the game web host, `/content/trophies/&lt;file&gt;.png` (<see cref="Facts.TrophyPicturePath"/>, the address <see cref="Facts.FixTrophyPicture"/> gives a restored row and the event prize row has): the file is in the static host's folder of the mirror.</summary>
+        static readonly Regex TrophyPictureUrl = new(@"\A/content/trophies/([A-Za-z0-9][A-Za-z0-9_]{0,79}\.png)\z", RegexOptions.ECMAScript);
 
         /// <summary>The kill screen's organ pictures and the lodge pictures (the lodge editor's own too), when the archive lacks one, and the award pictures: the static host's folder of the mirror.</summary>
         string? PictureMirror(Req r)

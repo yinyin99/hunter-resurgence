@@ -497,13 +497,12 @@ public class ReplayTests : IAsyncLifetime
         Assert.Equal("miss", (await Get("game_web.test", "/content/lodge/lodges/unknown.png")).Source);
         Assert.Equal("miss", (await Get("game_web.test", "/content/lodge/lodges/..%2Fx.png")).Source);  // a name outside the pattern
         Same(("mirror"u8.ToArray(), "mirror"), await Get("game_web.test", "/content/lodge/skulls/skull_x.png"));  // the editor's own pictures: the static host's folder
-        Same(("mirror"u8.ToArray(), "mirror"), await Get("game_web.test", "/static/img/trophies/halloween_2022_mission.png"));  // an award's picture (the event prize toast's address): the static host's folder
-        Same(("mirror"u8.ToArray(), "mirror"), await Get("game_web.test", "/content/trophies/halloween_2022_mission.png"));  // the award list's address of every restored award, from the same copy
+        Same(("mirror"u8.ToArray(), "mirror"), await Get("game_web.test", "/content/trophies/halloween_2022_mission.png"));  // an award's picture, the address of the award list: the static host's folder
         Same(("mirror"u8.ToArray(), "mirror"), await Get("game_web.test", "/content/trophies/Bow_Event_Gold.png"));  // the original's file names have capitals
         Assert.Equal("miss", (await Get("game_web.test", "/content/trophies/halloween_2022_x.png")).Source);  // an unknown name
         Assert.Equal("miss", (await Get("game_web.test", "/content/trophies/..%2Fx.png")).Source);  // a name outside the pattern
         Assert.Equal("miss", (await Get("static.test", "/content/trophies/halloween_2022_mission.png")).Source);  // only the game web host's route
-        Assert.Equal("miss", (await Get("game_web.test", "/static/img/trophies/halloween_2022_x.png")).Source);
+        Assert.Equal("miss", (await Get("game_web.test", "/static/img/trophies/halloween_2022_mission.png")).Source);  // the original's static address is not a route here: the list sends the content one
         Assert.Equal("miss", (await Get("game_web.test", "/content/lodge/other/z.png")).Source);
         Same(("app page"u8.ToArray(), "archive"), await Get("game_web.test", "/static/app/3.0.81/webgui/index.html"));  // the lodge editor frame: the app's page, not the other index.html
         Same(("bundle"u8.ToArray(), "archive"), await Get("game_web.test", "/dist/main.js"));

@@ -264,7 +264,7 @@ public class EventCampaignTests : StateTestBase
         Assert.Equal(0, (int)state.PublicTrophies(D, 1)["total"]!);
 
         var stored = PrizeRow();
-        Eq($$"""[1, 77, "https://gameserver.test/static/img/trophies/season_campaign_bronze.png", "Season Campaign Bronze", null, null, {{End + 5}}]""",
+        Eq($$"""[1, 77, "https://gameserver.test/content/trophies/season_campaign_bronze.png", "Season Campaign Bronze", null, null, {{End + 5}}]""",
            T(stored["id"], stored["trophy_id"], stored["image"], stored["name"], stored["competition_id"], stored["competition_name"], stored["ts"]));
 
         // a second run gives nothing

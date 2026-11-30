@@ -248,7 +248,7 @@ public sealed class Facts
     /// <summary>Where the game web host answers an award's picture (`Replay`'s trophy picture route, from the static host's folder of the mirror).</summary>
     public const string TrophyPicturePath = "/content/trophies/";
 
-    /// <summary>A restored award's picture that is an address on the original's two picture hosts, `https://&lt;game web host&gt;/content/trophies/&lt;file&gt;` or `https://&lt;static host&gt;/static/img/trophies/&lt;file&gt;`,
+    /// <summary>A restored award's picture that is an absolute http(s) address whose path is `/content/trophies/&lt;file&gt;` or `/static/img/trophies/&lt;file&gt;` (the original's two forms; the host is not checked: whatever it was, it is not this server's), without a query,
     /// becomes <paramref name="gameWebOrigin"/> (this server's `scheme://game_web_host`, the one host the player's setup redirects here; the static host is not) + <see cref="TrophyPicturePath"/> + the file,
     /// which the server answers from the mirror. A bare file name and any other address keep their form. The row is changed in place (a parsed copy; the stored one is not).</summary>
     public static void FixTrophyPicture(JsonNode? row, string gameWebOrigin)
