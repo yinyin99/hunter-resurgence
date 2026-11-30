@@ -426,12 +426,13 @@ public static class Replay
     /// <summary>The in-game page's Teams tab reads the round timer as a number, but the game answers a record
     /// `{time, running}`; the page then recurses until it fails. Served here, the page's script accepts both forms
     /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddHide"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
-    /// asks for it under a new `?t=` token, so a copy the game cached before is not used. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
+    /// asks for it, and for `client.css` (whose pictures <see cref="MovePictures"/> moves, #465), under a new `?t=` token (<see cref="Version"/>, changed whenever either file's served text changes), so a copy the game cached before is not used:
+    /// Cloudflare answers every `.css` and `.js` file with `Cache-Control: max-age=14400` whatever the server sent (`no-cache` included; `no-store` it keeps), and the game's browser keeps its disk cache between starts. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
     static class TimerFix
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
-        static readonly Regex Token = new(@"(/client\.js)(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "timer7";
+        static readonly Regex Token = new(@"(/client\.(?:js|css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
+        public const string Version = "page8";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
