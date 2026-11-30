@@ -1688,6 +1688,7 @@ public sealed partial class State
         reply["expedition"] = expedition;
         var own = Store.AccountJson(account);
         own["use_imperial"] = Store.UsesImperial(account) ? 1 : 0;  // the game converts yards and pounds when it is non-zero
+        if (AvatarSite is { } site && AvatarUrl(account, site) is { } shared) own["avatar_url"] = shared;  // the other players' Teams page draws this link: one every PC reaches
         reply["account"] = own;
         reply["wallet"] = Wallet(account);
         // a boost is on when the account owns its item (any slot) or its hunterscore reaches the item's level
