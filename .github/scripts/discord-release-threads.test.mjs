@@ -1,7 +1,7 @@
 // node --test .github/scripts: which side a pull request changed, from its files, and the reply of each side.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { posted, sides, text } from './discord-release-threads.mjs';
+import { posted, sides, text, waitsFor } from './discord-release-threads.mjs';
 
 test('sides: server, website and deploy are the server; the launcher and the backup tool the launcher; the shared projects both', () => {
   assert.deepEqual([...sides(['server/Server/GameApi.cs', 'docs/server.md'])], ['server']);
@@ -27,4 +27,12 @@ test('posted: each side is found once in the bot\'s replies, the launcher one in
   assert.ok(!posted(replies, 'launcher', 'Done'));
   assert.ok(posted([...replies, text('server', 'Fixed')], 'server', 'Fixed'));
   assert.ok(!posted(['✅ Fixed in v0.39.2: link. The launcher updates itself.'], 'launcher', 'Fixed'));
+});
+
+test('waitsFor: a thread waits for each side a linked pull request changed that is not out on that side yet', () => {
+  const open = [['server', new Map([['1', new Set(['server', 'launcher'])], ['2', new Set(['launcher'])]])], ['launcher', new Map([['3', new Set(['server', 'launcher'])], ['2', new Set(['launcher'])]])]];
+  assert.deepEqual(waitsFor('1', open), ['server']); // a later server fix of the thread, merged after this deploy
+  assert.deepEqual(waitsFor('2', open), ['launcher']); // a launcher change merged since the last release; its server open entry is not a server change
+  assert.deepEqual(waitsFor('3', open), ['launcher']);
+  assert.deepEqual(waitsFor('4', open), []);
 });

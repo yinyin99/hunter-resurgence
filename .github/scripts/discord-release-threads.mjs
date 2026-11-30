@@ -69,25 +69,38 @@ async function discord(method, path, body) {
   }
 }
 
+// the sides a thread still waits for: a side is out only when no pull request that links the thread and changes that side is in that side's open range (merged after what that side last shipped)
+export function waitsFor(id, open) {
+  return open.filter(([side, threads]) => threads.get(id)?.has(side)).map(([side]) => side);
+}
+
 const version = (t) => t.match(/^server-(\d+)\.(\d+)\.(\d+)$/)?.slice(1).map(Number);
 const byVersion = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
-// the tag before TAG: the highest lower server-X.Y.Z tag, or the stable release before it, newest first (drafts and prereleases are not what a player had)
-async function previousTag() {
-  if (kind === 'server') {
-    const names = (await github(`/repos/${repo}/git/matching-refs/tags/server-`)).map((r) => r.ref.slice('refs/tags/'.length));
-    return names.filter((t) => version(t) && byVersion(version(t), version(tag)) < 0).sort((a, b) => byVersion(version(b), version(a)))[0];
-  }
-  const stable = (await github(`/repos/${repo}/releases?per_page=100`)).filter((r) => !r.draft && !r.prerelease);
-  const i = stable.findIndex((r) => r.tag_name === tag);
-  if (i < 0) throw new Error(`no published release ${tag}`);
-  return stable[i + 1]?.tag_name;
+// the server-X.Y.Z tags whose deploy run succeeded, highest first: a tag whose deploy failed shipped nothing
+async function deployed() {
+  const { workflow_runs } = await github(`/repos/${repo}/actions/workflows/deploy.yml/runs?event=push&status=success&per_page=100`);
+  return [...new Set(workflow_runs.map((r) => r.head_branch).filter(version))].sort((a, b) => byVersion(version(b), version(a)));
 }
 
-async function commitsOf(base) {
+// the stable releases, newest first (drafts and prereleases are not what a player had)
+async function releases() {
+  return (await github(`/repos/${repo}/releases?per_page=100`)).filter((r) => !r.draft && !r.prerelease).map((r) => r.tag_name);
+}
+
+// the tag before TAG: the highest lower server-X.Y.Z tag that was deployed, or the stable release before it
+async function previousTag() {
+  if (kind === 'server') return (await deployed()).find((t) => byVersion(version(t), version(tag)) < 0);
+  const stable = await releases();
+  const i = stable.indexOf(tag);
+  if (i < 0) throw new Error(`no published release ${tag}`);
+  return stable[i + 1];
+}
+
+async function commitsOf(base, head) {
   const shas = [];
   for (let page = 1, total = 1; shas.length < total; page++) {
-    const { commits, total_commits } = await github(`/repos/${repo}/compare/${encodeURIComponent(base)}...${encodeURIComponent(tag)}?per_page=100&page=${page}`);
+    const { commits, total_commits } = await github(`/repos/${repo}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}?per_page=100&page=${page}`);
     if (!commits.length) break;
     shas.push(...commits.map((c) => c.sha));
     total = total_commits;
@@ -104,43 +117,44 @@ async function filesOf(pr) {
   }
 }
 
-// the bodies that may hold a thread link, each with the sides its pull request changed: those of merged pull requests and of their closed issues, only when a maintainer opened them (anyone can edit their own body after the merge)
-async function bodies() {
+// pull request number -> { sides, threads }: the sides it changed and the threads linked in its body and in the bodies of the issues it closes, only when a maintainer opened them (anyone can edit their own body after the merge)
+const linked = new Map();
+async function linksOf(pr) {
+  if (linked.has(pr.number)) return linked.get(pr.number);
   const [owner, name] = repo.split('/');
+  const changed = sides(await filesOf(pr.number));
+  const bodies = TRUSTED.includes(pr.author_association) ? [pr.body ?? ''] : [];
+  const q = 'query($o:String!,$n:String!,$p:Int!){repository(owner:$o,name:$n){pullRequest(number:$p){closingIssuesReferences(first:50){nodes{body authorAssociation repository{nameWithOwner}}}}}}';
+  const { data, errors } = await github(`${GITHUB}/graphql`, { query: q, variables: { o: owner, n: name, p: pr.number } });
+  if (errors) throw new Error(`GitHub GraphQL: ${JSON.stringify(errors).slice(0, 300)}`);
+  for (const i of data.repository.pullRequest.closingIssuesReferences.nodes)
+    if (i.repository.nameWithOwner.toLowerCase() === repo.toLowerCase() && TRUSTED.includes(i.authorAssociation)) bodies.push(i.body ?? '');
+  // a link is https://discord.com/channels/<guild id>/<thread id>, maybe with a message id after
+  const threads = new Set();
+  for (const body of bodies)
+    for (const [, g, id] of body.matchAll(/https:\/\/discord\.com\/channels\/(\d+)\/(\d+)/g)) if (g === guild) threads.add(id);
+  linked.set(pr.number, { sides: changed, threads });
+  return linked.get(pr.number);
+}
+
+// thread id -> the sides changed by the merged pull requests between base and head that link it
+async function threadsOf(base, head) {
   const main = (await github(`/repos/${repo}`)).default_branch;
-  const base = fromTag || (await previousTag());
-  if (!base) {
-    console.log('::notice::No earlier release: nothing to compare');
-    return [];
-  }
   const prs = new Map();
-  for (const sha of await commitsOf(base)) {
+  for (const sha of await commitsOf(base, head)) {
     for (const pr of await github(`/repos/${repo}/commits/${sha}/pulls`)) if (pr.merged_at && pr.base.ref === main) prs.set(pr.number, pr);
   }
-  const out = [];
-  let issues = 0;
+  const out = new Map();
   for (const pr of prs.values()) {
-    const changed = sides(await filesOf(pr.number));
-    if (!changed.size) {
-      console.log(`Skipped pull request #${pr.number}: it changes neither the server nor the launcher`);
-      continue;
-    }
-    if (TRUSTED.includes(pr.author_association)) out.push({ body: pr.body ?? '', sides: changed });
-    const q = 'query($o:String!,$n:String!,$p:Int!){repository(owner:$o,name:$n){pullRequest(number:$p){closingIssuesReferences(first:50){nodes{body authorAssociation repository{nameWithOwner}}}}}}';
-    const { data, errors } = await github(`${GITHUB}/graphql`, { query: q, variables: { o: owner, n: name, p: pr.number } });
-    if (errors) throw new Error(`GitHub GraphQL: ${JSON.stringify(errors).slice(0, 300)}`);
-    for (const i of data.repository.pullRequest.closingIssuesReferences.nodes) {
-      if (i.repository.nameWithOwner.toLowerCase() !== repo.toLowerCase() || !TRUSTED.includes(i.authorAssociation)) continue;
-      issues++;
-      out.push({ body: i.body ?? '', sides: changed });
-    }
+    const { sides: changed, threads } = await linksOf(pr);
+    for (const id of threads) out.set(id, new Set([...(out.get(id) ?? []), ...changed]));
   }
-  console.log(`${kind === 'server' ? 'Deploy' : 'Release'} ${tag}: ${prs.size} merged pull request(s), ${issues} issue(s) they close from a maintainer`);
+  console.log(`${base}...${head}: ${prs.size} merged pull request(s), ${out.size} linked thread(s)`);
   return out;
 }
 
-// need: the sides the thread waits for (every pull request of the range that links it); this run posts its own side's reply, and resolves the thread once every side it needs is out
-async function resolve(id, need, me) {
+// posts this run's reply unless the bot already did, and resolves the thread unless a side it needs is not out yet (waiting)
+async function resolve(id, waiting, me) {
   const thread = await discord('GET', `/channels/${id}`);
   if (thread.type !== THREAD || thread.guild_id !== guild) return console.log('Skipped a link: not a thread of the server');
   const forum = await discord('GET', `/channels/${thread.parent_id}`);
@@ -151,12 +165,9 @@ async function resolve(id, need, me) {
   if (!target) throw new Error(`the forum ${forum.name} has no tag "${done}"`);
   if ((thread.applied_tags ?? []).includes(target.id)) return console.log(`Skipped a thread of ${forum.name}: already ${done}`);
 
+  // ponytail: the newest 100 messages only; page with before= if bug threads grow that long
   const mine = (await discord('GET', `/channels/${id}/messages?limit=100`)).filter((m) => m.author.id === me).map((m) => m.content);
-  if (!posted(mine, kind, verb)) {
-    await discord('POST', `/channels/${id}/messages`, { content: text(kind, verb, tag), allowed_mentions: { parse: [] }, flags: SUPPRESS_EMBEDS });
-    mine.push(text(kind, verb, tag));
-  }
-  const waiting = [...need].filter((s) => !posted(mine, s, verb));
+  if (!posted(mine, kind, verb)) await discord('POST', `/channels/${id}/messages`, { content: text(kind, verb, tag), allowed_mentions: { parse: [] }, flags: SUPPRESS_EMBEDS });
   if (waiting.length) return console.log(`Told a thread of ${forum.name} about the ${kind} side; it waits for the ${waiting.join(' and ')} side`);
 
   const status = forum.available_tags.filter((t) => STATUS[forum.name].includes(t.name)).map((t) => t.id);
@@ -173,26 +184,27 @@ async function main() {
   }
   if (tag.includes('-') && kind === 'launcher') return console.log('::notice::A prerelease: no thread updated'); // the launcher updates itself from stable releases only
 
-  // a link is https://discord.com/channels/<guild id>/<thread id>, maybe with a message id after; thread id -> the sides its pull requests changed
-  const links = new Map();
+  let links, open;
   try {
-    for (const { body, sides: changed } of await bodies()) {
-      for (const [, g, id] of body.matchAll(/https:\/\/discord\.com\/channels\/(\d+)\/(\d+)/g)) {
-        if (g !== guild) console.log('Skipped a link: another server');
-        else links.set(id, new Set([...(links.get(id) ?? []), ...changed]));
-      }
-    }
+    const base = fromTag || (await previousTag());
+    if (!base) return console.log(`::notice::No earlier ${kind === 'server' ? 'deploy' : 'release'}: nothing to compare`);
+    links = await threadsOf(base, tag);
+    // what is merged but not out yet on each side: after this tag on this side, after the last release or deploy on the other
+    const main = (await github(`/repos/${repo}`)).default_branch;
+    const other = kind === 'server' ? 'launcher' : 'server';
+    const shipped = (other === 'server' ? await deployed() : await releases())[0];
+    open = [[kind, await threadsOf(tag, main)], [other, shipped ? await threadsOf(shipped, main) : new Map()]];
   } catch (e) {
     console.log(`::error::${e.message}`);
     process.exit(1);
   }
-  for (const [id, need] of links) if (!need.has(kind)) links.delete(id); // a thread of the other side only: its own run tells it
+  for (const [id, changed] of links) if (!changed.has(kind)) links.delete(id); // a thread of the other side only: its own run tells it
   if (!links.size) return console.log(`No Discord thread link of a ${kind} change in the range: nothing to do`);
 
   const me = (await discord('GET', '/users/@me')).id;
-  for (const [id, need] of links) {
+  for (const id of links.keys()) {
     try {
-      await resolve(id, need, me);
+      await resolve(id, waitsFor(id, open), me);
     } catch (e) {
       console.log(`::error::${e.message}`);
       process.exitCode = 1;

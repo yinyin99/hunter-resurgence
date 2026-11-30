@@ -18,6 +18,7 @@ permissions:
   contents: read
   pull-requests: read
   issues: read
+  actions: read # the deploy runs that succeeded: a server-X.Y.Z tag whose deploy failed shipped nothing
 concurrency:
   group: discord-release-threads
   cancel-in-progress: false
