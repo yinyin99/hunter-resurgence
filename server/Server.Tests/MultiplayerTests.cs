@@ -281,6 +281,20 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestARestoredHostsNetworkIdIsNotClaimedByAnotherAccountBeforeHisNextHeartbeat()
+    {
+        var file = Path.Combine(tmp, "games.json");
+        state.KeepGames(file);
+        await ReadyHost();
+        now += 30;
+        var restarted = Restart();
+        restarted.KeepGames(file);
+        restarted.HostGame(GUEST, "claimant", Encoding.UTF8.GetBytes($"{Start}&name=Copy&max_players=3"));
+        restarted.HeartbeatReply(GUEST, Encoding.UTF8.GetBytes($$"""{"events": [{{Port(Guid1)}}]}"""));  // the public id of the restored game, before its host sent anything
+        Assert.Equal([Guid1, ""], Listed(restarted).Select(g => (string)g!["clients"]![0]!["guid"]!));
+    }
+
+    [Fact]
     public async Task TestAnUnreadableSessionsFileGivesNoSessionsAndIsWrittenAgain()
     {
         var file = Path.Combine(tmp, "games.json");
@@ -1027,7 +1041,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await ConnectFrom(proxied, claimant, "2001:db8::1");
         await Beat(claimant, GUEST, Port(Guid1));  // the second game's host claims the same id
         var second = Json(await server.SendAsync("GET", "web.test", "/catalog/games", [("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(THIRD, TimeSpan.FromHours(1))}")]))[1]!;
-        Assert.Equal(("network", "guest"), ((string?)second["why"], (string?)second["handle"]));
+        Assert.Equal(("starting", "guest"), ((string?)second["why"], (string?)second["handle"]));  // the id is dropped from his heartbeat: not joinable
     }
 
     [Fact]
@@ -1045,7 +1059,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await ConnectFrom(proxied, attacker, "2001:db8::1");
         await Beat(attacker, GUEST, Port(Guid1));  // the public id of the owner's game
         Assert.Equal("2001:db8::1", (string?)Json(await ConnectFrom(proxied, attacker, "2001:db8::1"))["network"]!["ip"]);  // no IPv4 of the owner in his own reply
-        Assert.Equal("network", (string?)(await Listed(THIRD))["why"]);  // and none for a joiner
+        Assert.Equal("starting", (string?)(await Listed(THIRD))["why"]);  // and the id is not his: not joinable
     }
 
     [Fact]
@@ -1060,6 +1074,37 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await Beat(copier, GUEST, Port(Guid1));  // copies it into his own heartbeat
         Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, host, "2001:db8::1"))["network"]!["ip"]);  // the host's reconnect still resolves
         Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the copier gets nothing
+    }
+
+    [Fact]
+    public async Task TestAHostReportingAnotherGamesNetworkIdKeepsNoneAndItsJoinersAreRefused()
+    {
+        await ReadyHost();  // no punch-through list: the binding does not need one
+        var copier = await Host(who: GUEST);
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal([Guid1, ""], (await List()).Select(g => (string)g!["clients"]![0]!["guid"]!));
+        var web = Json(await server.SendAsync("GET", "web.test", "/catalog/games", [("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(THIRD, TimeSpan.FromHours(1))}")]));
+        Assert.Equal(new string?[] { null, "starting" }, web.AsArray().Select(g => (string?)g!["why"]));
+        Refused(await Send("POST", Api, "/v1/Launch/join", THIRD, $"start=101&loctype=LODGE&network_id={(long)web[1]!["id"]!}&loadout_id=0"));
+        await Beat(copier, GUEST, Port(Guid1));  // the game sends event 29 once per connect: a later one claims the id again
+        Assert.Equal("", (string)(await List())[1]!["clients"]![0]!["guid"]!);
+        Assert.Equal(Guid1, (string)(await Connect(Joined(await Join(THIRD)), THIRD))["network"]!["clients"]![0]!["guid"]!);  // the first game is still joinable
+    }
+
+    [Fact]
+    public async Task TestARealHostRestartingHisGameWithANewNetworkIdIsUnaffected()
+    {
+        await ReadyHost();
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);  // the game ends
+        now += 30;
+        var second = await Host();  // a new game: the game makes a new id at its start
+        await Beat(second, HOST, Port(Guid2));
+        await Agrees(GUEST, null);
+        Assert.Equal(Guid2, (string)(await List())[0]!["clients"]![0]!["guid"]!);
+        Assert.Equal(Guid2, (string)(await Connect(Joined(await Join(GUEST)), GUEST))["network"]!["clients"]![0]!["guid"]!);
+        var again = await Host();  // and the same id again after a restart of the session (same game, same account)
+        await Beat(again, HOST, Port(Guid2));
+        Assert.Equal(Guid2, (string)(await List())[0]!["clients"]![0]!["guid"]!);
     }
 
     /// <summary>The owner binds Guid1 at 192.0.2.7 (IPv6 connect), then the punch-through server is down for two hours (the file goes stale) while a second account copies Guid1 into his own heartbeat.</summary>
