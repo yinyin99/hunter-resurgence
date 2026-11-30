@@ -371,6 +371,59 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheInGamePageFinishesLoadingBeforeItsScriptsAndStyleSheets()
+    {
+        var f = Path.Combine(mirror, "game_web.test", "client/index.html");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        const string Inline = "<script>var hunterSetLocale = function(s) {};</script>";
+        File.WriteAllText(f, "<html><head><link href='https://fonts.example.test/css' rel='stylesheet' type='text/css'><link rel=\"icon\" href=\"/favicon.ico\">"
+            + "<link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css\">\n<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\"></head><body>" + Inline
+            + "<script src=\"/static/app/9.9.9/libs.js?t=v1\"></script>\n<script src=\"/static/app/9.9.9/client.js?t=v1\"></script></body></html>");
+        var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
+        Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex(@"<link\b[^>]*rel=[""']?stylesheet|<script\b[^>]*\ssrc=", System.Text.RegularExpressions.RegexOptions.IgnoreCase), page);  // nothing the page's own load waits for
+        Assert.Contains("<link rel=\"icon\" href=\"/favicon.ico\">", page);
+        // every file is still named, in its place and order, so the window-fitting style after the sheets still wins and the scripts run as before
+        string[] order = ["href='https://fonts.example.test/css' rel='hr-defer'", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/libs.css?t=page8\">", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page8\">",
+            "<style>html body#lodge_edit", Inline, "<script data-hr-src=\"/static/app/9.9.9/libs.js?t=v1\"></script>", "<script data-hr-src=\"/static/app/9.9.9/client.js?t=page8\"></script>"];
+        var at = order.Select(s => page.IndexOf(s, StringComparison.Ordinal)).ToArray();
+        Assert.DoesNotContain(-1, at);
+        Assert.Equal(at.Order().ToArray(), at);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, "addEventListener\\(\"load\""));  // the loader that puts them back after the load event, once (run in a browser: PR #1233)
+        File.WriteAllText(f, "<html><body><script src=\"/static/app/9.9.9/client.js\"></script></body></html>");  // a page without a head has no place for the loader: served as it is
+        Assert.Contains("<script src=\"/static/app/9.9.9/client.js?t=page8\">", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
+    }
+
+    [Fact]
+    public async Task TestTheRewrittenScriptIsAnsweredNotModifiedWhenTheBrowserHasIt()
+    {
+        var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.9/client.js");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        File.WriteAllText(f, "a({timer:e[4]});b({timer:e[2]});");
+        const string Script = "/static/app/9.9.9/client.js?t=page8";
+        var full = await R("GET", "game_web.test", Script);
+        Assert.Contains(("Cache-Control", "no-cache"), full.Headers);
+        var tag = full.Headers.Single(h => h.Name == "ETag").Value;
+        var again = await R("GET", "game_web.test", Script, ("If-None-Match", tag));
+        Assert.Equal(304, again.Status);
+        Assert.Empty(again.Body);
+        Assert.Contains(("ETag", tag), again.Headers);
+        Assert.Equal(304, (await R("GET", "game_web.test", Script, ("If-None-Match", "\"other\", W/" + tag))).Status);  // a list, a tag a proxy weakened
+        using (var wire = new HttpRequestMessage(HttpMethod.Get, "http://game_web.test" + Script))
+        {
+            wire.Headers.TryAddWithoutValidation("If-None-Match", tag);
+            using var answer = await server.Http.SendAsync(wire, TestContext.Current.CancellationToken);
+            Assert.Equal(System.Net.HttpStatusCode.NotModified, answer.StatusCode);  // on the wire too
+            Assert.Empty(await answer.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        }
+        File.WriteAllText(f, "a({timer:e[4]});b({timer:e[2]});c();");  // changed: sent in full again
+        var changed = await R("GET", "game_web.test", Script, ("If-None-Match", tag));
+        Assert.Equal(200, changed.Status);
+        Assert.NotEqual(tag, changed.Headers.Single(h => h.Name == "ETag").Value);
+        File.WriteAllText(f, "unrelated script");  // served as it is (no no-cache): no tag
+        Assert.DoesNotContain((await R("GET", "game_web.test", Script)).Headers, h => h.Name == "ETag");
+    }
+
+    [Fact]
     public async Task TestThePagesLoadRobotoFromThisServerAndNotFromGoogle()
     {
         void Put(string path, string text)
@@ -387,7 +440,7 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotContain("googleapis", page);
         Assert.DoesNotContain("gstatic", page);
         Assert.DoesNotContain("dns-prefetch", page);
-        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=page8\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page8\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
         Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
         Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
         Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
