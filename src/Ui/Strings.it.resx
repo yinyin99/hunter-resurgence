@@ -778,6 +778,7 @@
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>gm$ insufficienti</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>em$ insufficienti: ne hai {0}, costa {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>gm$ insufficienti: ne hai {0}, costa {1}.</value></data>
+  <data name="Store.BalanceUnknown" xml:space="preserve"><value>Al momento non è stato possibile leggere il tuo saldo. Puoi comunque acquistare: il server controlla il tuo saldo.</value></data>
   <data name="Store.GetMoreEms" xml:space="preserve"><value>Ottieni più em$</value></data>
   <data name="Store.Includes" xml:space="preserve"><value>Include</value></data>
   <data name="Store.Complete" xml:space="preserve"><value>Acquisto completato!</value></data>

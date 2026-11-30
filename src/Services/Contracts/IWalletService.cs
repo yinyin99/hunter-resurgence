@@ -20,9 +20,11 @@ public interface IWalletService
     /// <summary>Rows a list call returns at most; a full list may have more.</summary>
     const int PageSize = 50;
 
-    Task<Balances> BalancesAsync();
+    /// <summary>The balances, or null when they could not be read: an unread wallet is not an empty one.</summary>
+    Task<Balances?> BalancesAsync();
     Task<AccountMembership> MembershipAsync();
-    Task<WalletSummary> SummaryAsync();
+    /// <summary>The wallet header, or null when the balances could not be read.</summary>
+    Task<WalletSummary?> SummaryAsync();
     Task<IReadOnlyList<BankPayment>> BankAsync(int offset);
     Task<IReadOnlyList<WalletEntry>> EntriesAsync(bool gms, int offset);
 }
