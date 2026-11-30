@@ -1520,6 +1520,8 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Check.Name.disk" xml:space="preserve"><value>Schijfruimte</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spel draait niet</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Bestanden in de spelmap</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Programmabestand van het spel</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Scherm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Poort {0} wordt gebruikt door {1}; sluit het af en probeer het opnieuw.</value></data>

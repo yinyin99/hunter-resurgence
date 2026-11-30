@@ -1520,6 +1520,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Check.Name.disk" xml:space="preserve"><value>Diskutrymme</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spelet körs inte</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Filer i spelmappen</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Spelets programfil</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Skärm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrar start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} används av {1}; stäng det och försök igen.</value></data>

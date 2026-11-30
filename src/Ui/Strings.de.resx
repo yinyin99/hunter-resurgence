@@ -1520,6 +1520,8 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Check.Name.disk" xml:space="preserve"><value>Speicherplatz</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spiel läuft nicht</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Dateien im Spielordner</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Programmdatei des Spiels</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Bildschirm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warnung</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Verhindert den Start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} wird von {1} verwendet; schließen Sie es und versuchen Sie es erneut.</value></data>

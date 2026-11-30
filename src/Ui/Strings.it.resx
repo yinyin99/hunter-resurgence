@@ -1520,6 +1520,8 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Check.Name.disk" xml:space="preserve"><value>Spazio su disco</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Gioco non in esecuzione</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>File della cartella del gioco</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>File del programma del gioco</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Schermo</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impedisce l'avvio</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>La porta {0} è usata da {1}; chiudilo e riprova.</value></data>

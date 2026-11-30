@@ -1520,6 +1520,8 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Check.Name.disk" xml:space="preserve"><value>Espacio en disco</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Juego cerrado</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Archivos de la carpeta del juego</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Archivo de programa del juego</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Pantalla</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impide el inicio</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>El puerto {0} lo usa {1}; ciérralo e inténtalo de nuevo.</value></data>

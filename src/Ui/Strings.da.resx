@@ -1520,6 +1520,8 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Check.Name.disk" xml:space="preserve"><value>Diskplads</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spillet kører ikke</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Filer i spilmappen</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Spillets programfil</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Skærm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokerer starten</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} bruges af {1}; luk den, og prøv igen.</value></data>

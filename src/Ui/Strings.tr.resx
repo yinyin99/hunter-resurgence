@@ -1520,6 +1520,8 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Check.Name.disk" xml:space="preserve"><value>Disk alanı</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Oyun çalışmıyor</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Oyun klasöründeki dosyalar</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Oyunun program dosyası</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Ekran</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Uyarı</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Başlatmayı engeller</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>{0} numaralı bağlantı noktasını {1} kullanıyor; kapatın ve tekrar deneyin.</value></data>

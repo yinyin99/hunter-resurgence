@@ -1520,6 +1520,8 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Check.Name.disk" xml:space="preserve"><value>Espace disque</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Jeu fermé</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Fichiers du dossier du jeu</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Fichier programme du jeu</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Écran</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertissement</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Bloque le démarrage</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Le port {0} est utilisé par {1} ; fermez-le, puis réessayez.</value></data>

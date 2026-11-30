@@ -1520,6 +1520,8 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Check.Name.disk" xml:space="preserve"><value>Levytila</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Peli ei ole käynnissä</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Pelikansion tiedostot</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Pelin ohjelmatiedosto</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Näyttö</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varoitus</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Estää käynnistyksen</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portti {0} on ohjelman {1} käytössä; sulje se ja yritä uudelleen.</value></data>

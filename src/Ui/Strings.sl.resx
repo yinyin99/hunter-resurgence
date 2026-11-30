@@ -1520,6 +1520,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Name.disk" xml:space="preserve"><value>Prostor na disku</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Igra ne teče</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Datoteke v mapi igre</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Programska datoteka igre</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Zaslon</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Opozorilo</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Prepreči zagon</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Vrata {0} uporablja {1}; zaprite ga in poskusite znova.</value></data>

@@ -1520,6 +1520,8 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Name.disk" xml:space="preserve"><value>Lemezterület</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>A játék nem fut</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>A játék mappájának fájljai</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>A játék programfájlja</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Kijelző</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>

@@ -1520,6 +1520,8 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Check.Name.disk" xml:space="preserve"><value>Miejsce na dysku</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Gra nie działa</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Pliki w folderze gry</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Plik programu gry</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Ekran</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Ostrzeżenie</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokuje start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} jest używany przez {1}; zamknij go i spróbuj ponownie.</value></data>

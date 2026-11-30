@@ -60,6 +60,15 @@ public class InstallChecksTests
         Assert.All(all, r => Assert.Equal(("ok", "Check.Ok", null), (r.Level, r.Text, r.Fix)));
     }
 
+    // #1123: the game check list prints "Check.Name.<id>" (GameCheckModal): a check without that text shows the raw key
+    [Fact]
+    public async Task EveryCheckIdHasANameInTheNeutralStrings()
+    {
+        var strings = new System.Resources.ResourceManager("Resurgence.Ui.Strings", typeof(Resurgence.Ui.Strings).Assembly);
+        var missing = (await Make(null).RunAsync(false)).Select(r => r.Id).Where(id => strings.GetString("Check.Name." + id, System.Globalization.CultureInfo.InvariantCulture) is null).ToList();
+        Assert.True(missing.Count == 0, "FAIL no Check.Name text for: " + string.Join(", ", missing));
+    }
+
     [Fact]
     public async Task WithoutAGameTheFirstCheckBlocksWithTheFolderChooserAndTheRestHasNothingToCheck()
     {

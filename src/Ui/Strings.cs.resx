@@ -1520,6 +1520,8 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Check.Name.disk" xml:space="preserve"><value>Místo na disku</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Hra neběží</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Soubory ve složce hry</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Programový soubor hry</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Obrazovka</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varování</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokuje spuštění</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} používá {1}; zavřete jej a zkuste to znovu.</value></data>
