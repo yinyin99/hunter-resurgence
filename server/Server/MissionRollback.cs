@@ -103,11 +103,18 @@ public sealed partial class State
         long objectives = 0, completed = 0, gm = 0, em = 0, touched = 0;
         foreach (var account in accounts)
         {
-            using var con = Con(account);
-            con.Begin();
             var report = new List<(long Mission, List<long> Objectives, bool Completes)>();
-            ConfirmAccount(con, report);
-            con.Rollback();
+            var found = new ConfirmRead();
+            using (var look = Con(account))
+            {
+                look.BeginRead();  // the account is judged in a read snapshot (no lock, no write to go stale): most accounts have nothing to finish, and the judging is the long part (#1199). It stays open to the end of the write pass: the events it loaded read their lazy values from it
+                if (ConfirmAccount(look, read: found, judgeOnly: true) == 0)
+                    continue;
+                using var con = Con(account);
+                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for those writes (and the judging of what they changed, in memory), not for the judging of the account
+                ConfirmAccount(con, report, found);
+                con.Rollback();
+            }
             if (report.Count == 0)
                 continue;
             touched++;
@@ -124,7 +131,21 @@ public sealed partial class State
 
     // ponytail: every start checks every open harvest, clue and arrive objective of every active mission again, whether an event met it earlier or not; a per-mission checked mark
     // if the starts get slow; an ordered arrive objective also counts a place entered before the objective before it was finished (the row keeps no event for it)
-    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null)
+    /// <summary>What the dry run's read pass judged of one account (#1199): each active mission's met objectives (with the event that met each) and the events they were judged against, from event `From` on.</summary>
+    sealed class ConfirmRead
+    {
+        public readonly Dictionary<long, List<(Objective Objective, long At)>> Met = [];
+        public List<Recorded> Events = [];
+        public long From = long.MaxValue;
+        /// <summary>The missions whose judging is out of date in the write pass: those with a finding it applied (their finished objectives changed what an ordered one waits for), and those the pass itself activates.</summary>
+        public readonly HashSet<long> Dirty = [];
+    }
+
+    /// <summary>`read`, with `judgeOnly`, is the dry run's read pass (#1199): every active mission's judging is kept in it, nothing is written and the cascade of activated missions is not followed. With `read` and no `judgeOnly` it is
+    /// the write pass, which does what <see cref="ConfirmMissions"/> does and judges only what changed since: the first round uses the read pass's results; a mission it finished objectives of is judged again in the next round
+    /// (what it finished can let an ordered objective after it be met by an earlier event), and so is a mission it activates, in memory against the events the read pass loaded (those from before them are read under the lock).
+    /// The transaction that holds the write lock then does the writes and little judging, not the judging of the account.</summary>
+    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, ConfirmRead? read = null, bool judgeOnly = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -135,16 +156,46 @@ public sealed partial class State
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
-            var events = work.Count == 0 ? new List<Recorded>() : RecordedOf(con, work.Min(r => marks[r.Key].Seen), arrivals: true);
+            var write = read is not null && !judgeOnly;
+            var todo = write ? work.Where(r => !read!.Met.ContainsKey(r.Key) || read.Dirty.Contains(r.Key)).ToList() : work;  // what must be judged now
+            List<Recorded> events = [];
+            if (todo.Count > 0)
+            {
+                var from = todo.Min(r => marks[r.Key].Seen);
+                if (write && from >= read!.From)
+                    events = read.Events;  // the read pass loaded these (the missions judge only the events after their own `Seen`)
+                else
+                {
+                    events = RecordedOf(con, from, arrivals: true);
+                    if (read is not null)
+                        (read.Events, read.From) = (events, from);
+                }
+            }
             foreach (var (id, (_, done)) in work)
             {
                 var (m, mark) = (missions[id], marks[id]);
                 var after = Math.Max(mark.Seen, m.SingleExpedition ? hunt : 0);
-                var met = Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after)
-                    .Where(x => !done.Contains(x.Objective.Id)).ToList();
+                List<(Objective Objective, long At)> met;
+                if (write && read!.Met.TryGetValue(id, out var judged) && !read.Dirty.Contains(id))
+                    met = [.. judged.Where(x => !done.Contains(x.Objective.Id))];  // judged by the read pass, and nothing of it changed since
+                else
+                {
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id))];
+                    if (read is not null)
+                    {
+                        read.Met[id] = met;
+                        read.Dirty.Remove(id);
+                    }
+                }
                 if (met.Count == 0)
                     continue;
+                if (judgeOnly)  // the read pass writes nothing
+                {
+                    confirmed += met.Count;
+                    continue;
+                }
                 (confirmed, again) = (confirmed + met.Count, true);
+                read?.Dirty.Add(id);  // judged again next round: what it finished may let an ordered objective after it be met
                 var finished = done.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
                 Stamp(con, m, met.Select(x => x.Objective));
@@ -185,7 +236,7 @@ public sealed partial class State
         foreach (var account in accounts)
         {
             using var con = Con(account);
-            con.Begin();
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             var (reopened, activated, kept) = RollbackAccount(con, apply);
             notUnderstood += kept;
             if (reopened.Count == 0)

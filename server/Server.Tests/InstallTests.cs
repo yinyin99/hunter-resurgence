@@ -204,6 +204,23 @@ public class InstallTests : IDisposable
     }
 
     [Fact]
+    public void AnAdminCommandsStateLeavesThePhotoNamesAloneAndTheServersStartRenamesThem()  // #1199
+    {
+        var first = LoadState(cfg, new HarTable(), tmp)!;
+        using (var con = first.Store.Open(first.LocalAccount))
+            con.Exec("INSERT INTO photos (id, account_id, photo_type, file) VALUES (5, $a, 2, '5-2.jpg')");  // a name from before the photos' token names
+        string File5()
+        {
+            using var con = first.Store.Open(first.LocalAccount);
+            return (string)con.Scalar("SELECT file FROM photos WHERE account_id = $a AND id = 5")!;
+        }
+        LoadState(cfg, new HarTable(), tmp, upkeep: false);  // an admin command: no photo or avatar migration
+        Assert.Equal("5-2.jpg", File5());
+        LoadState(cfg, new HarTable(), tmp);  // the server's start
+        Assert.NotEqual("5-2.jpg", File5());
+    }
+
+    [Fact]
     public void ABuiltTopDefinitionCarriesItsArmType()
     {
         var state = LoadState(cfg, new HarTable(), tmp)!;

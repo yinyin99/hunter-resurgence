@@ -75,6 +75,13 @@ public sealed class Db : IDisposable
         inTx = true;
     }
 
+    /// <summary>`Begin` for a transaction that writes, `BeginRead` for one that does not: a dry run reads with the second, so it never holds the write lock a player's heartbeat waits for (#1199).</summary>
+    public void Begin(bool writes)
+    {
+        if (writes) Begin();
+        else BeginRead();
+    }
+
     public void Begin()
     {
         if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");

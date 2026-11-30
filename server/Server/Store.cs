@@ -444,12 +444,14 @@ public sealed class Store
     readonly string path;
 
     /// <summary><paramref name="campaign"/>: the counter of the campaign's harvests every connection carries (<see cref="EventCountsTable"/> needs the ammunition rule of the <see cref="State"/>); a store opened without one (an admin tool) leaves `event_counts` as it is.</summary>
-    public Store(string path, ICampaignCount? campaign = null)
+    public Store(string path, ICampaignCount? campaign = null, bool upkeep = true)
     {
         this.path = path;
         Campaign = campaign;
         connectionString = new SqliteConnectionStringBuilder { DataSource = path, Pooling = true }.ToString();
         Migrate();
+        if (upkeep)
+            Upkeep();
     }
 
     /// <summary>A pooled connection for one account (null: only the shared tables, accounts and tokens).</summary>
@@ -506,6 +508,32 @@ public sealed class Store
             con.Commit();
         }
         return new(current.No + 1, now, null);
+    }
+
+    /// <summary>The data passes of every start, each in its own short transaction so that none holds the write lock a player's request waits for (#1199): the schema in <see cref="Migrate"/> is one short
+    /// transaction, these are not part of it. Only the server's start runs them (`serve`: `upkeep`); an admin command opens the store without them.
+    /// The edges that name the old user id of a restored zip or claim are moved to the account that holds it (a claim or restore made before the edges were resolved left them so); driven by those ids,
+    /// not by a scan of the friends table; idempotent. A feeder refilled before the refill rule existed gets its fields from its refill events (<see cref="Feeders.Backfill"/>); it only touches a feeder
+    /// whose last refill is newer than its start time.</summary>
+    void Upkeep()
+    {
+        using var shared = Open();
+        var restored = shared.Rows("SELECT user_id FROM restored_ids UNION SELECT archived_uid FROM claims WHERE state = 'restored'").Select(r => (long)r[0]).ToList();
+        var accounts = shared.Rows("SELECT id FROM accounts").Select(r => (long)r[0]).ToList();
+        foreach (var uid in restored)
+        {
+            using var con = Open();
+            con.Begin();
+            ReconnectFriends(con, uid);
+            con.Commit();
+        }
+        foreach (var id in accounts)
+        {
+            using var con = Open(id);
+            con.Begin();
+            Feeders.Backfill(con);
+            con.Commit();
+        }
     }
 
     /// <summary>A consistent copy of the whole database beside it (`VACUUM INTO`, file name `&lt;db&gt;.bak-&lt;UTC time&gt;`); returns its path.</summary>
@@ -715,13 +743,6 @@ public sealed class Store
             con.Script(Purchases);
             con.Script(RestoredBackfill);
         }
-        // every start: the edges that name the old user id of a restored zip or claim are moved to the account that holds it (a claim or restore made before the edges were resolved left them so);
-        // driven by those ids, not by a scan of the friends table; no schema step, it is idempotent
-        foreach (var row in con.Rows("SELECT user_id FROM restored_ids UNION SELECT archived_uid FROM claims WHERE state = 'restored'"))
-            ReconnectFriends(con, (long)row[0]);
-        // every start: a feeder refilled before the refill rule existed gets its fields from its refill events (Feeders.Backfill); it only touches a feeder whose last refill is newer than its start time, so no schema step and no version
-        foreach (var row in con.Rows("SELECT id FROM accounts"))
-            Feeders.Backfill(con.Sharing((long)row[0]));
         // schema 52 (#929), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above; the release time is written once, by the first start that has the tables
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());

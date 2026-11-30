@@ -369,7 +369,7 @@ public sealed partial class State
         foreach (var recruiter in recruiters)
         {
             using var con = Con(recruiter);
-            con.Begin();
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (IsBanned(con, recruiter)) continue;  // a banned recruiter is paid nothing
             var (counted, linked) = ReferralCounts(con, recruiter);
             foreach (var (kind, tiers, n) in new[] { ("tier", cfg.Tiers, counted), ("discord", cfg.DiscordMilestones, linked) })
