@@ -90,6 +90,31 @@ public class AdminDryRunLockTests : MissionTestBase
         Assert.Equal(toasts, Toasts(later));  // and no toast left behind
     }
 
+    static string Chain(string arrive) =>
+        "{\"missions\": [{\"id\": 11, \"title\": \"Pond\", \"dependencies\": [], \"rewards\": [{\"text\": \"10 gm$\"}], \"objectives\": [{\"id\": 0, \"title\": \"" + arrive + "\"}, {\"id\": 1, \"title\": \"Then harvest a Test Deer\"}]}]}";
+
+    [Fact]
+    public void TestTheRecheckReportsWhatTheStartFinishesWhenARoundLetsAnOrderedObjectiveBeMetByAnEarlierEvent()
+    {
+        // the harvest was made before the place was entered; the first version read neither title, so nothing was finished
+        state = New("recheck-rounds.db", Chain("Zork at the Test Pond"));
+        ActivateAll();
+        Launch(2);
+        Hb(Shot(1));
+        Hb(Enter("TEST_RESERVE_TEST_POND"));
+        Assert.Equal("", Completed());
+        var later = New("recheck-rounds.db", Chain("Arrive at the Test Pond"), upkeep: false);
+        var gm = Gm(later);
+
+        var dry = later.RecheckMissions().ToList();  // round 1 finishes the arrival, round 2 the harvest that is older than it
+        Assert.Contains("mission 11 finishes objectives 0; mission 11 finishes objectives 1 and completes (pays 10 gm$, 0 em$)", dry[0]);  // one entry per round, as the start finishes them
+        Assert.StartsWith("would finish 2 objectives in 1 accounts, complete 1 missions and pay 10 gm$", dry[^1]);
+        Assert.Equal((gm, ""), (Gm(later), Completed(of: later)));  // the dry run wrote nothing
+
+        Assert.Equal(2, later.ConfirmMissions());  // the start does what the dry run reported
+        Assert.Equal((gm + 10, "11"), (Gm(later), Completed(of: later)));
+    }
+
     // the rows the dry run could leave behind (a toast); the concurrent writer's own rows have the body {}
     static long Toasts(State of)
     {
