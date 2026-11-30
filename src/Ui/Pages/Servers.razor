@@ -87,7 +87,7 @@
             }
             @if (s.Password) { <p class="line gap"><Icon Name="lock" /> @L["Servers.PasswordRequired"]</p> }
             @if (s.Event is not null) { <p class="line gap"><span aria-hidden="true">★</span> @L["Event.Mark"]</p> }
-            <LoadoutPicker Loadouts="loadouts" @bind-Value="loadout" Id="preview-loadout" Width="282" />
+            <LoadoutPicker Loadouts="loadouts" @bind-Value="loadout" Id="preview-loadout" />
             @* a game the player may not join shows no map, and one with a password none until the password is entered in the join dialog *@
             @if (s.Joinable && s.Roster.Any(p => p.X is not null && p.Y is not null))
             {

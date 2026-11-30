@@ -3,7 +3,7 @@
 {
     <div class="loadout">
         <label class="label" for="@Id">@L["Launch.Loadout"]</label>
-        <Select Id="@Id" Width="Width" Options="names" Value="@names[Loadouts.ToList().FindIndex(l => l.Id == Value) + 1]" ValueChanged="Pick" />
+        <Select Id="@Id" Width="282" Options="names" Value="@names[Loadouts.ToList().FindIndex(l => l.Id == Value) + 1]" ValueChanged="Pick" />
     </div>
 }
 
@@ -15,7 +15,6 @@
     [Parameter] public int Value { get; set; }
     [Parameter] public EventCallback<int> ValueChanged { get; set; }
     [Parameter] public string Id { get; set; } = "loadout";
-    [Parameter] public int Width { get; set; } = 172;
 
     Task Pick(string name) => ValueChanged.InvokeAsync(Loadouts.FirstOrDefault(l => l.Name == name)?.Id ?? 0);
 }
