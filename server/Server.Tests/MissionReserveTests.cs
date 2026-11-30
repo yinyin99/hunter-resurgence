@@ -67,11 +67,45 @@ public class MissionReserveTests : MissionTestBase
         Assert.Equal(met ? "1" : "", Completed());
     }
 
-    [Fact]
-    public void TestTheRulesPrintListsTheAddedReserveAndATitlesOwnReserveStays()
+    [Theory]
+    [InlineData(2, true)]  // the title's own reserve, not one of the mission's
+    [InlineData(3, false)]  // the mission's reserve does not count beside it
+    public void TestATitleThatNamesAReserveOutsideTheMissionsIsMetInThatReserveOnly(int reserve, bool met)
     {
-        var lines = New("print.db", Catalogue(["Harvest a Test Deer in Test Reserve", "Harvest a Test Deer"], ", \"reserves\": [2, 3]")).MissionCoverage(rules: true).Where(l => l.StartsWith("mission ")).ToList();
-        Assert.Contains("reserve: Test Reserve", lines.Single(l => l.StartsWith("mission 1 objective 0")));
-        Assert.Contains("reserve: ", lines.Single(l => l.StartsWith("mission 2 objective 0")));
+        state = New($"named-{reserve}.db", Catalogue(["Harvest a Test Deer in Test Reserve"], ", \"reserves\": [3]"));
+        ActivateAll();
+        Launch(reserve);
+        Hb(Shot(1));
+        Assert.Equal(met ? "1" : "", Completed());
+    }
+
+    [Theory]
+    [InlineData(2, true)]  // the entry's own reserve
+    [InlineData(3, false)]  // the mission's, which the entry replaced
+    public void TestAnOverriddenRuleThatStatesAReserveCountsInThatReserveOnly(int reserve, bool met)
+    {
+        state = New($"override-own-{reserve}.db", Catalogue(["Harvest a Test Deer with a Test Carbine"], ", \"reserves\": [3]"), rules: Rules(("1/0", "harvest; species: Test Deer; reserve: Test Reserve")));
+        ActivateAll();
+        Launch(reserve);
+        Hb(Shot(1));
+        Assert.Equal(met ? "1" : "", Completed());
+    }
+
+    [Fact]
+    public void TestAHuntWithNoRecordedReserveMeetsNoObjectiveOfAMissionThatListsReserves()
+    {
+        state = New("no-hunt.db", Catalogue(["Harvest a Test Deer", "Spot a Test Deer"], ", \"reserves\": [2]"));
+        ActivateAll();  // no launch: the events happen in a hunt that has no reserve
+        Hb(Shot(1));
+        Hb(Spot(2));
+        Assert.Equal("", Completed());
+    }
+
+    [Fact]
+    public void TestTheRulesPrintListsTheAddedReserveOnceAndATitlesOwnReserveInsteadOfIt()
+    {
+        var lines = New("print.db", Catalogue(["Harvest a Test Deer in Test Reserve", "Harvest a Test Deer"], ", \"reserves\": [3]")).MissionCoverage(rules: true).Where(l => l.StartsWith("mission ")).ToList();
+        Assert.EndsWith("reserve: Test Reserve", lines.Single(l => l.StartsWith("mission 1 objective 0")));  // the title's, once: not the mission's (reserve 3) beside it
+        Assert.Contains("reserve: reserve 3", lines.Single(l => l.StartsWith("mission 2 objective 0")));  // the catalogue names no reserve 3
     }
 }

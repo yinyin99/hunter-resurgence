@@ -20,15 +20,15 @@ public sealed partial class State
     readonly Dictionary<NamedAnimal, long> namedPopulations = [];  // each named animal's population id; objectives that name the same animal share it
 
     /// <summary>The named animal an objective's rule asks for, or null when the server cannot place it and the 1000 m guess stays: not a harvest or a spot, no title place, no single species,
-    /// a coat that is refused or that several coats could be, no single reserve (the rule's, else the mission's), or a place the client reads as none or outside its map.
+    /// a coat that is refused or that several coats could be, no single reserve (the rule's: the title's, else the mission's, <see cref="InReserves"/>), or a place the client reads as none or outside its map.
     /// ponytail: a coat word shared by several coats (`dark`, `piebald`) is not forced, as the species' own id is not known; the operator's file states one (`coat 32`).</summary>
-    NamedAnimal? NamedAnimalOf(Rule rule, long[] missionReserves)
+    NamedAnimal? NamedAnimalOf(Rule rule)
     {
         var tests = rule.Tests ?? [];
         var named = tests.Where(t => t.Check == Check.Named).ToArray();
         var reservesNamed = tests.Where(t => t.Check == Check.Reserve).ToArray();
         var coats = tests.Where(t => t.Check == Check.Coat).ToArray();
-        var reserve = reservesNamed.Length == 1 && reservesNamed[0].Ids!.Count == 1 ? reservesNamed[0].Ids!.Single() : reservesNamed.Length == 0 && missionReserves.Length == 1 ? missionReserves[0] : -1;
+        var reserve = reservesNamed.Length == 1 && reservesNamed[0].Ids!.Count == 1 ? reservesNamed[0].Ids!.Single() : -1;
         if (rule.Unknown || rule.Kind is not (Kind.Harvest or Kind.Spot) || named.Length != 1 || double.IsInfinity(named[0].X) || reserve < 1 || coats.Length > 1 || tests.Any(t => t.Check == Check.NotCoat)
             || rule.Species is not { } speciesId || speciesId >= facts.Animals.Length || coats.Length == 1 && coats[0].Ids!.Count != 1)
             return null;
@@ -45,12 +45,11 @@ public sealed partial class State
     {
         var given = File.Exists(file) ? JsonSerializer.Deserialize<Dictionary<string, long>>(File.ReadAllText(file)) ?? [] : [];
         var changed = false;
-        var ofMission = Arr(G(application, "missions", null)).OfType<JsonObject>().Where(d => TryKey(d["id"], out _)).ToDictionary(d => Py.L(d["id"]), d => Ids(d["reserves"]));
         foreach (var m in missions.Values.OrderBy(m => m.Id))
             for (var i = 0; i < m.Objectives.Length; i++)
             {
                 var o = m.Objectives[i];
-                if (NamedAnimalOf(o.Rule, ofMission.GetValueOrDefault(m.Id, [])) is not { } animal)
+                if (NamedAnimalOf(o.Rule) is not { } animal)
                     continue;
                 if (!namedPopulations.TryGetValue(animal, out var population))
                 {
