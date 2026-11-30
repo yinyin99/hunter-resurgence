@@ -619,6 +619,101 @@ public sealed record JointGuard(string ExeSha256, uint Site, uint Back, uint Ski
 }
 
 /// <summary>
+/// In trophy shot mode, the trophy lodge and the profile photo mode the game shows the hint "Toggle H for help", but the help is toggled by the key bound to "Make sound" (F by default): the letter H is written into the hint's text in every language.
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the start of the game's text lookup (the function that finds a text by the hash of its key) at a routine in a page of the game's memory.
+/// For every other text the routine runs the game's own code unchanged. For this one hint it runs the normal lookup first, so the language the game loaded decides, then looks at the first byte of the text found and hands the game the same sentence
+/// with the letter replaced by the game's own key token for "Make sound" (English and the languages that use the English text, German, Polish, Portuguese of Brazil and Russian), so the game itself shows whatever key the player has bound;
+/// any other text is left as it is. The texts are kept after the routine in a table of their address and length, each followed by a zero byte. Only the table's addresses are absolute; the call to the game's string assignment is relative, computed from the image base and the page, so the routine is built for both.
+/// Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes (#1218).
+/// Not tried in the game.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the start of the game's text lookup: its first 7 bytes (four instructions) are replaced by a jump to the routine and two filler bytes.</param>
+/// <param name="Back">Offset of the instruction after the seven replaced bytes, where the routine jumps back.</param>
+/// <param name="Assign">Offset of the game's string assignment the routine calls to replace the text (its first 11 bytes checked, never changed).</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first is the site's function start (11 bytes: the 7 the routine runs itself and the next instructions), the second the string assignment's start,
+/// the third the only call of the lookup (it passes the game's text lookup object, which owns the tables, in eax and calls the site).</param>
+public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assign, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly HelpHint Known = new(LogLock.Known.ExeSha256, Site: 6959504, Back: 6959511, Assign: 29904, Checks: [
+        (6959504, "51 53 55 8B 6C 24 14 56 8B F0 57"),
+        (29904, "53 8B 5C 24 08 56 57 8B F1 85 DB"),
+        (6959377, "8B C5 E8 78 00 00 00"),
+    ]);
+
+    /// <summary>The replacement texts: the first for the languages that read as English, then German, Polish, Portuguese of Brazil and Russian (the first byte of the loaded text tells which); each carries the token of the "Make sound" key.</summary>
+    public static readonly string[] Texts = [
+        "Toggle {[SETTING_MAKE_SOUND]} for help",
+        "Drücken Sie {[SETTING_MAKE_SOUND]}, um Hilfe zu erhalten",
+        "Naciśnij {[SETTING_MAKE_SOUND]} w celu pomocy",
+        "Aperte {[SETTING_MAKE_SOUND]} para ajuda.",
+        "Для помощи нажмите {[SETTING_MAKE_SOUND]}",
+    ];
+
+    /// <summary>The routine takes the first 118 bytes of the page, then padding to the table of five (address, length) pairs at <see cref="Table"/>, then the texts at <see cref="Strings"/>; <see cref="Size"/> is the whole.</summary>
+    public const int Table = 120, Strings = 160, Size = 404;
+
+    /// <summary>The routine, the table and the texts for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
+    public byte[] Code(uint image, uint page)
+    {
+        List<byte> table = [], texts = [];
+        foreach (var text in Texts)
+        {
+            var bytes = Encoding.UTF8.GetBytes(text);
+            table.AddRange(D(page + Strings + (uint)texts.Count));
+            table.AddRange(D((uint)bytes.Length));
+            texts.AddRange(bytes);
+            texts.Add(0);
+        }
+        return [
+            // cmp [esp+4], the hash of the hint's key; jne to the original's first bytes (offset 106)
+            .. H("817C2404 19453210 0F855C000000"),
+            // the same two arguments again (the text, the key hash), then call the original lookup (offset 106); test al, al; jz to the plain return false (not found)
+            .. H("FF742408 FF742408 E84F000000 84C0 7448"),
+            // ecx = the found text; edx = its characters (in place below a capacity of 16, else through the pointer); edx = their first byte
+            .. H("8B4C2408 8BD1 83791410 7202 8B11 0FB612"),
+            // eax = the table's index of the first byte: T (English), D (German), N (Polish), A (Portuguese), the first byte of the Cyrillic text; any other: return true with the text as found
+            .. H("33C0 80FA54 7418 40 80FA44 7412 40 80FA4E 740C 40 80FA41 7406 40 80FAD0 7513"),
+            // push the entry's length, push its address; call the game's string assignment (it replaces the text in place)
+            .. H("FF34C5"), .. D(page + Table + 4), .. H("FF34C5"), .. D(page + Table), .. H("E8"), .. D(unchecked(image + Assign - (page + 98))),
+            // the return true (also after the assignment), then the return false: both remove the two arguments
+            .. H("B001 C20800 C20800"),
+            // the original's first 7 bytes, then jmp to the rest of the lookup; filler to the table
+            .. H("51 53 55 8B 6C 24 14 E9"), .. D(unchecked(image + Back - (page + 118))), .. H("CCCC"),
+            .. table, .. texts,
+        ];
+    }
+
+    /// <summary>The jump at the site: jmp the page, then two filler bytes.</summary>
+    byte[] Jump(uint image, uint page) => [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("9090")];
+
+    /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        return game.Write(image + Site, Jump(image, page)) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's help hint patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's help hint patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
