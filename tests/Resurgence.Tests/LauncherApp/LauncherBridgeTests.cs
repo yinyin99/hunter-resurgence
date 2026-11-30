@@ -463,6 +463,73 @@ public class LauncherBridgeTests
         Assert.Equal((16010, "nosteam", true, "crash"), (exit.ExitCode, exit.Mode, exit.Early, exit.Cause));
     }
 
+    /// <summary>A bridge whose game never opens a window and runs until the launcher ends it (<paramref name="ended"/> counts the ends); the first <paramref name="quits"/> starts quit at once with 16010.</summary>
+    static LauncherBridge Windowless(Start s, RunHistory history, SteamProbes steam, Func<bool> running, Action<bool> set, List<string> ended, int quits = 0) =>
+        new(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => running(), i =>
+        {
+            s.Started.Add(i);
+            if (s.Started.Count <= quits) return new GameProcess(() => false, () => 16010);
+            set(true);
+            return new GameProcess(() => false, () => running() ? null : 1);
+        }, steam, "123", poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), leftOverWithin: TimeSpan.FromMilliseconds(30), noWindowWithin: TimeSpan.FromMilliseconds(50), history: history,
+        stopClient: (exe, _) => { ended.Add(exe!); set(false); return Task.FromResult(false); });
+
+    [Fact]
+    public async Task AGameStartedWithoutSteamThatNeverOpensAWindowIsEndedAndTheNextStartFindsNoLeftOverCopy()
+    {
+        using var s = new Start();
+        using var temp = new TempDir("resurgence-test-");
+        var history = new RunHistory(Path.Combine(temp.Path, "runs.json"));
+        var alive = false;
+        var ended = new List<string>();
+        var b = Windowless(s, history, new(() => false, () => false, () => true), () => alive, v => alive = v, ended);
+        Assert.True(b.StartGame("srv://x").Ok);
+
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(("nowindow", "nosteam", false), (exit.Cause, exit.Mode, exit.Early));
+        Assert.Equal([s.Exe], ended);
+        var run = Assert.Single(history.Load());
+        Assert.False(run.WindowSeen);
+        Assert.Equal("nowindow", run.Trigger);
+
+        // nothing is left running: the next start is not refused as a left-over copy
+        Assert.False(alive);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(2, s.Started.Count);
+    }
+
+    [Fact]
+    public async Task AWindowlessStartWithoutSteamAfterA16010IsEndedAndNeverStartedAgain()
+    {
+        using var s = new Start();
+        using var temp = new TempDir("resurgence-test-");
+        var alive = false;
+        var ended = new List<string>();
+        var b = Windowless(s, new RunHistory(Path.Combine(temp.Path, "runs.json")), LauncherFakes.Signed, () => alive, v => alive = v, ended, quits: 1);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["steam", "nosteam"], s.Modes);
+
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(("nowindow", "nosteam"), (exit.Cause, exit.Mode));
+        Assert.Equal(["steam", "nosteam"], s.Modes); // no third start
+        Assert.Single(ended);
+    }
+
+    [Fact]
+    public async Task AGameThatShowsItsWindowInTimeIsNotEnded()
+    {
+        using var s = new Start();
+        var ended = new List<string>();
+        var looks = 0;
+        // the window shows at the third look, long before the limit; the game then quits with 0
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return new GameProcess(() => ++looks > 2, () => looks > 80 ? 0 : null); }, new(() => false, () => false, () => true), "123",
+            poll: TimeSpan.FromMilliseconds(1), noWindowWithin: TimeSpan.FromMilliseconds(30), stopClient: (exe, _) => { ended.Add(exe!); return Task.FromResult(false); });
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Empty(ended);
+        Assert.NotEqual("nowindow", exit.Cause);
+    }
+
     [Fact]
     public async Task AGameThatRanLongerThanTheLimitIsNotEarly()
     {

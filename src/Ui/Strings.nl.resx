@@ -1657,6 +1657,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Running" xml:space="preserve"><value>Een andere kopie van het spel draait al. Sluit die af en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Het grafische-instellingenbestand van het spel heeft niet het formaat dat het spel verwacht. Schrijf het opnieuw met de knop hieronder en start het spel daarna opnieuw.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Het spel kon zijn graphics (Direct3D 9) niet instellen. Werk je grafische stuurprogramma bij en controleer of het spel op je hoofdscherm draait. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Het spel opende geen venster, dus de launcher heeft het afgesloten. Werk je grafische stuurprogramma bij, sluit eventuele andere kopieën van het spel en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>

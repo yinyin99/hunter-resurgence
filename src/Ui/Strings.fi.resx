@@ -1657,6 +1657,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Running" xml:space="preserve"><value>Pelistä on jo käynnissä toinen kopio. Sulje se ja käynnistä uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Pelin grafiikka-asetustiedosto ei ole siinä muodossa, jota peli odottaa. Kirjoita se uudelleen alla olevalla painikkeella ja käynnistä peli sitten uudelleen.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Peli ei saanut grafiikkaansa (Direct3D 9) käyttöön. Päivitä näytönohjaimen ajuri ja varmista, että peli toimii päänäytöllä. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Peli ei avannut ikkunaa, joten käynnistin sulki sen. Päivitä näytönohjaimen ajuri, sulje muut pelin kopiot ja käynnistä peli uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>

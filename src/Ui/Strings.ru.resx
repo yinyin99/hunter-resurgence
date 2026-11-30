@@ -1657,6 +1657,7 @@
   <data name="Exit.Running" xml:space="preserve"><value>Другая копия игры уже запущена. Закройте её и запустите игру снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Файл графических настроек игры не в том формате, который ждёт игра. Запишите его заново кнопкой ниже, затем запустите игру снова.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Игре не удалось подготовить графику (Direct3D 9). Обновите драйвер видеокарты и убедитесь, что игра запускается на основном дисплее. Если это повторится, отправьте отчёт о проблеме.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Игра не открыла окно, поэтому лаунчер её закрыл. Обновите драйвер видеокарты, закройте другие копии игры и запустите её снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>

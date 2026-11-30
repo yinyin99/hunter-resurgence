@@ -1657,6 +1657,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.Running" xml:space="preserve"><value>Oyunun başka bir kopyası zaten çalışıyor. Kapatın ve yeniden başlatın. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Oyunun grafik ayarları dosyası, oyunun beklediği biçimde değil. Aşağıdaki düğmeyle yeniden yazın, sonra oyunu yeniden başlatın.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Oyun grafiklerini (Direct3D 9) hazırlayamadı. Ekran kartı sürücünüzü güncelleyin ve oyunun ana ekranınızda çalıştığından emin olun. Yine olursa bir sorun raporu gönderin.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Oyun bir pencere açmadı, bu yüzden başlatıcı onu kapattı. Ekran kartı sürücünüzü güncelleyin, oyunun diğer kopyalarını kapatın ve yeniden başlatın. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Oyun klasöründe yüklenecek bileşen yok: oyunu Steam'de doğrulayın.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>

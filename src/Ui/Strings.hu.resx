@@ -1657,6 +1657,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.Running" xml:space="preserve"><value>A játék egy másik példánya már fut. Zárd be, majd indítsd újra. Ha megismétlődik, küldj hibajelentést.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>A játék grafikai beállítások fájlja nem a játék által várt formátumú. Írd újra az alábbi gombbal, majd indítsd újra a játékot.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>A játék nem tudta előkészíteni a grafikát (Direct3D 9). Frissítsd a videokártya illesztőprogramját, és ellenőrizd, hogy a játék a fő kijelzőn fut. Ha megismétlődik, küldj hibajelentést.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>A játék nem nyitott ablakot, ezért az indító bezárta. Frissítsd a videokártya illesztőprogramját, zárd be a játék többi példányát, és indítsd újra. Ha megismétlődik, küldj hibajelentést.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>

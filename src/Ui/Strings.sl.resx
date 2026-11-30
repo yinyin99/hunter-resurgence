@@ -1657,6 +1657,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.Running" xml:space="preserve"><value>Druga kopija igre že teče. Zaprite jo in znova zaženite. Če se bo ponovilo, pošljite poročilo o težavi.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Datoteka z grafičnimi nastavitvami igre nima oblike, ki jo igra pričakuje. Znova jo zapišite z gumbom spodaj, nato znova zaženite igro.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Igra ni mogla pripraviti grafike (Direct3D 9). Posodobite gonilnik grafične kartice in preverite, da igra teče na glavnem zaslonu. Če se bo ponovilo, pošljite poročilo o težavi.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Igra ni odprla okna, zato jo je zaganjalnik zaprl. Posodobite gonilnik grafične kartice, zaprite vse druge kopije igre in jo znova zaženite. Če se bo ponovilo, pošljite poročilo o težavi.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
