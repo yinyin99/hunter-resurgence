@@ -369,8 +369,7 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotContain("googleapis", page);
         Assert.DoesNotContain("gstatic", page);
         Assert.DoesNotContain("dns-prefetch", page);
-        Assert.Contains("<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;src:url(/static/font/roboto-latin.woff2) format('woff2')}</style><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\">", page);  // the page asked for the one weight, in the place of its link
-        Assert.DoesNotContain("italic", page[..page.IndexOf("</style>", StringComparison.Ordinal)]);
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
         Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
         Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
         Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
@@ -381,8 +380,9 @@ public class ReplayTests : IAsyncLifetime
         Put("static/app/9.9.9/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400,400italic,500,500italic,700,700italic\"><link rel=\"stylesheet\" href=\"//cdnjs.example.test/leaflet.css\" /></head><script src=\"/dist/main.js\"></script>");
         var frame = Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.9/webgui/index.html")).Body);
         Assert.DoesNotContain("googleapis", frame);
-        Assert.StartsWith("<head><style>@font-face{font-family:'Roboto';font-style:normal;font-weight:300 700;src:url(/static/font/roboto-latin.woff2) format('woff2')}"
-            + "@font-face{font-family:'Roboto';font-style:italic;font-weight:400 700;src:url(/static/font/roboto-latin-italic.woff2) format('woff2')}</style><link rel=\"stylesheet\" href=\"//cdnjs.example.test/leaflet.css\" /></head>", frame);
+        Assert.StartsWith("<head><style>@font-face{font-family:'Roboto';font-style:normal;font-weight:300 700;src:url(/static/font/roboto-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}", frame);  // Google's subsets and ranges, upright first
+        Assert.Contains("@font-face{font-family:'Roboto';font-style:italic;font-weight:400 700;src:url(/static/font/roboto-latin-ext-italic.woff2) format('woff2');unicode-range:U+0100-02BA, ", frame);
+        Assert.Contains("}</style><link rel=\"stylesheet\" href=\"//cdnjs.example.test/leaflet.css\" /></head>", frame);
         Assert.Contains("s.src=\"/dist/main.js?t=urls2\"", frame);  // the script rewrite of the same page still applies
         Put("static/app/9.9.8/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>");  // another list of weights: not ours to replace
         Same(("<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>"u8.ToArray(), "mirror"), await own.SendAsync("GET", "game_web.test", "/static/app/9.9.8/webgui/index.html"));
@@ -395,7 +395,10 @@ public class ReplayTests : IAsyncLifetime
     [Fact]
     public async Task TestTheEmbeddedRobotoFilesAreServedWithTheirLicenceOnTheGameWebHostOnly()
     {
-        foreach (var (path, type, start) in new[] { (GameAssets.Regular, "font/woff2", "wOF2"), (GameAssets.Italic, "font/woff2", "wOF2"), (GameAssets.Licence, "text/plain; charset=utf-8", "Copyright 2011 The Roboto Project Authors") })
+        List<(string, string, string)> files = [(GameAssets.Licence, "text/plain; charset=utf-8", "Copyright 2011 The Roboto Project Authors")];
+        foreach (var subset in new[] { "cyrillic-ext", "cyrillic", "latin-ext", "latin" })
+            files.AddRange([(GameAssets.FontPath(subset, false), "font/woff2", "wOF2"), (GameAssets.FontPath(subset, true), "font/woff2", "wOF2")]);
+        foreach (var (path, type, start) in files)
         {
             var reply = await R("GET", "game_web.test", path);
             Assert.Equal(200, reply.Status);
@@ -405,8 +408,8 @@ public class ReplayTests : IAsyncLifetime
             Assert.StartsWith(start, Encoding.UTF8.GetString(reply.Body));
             Assert.Equal("miss", (await R("GET", "static.test", path)).Source);  // the game web host's own path, not the static host's
         }
-        Assert.True((await R("GET", "game_web.test", GameAssets.Regular)).Body.Length > 20000);
-        Assert.Equal("miss", (await R("GET", "game_web.test", "/static/font/roboto-latin.woff")).Source);  // only the three names
+        Assert.True((await R("GET", "game_web.test", GameAssets.FontPath("latin", false))).Body.Length > 20000);
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/static/font/roboto-latin.woff")).Source);  // only the listed names
     }
 
     [Fact]
