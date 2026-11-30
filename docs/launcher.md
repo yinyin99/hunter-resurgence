@@ -232,8 +232,8 @@ Tests: `GameConnectTests` (the result through the three pointers and its names, 
 | the in-game browser (Chromium 144) | `www.google.com`, `safebrowsing.googleapis.com`, `update.googleapis.com`, `clients2.google.com`, `content-autofill.googleapis.com`, `android.clients.google.com`; `dns.google` when the PC's DNS server is Google's (DNS over HTTPS) | built into the browser; whether switches on the game's command line turn them off is an open experiment (#1132) |
 | the in-game browser | `a.nel.cloudflare.com` (network error reports) | sent while Cloudflare's NEL setting of the zone is on; off in the zone's Network settings |
 | a link clicked in a page | the original publisher's forum, support, news and sign-up hosts | only on a click |
-| the publisher's recorded news and challenge pictures | the original photo host | the pictures need a source; no player's picture is among them |
-| the game's crash reporter | the original third-party crash service | off for a direct start without the hosts block (`-nosentry`, above) |
+| the splash (news) and challenge pictures of the recorded replies | the original photo host | the pictures need a source; a restored player's own gallery photos are stored by the server, and no recorded reply names another player's photo |
+| the game's crash reporter | the original third-party crash service | off only for a direct start on a PC without the hosts block (`-nosentry`, above); with the block its reports go to the community server through the forwarder |
 | Windows | Microsoft's error reporting host, after the known helper-process crash at start and exit | Windows' own |
 
 No longer contacted: Google Fonts (the server serves Roboto), the public CDN `cdnjs.cloudflare.com` (the lodge editor's map style sheet and its pictures are the server's own), Cloudflare's bot-detection script (`no-transform` on the direct host's HTML), the original avatar host (the server answers those addresses and the in-game script no longer rewrites them to it). The player-facing list is "What the game contacts" on the website's "Your data" page.
