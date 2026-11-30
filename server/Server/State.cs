@@ -998,6 +998,16 @@ public sealed partial class State
     public void CreateAccount(long id, string handle, string? steamId64 = null) =>
         Store.CreateAccount(id, handle, NewAccount(id, handle), steamId64, con => Seed(con, start, ReferenceEquals(start, connect) ? skillList : null), facts.StartVersion());
 
+    /// <summary>Give the account back a new account's profile, inside the caller's transaction on the account's own Db (an operator's revoke of a restore): the profile rows go as before a restore
+    /// (<see cref="PlayerRows.ClearModel"/>), the start kit, wallet and skills are written as <see cref="CreateAccount"/> writes them, and its `account` object is a new account's under `handle`.
+    /// Hunts, kills, harvests, photos taken here, messages and tokens stay.</summary>
+    public void ResetToStart(Db con, long id, string handle)
+    {
+        PlayerRows.ClearModel(con);
+        Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
+        con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);
+    }
+
     /// <summary>The item catalogue a restore reads units by (the Application/application reply); null without one.</summary>
     public Restore.IItemCatalogue? Catalogue => items.Count == 0 ? null : new ItemCatalogue(items, avatars);
 

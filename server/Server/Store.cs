@@ -201,7 +201,7 @@ public sealed class Store
               AND NOT EXISTS (SELECT 1 FROM wallet_log w, json_each(w.item_ids) j WHERE w.account_id = i.account_id AND w.amount < 0 AND j.value = i.item_id);
         """;
 
-    // the claims of the operator's archive (docs/server.md#archive-claims): one row per account, ever (state waiting, restored or rejected); several accounts may
+    // the claims of the operator's archive (docs/server.md#archive-claims): one row per account, ever (state waiting, restored, rejected or revoked: the operator took a restore back, `admin revoke`); several accounts may
     // name the same archived user id (the later ones wait for the operator). claim_lookups counts an account's lookups per UTC day (the day number since 1970)
     // keep_handle: the player chose to keep the account's own name
     const string ClaimTables = """

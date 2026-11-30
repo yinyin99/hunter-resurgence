@@ -255,4 +255,97 @@ public sealed class Claims(State state, Archive archive, string dataDir)
             return true;
         }
     }
+
+    /// <summary>What <see cref="Revoke"/> found or did. Status 200 (not refused), 404 (no such account) or 409 (refused: Message says why). Applied: the database was written. Counts: what the revoke removes
+    /// (items, trophies, lodges, achievements, extras (saved replies), gallery (restored pictures), friends (edges), restoredIds) and what the account did since the restore (huntsSinceRestore, eventsSinceRestore);
+    /// with `delete` also what goes with the account (hunts, harvests, kills, photos taken here). Present whenever the account has a restore, also for a refusal and a dry run.</summary>
+    public sealed record Revocation(int Status, bool Applied, string Message, Dictionary<string, long> Counts);
+
+    /// <summary>The operator's revoke of a wrong restore (an archive claim or a restored backup zip): the account starts over with the starting profile, and the archived profile (and the zip's user id) is free again;
+    /// or, with `delete`, the account is deleted as `POST /account/delete` does (`uploads`). Nothing is written without `apply`; an account that has played since the restore is refused without `force`.
+    /// Without `delete`: the profile rows, the restored gallery and the account's friend edges (the restore's cannot be told from the others) go, the start kit, wallet and skills are written as for a new account, the `restored_ids` rows go,
+    /// the claim row becomes `revoked` with the reason, the player gets the reason in the inbox, and a name the restore gave the account (the archived handle) is replaced by `user-&lt;id&gt;`. Hunts, kills and the photos taken here stay.
+    /// The boards read the `bests` table, which the same transaction makes again. A backup zip that gave the account its user id is not undone here: Status 409, `delete` it.</summary>
+    public Revocation Revoke(long account, bool delete, bool force, bool apply, string? reason, Uploads uploads)
+    {
+        reason = reason?.Trim() ?? "";
+        lock (decide)
+        {
+            if (!Store.AccountExists(account)) return new(404, false, $"No account {account}.", new());
+            OwnClaim? claim;
+            List<(long Uid, long Ts)> ids;
+            using (var con = Store.Open())
+            {
+                claim = con.Rows("SELECT state, handle, COALESCE(decided_ts, ts) FROM claims WHERE account_id = ?", account).Select(r => new OwnClaim((string)r[0], (string)r[1], (long)r[2])).SingleOrDefault();
+                ids = [.. con.Rows("SELECT user_id, ts FROM restored_ids WHERE account_id = ?", account).Select(r => ((long)r[0], (long)r[1]))];
+            }
+            var restoredClaim = claim is { State: "restored" };
+            if (!restoredClaim && ids.Count == 0)
+                return new(409, false, claim is { State: "revoked" } ? "The restore of this account was revoked already." : "This account has no restore to revoke.", new());
+            if (!delete && ids.Any(i => i.Uid == account))
+                return new(409, false, $"The user id {account} of this account is the one a backup restored onto it, so it cannot be freed: delete the account (--delete) instead.", new());
+            var since = Math.Max(restoredClaim ? claim!.Ts : 0, ids.Select(i => i.Ts).DefaultIfEmpty(0).Max());
+            var handle = Store.HandleOf(account)!;
+            var counts = new Dictionary<string, long>();
+            List<string> given;  // the names a restore gave the account: the claim's archived handle and the handle of each restored backup that was taken
+            using (var mine = Store.Open(account))
+            {
+                long N(string sql, params object[] args) => (long)mine.Scalar(sql, args)!;
+                counts["items"] = N("SELECT COUNT(*) FROM items WHERE account_id = $a");
+                counts["trophies"] = N("SELECT COUNT(*) FROM trophies WHERE account_id = $a");
+                counts["lodges"] = N("SELECT COUNT(*) FROM lodges WHERE account_id = $a");
+                counts["achievements"] = N("SELECT COUNT(*) FROM achievements WHERE account_id = $a");
+                counts["extras"] = N("SELECT COUNT(*) FROM extras WHERE account_id = $a");
+                counts["gallery"] = N("SELECT COUNT(*) FROM photos WHERE account_id = $a AND saved IS NOT NULL");
+                counts["friends"] = N("SELECT COUNT(*) FROM friends WHERE account_id = ?1 OR other_id = ?1", account);
+                counts["restoredIds"] = ids.Count;
+                counts["huntsSinceRestore"] = N("SELECT COUNT(*) FROM expeditions WHERE account_id = $a AND start_ts >= ?", since);
+                counts["eventsSinceRestore"] = N("SELECT COUNT(*) FROM events WHERE account_id = $a AND ts >= ?", since);
+                if (delete)
+                {
+                    counts["hunts"] = N("SELECT COUNT(*) FROM expeditions WHERE account_id = $a");
+                    counts["harvests"] = N("SELECT COUNT(*) FROM harvests WHERE account_id = $a");
+                    counts["kills"] = N("SELECT COUNT(*) FROM kills WHERE account_id = $a");
+                    counts["photos"] = N("SELECT COUNT(*) FROM photos WHERE account_id = $a AND saved IS NULL");
+                }
+                given = [.. mine.Rows("SELECT handle FROM upload_results WHERE account_id = $a AND kind = 'restored' AND handle_kept = 0").Select(r => (string)r[0])];
+            }
+            if (restoredClaim) given.Add(claim!.Handle);
+            var played = counts["huntsSinceRestore"] + counts["eventsSinceRestore"] > 0;
+            if (played && !force)
+                return new(409, false, $"The account has played since the restore ({counts["huntsSinceRestore"]} hunts, {counts["eventsSinceRestore"]} events): add --force to revoke anyway and lose what the counts show.", counts);
+            if (!apply)
+                return new(200, false, $"Dry run: nothing was written. Add --apply to {(delete ? "delete the account" : "revoke the restore")}.", counts);
+            if (delete)
+            {
+                uploads.Delete(account);
+                return new(200, true, $"Deleted account {account}. Its Steam id can claim again after {CooldownHours} hours.", counts);
+            }
+            var named = given.Contains(handle, StringComparer.OrdinalIgnoreCase) ? $"user-{account}" : handle;
+            if (named != handle && Store.AccountByHandle(named) is not null) named += $"-{Store.Now()}";
+            var text = "The operator took back the old profile restored onto your account: it is back to the starting profile."
+                       + (named != handle ? $" Your name is now {named}." : "") + (reason == "" ? "" : $" Reason: {reason}");
+            State.Unpacking pictures;
+            using (var con = Store.Open(account))
+            {
+                con.Begin();
+                var before = State.ScoreOf(con, account);
+                state.ResetToStart(con, account, named);
+                pictures = state.DropRestoredPictures(con);
+                con.Exec("DELETE FROM restore_audit WHERE account_id = $a");
+                con.Exec("DELETE FROM upload_results WHERE account_id = $a AND kind = 'restored'");
+                con.Exec("DELETE FROM restored_ids WHERE account_id = ?", account);
+                con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", account);
+                con.Exec("UPDATE claims SET state = 'revoked', decided_ts = ?, note = ? WHERE account_id = ? AND state = 'restored'", Store.Now(), reason, account);
+                Uploads.Notify(con, text);
+                Aggregates.Rebuild(con, account);
+                state.HunterscoreIn(con, account, true, before);
+                con.Commit();
+            }
+            state.Unpack(account, null, null, pictures);
+            if (state.Online) state.BackfillLodges(account);
+            return new(200, true, $"Revoked: account {account} is back to the starting profile"
+                                  + (restoredClaim ? $" and the archived profile {claim!.Handle} is free" : "") + (ids.Count > 0 ? $", user id {string.Join(", ", ids.Select(i => i.Uid))} is free" : "") + ".", counts);
+        }
+    }
 }
