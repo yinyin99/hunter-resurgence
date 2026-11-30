@@ -31,7 +31,7 @@ static class SteamOption
     {
         try
         {
-            if (backup && !File.Exists(vdf + BackupSuffix)) File.Copy(vdf, vdf + BackupSuffix);
+            if (backup && !File.Exists(vdf + BackupSuffix)) File.WriteAllBytes(vdf + BackupSuffix, FileSwap.ReadAll(vdf));
             FileSwap.Replace(vdf, Utf8.GetBytes(text));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { FileSwap.Failed(log, vdf, e); throw; } // the dialog says so; the log keeps the cause
