@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Запустить без Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Запущено без Steam: достижения Steam в этом сеансе отключены.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую: она запускается снова со старой настройкой подключения.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Начало охоты может занять до 30 секунд, пока игра ищет ваш роутер. Окно может не отвечать: подождите.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>НАЙТИ МНОГОПОЛЬЗОВАТЕЛЬСКУЮ ИГРУ</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Найти игру или хост...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Очистить</value></data>
@@ -1658,6 +1659,7 @@
   <data name="Exit.Settings" xml:space="preserve"><value>Файл графических настроек игры не в том формате, который ждёт игра. Запишите его заново кнопкой ниже, затем запустите игру снова.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Игре не удалось подготовить графику (Direct3D 9). Обновите драйвер видеокарты и убедитесь, что игра запускается на основном дисплее. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Игра не открыла окно, поэтому лаунчер её закрыл. Обновите драйвер видеокарты, закройте другие копии игры и запустите её снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Игра была закрыта во время начала охоты. Это может занять до 30 секунд, пока игра ищет ваш роутер, и её окно может не отвечать. Запустите игру снова и подождите.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>

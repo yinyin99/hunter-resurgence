@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starta utan Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startat utan Steam: Steam-prestationer är avstängda under den här sessionen.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Spelet kunde inte ansluta direkt till servern: det startar igen med den gamla anslutningsinställningen.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Det kan ta upp till 30 sekunder att starta en jakt medan spelet letar efter din router. Fönstret svarar kanske inte: vänta.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>HITTA ETT FLERSPELARSPEL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Hitta ett spel eller en värd...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Rensa</value></data>
@@ -1658,6 +1659,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.Settings" xml:space="preserve"><value>Spelets grafikinställningsfil har inte det format som spelet förväntar sig. Skriv den igen med knappen nedan och starta sedan spelet igen.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Spelet kunde inte ställa in sin grafik (Direct3D 9). Uppdatera grafikdrivrutinen och kontrollera att spelet körs på din huvudskärm. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spelet öppnade inget fönster, så startprogrammet avslutade det. Uppdatera grafikdrivrutinen, stäng alla andra kopior av spelet och starta igen. Om det händer igen, skicka en problemrapport.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Spelet stängdes medan jakten startade. Det kan ta upp till 30 sekunder medan spelet letar efter din router, och fönstret svarar kanske inte. Starta igen och vänta.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spelmappen har inga komponenter att installera: verifiera spelet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>

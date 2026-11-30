@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Spustit bez Steamu</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Spuštěno bez Steamu: úspěchy Steamu jsou pro tuto relaci vypnuté.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Hra se nemohla připojit k serveru přímo: spouští se znovu se starým nastavením připojení.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Spuštění lovu může trvat až 30 sekund, než hra vyhledá váš router. Okno hry nemusí reagovat: prosím počkejte.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>VYHLEDAT HRU S OSTATNÍMI</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Najít hru nebo hostitele...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Vymazat</value></data>
@@ -1658,6 +1659,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.Settings" xml:space="preserve"><value>Soubor s grafickým nastavením hry nemá formát, který hra očekává. Zapište jej znovu tlačítkem níže a pak spusťte hru znovu.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Hra nemohla připravit grafiku (Direct3D 9). Aktualizujte ovladač grafické karty a ověřte, že hra běží na hlavním displeji. Pokud se to bude opakovat, odešlete hlášení o problému.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Hra neotevřela okno, a proto ji launcher ukončil. Aktualizujte ovladač grafické karty, zavřete všechny další kopie hry a spusťte ji znovu. Pokud se to bude opakovat, odešlete hlášení o problému.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Hra byla zavřena během spouštění lovu. To může trvat až 30 sekund, než hra vyhledá váš router, a její okno nemusí reagovat. Spusťte hru znovu a počkejte.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Složka hry neobsahuje žádné součásti k instalaci: ověřte hru ve Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Hotovo</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spouštět hru přes Steam</value></data>

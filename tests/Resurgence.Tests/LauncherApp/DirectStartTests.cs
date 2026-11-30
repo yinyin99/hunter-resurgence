@@ -546,6 +546,36 @@ public class DirectStartTests
         Assert.Null(b.StartNote);
     }
 
+    // #1217: the game looks for the router in CGameStateNetworkStartup (up to ~30 s, the window not responding) and the player closes it there
+    const string Searching = "12:00:02.000\tCGameStateInit::OnExit()\n12:00:02.000\tCGameStateNetworkStartup::OnEnter()\n12:00:02.010\tFindFirstFreePort port: 32303\n";
+    const string Searched = Searching + "12:00:08.000\tUPNP_GetValidIGD\n12:00:08.010\tCGameStateNetworkStartup::OnExit()\n12:00:08.010\tCGameStateLoad::OnEnter() - substate 0\n";
+
+    [Fact]
+    public void ARunIsInNetworkStartupWhenItEnteredTheStateAndNeverLeftIt()
+    {
+        Assert.True(GameLog.InNetworkStartup(Netlog(200) + Searching)); // closed during the search: the search's own lines are not written yet
+        Assert.True(GameLog.InNetworkStartup(Netlog(200) + Searching + "12:00:08.000\tUPNP_GetValidIGD\n12:00:08.100\tWM_CLOSE\n")); // closed while it waits for the punch-through server
+        Assert.False(GameLog.InNetworkStartup(Netlog(200) + Searched));
+        Assert.False(GameLog.InNetworkStartup(Netlog(200) + Searched + Hunted));
+        Assert.False(GameLog.InNetworkStartup(Netlog(200))); // closed before the state
+    }
+
+    [Theory]
+    [InlineData(Searching, 0, true, true)] // closed
+    [InlineData(Searching, -805306369, true, true)] // Windows ended the game that did not respond (AppHang)
+    [InlineData(Searching, 0, false, true)] // closed after the early window
+    [InlineData(Searched, 0, true, false)] // left the state: the router search is not what it waited for
+    [InlineData(Searching, 16002, true, false)] // the game's own code names its cause
+    public async Task AGameClosedInNetworkStartupNamesTheRouterSearch(string tail, int code, bool early, bool router)
+    {
+        using var pc = new Pc();
+        pc.Direct = () => pc.Session(200, code, tail);
+        var b = pc.Bridge(earlyWithin: early ? null : TimeSpan.Zero);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync())!;
+        Assert.Equal((early, router), (exit.Early, exit.Router));
+    }
+
     [Fact]
     public async Task AConnectedSessionIsNotMarked()
     {

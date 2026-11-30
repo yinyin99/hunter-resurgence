@@ -479,7 +479,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 }
                 var early = !windowless && code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
                 var cause = windowless ? "nowindow" : code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
-                var ahead = early && code == 0 ? clock?.Ahead : null;
+                // the game closed while it looked for the router (#1217): the netlog is the evidence, so it wins over the clock and the display warning; a game the watch ended (no window) never is
+                var router = !windowless && code is not null && elapsed < TimeSpan.FromSeconds(60) && cause is null or "closed" or "crash" && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
+                var ahead = early && code == 0 && !router ? clock?.Ahead : null;
                 // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
                 var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
                 if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
@@ -490,7 +492,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 });
                 // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock; the graphics codes keep it (a main adapter with no screen is what fails 16011)
                 var warned = Interlocked.Exchange(ref displayWarning, null);
-                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null ? warned : null, directOutcome);
+                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, directOutcome, router);
             }
             finally { game?.Dispose(); }
         }

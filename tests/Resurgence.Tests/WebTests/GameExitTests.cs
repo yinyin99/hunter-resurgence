@@ -190,6 +190,24 @@ public sealed class GameExitTests : UiContext
         Assert.Single(cut.FindAll(".btn-primary"));  // one primary action: the cause's, or OK when there is none
     }
 
+    // #1217: the game closed while it looked for the router
+    [Theory]
+    [InlineData(true, "The game closed right away")]
+    [InlineData(false, "The game stopped.")]
+    public void AGameClosedWhileItLookedForTheRouterSaysSoAndOffersTheReport(bool early, string title)
+    {
+        Use(null);
+        var exit = new GameExit(0, early ? 12 : 25, "steam", early, early ? "closed" : null, Router: true);
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameEnded(exit);
+        Assert.Equal(typeof(GameExitDialog), modal.Type); // after the early window too
+
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
+        Assert.Equal(title, cut.Find("h2").TextContent);
+        Assert.Contains("up to 30 seconds while the game looks for your router", cut.Find(".message").TextContent);
+        Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+    }
+
     [Fact]
     public void BlockedPointsToWindowsSecurity()
     {

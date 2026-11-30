@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Iniciar sem o Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Iniciado sem o Steam: as conquistas do Steam estão desativadas nesta sessão.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor: ele inicia de novo com a configuração de conexão antiga.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Iniciar uma caçada pode levar até 30 segundos enquanto o jogo procura o seu roteador. A janela pode não responder: aguarde.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>PROCURAR UM JOGO MULTIPLAYER</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Procurar um jogo ou servidor…</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Limpar</value></data>
@@ -1658,6 +1659,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.Settings" xml:space="preserve"><value>O arquivo de configurações gráficas do jogo não está no formato que o jogo espera. Grave-o de novo com o botão abaixo e depois inicie o jogo de novo.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>O jogo não conseguiu preparar seus gráficos (Direct3D 9). Atualize o driver da placa de vídeo e confirme que o jogo roda na tela principal. Se acontecer de novo, envie um relatório do problema.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>O jogo não abriu nenhuma janela, então o launcher o encerrou. Atualize o driver da placa de vídeo, feche qualquer outra cópia do jogo e inicie de novo. Se acontecer de novo, envie um relatório do problema.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>O jogo foi fechado enquanto iniciava a caçada. Isso pode levar até 30 segundos enquanto o jogo procura o seu roteador, e a janela pode não responder. Inicie de novo e aguarde.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo na Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>

@@ -30,9 +30,10 @@ public sealed class SteamStartTests : UiContext
 
         cut.Find("#start-without-steam").Click();
         Assert.True((await start).Ok);
-        cut.WaitForAssertion(() => Assert.Equal("Started without Steam: Steam achievements are off for this session.", cut.Find("#no-steam-note").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("Started without Steam: Steam achievements are off for this session.", cut.Find("#no-steam-note .text").TextContent));
         Assert.Empty(cut.FindAll("#start-without-steam"));
         Assert.Equal("nosteam", bridge.LastStartMode);
+        Assert.NotEmpty(cut.FindAll("#router-hint")); // under the Steam line
     }
 
     [Fact]
@@ -73,18 +74,19 @@ public sealed class SteamStartTests : UiContext
         var cut = Render<SteamStart>();
         Assert.True(bridge.StartGame("x").Ok);
         Assert.False(bridge.WaitingForSteam);
-        cut.WaitForAssertion(() => Assert.Equal("Started without Steam: Steam achievements are off for this session.", cut.Find("#no-steam-note").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("Started without Steam: Steam achievements are off for this session.", cut.Find("#no-steam-note .text").TextContent));
     }
 
     [Fact]
-    public void AStartWithSteamSaysNothing()
+    public void AStartWithSteamOnlyHintsThatTheRouterSearchTakesTime()
     {
         var bridge = Use(null);
         var cut = Render<SteamStart>();
         Assert.Empty(cut.FindAll(".steam-start"));
         Assert.True(bridge.StartGame("x").Ok);
         Assert.Equal("steam", bridge.LastStartMode);
-        Assert.Empty(cut.FindAll(".steam-start"));
+        cut.WaitForAssertion(() => Assert.Equal("Starting a hunt can take up to 30 seconds while the game looks for your router. Its window may not respond: please wait.", cut.Find("#router-hint").TextContent));
+        Assert.Single(cut.FindAll("#no-steam-note .text")); // no Steam line besides it
     }
 
     [Fact]
@@ -94,7 +96,7 @@ public sealed class SteamStartTests : UiContext
         var cut = Render<SteamStart>();
         Assert.True(bridge.StartGame("x").Ok);
         Assert.Equal("steam", bridge.LastStartMode); // a start with Steam: only the direct connection's note
-        cut.WaitForAssertion(() => Assert.Equal("The game could not connect to the server directly: it starts again with the old connection setup.", cut.Find("#no-steam-note").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("The game could not connect to the server directly: it starts again with the old connection setup.", cut.Find("#no-steam-note .text").TextContent));
     }
 
     [Fact]

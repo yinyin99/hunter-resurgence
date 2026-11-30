@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Lancer sans Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Lancé sans Steam : les succès Steam sont désactivés pour cette session.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Le jeu n’a pas pu se connecter directement au serveur : il redémarre avec l’ancienne configuration de connexion.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Démarrer une chasse peut prendre jusqu'à 30 secondes pendant que le jeu cherche votre routeur. Sa fenêtre peut ne pas répondre : patientez.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>TROUVER UNE PARTIE MULTIJOUEUR</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Trouver une partie ou un joueur…</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Effacer</value></data>
@@ -1658,6 +1659,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.Settings" xml:space="preserve"><value>Le fichier des réglages graphiques du jeu n'a pas le format que le jeu attend. Écrivez-le à nouveau avec le bouton ci-dessous, puis relancez le jeu.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Le jeu n'a pas pu initialiser ses graphismes (Direct3D 9). Mettez à jour votre pilote graphique et vérifiez que le jeu s'exécute sur votre écran principal. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Le jeu n'a ouvert aucune fenêtre, le lanceur l'a donc fermé. Mettez à jour votre pilote graphique, fermez toute autre copie du jeu et relancez-le. Si cela se reproduit, envoyez un rapport de problème.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Le jeu a été fermé pendant le démarrage de la chasse. Cela peut prendre jusqu'à 30 secondes pendant que le jeu cherche votre routeur, et sa fenêtre peut ne pas répondre. Relancez et patientez.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>

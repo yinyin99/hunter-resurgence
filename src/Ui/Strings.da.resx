@@ -262,6 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start uden Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startet uden Steam: Steam-præstationer er slået fra i denne session.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren: det starter igen med den gamle forbindelsesopsætning.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Det kan tage op til 30 sekunder at starte en jagt, mens spillet leder efter din router. Vinduet svarer måske ikke: vent venligst.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>FIND ET MULTIPLAYER-SPIL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Find et spil eller en vært...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Ryd</value></data>
@@ -1658,6 +1659,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.Settings" xml:space="preserve"><value>Spillets grafikindstillingsfil har ikke det format, spillet forventer. Skriv den igen med knappen nedenfor, og start så spillet igen.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sætte sin grafik op (Direct3D 9). Opdater din grafikdriver, og sørg for, at spillet kører på din hovedskærm. Hvis det sker igen, så send en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spillet åbnede ikke et vindue, så launcheren afsluttede det. Opdater din grafikdriver, luk eventuelle andre kopier af spillet, og start igen. Hvis det sker igen, så send en problemrapport.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Spillet blev lukket, mens jagten startede. Det kan tage op til 30 sekunder, mens spillet leder efter din router, og vinduet svarer måske ikke. Start igen og vent.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spilmappen har ingen komponenter at installere: bekræft spillets filer i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Færdig</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
