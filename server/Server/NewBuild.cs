@@ -1,10 +1,12 @@
 // The current client build talks to one host (the web host), with lower-case paths and JSON request bodies. This turns such
 // a request into the one the handlers know, before routing: the RPC calls go to the game server's host and path, every other
 // /v1/ call to the API host with the path in the case the handlers use and the JSON body as a form. Nothing else changes: the
-// old build's requests are not touched, and the handlers, the replay scope and the recordings see one kind of request.
+// old build's requests are not touched, and the handlers, the replay scope and the recordings see one kind of request. The crash
+// reporter's uploads that arrive here (a direct start's game) go to the crash host's sink.
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace Resurgence.Server;
@@ -19,6 +21,9 @@ public static class NewBuild
     /// <summary>The canonical case of an API path: a handler's, else one the operator's recordings hold, else as sent.</summary>
     public static string Canonical(Replay.Game game, string path) =>
         Known.TryGetValue(path, out var known) ? known : game.RecordedApiPaths.TryGetValue(path, out var recorded) ? recorded : path;
+
+    /// <summary>The crash reporter's upload path (`/api/&lt;project&gt;/envelope/`): on the game web host (the direct host's requests) it is the crash host's.</summary>
+    static readonly Regex Envelope = new(@"\A/api/[0-9]{1,9}/envelope/\z", RegexOptions.ECMAScript);
 
     /// <summary>Where the game web host's request for this path is answered: the host and path the handlers know and whether its
     /// JSON body becomes a form; null: it stays as it is (the pages, the mirror, the launcher's ping).</summary>
@@ -40,6 +45,11 @@ public static class NewBuild
         var target = feature.RawTarget;
         var q = target.IndexOf('?');
         var (path, query) = q < 0 ? (target, "") : (target[..q], target[q..]);
+        if (HttpMethods.IsPost(ctx.Request.Method) && Envelope.IsMatch(path))
+        {
+            ctx.Request.Host = new HostString(game.CrashHost);  // the sink's route (GameApi.MapGame); the path and body stay as sent
+            return;
+        }
         if (Map(path, game.Gs, game.Api, p => Canonical(game, p)) is not { } mapped) return;
         var (host, to, form) = mapped;
         if (form && !HttpMethods.IsPut(ctx.Request.Method)) await JsonBodyToForm(ctx.Request);  // the forms are the old POSTs'; a PUT body (a lodge edit) stays JSON
