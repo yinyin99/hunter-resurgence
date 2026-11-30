@@ -24,6 +24,32 @@ public class SteamOptionTests
         return (vdf, prefs, () => prefs.Save(prefsPath), prefsPath);
     }
 
+    // #1149: Steam, an antivirus scan or the indexer may hold localconfig.vdf open while the option is written
+    [Fact]
+    public void TheOptionIsKeptWhileAReaderHoldsTheFileOpen()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var (vdf, prefs, save, _) = Setup(temp, Vdf(Pair("-mine")));
+        using (FileSwap.OpenRead(vdf)) SteamOption.Set(vdf, Id, Line, prefs, save);
+        Assert.Equal(Line, SteamOption.Current(vdf, Id));
+        using (FileSwap.OpenRead(vdf)) SteamOption.Restore(Id, prefs, save);
+        Assert.Equal("-mine", SteamOption.Current(vdf, Id));
+    }
+
+    [Fact]
+    public void AFailedWriteIsLoggedOnceAndReachesTheCaller()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var (vdf, prefs, save, _) = Setup(temp, Vdf(Pair("-mine")));
+        var log = new LauncherLog(Path.Combine(temp.Path, "launcher.log"));
+        using (new FileStream(vdf, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Throws<IOException>(() => SteamOption.Set(vdf, Id, Line, prefs, save, log.CreateLogger("Resurgence.Launcher.Test"))); // the dialog turns it into its message
+            Assert.Throws<IOException>(() => SteamOption.Set(vdf, Id, Line, prefs, save, log.CreateLogger("Resurgence.Launcher.Test")));
+        }
+        Assert.Single(File.ReadAllLines(log.FilePath), l => l.Contains("localconfig.vdf was not saved"));
+    }
+
     [Fact]
     public void TheStableExeIsTheRootsTitledExeNotUpdateOrCurrent()
     {

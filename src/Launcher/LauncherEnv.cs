@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Reflection;
 using System.Windows;
+using Microsoft.Extensions.Logging;
 using Resurgence.Services;
 using Microsoft.Win32;
 
@@ -24,8 +25,12 @@ public sealed class LauncherEnv
         (typeof(LauncherEnv).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0").Split('+')[0];
     public string Version => AppVersion;
 
-    public LauncherEnv(string? prefsPath = null)
+    /// <summary>Where a failed save of launcher.json or of Steam's option file is logged.</summary>
+    internal ILogger Log { get; }
+
+    public LauncherEnv(string? prefsPath = null, LauncherLog? log = null)
     {
+        Log = (log ?? LauncherLog.Default).CreateLogger(typeof(LauncherEnv).FullName!);
         PrefsPath = prefsPath ?? Prefs.DefaultPath;
         Prefs = Prefs.Load(PrefsPath);
         Detect();
@@ -83,7 +88,7 @@ public sealed class LauncherEnv
     public void Save()
     {
         try { Prefs.Save(PrefsPath); SaveFailed = false; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SaveFailed = true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SaveFailed = true; FileSwap.Failed(Log, PrefsPath, e); }
     }
 
     /// <summary>The folder the player picked, or null when cancelled; whether it holds the game is up to the caller.</summary>

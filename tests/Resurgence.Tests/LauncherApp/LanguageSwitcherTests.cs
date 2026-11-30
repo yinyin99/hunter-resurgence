@@ -40,6 +40,33 @@ public class LanguageSwitcherTests
         finally { (CultureInfo.DefaultThreadCurrentCulture, CultureInfo.DefaultThreadCurrentUICulture) = (culture, ui); }
     }
 
+    // #1149
+    [Fact]
+    public void SetKeepsTheChoiceWhileAReaderHoldsTheFileAndLogsOnceWhenTheSaveFails()
+    {
+        var (culture, ui) = (CultureInfo.DefaultThreadCurrentCulture, CultureInfo.DefaultThreadCurrentUICulture);
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        var log = new LauncherLog(Path.Combine(temp.Path, "launcher.log"));
+        try
+        {
+            new Prefs { Language = "en" }.Save(path);
+            var nav = new FakeNav();
+            var switcher = new LauncherLanguageSwitcher(new LauncherEnv(path, log), nav);
+            using (FileSwap.OpenRead(path)) switcher.Set("fr");
+            Assert.Equal("fr", Prefs.Load(path).Language);
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                switcher.Set("de"); // not saved: logged, nothing thrown into the page, the page still reloads in the new language
+                switcher.Set("es");
+            }
+            Assert.Equal("fr", Prefs.Load(path).Language);
+            Assert.Equal(3, nav.Navigations.Count);
+            Assert.Single(File.ReadAllLines(log.FilePath), l => l.Contains("launcher.json was not saved"));
+        }
+        finally { (CultureInfo.DefaultThreadCurrentCulture, CultureInfo.DefaultThreadCurrentUICulture) = (culture, ui); }
+    }
+
     // #947: the game's language follows the launcher's when the game has it; a pick in Game settings stays until the next switch
     [Fact]
     public void SetMakesTheGamesLanguageFollowWhenTheGameHasItAndLeavesItOtherwise()

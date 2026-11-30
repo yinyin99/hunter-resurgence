@@ -182,7 +182,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
 public sealed record GameStart(GameProcess? Game, string? Refused = null);
 
 /// <summary>The last game starts the launcher watched, in runs.json next to launcher.json (at most <see cref="Keep"/>). A missing or damaged file is no history.</summary>
-public sealed class RunHistory(string path)
+public sealed class RunHistory(string path, ILogger? log = null)
 {
     public const int Keep = 10;
     internal static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower, WriteIndented = true };
@@ -193,25 +193,20 @@ public sealed class RunHistory(string path)
     {
         try
         {
-            using var f = OpenRead(path);
+            using var f = FileSwap.OpenRead(path);
             return JsonSerializer.Deserialize<List<GameRun>>(f, Json) ?? [];
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return []; }
     }
 
-    /// <summary>runs.json opened for reading, sharing write and delete: the problem report reads it off the watch's thread, and a reader that held it unshared made the watch's replace (<see cref="Add"/>) fail, losing that run.</summary>
-    internal static FileStream OpenRead(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
-    /// <summary>Appends the run; a write that fails loses only that record. The new file replaces the old one whole (a reader that has it open, the problem report, keeps the old one and does not stop the replace).</summary>
+    /// <summary>Appends the run; a write that fails loses only that record and is logged (<see cref="FileSwap.Failed"/>). The new file replaces the old one whole (a reader that has it open, the problem report, keeps the old one and does not stop the replace).</summary>
     public void Add(GameRun run)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var tmp = path + ".part";
-            File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(Load().Append(run).TakeLast(Keep), Json));
-            if (File.Exists(path)) File.Replace(tmp, path, null, true); else File.Move(tmp, path);
+            FileSwap.Replace(path, JsonSerializer.SerializeToUtf8Bytes(Load().Append(run).TakeLast(Keep), Json));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { FileSwap.Failed(log, path, e); }
     }
 }
