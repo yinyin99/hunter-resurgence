@@ -18,7 +18,7 @@ public sealed class Games
     {
         public readonly long Account = account;
         public readonly string Session = session;  // the SHA-256 of the session token (<see cref="Store"/>'s own form), so the file of <see cref="Keep"/> never holds a token
-        public string? Ip;  // as the server saw the player's connect, or the punch-through server's IPv4 address of it once the connect came over IPv6 (<see cref="Games.TakeNatAddress"/>)
+        public string? Ip;  // as the server saw the player's connect, or the punch-through server's IPv4 address of it once the connect came over IPv6 (<see cref="Games.SettleNetworkId"/>)
         public bool Natted;  // that replacement happened (logged once per player)
         public int Port;  // event 29
         public string Guid = "", Color = "";  // event 29: the network id as decimal text, the colour as rrggbb
@@ -77,12 +77,12 @@ public sealed class Games
     /// <summary>The account that first reported the network id (event 29) owns it while the punch-through server lists it and for <see cref="BindingGrace"/> after it stopped, whether or not that account is in a session now: ids are public
     /// (the games list) and a player's game stays on the punch-through server after he left the session, so another account's claim must never get the owner's address. Once a minute (not per request) every listed binding is renewed and
     /// an unlisted one older than the grace is dropped; while the list is not to be believed (a stopped, missing or stale file) nothing is dropped, and neither after a gap in the sweeps (nobody was watching), so the grace counts from when
-    /// the list was last seen at work. (An account that plays under another account on the same game loses the id until the grace is over.) True when `me` owns `me.Guid` (now, or because it was free). Inside the lock.</summary>
+    /// the list was last seen at work (without a list nothing is ever dropped, and a listed binding is renewed at every sweep). An account that reports an id another account owns (the same game played under another account, say) gets none: <see cref="SettleNetworkId"/> drops it, so its game is not joinable until the binding ends. True when `me` owns `me.Guid` (now, or because it was free). Inside the lock.</summary>
     bool Owns(Member me, double now)
     {
         if (now - swept >= SweepSeconds)
         {
-            var watching = swept != 0 && now - swept < 2 * SweepSeconds && Nat!.IsCurrent();
+            var watching = swept != 0 && now - swept < 2 * SweepSeconds && Nat?.IsCurrent() == true;
             swept = now;
             foreach (var (guid, (account, seen)) in owners.ToList())
                 if (!watching || Nat!.Ipv4Of(guid) is not null) owners[guid] = (account, now);
@@ -99,14 +99,19 @@ public sealed class Games
         return true;
     }
 
-    /// <summary>A player who owns his network id (<see cref="Owns"/>), whose address is IPv6 and whose network id the punch-through server lists with an IPv4 address gets that address. Inside the lock; called whenever the address or the
-    /// network id may have changed. The one line it logs, once per player, names neither the player nor an address.</summary>
-    void TakeNatAddress(Member me, double now)
+    /// <summary>A player's network id is his only when he owns it (<see cref="Owns"/>): the id of another account's game is dropped (the member keeps none, so a host stays `starting`, not joinable, and its joiners are never punched through to the other game). A player who owns
+    /// his id, whose address is IPv6 and whose network id the punch-through server lists with an IPv4 address gets that address. Inside the lock; called whenever the address or the network id may have changed. The one line it logs, once per player,
+    /// names neither the player nor an address.</summary>
+    void SettleNetworkId(Member me, double now)
     {
-        if (Nat is null || me.Guid == "" || !Owns(me, now) || !IsIpv6(me.Ip) || Nat.Ipv4Of(me.Guid) is not { } ipv4) return;
-        me.Ip = ipv4;
-        if (!me.Natted) Console.WriteLine("multiplayer: a player's IPv6 address was replaced by the punch-through server's IPv4 address");
-        me.Natted = true;
+        if (me.Guid == "") return;
+        if (!Owns(me, now)) me.Guid = "";
+        else if (Nat is not null && IsIpv6(me.Ip) && Nat.Ipv4Of(me.Guid) is { } ipv4)
+        {
+            me.Ip = ipv4;
+            if (!me.Natted) Console.WriteLine("multiplayer: a player's IPv6 address was replaced by the punch-through server's IPv4 address");
+            me.Natted = true;
+        }
     }
 
     static bool Gone(Member m, double now, bool host = false) => now - (m.Seen ?? m.Joined) >= (m.Seen is null || host ? Grace : State.HEARTBEAT_TIMEOUT);
@@ -241,7 +246,7 @@ public sealed class Games
     }
 
     /// <summary>Why the player cannot join `g` now, the first of: `own` (the player hosts it), `banned` (the host banned the player from its games, `bannedBy` says so of a host), `friends` (a friends-only session of a stranger), `hunterscore` (a score out of its range), `starting` (the host's port and
-    /// network id are not known yet), `network` (the host's connect came over IPv6, which the game cannot use, and the punch-through server has no IPv4 address for its network id, <see cref="TakeNatAddress"/>; the connect's address is already IPv4 for an IPv4-mapped peer), `password` (the session has one and `password` is not it; null asks for none), `full`; null when the player may. The one rule of <see cref="Join"/> and of the games list's `why`.</summary>
+    /// network id are not known yet, or its network id is another account's, <see cref="Owns"/>), `network` (the host's connect came over IPv6, which the game cannot use, and the punch-through server has no IPv4 address for its network id, <see cref="SettleNetworkId"/>; the connect's address is already IPv4 for an IPv4-mapped peer), `password` (the session has one and `password` is not it; null asks for none), `full`; null when the player may. The one rule of <see cref="Join"/> and of the games list's `why`.</summary>
     public static string? Why(Game g, long account, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, string? password = null)
     {
         if (g.Host == account) return "own";
@@ -286,7 +291,7 @@ public sealed class Games
                 if (g.Members.Find(m => m.Session == hash) is { } me)
                 {
                     me.Ip = ip;
-                    TakeNatAddress(me, now);
+                    SettleNetworkId(me, now);
                     Save();
                     return (g.Copy(), me.Copy());
                 }
@@ -303,7 +308,7 @@ public sealed class Games
             if (Of(account) is { } g && g.Members.Find(m => m.Account == account) is { } me)
             {
                 change(g, me);
-                TakeNatAddress(me, now);
+                SettleNetworkId(me, now);
                 Save();  // ponytail: see Save, the whole text is rebuilt on every member heartbeat
             }
         }
