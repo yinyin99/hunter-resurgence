@@ -153,7 +153,7 @@ public sealed class PictureLinks
 
     bool Allowed(Uri uri) => uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort && uri.UserInfo.Length == 0 && hosts.Contains(uri.Host);
 
-    static bool IsJpeg(ReadOnlySpan<byte> b) => b.Length > 3 && b[0] == 255 && b[1] == 216 && b[2] == 255;
+    internal static bool IsJpeg(ReadOnlySpan<byte> b) => b.Length > 3 && b[0] == 255 && b[1] == 216 && b[2] == 255;
 
     /// <summary>An address a picture may be fetched from: a global unicast one. Not loopback, private, link-local, shared, multicast or reserved; an IPv4-mapped IPv6 address is judged as its IPv4 one,
     /// and the IPv6 ranges that embed an IPv4 address (6to4, Teredo) or are documentation are refused.</summary>

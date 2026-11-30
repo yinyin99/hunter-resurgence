@@ -621,18 +621,32 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             Signup = S(cfg, "signup_host").ToLowerInvariant();
             Tokens = state is null ? null : new GameTokens(state.Store, S(cfg, "game_web_host"));
             avatarHost = Encoding.ASCII.GetBytes(S(cfg, "avatar_host").ToLowerInvariant());
-            avatarLinks = new($@"(?:https?:)?(?<sl>\\?/\\?/){DirectHost.Whole(S(cfg, "avatar_host"))}(?<end>\\?/)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            avatarLinks = new($@"https?:(?<sl>\\?/\\?/){DirectHost.Whole(S(cfg, "avatar_host"))}(?<end>\\?/)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         }
 
         readonly byte[] avatarHost;
         readonly Regex avatarLinks;
+
+        /// <summary>Is the (lower-case ASCII) host in the body, whatever its case? A byte search, no copy, so a reply without it costs next to nothing.</summary>
+        static bool ContainsIgnoreCase(ReadOnlySpan<byte> body, byte[] lower)
+        {
+            for (var at = 0; at <= body.Length - lower.Length;)
+            {
+                var i = body[at..].IndexOfAny(lower[0], (byte)char.ToUpperInvariant((char)lower[0]));
+                if (i < 0) return false;
+                at += i;
+                if (at + lower.Length <= body.Length && System.Text.Ascii.EqualsIgnoreCase(body.Slice(at, lower.Length), lower)) return true;
+                at++;
+            }
+            return false;
+        }
 
         /// <summary>The links of a JSON reply to the original's avatar host (`avatar_host`: `https://&lt;host&gt;/…`, `//&lt;host&gt;/…`, also JSON-escaped) are this server's own: `https://&lt;game_web_host&gt;/media/avatar/…`, the rest of the address as it was. What the game
         /// and its pages show of the other players (boards, friends, the multiplayer list, a profile, a conversation) holds such links where a player's picture, or a recorded reply, names the original's host, which the publisher may switch off and which
         /// is told that a player plays. The pictures are answered here (<see cref="AvatarPicture"/>). A reply without the host is returned as it is, the same instance.</summary>
         public Reply OwnAvatars(Reply reply)
         {
-            if (avatarHost.Length == 0 || reply.Body.Length == 0 || reply.Body.AsSpan().IndexOf(avatarHost) < 0 || DirectHost.ContentType(reply.Headers) is not { } type || !type.Contains("json", StringComparison.OrdinalIgnoreCase))
+            if (avatarHost.Length == 0 || reply.Body.Length == 0 || !ContainsIgnoreCase(reply.Body, avatarHost) || DirectHost.ContentType(reply.Headers) is not { } type || !type.Contains("json", StringComparison.OrdinalIgnoreCase))
                 return reply;
             var text = Encoding.Latin1.GetString(reply.Body);  // Latin1 keeps every other byte as it was
             var swapped = avatarLinks.Replace(text, m => $"https:{m.Groups["sl"].Value}{GameWeb}{m.Groups["end"].Value}media{m.Groups["end"].Value}avatar{m.Groups["end"].Value}");
@@ -693,35 +707,33 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// (the operator's `avatar-&lt;id&gt;.png` in `images_dir`, else the stock copy `avatars/256/&lt;id&gt;.png` there; only an id of the list or the notice sender's, <see cref="State.SenderAvatar"/>), the grey avatar `256/avatar_grey.jpg`
         /// (the stock copy `avatars/256/avatar_grey.jpg`), or an uploaded avatar, `uploads/thumb/242x242/&lt;uid&gt;.jpg` (the operator's saved copy `&lt;avatar_uploads_dir&gt;/242/&lt;uid&gt;.jpg`, when it is a JPEG). Where the file
         /// is missing the picture is the default avatar's. The names are digits or fixed, so the path never leaves the folder; null for anything else, or no picture at all.</summary>
-        string? AvatarPicture(Req r)
+        (byte[] Body, string Type)? AvatarPicture(Req r)
         {
             if (State is null || Cfg["images_dir"]?.GetValue<string>() is not { } dir) return null;
-            var path = r.Host == GameWeb ? r.Path : r.Host == S(Cfg, "avatar_host").ToLowerInvariant() ? "/media/avatar" + r.Path : null;
+            var host = S(Cfg, "avatar_host").ToLowerInvariant();
+            var path = r.Host == GameWeb ? r.Path : r.Host == host ? "/media/avatar" + r.Path : null;
             if (path is null || AvatarPath.Match(path) is not { Success: true } m) return null;
             string Own(string id) => System.IO.Path.Combine(dir, $"avatar-{id}.png");
             string Stock(string id) => System.IO.Path.Combine(dir, "avatars", "256", $"{id}.png");
             var fallback = State.DefaultAvatar.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string[] wanted;
+            string?[] wanted;
             if (m.Groups[1].Success)
             {
                 if (long.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var num && num != State.SenderAvatar && !State.AvatarIds.Contains(num)) return null;
                 wanted = [Own(m.Groups[1].Value), Stock(m.Groups[1].Value)];
             }
-            else if (m.Groups[2].Success) wanted = [System.IO.Path.Combine(dir, "avatars", "256", "avatar_grey.jpg")];
-            else wanted = Cfg["avatar_uploads_dir"]?.GetValue<string>() is { } saved ? [System.IO.Path.Combine(saved, "242", m.Groups[3].Value + ".jpg")] : [];
-            string[] chain = [.. wanted, Own(fallback), Stock(fallback)];
-            return chain.FirstOrDefault(f => File.Exists(f) && (!f.EndsWith(".jpg", StringComparison.Ordinal) || IsJpeg(f)));
-        }
-
-        static bool IsJpeg(string file)
-        {
-            try
+            else if (m.Groups[2].Success) wanted = [System.IO.Path.Combine(dir, "avatars", "256", "avatar_grey.jpg"), MirrorPath(MirrorDir, host, "/256/avatar_grey.jpg")];
+            else wanted = [Cfg["avatar_uploads_dir"]?.GetValue<string>() is { } saved ? System.IO.Path.Combine(saved, "242", m.Groups[3].Value + ".jpg") : null,
+                           MirrorPath(MirrorDir, host, $"/uploads/thumb/242x242/{m.Groups[3].Value}.jpg")];  // the operator's saved copy, else the avatar host's copy in the mirror
+            string?[] chain = [.. wanted, Own(fallback), Stock(fallback)];
+            foreach (var file in chain)
             {
-                using var s = File.OpenRead(file);
-                Span<byte> head = stackalloc byte[3];
-                return s.Read(head) == 3 && head[0] == 255 && head[1] == 216 && head[2] == 255;
+                if (file is null || !File.Exists(file)) continue;
+                var jpeg = file.EndsWith(".jpg", StringComparison.Ordinal);
+                var body = File.ReadAllBytes(file);  // opened once: the check and the reply read the same bytes
+                if (!jpeg || PictureLinks.IsJpeg(body)) return (body, jpeg ? "image/jpeg" : "image/png");
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+            return null;
         }
 
         /// <summary>Everything the player state does not answer, in order: archive file pinned to the URL's directory,
@@ -752,7 +764,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             }
             if (get)
             {
-                if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", avatar.EndsWith(".jpg", StringComparison.Ordinal) ? "image/jpeg" : "image/png")], File.ReadAllBytes(avatar), "image");
+                if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", avatar.Type)], avatar.Body, "image");
                 if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");

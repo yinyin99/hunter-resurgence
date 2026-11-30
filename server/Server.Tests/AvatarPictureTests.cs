@@ -87,22 +87,38 @@ public class AvatarPictureTests : StateTestBase, IAsyncLifetime
         }
     }
 
-    /// <summary>The links to the avatar host in a JSON reply, in the forms they are written in: `https://`, `http://`, protocol-relative, JSON-escaped; the rest of the address (path, query) as it was. A longer name that holds the host,
+    /// <summary>The links to the avatar host in a JSON reply, in the forms they are written in: `https://`, `http://`, JSON-escaped (a scheme is required: a protocol-relative address, `wss://` and a typed text stay); the rest of the address (path, query) as it was. A longer name that holds the host,
     /// the host without a path, or its name in a path stay; so does a reply that is no JSON, has no such link, or has no body.</summary>
     [Fact]
     public void TheLinksOfAReplyToTheOriginalsAvatarHostAreThisServersOwn()
     {
         List<(string, string)> json = [("Content-Type", "application/json; charset=utf-8")];
         var body = "{\"a\":\"https://avatar.test/256/1000002.png\",\"b\":\"//avatar.test/uploads/thumb/242x242/12345.jpg?9f\",\"c\":\"https:\\/\\/avatar.test\\/256\\/1000003.png\",\"d\":\"http://AVATAR.test/256/1.png\","
-                   + "\"name\":\"Zo\u00eb\",\"e\":\"https://avatar.test.evil.test/256/1.png\",\"f\":\"https://xavatar.test/256/1.png\",\"g\":\"https://avatar.test\",\"h\":\"https://other.test/avatar.test/256/1.png\"}";
+                   + "\"name\":\"Zo\u00eb\",\"e\":\"https://avatar.test.evil.test/256/1.png\",\"f\":\"https://xavatar.test/256/1.png\",\"g\":\"https://avatar.test\",\"h\":\"https://other.test/avatar.test/256/1.png\",\"w\":\"wss://avatar.test/256/1.png\"}";
         var reply = game.OwnAvatars(new(200, json, Encoding.UTF8.GetBytes(body), "har"));
-        Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1000002.png\",\"b\":\"https://game_web.test/media/avatar/uploads/thumb/242x242/12345.jpg?9f\",\"c\":\"https:\\/\\/game_web.test\\/media\\/avatar\\/256\\/1000003.png\","
+        Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1000002.png\",\"b\":\"//avatar.test/uploads/thumb/242x242/12345.jpg?9f\",\"c\":\"https:\\/\\/game_web.test\\/media\\/avatar\\/256\\/1000003.png\","
                      + "\"d\":\"https://game_web.test/media/avatar/256/1.png\",\"name\":\"Zo\u00eb\",\"e\":\"https://avatar.test.evil.test/256/1.png\",\"f\":\"https://xavatar.test/256/1.png\",\"g\":\"https://avatar.test\","
-                     + "\"h\":\"https://other.test/avatar.test/256/1.png\"}", Encoding.UTF8.GetString(reply.Body));
+                     + "\"h\":\"https://other.test/avatar.test/256/1.png\",\"w\":\"wss://avatar.test/256/1.png\"}", Encoding.UTF8.GetString(reply.Body));
         Assert.Equal("har", reply.Source);
         Assert.Equal(json, reply.Headers);
         foreach (var untouched in new[] { new Reply(200, [("Content-Type", "text/html")], Encoding.UTF8.GetBytes(body), "mirror"), new Reply(200, json, "{\"a\":\"https://other.test/x.png\"}"u8.ToArray(), "har"), new Reply(204, json, [], "state") })
             Assert.Same(untouched, game.OwnAvatars(untouched));
+    }
+
+    [Fact]
+    public void AReplyThatOnlyHasTheHostInUpperCaseIsRewrittenToo() =>
+        Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1.png\"}", Encoding.UTF8.GetString(game.OwnAvatars(new(200, [("Content-Type", "application/json")], "{\"a\":\"https://AVATAR.TEST/256/1.png\"}"u8.ToArray(), "har")).Body));
+
+    [Fact]
+    public async Task TheAvatarHostsCopyInTheMirrorServesAnUploadAndTheGreyAvatarBeforeTheDefault()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(tmp, "mirror", Avatar, "uploads", "thumb", "242x242")).FullName;
+        File.WriteAllBytes(Path.Combine(folder, "555.jpg"), Jpeg);
+        Directory.CreateDirectory(Path.Combine(tmp, "mirror", Avatar, "256"));
+        File.WriteAllBytes(Path.Combine(tmp, "mirror", Avatar, "256", "avatar_grey.jpg"), Jpeg);
+        Assert.Equal(Jpeg, (await Get(Web, "/media/avatar/uploads/thumb/242x242/555.jpg")).Body);  // no saved copy: the mirror's
+        Assert.Equal(Jpeg, (await Get(Web, "/media/avatar/256/avatar_grey.jpg")).Body);  // no stock copy: the mirror's
+        Assert.Equal(Default, (await Get(Web, "/media/avatar/uploads/thumb/242x242/556.jpg")).Body);  // neither: the default
     }
 
     [Fact]
