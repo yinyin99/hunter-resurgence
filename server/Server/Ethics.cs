@@ -22,7 +22,7 @@ public sealed partial class State
     /// ends as one disqualified at its harvest: its stored score and score type cleared (so it leaves the boards and the personal bests); its gm$, taxidermy, lodge mount and trophy shot stay, and one that
     /// keeps a taxidermy or a mount is flagged "kept". An ethical kill with no score is scored and paid as <see cref="Rescore"/> does. A kill that keeps the verdict it was made under because its hunt is
     /// undecided is flagged "undecided" when the rule could judge it otherwise. A flag whose cause is gone is removed. The judging reads without a lock; with <paramref name="dryRun"/> false each change is
-    /// judged again and written in its own short transaction (<paramref name="beforeWrite"/>, for the tests, runs with the kill's id just before it), so live heartbeats wait for one kill at most. A second
+    /// judged again and written in its own short transaction (<paramref name="beforeWrite"/>, for the tests, runs with the kill's id just before it), so live heartbeats wait for one kill or one account's recount at most (the command is meant to run with the server stopped, docs/deploy.md). A second
     /// run changes nothing (it prints the "unscored" lines again: they write nothing).</summary>
     public List<JudgedKill> JudgeKills(long? only, bool dryRun, Action<long>? beforeWrite = null)
     {
@@ -35,6 +35,7 @@ public sealed partial class State
         }
         var places = Boards.KillPlaces();
         var result = new List<JudgedKill>();
+        var recounted = (Hunts: 0, Accounts: 0);
         foreach (var id in ids)
         {
             using var con = Con(id);
@@ -65,8 +66,47 @@ public sealed partial class State
                 }
                 result.Add(judged);
             }
+            // the closed hunts' statistics were stored under the rule of their time: a kill whose verdict flipped without a line (an unmounted doe, a kill with no score) moves them too
+            if (dryRun)
+                recounted = Plus(recounted, RecountHunts(con, id, write: false));
+            else
+            {
+                con.Begin();
+                var hunts = RecountHunts(con, id, write: true);
+                if (hunts > 0)
+                    HunterscoreIn(con, id, true);
+                con.Commit();
+                recounted = Plus(recounted, hunts);
+            }
         }
+        Recounted = recounted;
         return result;
+    }
+
+    static (int Hunts, int Accounts) Plus((int Hunts, int Accounts) r, int hunts) => (r.Hunts + hunts, r.Accounts + (hunts > 0 ? 1 : 0));
+
+    /// <summary>The hunts and accounts the last <see cref="JudgeKills"/> counted again (a dry run: would count again), see <see cref="RecountHunts"/>.</summary>
+    public (int Hunts, int Accounts) Recounted { get; private set; }
+
+    /// <summary>Store again (with <paramref name="write"/>; call it inside a transaction) the statistics of the account's closed hunts that name a species of an event, when counting their kills by today's rule gives other animal or
+    /// weapon counts (<see cref="HuntStatsOf"/>); the number of hunts that differ. When it is above 0 the caller recomputes the hunterscore, as <see cref="MoveMpHarvests"/> does.</summary>
+    int RecountHunts(Db con, long account, bool write)
+    {
+        var changed = 0;
+        foreach (var e in con.Rows("SELECT id, start_ts, end_ts, first_event, distance, (SELECT MIN(n.first_event) FROM expeditions n WHERE n.account_id = $a AND n.id > e.id), stats FROM expeditions e"
+                                   + " WHERE account_id = $a AND end_ts IS NOT NULL AND stats IS NOT NULL AND json_extract(stats, '$.open') IS NOT 1"))
+        {
+            if (Parse(e[6]) is not { } stored || stored["data"]?["animal"] is not JsonObject animals
+                || !animals.Any(a => long.TryParse(a.Key, out var sp) && facts.Possessing(JsonValue.Create(sp)) is not null))
+                continue;
+            var fresh = HuntStatsOf(con, account, e);
+            if (JsonNode.DeepEquals(stored["data"]?["animal"], fresh["data"]?["animal"]) && JsonNode.DeepEquals(stored["data"]?["weapon"], fresh["data"]?["weapon"]))
+                continue;
+            if (write)
+                con.Exec("UPDATE expeditions SET stats = ? WHERE account_id = $a AND id = ?", Py.Dumps(fresh), e[0]);
+            changed++;
+        }
+        return changed;
     }
 
     /// <summary>The lodge mount of a kill, the gm$ its kill was paid and whether a `CSS Reward` row of it exists.</summary>
@@ -157,7 +197,7 @@ public sealed partial class State
 
     /// <summary>Whether an unethical kill with no stored score is one this change turned unethical: harvested before the schema-41 step (its harvest's event row at most <paramref name="ruleStep"/>, `schema_marks`;
     /// a later kill was judged by this rule when it was made), a kill that scores nothing (its features or family give none), and whose hits the rule it was judged by then all permitted: in a hunt whose
-    /// first connect recorded the event (not set by the step, `event_backfilled`), the event's list for a species it named then (<see cref="Facts.NamedBefore41"/>); otherwise its species' list and an event's silver. A kill that would score has
+    /// first connect recorded the event (not set by the step, `event_backfilled`), the event's list for a species it named (<see cref="Facts.Possessing"/>); otherwise its species' list and an event's silver. A kill that would score has
     /// no score because it was disqualified (or refused) at its harvest already.</summary>
     bool Unscored(Db con, JsonObject e3, string harvest, JsonObject page, object? individual, long ruleStep)
     {
@@ -169,7 +209,7 @@ public sealed partial class State
             return false;
         var recorded = con.Scalar("SELECT CASE WHEN ?1 <= COALESCE(event_until, ?1) AND event_backfilled IS NULL THEN NULLIF(event, '') END FROM expeditions"
                                   + " WHERE account_id = $a AND COALESCE(first_event, 0) < ?1 ORDER BY id DESC LIMIT 1", harvested) as string;
-        if (recorded is not null && facts.NamedBefore41(page["species"], recorded) && facts.EventEthical(recorded) is { } then)
+        if (recorded is not null && facts.Possessing(page["species"], recorded) is not null && facts.EventEthical(recorded) is { } then)
             return hits.All(h => Permits(then.Ammo, h["ammunition_id"]));
         return Allowed(page["species"], null) is not { } list || hits.All(h => Permits(list, h["ammunition_id"]) || facts.EventAmmo(h["ammunition_id"]));
     }

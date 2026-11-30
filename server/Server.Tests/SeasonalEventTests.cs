@@ -562,19 +562,81 @@ public class SeasonalEventTests : StateTestBase
     }
 
     [Theory]
-    [InlineData(4, 74)]  // the coyote and the blacktail deer have no possessed version: their event coats mark the session, not the animal
+    [InlineData(4, 74)]  // the coyote's and the blacktail deer's event coats are possessed: the original's event list named both (#1201)
+    [InlineData(4, 76)]
     [InlineData(6, 75)]
-    public void TestACoyoteOrBlacktailIsNormalInAnEventHuntAndSilverOnItIsUnethical(int species, int coat)
+    public void TestACoyoteOrBlacktailInAnEventCoatIsPossessedInAnyHunt(int species, int coat)
+    {
+        foreach (var plays in new[] { true, false })
+        {
+            var s = Hunt(1, plays);
+            Connect(s);
+            Assert.False(Disqualified(Kill(s, species, coat, 401, 962)));
+            Assert.True(Disqualified(Kill(s, species, coat, 402, 14)));
+            Assert.True(Disqualified(Kill(s, species, coat, 403, 962, 14)));  // also when it is not the last hit
+        }
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void TestTheEventAnimalsOfTheStoreIncludeTheCoyoteAndBlacktail(int species)  // #1209's table lists the species `Facts.Possessing` names, with the event's silver permitted
+    {
+        Assert.Equal("halloween_2026", Facts.Default.Possessing(JsonValue.Create(species), "halloween_2026"));
+        Assert.Contains(962, Facts.Default.EventEthical("halloween_2026")!.Value.Ammo.Select(a => (int)Py.L(a)));
+        Assert.Contains(species, Facts.Default.EventEthical("halloween_2026")!.Value.Species.Select(x => (int)x));
+    }
+
+    [Theory]
+    [InlineData(4, 42)]
+    [InlineData(6, 3)]
+    public void TestACoyoteOrBlacktailInANormalCoatIsNormalInAnyHunt(int species, int coat)
+    {
+        foreach (var plays in new[] { true, false })
+        {
+            var s = Hunt(1, plays);
+            Connect(s);
+            Assert.False(Disqualified(Kill(s, species, coat, 401, 14)));
+            Assert.True(Disqualified(Kill(s, species, coat, 402, 962)));
+        }
+    }
+
+    [Fact]
+    public void TestAPossessedBlacktailBuckKilledWithSilverScores()  // #1201: it scored 0
     {
         var s = Hunt(1);
-        var reply = Connect(s);
-        Eq("[241, 14]", reply["ethical"]![species]);  // its normal list, no silver
-        Assert.False(Disqualified(Kill(s, species, coat, 401, 14)));
-        var silver = Kill(s, species, coat, 402, 962);
-        Assert.True(Disqualified(silver));
-        Assert.Equal(1, Warnings(silver));
-        Assert.True(Disqualified(Kill(s, species, coat, 403, 14, 963)));  // also when it is not the last hit
-        Assert.Equal("False,False,True", KillsEthical(s));
+        Connect(s);
+        var antler = """{"circumference_h1": 200, "circumference_h2": 180, "circumference_h3": 160, "circumference_h4": 140, "palm_length": 300, "palm_width": 200, "brow_palm_width": 100, "top_palm_width": 100, "top_palm_length": 100, "nof_points_excluding_brows": 6, "nof_brow_points": 2, "points": [{"length": 60000, "type": 0}, {"length": 300, "type": 1}, {"length": 300, "type": 2}, {"length": 300, "type": 3}]}""";
+        var trophy = O("""{"event": 22, "individual": 401, "greatest_spread": 900, "tip_to_tip_spread": 800, "inside_spread_of_main_beams": 700, "weight": 9000, "volume": 200000, "color": 2, "pearling": 1, "coronets": 1, "age_rings": 1, "horn_curve": 1 }""");
+        (trophy["left_antler"], trophy["right_antler"]) = (JsonNode.Parse(antler), JsonNode.Parse(antler));
+        s.HeartbeatReply(ME, Events(
+            O("""{"event": 7, "individual": 401, "species": 6, "texture": 75, "gender": 0, "weight_grams": 200000, "feature": 200000000}"""), trophy,
+            O("""{"event": 1, "individual": 401, "ammunition_id": 962, "weapon_id": 391}"""), O("""{"event": 3, "individual": 401, "extended_species": 6, "antlers_seed": 1}""")));
+        var updates = Reply(s.HeartbeatReply(ME, Events()))["updates"]!.AsArray();
+        Assert.StartsWith("Score: ", ScoreText(updates));
+        Assert.True(Py.D(updates.Single(u => Py.Eq(u!["update"], 6))!["css"]) > 0);
+        Assert.Contains(WalletRows(s), r => r.EndsWith($"CSS Reward (Animal Id: {KillId(s, 401)})"));  // and pays
+    }
+
+    [Fact]
+    public void TestAdminEthicsApplyCountsTheHuntAgainOfAKillWhoseVerdictFlipsWithoutALine()
+    {
+        var db = Path.Combine(tmp, "recount.db");
+        var s = Hunt(1, db: db);
+        Launch(s, true);
+        Kill(s, 6, 75, 401, 962);  // an animal of the event's coat hit with silver: ethical, and with no score nothing is stored to change, so no line
+        Launch(s, false);  // closes the hunt
+        long Ethical() { using var con = s.Store.Open(ME); return Convert.ToInt64(con.Scalar("SELECT json_extract(stats, '$.data.animal.6.ethical_kills') FROM expeditions WHERE account_id = $a ORDER BY id LIMIT 1")); }
+        Assert.Equal(1, Counted(s));
+        using (var con = s.Store.Open(ME))  // the statistics as the rule of an earlier time counted them
+            con.Exec("UPDATE expeditions SET stats = json_set(stats, '$.data.animal.6.ethical_kills', 0) WHERE account_id = $a AND id = (SELECT MIN(id) FROM expeditions WHERE account_id = $a)");
+        Assert.Empty(s.JudgeKills(ME, dryRun: true));
+        Assert.Equal((1, 1), s.Recounted);  // the dry run says what it would count again
+        Assert.Equal(0, Ethical());
+        Assert.Empty(s.JudgeKills(ME, dryRun: false));
+        Assert.Equal((1, 1), s.Recounted);
+        Assert.Equal(1, Ethical());  // counted again, with no restart
+        Assert.Equal(1, Counted(s));
     }
 
     [Theory]
@@ -597,10 +659,9 @@ public class SeasonalEventTests : StateTestBase
     public void TestTheConnectSendsSilverForThePossessedSpeciesOnlyWithTheEvent(bool plays, string possessable, string creature)
     {
         var reply = Connect(Hunt(1, plays));
-        foreach (var sp in new[] { 0, 5, 17, 20, 25, 54 })
+        foreach (var sp in new[] { 0, 4, 5, 6, 17, 20, 25, 54 })
             Eq(possessable, reply["ethical"]![sp]);
-        foreach (var sp in new[] { 4, 6, 11 })  // the coyote and the blacktail deer, and a species of no event reserve: their normal lists
-            Eq("[241, 14]", reply["ethical"]![sp]);
+        Eq("[241, 14]", reply["ethical"]![11]);  // a species of no event reserve: its normal list
         Eq(creature, reply["ethical"]![50]);
     }
 
@@ -912,7 +973,7 @@ public class SeasonalEventTests : StateTestBase
         Launch(s, true);  // the event recorded by the hunt's first connect (since server-1.47.0): its list (silver) on the whitetail then
         Doe(401, null, 14);  // a normal round: unethical then, and now (the hunt's event decides)
         Doe(402, 0, 962);  // silver: ethical then; a normal coat now
-        Female(6, 407, null, 14, 962);  // a blacktail doe, a normal round then silver: unethical then (the list named the blacktail: silver only) and now (silver on a normal animal)
+        Female(6, 407, null, 14, 962);  // a blacktail doe, a normal round then silver: unethical then (the list named the blacktail: silver only) and now (a normal round on a possessed animal)
         s.NoteTutorial(ME, "tutorial-session", 1);  // the hunt's event ends at the tutorial (`event_until`): its species' list and silver after it
         Doe(408, 57, 14);  // a possessed coat, a normal round: ethical then, unethical now
         Launch(s, false);  // without the event: its species' list and silver then
