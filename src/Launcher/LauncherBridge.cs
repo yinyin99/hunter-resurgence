@@ -465,7 +465,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 });
                 // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock; the graphics codes keep it (a main adapter with no screen is what fails 16011)
                 var warned = Interlocked.Exchange(ref displayWarning, null);
-                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" or "graphics" && ahead is null ? warned : null, directOutcome);
+                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null ? warned : null, directOutcome);
             }
             finally { game?.Dispose(); }
         }
