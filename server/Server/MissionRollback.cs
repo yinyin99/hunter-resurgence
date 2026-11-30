@@ -79,10 +79,21 @@ public sealed partial class State
         var confirmed = 0;
         foreach (var account in accounts)
         {
-            using var con = Con(account);
-            con.Begin();
-            confirmed += ConfirmAccount(con);
-            con.Commit();
+            // judged in read snapshots, which take no lock; only what a round found is written, each mission in its own short transaction (#1211: an account's judging took up to 31 s under BEGIN IMMEDIATE)
+            var read = new ConfirmRead();
+            using var look = Con(account);
+            while (true)
+            {
+                look.BeginRead();  // a fresh snapshot each round: it sees what the last round wrote
+                var found = ConfirmAccount(look, read: read, judgeOnly: true);
+                look.Rollback();
+                if (found == 0)
+                    break;
+                using var con = Con(account);
+                con.Begin();
+                confirmed += ConfirmAccount(con, read: read, oneRound: true, commitEach: true);
+                con.Commit();
+            }
         }
         return confirmed;
     }
@@ -145,7 +156,9 @@ public sealed partial class State
     /// the write pass, which does what <see cref="ConfirmMissions"/> does and judges only what changed since: the first round uses the read pass's results; a mission it finished objectives of is judged again in the next round
     /// (what it finished can let an ordered objective after it be met by an earlier event), and so is a mission it activates, in memory against the events the read pass loaded (those from before them are read under the lock).
     /// The transaction that holds the write lock then does the writes and little judging, not the judging of the account.</summary>
-    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, ConfirmRead? read = null, bool judgeOnly = false)
+    /// <summary>The start's pass (<see cref="ConfirmMissions"/>, #1211) takes no write lock for judging: each round is a `judgeOnly` pass in a fresh read snapshot (the missions the earlier rounds changed or activated are judged again, in memory against
+    /// the events of the first round; the others are not), then a write pass with `oneRound` and `commitEach`: it writes what the round found, each mission in a transaction of its own, so none holds the lock for more than the writes of one mission.</summary>
+    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -156,13 +169,12 @@ public sealed partial class State
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
-            var write = read is not null && !judgeOnly;
-            var todo = write ? work.Where(r => !read!.Met.ContainsKey(r.Key) || read.Dirty.Contains(r.Key)).ToList() : work;  // what must be judged now
+            var todo = read is not null ? work.Where(r => !read.Met.ContainsKey(r.Key) || read.Dirty.Contains(r.Key)).ToList() : work;  // what must be judged now
             List<Recorded> events = [];
             if (todo.Count > 0)
             {
                 var from = todo.Min(r => marks[r.Key].Seen);
-                if (write && from >= read!.From)
+                if (read is not null && from >= read.From)
                     events = read.Events;  // the read pass loaded these (the missions judge only the events after their own `Seen`)
                 else
                 {
@@ -176,8 +188,8 @@ public sealed partial class State
                 var (m, mark) = (missions[id], marks[id]);
                 var after = Math.Max(mark.Seen, m.SingleExpedition ? hunt : 0);
                 List<(Objective Objective, long At)> met;
-                if (write && read!.Met.TryGetValue(id, out var judged) && !read.Dirty.Contains(id))
-                    met = [.. judged.Where(x => !done.Contains(x.Objective.Id))];  // judged by the read pass, and nothing of it changed since
+                if (read is not null && read.Met.TryGetValue(id, out var judged) && !read.Dirty.Contains(id))
+                    met = [.. judged.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of it changed since
                 else
                 {
                     met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id))];
@@ -208,7 +220,14 @@ public sealed partial class State
                 }
                 else
                     Complete(con, m, Pending, met[^1].At);
+                if (commitEach)
+                {
+                    con.Commit();
+                    con.Begin();
+                }
             }
+            if (oneRound)
+                again = false;
         }
         return confirmed;
     }
