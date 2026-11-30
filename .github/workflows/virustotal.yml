@@ -37,25 +37,26 @@ jobs:
         run: |
           mkdir assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets --pattern backup-win-x64.zip --pattern HunterResurgence-win-Setup.exe || echo "::notice::No VirusTotal result: the release files could not be downloaded"
-      # the update package (full): its exes are what the installed launcher runs and what its updates replace. Velopack names the stub after the app's title (lib/app/<title>_ExecutionStub.exe, the title may have a space), so the launcher exe is the largest other exe of lib/app (Squirrel.exe, the updater, is not it). No name or version is fixed here.
+      # the update package (full): its exes are what the installed launcher runs and what its updates replace. The stub is lib/app/<app title>_ExecutionStub.exe (the title may have a space), the launcher exe is the <mainExe> of the package's nuspec. No name or version is fixed here. A release without a launcher has no package: no notice. Whatever fails here is a notice and the step still succeeds, so the Setup and the zip are scanned in any case.
       - name: Take the update stub and the launcher exe out of the full package
         if: env.VIRUSTOTAL_API_KEY != ''
         run: |
-          mkdir -p pkg assets exes
+          set +e
+          mkdir -p pkg package
+          names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name') || { echo "::notice::No VirusTotal result for the update stub and the launcher exe: the release's files could not be listed"; exit 0; }
+          echo "$names" | grep -q -- '-full\.nupkg$' || exit 0
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir pkg --pattern '*-full.nupkg' || { echo "::notice::No VirusTotal result for the update stub and the launcher exe: the full package could not be downloaded"; exit 0; }
-          pkg=$(ls pkg/*-full.nupkg | head -n 1)
-          unzip -Z1 "$pkg" | { grep -E '^lib/app/[^/]+\.exe$' || true; } | while IFS= read -r name; do unzip -j -o "$pkg" "$name" -d exes > /dev/null; done
-          launcher=
-          stub=
-          for f in exes/*.exe; do
-            [ -e "$f" ] || continue
-            case "${f##*/}" in
-              *_ExecutionStub.exe) cp "$f" assets/; stub=1 ;;
-              Squirrel.exe) ;;
-              *) if [ -z "$launcher" ] || [ "$(stat -c %s "$f")" -gt "$(stat -c %s "$launcher")" ]; then launcher=$f; fi ;;
-            esac
-          done
-          if [ -n "$launcher" ]; then cp "$launcher" assets/; else echo "::notice::No VirusTotal result for the launcher exe: none in $(basename "$pkg")"; fi
-          [ -n "$stub" ] || echo "::notice::No VirusTotal result for the update stub: none in $(basename "$pkg")"
-      - run: node .github/scripts/virustotal-notes.mjs assets/*
-        if: hashFiles('assets/*') != '' || env.VIRUSTOTAL_API_KEY == ''
+          pkg=$(ls pkg/*-full.nupkg | head -n 1 | tr -d '\r')
+          entries=$(unzip -Z1 "$pkg")
+          stub=$(echo "$entries" | grep -m 1 -E '^lib/app/[^/]+_ExecutionStub\.exe$')
+          nuspec=$(echo "$entries" | grep -m 1 -E '^[^/]+\.nuspec$')
+          main=
+          [ -n "$nuspec" ] && main=$(unzip -p "$pkg" "$nuspec" | sed -n 's:.*<mainExe>\([^<]*\)</mainExe>.*:\1:p' | head -n 1 | tr -d '\r')
+          if [ -n "$stub" ]; then unzip -j -o "$pkg" "$stub" -d package > /dev/null || echo "::notice::No VirusTotal result for the update stub: it could not be extracted from $(basename "$pkg")"; else echo "::notice::No VirusTotal result for the update stub: none in $(basename "$pkg")"; fi
+          if [ -n "$main" ]; then unzip -j -o "$pkg" "lib/app/$main" -d package > /dev/null || echo "::notice::No VirusTotal result for the launcher exe: it could not be extracted from $(basename "$pkg")"; else echo "::notice::No VirusTotal result for the launcher exe: no mainExe in the nuspec of $(basename "$pkg")"; fi
+          exit 0
+      # the downloads first, then the exes of the package: the order of the notes
+      - run: |
+          shopt -s nullglob
+          node .github/scripts/virustotal-notes.mjs assets/* package/*
+        if: hashFiles('assets/*', 'package/*') != '' || env.VIRUSTOTAL_API_KEY == ''
