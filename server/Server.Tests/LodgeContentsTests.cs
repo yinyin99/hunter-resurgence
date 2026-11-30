@@ -11,7 +11,41 @@ public class LodgeContentsTests : StateTestBase
     const string Mounted = """{"slot_id": 1, "trophy_id": 9, "trophy_details": {"species": 5, "score": 200.5, "gender": 1}}""";
     const string Contents = """{"61": {"id": 61, "lodge_type_id": 780, "animal_slots": [""" + Mounted + """, {"slot_id": 2}], "weapon_slots": [{"slot_id": 1, "weapon_id": 3}]}, "62": {"id": 62, "lodge_type_id": 790, "animal_slots": [""" + Mounted + """]}}""";
 
-    public LodgeContentsTests() => state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
+    public LodgeContentsTests()
+    {
+        var app = APP;  // item 7010 is the rustic lodge layout's gun rack
+        app["items"]!.AsArray().Add(O("""
+            {"id": 7010, "name": "Rustic Gun Rack", "description": "", "define": "TROPHY_LODGE_RUSTIC_GUNRACK", "type": 40, "group": 19, "cat": 19, "client_type": 4,
+             "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0], "capacity": 0, "weight": 0},
+             "price": 50, "silver_price": 100, "notbuyable": 0, "ownMultiple": false, "subcat": {"id": 95}, "hidden": 0}
+            """));
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
+    }
+
+    [Fact]
+    public void ARestoredLodgeThatHeldAGunRackKeepsItsWeaponsAndTheGameIsToldToDrawThemOnceTheRackIsOwned()  // #1155: the saved flag is not what the game is sent
+    {
+        const string rack = """{"61": {"id": 61, "lodge_type_id": 780, "lodge_engine_id": 3, "weapon_slots_unlocked": false, "animal_slots": [], "weapon_slots": [{"slot_id": 500, "weapon_id": 41, "rotation": 0}, {"slot_id": 525, "weapon_id": 42, "rotation": 0}]}}""";
+        var uploads = new Uploads(state, tmp) { MinFreeBytes = 0 };
+        var player = state.Store.NextServerId();
+        state.CreateAccount(player, "player", "76561190000000001");
+        using (var con = state.Store.Open(player)) PlayerRows.AddAudit(con, "archive:1001", "public", "claim");
+        var id = uploads.Start(player)!;
+        uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(Save(rack)))).GetAwaiter().GetResult();
+        Assert.Equal("review", uploads.Finish(player, id).GetAwaiter().GetResult().Kind);
+        long row;
+        using (var con = state.Store.Open(player)) row = (long)con.Scalar("SELECT MAX(id) FROM uploads WHERE account_id = $a")!;
+        Assert.Equal("restored", uploads.Approve(row).Kind);
+
+        var lodge = Reply(state.LodgeReply(player, 61)!);
+        Assert.Equal([41L, 42L], lodge["weapon_slots"]!.AsArray().Select(w => (long)w!["weapon_id"]!));
+        Assert.False((bool)lodge["weapon_slots_unlocked"]!);  // no rack in the inventory yet
+        using (var con = state.Store.Open(player))
+            con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, 70, 7010, 0, '{}', NULL)");
+        lodge = Reply(state.LodgeReply(player, 61)!);
+        Assert.True((bool)lodge["weapon_slots_unlocked"]!);
+        Assert.Equal(2, lodge["weapon_slots"]!.AsArray().Count);
+    }
 
     string Save(string contents = Contents)
     {

@@ -1,6 +1,6 @@
 // After a release is published: scan its downloads on VirusTotal and append the result to the release notes (docs/deploy.md, "VirusTotal scan").
 // Usage: node virustotal-notes.mjs FILE... (the downloaded assets). Env: VIRUSTOTAL_API_KEY (missing: a notice and exit 0), GH_TOKEN, GITHUB_REPOSITORY, TAG.
-// The free API allows 4 requests a minute: every request waits for the previous one by 15 s. Any failure or a scan that takes longer than 15 minutes ends with a notice and leaves the notes as they are.
+// The free API allows 4 requests a minute: every request waits for the previous one by 15 s. A file that cannot be uploaded, or whose scan takes longer than 15 minutes, is left out with a notice and the others are kept; with no result at all the notes stay as they are.
 // Needs Node 20+ (fetch, openAsBlob), gh on the PATH, no packages.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -70,24 +70,38 @@ async function main() {
 
   const files = [];
   for (const path of paths) {
-    const blob = await openAsBlob(path);
-    const form = new FormData();
-    form.append('file', blob, basename(path));
-    const url = blob.size > SMALL ? (await vt('GET', '/files/upload_url')).data : '/files';
-    files.push({ name: basename(path), sha: createHash('sha256').update(readFileSync(path)).digest('hex'), id: (await vt('POST', url, form, 'upload')).data.id });
+    const name = basename(path);
+    try {
+      const blob = await openAsBlob(path);
+      const form = new FormData();
+      form.append('file', blob, name);
+      const url = blob.size > SMALL ? (await vt('GET', '/files/upload_url')).data : '/files';
+      files.push({ name, sha: createHash('sha256').update(readFileSync(path)).digest('hex'), id: (await vt('POST', url, form, 'upload')).data.id });
+    } catch (e) {
+      console.log(`::notice::No VirusTotal result for ${name}: ${e.message}`);
+    }
   }
 
   const deadline = Date.now() + 15 * 60_000;
   for (const f of files) {
-    for (;;) {
-      const a = await vt('GET', `/analyses/${f.id}`);
-      if (a.data.attributes.status === 'completed') { f.analysis = a; break; }
-      if (Date.now() > deadline) throw new Error('the analysis takes longer than 15 minutes');
-      await sleep(30_000);
+    try {
+      for (;;) {
+        const a = await vt('GET', `/analyses/${f.id}`);
+        if (a.data.attributes.status === 'completed') { f.analysis = a; break; }
+        if (Date.now() > deadline) throw new Error('the analysis takes longer than 15 minutes');
+        await sleep(30_000);
+      }
+    } catch (e) {
+      console.log(`::notice::No VirusTotal result for ${f.name}: ${e.message}`);
     }
   }
 
-  writeFileSync('notes-virustotal.md', `${body.trimEnd()}\n\n${section(files)}`);
+  const done = files.filter((f) => f.analysis);
+  if (!done.length) {
+    console.log('::notice::No VirusTotal result: the notes are left as they are');
+    return;
+  }
+  writeFileSync('notes-virustotal.md', `${body.trimEnd()}\n\n${section(done)}`);
   gh('release', 'edit', tag, '--notes-file', 'notes-virustotal.md');
   console.log(`VirusTotal result appended to the notes of ${tag}`);
 }
