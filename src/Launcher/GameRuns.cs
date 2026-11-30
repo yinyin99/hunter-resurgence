@@ -79,7 +79,10 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     public static GameStart StartDirect(ProcessStartInfo info, string canonical, string host, bool remoteKill, ILogger? log)
     {
         if (SuspendedProcess.Create(info, log) is not { } game) return new(null);
-        var (resumed, refused) = Patch(game, (canonical, host), remoteKill, log);
+        // the crash reporter's redirect (CrashRedirect) is for a start whose arguments turn the reporter off (no hosts block); its DLLs are checked here, in the folder the loader reads them from
+        var off = info.Arguments.Contains(LauncherBridge.NoCrashReports, StringComparison.Ordinal);
+        var clean = off && Path.GetDirectoryName(info.FileName) is { } folder && CrashRedirect.Dlls.All(d => CleanDlls.Clean(Path.Combine(folder, d)));
+        var (resumed, refused) = Patch(game, (canonical, host), remoteKill, log, off, clean);
         return new(resumed ? game.Started() : null, refused);
     }
 
@@ -87,11 +90,12 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// Patches the known exe started suspended and resumes it. In a direct start (<paramref name="direct"/>: the name the game has built in and the one to use) the host patch (<see cref="HostPatch"/>) comes first and must hold: when it refuses,
     /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>), the joint guard (<see cref="JointGuard"/>),
     /// the remote kill patch (<see cref="RemoteKill"/>) only when <paramref name="remoteKill"/> (the Game settings' box; when off the log says so and its places are not even read),
-    /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch), and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it.
+    /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch) and, when the start's arguments turn the crash reporter off (<paramref name="reporterOff"/>), its redirect
+    /// (<see cref="CrashRedirect"/>; <paramref name="dllsClean"/>: the reporter's two DLLs are the clean files), and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it.
     /// Only the host patch's refusal ends the game on purpose; every other patch that does not apply is logged and the game starts as it is, or with a harmless part of it (the joint guard's remove jump alone changes nothing that works today).
     /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: it is never left suspended.
     /// </summary>
-    internal static (bool Resumed, string? Refused) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, bool remoteKill, ILogger? log)
+    internal static (bool Resumed, string? Refused) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, bool remoteKill, ILogger? log, bool reporterOff = false, bool dllsClean = false)
     {
         var resumed = false;
         try
@@ -105,6 +109,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
             if (remoteKill) RemoteKill.Known.ApplyAndLog(game, log);
             else log?.LogInformation("The game's remote kill patch is off (Game settings)");
             if (direct is not null) KeyBindings.Known.ApplyAndLog(game, log);
+            if (direct is { } to && reporterOff) CrashRedirect.Known.ApplyAndLog(game, to.Host, dllsClean, log);
             return (resumed = LogLock.Known.ApplyAndResume(game, log), null);
         }
         finally { if (!resumed) game.Kill(); }

@@ -6,14 +6,14 @@ namespace Resurgence.Tests.LauncherApp;
 
 public class HostPatchTests
 {
-    const string Canonical = "game.example.test", Direct = "play.example.test";
+    internal const string Canonical = "game.example.test", Direct = "play.example.test";
 
     // a synthetic exe: the code section from 100 to 500 with five loads and three pushes of the name's address, the name at 600, the rest zero
     static readonly HostPatch Synthetic = new("synthetic", Host: 600, Code: 100, CodeSize: 400, Loads: [(120, 186), (140, 184), (160, 185), (180, 184), (200, 184)], Pushes: [300, 320, 340]);
 
     static byte[] Le(uint v) => BitConverter.GetBytes(v);
 
-    static FakeGame Game(HostPatch patch, uint image = Image, int size = 4096, string canonical = Canonical)
+    internal static FakeGame Game(HostPatch patch, uint image = Image, int size = 4096, string canonical = Canonical)
     {
         var memory = new byte[size];
         Encoding.ASCII.GetBytes(canonical).CopyTo(memory, (int)patch.Host);

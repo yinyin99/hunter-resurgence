@@ -7,6 +7,7 @@ namespace Resurgence.Services;
 /// <param name="Connection">"direct" (the game pointed at the server's public name) or "kit" (the player kit); null in older records.</param>
 /// <param name="HostPatch">The host patch's result: "applied", "refused: &lt;why&gt;" (a kit start after a refused direct one, or a direct start that could not start), or null when none was tried.</param>
 /// <param name="CrashReporterOff">The game's crash reporter was turned off on its command line (a direct start without the player kit's hosts block); null in older records and for a game the launcher did not start.</param>
+/// <param name="CrashRedirected">A direct start with the crash reporter off on its command line: whether the launcher's redirect of the reporter to the community server is in the game (true), or not (false: the log has why); null in older records and for any other run.</param>
 /// <param name="Connected">A direct session connected: "true", "false" or "unknown" (counted as connected); null for any other run.</param>
 /// <param name="ConnectEvidence">What <paramref name="Connected"/> was decided from: "game memory status 200", "game memory status 0, Windows error &lt;n&gt; (&lt;name&gt;)", "netlog status &lt;n&gt;", "netlog connect without answer" (", over 5 minutes" when unknown), "exit code 16002", "exit code &lt;n&gt;, the game did not start" or "none".</param>
 /// <param name="Preflight">The start's pre-flight of the announced name: "reachable: HTTP &lt;n&gt;" or "unreachable: &lt;exception types and the Windows socket or TLS error&gt;"; null when none was asked.</param>
@@ -14,7 +15,7 @@ namespace Resurgence.Services;
 /// <param name="ConnectError">With it, the Windows error code of that request and its WinHTTP name when known ("12175 secure failure"); null without an error.</param>
 /// <param name="WinHttp">A direct session that did not connect: the PC's WinHTTP proxy state and default protocols in both registry views ("proxy 64-bit none, 32-bit set; DefaultSecureProtocols 64-bit 2720, 32-bit not set"); null otherwise.</param>
 public sealed record GameRun(DateTimeOffset Start, TimeSpan Ran, int? ExitCode, bool WindowSeen, string? Mode = null, bool? QuitCleanly = null, string? Connection = null, string? HostPatch = null, bool? CrashReporterOff = null,
-    string? Connected = null, string? ConnectEvidence = null, string? Preflight = null, int? ConnectStatus = null, string? ConnectError = null, string? WinHttp = null)
+    string? Connected = null, string? ConnectEvidence = null, string? Preflight = null, int? ConnectStatus = null, string? ConnectError = null, string? WinHttp = null, bool? CrashRedirected = null)
 {
     /// <summary>short, exitcode or nowindow when this run looks failed; null for a normal run.</summary>
     public string? Trigger => !WindowSeen ? "nowindow" : ExitCode is { } c && c != 0 ? "exitcode" : Ran < TimeSpan.FromSeconds(60) && QuitCleanly != true ? "short" : null;

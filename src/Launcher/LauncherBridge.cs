@@ -439,7 +439,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 var verdict = held?.Connection == "direct" ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
-                var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup);
+                var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
                 history?.Add(run);
                 log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
                 if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
@@ -585,9 +585,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <param name="Patch">the host patch's result (<see cref="GameRun.HostPatch"/>)</param>
     /// <param name="CrashReporterOff">the game was started with <see cref="NoCrashReports"/> (<see cref="GameRun.CrashReporterOff"/>)</param>
     /// <param name="Preflight">the start's pre-flight (<see cref="GameRun.Preflight"/>)</param>
+    /// <param name="CrashRedirected">the crash reporter was off on the command line and the launcher's redirect is in the game (<see cref="GameRun.CrashRedirected"/>)</param>
     /// <param name="Connect">a direct start: the read of the game's connect result (<see cref="GameConnect"/>), which ends at the latest when the game exits</param>
     sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false, string Url = "", int Param = 0,
-        string? Preflight = null, Task<ConnectResult?>? Connect = null);
+        string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null);
 
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
@@ -665,7 +666,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off, Url: url, Param: param, Preflight: preflight,
-            Connect: host is null ? null : ReadConnect(game));
+            Connect: host is null ? null : ReadConnect(game), CrashRedirected: off && game.Read is { } read ? CrashRedirect.Known.Applied(game.Image, read) : null);
     }
 
     /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>) and logs it at once; off the start's thread. Ends when the game's object is disposed. Never throws.</summary>

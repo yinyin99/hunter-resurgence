@@ -56,14 +56,24 @@ public static class CleanDlls
         foreach (var path in Directory.EnumerateFiles(folder).Where(p => Path.GetExtension(p) is { } e && (e.Equals(".dll", StringComparison.OrdinalIgnoreCase) || e.Equals(".asi", StringComparison.OrdinalIgnoreCase))).Order(StringComparer.OrdinalIgnoreCase))
         {
             var file = new FileInfo(path);
-            try
-            {
-                if (!clean.TryGetValue(file.Name, out var want)) found.Add((file, State.Extra));
-                else if (file.Length != want.Size || !Hashes.GetOrAdd($"{path}|{file.Length}|{file.LastWriteTimeUtc.Ticks}", _ => Sha256Of(path)).Equals(want.Sha256.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)) found.Add((file, State.Changed));
-            }
+            try { if (Differs(file, clean) is { } state) found.Add((file, state)); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { found.Add((file, State.Unreadable)); } // gone or locked since it was listed: the others are still judged
         }
         return found;
+    }
+
+    /// <summary>Whether the file at <paramref name="path"/> is the clean one of its name: in <paramref name="clean"/> (default <see cref="Files"/>) with that size and SHA-256. A file that is missing or cannot be read is not.</summary>
+    public static bool Clean(string path, IReadOnlyDictionary<string, (long Size, string Sha256)>? clean = null)
+    {
+        try { return Differs(new FileInfo(path), clean ?? Files) is null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>How <paramref name="file"/> differs from the clean install (<see cref="State.Extra"/> or <see cref="State.Changed"/>), null when it does not; throws when it cannot be read.</summary>
+    static State? Differs(FileInfo file, IReadOnlyDictionary<string, (long Size, string Sha256)> clean)
+    {
+        if (!clean.TryGetValue(file.Name, out var want)) return State.Extra;
+        return file.Length != want.Size || !Hashes.GetOrAdd($"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}", _ => Sha256Of(file.FullName)).Equals(want.Sha256.Replace(" ", ""), StringComparison.OrdinalIgnoreCase) ? State.Changed : null;
     }
 
     /// <summary>Whether the DLLs of a game of this Steam build (null: not known, as for a folder outside a Steam library) are judged: the table is of <see cref="Build"/> alone.</summary>

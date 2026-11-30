@@ -159,23 +159,31 @@ public class DirectStartTests
     {
         using var pc = new Pc { HostsBlock = false };
         var b = pc.Bridge();
+        var call = new GameConnectTests.Fake(200);
+        call.Values[GameConnectTests.Image + CrashRedirect.Known.Site] = 232; // the game's call pointed at the redirect's routine
+        pc.Direct = () => new(call.Game());
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.StartsWith(LauncherBridge.NoCrashReports + " /connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
-        Assert.True(pc.History.Load()[^1].CrashReporterOff);
+        Assert.Equal((true, true), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
+        call.Values.Remove(GameConnectTests.Image + CrashRedirect.Known.Site); // the redirect refused: the call is the game's
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal((true, false), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
 
         // with the block in place its reports reach the server through the forwarder: kept
         pc.HostsBlock = true;
+        call.Values[GameConnectTests.Image + CrashRedirect.Known.Site] = 232; // not even looked at
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.StartsWith("/connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
-        Assert.False(pc.History.Load()[^1].CrashReporterOff);
+        Assert.Equal((false, (bool?)null), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
 
         // a kit start never changes it, block or not
         pc.HostsBlock = false;
         pc.Prefs.OldConnection = true;
         Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(["direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(["direct:" + Host, "direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
         Assert.DoesNotContain(LauncherBridge.NoCrashReports, pc.Args[^1]);
     }
 
