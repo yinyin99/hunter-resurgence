@@ -641,7 +641,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return false;
         }
 
-        /// <summary>The links of a JSON reply to the original's avatar host (`avatar_host`: `https://&lt;host&gt;/…`, `//&lt;host&gt;/…`, also JSON-escaped) are this server's own: `https://&lt;game_web_host&gt;/media/avatar/…`, the rest of the address as it was. What the game
+        /// <summary>The links of a JSON reply to the original's avatar host (`avatar_host`: `https://&lt;host&gt;/…` or `http://`, also JSON-escaped; the scheme is required, so a protocol-relative address, `wss://` and a typed text stay) are this server's own: `https://&lt;game_web_host&gt;/media/avatar/…`, the rest of the address as it was. What the game
         /// and its pages show of the other players (boards, friends, the multiplayer list, a profile, a conversation) holds such links where a player's picture, or a recorded reply, names the original's host, which the publisher may switch off and which
         /// is told that a player plays. The pictures are answered here (<see cref="AvatarPicture"/>). A reply without the host is returned as it is, the same instance.</summary>
         public Reply OwnAvatars(Reply reply)
@@ -705,8 +705,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
 
         /// <summary>The picture of one of the avatar host's addresses, on the game web host (`/media/avatar/…`) and on the avatar host (the same path without that prefix): a listed avatar, `256/&lt;id&gt;.png`
         /// (the operator's `avatar-&lt;id&gt;.png` in `images_dir`, else the stock copy `avatars/256/&lt;id&gt;.png` there; only an id of the list or the notice sender's, <see cref="State.SenderAvatar"/>), the grey avatar `256/avatar_grey.jpg`
-        /// (the stock copy `avatars/256/avatar_grey.jpg`), or an uploaded avatar, `uploads/thumb/242x242/&lt;uid&gt;.jpg` (the operator's saved copy `&lt;avatar_uploads_dir&gt;/242/&lt;uid&gt;.jpg`, when it is a JPEG). Where the file
-        /// is missing the picture is the default avatar's. The names are digits or fixed, so the path never leaves the folder; null for anything else, or no picture at all.</summary>
+        /// (the stock copy `avatars/256/avatar_grey.jpg`, else the avatar host's copy in the mirror), or an uploaded avatar, `uploads/thumb/242x242/&lt;uid&gt;.jpg` (the operator's saved copy `&lt;avatar_uploads_dir&gt;/242/&lt;uid&gt;.jpg`, else the mirror's copy; a JPEG). Where no file
+        /// is found the picture is the default avatar's. The names are digits or fixed, so the path never leaves the folder; null for anything else, or no picture at all.</summary>
         (byte[] Body, string Type)? AvatarPicture(Req r)
         {
             if (State is null || Cfg["images_dir"]?.GetValue<string>() is not { } dir) return null;
