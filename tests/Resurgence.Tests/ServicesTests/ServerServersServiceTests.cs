@@ -318,6 +318,19 @@ public class ServerServersServiceTests
     }
 
     [Fact]
+    public async Task TheNoteOfAHostWhoseJoinsFailIsReadAndAnOlderServerHasNone()
+    {
+        const string list = """
+            [{"id": 4000000001, "name": "A", "handle": "HostOne", "password": false, "max_players": 4, "start_ts": 1700000000, "joins_fail": true, "clients": [], "reserve": {"id": 2}},
+             {"id": 4000000002, "name": "B", "handle": "HostTwo", "password": false, "max_players": 4, "start_ts": 1700000000, "joins_fail": false, "clients": [], "reserve": {"id": 2}},
+             {"id": 4000000003, "name": "C", "handle": "HostThree", "password": false, "max_players": 4, "start_ts": 1700000000, "clients": [], "reserve": {"id": 2}}]
+            """;
+        var games = await Make(new Fake(r => r.RequestUri!.AbsolutePath == ServerCatalogApi.Games ? Json(HttpStatusCode.OK, list) : Answer(r)), new Bridge()).ServersAsync();
+
+        Assert.Equal([true, false, false], games.Select(g => g.JoinsFail));
+    }
+
+    [Fact]
     public async Task TheDistanceIsTheServersWordForItAndNoneForAnythingElse()
     {
         const string withDistance = """

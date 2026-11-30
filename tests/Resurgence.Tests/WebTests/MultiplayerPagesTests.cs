@@ -334,6 +334,30 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Contains("Seasonal event", cut.Find("aside.preview").TextContent);
     }
 
+    [Fact]
+    public void AGameWhoseHostsJoinsFailShowsTheNoteInTheListAndItsDetailsAndKeepsItsJoinButton()
+    {
+        var own = Open with { Id = 4000000003, Name = "My game", Why = "own", JoinsFail = true };
+        Services.AddSingleton<IServersService>(new Fake { Games = [Open with { JoinsFail = true }, Locked, own, Open with { Id = 4000000004, Name = "Refused", Why = "friends", JoinsFail = true }, Locked with { Id = 4000000005, Name = "Protected", Why = "password", JoinsFail = true }] });
+        var cut = Render<Servers>();
+
+        cut.WaitForAssertion(() => Assert.Equal(5, cut.FindAll("table.tbl tbody tr").Count));
+        var rows = cut.FindAll("table.tbl tbody tr");
+        Assert.Contains("Joins often fail", rows[4].QuerySelector("td.name")!.TextContent);  // a game with a password too: its lock is no refusal
+        Assert.Contains("Joins often fail", rows[0].QuerySelector("td.name")!.TextContent);
+        Assert.DoesNotContain("Joins often fail", rows[1].QuerySelector("td.name")!.TextContent);  // no failed join: no note
+        Assert.Contains("Joins often fail", rows[2].QuerySelector("td.name")!.TextContent);  // his own game too
+        Assert.DoesNotContain("Joins often fail", rows[3].QuerySelector("td.name")!.TextContent);  // refused for another reason: that reason only
+        var preview = cut.Find("aside.preview");
+        Assert.Contains("may block incoming connections", preview.TextContent);
+        Assert.DoesNotContain("more info about connections", preview.TextContent);  // the link is the host's
+        Assert.False(preview.QuerySelector("button.btn-block")!.HasAttribute("disabled"));  // Join stays
+        rows[2].Click();
+        preview = cut.Find("aside.preview");
+        Assert.Contains("may block incoming connections", preview.TextContent);
+        Assert.Contains("more info about connections", preview.TextContent);  // the host's link to the connections help
+    }
+
     [Theory]
     [InlineData("halloween_2026", true, "This game is played with the seasonal event.", true)]
     [InlineData("halloween_2026", false, "This game is played with the seasonal event.", false)]

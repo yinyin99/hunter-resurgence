@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informationen zu Multiplayer-Verbindungen</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Wenn Sie mit Spielern spielen, die weit von Ihnen entfernt sind, kann es zu Verbindungsproblemen oder Verzögerungen (Lag) kommen. Es wird empfohlen, Spielen beizutreten, deren Host sich in Ihrer Nähe befindet. Die farbigen Punkte neben den Flaggen in der Serverliste zeigen Ihnen an, wie weit Sie vom Host des Spiels entfernt sind.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Hier klicken für mehr Informationen zu Verbindungen</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Beitritte scheitern oft</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Spieler konnten diesem Spiel zuletzt nicht beitreten; das Netzwerk des Gastgebers blockiert vielleicht eingehende Verbindungen (UPnP aus, UDP-Port 32303 zu oder ein VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kurze Distanz</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Mittlere Distanz</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Lange Distanz</value></data>

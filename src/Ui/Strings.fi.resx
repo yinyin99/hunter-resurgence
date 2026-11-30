@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Tietoa moninpelin yhteyksistä</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Moninpelaaminen kaukana olevien pelaajien kanssa voi aiheuttaa yhteysongelmia tai viivettä. On suositeltavaa liittyä peleihin, joiden isäntä on lähelläsi. Palvelinluettelon lippujen vieressä olevat värilliset pisteet kertovat, kuinka kaukana pelin isännästä olet.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Napsauta tästä saadaksesi lisätietoa yhteyksistä</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Liittyminen epäonnistuu usein</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Pelaajat eivät ole viime aikoina päässeet liittymään tähän peliin; isännän verkko saattaa estää saapuvat yhteydet (UPnP pois, UDP-portti 32303 kiinni tai VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Lyhyt etäisyys</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Keskipitkä etäisyys</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Pitkä etäisyys</value></data>

@@ -39,6 +39,7 @@ public sealed class Games
         public int Max = 8;
         public double Start;
         public List<Member> Members = [];  // the host first
+        public bool JoinsFail;  // the host has had <see cref="Games.JoinFailures"/> failed joins of different players and no successful one (set by <see cref="Games.Open"/> on its copy)
         public bool Ready => Members[0].Port > 0 && Members[0].Guid != "";  // the host's event 29 came
         public Game Copy() => new()
         {
@@ -116,6 +117,27 @@ public sealed class Games
 
     /// <summary>The punch-through server's list is current, has clients and lacks the host's network id (<see cref="NatClients.Lacks"/>): the host's game never registered there. Read again at every call (a stat of the file), never stored with the game.</summary>
     public bool Unpunched(Game g) => Nat is not null && g.Members[0].Guid != "" && Nat.Lacks(g.Members[0].Guid);
+    /// <summary>Failed joins that mark a host's games (<see cref="Game.JoinsFail"/>): this many different players, within <see cref="JoinFailureSeconds"/> of now, and no join that worked since. One player trying again and again counts once
+    /// (his own network may be the cause); a host whose own network is the cause fails for everyone.</summary>
+    public const int JoinFailures = 3;
+    public const double JoinFailureSeconds = 86400;
+
+    /// <summary>The host and, of each player whose join of his games failed since a join last worked, when it failed. A join worked when its player's first heartbeat came (the game is in the hunt); it failed when the player was dropped, left or
+    /// joined elsewhere before that, or sent event 30 (could not connect to the host). A host's session ending decides nothing. In memory (a restart forgets); a host whose failures are all over a day old is dropped. Inside the lock.</summary>
+    readonly Dictionary<long, Dictionary<long, double>> failedJoins = [];
+
+    /// <summary>A failed join is no news while the punch-through server's list is not to be believed or empty (<see cref="NatClients.IsPopulated"/>: it is down, just restarted or unreachable, and every join fails then, whatever the host); without the setting every failure counts.
+    /// The hosts whose failures all passed the window are dropped, so the table holds only the recent ones.</summary>
+    void JoinFailed(long host, long player, double now)
+    {
+        if (Nat is { } nat && !nat.IsPopulated()) return;
+        foreach (var old in failedJoins.Where(h => h.Value.Values.All(at => now - at >= JoinFailureSeconds)).Select(h => h.Key).ToList()) failedJoins.Remove(old);
+        if (!failedJoins.TryGetValue(host, out var players)) failedJoins[host] = players = [];
+        foreach (var old in players.Where(p => now - p.Value >= JoinFailureSeconds).Select(p => p.Key).ToList()) players.Remove(old);
+        players[player] = now;
+    }
+
+    bool JoinsFail(long host, double now) => failedJoins.TryGetValue(host, out var players) && players.Count(p => now - p.Value < JoinFailureSeconds) >= JoinFailures;
 
     static bool Gone(Member m, double now, bool host = false) => now - (m.Seen ?? m.Joined) >= (m.Seen is null || host ? Grace : State.HEARTBEAT_TIMEOUT);
 
@@ -129,7 +151,11 @@ public sealed class Games
         var changed = false;
         foreach (var g in games.Values.ToList())
             if (Gone(g.Members[0], now, host: true)) changed |= games.Remove(g.Id);
-            else changed |= g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now)) > 0;
+            else
+            {
+                foreach (var m in g.Members.Where(m => m != g.Members[0] && m.Seen is null && Gone(m, now))) JoinFailed(g.Host, m.Account, now);
+                changed |= g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now)) > 0;
+            }
         if (changed) Save();
     }
 
@@ -209,18 +235,22 @@ public sealed class Games
         lock (gate) return Of(account)?.Copy();
     }
 
-    void LeaveLocked(long account)
+    void LeaveLocked(double now, long account)
     {
         if (Of(account) is not { } g) return;
         if (g.Host == account) games.Remove(g.Id);
-        else g.Members.RemoveAll(m => m.Account == account);
+        else
+        {
+            if (g.Members.Find(m => m.Account == account)?.Seen is null) JoinFailed(g.Host, account, now);  // it left before its game was in the hunt
+            g.Members.RemoveAll(m => m.Account == account);
+        }
         Save();
     }
 
     /// <summary>The account is in no session any more; its own ends with it.</summary>
-    public void Leave(long account)
+    public void Leave(double now, long account)
     {
-        lock (gate) LeaveLocked(account);
+        lock (gate) LeaveLocked(now, account);
     }
 
     /// <summary>The host's ban: `banned` leaves the session of `host`, if it is in it (it stops counting toward the players and its session token no longer connects).</summary>
@@ -239,7 +269,7 @@ public sealed class Games
     {
         lock (gate)
         {
-            LeaveLocked(g.Host);
+            LeaveLocked(now, g.Host);
             do g.Id = 7_000_000_000L + RandomNumberGenerator.GetInt32(1_000_000_000); while (games.ContainsKey(g.Id));
             g.Start = now;
             g.Members = [new(g.Host, Store.Hash(session), now)];
@@ -276,7 +306,7 @@ public sealed class Games
             if (Why(g, account, score, friendOf, bannedBy, password, Unpunched(g)) is { } why)
                 return (null, why switch { "own" => "own_game", "friends" or "hunterscore" => "not_allowed", "starting" or "punch" => "host_not_ready", "network" => "host_network", _ => why }, null);
             if (!startOk) return (null, "bad_start", null);
-            LeaveLocked(account);
+            LeaveLocked(now, account);
             var token = session();
             g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent });
             Save();
@@ -311,7 +341,11 @@ public sealed class Games
             Prune(now);
             if (Of(account) is { } g && g.Members.Find(m => m.Account == account) is { } me)
             {
+                var first = me != g.Members[0] && me.Seen is null;
                 change(g, me);
+                if (first && me.Seen is not null)  // a joiner's first heartbeat: its game is in the hunt, unless it came to say it could not connect (it is out of the session then)
+                    if (g.Members.Contains(me)) failedJoins.Remove(g.Host);
+                    else JoinFailed(g.Host, account, now);
                 SettleNetworkId(me, now);
                 Save();  // ponytail: see Save, the whole text is rebuilt on every member heartbeat
             }
@@ -323,7 +357,7 @@ public sealed class Games
         lock (gate)
         {
             Prune(now);
-            return [.. games.Values.Where(g => !Silent(g, now)).OrderBy(g => g.Start).Select(g => g.Copy())];
+            return [.. games.Values.Where(g => !Silent(g, now)).OrderBy(g => g.Start).Select(g => { var open = g.Copy(); open.JoinsFail = JoinsFail(g.Host, now); return open; })];
         }
     }
 
@@ -514,6 +548,7 @@ public sealed partial class State
                 var gameEvent = ListedEvent(HostDecision(g.Host, gameReserve), gameReserve);
                 list["event"] = gameEvent == "" ? null : gameEvent;
                 list["event_differs"] = caller is not null && ListedEvent(Decide(callerPlays, gameReserve), gameReserve) != gameEvent;
+                list["joins_fail"] = g.JoinsFail;
                 list["distance"] = caller is null || g.Host == caller || Places is null ? null : HostDistance.Bucket(viewerPlace.Value, Places.Locate(g.Members[0].Ip));
             }
             if (caller is not null)

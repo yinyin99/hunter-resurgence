@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informacije o večigralskih povezavah</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Igranje skupinskega lova z ljudmi, ki so od tebe zelo oddaljeni, lahko povzroči težave s povezavo ali zakasnitve. Priporočamo, da se pridružuješ igram, katerih gostitelj je blizu tebe. Barvne pike ob zastavah na seznamu strežnikov ti pokažejo, kako daleč si od gostitelja igre.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klikni tukaj za več informacij o povezavah</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Pridružitev pogosto ne uspe</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Igralci se v zadnjem času niso mogli pridružiti tej igri; omrežje gostitelja morda blokira dohodne povezave (izklopljen UPnP, zaprta vrata UDP 32303 ali VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kratka razdalja</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Srednja razdalja</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Dolga razdalja</value></data>

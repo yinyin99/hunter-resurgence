@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informasjon om flerspillertilkoblinger</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Når du spiller flerspiller med folk som er langt unna, kan det gi tilkoblingsproblemer eller lagg. Det anbefales at du blir med i spill der verten er nær deg. De fargede prikkene ved siden av flaggene i serverlisten viser omtrent hvor langt unna spillets vert du er.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klikk her for mer informasjon om tilkoblinger</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Det mislykkes ofte å bli med</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Spillere har nylig ikke klart å bli med i dette spillet; vertens nettverk blokkerer kanskje innkommende tilkoblinger (UPnP av, UDP-port 32303 stengt eller en VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kort avstand</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Middels avstand</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Lang avstand</value></data>

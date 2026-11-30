@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informações sobre as conexões multiplayer</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Jogar multiplayer com pessoas que estão muito longe de você pode causar problemas de conexão ou lag. Recomendamos entrar em jogos cujo servidor esteja perto de você. Os pontos coloridos ao lado das bandeiras na lista de servidores indicam a que distância você está do servidor do jogo.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Clique aqui para saber mais sobre conexões</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Entrar costuma falhar</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Os jogadores não conseguiram entrar neste jogo recentemente; a rede do anfitrião pode estar bloqueando conexões de entrada (UPnP desligado, porta UDP 32303 fechada ou uma VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Curta distância</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Média distância</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Longa distância</value></data>

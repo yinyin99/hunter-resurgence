@@ -29,6 +29,9 @@ public sealed class NatClients(string path, Func<DateTime>? clock = null)
     /// <summary>Whether the file is there, readable and written within <see cref="Stale"/>: the punch-through server is running and its list is to be believed (an empty list then is a server that just started). False for a missing, unreadable or stale file.</summary>
     public bool IsCurrent() => Current(out _);
 
+    /// <summary>Whether the list is to be believed and says something: <see cref="IsCurrent"/> and at least one client. An empty list is a punch-through server that just started or that nobody can reach: it proves nothing about the games.</summary>
+    public bool IsPopulated() => Current(out var clients) && clients.Count > 0;
+
     bool Current(out Dictionary<string, string> clients)
     {
         lock (gate)

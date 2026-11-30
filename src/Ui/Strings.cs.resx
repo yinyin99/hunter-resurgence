@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informace o připojení ke hrám s ostatními</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Hra s ostatními, kteří jsou od vás hodně daleko, může způsobovat problémy s připojením nebo zpoždění. Doporučujeme připojovat se ke hrám, jejichž hostitel je blízko vás. Barevné tečky vedle vlajek v seznamu serverů naznačují, jak daleko od hostitele hry jste.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klikněte zde pro více informací o připojení</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Připojení se často nedaří</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Hráči se k této hře v poslední době nemohli připojit; síť hostitele možná blokuje příchozí spojení (vypnuté UPnP, zavřený UDP port 32303 nebo VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Krátká vzdálenost</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Střední vzdálenost</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Dlouhá vzdálenost</value></data>

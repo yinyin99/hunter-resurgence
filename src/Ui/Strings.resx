@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Information about multiplayer connections</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Playing multiplayer with people that are long distances away from you may cause connection problems or lag. It is recommended that you join games where the host is close to you. The colored dots next to the flags in the server list will give you an indication of how far away from the game's host you are.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Click here for more info about connections</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Joins often fail</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Players recently could not join this game; the host's network may block incoming connections (UPnP off, UDP port 32303 closed, or a VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Short distance</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Medium distance</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Long distance</value></data>

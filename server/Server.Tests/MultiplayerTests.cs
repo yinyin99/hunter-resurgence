@@ -219,6 +219,141 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         Refused(await Send("POST", Api, "/v1/Launch/join", GUEST, "start=101&loctype=LODGE&network_id=1&loadout_id=0"));
     }
 
+    async Task<bool> JoinsFail(long who) => (bool)(await Listed(who))["joins_fail"]!;
+
+    void Account(long id)
+    {
+        state.CreateAccount(id, "player" + id);
+        tokens[id] = state.Store.CreateToken(id);
+    }
+
+    /// <summary>The player joins the first game and its game says it could not connect to the host (event 30).</summary>
+    async Task FailedJoin(long who)
+    {
+        var session = Joined(await Join(who));
+        await Beat(session, who, $$"""{"event": 30, "guid": "{{Guid1}}"}""");
+    }
+
+    [Fact]
+    public async Task TestAHostWithJoinsOfThreeDifferentPlayersFailedAndNoneSuccessfulIsMarkedAndOneSuccessClearsIt()
+    {
+        await ReadyHost();
+        Account(14);
+        await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        Assert.False(await JoinsFail(GUEST));
+        await FailedJoin(14);
+        Assert.True(await JoinsFail(GUEST));  // for everybody who lists the game
+        Assert.True(await JoinsFail(14));
+        Assert.Null((string?)(await Listed(GUEST))["why"]);  // the mark is no refusal
+        var guest = Joined(await Join(GUEST));
+        await Beat(guest, GUEST, Port(Guid2));  // and a join that reaches its hunt clears it
+        Assert.False(await JoinsFail(THIRD));
+    }
+
+    [Fact]
+    public async Task TestOnePlayerFailingAgainAndAgainCountsOnce()
+    {
+        await ReadyHost();
+        for (var i = 0; i < 5; i++) await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        Assert.False(await JoinsFail(GUEST));
+    }
+
+    [Fact]
+    public async Task TestAJoinerWhoLeavesOrIsSilentBeforeHisGameIsInTheHuntFailedTooAndTheHostsOwnLeavingDecidesNothing()
+    {
+        var host = await ReadyHost();
+        Account(14);
+        Joined(await Join(GUEST));
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", GUEST, Start)).Status);  // gave up: a hunt of his own
+        Joined(await Join(THIRD));
+        Joined(await Join(14));
+        for (var i = 0; i < 7; i++)  // THIRD and 14 send no heartbeat for longer than the grace; the host does
+        {
+            now += 100;
+            await Beat(host, HOST, "");
+        }
+        Assert.Equal([HOST], (await List())[0]!["clients"]!.AsArray().Select(c => (long)c!["user_id"]!));
+        Assert.True(await JoinsFail(GUEST));
+    }
+
+    [Fact]
+    public async Task TestAJoinThatReachedTheHuntBeforeIsNotAFailureWhenItEndsAndOldFailuresExpire()
+    {
+        await ReadyHost();
+        var guest = Joined(await Join(GUEST));
+        await Beat(guest, GUEST, Port(Guid2));  // in the hunt
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", GUEST, Start)).Status);  // and leaves
+        await FailedJoin(THIRD);
+        Account(14);
+        Account(15);
+        await FailedJoin(14);
+        Assert.False(await JoinsFail(GUEST));  // two failures: the guest's leaving after his hunt is not a third
+        await FailedJoin(15);
+        Assert.True(await JoinsFail(GUEST));
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);  // the host ends his game: the failures are his, not the game's
+        now += Games.JoinFailureSeconds - 100;
+        await Host();
+        Assert.True(await JoinsFail(GUEST));
+        await Send("POST", Api, "/v1/Launch/start", HOST, Start);
+        now += 200;  // the oldest three are now over a day old
+        await Host();
+        Assert.False(await JoinsFail(GUEST));
+    }
+
+    [Fact]
+    public async Task TestAHostsBanAndTheEndOfHisSessionDecideNothingForJoinersBeforeTheirFirstHeartbeat()
+    {
+        await ReadyHost();  // a session holds the host and two players
+        Account(14);
+        Account(15);
+        Account(16);
+        foreach (var who in new[] { GUEST, THIRD }) Joined(await Join(who));
+        foreach (var who in new[] { GUEST, THIRD }) Assert.Equal("true", await Ban(HOST, who));  // the host bans players who never reached the hunt
+        Joined(await Join(14));
+        Assert.Equal("true", await Ban(HOST, 14));
+        Assert.False(await JoinsFail(15));
+        foreach (var who in new[] { 15, 16 }) Joined(await Join(who));
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);  // the host ends his session with two joiners who never sent a heartbeat
+        await ReadyHost();
+        Account(17);
+        Joined(await Join(17));
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);
+        await ReadyHost();
+        Assert.False(await JoinsFail(15));  // five players who never got to the hunt, none of them failed
+    }
+
+    [Fact]
+    public async Task TestFailuresAreNotCountedWhileThePunchThroughListIsEmptyStaleOrMissingAndAreWithoutTheSetting()
+    {
+        await ReadyHost();
+        Account(14);
+        var file = Path.Combine(tmp, "clients");
+        File.WriteAllText(file, "");
+        state.Nat = new NatClients(file);
+        await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        await FailedJoin(14);  // the list is empty: a restarted or unreachable punch-through server, every join fails
+        Assert.False(await JoinsFail(GUEST));
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow - NatClients.Stale - TimeSpan.FromMinutes(1));  // stale
+        await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        await FailedJoin(14);
+        Assert.False(await JoinsFail(GUEST));
+        File.Delete(file);  // missing
+        await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        await FailedJoin(14);
+        Assert.False(await JoinsFail(GUEST));
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");  // a list that is current and has clients: they count
+        await FailedJoin(GUEST);
+        await FailedJoin(THIRD);
+        await FailedJoin(14);
+        Assert.True(await JoinsFail(GUEST));
+    }
+
     [Fact]
     public async Task TestAHostThatWasSilentLongerThanTheListsTimeoutIsListedAgainAtItsNextHeartbeat()
     {
@@ -376,7 +511,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         Assert.True(game.ContainsKey("event") && game.ContainsKey("event_differs"));  // the website's list adds the game's event state ...
         Assert.Equal(((string?)null, false), ((string?)game["event"], (bool)game["event_differs"]!));  // (this server has no event)
         Assert.True(game.ContainsKey("distance") && game["distance"] is null);  // ... and its distance bucket (null: this server has no IP database)
-        foreach (var name in new[] { "joinable", "why", "language", "event", "event_differs", "distance" })
+        foreach (var name in new[] { "joinable", "why", "language", "event", "event_differs", "distance", "joins_fail" })
             game.Remove(name);
         foreach (var client in game["clients"]!.AsArray())
             foreach (var name in new[] { "mapX", "mapY" })

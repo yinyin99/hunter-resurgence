@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informations concernant les connexions aux parties multijoueurs</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Jouer en multijoueur avec des personnes situées à des milliers de kilomètres de vous peut engendrer du lag ou des problèmes de connexion. Nous vous conseillons de ne rejoindre que des parties hébergées par des personnes physiquement proches de vous. Les indicateurs colorés, situés à gauche des drapeaux dans la liste ci-dessus, vous aideront à trouver ces parties.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Cliquez ici pour en savoir plus sur les connexions</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Rejoindre échoue souvent</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Des joueurs n'ont récemment pas pu rejoindre cette partie ; le réseau de l'hôte bloque peut-être les connexions entrantes (UPnP désactivé, port UDP 32303 fermé ou VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Courte distance</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Moyenne distance</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Longue distance</value></data>

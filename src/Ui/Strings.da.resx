@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Oplysninger om multiplayer-forbindelser</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Hvis du spiller multiplayer med folk, der befinder sig langt væk fra dig, kan det give forbindelsesproblemer eller lag. Det anbefales, at du deltager i spil, hvor værten er tæt på dig. De farvede prikker ved siden af flagene på serverlisten viser, hvor langt du er fra spillets vært.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Klik her for at få mere at vide om forbindelser</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Det slår ofte fejl at deltage</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Spillere har for nylig ikke kunnet deltage i dette spil; værtens netværk blokerer måske indgående forbindelser (UPnP slået fra, UDP-port 32303 lukket eller en VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Kort afstand</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Mellemlang afstand</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Lang afstand</value></data>

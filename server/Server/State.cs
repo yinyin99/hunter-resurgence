@@ -2295,7 +2295,7 @@ public sealed partial class State
         {
             distance = null;
         }
-        games.Leave(account);  // the host leaving ends the session for all
+        games.Leave(Clock(), account);  // the host leaving ends the session for all
         using var con = Con(account);
         con.Begin();
         var closed = con.Exec($"UPDATE expeditions SET end_ts = ?, distance = COALESCE(?, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL", Clock(), distance) > 0;
@@ -2448,7 +2448,7 @@ public sealed partial class State
     /// <summary>start_tutorial: the session opens that tutorial, and the account's latest launch is a tutorial until the next hunt starts.</summary>
     public void NoteTutorial(long account, string session, long tutorialId)
     {
-        games.Leave(account);
+        games.Leave(Clock(), account);
         latestTutorial[account] = (session, tutorialId);
         // a tutorial opens no hunt, so its events follow the latest hunt's: that hunt's event judges none of them (HuntEvent)
         using var con = Con(account);
@@ -2540,7 +2540,7 @@ public sealed partial class State
     /// reads the reserve as `lodge / 100`); a `start` that is no such tent opens the hunt with no location.</summary>
     public void NoteLaunch(long account, byte[] formBody)
     {
-        games.Leave(account);  // a hunt of one's own ends the session one was in
+        games.Leave(Clock(), account);  // a hunt of one's own ends the session one was in
         NoteLaunch(account, Py.ParseQs(Encoding.UTF8.GetString(formBody)));
     }
 

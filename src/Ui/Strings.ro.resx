@@ -283,6 +283,8 @@
   <data name="Servers.InfoTitle" xml:space="preserve"><value>Informații despre conexiunile multiplayer</value></data>
   <data name="Servers.Info" xml:space="preserve"><value>Jocul multiplayer cu persoane aflate la distanțe mari de dvs. poate cauza probleme de conexiune sau lag. Vă recomandăm să vă alăturați jocurilor în care gazda se află aproape de dvs. Punctele colorate de lângă steaguri, în lista de servere, vă arată cât de departe vă aflați de gazda jocului.</value></data>
   <data name="Servers.InfoLink" xml:space="preserve"><value>Faceți clic aici pentru mai multe informații despre conexiuni</value></data>
+  <data name="Servers.WhyJoinsFail" xml:space="preserve"><value>Alăturarea eșuează des</value></data>
+  <data name="Servers.JoinsFail" xml:space="preserve"><value>Jucătorii nu s-au putut alătura acestui joc în ultima vreme; rețeaua gazdei ar putea bloca conexiunile de intrare (UPnP oprit, portul UDP 32303 închis sau un VPN).</value></data>
   <data name="Servers.Short" xml:space="preserve"><value>Distanță scurtă</value></data>
   <data name="Servers.Medium" xml:space="preserve"><value>Distanță medie</value></data>
   <data name="Servers.Long" xml:space="preserve"><value>Distanță lungă</value></data>
