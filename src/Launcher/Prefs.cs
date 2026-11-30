@@ -61,16 +61,14 @@ public sealed class Prefs
 
     public static Prefs Load(string path)
     {
-        try { return JsonSerializer.Deserialize<Prefs>(File.ReadAllBytes(path), J) ?? new(); }
+        try { return JsonSerializer.Deserialize<Prefs>(FileSwap.ReadAll(path), J) ?? new(); }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new(); }
     }
 
     public void Save(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var tmp = path + ".part";
-        File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(this, J));
-        File.Move(tmp, path, true); // a crash never leaves a half file
+        FileSwap.Replace(path, JsonSerializer.SerializeToUtf8Bytes(this, J));
     }
 }
 

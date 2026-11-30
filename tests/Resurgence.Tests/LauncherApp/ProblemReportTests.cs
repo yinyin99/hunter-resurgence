@@ -425,8 +425,26 @@ public class ProblemReportTests
         var history = new RunHistory(path);
         var at = DateTimeOffset.Parse("2026-01-02T03:04:05Z");
         history.Add(new(at, TimeSpan.FromSeconds(3), 0, true, Connection: "direct"));
-        using (RunHistory.OpenRead(path)) history.Add(new(at, TimeSpan.FromSeconds(9), 0, true, Connection: "kit"));
+        using (FileSwap.OpenRead(path)) history.Add(new(at, TimeSpan.FromSeconds(9), 0, true, Connection: "kit"));
         Assert.Equal(["direct", "kit"], history.Load().Select(r => r.Connection));
+    }
+
+    // #1149: a failed write is one log line (per file and cause), never an exception into the watch
+    [Fact]
+    public void AFailedRecordIsLoggedOnceAndNeverThrown()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "runs.json");
+        var log = new LauncherLog(Path.Combine(temp.Path, "launcher.log"));
+        var history = new RunHistory(path, log.CreateLogger("Resurgence.Launcher.Test"));
+        var run = new GameRun(DateTimeOffset.Parse("2026-01-02T03:04:05Z"), TimeSpan.FromSeconds(3), 0, true, Connection: "direct");
+        history.Add(run);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            history.Add(run);
+            history.Add(run);
+        }
+        Assert.Single(File.ReadAllLines(log.FilePath), l => l.Contains("runs.json was not saved"));
     }
 
     [Fact]

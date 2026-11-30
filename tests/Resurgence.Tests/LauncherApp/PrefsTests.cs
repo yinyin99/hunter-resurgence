@@ -34,6 +34,38 @@ public class PrefsTests
         Assert.Equal("", Prefs.Load(path).Language);
     }
 
+    // #1149: a second launcher reading launcher.json at its start, an antivirus scan, the search indexer: readers share write and delete
+    [Fact]
+    public void ASaveIsKeptWhileAReaderHoldsTheFileOpen()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        new Prefs { Language = "fr" }.Save(path);
+        using (FileSwap.OpenRead(path)) new Prefs { Language = "de" }.Save(path);
+        Assert.Equal("de", Prefs.Load(path).Language);
+    }
+
+    [Fact]
+    public void AFailedSaveIsLoggedOnceAndTheEnvNeverThrows()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        new Prefs { Language = "fr" }.Save(path);
+        var log = new LauncherLog(Path.Combine(temp.Path, "launcher.log"));
+        var env = new LauncherEnv(path, log);
+        env.Prefs.Language = "de";
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            env.Save();
+            env.Save();
+            Assert.True(env.SaveFailed);
+        }
+        Assert.Single(File.ReadAllLines(log.FilePath), l => l.Contains("launcher.json was not saved"));
+        env.Save();
+        Assert.False(env.SaveFailed);
+        Assert.Equal("de", Prefs.Load(path).Language);
+    }
+
     // a window saved on a second monitor that is gone, or dragged almost off screen, must not open where nobody can reach it
     [Fact]
     public void ASavedPlaceCountsOnlyWhenItsTitleBarIsOnScreen()
