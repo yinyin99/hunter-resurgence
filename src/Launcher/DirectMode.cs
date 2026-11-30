@@ -1,4 +1,6 @@
 using System.Net.Http;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
@@ -82,17 +84,65 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         catch (Exception e) when (e is not OutOfMemoryException) { return new(false, Failure(e)); }
     }
 
-    static readonly HttpClient Head = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(3) };
+    static readonly HttpClient Head = new(ProbeHandler()) { Timeout = TimeSpan.FromSeconds(3) };
 
-    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not.</summary>
-    public static async Task<Preflight> ProbeAsync(string host)
+    internal static readonly HttpRequestOptionsKey<string> ChainKey = new("tls-chain");
+
+    /// <summary>The pre-flight's handler: no redirect followed, and a certificate that fails validation is described on the request (<see cref="Validate"/>).</summary>
+    internal static HttpClientHandler ProbeHandler() => new() { AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = Validate };
+
+    /// <summary>
+    /// The default validation (it passes only with no policy errors), exactly as strict as without a callback. A failed one is first written to the request (<paramref name="request"/>) for the report:
+    /// the <see cref="SslPolicyErrors"/> and, for each element of the chain the PC built, the common name and organization of its subject and issuer (never the rest of the names), thumbprint (with colons: a bare hash would pass for a
+    /// credential in the report's scrub), validity and status flags. Nothing else. The names are the server's, or whoever answered's: free text, so line breaks and other control characters become spaces and the text is cut short
+    /// (a name <see cref="NameMax"/> characters, an element <see cref="ElementMax"/>, the whole <see cref="ChainMax"/>).
+    /// </summary>
+    internal static bool Validate(HttpRequestMessage request, X509Certificate2? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
+        if (errors != SslPolicyErrors.None)
+            request.Options.Set(ChainKey, Cut($"TLS {errors}; chain: " + (chain is null ? "none" : string.Join("; ", chain.ChainElements.Select((e, i) => Cut(
+                $"[{i}] subject {Name(e.Certificate.SubjectName)} | issuer {Name(e.Certificate.IssuerName)} | thumbprint {BitConverter.ToString(e.Certificate.GetCertHash()).Replace('-', ':')}"
+                + $" | valid {e.Certificate.NotBefore.ToUniversalTime():yyyy-MM-dd} to {e.Certificate.NotAfter.ToUniversalTime():yyyy-MM-dd} | status "
+                + (e.ChainElementStatus.Length == 0 ? "none" : string.Join(",", e.ChainElementStatus.Select(s => s.Status))), ElementMax)))), ChainMax));
+        return errors == SslPolicyErrors.None;
+    }
+
+    internal const int NameMax = 100, ElementMax = 600, ChainMax = 2000;
+
+    /// <summary>A name as <c>CN=…, O=…</c> (the parts it has), control, line-break and format characters replaced by spaces, each part cut at <see cref="NameMax"/>; <c>none</c> without either.</summary>
+    static string Name(X500DistinguishedName name)
+    {
+        string? Part(string oid) => name.EnumerateRelativeDistinguishedNames().Where(r => !r.HasMultipleElements && r.GetSingleElementType().Value == oid).Select(r => r.GetSingleElementValue()).FirstOrDefault();
+        var parts = new[] { ("CN", Part("2.5.4.3")), ("O", Part("2.5.4.10")) }.Where(p => p.Item2 is not null).Select(p => $"{p.Item1}={Cut(p.Item2!, NameMax)}").ToList();
+        return parts.Count == 0 ? "none" : string.Join(", ", parts);
+    }
+
+    /// <summary><paramref name="text"/> with every control, line-separator and format character a space, and at most <paramref name="max"/> characters (a cut one ends in <c>...</c>).</summary>
+    static string Cut(string text, int max)
+    {
+        var clean = string.Create(text.Length, text, (span, t) =>
+        {
+            for (var i = 0; i < t.Length; i++)
+                span[i] = char.GetUnicodeCategory(t[i]) is System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator or System.Globalization.UnicodeCategory.Format ? ' ' : t[i];
+        });
+        return clean.Length > max ? clean[..max] + "..." : clean;
+    }
+
+    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within 3 s) is not; a failed certificate comes with the chain the PC received (<see cref="Validate"/>).</summary>
+    public static Task<Preflight> ProbeAsync(string host) => ProbeAsync(Head, host);
+
+    internal static async Task<Preflight> ProbeAsync(HttpClient http, string host)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, $"https://{host}/client");
         try
         {
-            using var reply = await Head.SendAsync(new HttpRequestMessage(HttpMethod.Head, $"https://{host}/client"), HttpCompletionOption.ResponseHeadersRead);
+            using var reply = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
             return new(true, $"HTTP {(int)reply.StatusCode}");
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return new(false, Failure(e)); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
+        {
+            return new(false, Failure(e) + (request.Options.TryGetValue(ChainKey, out var tls) ? "; " + tls : ""));
+        }
     }
 
     /// <summary>
