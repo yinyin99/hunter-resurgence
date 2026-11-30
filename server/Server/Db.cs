@@ -27,7 +27,7 @@ public sealed class Db : IDisposable
     readonly bool owns = true;
     bool inTx;
     long lockedAt;  // when Begin took the write lock (Stopwatch ticks)
-    string? lockedBy;  // who took it; null in a read transaction
+    string? lockedBy, lockedFile;  // who took it (the method, the source file); null in a read transaction
 
     /// <summary>A write transaction that holds the lock longer than this is logged (#1159): the heartbeats and harvests queue behind it.</summary>
     const double LongWriteMs = 500;
@@ -99,7 +99,7 @@ public sealed class Db : IDisposable
         Script("BEGIN IMMEDIATE");
         inTx = true;
         lockedAt = Stopwatch.GetTimestamp();
-        lockedBy = Path.GetFileNameWithoutExtension(file) + "." + by;
+        (lockedBy, lockedFile) = (by, file);
     }
 
     public void Commit()
@@ -124,7 +124,7 @@ public sealed class Db : IDisposable
         lockedBy = null;
         var ms = Stopwatch.GetElapsedTime(lockedAt).TotalMilliseconds;
         if (ms > LongWriteMs)
-            LogLongWrite($"write lock held {ms:0} ms by {by}");
+            LogLongWrite($"write lock held {ms:0} ms by {Path.GetFileNameWithoutExtension(lockedFile)}.{by}");
     }
 
     SqliteCommand Cmd(string sql, object?[] args)

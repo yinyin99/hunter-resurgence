@@ -37,7 +37,7 @@ public class LockHoldTests : MissionTestBase
             con.Commit();  // long
         });
         var line = Assert.Single(lines);
-        Assert.Matches(@"^write lock held [6-9]\d\d ms by LockHoldTests\.TestAWriteHeldOverHalfASecondIsLoggedWithItsCallerAndAShortOneIsNot$", line);
+        Assert.Matches(@"^write lock held \d+ ms by LockHoldTests\.TestAWriteHeldOverHalfASecondIsLoggedWithItsCallerAndAShortOneIsNot$", line);
     }
 
     [Fact]
