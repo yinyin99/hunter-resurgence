@@ -35,14 +35,82 @@ public sealed partial class State
         PlayerRows.AddLodge(con, LodgeOne, id.ToString(), row);
     }
 
-    /// <summary>A lodge slot's `trophy_id` as the game can read it, else null (an empty slot). The game reads it with jsoncpp `asUInt`, which throws (uncaught: the game crashes while loading the lodge)
-    /// on text, an array, an object, a negative and a number above 4294967295 (an in-range decimal or boolean is read without a crash; null is sent for those too, to stay simple): an integer 0..4294967295
-    /// stays, a string of digits holding one becomes that integer.</summary>
-    internal static JsonNode? TrophyId(JsonNode? n) =>
-        n is JsonValue v && (Py.IsStr(v) ? (string)v! : Py.IsInt(v) ? v.ToJsonString() : null) is { } text
-        && uint.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? JsonValue.Create((long)id) : null;
+    /// <summary>How the game reads a lodge value (jsoncpp, no error handling: a value of another type closes the game while the lodge loads, for every visitor of the lodge too).</summary>
+    enum Read { Unsigned, Signed, Number, Text, Object }
 
-    /// <summary>Every animal slot of a lodge row keeps only a <see cref="TrophyId"/>: what a restore stores and a lodge reply sends.</summary>
+    static readonly Dictionary<string, Read> LodgeReads = new() { ["lodge_type_id"] = Read.Signed, ["lodge_engine_id"] = Read.Signed, ["style_id"] = Read.Signed, ["name"] = Read.Text };
+    static readonly Dictionary<string, Read> AnimalReads = new() { ["slot_id"] = Read.Unsigned, ["trophy_id"] = Read.Unsigned, ["pose_id"] = Read.Signed, ["rotation"] = Read.Number, ["base_texture"] = Read.Text };
+    static readonly Dictionary<string, Read> WeaponReads = new() { ["weapon_id"] = Read.Unsigned, ["slot_id"] = Read.Unsigned, ["rotation"] = Read.Number };
+    static readonly Dictionary<string, Read> DetailReads = new()
+    {
+        ["species"] = Read.Unsigned, ["gender"] = Read.Unsigned, ["texture_id"] = Read.Unsigned, ["holed"] = Read.Unsigned, ["antlers_seed"] = Read.Signed, ["reserve_id"] = Read.Signed,
+        ["antlers_score_percentage"] = Read.Number, ["scale"] = Read.Number, ["score"] = Read.Number, ["weight"] = Read.Number,
+        ["base_texture"] = Read.Text, ["fur_texture"] = Read.Text, ["timestamp"] = Read.Text, ["additional_data"] = Read.Object,
+    };
+    static readonly Dictionary<string, Read> ExtraReads = new() { ["tail_feather_scale"] = Read.Number };
+
+    /// <summary>A value as the game reads it, else null (a missing key or null reads safely, so a value that cannot be read is left out, not guessed). An integer kind takes an integer in range, text holding one
+    /// (the original API sent numbers as text too: sent as the integer), or a real in range (the game cuts it: sent as the integer, so a stored `2.0` is 2); a number kind a finite number, or text holding a number (sent as the number);
+    /// a text kind text, and for `timestamp` a number (Unix seconds) written as the server writes one; an object kind an object. A value that is returned unchanged is the same node.</summary>
+    static JsonNode? Readable(JsonNode v, Read kind, string key)
+    {
+        if (kind == Read.Object) return v is JsonObject ? v : null;
+        if (v is not JsonValue j || Py.IsBool(j)) return null;
+        var (isText, isInt) = (Py.IsStr(j), Py.IsInt(j));
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (kind == Read.Text)
+            return isText ? v : key == "timestamp" && Py.D(j) is > -62135596800 and < 253402300800 and var secs ? JsonValue.Create(RewardEvents.Iso((long)Math.Floor(secs))) : null;
+        double d;
+        if (!isText) d = Py.D(j);
+        else if (!double.TryParse((string)j!, System.Globalization.NumberStyles.Float, inv, out d)) return null;
+        if (!double.IsFinite(d)) return null;
+        if (key == "trophy_id" && d % 1 != 0) return null;  // a fraction is no trophy id: it is not cut to another trophy's
+        if (kind == Read.Number) return isText ? JsonValue.Create(d) : v;
+        var (low, high) = kind == Read.Unsigned ? (0d, (double)uint.MaxValue) : (int.MinValue, int.MaxValue - 1d);
+        if (d < low || d > high || isText && !long.TryParse((string)j!, System.Globalization.NumberStyles.AllowLeadingSign, inv, out _)) return null;  // text must hold an integer
+        return isInt ? v : JsonValue.Create((long)d);
+    }
+
+    /// <summary>A lodge slot's `trophy_id` as the game can read it, else null (an empty slot): an integer 0..4294967295 stays, text holding one or a whole real (`7.0`) becomes that integer. A fraction is no id: it is not cut to another trophy's.</summary>
+    internal static JsonNode? TrophyId(JsonNode? n) => n is null ? null : Readable(n, Read.Unsigned, "trophy_id")?.DeepClone();
+
+    /// <summary>The keys of the object the game reads, each as <see cref="Readable"/>; one left out is logged (account, lodge, place, key; never the value).</summary>
+    static void Sendable(JsonObject o, Dictionary<string, Read> reads, long account, string lodge, string place)
+    {
+        foreach (var (key, kind) in reads)
+            if (o[key] is { } v && Readable(v, kind, key) is var sent)
+            {
+                if (sent is null)
+                {
+                    o.Remove(key);
+                    Console.WriteLine($"lodges: account {account} lodge {lodge} {place}{key} left out of the reply (not a value the game reads)");
+                }
+                else if (!ReferenceEquals(sent, v)) o[key] = sent;
+            }
+    }
+
+    /// <summary>One lodge row about to be sent: every value the game reads has the type it reads (<see cref="Readable"/>; the stored rows stay as they are), and `id` is the requested lodge's (else the row's own, read the same way).</summary>
+    static void Sendable(long account, JsonObject lodge, int position, long? requested)
+    {
+        if (requested is { } asked) lodge["id"] = asked;
+        else Sendable(lodge, new() { ["id"] = Read.Signed }, account, $"at position {position}", "");
+        var label = lodge["id"]?.ToJsonString() ?? $"at position {position}";
+        Sendable(lodge, LodgeReads, account, label, "");
+        foreach (var (list, reads) in new[] { ("animal_slots", AnimalReads), ("weapon_slots", WeaponReads) })
+            if (lodge[list] is JsonArray slots)
+                for (var i = 0; i < slots.Count; i++)
+                    if (slots[i] is JsonObject slot)
+                    {
+                        Sendable(slot, reads, account, label, $"{list}[{i}].");
+                        if (slot["trophy_details"] is JsonObject details)
+                        {
+                            Sendable(details, DetailReads, account, label, $"{list}[{i}].trophy_details.");
+                            if (details["additional_data"] is JsonObject extra) Sendable(extra, ExtraReads, account, label, $"{list}[{i}].trophy_details.additional_data.");
+                        }
+                    }
+    }
+
+    /// <summary>Every animal slot of a lodge row keeps only what <see cref="TrophyId"/> reads from its `trophy_id` (an unreadable id becomes null: an empty slot): what a restore stores.</summary>
     internal static void ReadableTrophyIds(JsonNode? lodge)
     {
         foreach (var slot in (lodge?["animal_slots"] as JsonArray ?? []).OfType<JsonObject>())
@@ -286,7 +354,7 @@ public sealed partial class State
     /// and set from the inventory here: a rack bought later, or a restored lodge that lacked the flag, shows its weapons, and a sold rack hides them. A lodge whose layout or rack item is unknown keeps what is stored.</summary>
     public byte[]? LodgeReply(long account, long id)
     {
-        if (WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString())).FirstOrDefault() is not { } node) return null;
+        if (WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString()), id).FirstOrDefault() is not { } node) return null;
         if (node is JsonObject lodge && RackOwned(account, lodge["lodge_engine_id"]) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
         return Py.DumpBytes(node);
     }
@@ -301,13 +369,12 @@ public sealed partial class State
     }
 
     /// <summary>Fill each mounted slot's `trophy_details` from the account's trophy row of that id (a hidden one too: the owner mounted it),
-    /// unless the slot came with some.</summary>
-    List<JsonNode?> WithTrophies(long account, List<JsonNode?> lodges)
+    /// unless the slot came with some; last, every lodge goes through <see cref="Sendable(long, JsonObject, int, long?)"/> (`requested`: the id of a single-lodge reply).</summary>
+    List<JsonNode?> WithTrophies(long account, List<JsonNode?> lodges, long? requested = null)
     {
         Dictionary<string, JsonNode?>? trophies = null;
-        foreach (var lodge in lodges) ReadableTrophyIds(lodge);  // the sent ids only: the stored rows stay as they are
         foreach (var slot in lodges.SelectMany(l => l?["animal_slots"] as JsonArray ?? []).OfType<JsonObject>())
-            if (slot["trophy_id"] is { } id && slot["trophy_details"] is null)
+            if (TrophyId(slot["trophy_id"]) is { } id && slot["trophy_details"] is null)
             {
                 if (trophies is null)
                 {
@@ -317,6 +384,8 @@ public sealed partial class State
                 }
                 slot["trophy_details"] = trophies.GetValueOrDefault(Py.Str(id))?.DeepClone();
             }
+        for (var i = 0; i < lodges.Count; i++)
+            if (lodges[i] is JsonObject lodge) Sendable(account, lodge, i, requested);
         return lodges;
     }
 
