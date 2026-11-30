@@ -362,23 +362,25 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         Eq("""["Halloween 2026 Run", "Halloween 2022 Run", "Halloween 2026 Run"]""", new JsonArray(rows.Select(t => (JsonNode?)t["name"]!.DeepClone()).ToArray()));
         Eq("""["halloween_2026_mission", "halloween_2022_mission", "halloween_2026_mission"]""", new JsonArray(rows.Select(t => (JsonNode?)t["image"]!.DeepClone()).ToArray()));
         var list = Reply(state.TrophyListReply(OWNER, [])!)["trophies"]!.AsArray().Where(t => (long)t!["id"]! >= 51).ToList();
-        Eq("""["https://gameserver.test/static/img/trophies/halloween_2022_mission.png", "halloween_2026_mission", "halloween_2026_mission"]""", new JsonArray(list.Select(t => (JsonNode?)t!["image"]!.DeepClone()).ToArray()));
+        Eq("""["https://gameserver.test/content/trophies/halloween_2022_mission.png", "halloween_2026_mission", "halloween_2026_mission"]""", new JsonArray(list.Select(t => (JsonNode?)t!["image"]!.DeepClone()).ToArray()));
         Eq("""["Halloween 2022 Run", "Halloween 2026 Run", "Halloween 2026 Run"]""", new JsonArray(list.Select(t => (JsonNode?)t!["name"]!.DeepClone()).ToArray()));
     }
 
     [Fact]
-    public async Task TestHalloween2022AwardsKeepAnAlreadyCorrectPictureAndABareFileName()
+    public async Task TestAwardPicturesAreOnTheGameWebHostsRoute()
     {
         using (var con = state.Store.Open(OWNER))
         {
             con.Begin();
-            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "61", O("""{"id": 61, "trophy_id": 1761, "name": "Halloween 2022 Campaign Gold", "image": "https://static.test/static/img/trophies/halloween_2022_campaign_gold.png", "hidden": false, "ts": 1666000000}"""));
-            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "62", O("""{"id": 62, "trophy_id": 1761, "name": "Halloween 2026 Campaign Gold", "image": "halloween_2026_campaign_gold.png", "hidden": false, "ts": 1666000001}"""));
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "61", O("""{"id": 61, "name": "a", "image": "https://static.test/static/img/trophies/Bow_Event_Gold.png", "hidden": false, "ts": 1}"""));  // the static host's form
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "62", O("""{"id": 62, "name": "b", "image": "https://www.test/content/trophies/Bow_Event_Gold.png", "hidden": false, "ts": 2}"""));  // the game web host's form, under the original's name
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "63", O("""{"id": 63, "name": "c", "image": "halloween_2026_campaign_gold.png", "hidden": false, "ts": 3}"""));  // a bare file name
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "64", O("""{"id": 64, "name": "d", "image": "https://cdn.test/other/x.png", "hidden": false, "ts": 4}"""));  // another address
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "65", O("""{"id": 65, "name": "e", "image": "https://static.test/static/img/trophies/a/b.png", "hidden": false, "ts": 5}"""));  // not a file of the folder
             con.Commit();
         }
         var list = Reply(state.TrophyListReply(OWNER, [])!)["trophies"]!.AsArray().Where(t => (long)t!["id"]! >= 61).ToList();
-        Eq("""["https://static.test/static/img/trophies/halloween_2022_campaign_gold.png", "halloween_2022_campaign_gold.png"]""", new JsonArray(list.Select(t => (JsonNode?)t!["image"]!.DeepClone()).ToArray()));
-        Eq("""["Halloween 2022 Campaign Gold", "Halloween 2022 Campaign Gold"]""", new JsonArray(list.Select(t => (JsonNode?)t!["name"]!.DeepClone()).ToArray()));
+        Eq("""["https://gameserver.test/content/trophies/Bow_Event_Gold.png", "https://gameserver.test/content/trophies/Bow_Event_Gold.png", "halloween_2026_campaign_gold.png", "https://cdn.test/other/x.png", "https://static.test/static/img/trophies/a/b.png"]""", new JsonArray(list.Select(t => (JsonNode?)t!["image"]!.DeepClone()).ToArray()));
     }
 
     [Fact]

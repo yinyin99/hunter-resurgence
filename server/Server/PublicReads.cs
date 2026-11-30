@@ -469,11 +469,11 @@ public sealed partial class State
 
     static bool NotHidden(JsonNode? row) => !Py.Truthy(row?["hidden"]);
 
-    /// <summary>The restored `Trophy/list` rows with the original's Halloween 2022 year mix-up corrected (<see cref="Facts.FixTrophyYear"/>).</summary>
+    /// <summary>The restored `Trophy/list` rows with the original's Halloween 2022 year mix-up corrected (<see cref="Facts.FixTrophyYear"/>) and the pictures on an address this server answers (<see cref="Facts.FixTrophyPicture"/>).</summary>
     List<JsonNode?> TrophyList(long account)
     {
         var rows = Restored(account, "trophies", "/v1/Trophy/list");
-        rows.ForEach(r => facts.FixTrophyYear(r, baseUrl));
+        rows.ForEach(r => { facts.FixTrophyYear(r); Facts.FixTrophyPicture(r, baseUrl); });
         return rows;
     }
 
