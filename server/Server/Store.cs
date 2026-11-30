@@ -1155,6 +1155,29 @@ public sealed class Store
         mine.Exec("UPDATE profile SET body = json_set(body, '$.gender', ?) WHERE account_id = $a", gender);
     }
 
+    /// <summary>Set the account's body: `gender` and `face`, `avatar` and `avatar_id` (where it has them, as a restore writes them) and the restored profile's `gender`; the picture address stays.</summary>
+    public void SetBody(long id, long face, long gender)
+    {
+        using (var con = Open())
+            con.Exec("UPDATE accounts SET account = json_replace(json_set(account, '$.face', ?1, '$.gender', ?2), '$.avatar', ?1, '$.avatar_id', ?1) WHERE id = ?3", face, gender, id);
+        using var mine = Open(id);
+        mine.Exec("UPDATE profile SET body = json_set(body, '$.gender', ?) WHERE account_id = $a", gender);
+    }
+
+    /// <summary>The accounts of a claim `restored` with `gender` 0 or none that never restored a zip (an audit row of another zip than an archive claim's, a `merge` apart): id, `avatar_url` and `face`.</summary>
+    public List<(long Id, string? Url, long? Face)> ArchiveFemaleBodies()
+    {
+        List<(long Id, string? Url, long? Face)> rows;
+        using (var con = Open())
+            rows = [.. con.Rows("SELECT a.id, json_extract(a.account, '$.avatar_url'), json_extract(a.account, '$.face') FROM accounts a JOIN claims c ON c.account_id = a.id "
+                                + "WHERE c.state = 'restored' AND COALESCE(json_extract(a.account, '$.gender'), 0) = 0 ORDER BY a.id").Select(r => ((long)r[0], r[1] as string, r[2] as long?))];
+        return [.. rows.Where(r =>
+        {
+            using var mine = Open(r.Id);
+            return mine.Scalar("SELECT 1 FROM restore_audit WHERE account_id = $a AND zip_sha256 NOT LIKE 'archive:%' AND mode <> 'merge'") is null;
+        })];
+    }
+
     /// <summary>Set the account's `gender` when it differs and the account never restored anything (no restored id, no restore audit, no claim); true when it changed.</summary>
     public bool FixGenderUnlessRestored(long id, long gender)
     {
