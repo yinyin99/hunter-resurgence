@@ -136,6 +136,7 @@ public sealed class ModalService
             case "fix-display": if (bridge.FixDisplay() is { Ok: false } failed) StartFailed(failed); break;
             case "close-game" when !closingGame: // a second click while it closes would stop it twice
                 closingGame = gameClosedByPlayer = true;
+                if (Type == typeof(StartFailedDialog)) Close(); // its text and buttons would sit under the "Closing the game…" panel; the outcome opens its own dialog
                 try
                 {
                     var result = await bridge.CloseGameAsync();

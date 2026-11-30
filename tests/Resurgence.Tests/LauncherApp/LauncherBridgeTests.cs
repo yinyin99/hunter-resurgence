@@ -44,7 +44,7 @@ public class LauncherBridgeTests
         {
             var started = new List<ProcessStartInfo>();
             var running = false;
-            var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, "123");
+            var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1), leftOverWithin: TimeSpan.FromMilliseconds(30));
 
             Assert.True(b.StartGame("srv://x").Ok);
             var i = Assert.Single(started);
@@ -66,7 +66,7 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
-    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true)
+    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null)
     {
         var dir = Directory.CreateTempSubdirectory().FullName;
         var exe = Path.Combine(dir, "client.exe");
@@ -77,7 +77,8 @@ public class LauncherBridgeTests
         var running = true;
         IReadOnlyList<ClientProcess> processes = [];
         var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
-            processes: _ => processes, bringToFront: shown.Add, stopClient: (e, _) => { stopped.Add(e); running &= !stopWorks; return Task.CompletedTask; });
+            processes: _ => processes, bringToFront: shown.Add, stopClient: (e, _) => { stopped.Add(e); running &= !stopWorks; return Task.FromResult(denied); },
+            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100));
         return (b, started, shown, stopped, r => running = r, p => processes = p, dir);
     }
 
@@ -117,13 +118,76 @@ public class LauncherBridgeTests
     }
 
     [Fact]
-    public async Task AGameThatStaysIsACloseFailure()
+    public void AClientThatIsStillClosingIsWaitedForAndTheStartGoesOn()
     {
-        var (stuck, _, _, _, _, _, dir) = Running(stopWorks: false);
+        var log = new GooseCallTests.Lines();
+        var (b, started, shown, _, running, processes, dir) = Running(log: log, leftOver: TimeSpan.FromSeconds(10));
         try
         {
+            processes([new(41, 0)]);
+            var told = new List<string?>();
+            b.StartStateChanged += () => told.Add(b.ClosingGame);
+            _ = Task.Delay(50).ContinueWith(_ => running(false)); // Alt+F4: the process is gone a moment later
+
+            Assert.True(b.StartGame("srv://x").Ok);
+            Assert.Single(started);
+            Assert.Empty(shown);
+            Assert.Contains("Launch.ClosingPrevious", told);
+            Assert.Null(b.ClosingGame);
+            Assert.Contains(log.Seen, l => l.Contains("pid 41 (no window)"));
+            Assert.Contains(log.Seen, l => l.StartsWith("The client without a window exited after ") && l.EndsWith("the start goes on"));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void AWindowThatShowsWhileWaitingIsTheRunningGame()
+    {
+        var (b, started, shown, _, _, processes, dir) = Running(leftOver: TimeSpan.FromSeconds(10));
+        try
+        {
+            processes([new(41, 0)]);
+            _ = Task.Delay(50).ContinueWith(_ => processes([new(41, 777)])); // a game started elsewhere: it was loading
+
+            Assert.Equal("Launch.AlreadyRunning", b.StartGame("srv://x").Error);
+            Assert.Equal<nint>([777], shown);
+            Assert.Empty(started);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task AGameThatStaysIsALeftOverAfterTheWaitAndACloseFailure()
+    {
+        var log = new GooseCallTests.Lines();
+        var (stuck, started, _, _, _, processes, dir) = Running(stopWorks: false, log: log);
+        try
+        {
+            processes([new(41, 0)]);
             Assert.Equal("Launch.LeftOver", stuck.StartGame("srv://x").Error);
+            Assert.Empty(started);
+            Assert.Null(stuck.ClosingGame);
+            Assert.Contains(log.Seen, l => l.StartsWith("The client without a window still runs after ") && l.EndsWith("a left-over copy, pid 41 (no window)"));
+
+            var told = new List<string?>();
+            stuck.StartStateChanged += () => told.Add(stuck.ClosingGame);
             Assert.Equal("Launch.CloseFailed", (await stuck.CloseGameAsync()).Error);
+            Assert.Equal(["Launch.Closing", null], told);
+            Assert.Contains(log.Seen, l => l == "Close the game: asked, the client runs as pid 41 (no window)");
+            Assert.Contains(log.Seen, l => l == "Close the game: the client still runs (not ended)");
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task AKillWindowsRefusesSaysTheGameRunsWithAdministratorRights()
+    {
+        var log = new GooseCallTests.Lines();
+        var (b, _, _, _, _, _, dir) = Running(stopWorks: false, denied: true, log: log);
+        try
+        {
+            Assert.Equal("Launch.CloseDenied", (await b.CloseGameAsync()).Error);
+            Assert.Contains(log.Seen, l => l == "Close the game: the client still runs (access denied)");
         }
         finally { Directory.Delete(dir, true); }
     }

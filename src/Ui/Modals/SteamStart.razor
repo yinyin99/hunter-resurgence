@@ -3,12 +3,16 @@
 @inject ModalService Modal
 @inject IJSRuntime JS
 
-@* the start's Steam state (docs/website.md#starting-without-steam): a panel floating in the middle of the window, the page behind stays usable. While the launcher waits for Steam: "Starting Steam…" with the button that
-   skips the wait. After a start without Steam, or a direct session that could not connect and was started again with the old setup (ILauncherBridge.StartNote): one plain line that goes at the next click anywhere or after 10 seconds.
+@* the start's Steam state (docs/website.md#starting-without-steam): a panel floating in the middle of the window, the page behind stays usable. While the launcher closes a game ("Closing the previous game…" while a start waits for
+   a game still shutting down, "Closing the game…" after Close the game; ILauncherBridge.ClosingGame): that text. While it waits for Steam: "Starting Steam…" with the button that skips the wait. After a start without Steam, or a direct session that could not connect and was started again with the old setup (ILauncherBridge.StartNote): one plain line that goes at the next click anywhere or after 10 seconds.
    One copy for the page, one inside the dialog while a dialog is open (the join map starts the game while it is open, and an open modal makes the page behind it inert). *@
 @if (Inside == (Modal.Type is not null))
 {
-    @if (Bridge.WaitingForSteam)
+    @if (Bridge.ClosingGame is { } closing)
+    {
+        <div class="steam-start" id="closing-game" role="status"><span class="text">@L[closing]</span></div>
+    }
+    else if (Bridge.WaitingForSteam)
     {
         <div class="steam-start" role="status">
             <span class="text">@L["Launch.StartingSteam"]</span>
@@ -29,6 +33,7 @@
 
     Action? changed, started;
     bool armed;           // the click listener and the timer of the note shown now are set
+    bool wasClosing;      // a game was closing at the last change: its end is no new start, the note of the last one must not come back
     CancellationTokenSource? timer;
     IJSObjectReference? module;
     DotNetObjectReference<SteamStart>? self;
@@ -39,14 +44,21 @@
     {
         changed = () => _ = InvokeAsync(StateHasChanged);
         // a new start state (the next start, or the direct connection's note after the Steam one): the note shown then gets its own click listener and timer
-        started = () => { timer?.Cancel(); armed = false; Modal.SteamNoteGone = false; changed(); };
+        started = () =>
+        {
+            var closing = Bridge.ClosingGame is not null;
+            var closingChanged = closing || wasClosing;
+            wasClosing = closing;
+            if (!closingChanged) { timer?.Cancel(); armed = false; Modal.SteamNoteGone = false; }
+            changed();
+        };
         Bridge.StartStateChanged += started;
         Modal.Changed += changed;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!(NoteShown && !Bridge.WaitingForSteam && Inside == (Modal.Type is not null))) { armed = false; return; }
+        if (!(NoteShown && !Bridge.WaitingForSteam && Bridge.ClosingGame is null && Inside == (Modal.Type is not null))) { armed = false; return; }
         if (armed) return;
         armed = true;
         timer?.Cancel();

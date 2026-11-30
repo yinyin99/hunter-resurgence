@@ -25,7 +25,7 @@ public interface ILauncherBridge
     void OpenExternal(string url);
     /// <summary>Starts the game client; a failure is a <see cref="Result"/> whose Error is a text key.</summary>
     Result StartGame(string url);
-    /// <summary>Closes the running game like its window's × and stops it when it does not (also an error-reporting window that holds it). Starts nothing: the player starts again from the page. Fails with <c>Launch.CloseFailed</c> when the game is still there.</summary>
+    /// <summary>Closes the running game like its window's × and stops it when it does not (also an error-reporting window that holds it). Starts nothing: the player starts again from the page. Fails when the game is still there: with <c>Launch.CloseDenied</c> when Windows refused to end it (it runs with administrator rights or for another user), else <c>Launch.CloseFailed</c>.</summary>
     Task<Result> CloseGameAsync();
     /// <summary>Completes when the game the launcher started LAST has closed (after a 16010 fallback: the retry's process, never an exited one). Null when the game never appeared.</summary>
     Task<GameExit?> WhenGameExitsAsync();
@@ -41,8 +41,10 @@ public interface ILauncherBridge
     bool WaitingForSteam { get; }
     /// <summary>Ends the wait at once: this start goes on without Steam.</summary>
     void StartWithoutSteam();
-    /// <summary>Raised when <see cref="WaitingForSteam"/>, <see cref="LastStartMode"/> or <see cref="StartNote"/> changes (any thread).</summary>
+    /// <summary>Raised when <see cref="WaitingForSteam"/>, <see cref="ClosingGame"/>, <see cref="LastStartMode"/> or <see cref="StartNote"/> changes (any thread).</summary>
     event Action? StartStateChanged;
+    /// <summary>The text key of what the launcher is closing now: <c>Launch.ClosingPrevious</c> while a start waits for a game without a window to exit, <c>Launch.Closing</c> while <see cref="CloseGameAsync"/> works; null otherwise. Raises <see cref="StartStateChanged"/>.</summary>
+    string? ClosingGame => null;
     /// <summary>"steam" or "nosteam" for the last start, null before any. A start that quit with 16010 (Steam missing) and was tried again reads "nosteam".</summary>
     string? LastStartMode { get; }
     /// <summary>A text key the start's note line shows instead of the Steam one: <c>Launch.DirectRetry</c> once a direct session that could not connect was started again with the old connection setup; null until then, and again at the next start.</summary>

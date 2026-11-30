@@ -249,7 +249,10 @@
   <data name="Launch.LeftOver" xml:space="preserve"><value>O copie a jocului încă rulează în fundal, fără fereastră, probabil după o blocare. Închideți-o și porniți din nou.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Închide jocul</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Jocul este închis. Pornește-l din nou de aici.</value></data>
-  <data name="Launch.CloseFailed" xml:space="preserve"><value>Jocul nu a putut fi închis. Încheiați-l din Task Manager (fila Detalii), apoi porniți din nou.</value></data>
+  <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows nu a putut încheia jocul. Repornește PC-ul.</value></data>
+  <data name="Launch.CloseDenied" xml:space="preserve"><value>Jocul rulează cu drepturi de administrator. Închide-l din Task Manager sau pornește launcherul ca administrator.</value></data>
+  <data name="Launch.Closing" xml:space="preserve"><value>Se închide jocul…</value></data>
+  <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Se închide jocul anterior…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Jocul nu a fost găsit. Verifică folderul lui în setări.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Jocul nu a putut fi pornit.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Această copie a jocului nu se poate conecta direct la serverul comunității. Configurează conexiunea veche ca să joci.</value></data>
