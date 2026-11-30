@@ -121,6 +121,7 @@ public sealed partial class State
                 return null;
             if (write)
             {
+                Recount(con, page);
                 if (scored)
                 {
                     page["score"] = 0;
@@ -142,6 +143,7 @@ public sealed partial class State
         var amount = requalify && !known.Paid(killId) ? Math.Max(0, Py.RoundInt(css)) : 0;
         if (write)
         {
+            Recount(con, page);
             con.Exec("DELETE FROM unethical_kills WHERE account_id = $a AND kill_id = ?", killId);
             if (requalify)
             {
@@ -172,6 +174,13 @@ public sealed partial class State
         if (recorded is not null && facts.Possessing(page["species"], recorded) is not null && facts.EventEthical(recorded) is { } then)
             return hits.All(h => Permits(then.Ammo, h["ammunition_id"]));
         return Allowed(page["species"], null) is not { } list || hits.All(h => Permits(list, h["ammunition_id"]) || facts.EventAmmo(h["ammunition_id"]));
+    }
+
+    /// <summary>A kill whose verdict changed: its hunt, when closed, has its statistics stored again (the next start and read count them by today's rule), which moves its ethical counts and the hunterscore.</summary>
+    static void Recount(Db con, JsonObject page)
+    {
+        if (Py.IsNum(page["expedition_id"]))
+            con.Exec("UPDATE expeditions SET stats = NULL WHERE account_id = $a AND id = ? AND end_ts IS NOT NULL", Py.L(page["expedition_id"]));
     }
 
     /// <summary>The lodge (`lodges.n`) and slot (`slot_id`) of the account that hold the kill <paramref name="killId"/> (a slot's `trophy_id`); null when none does.</summary>

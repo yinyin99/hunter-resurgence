@@ -809,6 +809,9 @@ public class SeasonalEventTests : StateTestBase
         s = Hunt(1, db: db);
         s.Clock = () => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var (before, wallet) = (Stored(s), WalletRows(s));
+        string StoredHuntStats() { using var con = s.Store.Open(ME); return con.Scalar("SELECT stats FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string ?? "-"; }
+        using (var con = s.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET end_ts = COALESCE(end_ts, 1), stats = '{}' WHERE account_id = $a");  // a closed hunt holding statistics counted under the rule of its time
         string Lines(List<State.JudgedKill> judged) => string.Join(";", judged.Select(j => $"{j.Kill}:{j.Change}:{j.Flag}:{j.Reason}:{j.Ammo}:{j.Basis}:{j.Lodge}:{j.Slot}:{j.Gms}"));
         var unscored = $"{g}:unscored::silver_on_normal:962:species:::0";
         var dry = s.JudgeKills(ME, dryRun: true);
@@ -816,8 +819,10 @@ public class SeasonalEventTests : StateTestBase
                      + $"{d}:requalify:::::::{Py.RoundInt(dry.Single(j => j.Kill == d).Gms)};{unscored};{f}:requalify:::::::0", Lines(dry));
         Assert.True(dry.Single(j => j.Kill == d).Gms > 0);
         Assert.Equal(before, Stored(s));  // the dry run writes nothing
+        Assert.Equal("{}", StoredHuntStats());
         Assert.Empty(s.FlaggedKills(ME, null, null, null, null));
         Assert.Equal(Lines(dry), Lines(s.JudgeKills(ME, dryRun: false)));
+        Assert.Equal("-", StoredHuntStats());  // the hunt counts its kills again by the new verdicts (the next start stores them and moves the hunterscore)
         Assert.Equal((0.0, 0.0), (PageScore(s, 401), PageScore(s, 402)));
         Assert.True(PageScore(s, 404) > 0 && PageScore(s, 407) > 0);
         var paid = WalletRows(s);
