@@ -250,6 +250,23 @@ public sealed class GameCheckTests : UiContext
     }
 
     [Fact]
+    public async Task TheRefusedStartsDialogGivesWayToTheClosingPanelWhileTheGameCloses()
+    {
+        Use("close:slow");
+        var bridge = (MockLauncherBridge)Services.GetRequiredService<ILauncherBridge>();
+        bridge.Pause = TimeSpan.FromMilliseconds(300);
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.StartFailed(Result.Fail("Launch.AlreadyRunning"));
+        Assert.Equal(typeof(StartFailedDialog), modal.Type);
+
+        var closed = false;
+        var fix = modal.FixAsync("close-game", bridge, Services.GetRequiredService<IKitService>(), () => closed = true);
+        Assert.Null(modal.Type); // the panel has the room; the dialog comes back only with an outcome
+        await fix;
+        Assert.True(closed);
+    }
+
+    [Fact]
     public void TheExitOfTheGameThePlayerClosedDoesNotReplaceTheClosedText()
     {
         Use("check:running");

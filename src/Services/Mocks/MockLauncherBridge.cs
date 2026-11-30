@@ -7,8 +7,8 @@ namespace Resurgence.Services.Mocks;
 /// "check:setup", "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
 /// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.
 /// "direct:retry": each start's note says the direct connection failed and the game started again with the old connection setup (<see cref="StartNote"/>).
-/// States of a game that is closing (docs/website.md#the-game-check): "leftover:wait" (a start waits 4 seconds for the previous game, "Closing the previous game…", then goes on, without Steam as "steam:none"; Close the game works as slowly), and with the game running "close:slow" (Close the game
-/// works 4 seconds, then the game is closed), "close:denied" (then it says the game runs with administrator rights) and "close:stuck" (then it says Windows could not end it).</param>
+/// States of a game that is closing (docs/website.md#the-game-check): "leftover:wait" (a start waits 10 seconds for the previous game, "Closing the previous game…", then goes on, without Steam as "steam:none"; Close the game works as slowly), and with the game running "close:slow" (Close the game
+/// works 10 seconds, then the game is closed), "close:denied" (then it says the game runs with administrator rights) and "close:stuck" (then it says Windows could not end it).</param>
 public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? mock = null) : ILauncherBridge
 {
     const string Steam = @"C:\Program Files (x86)\Steam\steamapps\common\Hunter", Chosen = @"D:\Games\Hunter";
@@ -121,7 +121,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         StartStateChanged?.Invoke();
     }
     /// <summary>How long the closing states last: long enough to look at the progress text.</summary>
-    public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(4);
+    public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(10);
     public bool WaitingForSteam { get; private set; }
     public void StartWithoutSteam() => skipWait.Set();
     public event Action? StartStateChanged;
