@@ -654,7 +654,7 @@ public sealed class LiveSiteTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(["/account/friends/add?handle=Oak", "/account/friends/remove?handle=Oak"], server.Posts));
     }
 
-    /// <summary>Answers the signed-in player's conversations and the thread of one; reading Fern's thread marks it read, as the server does.</summary>
+    /// <summary>Answers the signed-in player's conversations and the thread of one; Fern's is unread until the page posts that it was opened, as the server does.</summary>
     sealed class MessagesServer : HttpMessageHandler
     {
         bool read;
@@ -664,7 +664,9 @@ public sealed class LiveSiteTests : UiContext
             var body = request.RequestUri!.AbsolutePath switch
             {
                 "/account/messages" => $$"""{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":{{(read ? "false" : "true")}}},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}]}""",
-                "/account/messages/thread" when request.RequestUri.Query == "?handle=Fern" && (read = true) => """{"messages":[{"mine":false,"content":"see you","ts":1700000200},{"mine":true,"content":"where?","ts":1700000150}]}""",
+                "/account/messages/thread" when request.RequestUri.Query == "?handle=Fern" => """{"messages":[{"mine":false,"content":"see you","ts":1700000200},{"mine":true,"content":"where?","ts":1700000150}]}""",
+                "/account/messages/read" when request.Method == HttpMethod.Post && request.Headers.Contains("X-Requested-With")
+                    && request.Content!.ReadAsStringAsync(ct).Result == "handle=Fern" && (read = true) => """{"status":"ok"}""",
                 _ => """{"messages":[]}""",
             };
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") });
@@ -684,7 +686,7 @@ public sealed class LiveSiteTests : UiContext
         Assert.Empty(cut.FindAll("textarea, #sendMessage, a[href='/new-message'], #receive-private-messages"));  // nothing is sent
     }
 
-    // opening a conversation in the launcher or on the website reads it on the server: the status bar's dot goes at once, not at its next read
+    // opening a conversation in the launcher or on the website marks it read on the server: the status bar's dot goes at once, not at its next read
     [Fact]
     public void OpeningAnUnreadConversationClearsTheStatusBarsDot()
     {

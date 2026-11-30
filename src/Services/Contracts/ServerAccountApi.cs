@@ -40,6 +40,8 @@ public static class ServerAccountApi
     public const string Messages = "/account/messages";
     /// <summary>GET with the cookie and <c>?handle=</c>: 200 <see cref="ServerThread"/>, one of the conversations newest first, or 404 for a handle that is none of them.</summary>
     public const string MessagesThread = "/account/messages/thread";
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>handle</c>: the player opened that conversation, the server marks its notices read; 200, or 404 for a handle that is none of them.</summary>
+    public const string MessagesRead = "/account/messages/read";
     /// <summary>GET with the cookie: 200 <see cref="ServerAvatars"/>.</summary>
     public const string AvatarChoices = "/account/avatars";
     /// <summary>POST with <c>X-Requested-With</c> and the form <c>id</c> (an id of <see cref="ServerAvatars.Ids"/>, or <c>imported</c>): chooses the player's avatar, 200 <see cref="ServerAvatars"/>, or 404 for an id that is none of the choices.</summary>
