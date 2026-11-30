@@ -61,6 +61,10 @@ public sealed partial class State
     /// <summary>The settings' `avatar_uploads`: the base the uploaded avatars are fetched from; null: the avatar list's own base.</summary>
     public string? AvatarUploads { get; init; }
 
+    /// <summary>The website's base, `https://<web_host>` (a community server; null: the connect reply keeps the stored link). The game sends its own `avatar_url` to the other players of a hunt and their Teams page draws
+    /// the picture from it: a player on the hosts file sends a link on the game's host, which a viewer on direct mode cannot reach, so the connect reply names the website's copy, which every PC reaches (<see cref="AvatarUrl"/>).</summary>
+    public string? AvatarSite { get; init; }
+
     string AvatarFetchUrl(string uid) => $"{AvatarUploads ?? avatarBase}/uploads/thumb/242x242/{uid}.jpg";
 
     /// <summary>The address to fetch the player's own avatar from when the zip has none of it: the saved link is an uploaded-avatar one (its uid), or the save has no avatar at all (the zip's user id);
