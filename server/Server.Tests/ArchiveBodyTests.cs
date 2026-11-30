@@ -6,7 +6,7 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The body of an archive restore (#1115): male unless the archive's listed avatar says otherwise, a zip keeps its own gender, and `admin body-fix` gives the earlier archive restores the male body once.
+/// <summary>The body of an archive restore (#1115): male unless the archive's listed avatar says otherwise, an own backup's zip keeps its gender, and `admin body-fix` gives the earlier archive restores the male body once.
 /// Invented list: 1000000 and 1000002 are male, 1000009 and 1000011 female (the default female head is 1000009).</summary>
 public class ArchiveBodyTests : StateTestBase
 {
