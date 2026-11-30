@@ -44,6 +44,25 @@ public class NatClientsTests : IDisposable
     }
 
     [Fact]
+    public void TestAClientIsLackedOnlyByAWholeCurrentList()
+    {
+        var clock = DateTime.UtcNow;
+        var clients = new NatClients(File_, () => clock);
+        Assert.False(clients.Lacks("1"));  // no file: proves nothing
+        File.WriteAllText(File_, "");
+        Assert.False(clients.Lacks("1"));  // current and empty: a punch-through server that just started or nobody reaches proves nothing
+        File.WriteAllText(File_, "2 192.0.2.2 1 1\n");
+        Assert.Equal((true, false), (clients.Lacks("1"), clients.Lacks("2")));
+        File.WriteAllText(File_, "2 192.0.2.2 1 1\nx y\n");  // a line that is not well formed
+        Assert.False(clients.Lacks("1"));
+        File.WriteAllText(File_, "2 192.0.2.2 1 1\n1 192.0.2.1 1");  // cut before its end
+        Assert.False(clients.Lacks("1"));
+        File.WriteAllText(File_, "2 192.0.2.2 1 1\n");
+        clock += NatClients.Stale + TimeSpan.FromMinutes(1);
+        Assert.False(clients.Lacks("1"));  // stale
+    }
+
+    [Fact]
     public void TestAFileNotWrittenForOverThreeMinutesKnowsNobodyAndAnAddressIsNormalised()
     {
         File.WriteAllText(File_, "1 192.000.002.001 1 1\n");
