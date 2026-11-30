@@ -32,11 +32,11 @@ public sealed class MapPlaceholderTests : UiContext
     [Fact]
     public void EveryPlacedKindDrawsItsOwnSlot()
     {
-        var kinds = new[] { MarkerKind.Tent, MarkerKind.TreeStand, MarkerKind.Tripod, MarkerKind.DeployableTower, MarkerKind.GroundBlind, MarkerKind.Climbing, MarkerKind.Caller };
+        var kinds = new[] { MarkerKind.Tent, MarkerKind.TreeStand, MarkerKind.Tripod, MarkerKind.DeployableTower, MarkerKind.GroundBlind, MarkerKind.Climbing, MarkerKind.Caller, MarkerKind.Bait, MarkerKind.Feeder };
         Services.AddSingleton(new AssetImages(kinds.ToDictionary(k => $"marker-{k.ToString().ToLowerInvariant()}.png", _ => "1")));
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, kinds.Select((k, i) => new MapMarker(-i, k, k.ToString(), 10 + i, 10)).ToArray()).Add(m => m.Reserve, 5));
 
-        Assert.Equal(["marker-tent", "marker-treestand", "marker-tripod", "marker-deployabletower", "marker-groundblind", "marker-climbing", "marker-caller"],
+        Assert.Equal(["marker-tent", "marker-treestand", "marker-tripod", "marker-deployabletower", "marker-groundblind", "marker-climbing", "marker-caller", "marker-bait", "marker-feeder"],
             cut.FindAll("button.marker img").Select(i => i.GetAttribute("alt")));
     }
 
