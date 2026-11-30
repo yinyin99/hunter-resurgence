@@ -84,6 +84,7 @@ public class NamedAnimalTests : MissionTestBase
     {
         state = Make("meet.db", Catalogue([Lake], OnTest));
         state.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
+        Hunt(state);
         Hb(KillOf(1, population: null));  // an ordinary deer at the place
         Hb(KillOf(2, population: 101));  // an animal of the reserve's own population there
         Hb(KillOf(3, population: 161, x: -1200));  // another named animal's population
@@ -272,6 +273,7 @@ public class NamedAnimalTests : MissionTestBase
         var guess = Make("judge.db", missions, on: false);  // the 1000 m guess finishes it for an ordinary deer
         guess.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
         state = guess;
+        Hunt(state);
         Hb(KillOf(1, population: null));
         Assert.Equal("1", Completed());
         var placed = Make("judge.db", missions);
@@ -282,6 +284,7 @@ public class NamedAnimalTests : MissionTestBase
         var live = Make("live.db", missions);
         live.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
         state = live;
+        Hunt(state);
         Hb(KillOf(2, population: 160, x: 0, z: 0));
         Assert.Equal("1", Completed());
         Assert.StartsWith("would reopen 0 objectives in 0 missions", Make("live.db", missions).RollbackMissions(apply: false).Last());
