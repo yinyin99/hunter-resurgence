@@ -6,14 +6,14 @@ namespace Resurgence.Tests.LauncherApp;
 
 public class HostPatchTests
 {
-    const string Canonical = "game.example.test", Direct = "play.example.test";
+    internal const string Canonical = "game.example.test", Direct = "play.example.test";
 
     // a synthetic exe: the code section from 100 to 500 with five loads and three pushes of the name's address, the name at 600, the rest zero
     static readonly HostPatch Synthetic = new("synthetic", Host: 600, Code: 100, CodeSize: 400, Loads: [(120, 186), (140, 184), (160, 185), (180, 184), (200, 184)], Pushes: [300, 320, 340]);
 
     static byte[] Le(uint v) => BitConverter.GetBytes(v);
 
-    static FakeGame Game(HostPatch patch, uint image = Image, int size = 4096, string canonical = Canonical)
+    internal static FakeGame Game(HostPatch patch, uint image = Image, int size = 4096, string canonical = Canonical)
     {
         var memory = new byte[size];
         Encoding.ASCII.GetBytes(canonical).CopyTo(memory, (int)patch.Host);
@@ -176,7 +176,7 @@ public class HostPatchTests
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         game.Memory[(int)HostPatch.Known.Pushes[2] + 1]++;
-        var (resumed, refused) = GameProcess.Patch(game, (Canonical, Direct), true, null);
+        var (resumed, refused, _) = GameProcess.Patch(game, (Canonical, Direct), true, null);
         Assert.False(resumed);
         Assert.Contains("place 8 ", refused);
         Assert.True(game.Killed);
@@ -197,7 +197,7 @@ public class HostPatchTests
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), true, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, (Canonical, Direct), true, log));
         Assert.True(game.Resumed);
         Assert.False(game.Killed);
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
@@ -205,7 +205,7 @@ public class HostPatchTests
 
         var kit = Game(HostPatch.Known, size: 10_800_000);
         log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, true, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(kit, null, true, log));
         Assert.True(kit.Resumed);
         Assert.False(kit.Killed);
         Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
@@ -225,7 +225,7 @@ public class HostPatchTests
 
             var stuck = Game(HostPatch.Known, size: 10_800_000);
             stuck.ResumeFails = true;
-            Assert.Equal((false, (string?)null), GameProcess.Patch(stuck, direct, false, null));
+            Assert.Equal((false, (string?)null, (bool?)null), GameProcess.Patch(stuck, direct, false, null));
             Assert.True(stuck.Killed);
         }
     }

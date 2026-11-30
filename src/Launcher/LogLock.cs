@@ -618,6 +618,96 @@ public sealed record JointGuard(string ExeSha256, uint Site, uint Back, uint Ski
     }
 }
 
+/// <summary>
+/// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
+/// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
+/// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
+/// the address the reports go to becomes <c>https://&lt;key&gt;@&lt;direct host&gt;/34</c> (a key of zeros: the community server ignores it) and the text the reporter looks for in the command line becomes one that never occurs there, so <c>-nosentry</c> (which stays in the arguments)
+/// no longer stops it. Then it runs the reporter's start unchanged. A check of the routine that fails returns 0 without starting the reporter, the same as <c>-nosentry</c>. Every launcher-side value is checked before anything is written (the name, the two DLLs of the game's folder,
+/// the bytes of the call), the page is read back, and the call is written last: on any other value nothing is written and the game starts as it is, with the reporter off. Nothing on disk changes (#1122).
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the call that starts the reporter (<c>call [slot]</c>, six bytes), pointed at the routine.</param>
+/// <param name="Init">Offset of the exe's import slot of the reporter's start function (checked, never changed); it holds the function's address, which gives the DLL's base.</param>
+/// <param name="GetModule">Offset of the exe's import of <c>GetModuleHandleA</c>.</param>
+/// <param name="GetProc">Offset of the exe's import of <c>GetProcAddress</c>.</param>
+public sealed record CrashRedirect(string ExeSha256, uint Site, uint Init, uint GetModule, uint GetProc)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly CrashRedirect Known = new(LogLock.Known.ExeSha256, Site: 1176200, Init: 9807272, GetModule: 9806136, GetProc: 9806148);
+
+    /// <summary>The DLLs of the game's folder the reporter is made of: both must be the clean files (<see cref="CleanDlls.Clean"/>).</summary>
+    public static readonly string[] Dlls = ["sentry.dll", "SentryProxy.dll"];
+
+    /// <summary>The two texts the game pushes just before the call (checked, never changed): offsets of the game's own text and of the product's.</summary>
+    const uint First = 10816936, Second = 10762032;
+
+    /// <summary>Where the page's four texts start: <c>kernel32.dll</c>, <c>VirtualProtect</c>, the text the reporter looks for instead of <c>-nosentry</c> and the address the reports go to; the routine takes the first 201 bytes.</summary>
+    const int Kernel = 201, Protect = 214, Neutral = 229, Address = 255;
+
+    /// <summary>The bytes of the six-byte call and the two pushes before it that must be there (16 bytes, from ten bytes before <see cref="Site"/>).</summary>
+    internal byte[] Before(uint image) => [.. H("68"), .. D(image + First), .. H("68"), .. D(image + Second), .. H("FF15"), .. D(image + Init)];
+
+    /// <summary>The page for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>: the 201 bytes of the routine, then its four texts. It uses absolute addresses only.</summary>
+    public byte[] Code(uint image, uint page, string host)
+    {
+        var (init, getModule, getProc) = (D(image + Init), D(image + GetModule), D(image + GetProc));
+        return [
+            // push ebx, esi; mov esi, [the slot] (the address of the reporter's start function in the DLL); sub esi, that function's offset in the DLL: esi is the DLL's base
+            .. H("53 56 8B35"), .. init, .. H("81EE 60210000"),
+            // the four values of the DLL's code, each a jne to the failure: the push of the text the reporter looks for (its opcode, then the text's address), the push of the address the reports go to (the same two)
+            .. H("80BE 85210000 68 0F85 A9000000  8D86 00420000 3986 86210000 0F85 97000000"),
+            .. H("80BE C5210000 68 0F85 8A000000  8D86 10420000 3986 C6210000 0F85 78000000"),
+            // GetModuleHandleA("kernel32.dll"), then GetProcAddress(it, "VirtualProtect"): each result tested, the failure on 0
+            .. H("68"), .. D(page + Kernel), .. H("FF15"), .. getModule, .. H("85C0 0F84 65000000 68"), .. D(page + Protect), .. H("50 FF15"), .. getProc, .. H("85C0 0F84 51000000"),
+            // ebx = VirtualProtect; room for the old protection and a scratch; VirtualProtect(the two pushes' operands, 69 bytes, read-write-execute (another thread may run the page meanwhile), &old); 0: the failure that drops the room
+            .. H("89C3 83EC08 54 6A40 6A45 8D86 86210000 50 FFD3 85C0 0F84 33000000"),
+            // the address the reports go to first (while the text still matches the reporter stays off), then the text it looks for
+            .. H("C786 C6210000"), .. D(page + Address), .. H("C786 86210000"), .. D(page + Neutral),
+            // the protection back (its result is ignored: the writes are done), the room dropped, the registers back, then jmp [the slot]: the reporter's own start, with the stack as the game left it
+            .. H("8D442404 50 FF742404 6A45 8D86 86210000 50 FFD3 83C408 5E 5B FF25"), .. init,
+            // the failure that drops the room; the failure: return 0 as the reporter does when switched off, the registers back
+            .. H("83C408 31C0 5E 5B C3"),
+            // the texts
+            .. "kernel32.dll\0"u8, .. "VirtualProtect\0"u8, .. "-redirected-crash-reports\0"u8, .. Encoding.ASCII.GetBytes($"https://{new string('0', 32)}@{host}/34\0"),
+        ];
+    }
+
+    /// <summary>
+    /// Checks the name, the DLLs (<paramref name="dllsClean"/>: <see cref="Dlls"/> are the clean files) and the bytes of the call, then writes the page, reads it back, writes the call last and reads it back; nothing is written unless every check passed,
+    /// and until the call is written no code points at the page. Null when applied, else why not (a failure after the call's write is logged only: the game starts either way).
+    /// </summary>
+    public string? Apply(ISuspendedGame game, string host, bool dllsClean)
+    {
+        if (!HostPatch.Valid(host)) return "the announced name is not a name the game can be pointed at";
+        if (!dllsClean) return "the DLLs of the crash reporter are not the known ones";
+        var image = game.Image;
+        if (image == 0 || game.Read(image + Site - 10, 16) is not { } found) return "the game's memory could not be read";
+        if (!found.AsSpan().SequenceEqual(Before(image))) return "the game's code holds other values at the crash reporter's start";
+        var code = Code(image, 0, host);
+        var page = game.Allocate(code.Length);
+        if (page == 0) return "no memory could be allocated in the game";
+        code = Code(image, page, host);
+        if (!game.Write(page, code)) return "the routine could not be written";
+        if (game.Read(page, code.Length) is not { } back || !back.AsSpan().SequenceEqual(code)) return "the routine reads back otherwise";
+        byte[] call = [.. H("E8"), .. D(unchecked(page - (image + Site + 5))), .. H("90")];
+        if (!game.Write(image + Site, call)) return "the call could not be retargeted";
+        return game.Read(image + Site, call.Length) is { } at && at.AsSpan().SequenceEqual(call) ? null : "the call reads back otherwise";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>. True when the call was retargeted (written and read back): what the routine's own checks then do in the game is not known to the launcher.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, string host, bool dllsClean, ILogger? log)
+    {
+        if (Apply(game, host, dllsClean) is { } why)
+        {
+            log?.LogWarning("The game's crash reporter stays off, the game starts as it is: {Why}", why);
+            return false;
+        }
+        log?.LogInformation("The game's crash reporter is redirected to {Host}", host);
+        return true;
+    }
+}
+
 /// <summary>The game started suspended, as the host patch, the log lock and the other patches read and write it: the seam a test replaces with a byte array.</summary>
 public interface ISuspendedGame
 {
