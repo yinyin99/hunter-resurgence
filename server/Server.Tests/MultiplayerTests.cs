@@ -867,6 +867,242 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         }
     }
 
+    // the punch-through server's list of clients ("guid ip port time"); 2001:db8::/32 and 192.0.2.0/24 are documentation addresses
+    TimeSpan skew;  // the punch-through reader's clock runs this far ahead of the file's write times
+
+    string Natpt(params string[] lines)
+    {
+        var file = Path.Combine(tmp, "clients");
+        File.WriteAllText(file, string.Concat(lines.Select(l => l + "\n")));
+        state.Nat = new NatClients(file, () => DateTime.UtcNow + skew);
+        return file;
+    }
+
+    async Task<Loopback> Proxied()
+    {
+        Settings.TryNetwork("127.0.0.0/8", out var loopback);
+        return await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp, [loopback]);
+    }
+
+    static Task<Reply> ConnectFrom(Loopback proxied, string session, string ip) =>
+        proxied.SendAsync("POST", Gs, Replay.CONNECT, [("X-Hun-Session", session), ("X-Forwarded-For", ip)], "{}"u8.ToArray());
+
+    async Task<string?> HostIpSeenByJoiner()
+    {
+        var guest = Joined(await Join(GUEST));
+        return (string?)(await Connect(guest, GUEST))["network"]!["clients"]![0]!["ip"];
+    }
+
+    [Theory]
+    [InlineData(true)]  // the game's order: its connect, then its first heartbeat with event 29
+    [InlineData(false)]  // a reconnect: the network id is known when the connect comes
+    public async Task TestAnIpv6HostWhoseNetworkIdThePunchThroughServerListsIsJoinableAtItsIpv4Address(bool connectFirst)
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000", $"{Guid2} 192.0.2.8 32303 1000000");
+        var session = await Host();
+        await using var proxied = await Proxied();
+        if (connectFirst) await ConnectFrom(proxied, session, "2001:db8::1");
+        await Beat(session, HOST, Port(Guid1));
+        if (!connectFirst) await ConnectFrom(proxied, session, "2001:db8::1");
+        await Agrees(GUEST, null);  // the list says joinable and the join lets the guest in
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, session, "2001:db8::1"))["network"]!["ip"]);  // the host's own reconnect
+        var guest = await Connect((string)Json(await Send("POST", Api, "/v1/Launch/join", THIRD, $"start=101&loctype=LODGE&network_id={await NetworkId()}&loadout_id=0"))["session"]!, THIRD);
+        Assert.Equal("192.0.2.7", (string?)guest["network"]!["clients"]![0]!["ip"]);  // never the IPv6 address
+    }
+
+    [Theory]
+    [InlineData(null)]  // no file
+    [InlineData("")]  // an empty one: the punch-through server just started
+    [InlineData("1234 192.0.2.8 32303 1000000\n")]  // another client
+    [InlineData("9007199254740993 2001:db8::9 32303 1000000\n")]  // an address that is not IPv4
+    [InlineData("9007199254740993 192.0.2.7 32303 1000000")]  // a line cut before its end
+    [InlineData("9007199254740993 192.0.2 32303 1000000\n")]  // an address cut short
+    [InlineData("9007199254740993 192.0.2.7 99999 1000000\n")]  // a port that is none
+    [InlineData("9007199254740993 192.0.2.7\n")]  // missing fields
+    [InlineData("\0\0\u00ff garbage\n\n\n \n")]
+    public async Task TestAnIpv6HostStaysNotJoinableWhenTheListLacksItsAddressOrIsDamaged(string? content)
+    {
+        var file = Natpt();
+        if (content is null) File.Delete(file);
+        else File.WriteAllText(file, content);
+        var session = await Host();
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, session, "2001:db8::1");
+        await Beat(session, HOST, Port(Guid1));
+        await Agrees(GUEST, "network");
+        Assert.Equal("2001:db8::1", (string?)Json(await ConnectFrom(proxied, session, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestAnIpv4HostKeepsItsAddressWhateverTheListHolds()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        var session = await ReadyHost();
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, session, "203.0.113.5");
+        await Agrees(GUEST, null);
+        Assert.Equal("203.0.113.5", await HostIpSeenByJoiner());
+    }
+
+    [Fact]
+    public async Task TestAnIpv6HostIsNotGivenANetworkIdAnotherPlayerHolds()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, await ReadyHost(), "203.0.113.5");  // the first game holds the network id from an IPv4 address
+        now += 1;
+        var claimant = await Host(who: GUEST);
+        await ConnectFrom(proxied, claimant, "2001:db8::1");
+        await Beat(claimant, GUEST, Port(Guid1));  // the second game's host claims the same id
+        var second = Json(await server.SendAsync("GET", "web.test", "/catalog/games", [("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(THIRD, TimeSpan.FromHours(1))}")]))[1]!;
+        Assert.Equal(("network", "guest"), ((string?)second["why"], (string?)second["handle"]));
+    }
+
+    [Fact]
+    public async Task TestAnOwnersNetworkIdStaysHisAfterHeLeavesSoAnotherAccountsClaimGetsNoAddress()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");  // the owner's game stays on the punch-through server after he left the session
+        await using var proxied = await Proxied();
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "203.0.113.5");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal(HOST, (long)(await Listed(GUEST))["host"]!);
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);  // the owner leaves: his session ends
+        now += 1;
+        var attacker = await Host(who: GUEST);
+        await ConnectFrom(proxied, attacker, "2001:db8::1");
+        await Beat(attacker, GUEST, Port(Guid1));  // the public id of the owner's game
+        Assert.Equal("2001:db8::1", (string?)Json(await ConnectFrom(proxied, attacker, "2001:db8::1"))["network"]!["ip"]);  // no IPv4 of the owner in his own reply
+        Assert.Equal("network", (string?)(await Listed(THIRD))["why"]);  // and none for a joiner
+    }
+
+    [Fact]
+    public async Task TestAPlayerCopyingAHostsNetworkIdDoesNotMakeTheHostRefused()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        await using var proxied = await Proxied();
+        var host = await Host();
+        await ConnectFrom(proxied, host, "2001:db8::1");
+        await Beat(host, HOST, Port(Guid1));
+        var copier = await Host(who: GUEST);
+        await Beat(copier, GUEST, Port(Guid1));  // copies it into his own heartbeat
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, host, "2001:db8::1"))["network"]!["ip"]);  // the host's reconnect still resolves
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the copier gets nothing
+    }
+
+    /// <summary>The owner binds Guid1 at 192.0.2.7 (IPv6 connect), then the punch-through server is down for two hours (the file goes stale) while a second account copies Guid1 into his own heartbeat.</summary>
+    async Task<(Loopback Proxied, string Copier, string File)> OutageWithACopier()
+    {
+        var file = Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        var proxied = await Proxied();
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+        skew = TimeSpan.FromHours(2);
+        now += 7200;  // both sessions are long gone, the binding is not
+        var copier = await Host(who: GUEST);
+        await ConnectFrom(proxied, copier, "2001:db8::2");
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);
+        return (proxied, copier, file);
+    }
+
+    [Fact]
+    public async Task TestABindingSurvivesAnOutageOfThePunchThroughServerWhileACopierClaims()
+    {
+        var (proxied, copier, file) = await OutageWithACopier();
+        await using var _ = proxied;
+        skew = default;
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");  // it is back and lists the id again
+        now += 70;
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);
+        var owner = await Host();  // the owner's next game with the same id
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestABindingSurvivesARestartOfThePunchThroughServerBeforeTheOwnerRegistersAgain()
+    {
+        var (proxied, copier, file) = await OutageWithACopier();
+        await using var _ = proxied;
+        skew = default;
+        File.WriteAllText(file, "");  // restarted: an empty list until the games register again
+        now += 70;
+        await Beat(copier, GUEST, Port(Guid1));
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the sweep does not drop it: unlisted for 70 s only
+        File.WriteAllText(file, $"{Guid1} 192.0.2.7 32303 1000000\n");  // the owner's game registered again
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestAnAccountHoldsAtMostEightNetworkIdsAndTheOldestIsReleased()
+    {
+        Natpt("1 192.0.2.1 32303 1000000");
+        await using var proxied = await Proxied();
+        var greedy = await Host(who: GUEST);
+        for (var id = 1; id <= 9; id++)  // a new id with every heartbeat
+        {
+            await Beat(greedy, GUEST, Port(id.ToString()));
+            now += 1;
+        }
+        var owner = await Host();  // the first id is free again
+        await ConnectFrom(proxied, owner, "2001:db8::1");
+        await Beat(owner, HOST, Port("1"));
+        Assert.Equal("192.0.2.1", (string?)Json(await ConnectFrom(proxied, owner, "2001:db8::1"))["network"]!["ip"]);
+    }
+
+    [Fact]
+    public async Task TestAFileThePunchThroughServerStoppedWritingIsNotTrusted()
+    {
+        var file = Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow - NatClients.Stale - TimeSpan.FromMinutes(1));
+        var session = await Host();
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, session, "2001:db8::1");
+        await Beat(session, HOST, Port(Guid1));
+        await Agrees(GUEST, "network");
+    }
+
+    [Fact]
+    public async Task TestTheAddressIsReplacedOnceAndTheLineLogsNoAddress()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        var session = await Host();
+        await using var proxied = await Proxied();
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try
+        {
+            await ConnectFrom(proxied, session, "2001:db8::1");
+            await Beat(session, HOST, Port(Guid1));
+            await ConnectFrom(proxied, session, "2001:db8::1");  // the game reconnects over IPv6 again
+            await Beat(session, HOST, Port(Guid1));
+        }
+        finally
+        {
+            Console.SetOut(old);
+        }
+        Assert.Single(output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        foreach (var leak in new[] { "192.0.2", "2001:db8", Guid1 })
+            Assert.DoesNotContain(leak, output.ToString());
+    }
+
+    [Fact]
+    public async Task TestWithoutAListTheIpv6HostIsAsBefore()
+    {
+        var session = await ReadyHost();  // state.Nat is null
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, session, "2001:db8::1");
+        await Agrees(GUEST, "network");
+    }
+
     [Fact]
     public async Task TestMapLocationsAreThoseOfTheSessionsReserve()
     {

@@ -952,6 +952,9 @@ async Task Serve()
         var (places, message) = Places.Open((string?)settings.Cfg["geoip_file"], clock: () => state.Clock());
         state.Places = places;
         Console.WriteLine(message);
+        var (nat, natMessage) = NatClients.Open((string?)settings.Cfg["natpt_clients_file"]);
+        state.Nat = nat;
+        Console.WriteLine(natMessage);
     }
     if (state?.OverriddenObjectives is > 0 and var overrides)
         Console.WriteLine($"missions: {overrides} objective rules from {State.MissionRulesFile}");

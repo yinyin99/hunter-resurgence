@@ -33,6 +33,7 @@ services:
     volumes:
       - serverdata:/data # the SQLite databases (ADR 0001); the image gives /data to the app user
       - ${SERVER_DIR}:/srv:ro # the operator's files, never committed: settings.json, the game install, recordings, mirror (docs/deploy.md)
+      - natptstate:/natpt:ro # the punch-through server's list of connected clients (its `clients` file), for `natpt_clients_file` of settings.json (docs/deploy.md)
     networks:
       internal: { ipv4_address: 172.30.10.4 } # fixed, see web
     cap_drop: [ALL]
@@ -61,6 +62,7 @@ services:
     image: ${NATPT_IMAGE}:${NATPT_TAG:-latest}
     restart: unless-stopped
     ports: ["10000:10000/udp"]
+    volumes: ["natptstate:/state"] # its list of connected clients (`/state/clients`), read-only in `server` at /natpt
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
   caddy:
@@ -88,6 +90,7 @@ volumes:
   dataprotection: {}
   serverdata: {}
   serverbackups: {}
+  natptstate: {}
 networks:
   internal:
     ipam: { config: [{ subnet: 172.30.10.0/24 }] }
