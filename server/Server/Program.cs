@@ -185,7 +185,7 @@ void Admin(string[] a)
     {
         var path = Path.Combine(settings.DataDir, "state.db");
         if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
-        var code = NewsCommand.Run(a[1..], new News(new Store(path), settings.DataDir), settings.Cfg, Console.Out, Console.Error, Console.In);
+        var code = NewsCommand.Run(a[1..], new News(new Store(path, null, upkeep: false), settings.DataDir), settings.Cfg, Console.Out, Console.Error, Console.In);
         if (code != 0) Environment.Exit(code);
         return;
     }
@@ -407,7 +407,7 @@ void Admin(string[] a)
     if (a.Length > 0 && a[0] == "event")
     {
         Directory.CreateDirectory(settings.DataDir);
-        var store = new Store(Path.Combine(settings.DataDir, "state.db"));
+        var store = new Store(Path.Combine(settings.DataDir, "state.db"), null, upkeep: false);
         if (a[1..] is ["list"])
             foreach (var line in RewardEvents.List(store)) Console.WriteLine(line);
         else if (a[1..] is ["add", var name, var fromText, var toText, .. var more] && (more.Length == 0 || more is ["--kind", _]))
@@ -428,7 +428,7 @@ void Admin(string[] a)
         try { specs = RewardEvents.ParseSpecs(File.ReadAllText(file)); }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { Die($"events file {file}: {e.Message}"); return; }
         Directory.CreateDirectory(settings.DataDir);
-        foreach (var line in RewardEvents.Backfill(new Store(Path.Combine(settings.DataDir, "state.db")), specs, apply)) Console.WriteLine(line);
+        foreach (var line in RewardEvents.Backfill(new Store(Path.Combine(settings.DataDir, "state.db"), null, upkeep: false), specs, apply)) Console.WriteLine(line);
         Console.WriteLine(apply ? "applied" : "dry run: nothing written; add --apply to write");
         return;
     }

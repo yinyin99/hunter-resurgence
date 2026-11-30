@@ -10,7 +10,7 @@ public class AdminDryRunLockTests : MissionTestBase
     static string Missions(string reserves) =>
         "{\"missions\": [{\"id\": 11, \"title\": \"Harvest a Test Deer\", \"dependencies\": [], \"rewards\": [{\"text\": \"10 gm$\"}]" + reserves + ", \"objectives\": [{\"id\": 0, \"title\": \"Harvest a Test Deer\"}]}]}";
 
-    /// <summary>One write by another connection, as a player's heartbeat makes it; the seconds it waited for the lock (the connection waits up to 5 before it fails).</summary>
+    /// <summary>One write by another connection, as a player's heartbeat makes it; the seconds it waited for the lock (about 34 s while the dry run before the fix held it over an account's judging, with the lock's retries).</summary>
     static double Write(State of)
     {
         var timer = Stopwatch.StartNew();
@@ -54,5 +54,46 @@ public class AdminDryRunLockTests : MissionTestBase
 
         New("admin-open.db", Missions(""));  // the server's start
         Assert.Equal(0, Expired());
+    }
+
+    [Fact]
+    public void TestTheRecheckDryRunWritesNothingAndSurvivesPlayersWritingWhileItRuns()
+    {
+        // the stored harvest is met by a title this version reads and the first version did not: the start would finish the objective
+        state = New("recheck-lock.db", Missions("").Replace("Harvest a Test Deer", "Harvest a Test Deer qwertyuiop"));
+        ActivateAll();
+        Launch(2);
+        Hb(Shot(1));
+        Assert.Equal("", Completed());
+        var later = New("recheck-lock.db", Missions(""), upkeep: false);
+        var (gm, toasts) = (Gm(later), Toasts(later));
+
+        var stop = false;
+        var writer = Task.Run(() =>
+        {
+            var slowest = 0.0;
+            while (!Volatile.Read(ref stop))
+            {
+                slowest = Math.Max(slowest, Write(later));  // a player's commit between the dry run's reads and its judging of an account
+                Thread.Sleep(1);
+            }
+            return slowest;
+        });
+        var lines = Enumerable.Range(0, 20).SelectMany(_ => later.RecheckMissions()).ToList();  // no SQLITE_BUSY out of it, however often a commit lands in between
+        Volatile.Write(ref stop, true);
+        var slowest = writer.Result;
+
+        Assert.All(Enumerable.Range(0, 20), n => Assert.Contains("mission 11 finishes objectives 0 and completes", lines.Where(l => l.StartsWith("account")).ElementAt(n)));
+        Assert.True(slowest < 2.0);  // and the dry run never kept the players waiting
+        Assert.Equal("", Completed(of: later));  // rolled back: still open
+        Assert.Equal(gm, Gm(later));  // nothing paid
+        Assert.Equal(toasts, Toasts(later));  // and no toast left behind
+    }
+
+    // the rows the dry run could leave behind (a toast); the concurrent writer's own rows have the body {}
+    static long Toasts(State of)
+    {
+        using var con = of.Store.Open(ME);
+        return (long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND body <> '{}'")!;
     }
 }

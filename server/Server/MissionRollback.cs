@@ -104,21 +104,17 @@ public sealed partial class State
         foreach (var account in accounts)
         {
             var report = new List<(long Mission, List<long> Objectives, bool Completes)>();
-            for (var attempt = 1; ; attempt++)
+            using (var look = Con(account))
             {
-                using var con = Con(account);
-                con.BeginRead();  // what the start would write is written in this transaction and rolled back: the write lock is held only from the first of those writes (#1199), not while the account is judged
-                report.Clear();
-                try
-                {
-                    ConfirmAccount(con, report);
-                    con.Rollback();
-                    break;
-                }
-                catch (Microsoft.Data.Sqlite.SqliteException e) when (e.SqliteErrorCode == 5 && attempt < 5)  // the snapshot is stale: a player's write committed since this read began; judge the account again
-                {
-                    Thread.Sleep(50 * attempt);
-                }
+                look.BeginRead();  // judged read-only first (one snapshot, no lock, no write to go stale): most accounts have nothing to finish (#1199)
+                if (ConfirmAccount(look, findOnly: true) == 0)
+                    continue;
+            }
+            using (var con = Con(account))
+            {
+                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for this one account's judging, short, and never over a snapshot that can go stale
+                ConfirmAccount(con, report);
+                con.Rollback();
             }
             if (report.Count == 0)
                 continue;
@@ -136,7 +132,7 @@ public sealed partial class State
 
     // ponytail: every start checks every open harvest, clue and arrive objective of every active mission again, whether an event met it earlier or not; a per-mission checked mark
     // if the starts get slow; an ordered arrive objective also counts a place entered before the objective before it was finished (the row keeps no event for it)
-    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null)
+    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, bool findOnly = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -156,6 +152,8 @@ public sealed partial class State
                     .Where(x => !done.Contains(x.Objective.Id)).ToList();
                 if (met.Count == 0)
                     continue;
+                if (findOnly)  // the first finding: the account has something to finish, nothing is written
+                    return met.Count;
                 (confirmed, again) = (confirmed + met.Count, true);
                 var finished = done.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
