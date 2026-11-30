@@ -424,7 +424,7 @@ public sealed partial class State
                     if (fresh is JsonArray slots && node[key] is JsonArray stored)
                     {
                         Carry(slots, stored);
-                        if (keep) fresh = Merge(slots, stored);
+                        if (keep && (fresh = Merge(slots, stored)) is JsonArray { Count: > MaxSlots }) return 400;  // the merged list is capped like a saved one; the transaction is dropped, nothing is stored
                     }
                     node[key] = fresh;
                 }

@@ -170,6 +170,18 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAGameSaveThatMergesToMoreThanTheCapIsRefusedAndStoresNothing()
+    {
+        string Slots(int from, int n) => "[" + string.Join(",", Enumerable.Range(from, n).Select(i => $$"""{"slot_id": {{i}}, "trophy_id": null}""")) + "]";
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(0, 200)}}}"""));
+        var before = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
+        Assert.Equal((200, """{"errorCode": 400}"""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(200, 1)}}}""", Json));  // a 201st slot id
+        Eq(before, await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer));
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(199, 1)}}}""", Json));  // a stored one: 200 slots still
+        Assert.Equal(200, (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray().Count);
+    }
+
+    [Fact]
     public async Task TestAGameSaveFindsAStoredSlotWhoseIdsAreText()  // a lodge restored before #1091 can store `"7"` where the game sends 7
     {
         using (var con = state.Store.Open(OWNER))
