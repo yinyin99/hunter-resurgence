@@ -107,13 +107,11 @@ public sealed partial class State
             var found = new ConfirmRead();
             using (var look = Con(account))
             {
-                look.BeginRead();  // the account is judged in a read snapshot (no lock, no write to go stale): most accounts have nothing to finish, and the judging is the long part (#1199)
+                look.BeginRead();  // the account is judged in a read snapshot (no lock, no write to go stale): most accounts have nothing to finish, and the judging is the long part (#1199). It stays open to the end of the write pass: the events it loaded read their lazy values from it
                 if (ConfirmAccount(look, read: found, judgeOnly: true) == 0)
                     continue;
-            }
-            using (var con = Con(account))
-            {
-                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for those writes only, not for the judging
+                using var con = Con(account);
+                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for those writes (and the judging of what they changed, in memory), not for the judging of the account
                 ConfirmAccount(con, report, found);
                 con.Rollback();
             }
