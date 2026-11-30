@@ -446,6 +446,68 @@ public class ReplayTests : IAsyncLifetime
         Assert.Equal("miss", (await R("GET", "game_web.test", GameAssets.LeafletFolder + "images/other.png")).Source);
     }
 
+    void PutMirror(string host, string path, string text)
+    {
+        var f = Path.Combine(mirror, host, path);
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        File.WriteAllText(f, text);
+    }
+
+    [Fact]
+    public async Task TestTheStyleSheetsPicturesUnderStaticImgAreAskedForUnderContentImgAndAnswered()
+    {
+        const string Sheet = "a{background:url('/static/img/slots/rifle_sil.png')}\nb{background:url(\"//static.example.test/static/img/dog_sil.png?v=3\")}\nc{background:url(https://static.example.test/static/img/character/male.png)}\n"
+            + "d{background:url(../../img/ui/gun.gif)}\ne{background:url( /static/img/cube.jpg )}\n"
+            + "f{background:url(/static/svg/trash.svg)}\ng{background:url('/static/img/clip.webm')}\nh{background:url(../img/missions/x.png)}\ni{background:url(images/ui.png)}\n"
+            + "j{background:url(data:image/png;base64,AAAA)}\nk{background:url(\"/content/loading/reserve_0.jpg\")}\nl{background:url('/static/img/odd name.png')}";
+        const string Moved = "a{background:url('/content/img/slots/rifle_sil.png')}\nb{background:url(\"/content/img/dog_sil.png?v=3\")}\nc{background:url(/content/img/character/male.png)}\n"
+            + "d{background:url(/content/img/ui/gun.gif)}\ne{background:url(/content/img/cube.jpg)}\n"
+            + "f{background:url(/static/svg/trash.svg)}\ng{background:url('/static/img/clip.webm')}\nh{background:url(../img/missions/x.png)}\ni{background:url(images/ui.png)}\n"  // not a picture, outside static/img (../img is below static/app), relative to the sheet
+            + "j{background:url(data:image/png;base64,AAAA)}\nk{background:url(\"/content/loading/reserve_0.jpg\")}\nl{background:url('/static/img/odd name.png')}";
+        foreach (var name in new[] { "client.css", "libs.css" })
+        {
+            PutMirror("game_web.test", "static/app/9.9.9/" + name, Sheet);
+            var sheet = await R("GET", "game_web.test", "/static/app/9.9.9/" + name);
+            Assert.Equal(Moved, Encoding.UTF8.GetString(sheet.Body));
+            Assert.Contains(("Cache-Control", "no-cache"), sheet.Headers);
+        }
+        PutMirror("game_web.test", "static/app/9.9.9/web.css", Sheet);  // a style sheet the game does not load: as it is
+        Same((Encoding.UTF8.GetBytes(Sheet), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.9/web.css"));
+        PutMirror("game_web.test", "static/app/9.9.9/client.css", "a{background:url(images/ui.png)}");  // nothing to move: as it is
+        Same(("a{background:url(images/ui.png)}"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.9/client.css"));
+
+        PutMirror("game_web.test", "static/img/slots/rifle_sil.png", "rifle");
+        PutMirror("game_web.test", "static/img/character/male.png", "male");
+        PutMirror("game_web.test", "static/img/ui/gun.gif", "gun");
+        PutMirror("game_web.test", "static/img/cube.jpg", "cube");
+        PutMirror("static.test", "static/img/cube.jpg", "other");  // the game web host's copy first
+        PutMirror("static.test", "static/img/dog_sil.png", "dog");  // else the static host's
+        PutMirror("static.test", "static/img/clip.webm", "clip");
+        foreach (var (path, body, type) in new[] { ("/content/img/slots/rifle_sil.png", "rifle", "image/png"), ("/content/img/dog_sil.png", "dog", "image/png"), ("/content/img/character/male.png", "male", "image/png"),
+                                                   ("/content/img/ui/gun.gif", "gun", "image/gif"), ("/content/img/cube.jpg", "cube", "image/jpeg") })
+        {
+            var picture = await R("GET", "game_web.test", path);
+            Same((Encoding.UTF8.GetBytes(body), "mirror"), picture);
+            Assert.Contains(("Content-Type", type), picture.Headers);
+        }
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/content/img/slots/unknown.png")).Source);  // not in the mirror
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/content/img/clip.webm")).Source);  // not a picture
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/content/img/..%2Fslots/rifle_sil.png")).Source);  // a name outside the pattern
+        Assert.Equal("miss", (await R("GET", "static.test", "/content/img/dog_sil.png")).Source);  // only the game web host's route
+    }
+
+    [Fact]
+    public async Task TestTheLoaderPictureOfTheContentFolderIsTheStaticHostsFile()
+    {
+        Assert.Equal(404, (await R("GET", "game_web.test", "/content/ajax-loader2.gif")).Status);  // a mirror without the file
+        PutMirror("static.test", "static/img/ajax-loader2.gif", "loader");
+        var loader = await R("GET", "game_web.test", "/content/ajax-loader2.gif");
+        Same(("loader"u8.ToArray(), "mirror"), loader);
+        Assert.Contains(("Content-Type", "image/gif"), loader.Headers);
+        Assert.Equal("miss", (await R("GET", "static.test", "/content/ajax-loader2.gif")).Source);  // only the game web host's route
+        Assert.Equal("miss", (await R("GET", "game_web.test", "/content/ajax-loader3.gif")).Source);  // only that file
+    }
+
     [Fact]
     public async Task TestThePageCopiesAnAmmunitionStackAsItIs()
     {
