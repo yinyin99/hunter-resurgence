@@ -1,5 +1,6 @@
 // Lodge edits and trophy visibility (community server): the lodge rows a restore wrote or a store purchase made, edited in place, and the
 // lodge reads of any account. A lodge exists when its rows do; a restore brings its own and the store item of a lodge type adds one (<see cref="GrantLodge"/>).
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -260,6 +261,8 @@ public sealed partial class State
     static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] SlotFields =
         [("name", Text), ("animal_slots", v => Slots(v, AnimalSlotKeys)), ("weapon_slots", v => Slots(v, WeaponSlotKeys))];
 
+    static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] GameSaveFields = [SlotFields[1], SlotFields[2]];
+
     static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] SettingFields =
         [("name", Text), ("locked", v => Is(v, JsonValueKind.True, JsonValueKind.False)), ("style_id", v => v is null ? null : Is(v, JsonValueKind.Number))];  // no style: null
 
@@ -320,13 +323,32 @@ public sealed partial class State
     static void Carry(JsonArray slots, JsonArray stored)
     {
         foreach (var slot in slots.OfType<JsonObject>())
-            if (stored.OfType<JsonObject>().FirstOrDefault(s => Py.Eq(s["slot_id"], slot["slot_id"])) is { } old)
+            if (stored.OfType<JsonObject>().FirstOrDefault(s => SameId(s["slot_id"], slot["slot_id"])) is { } old)
             {
-                var same = Py.Eq(old["trophy_id"], slot["trophy_id"]) && Py.Eq(old["weapon_id"], slot["weapon_id"]);
+                var same = SameId(old["trophy_id"], slot["trophy_id"]) && SameId(old["weapon_id"], slot["weapon_id"]);
                 foreach (var (key, value) in old)
                     if (!slot.ContainsKey(key) && same)
                         slot[key] = value?.DeepClone();
             }
+    }
+
+    /// <summary>Two ids that are one number: a lodge restored before #1091 can store `"7"` where the game sends 7.</summary>
+    static bool SameId(JsonNode? a, JsonNode? b) => Py.Eq(a, b) || IdOf(a) is { } x && x == IdOf(b);
+
+    static long? IdOf(JsonNode? n) =>
+        TryKey(n, out var k) ? k : Py.IsStr(n) && long.TryParse((string)n!, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out k) ? k : null;
+
+    /// <summary>The stored slots with each one the game sent replaced by it (by `slot_id`, <see cref="Carry"/> having filled what it omits), then the sent slots the lodge had none of: a slot the game did not send stays.</summary>
+    static JsonArray Merge(JsonArray sent, JsonArray stored)
+    {
+        var merged = new JsonArray();
+        var used = new HashSet<JsonNode>();
+        foreach (var old in stored)
+            if (old is JsonObject o && sent.OfType<JsonObject>().FirstOrDefault(n => SameId(n["slot_id"], o["slot_id"])) is { } now) { merged.Add(now.DeepClone()); used.Add(now); }
+            else merged.Add(old?.DeepClone());
+        foreach (var now in sent.OfType<JsonObject>().Where(n => !used.Contains(n)))
+            merged.Add(now.DeepClone());
+        return merged;
     }
 
     /// <summary>Set `lodge_id`, `slot_id` and `pose_id` of each trophy row from the account's lodges: the slot that holds the trophy now, else (a row
@@ -415,11 +437,35 @@ public sealed partial class State
     /// <summary>`PUT lodges/<id>`: the slots (and name) of the account's lodge. 200; 400 for a body that is not as sent; 404 for a lodge the account has not.</summary>
     public int SaveLodge(long account, long id, byte[] body) => EditLodge(account, id, body, SlotFields);
 
+    /// <summary>`POST lodges/<id>` of the game, on leaving a lodge or opening the editor. The game sends JSON `{name, style_id, animal_slots?, weapon_slots?}` of the lodge as it has it (an array only when it holds
+    /// something), and the game web host's rewrite (<see cref="NewBuild.Rewrite"/>) hands it over as a form: each key a field, an array its JSON text. Only the slots are stored, as <see cref="SaveLodge"/> stores them: they carry
+    /// the pose and rotation the player set in the lodge, which only the game knows (the editor sends the pose it loaded, and 0 for a trophy it places). `name` and `style_id` are what the game read when it loaded the lodge,
+    /// so taking them would undo a rename or a style saved since (#604). A body with no slots changes nothing. The game sends only the items it managed to build (none for a trophy it has no details or model for),
+    /// and inside a lodge it can neither remove nor move one: the slots it sends update the stored slots of the same `slot_id` (<see cref="Merge"/>) and the others stay; removing and moving are the editor's `PUT`. Statuses as <see cref="SaveLodge"/>.</summary>
+    public int SaveLodgeOfGame(long account, long id, byte[] body)
+    {
+        var text = Encoding.UTF8.GetString(body).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+        if (text.StartsWith('{')) return EditLodge(account, id, Encoding.UTF8.GetBytes(text), GameSaveFields, keep: true);  // the rewrite leaves a body without a length as the game sent it, JSON
+        var form = Py.ParseQs(text);
+        var sent = new JsonObject();
+        try
+        {
+            foreach (var (key, _) in GameSaveFields)
+                if (form.TryGetValue(key, out var field))
+                    sent[key] = JsonNode.Parse(field[0]);
+        }
+        catch (JsonException)
+        {
+            return 400;
+        }
+        return EditLodge(account, id, Encoding.UTF8.GetBytes(sent.ToJsonString()), GameSaveFields, keep: true);
+    }
+
     /// <summary>`PUT lodges/<id>/settings`: name, `locked` (hides the lodge from other players, in the game) and `style_id`. Statuses as <see cref="SaveLodge"/>.</summary>
     public int SaveLodgeSettings(long account, long id, byte[] body) => EditLodge(account, id, body, SettingFields);
 
-    /// <summary>Set the keys of the body that are in fields on every stored row of the lodge (the list's and the single's).</summary>
-    int EditLodge(long account, long id, byte[] body, (string Key, Func<JsonNode?, JsonNode?> Check)[] fields)
+    /// <summary>Set the keys of the body that are in fields on every stored row of the lodge (the list's and the single's); with <paramref name="keep"/> a slot list updates the stored one (<see cref="Merge"/>) instead of replacing it.</summary>
+    int EditLodge(long account, long id, byte[] body, (string Key, Func<JsonNode?, JsonNode?> Check)[] fields, bool keep = false)
     {
         var edits = new List<(string Key, JsonNode? Value)>();
         try
@@ -445,7 +491,10 @@ public sealed partial class State
                 {
                     var fresh = value?.DeepClone();
                     if (fresh is JsonArray slots && node[key] is JsonArray stored)
+                    {
                         Carry(slots, stored);
+                        if (keep && (fresh = Merge(slots, stored)) is JsonArray { Count: > MaxSlots }) return 400;  // the merged list is capped like a saved one; the transaction is dropped, nothing is stored
+                    }
                     node[key] = fresh;
                 }
                 Fit(node, engine);

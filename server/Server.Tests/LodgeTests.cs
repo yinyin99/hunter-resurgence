@@ -80,22 +80,122 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
          "weapon_slots": [{"slot_id": 0, "weapon_id": 5, "rotation": 1.5}]}
         """;
 
+    const string Json = "application/json";  // the game's own saves (`POST /v1/game/user/lodges/<id>`) are JSON with this type, unlike the editor page's text/plain
+
     [Fact]
-    public async Task TestLeavingALodgeChangesNothing()
+    public async Task TestLeavingALodgeKeepsTheNameAndStyleTheGameEchoes()
     {
-        const string Form = "application/x-www-form-urlencoded";
         // the game sends the name and style it read when it loaded the lodge: stored as they are, they stay
-        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, "name=left+lodge&style_id=4", Form));
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"name": "left lodge", "style_id": 4}""", Json));
         var one = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
         Eq("""["lodge 3", 1]""", T(one["name"], one["style_id"]));
-        Assert.Equal((200, """{"errorCode": 404}"""), await Call("POST", Web, "/v1/game/user/lodges/3", viewer, "name=x&style_id=1", Form));  // own lodges only
-        Assert.Equal((200, """{"errorCode": 404}"""), await Call("POST", Web, "/v1/game/user/lodges/99", owner, "name=x", Form));
-        Assert.Equal(200, (await Call("POST", Web, "/v1/game/user/lodges/3", null, "name=x", Form)).Status);  // the web API's token-expired answer
+        Assert.Equal((200, """{"errorCode": 404}"""), await Call("POST", Web, "/v1/game/user/lodges/3", viewer, """{"name": "x", "style_id": 1}""", Json));  // own lodges only
+        Assert.Equal((200, """{"errorCode": 404}"""), await Call("POST", Web, "/v1/game/user/lodges/99", owner, """{"name": "x"}""", Json));
+        Assert.Equal(200, (await Call("POST", Web, "/v1/game/user/lodges/3", null, """{"name": "x"}""", Json)).Status);  // the web API's token-expired answer
         // what the editor saved is not undone by a save of the game that still has the old values
         Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/3/settings", owner, """{"name": "renamed", "style_id": 5}"""));
-        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, "name=lodge+3&style_id=1", Form));
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"name": "lodge 3", "style_id": 1}""", Json));
         var after = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
         Eq("""["renamed", 5]""", T(after["name"], after["style_id"]));
+    }
+
+    [Fact]
+    public async Task TestAPoseSetInTheLodgeIsStoredWhenTheGameSavesOnLeavingAndSurvivesTheEditor()  // #1179: the game's save was answered and dropped, so a new trophy's pose went back to the default
+    {
+        // the editor places trophy 21 in slot 0 (a trophy it places is saved with pose 0) and the skull 30 in slot 1
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner,
+            """{"name": "lodge 3", "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 0, "base_texture": "", "is_skull": false}, {"slot_id": 1, "trophy_id": 30, "base_texture": "skull_01", "is_skull": true}], "weapon_slots": []}"""));
+        // the player picks pose 4 for the trophy and turns it in the lodge, then walks out: the game's body as its log shows it (a skull has no pose)
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner,
+            """{"name": "lodge 3", "style_id": 1, "animal_slots": [{"is_skull": false, "pose_id": 4, "rotation": 45.5, "slot_id": 0, "trophy_id": 21}, {"is_skull": true, "slot_id": 1, "trophy_id": 30, "base_texture": "skull_01"}]}""", Json));
+        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;  // read the next day, by anyone
+        Eq("""[4, 45.5, "", false, 21]""", T(slots[0]!["pose_id"], slots[0]!["rotation"], slots[0]!["base_texture"], slots[0]!["is_skull"], slots[0]!["trophy_details"]!["id"]));
+        Eq("""[null, "skull_01", true]""", T(slots[1]!["pose_id"], slots[1]!["base_texture"], slots[1]!["is_skull"]));
+        // the editor opens again and saves what it loaded (the pose is in it), with one more trophy it places
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner,
+            """{"name": "lodge 3", "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 4, "rotation": 45.5, "base_texture": "", "is_skull": false}, {"slot_id": 1, "trophy_id": 30, "base_texture": "skull_01", "is_skull": true}, {"slot_id": 2, "trophy_id": 22, "pose_id": 0, "base_texture": "", "is_skull": false}]}"""));
+        slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;
+        Eq("""[4, 45.5, 0]""", T(slots[0]!["pose_id"], slots[0]!["rotation"], slots[2]!["pose_id"]));
+        // the player poses the trophy the editor placed (the editor saved it with pose 0) and walks out: the pose comes with the game's save
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner,
+            """{"name": "lodge 3", "style_id": 1, "animal_slots": [{"is_skull": false, "pose_id": 2, "slot_id": 0, "trophy_id": 21, "rotation": 45.5}, {"is_skull": true, "slot_id": 1, "trophy_id": 30, "base_texture": "skull_01"}, {"is_skull": false, "pose_id": 7, "slot_id": 2, "trophy_id": 22}]}""", Json));
+        slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;
+        Eq("""[2, 7]""", T(slots[0]!["pose_id"], slots[2]!["pose_id"]));
+    }
+
+    [Fact]
+    public async Task TestAGameSaveWithoutPoseOrSlotsKeepsWhatIsStoredAndOneThatIsNotAsSentChangesNothing()
+    {
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner,
+            """{"animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 3, "rotation": 90, "base_texture": "", "is_skull": false}], "weapon_slots": [{"slot_id": 500, "weapon_id": 5, "rotation": 1.5}]}"""));
+        var before = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
+        // an empty lodge's save has no arrays (only the name and style), a weapon-only save has no animal slots: the stored ones stay
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"name": "lodge 3", "style_id": 1}""", Json));
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"name": "lodge 3", "style_id": 1, "weapon_slots": [{"slot_id": 500, "weapon_id": 5}]}""", Json));
+        Eq(before, await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer));  // the weapon's rotation is carried, the animal slot untouched
+        // the same trophy saved without keys keeps the stored ones (pose, rotation, texture), as the editor's and the game's saves always have
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"animal_slots": [{"slot_id": 0, "trophy_id": 21}]}""", Json));
+        var kept = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
+        Eq("""[3, 90]""", T(kept["animal_slots"]![0]!["pose_id"], kept["animal_slots"]![0]!["rotation"]));
+        Eq(before, kept);
+        foreach (var body in new[] { """{"animal_slots": [{"trophy_id": 21, "pose_id": 9}]}""", """{"animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": "9"}]}""", """{"weapon_slots": "x"}""" })
+        {
+            Assert.Equal((200, """{"errorCode": 400}"""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, body, Json));
+            Eq(before, await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer));
+        }
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, "name=x&style_id=1", "application/x-www-form-urlencoded"));  // no slots: nothing to store
+        Eq(before, await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer));
+        // a body the web host's rewrite left as the game sent it (JSON) is read the same way
+        Assert.Equal((200, ""), await Call("POST", "api.test", "/v1/game/user/lodges/3", owner, """{"name": "x", "animal_slots": [{"is_skull": false, "pose_id": 6, "slot_id": 0, "trophy_id": 21}]}""", Json));
+        var posed = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]![0]!;
+        Eq("""[6, 90]""", T(posed["pose_id"], posed["rotation"]));
+    }
+
+    [Fact]
+    public async Task TestAGameSaveUpdatesTheSlotsItSendsAndKeepsTheOthers()  // the game sends only the items it built: a trophy it has no details or model for is missing from its save, and must stay mounted
+    {
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner,
+            """{"animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 10, "base_texture": "", "is_skull": false}, {"slot_id": 1, "trophy_id": 30, "pose_id": 2, "rotation": 20, "base_texture": "", "is_skull": false}]}"""));
+        // the game saves slot 1 only (with a BOM and leading space, as a body may come), with a new pose
+        Assert.Equal((200, ""), await Call("POST", "api.test", "/v1/game/user/lodges/3", owner, "\uFEFF \n" + """{"name": "x", "animal_slots": [{"is_skull": false, "pose_id": 5, "slot_id": 1, "trophy_id": 30}]}""", Json));
+        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray();
+        Eq("""[[0, 21, 1, 10], [1, 30, 5, 20]]""", new JsonArray(slots.Select(s => (JsonNode?)T(s!["slot_id"], s["trophy_id"], s["pose_id"], s["rotation"])).ToArray()));
+        // the same through the web host's form, with a slot the lodge did not have
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, """{"animal_slots": [{"is_skull": false, "pose_id": 6, "slot_id": 4, "trophy_id": 22}]}""", Json));
+        slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray();
+        Eq("""[[0, 1], [1, 5], [4, 6]]""", new JsonArray(slots.Select(s => (JsonNode?)T(s!["slot_id"], s["pose_id"])).ToArray()));
+        // the editor's PUT still removes (a trophy taken down)
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner, """{"animal_slots": [{"slot_id": 1, "trophy_id": 30, "pose_id": 5, "base_texture": "", "is_skull": false}]}"""));
+        Eq("""[[1, 5]]""", new JsonArray(((await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray()).Select(s => (JsonNode?)T(s!["slot_id"], s["pose_id"])).ToArray()));
+    }
+
+    [Fact]
+    public async Task TestAGameSaveThatMergesToMoreThanTheCapIsRefusedAndStoresNothing()
+    {
+        string Slots(int from, int n) => "[" + string.Join(",", Enumerable.Range(from, n).Select(i => $$"""{"slot_id": {{i}}, "trophy_id": null}""")) + "]";
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(0, 200)}}}"""));
+        var before = await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer);
+        Assert.Equal((200, """{"errorCode": 400}"""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(200, 1)}}}""", Json));  // a 201st slot id
+        Eq(before, await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer));
+        Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner, $$"""{"animal_slots": {{Slots(199, 1)}}}""", Json));  // a stored one: 200 slots still
+        Assert.Equal(200, (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public async Task TestAGameSaveFindsAStoredSlotWhoseIdsAreText()  // a lodge restored before #1091 can store `"7"` where the game sends 7
+    {
+        using (var con = state.Store.Open(OWNER))
+        {
+            con.Begin();
+            var lodge = O("""{"id": 6, "name": "six", "animal_slots": [{"slot_id": "7", "trophy_id": "21", "pose_id": 3, "trophy_details": {"id": 21, "own": "restored"}}], "weapon_slots": [{"slot_id": "500", "weapon_id": "5", "rotation": 1.5}]}""");
+            PlayerRows.AddLodge(con, "/game/user/lodges", "6", lodge);
+            PlayerRows.AddLodge(con, "/game/user/lodge", "6", lodge.DeepClone());
+            con.Commit();
+        }
+        Assert.Equal((200, ""), await Call("POST", "api.test", "/v1/game/user/lodges/6", owner,
+            """{"animal_slots": [{"is_skull": false, "pose_id": 4, "slot_id": 7, "trophy_id": 21}], "weapon_slots": [{"slot_id": 500, "weapon_id": 5}]}""", Json));
+        var one = await Read(V2, $"/game/user/{OWNER}/lodges/6", viewer);
+        Eq("""[1, 4, "restored", 1, 1.5]""", T(one["animal_slots"]!.AsArray().Count, one["animal_slots"]![0]!["pose_id"], one["animal_slots"]![0]!["trophy_details"]!["own"], one["weapon_slots"]!.AsArray().Count, one["weapon_slots"]![0]!["rotation"]));
     }
 
     [Fact]
