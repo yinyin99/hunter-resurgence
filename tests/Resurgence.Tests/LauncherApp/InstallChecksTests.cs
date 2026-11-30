@@ -668,6 +668,28 @@ public class InstallChecksTests
         Assert.Equal(before, Files.Bytes(bad));
     }
 
+    // #1111: the game's exit 16008 (the file's version is not the game's): the file is kept beside as .old and a new one in the game's format is written at the display's mode
+    [Fact]
+    public void TheFixWritesAGraphicsFileOfAnotherVersionAnew()
+    {
+        using var t = new TempDir("checks-");
+        var g = Game(t);
+        var old = Path.Combine(t.Path, "old.cfg");
+        File.WriteAllText(old, "128\r\n0\r\n1920 1080 60\r\n2\r\n1\r\n3\r\n1\r\n2\r\n1\r\n");
+        var before = Files.Bytes(old);
+        var fine = Graphics(t, "fine.cfg", false, 800, 600, 60);
+        var fineBefore = Files.Bytes(fine);
+        Assert.Equal(FileProblem.BadFormat, GameFiles.ReadGraphics(old).Problem);
+
+        Assert.True(Make(g, screen: Screen(Offered, [old, fine], (1360, 768, 60), RealGpu)).FixDisplay().Ok);
+
+        var (written, problem) = GameFiles.ReadGraphics(old);
+        Assert.Equal(FileProblem.None, problem);
+        Assert.Equal((false, 1360, 768, 60), (written!.Fullscreen, written.Width, written.Height, written.Hz));
+        Assert.Equal(before, Files.Bytes(old + ".old"));
+        Assert.Equal(fineBefore, Files.Bytes(fine));
+    }
+
     [Theory]
     [InlineData("Fictional GPU", true, true, true, false)]
     [InlineData("Fictional Remote Display Adapter", true, true, true, false)] // a working screen on an adapter named like a virtual one is fine: the name never triggers

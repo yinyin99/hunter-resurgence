@@ -21,10 +21,7 @@ public sealed class MockPatchService(string? mock = null) : IPatchService
         "done" => new(PatchState.Done),
         "steam-update" => new(PatchState.Ready, Notice: LauncherNotice.SteamUpdate),
         "steam-only" => new(PatchState.Ready, Notice: LauncherNotice.SteamOnly),
-        "error" => new(PatchState.Ready, Notice: LauncherNotice.Error, ErrorCode: 6),
         "launcher-ready" => new(PatchState.Ready, Notice: LauncherNotice.LauncherReady),
-        // the game ended with a code: patch:exit-16001 ... patch:exit-16009
-        var s when s.StartsWith("exit-") && int.TryParse(s[5..], out var code) => new(PatchState.Ready, Notice: LauncherNotice.Error, ErrorCode: code),
         _ => PatchStatus.Idle,
     };
 

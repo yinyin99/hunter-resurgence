@@ -372,9 +372,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} gibt es nur auf Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Ab sofort müssen Sie das Spiel über die Plattform Steam spielen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Zu Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Ein Fehler ist aufgetreten</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Weitere Informationen finden Sie im {0}.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>Support-Bereich</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOAD LÄUFT</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>PRÜFUNG LÄUFT</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>ENTPACKEN LÄUFT</value></data>
@@ -398,45 +395,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Aktualisierung: {0}/{1} Dateien</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update abgeschlossen – schließen Sie den Assistenten ab, um mit dem Spielen zu beginnen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} ist spielbereit!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Ein unbekannter Fehler ist aufgetreten (Code {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Registrierungsschlüssel fehlt.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Kein Server angegeben. Bitte starten Sie das Spiel über die Website.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Serveranfrage fehlgeschlagen (ungültige Sitzungs-ID oder Server nicht erreichbar).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Inkompatible Hardware.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Ungültige Server-URL im Befehlszeilenargument.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Ausführbare Spieldatei fehlt.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Spiel-Client konnte nicht gestartet werden.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Torrent-Datei konnte nicht geschrieben werden.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Download fehlgeschlagen.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Download der Torrent-Daten fehlgeschlagen.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Ungültige .torrent-Datei.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Ungültiger Speicherort der Launcher-Datei.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Extraktion des NSIS-sfx-Archivs fehlgeschlagen.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Patch-Fehler.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Fehlende oder falsche Manifest-Datei.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Aktualisierter Launcher konnte nicht gestartet werden.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Launcher reagiert nicht.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Spielverzeichnis konnte nicht erstellt werden.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Torrent-Verzeichnis konnte nicht erstellt werden.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Patch-Verzeichnis konnte nicht erstellt werden.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Verzeichnis konnte nicht erstellt werden.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Dateien konnten nicht kopiert werden.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Achtung! Nicht genügend Speicherplatz.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Patch kann nicht angewendet werden, Ihre aktuelle Installation ist verändert oder beschädigt. Stattdessen wird das vollständige Spiel heruntergeladen.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Das Direct3D-Objekt konnte nicht erstellt werden.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Der aktuelle Anzeigemodus konnte nicht abgerufen werden.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Kein passender Anzeigemodus gefunden.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Die unterstützten Anzeigemodi der Grafikkarte konnten nicht ermittelt werden.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Die Gerätefunktionen der Grafikkarte konnten nicht ermittelt werden.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Ungültige Session, starten Sie ein neues Spiel.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Verbindung zum Spielserver nicht möglich. Bitte versuchen Sie es erneut.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Ungültiges Betriebssystem.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Starten Sie das Spiel über die Website.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Das Spiel ist abgestürzt (wir werden der Ursache nachgehen).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>Der Benutzer hat keinen Zugriff.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Das Spiel läuft bereits.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Falsche Version der Einstellungsdatei. Bitte öffnen Sie die Einstellungen und konfigurieren Sie neu.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Die Grafikkarte unterstützt D3DQUERYTYPE_EVENT nicht.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Einen Moment, wir versuchen, Sie anzumelden...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Sie starten das Spiel über Steam, wir konnten aber kein Konto für Sie finden. Bitte wählen Sie unten eine Möglichkeit:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Melden Sie sich unten an, um Ihr Konto mit Steam zu verknüpfen.</value></data>
@@ -1681,6 +1639,12 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Exit.Crash" xml:space="preserve"><value>Das Spiel wurde angehalten.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Problembericht senden</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Windows-Sicherheit öffnen</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>Der Server hat diesen Start nicht akzeptiert (ungültige Sitzung). Starten Sie das Spiel von hier aus erneut. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Das Spiel konnte sich nicht mit dem Server verbinden. Prüfen Sie Ihre Internetverbindung und starten Sie erneut. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Das Spiel wurde nicht von hier aus gestartet, oder seine Verbindung ist nicht eingerichtet. Starten Sie es von hier aus, nicht über seine Datei oder über Steam. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Eine andere Kopie des Spiels läuft bereits. Schließen Sie sie und starten Sie erneut. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Die Grafikeinstellungsdatei des Spiels hat nicht das Format, das das Spiel erwartet. Schreiben Sie sie mit der Schaltfläche unten neu und starten Sie das Spiel dann erneut.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Das Spiel konnte seine Grafik (Direct3D 9) nicht einrichten. Aktualisieren Sie Ihren Grafiktreiber und stellen Sie sicher, dass das Spiel auf Ihrem Hauptbildschirm läuft. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>

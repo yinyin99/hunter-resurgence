@@ -372,9 +372,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} è solo su Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>D’ora in poi devi giocare tramite la piattaforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Vai su Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Si è verificato un errore</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Per maggiori informazioni consulta la {0}.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>sezione assistenza</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOAD</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>VERIFICA</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>ESTRAZIONE</value></data>
@@ -398,45 +395,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Aggiornamento: {0}/{1} file</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aggiornamento completato: termina la procedura guidata per iniziare a giocare.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} è pronto per giocare!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Si è verificato un errore sconosciuto (codice {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Chiave di registro mancante.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Nessun server specificato. Avvia il gioco dal sito web.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Interrogazione del server non riuscita (ID sessione non valido o server inaccessibile).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Hardware non compatibile.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>URL del server non valido nell’argomento della riga di comando.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>File eseguibile del gioco mancante.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Impossibile avviare il client di gioco.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Impossibile scrivere il file torrent.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Download non riuscito.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Download dei dati torrent non riuscito.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>File .torrent non valido.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Percorso del file del launcher non valido.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Impossibile estrarre l’archivio NSIS sfx.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Errore di aggiornamento.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>File manifest mancante o errato.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Impossibile avviare il launcher aggiornato.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Il launcher non risponde.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Impossibile creare la cartella del gioco.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Impossibile creare la cartella dei torrent.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Impossibile creare la cartella degli aggiornamenti.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Impossibile creare la cartella.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Impossibile copiare i file.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Attenzione! Spazio su disco insufficiente.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Impossibile applicare l’aggiornamento: l’installazione attuale è stata modificata o è danneggiata. Verrà scaricato il gioco completo.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Impossibile creare l’oggetto Direct3D.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Impossibile recuperare la modalità di visualizzazione corrente.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Nessuna modalità di visualizzazione adatta trovata.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Impossibile determinare le modalità di visualizzazione supportate dalla scheda video.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Impossibile ottenere le capacità del dispositivo della scheda video.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Sessione non valida, inizia una nuova partita.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Impossibile connettersi al server di gioco. Riprova.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Sistema operativo non valido.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Avvia il gioco dal sito web.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Il gioco ha smesso di funzionare (indagheremo).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>L’utente non ha accesso.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Gioco già in esecuzione.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Versione del file di impostazioni errata. Vai nelle impostazioni e riconfigura.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>La scheda grafica non supporta D3DQUERYTYPE_EVENT.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Un attimo, stiamo cercando di farti accedere...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Ciao. Stai avviando il gioco da Steam, ma non siamo riusciti a verificare se hai un account. Scegli un’opzione qui sotto:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Accedi qui sotto per collegare il tuo account a Steam.</value></data>
@@ -1681,6 +1639,12 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Exit.Crash" xml:space="preserve"><value>Il gioco si è fermato.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Invia una segnalazione del problema</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Apri Sicurezza di Windows</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>Il server non ha accettato questo avvio (sessione non valida). Riavvia il gioco da qui. Se si ripete, invia una segnalazione del problema.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Il gioco non è riuscito a connettersi al server. Controlla la connessione a internet e riavvia. Se si ripete, invia una segnalazione del problema.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Il gioco non è stato avviato da qui, oppure la sua connessione non è attiva. Avvialo da qui, non dal suo file né da Steam. Se si ripete, invia una segnalazione del problema.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Un'altra copia del gioco è già in esecuzione. Chiudila e riavvia. Se si ripete, invia una segnalazione del problema.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Il file delle impostazioni grafiche del gioco non ha il formato che il gioco si aspetta. Riscrivilo con il pulsante qui sotto, poi riavvia il gioco.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Il gioco non è riuscito a preparare la grafica (Direct3D 9). Aggiorna il driver della scheda grafica e controlla che il gioco giri sul display principale. Se si ripete, invia una segnalazione del problema.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>La cartella del gioco non contiene componenti da installare: verifica il gioco in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Completato</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>

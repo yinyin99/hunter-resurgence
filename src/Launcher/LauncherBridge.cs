@@ -403,7 +403,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     continue;
                 }
                 var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
-                var cause = early ? Cause(code!.Value, retried) : null;
+                var cause = code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
                 var ahead = early && code == 0 ? clock?.Ahead : null;
                 // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
                 var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
@@ -461,7 +461,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException) { }
     }
 
-    /// <summary>The cause of a game that closed right away: steam (16010 of the no-Steam retry after a start with Steam that quit with 16010 too: both were tried), blocked (app control), runtime (a DLL not found), dll (a function a game file imports is missing: a file replaced), closed (exit 0), crash (anything else).</summary>
+    /// <summary>The cause of a game that closed right away: steam (16010 of the no-Steam retry after a start with Steam that quit with 16010 too: both were tried), blocked (app control), runtime (a DLL not found), dll (a function a game file imports is missing: a file replaced), closed (exit 0), crash (anything else); and the game's own codes of <see cref="OwnCause"/> at any run time.</summary>
     internal static string Cause(int code, bool retried) => code switch
     {
         SteamMissing when retried => "steam",
@@ -469,7 +469,19 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         DllNotFound => "runtime",
         EntryPointNotFound => "dll",
         0 => "closed",
-        _ => "crash",
+        _ => OwnCause(code) ?? "crash",
+    };
+
+    /// <summary>The cause of one of the game's own start-up exit codes (docs/launcher.md, "The game's own exit codes"), judged whatever the run time; null for any other code (16003 and 16010 included).</summary>
+    internal static string? OwnCause(int code) => code switch
+    {
+        16001 => "session",
+        16002 => "connect",
+        16004 => "launch",
+        16007 => "running",
+        16008 => "settings",
+        16009 or 16011 => "graphics",
+        _ => null,
     };
 
     static async Task<bool> Delay(TimeSpan step)

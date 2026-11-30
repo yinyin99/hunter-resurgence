@@ -19,12 +19,6 @@
                     <h1>@L["Patch.SteamUpdateTitle"]</h1>
                     <p>@L["Patch.SteamUpdateText"]</p>
                     break;
-                case "error":
-                    <h1>@L["Patch.ErrorTitle"]</h1>
-                    <h2>@ErrorText</h2>
-                    <p>@L.Frag("Patch.PleaseSee", SupportLink())</p>
-                    <button class="btn btn-primary btn-large" @onclick="Dismiss">@L["Patch.GotIt"]</button>
-                    break;
                 case "launcher":
                     <h1>@L["Patch.LauncherTitle"]</h1>
                     <p>@L["Patch.LauncherText"]</p>
@@ -89,7 +83,6 @@
             {
                 LauncherNotice.SteamOnly => "steam-only",
                 LauncherNotice.SteamUpdate => "steam-update",
-                LauncherNotice.Error => "error",
                 LauncherNotice.LauncherReady => "launcher-ready",
                 _ when Status.State == PatchState.Downloading => Status.Kind switch { DownloadKind.Launcher => "launcher", DownloadKind.Full => "full", _ => "patch" },
                 _ => null,
@@ -129,10 +122,6 @@
     /// <summary>floor(100 * progress) while a download or the patch counts files; the other states show no number.</summary>
     int? Percent => Status.State is PatchState.Downloading || Status.State == PatchState.Patching && Status.Step is PatchStep.Checksum or PatchStep.Files
         ? (int)(100 * Math.Min(Status.Progress, 1)) : null;
-
-    string ErrorText => L[$"Launcher.Error.{Status.ErrorCode}"] is { ResourceNotFound: false } known ? known.Value : L["Launcher.Error.Unknown", Status.ErrorCode].Value;
-
-    RenderFragment SupportLink() => @<ExternalLink Key="support">@L["Patch.SupportSection"]</ExternalLink>;
 
     void Dismiss() => dismissed.Add(Notice!);
 

@@ -372,9 +372,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} is alleen via Steam beschikbaar</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Vanaf nu moet je het spel via het Steam-platform spelen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Naar Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Er is een fout opgetreden</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Zie de {0} voor meer informatie.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>ondersteuningssectie</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOADEN</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>CONTROLEREN</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>UITPAKKEN</value></data>
@@ -398,45 +395,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Bijwerken: {0}/{1} bestanden</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update voltooid - rond de wizard af om te beginnen met spelen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} is klaar om te spelen!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Er is een onbekende fout opgetreden (code {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Registersleutel ontbreekt.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Geen server opgegeven. Start het spel vanaf de website.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Serverquery mislukt (ongeldige sessie-ID of server niet bereikbaar).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Incompatibele hardware.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Ongeldige server-URL in opdrachtregelargument.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Uitvoerbaar spelbestand ontbreekt.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Spelclient starten mislukt.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Torrentbestand schrijven mislukt.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Download mislukt.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Download van torrentgegevens mislukt.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Ongeldig .torrent-bestand.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Ongeldige locatie van het launcherbestand.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>NSIS-sfx-archief uitpakken mislukt.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Patchfout.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Manifestbestand ontbreekt of is onjuist.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Bijgewerkte launcher starten mislukt.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Launcher reageert niet.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Kan spelmap niet aanmaken.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Kan torrentmap niet aanmaken.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Kan patchmap niet aanmaken.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Kan map niet aanmaken.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Kan bestanden niet kopiëren.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Waarschuwing! Onvoldoende schijfruimte.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Kan patch niet toepassen: je huidige installatie is gewijzigd of beschadigd. In plaats daarvan wordt het volledige spel gedownload.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Direct3D-object aanmaken mislukt.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Huidige weergavemodus ophalen mislukt.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Geen geschikte weergavemodi gevonden.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Ondersteunde weergavemodi van de videokaart bepalen mislukt.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Apparaatmogelijkheden van de videokaart ophalen mislukt.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Ongeldige sessie, start een nieuw spel.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Kan geen verbinding maken met de spelserver. Probeer het opnieuw.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Ongeldig besturingssysteem.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Start het spel vanaf de website.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Het spel is gecrasht (we gaan dit onderzoeken).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>Gebruiker heeft geen toegang.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Spel is al actief.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Verkeerde versie van het instellingenbestand. Ga naar de instellingen en configureer opnieuw.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Videokaart ondersteunt D3DQUERYTYPE_EVENT niet.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Even geduld, we proberen je in te loggen...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
@@ -1681,6 +1639,12 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Crash" xml:space="preserve"><value>Het spel is gestopt.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Een probleemrapport versturen</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Windows-beveiliging openen</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>De server heeft deze start niet geaccepteerd (ongeldige sessie). Start het spel opnieuw vanaf hier. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Het spel kon geen verbinding maken met de server. Controleer je internetverbinding en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Het spel is niet vanaf hier gestart, of de verbinding is niet ingesteld. Start het vanaf hier, niet via het bestand van het spel of via Steam. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Een andere kopie van het spel draait al. Sluit die af en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Het grafische-instellingenbestand van het spel heeft niet het formaat dat het spel verwacht. Schrijf het opnieuw met de knop hieronder en start het spel daarna opnieuw.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Het spel kon zijn graphics (Direct3D 9) niet instellen. Werk je grafische stuurprogramma bij en controleer of het spel op je hoofdscherm draait. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>

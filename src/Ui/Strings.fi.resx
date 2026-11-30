@@ -372,9 +372,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} toimii vain Steamissä</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Tästä lähtien peliä täytyy pelata Steam-alustan kautta!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Siirry Steamiin</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Tapahtui virhe</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Lisätietoja löydät osiosta {0}.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>Tuki</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LADATAAN</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>TARKISTETAAN</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>PURETAAN</value></data>
@@ -398,45 +395,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Päivitetään: {0}/{1} tiedostoa</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Päivitys valmis – suorita ohjattu asennus loppuun aloittaaksesi pelaamisen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game}-peli on valmis pelattavaksi!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Tapahtui tuntematon virhe (koodi {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Rekisteriavain puuttuu.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Palvelinta ei ole määritetty. Käynnistä peli verkkosivustolta.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Palvelimeen ei saatu yhteyttä (virheellinen istuntotunnus tai palvelin ei ole käytettävissä).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Laitteisto on yhteensopimaton.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Komentorivin argumentissa on virheellinen palvelimen URL-osoite.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Pelin suoritustiedosto puuttuu.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Pelin asiakasohjelman käynnistäminen epäonnistui.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Torrent-tiedoston kirjoittaminen epäonnistui.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Lataus epäonnistui.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Torrent-tietojen lataus epäonnistui.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Virheellinen .torrent-tiedosto.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Virheellinen käynnistäjätiedoston sijainti.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>NSIS sfx -arkiston purkaminen epäonnistui.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Virhe päivityksessä.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Manifestitiedosto puuttuu tai se on virheellinen.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Päivitetyn käynnistäjän käynnistäminen epäonnistui.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Käynnistäjä ei vastaa.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Pelin kansion luominen ei onnistu.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Torrent-kansion luominen ei onnistu.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Päivityskansion luominen ei onnistu.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Kansion luominen ei onnistu.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Tiedostojen kopioiminen ei onnistu.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Varoitus! Levytilaa ei ole tarpeeksi.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Päivitystä ei voi ottaa käyttöön, nykyinen asennuksesi on vioittunut tai sitä on muokattu. Ladataan sen sijaan koko peli.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Direct3D-objektin luominen epäonnistui.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Nykyisen näyttötilan hakeminen epäonnistui.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Sopivia näyttötiloja ei löydy.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Näytönohjaimen tukemia näyttötiloja ei voida määrittää.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Näytönohjaimen ominaisuuksien hakeminen ei onnistu.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Virheellinen istunto, aloita uusi peli.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Peliserveriin ei saatu yhteyttä. Yritä uudelleen.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Virheellinen käyttöjärjestelmä.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Aloita peli verkkosivustolta.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Peli kaatui (selvitämme asiaa).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>Käyttäjällä ei ole käyttöoikeutta.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Peli on jo käynnissä.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Väärä asetustiedoston versio. Siirry asetuksiin ja määritä asetukset uudelleen.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Näytönohjain ei tue D3DQUERYTYPE_EVENT-kyselyä.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hetkinen, yritämme kirjata sinut sisään...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Käynnistät pelin Steamistä, mutta emme havainneet, onko sinulla tiliä. Valitse jokin alla olevista:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Kirjaudu sisään alla yhdistääksesi tilisi Steamiin.</value></data>
@@ -1681,6 +1639,12 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Crash" xml:space="preserve"><value>Peli pysähtyi.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Lähetä ongelmaraportti</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Avaa Windows-suojaus</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>Palvelin ei hyväksynyt tätä käynnistystä (virheellinen istunto). Käynnistä peli uudelleen täältä. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Peli ei saanut yhteyttä palvelimeen. Tarkista internetyhteytesi ja käynnistä uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Peliä ei käynnistetty täältä, tai sen yhteyttä ei ole otettu käyttöön. Käynnistä se täältä, ei pelin tiedostosta tai Steamista. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Pelistä on jo käynnissä toinen kopio. Sulje se ja käynnistä uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Pelin grafiikka-asetustiedosto ei ole siinä muodossa, jota peli odottaa. Kirjoita se uudelleen alla olevalla painikkeella ja käynnistä peli sitten uudelleen.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Peli ei saanut grafiikkaansa (Direct3D 9) käyttöön. Päivitä näytönohjaimen ajuri ja varmista, että peli toimii päänäytöllä. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>
