@@ -244,7 +244,7 @@ public static class AdminApi
              .ProducesProblem(400).ProducesProblem(503);
 
         admin.MapPost("/accounts/{account}/revoke", Results<JsonHttpResult<Claims.Revocation>, ProblemHttpResult> ([Description("User id or handle of the account")] string account, [Description("true: delete the account, as `POST /account/delete` does")] bool? delete,
-                                                                                                                   [Description("true: revoke although the account has played since the restore")] bool? force, [Description("true: write; default false: a dry run")] bool? apply,
+                                                                                                                   [Description("true: revoke although the account has played since its earliest restore or has a claim over a backup of its own")] bool? force, [Description("true: write; default false: a dry run")] bool? apply,
                                                                                                                    [Description("Why; the player gets it in the inbox, at most 500 characters")] string? reason) =>
             {
                 if (state is null) return NoState();
@@ -258,7 +258,7 @@ public static class AdminApi
              .WithName("RevokeRestore").WithSummary("Undo a wrong restore of an archive claim or a backup zip")
              .WithDescription("Dry run unless `apply` is true: `{status, applied, message, counts}` with what the revoke removes and what the account did since the restore (see docs/server.md#archive-claims). "
                               + "Without `delete` the account is back to the starting profile, its restored user ids and the archived profile are free again, its claim row is `revoked` with the reason and the player gets the reason in the inbox. "
-                              + "With `delete` the account is deleted as `POST /account/delete` does (its Steam id waits 24 hours before it can claim). 409 (nothing written): no restore to revoke, the account has played since the restore and `force` is not true, "
+                              + "With `delete` the account is deleted as `POST /account/delete` does (its Steam id waits 24 hours before it can claim). 409 (nothing written): no restore to revoke, the account has played since its earliest restore or has a claim over a backup of its own and `force` is not true, "
                               + "or the restored backup gave the account its user id (delete it); 404 for an account that does not exist; 503 without claims. Boards read the `bests` table, which the same transaction makes again.")
              .ProducesProblem(400).ProducesProblem(404).ProducesProblem(503);
     }
