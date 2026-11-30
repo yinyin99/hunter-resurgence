@@ -70,6 +70,54 @@ public class ConfirmMissionsLockTests : MissionTestBase
         Assert.Equal(0, later.ConfirmMissions());  // and a second start finds nothing
     }
 
+    /// <summary>The start's passes against the old single-transaction pass on a copy of the same database: every row they write, the toasts and the payments included.</summary>
+    void SameAsTheOldPass(string file, bool auto, bool third)
+    {
+        Played(file, auto, third);
+        var copy = state.Store.Backup();
+        File.Move(copy, Path.Combine(tmp, "old-" + file));
+        var titles = Chain("Arrive at the Test Pond", third);
+        var fresh = New(file, titles, upkeep: false);
+        var old = New("old-" + file, titles, upkeep: false);
+
+        var finished = fresh.ConfirmMissions();
+        var oldFinished = 0;
+        foreach (var account in old.Store.AccountIds())
+        {
+            using var con = old.Store.Open(account);
+            con.Begin();
+            oldFinished += old.ConfirmAccount(con);
+            con.Commit();
+        }
+
+        Assert.True(finished > 0);
+        Assert.Equal(oldFinished, finished);
+        Assert.Equal(Rows(old), Rows(fresh));
+        Assert.Equal(0, fresh.ConfirmMissions());  // and a second start finds nothing
+    }
+
+    [Fact]
+    public void TestTheStartWritesTheRowsTheOldPassWroteWhenMissionsCompleteAndActivateOthers() => SameAsTheOldPass("same-complete.db", auto: true, third: false);
+
+    [Fact]
+    public void TestTheStartWritesTheRowsTheOldPassWroteWhenAMissionStaysActiveWithObjectiveToasts() => SameAsTheOldPass("same-active.db", auto: false, third: true);
+
+    /// <summary>Every column of the missions rows (`since`, `seen`, `kept`, `earlier`, `rules` too), the wallet, its log without the times, and the toasts in order.</summary>
+    static List<string> Rows(State of)
+    {
+        using var con = of.Store.Open(ME);
+        List<string> rows = [];
+        foreach (var (sql, columns) in new[]
+                 {
+                     ("SELECT mission_id, state, objectives, since, seen, kept, earlier, rules FROM missions WHERE account_id = $a ORDER BY mission_id", 8),
+                     ("SELECT currency, amount FROM wallet WHERE account_id = $a ORDER BY currency", 2),
+                     ("SELECT currency, amount, after, summary FROM wallet_log WHERE account_id = $a ORDER BY n", 4),
+                     ("SELECT body FROM pending WHERE account_id = $a ORDER BY id", 1),
+                 })
+            rows.AddRange(con.Rows(sql).Select(row => string.Join("|", row.Take(columns).Select(c => Convert.ToString(c, System.Globalization.CultureInfo.InvariantCulture)))));
+        return rows;
+    }
+
     [Fact]
     public void TestAMissionAnotherWriterCompletedBetweenTwoWritesIsNotPaidOrToastedTwice()
     {
@@ -102,7 +150,7 @@ public class ConfirmMissionsLockTests : MissionTestBase
         Assert.Equal("3|[]", Row(later, 13));
         Assert.Equal(gm + 5 + 10, Gm(later));  // the other writer's 5 once, our mission 11's 10 once
         Assert.Equal(1, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND body LIKE '%Mission Deer completed.%'"));
-        Assert.Equal(0, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND body LIKE '%Zork%' OR body LIKE '%objective \"Harvest a Test Deer\" completed%'"));
+        Assert.Equal(1, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND (body LIKE '%objective%Arrive at the Test Pond%completed%' OR body LIKE '%objective%Harvest a Test Deer%completed%')"));  // the arrival's toast of mission 11; none for the harvest of mission 13
     }
 
     [Fact]
