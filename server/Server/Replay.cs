@@ -237,9 +237,9 @@ public static class Replay
     static readonly Regex PictureUrl = new(@"\A/content/(animal_organs/\d{1,4}/(?:male|female|\d{1,3})\.png|lodge/(?:animals|skulls|weapons|slots|styles|layouts|lodges)/[a-z0-9][\w.-]{0,79})\z", RegexOptions.ECMAScript);
 
     /// <summary>The current build's browser reads every picture whose address contains `static/img` from the game's install and never asks the network, so the in-game page's style sheets (`client.css`, `libs.css`) are served with their pictures under
-    /// `/static/img/` moved to <see cref="PictureAlias"/> + the path below it (<see cref="TimerFix"/>, #465), which <see cref="Game.PictureMirror"/> answers from the mirror. A picture's path below `/static/img/`: folder names and a file name of letters, digits, `_`, `-` and `.`
-    /// (no segment starts with a dot, so the path never leaves the folder) with a picture's extension.</summary>
-    const string PictureAlias = "/content/img/", PictureRest = @"(?:[A-Za-z0-9_-][\w.-]*/)*[A-Za-z0-9_-][\w.-]*\.(?:png|jpe?g|gif|svg|webp|ico)";
+    /// `/static/img/` moved to <see cref="PictureAlias"/> + the path below it (<see cref="TimerFix"/>, #465), which <see cref="Game.SheetStatic"/> turns back into the `static/img/` address the archives and the mirror are asked for. A picture's path below `/static/img/`: folder names and a file name of
+    /// letters, digits, `_`, `-` and `.` (79 characters each at most, none starting with a dot, so the path never leaves the folder) with a picture's extension.</summary>
+    const string PictureAlias = "/content/img/", PictureRest = @"(?:(?![^/]{80})[A-Za-z0-9_-][\w.-]*/)*(?![^/]{80})[A-Za-z0-9_-][\w.-]*\.(?:png|jpe?g|gif|svg|webp|ico)";
 
     /// <summary>The in-game app's trophy lodge editor page: the lodge editor frame (`client#lodge_edit`) loads `/static/app/<version>/webgui/index.html`, and that page loads `/dist/main.js`. Both are the app pages of the install's archives (`webguiv2/`).</summary>
     static readonly Regex AppPage = new(@"\A/(?:static/app/[^/]+/webgui/(index\.html)|dist/main\.js)\z", RegexOptions.ECMAScript);
@@ -557,7 +557,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var was = Encoding.Latin1.GetString(reply.Body);  // Latin1 keeps every byte of the rest of a file as it was
             var moved = SheetUrl.Replace(was, m =>
                 Uri.TryCreate(SheetBase, m.Groups[2].Value, out var u) && u.Scheme is "http" or "https" && u.AbsolutePath.StartsWith(StaticImg, StringComparison.Ordinal) && PictureTail.IsMatch(u.AbsolutePath[StaticImg.Length..])
-                    ? $"url({m.Groups[1].Value}{PictureAlias}{u.AbsolutePath[StaticImg.Length..]}{u.Query}{m.Groups[1].Value})" : m.Value);
+                    ? $"url({m.Groups[1].Value}{PictureAlias}{u.AbsolutePath[StaticImg.Length..]}{u.Query}{u.Fragment}{m.Groups[1].Value})" : m.Value);
             return moved == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(moved));
         }
         public static Reply Apply(Req r, Reply reply)
@@ -710,16 +710,17 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         {
             if (r.Host != GameWeb) return null;
             var staticHost = S(Cfg, "static_host").ToLowerInvariant();
-            if (SheetPicture.Match(r.Path) is { Success: true } s)
-            {
-                var path = "/static/img/" + s.Groups[1].Value + s.Groups[2].Value;
+            if (SheetStatic(r) is { } path)
                 return MirrorPath(MirrorDir, GameWeb, path) ?? MirrorPath(MirrorDir, staticHost, path);
-            }
             return PictureUrl.Match(r.Path) is { Success: true } m ? MirrorPath(MirrorDir, staticHost, "/static/img/" + m.Groups[1].Value)
                 : TrophyPictureUrl.Match(r.Path) is { Success: true } t ? MirrorPath(MirrorDir, staticHost, "/static/img/trophies/" + t.Groups[1].Value) : null;
         }
 
         static readonly Regex SheetPicture = new(@"\A/content/(?:img/(" + PictureRest + @")|(ajax-loader2\.gif))\z", RegexOptions.ECMAScript | RegexOptions.IgnoreCase);
+
+        /// <summary>The `static/img/` address a moved style-sheet picture or the loader picture stands for (<see cref="PictureAlias"/>), on the game web host; null for any other request. The archives and the mirror are asked for that address.</summary>
+        string? SheetStatic(Req r) =>
+            r.Host == GameWeb && SheetPicture.Match(r.Path) is { Success: true } s ? "/static/img/" + s.Groups[1].Value + s.Groups[2].Value : null;
 
         static readonly Regex TileUrl = new(@"\A/content/map/(v7/tiles/([1-5])/(\d{1,4})/(\d{1,4})\.jpg)\z", RegexOptions.ECMAScript);
 
@@ -781,7 +782,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         Reply Served(Req r)
         {
             var get = r.Method is "GET" or "HEAD";
-            var data = get ? ArchiveFile(Cfg, r.Host, r.Path, exact: true) : null;
+            var archived = SheetStatic(r) ?? r.Path;  // a moved picture is looked up in the archives as the `static/img/` address it was
+            var data = get ? ArchiveFile(Cfg, r.Host, archived, exact: true) : null;
             if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
             var denied = ReplayScope.Denied(this, r);
             var hit = denied ? null : Recorded(r);
@@ -800,7 +802,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");
-                data = ArchiveFile(Cfg, r.Host, r.Path, exact: false);
+                data = ArchiveFile(Cfg, r.Host, archived, exact: false);
                 if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
             }
             if (hit != null) return new(200, hit.Headers, [], "weak");
