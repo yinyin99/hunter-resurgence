@@ -9,7 +9,8 @@ namespace Resurgence.Server;
 
 /// <summary>One sqlite connection (from the pool) plus the transaction of a Python `with con:` block (Begin … Commit;
 /// Dispose rolls back). Plain `?` placeholders bind in order like sqlite3's; `?N` ones by number; `$a` is the account.
-/// Begin is BEGIN IMMEDIATE: every transaction here may write, and a read that upgrades later can fail with SQLITE_BUSY.</summary>
+/// Begin is BEGIN IMMEDIATE, for a transaction that may write (a read that upgrades later can fail with SQLITE_BUSY);
+/// BeginRead is a deferred BEGIN, for a read that needs one snapshot and must not wait for a writer.</summary>
 public sealed class Db : IDisposable
 {
     // each reference to a per-player table (FROM, JOIN, INTO, UPDATE, comma join) needs its own `$a` in the statement
@@ -64,6 +65,14 @@ public sealed class Db : IDisposable
         using var c = con.CreateCommand();
         c.CommandText = sql;
         c.ExecuteNonQuery();
+    }
+
+    /// <summary>A transaction that only reads (BEGIN, deferred): one snapshot, and it never takes the write lock, so it does not wait for a writer (WAL). A write in it may fail with SQLITE_BUSY: end it with Commit before writing.</summary>
+    public void BeginRead()
+    {
+        if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");
+        Script("BEGIN");
+        inTx = true;
     }
 
     public void Begin()

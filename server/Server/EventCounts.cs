@@ -82,10 +82,47 @@ public static class CampaignCheck
                 output.WriteLine("no panel is answered for that account now (no event is running at this time): the whole answer is not timed");
         else
             output.WriteLine("no hunter on the board: the whole panel answer is not timed");
+        Survey(state, output, false);
+        Survey(state, output, true);
         var different = counted.Except(stored).Select(l => "only in the recount: " + l).Concat(stored.Except(counted).Select(l => "only in event_counts: " + l)).ToList();
         output.WriteLine($"{counted.Count} lines recounted, {stored.Count} from event_counts, {different.Count} differ");
         foreach (var line in different.Take(20))
             output.WriteLine(line);
         return different.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>The whole panel answer for every account that gets one, once each (the first answer also makes the account's mission rows, as a first visit does), in parts (<see cref="State.PanelSurvey"/>): the median, p90 and
+    /// slowest of the whole and of each part over the accounts, then the five slowest accounts with the size of their history (#1156: no account is over 100 ms).</summary>
+    static void Survey(State state, TextWriter output, bool writer)
+    {
+        // a long heartbeat or harvest holds the one write lock for a while: another connection holds it 200 ms of every 250
+        using var stop = new CancellationTokenSource();
+        var holder = !writer ? null : Task.Run(() =>
+        {
+            using var con = state.Store.Open();
+            while (!stop.IsCancellationRequested)
+            {
+                con.Begin();
+                Thread.Sleep(200);
+                con.Rollback();
+                Thread.Sleep(50);
+            }
+        });
+        var samples = state.PanelSurvey(1);
+        stop.Cancel();
+        holder?.Wait();
+        var label = writer ? "panel survey, a writer holding the write lock 200 ms of every 250" : "panel survey";
+        if (samples.Count == 0) { output.WriteLine($"{label}: no account gets a panel now"); return; }
+        string Row(string name, IEnumerable<double> values)
+        {
+            var sorted = values.Order().ToList();
+            return $"  {name,-9} median {sorted[sorted.Count / 2]:F2} ms, p90 {sorted[(int)((sorted.Count - 1) * 0.9)]:F2} ms, max {sorted[^1]:F2} ms";
+        }
+        output.WriteLine($"{label}: {samples.Count} accounts, each answered once");
+        output.WriteLine(Row("whole", samples.Select(s => s.Total)));
+        foreach (var part in samples[0].Parts.Keys)
+            output.WriteLine(Row(part, samples.Select(s => s.Parts[part])));
+        foreach (var s in samples.OrderByDescending(s => s.Total).Take(5))
+            output.WriteLine($"  slowest: account {s.Account} {s.Total:F1} ms ({string.Join(", ", s.Parts.Select(p => $"{p.Key} {p.Value:F1}"))}); {s.Harvests} harvests, {s.Events} events");
     }
 }
