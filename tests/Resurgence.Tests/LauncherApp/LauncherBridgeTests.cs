@@ -515,18 +515,61 @@ public class LauncherBridgeTests
         Assert.Single(ended);
     }
 
+    /// <summary>
+    /// A bridge whose game ends by itself with 0 after <paramref name="exitAfter"/> looks at its exit code (no clock), with the window <paramref name="window"/> says (called at each look); the limit is zero, so any look without a window would end
+    /// it. <paramref name="stops"/> counts the calls of the stop; <paramref name="denied"/> is Windows' answer to it.
+    /// </summary>
+    static LauncherBridge Limited(Start s, SteamProbes steam, Func<bool> window, List<string> stops, bool denied = false, int exitAfter = 200)
+    {
+        var looks = 0;
+        return new(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return new GameProcess(window, () => ++looks > exitAfter ? 0 : null); }, steam, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), noWindowWithin: TimeSpan.Zero, stopClient: (exe, _) => { stops.Add(exe!); return Task.FromResult(denied); });
+    }
+
     [Fact]
-    public async Task AGameThatShowsItsWindowInTimeIsNotEnded()
+    public async Task AGameThatHasShownItsWindowIsNeverEnded()
     {
         using var s = new Start();
-        var ended = new List<string>();
-        var looks = 0;
-        // the window shows at the third look, long before the limit; the game then quits with 0
-        var b = new LauncherBridge(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return new GameProcess(() => ++looks > 2, () => looks > 80 ? 0 : null); }, new(() => false, () => false, () => true), "123",
-            poll: TimeSpan.FromMilliseconds(1), noWindowWithin: TimeSpan.FromMilliseconds(30), stopClient: (exe, _) => { ended.Add(exe!); return Task.FromResult(false); });
+        var stops = new List<string>();
+        // the limit is zero: every look without a window ends the game. The window shows at the first look only; it is gone at the later ones (a game that is closing, a window that is minimized away)
+        var shown = false;
+        var b = Limited(s, new(() => false, () => false, () => true), () => !Interlocked.Exchange(ref shown, true), stops);
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
-        Assert.Empty(ended);
+        Assert.Empty(stops);
+        Assert.NotEqual("nowindow", exit.Cause);
+        Assert.True(b.LastRun!.WindowSeen);
+    }
+
+    [Fact]
+    public async Task OnlyAGameStartedWithoutSteamIsEndedForHavingNoWindow()
+    {
+        // the same windowless game, the same zero limit: with Steam (signed in) it is left alone, without Steam it is ended
+        using var withSteam = new Start();
+        var stops = new List<string>();
+        var b = Limited(withSteam, LauncherFakes.Signed, () => false, stops);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["steam"], withSteam.Modes);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Empty(stops);
+        Assert.NotEqual("nowindow", exit.Cause);
+
+        using var without = new Start();
+        var b2 = Limited(without, new(() => false, () => false, () => true), () => false, stops);
+        Assert.True(b2.StartGame("srv://x").Ok);
+        Assert.Equal("nowindow", (await b2.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!.Cause);
+        Assert.Single(stops);
+    }
+
+    [Fact]
+    public async Task WhenWindowsRefusesToEndTheWindowlessGameItIsTriedOnceAndNotToldAsEnded()
+    {
+        using var s = new Start();
+        var stops = new List<string>();
+        var b = Limited(s, new(() => false, () => false, () => true), () => false, stops, denied: true);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Single(stops);
         Assert.NotEqual("nowindow", exit.Cause);
     }
 

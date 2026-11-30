@@ -302,6 +302,21 @@ public class DirectStartTests
     }
 
     [Fact]
+    public async Task AFallbackGameWithoutSteamThatQuitsWithoutAWindowIsNotMarkedNorStartedAgainWithTheKit()
+    {
+        // the start with Steam quits with 16010, the direct fallback without Steam quits by itself with the could-not-connect code and never showed a window
+        var tries = 0;
+        using var pc = new Pc { Steam = true, Direct = () => new(++tries == 1 ? Exited(16010) : new GameProcess(() => false, () => DirectMode.CouldNotConnect)) };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts); // no start with the kit
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(exit.Direct); // the dialog does not say that the next starts use the old setup
+        Assert.Equal("connect", exit.Cause);
+    }
+
+    [Fact]
     public async Task WithoutTheKitAFailedDirectStartStaysDirectAndTellsWhetherTheServerAnswers()
     {
         var answers = true;

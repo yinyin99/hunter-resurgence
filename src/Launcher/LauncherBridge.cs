@@ -416,21 +416,31 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             // the run: when it started (seen, without a held process), how long it ran, its exit code and whether it ever showed a window (without a held process it is looked up again while it is not found yet)
             var (at, ran, mode, retried) = held is null ? (DateTimeOffset.Now, Stopwatch.StartNew(), lastStartMode, false) : (held.At, held.Ran, held.Mode, held.Retried);
             var game = held?.Game;
-            var (window, windowless) = (false, false);
+            var (window, windowless, stopTried) = (false, false, false);
             var sinceMemory = Stopwatch.StartNew();
             try
             {
                 do
                 {
                     game ??= find?.Invoke(g.ClientExe);
-                    window |= game?.WindowVisible() == true;
-                    // a game of ours started without Steam that still has no window: ended here, or it stays behind as a left-over copy (the next start would find it and refuse). It was never judged as connected or not
-                    if (!window && held is not null && mode == "nosteam" && stopClient is not null && ran.Elapsed >= (noWindowWithin ?? NoWindowWithin) && game?.ExitCode() is null)
+                    if (!window && game?.WindowVisible() == true)
                     {
-                        windowless = true;
+                        window = true;
+                        log?.LogInformation("The game's first window showed {Seconds:0.0} s after its start", ran.Elapsed.TotalSeconds);
+                    }
+                    // a game of ours started without Steam that still has no window: ended here, or it stays behind as a left-over copy (the next start would find it and refuse). It was never judged as connected or not
+                    if (!window && !stopTried && held is not null && mode == "nosteam" && stopClient is not null && ran.Elapsed >= (noWindowWithin ?? NoWindowWithin) && game?.ExitCode() is null)
+                    {
+                        stopTried = true;
                         log?.LogWarning("The game started without Steam has no window after {Seconds} s: ending it ({Processes})", (int)ran.Elapsed.TotalSeconds, Describe(processes?.Invoke(g.ClientExe) ?? []));
-                        var denied = await stopClient(g.ClientExe, TimeSpan.FromSeconds(3));
-                        log?.LogInformation("The game without a window was ended: {Result}", denied ? "Windows refused (access denied)" : "done");
+                        // Windows refused (access denied): the game still runs and is watched as before, once; it is not told to the player as ended
+                        if (await stopClient(g.ClientExe, TimeSpan.FromSeconds(3)))
+                        {
+                            log?.LogWarning("The game without a window could not be ended: Windows refused (access denied)");
+                            continue;
+                        }
+                        windowless = true;
+                        log?.LogInformation("The game without a window was ended");
                         break;
                     }
                     if (game is not null && sinceMemory.Elapsed >= (memoryEvery ?? MemoryEvery))
@@ -448,8 +458,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 var quit = code == 0 && window && elapsed < TimeSpan.FromSeconds(60) && dir is not null ? GameLog.QuitCleanly(dir, at) : null;
                 // a direct session: did it connect (the game's connect result read from its memory, then its connect request in this start's netlog, then the exit code and the time)? One that did not marks the failure, whatever its
                 // exit; one that lasted clears it. The read has stopped at the exit
-                var read = held?.Connect is { } reading && !windowless ? await reading : null;
-                var verdict = held?.Connection == "direct" && !windowless ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
+                // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection, so the direct session is not marked failed and nothing is started again
+                var skipVerdict = windowless || retried && !window;
+                var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
+                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
                 var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
@@ -459,7 +471,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 if (setup is not null) log?.LogInformation("The PC's WinHTTP setup: {Setup}", setup);
                 // not connected, with the kit set up, in a run under 5 minutes (a game left on its error page for an hour is not started again when the player closes it): the game starts again at once with the kit, and the operator hears of it
                 // as of any failed start
-                if (verdict?.Connected == false && (window || !retried) && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
+                if (verdict?.Connected == false && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
                 {
                     SendReport(run.Trigger ?? "short");
                     held = kit;

@@ -1657,7 +1657,7 @@ Numele:</value></data>
   <data name="Exit.Running" xml:space="preserve"><value>O altă copie a jocului rulează deja. Închideți-o și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Fișierul cu setările grafice ale jocului nu are formatul pe care îl așteaptă jocul. Scrieți-l din nou cu butonul de mai jos, apoi porniți jocul din nou.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Jocul nu a putut pregăti grafica (Direct3D 9). Actualizați driverul plăcii video și verificați că jocul rulează pe ecranul principal. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
-  <data name="Exit.NoWindow" xml:space="preserve"><value>Jocul nu a deschis nicio fereastră, așa că lansatorul l-a oprit. Actualizați driverul plăcii video, închideți orice altă copie a jocului și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Jocul nu a deschis nicio fereastră, așa că launcherul l-a oprit. Actualizați driverul plăcii video, închideți orice altă copie a jocului și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
