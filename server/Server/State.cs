@@ -2586,11 +2586,27 @@ public sealed partial class State
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");
         var applied = ApplyLoadout(con, Form1(form, "loadout_id"));
         RefillAmmo(con);
+        RefillFreeItems(con);
         var equipped = EquippedCount(con);  // after the ammunition the launch puts in the weapons' ammunition slots
         con.Commit();
         Console.WriteLine($"loadout applied at start: account {account} loadout {applied?.ToString() ?? "none"} items {equipped}");
         if (closed)
             UpdateHunterscore(con, account);
+    }
+
+    /// <summary>At every hunt's start: the free copy of each free item (<see cref="Facts.FreeItems"/>, the water bottle) is filled to a full stack, the item's stack size (a fuller one is not lowered);
+    /// an account with no copy gets one in the lodge. The free copy is the account's oldest (the start kit's, or a restored account's first, the one the original refilled); the others (bought) are left as they are.</summary>
+    void RefillFreeItems(Db con)
+    {
+        foreach (var id in facts.FreeItems())
+        {
+            if (Box(id) is not { } box)
+                continue;
+            if (con.Scalar("SELECT MIN(guid) FROM items WHERE account_id = $a AND item_id = ?", id) is long guid)
+                con.Exec("UPDATE items SET units = MAX(COALESCE(units, 0), ?) WHERE account_id = $a AND guid = ?", box, guid);
+            else
+                con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, 0, '{}', ?)", NextId(con, "items", "guid"), id, box);
+        }
     }
 
     /// <summary>At every hunt's start: the free ammunition (<see cref="Facts.FreeAmmo"/>) is topped up to its full boxes, a box being the item's stack size. A stack the player has used is filled

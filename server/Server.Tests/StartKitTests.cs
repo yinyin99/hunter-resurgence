@@ -10,11 +10,13 @@ public class StartKitTests : StateTestBase
 {
     const long A = 20, B = 21;
     const string FactsJson = """{"format": 1, "start": {"items": [90, 10, 15], "free_ammo": {"items": [10, 15], "boxes": 3}, "wallet": {"em": 1, "gm": 1}}}""";
+    /// <summary>The water bottle (812, 3 uses) in the free items every hunt refills.</summary>
+    const string BottleFacts = """{"format": 1, "start": {"items": [90], "free_items": [812], "wallet": {"em": 1, "gm": 1}}}""";
 
     static JsonObject Catalogue()
     {
         var app = APP;
-        foreach (var (id, units) in new[] { (90, "null"), (91, "null"), (15, """{"count": 10}""") })
+        foreach (var (id, units) in new[] { (90, "null"), (91, "null"), (15, """{"count": 10}"""), (812, """{"count": 3}""") })
             app["items"]!.AsArray().Add(O($$"""
                 {"id": {{id}}, "name": "Test Item {{id}}", "description": "", "define": "TEST_ITEM_{{id}}", "type": 41, "group": 13, "cat": 4, "client_type": 4,
                  "image": "x", "variationname": null, "units": {{units}}, "fit": {}, "inventory": {"slots": [0, 1, 2, 8], "capacity": 0, "weight": 1},
@@ -34,7 +36,7 @@ public class StartKitTests : StateTestBase
         return Py.DumpBytes(connect);
     }
 
-    State Open() => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: Neutral(), facts: Facts.Parse(FactsJson));
+    State Open(string facts = FactsJson) => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: Neutral(), facts: Facts.Parse(facts));
 
     /// <summary>The account's items as `item/slot/units`, by guid.</summary>
     string Own(long account) => string.Join(" ", state.Inventory(account).Select(i => $"{i!["item_id"]}/{i["slot"]}/{i["units"]}"));
@@ -171,5 +173,56 @@ public class StartKitTests : StateTestBase
         Launch(A);
         Assert.Equal("10 10 10", Stacks(A, 10));
         Assert.Equal("10 10 10", Stacks(A, 15));
+    }
+
+    /// <summary>Uses `count` units of the account's copy `guid` the way the game reports it: heartbeat event 6, one unit each.</summary>
+    void Use(long account, long guid, int count) =>
+        state.HeartbeatReply(account, Events([.. Enumerable.Repeat(O($$"""{"event": 6, "item": "{{guid}}", "quantity": 1}"""), count)]));
+
+    long[] Guids(long account, int item)
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT guid FROM items WHERE account_id = $a AND item_id = ? ORDER BY guid", item).Select(r => Convert.ToInt64(r[0]))];
+    }
+
+    [Fact]
+    public void EveryHuntStartsWithTheFreeWaterBottleFullWhateverWasUsedBefore()
+    {
+        state = Open(BottleFacts);
+        state.CreateAccount(A, "alpha");
+        Launch(A);
+        Assert.Equal("3", Stacks(A, 812));
+        Use(A, Guids(A, 812)[0], 3);
+        Assert.Equal("0", Stacks(A, 812));  // drunk empty during the hunt
+        Launch(A);
+        Assert.Equal("3", Stacks(A, 812));  // the next hunt has the 3 again
+        Use(A, Guids(A, 812)[0], 1);
+        Launch(A);
+        Assert.Equal("3", Stacks(A, 812));
+        using (var con = state.Store.Open(A))
+            con.Exec("DELETE FROM items WHERE account_id = $a AND item_id = 812");
+        Launch(A);
+        Assert.Equal("3", Stacks(A, 812));  // no bottle at all: one is added
+        var connect = Reply(state.ConnectReply(A))["inventory"]!["items"]!.AsArray();
+        Assert.Equal(3L, connect.Where(i => (long)i!["item_id"]! == 812).Sum(i => (long)i!["units"]!));  // the refill is in the connect
+    }
+
+    [Fact]
+    public void ABoughtWaterBottleIsKeptOnTopOfTheFreeOne()
+    {
+        state = Open(BottleFacts);
+        state.CreateAccount(A, "alpha");
+        Launch(A);  // the free bottle
+        Assert.True(state.GrantItems(A, 812));  // bought: a second bottle
+        Launch(A);
+        Assert.Equal("3 3", Stacks(A, 812));
+        var (free, bought) = (Guids(A, 812)[0], Guids(A, 812)[1]);
+        Use(A, free, 3);
+        Use(A, bought, 2);
+        Launch(A);
+        Assert.Equal("3 1", Stacks(A, 812));  // the free one full again, the bought one as it was left
+        Use(A, free, 3);
+        Launch(A);
+        Assert.Equal("3 1", Stacks(A, 812));
     }
 }
