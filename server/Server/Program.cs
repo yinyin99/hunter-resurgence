@@ -15,6 +15,7 @@ const string AdminUsage = """
                        dotnet run --project server/Server -- admin spawn <reserve> <animal> <males> [females] [x z radius]
     --account names another account (user id or handle); without it the local account gets it.
     admin faces [--apply] makes every account's face a 3D face of its body's gender (dry run without --apply: prints the counts).
+    admin body-fix [--apply] gives the archive-restored accounts that have the restore's old female body (gender 0 or none, the female default head, no listed avatar chosen since) the male body (dry run without --apply: prints the count). Run it once, with the server stopped, after `backup`; a second run changes nothing.
     admin event list | admin event add <name> <start> <end> [--kind seasonal] writes the events log (the periods that changed what a hunt paid or how it was played): a gm$ or mission bonus is written by the server when its setting starts, add a period without a money bonus (a seasonal event) with add;
     <start> and <end> are ISO times, no zone means UTC; list prints one line per event.
     admin event-prizes [--apply] after the end of the event of settings.json that has a campaign (docs/server.md#seasonal-events): every account that plays events and made at least the campaign's `qualify` of its animals gets the em$ of every tier the community reached and the lantern trophy of the highest one, once. It refuses before the end; without --apply it only lists the accounts, the em$ and the trophy.
@@ -444,6 +445,15 @@ void Admin(string[] a)
         var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         Console.WriteLine(loaded.FixFaces(a.Contains("--apply")));
+        return;
+    }
+    if (a.Length > 0 && a[0] == "body-fix")
+    {
+        if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        Console.WriteLine(loaded.FixArchiveBodies(a.Contains("--apply")));
         return;
     }
     if (a.Length > 0 && a[0] == "backfill-lodges")

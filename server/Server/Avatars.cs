@@ -11,6 +11,9 @@ public sealed partial class State
     /// <summary>The picture imported from a backup, in the account's photo folder: a stable name, so the link does not depend on where the picture came from.</summary>
     public const string ImportedAvatar = "avatar.jpg";
 
+    /// <summary>The game's `gender` of the male body (`m` of the avatar list): the original's default, and the body of an archive restore, which has no gender.</summary>
+    internal const long MaleBody = 1;
+
     /// <summary>The ids of the game's avatars, in the order of the recorded list (empty without one).</summary>
     public List<long> AvatarIds => [.. avatars.OfType<JsonObject>().Select(a => a["id"]).Where(n => Py.IsNum(n)).Select(n => Py.L(n))];
 
@@ -188,6 +191,23 @@ public sealed partial class State
         foreach (var (account, url) in Store.AvatarUrls())
             if (new ItemCatalogue(items, avatars).AvatarId(url) is { } id && AvatarGender(id) is { } gender)
                 Store.FixGenderUnlessRestored(account, gender);
+    }
+
+    /// <summary>`admin body-fix`: an account restored from the archive (a claim `restored`, no restore of a zip) before the archive restore gave the male body (<see cref="MaleBody"/>) has the restore's female body: `gender` 0 (or none)
+    /// and the female default head. It gets the male body and head, unless the player chose since: a listed avatar other than the default (it carries its own gender) or another head than the restore's (a listed avatar chosen, then the own picture again, as #656 allowed).
+    /// The picture address stays. `apply` false: nothing changes. Returns the counts line. Idempotent: a fixed account has gender 1, so a second run finds none.
+    /// ponytail: a player who chose exactly the restore's female head and then his own picture cannot be told from an untouched restore; he picks the body again in the settings.</summary>
+    public string FixArchiveBodies(bool apply)
+    {
+        int fixes = 0;
+        var restoreHead = DefaultFace(0);
+        foreach (var (id, url, face) in Store.ArchiveFemaleBodies())
+        {
+            if (new ItemCatalogue(items, avatars).AvatarId(url) is { } listed && listed != DefaultAvatar || face is { } f && f != restoreHead) continue;
+            fixes++;
+            if (apply) Store.SetBody(id, DefaultFace(MaleBody), MaleBody);
+        }
+        return $"{(apply ? "fixed" : "would fix")}: {fixes} archive-restored account(s) with the restore's female body";
     }
 
     /// <summary>`admin faces`: every account's `face` is a 3D face of its body's gender. An account whose `avatar_url` is a listed picture takes that picture's head (<see cref="FaceOf"/>) and gender (the face when the address is the default one every account starts with, or none: a restore without a picture writes it with its gender's face);
