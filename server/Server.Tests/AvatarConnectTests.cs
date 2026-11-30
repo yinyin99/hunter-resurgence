@@ -5,7 +5,7 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The `avatar_url` of the connect reply is what the game sends to the other players of a hunt, and their Teams page draws the picture from it (#1162): on a community server it is the website's
-/// copy, a link every PC reaches, not the game host's, which only a hosts file or the direct mode reaches (a player on the other way saw an empty square). Invented list: 1000000 and 1000002.</summary>
+/// copy, a link every PC reaches, not the game host's: a player on the hosts file sends a link on the game host, which a viewer on direct mode cannot reach (he saw an empty square). Invented list: 1000000 and 1000002.</summary>
 public class AvatarConnectTests : StateTestBase
 {
     const string Site = "https://site.test";
