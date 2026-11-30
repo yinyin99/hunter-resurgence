@@ -182,6 +182,16 @@ public static class ServerApp
                 }
             }
             await NewBuild.Rewrite(ctx, o.Game);  // the current build's one-host requests, before routing
+            // the crash host's envelopes, every way in (the crash host itself, and the direct and game web hosts' envelope path, NewBuild.Rewrite): a body cap of their own, far below the others'
+            if (string.Equals(ctx.Request.Host.Host, o.Game.CrashHost, StringComparison.OrdinalIgnoreCase))
+            {
+                if (ctx.Request.ContentLength > CrashReports.MaxBodyBytes)
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+                    return;
+                }
+                ctx.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = CrashReports.MaxBodyBytes;  // a chunked body has no length to check
+            }
             if (IsLocal(ctx))
             {
                 if (!direct)

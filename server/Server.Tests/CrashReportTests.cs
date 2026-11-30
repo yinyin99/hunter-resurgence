@@ -8,7 +8,7 @@ namespace Resurgence.Server.Tests;
 /// <summary>The game's crash and error reports (the crash host's envelopes): what is kept, what is dropped, the 30 days, and the telemetry file.</summary>
 public class CrashReportTests : StateTestBase, IAsyncLifetime
 {
-    static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))) { ["upload_min_free_bytes"] = 0L };
+    static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))) { ["upload_min_free_bytes"] = 0L, ["game_direct_host"] = "play.test" };
     static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     Loopback server = null!;
     long player;
@@ -201,6 +201,62 @@ public class CrashReportTests : StateTestBase, IAsyncLifetime
         Assert.Equal("telemetry.test", (string)line["host"]!);
         Assert.Equal(204, (await server.SendAsync("POST", "crash.test", "/api/34/envelope/", [], "garbage"u8.ToArray())).Status);  // the game gets its 204 whatever it sent
         Assert.Equal(204, (await server.SendAsync("POST", "crash.test", "/api/34/envelope/", [], Encoding.UTF8.GetBytes("{}\n{\"type\":\"event\"}\n" + new string('[', 5000)))).Status);
+    }
+
+    [Theory]
+    [InlineData("play.test")]
+    [InlineData("play.test:443")]  // the port is not part of the name
+    [InlineData("game_web.test")]  // the kit's forwarded game web host takes the same path
+    public async Task TestTheDirectOrGameWebHostsEnvelopesAreTheCrashHosts(string host)
+    {
+        var reply = await server.SendAsync("POST", host, "/api/34/envelope/?sentry_key=0", [], Envelope(("event", Event("e0000001", "fatal", player))));
+        Assert.Equal((204, "sink"), (reply.Status, reply.Source));
+        Assert.Equal(["e0000001"], Rows(player).Select(r => (string)r[0]));
+        Assert.False(File.Exists(Path.Combine(tmp, "telemetry.jsonl")));
+        Assert.Equal(204, (await server.SendAsync("POST", host, "/api/7/envelope/", [], "garbage"u8.ToArray())).Status);
+        Assert.Single(Rows(player));
+    }
+
+    [Theory]
+    [InlineData("POST", "/api/34/envelope")]
+    [InlineData("POST", "/api/x/envelope/")]
+    [InlineData("POST", "/api/34/envelope/x")]
+    [InlineData("POST", "/api/1234567890/envelope/")]
+    [InlineData("POST", "/API/34/envelope/")]
+    [InlineData("GET", "/api/34/envelope/")]
+    [InlineData("PUT", "/api/34/envelope/")]
+    public async Task TestAnyOtherPathOrMethodOnTheDirectHostIsNotTheSink(string method, string path)
+    {
+        var reply = await server.SendAsync(method, "play.test", path, [], Envelope(("event", Event("e0000001", "fatal", player))));
+        Assert.NotEqual("sink", reply.Source);
+        Assert.Empty(Rows(player));
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/api/34/store/")]
+    [InlineData("/api/34/envelope")]
+    [InlineData("/api/34/envelope/x")]
+    public async Task TestTheCrashHostKeepsReportsFromTheEnvelopePathOnly(string path)
+    {
+        var reply = await server.SendAsync("POST", "crash.test", path, [], Envelope(("event", Event("e0000001", "fatal", player))));
+        Assert.Equal((204, "sink"), (reply.Status, reply.Source));  // answered as before
+        Assert.Empty(Rows(player));
+        Assert.False(File.Exists(Path.Combine(tmp, "telemetry.jsonl")));
+    }
+
+    [Theory]
+    [InlineData("play.test", false)]
+    [InlineData("play.test", true)]  // chunked: no length to check, cut while read
+    [InlineData("crash.test", false)]
+    public async Task TestAnEnvelopeOverTheSinksCapIs413AndNotKept(string host, bool chunked)
+    {
+        byte[] body = [.. Envelope(("event", Event("e0000001", "fatal", player))), .. Enumerable.Repeat((byte)'x', (int)CrashReports.MaxBodyBytes)];
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"http://{host}/api/34/envelope/") { Content = new ByteArrayContent(body) };
+        request.Headers.TransferEncodingChunked = chunked;
+        using var response = await server.Http.SendAsync(request);
+        Assert.Equal(413, (int)response.StatusCode);
+        Assert.Empty(Rows(player));
     }
 
     [Fact]
