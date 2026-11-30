@@ -24,7 +24,7 @@ The [website](website.md) (`src/Web/`) and the community server ([server.md](ser
 | `.github/workflows/deploy.yml` | build, push and roll out on a `server-X.Y.Z` tag of a commit of `main` whose `ci` passed |
 | `.github/workflows/dependabot-locks.yml` | adds the regenerated `packages.lock.json` files to a Dependabot SDK or NuGet pull request |
 | `.github/workflows/virustotal.yml`, `.github/scripts/virustotal-notes.mjs` | after a release is published, scans the Setup, the backup zip and the update stub and launcher exe on VirusTotal and appends the result to the release notes ([VirusTotal scan](#virustotal-scan)) |
-| `.github/workflows/discord-release-threads.yml`, `.github/scripts/discord-release-threads.mjs` | after a release is published, resolves the Discord forum threads linked in the release's pull requests and the issues they close ([Discord threads at release](#discord-threads-at-release)) |
+| `.github/workflows/discord-release-threads.yml`, `.github/scripts/discord-release-threads.mjs` | after a launcher release is published or a server deploy succeeds, tells the Discord forum threads linked in the pull requests it ships, and the issues they close, that the fix is out, and resolves them ([Discord threads at release](#discord-threads-at-release)) |
 | `.github/workflows/codeql-caches.yml` | every 6 hours (and by hand), deletes the Actions caches `codeql-overlay-base-database-*` that CodeQL's default setup saves for every push to `main` (about 1 GB a day), except the newest per language, the only one CodeQL reads |
 | `.github/actions/setup-sdk/action.yml` | installs exactly the SDK of `global.json` for `ci`, `release` and `dependabot-locks`: it reads `sdk.version`, turns `rollForward` off in the runner's copy of `global.json` (never committed), runs `setup-dotnet` with that version and the NuGet package cache (keyed by every `packages.lock.json`) and prints `dotnet --version` |
 | `.github/actions/build-image/action.yml` | `docker buildx build` for the `docker*` jobs of `ci`, with the layer cache in the `buildcache` tag of the image's GHCR package (`ghcr.io/<owner>/<repo>-web:buildcache`, `-server`, `-natpt`): read by every run, written (all stages, `mode=max`) by a push to `main` only; a cache that cannot be read or written never fails the build |
@@ -431,26 +431,42 @@ Do not make your browser trust Caddy's local CA: the app's HSTS header would the
 
 ## Discord threads at release
 
-`.github/workflows/discord-release-threads.yml` runs after the `release` workflow succeeds (the release is published by then) and tells the Discord posts that the fix or idea has shipped, through Discord's REST API (the bot does not have to be online). It follows the release run (`workflow_run`) because a release published with the workflow's own `GITHUB_TOKEN` does not fire `release: published`. Closing or reopening an issue touches nothing on Discord: a fix is not available to players until it is released. The Discord server has two forum channels, where each post is a thread: `bug-reports` (tags `Open`, `In progress`, `Resolved`, `Won't fix`) and `ideas` (tags `Idea`, `Planned`, `Done`, `Not planned`).
+`.github/workflows/discord-release-threads.yml` tells the Discord posts that the fix or idea has reached players, through Discord's REST API (the bot does not have to be online). It has two triggers, one per side of a change:
 
-**Maintainer step:** put the Discord thread link (`https://discord.com/channels/<guild id>/<thread id>`, "Copy link" on the post) in the **pull request's body**, or in the body of the issue the pull request closes (`Closes #<n>`). A body can hold several links. The thread is resolved when the release that ships the pull request is published. `Won't fix` and `Not planned` are set by hand in Discord.
+- after the `release` workflow succeeds (the launcher's `vX.Y.Z`, published by then): the launcher side. It follows the release run (`workflow_run`) because a release published with the workflow's own `GITHUB_TOKEN` does not fire `release: published`.
+- after the `deploy` workflow succeeds (a `server-X.Y.Z` tag, [Deploys](#deploys)): the server side, which is live from then on.
 
-The script (`.github/scripts/discord-release-threads.mjs`, Node 20+, no packages) takes the commits from the previous stable release to the new tag (GitHub's compare), each commit's pull requests merged into the default branch, and the issues each of those closes. It reads the Discord links in the bodies of those pull requests and issues, but only when the pull request or issue was opened by the owner, a member or a collaborator of the repository: anyone can edit their own body, also after a merge, so a link in a stranger's pull request or issue (a Dependabot body quotes third parties' text) cannot make the bot post in other people's threads. A pull request from a stranger can still resolve a thread through the maintainer's issue it closes.
+Closing or reopening an issue touches nothing on Discord: a fix is not available to players until it is released or deployed. The Discord server has two forum channels, where each post is a thread: `bug-reports` (tags `Open`, `In progress`, `Resolved`, `Won't fix`) and `ideas` (tags `Idea`, `Planned`, `Done`, `Not planned`).
 
-The links are deduplicated. For each one the script checks that the server is the secret's one and that the channel is a thread of a forum named exactly `bug-reports` or `ideas`; any other link (another server, `#announcements`, a normal channel) is logged and skipped. Then, unless the thread already has the tag (a re-run posts nothing twice):
+**Maintainer step:** put the Discord thread link (`https://discord.com/channels/<guild id>/<thread id>`, "Copy link" on the post) in the **pull request's body**, or in the body of the issue the pull request closes (`Closes #<n>`). A body can hold several links. The thread is resolved when every side the pull request changed is out: the launcher release, the server deploy, or both. `Won't fix` and `Not planned` are set by hand in Discord.
 
-- it posts one short English message, "✅ Fixed in vX.Y.Z: <release link>. The launcher updates itself." (`ideas`: "✅ Done in vX.Y.Z: ..."), and mentions nobody;
-- it sets `Resolved` (`bug-reports`) or `Done` (`ideas`), found by name in the forum's tags, in place of the thread's other status tags of that forum (`In progress`, `Planned`, ...); the thread's other tags stay;
+The script (`.github/scripts/discord-release-threads.mjs`, Node 20+, no packages) takes the commits from the previous tag of the same kind to the new tag (GitHub's compare; a release starts at the previous stable release, a deploy at the highest lower `server-X.Y.Z` tag), each commit's pull requests merged into the default branch, and the issues each of those closes. It reads the Discord links in the bodies of those pull requests and issues, but only when the pull request or issue was opened by the owner, a member or a collaborator of the repository: anyone can edit their own body, also after a merge, so a link in a stranger's pull request or issue (a Dependabot body quotes third parties' text) cannot make the bot post in other people's threads. A pull request from a stranger can still resolve a thread through the maintainer's issue it closes.
+
+The files a pull request changes say which side it is on:
+
+| Files | Side | Reply |
+|---|---|---|
+| `server/`, `src/Web/`, `deploy/` | server | "✅ Fixed, it's live now. Nothing to install." |
+| `src/Launcher/`, `tools/backup/` | launcher | "✅ Fixed in the launcher (vX.Y.Z). It updates itself the next time you open it." |
+| `src/Ui/`, `src/Services/`, `src/Restore/` (shipped in both), or files of both sides | both | each reply, when its side is out |
+| anything else (docs, tests, workflows) | none | none: the link is skipped |
+
+`ideas` threads get "✅ Done" in place of "✅ Fixed". A run only touches the threads of a pull request of its own side; the version stays as plain text, and the reply has no link and no preview.
+
+The links are deduplicated. For each one the script checks that the server is the secret's one and that the channel is a thread of a forum named exactly `bug-reports` or `ideas`; any other link (another server, `#announcements`, a normal channel) is logged and skipped. Then, unless the thread already has the tag:
+
+- it posts the reply of its side (above), with embeds suppressed, and mentions nobody, unless the bot's own messages in the thread already hold that reply (a re-run posts nothing twice);
+- once the bot's replies of every side the thread needs are there (both, for a pull request of both sides, or for a thread linked from a server and a launcher pull request of the range), it sets `Resolved` (`bug-reports`) or `Done` (`ideas`), found by name in the forum's tags, in place of the thread's other status tags of that forum (`In progress`, `Planned`, ...); the thread's other tags stay;
 - it archives the thread, not locked: a reply from the reporter unarchives it.
 
-A prerelease (`vX.Y.Z-rc.N`) resolves nothing, and the next stable release's range includes its commits. The run fails only on a real API failure (a missing thread, a missing tag, no permission), not on a missing or skipped link. The tag comes from the run and is checked against `vMAJOR.MINOR.PATCH`; nothing of a pull request or issue reaches a shell line. The workflow has `contents`, `pull-requests` and `issues` read permissions, and the bot needs, on both forums, the permissions to view them, send messages in posts and manage threads (tags and archiving). Repository secrets:
+A prerelease (`vX.Y.Z-rc.N`) resolves nothing, and the next stable release's range includes its commits. The run fails only on a real API failure (a missing thread, a missing tag, no permission), not on a missing or skipped link. The tag comes from the run and is checked against `vMAJOR.MINOR.PATCH` or `server-MAJOR.MINOR.PATCH`; nothing of a pull request or issue reaches a shell line. The workflow has `contents`, `pull-requests` and `issues` read permissions, and the bot needs, on both forums, the permissions to view them, read the message history, send messages in posts and manage threads (tags and archiving). Repository secrets:
 
 | Secret | Value |
 |---|---|
 | `DISCORD_BOT_TOKEN` | the bot's token |
 | `DISCORD_GUILD_ID` | the Discord server's id |
 
-Without them (a fork) the run ends with a notice. To run it again for a release (or to catch up after the secrets were added), start the workflow by hand (Actions, discord-release-threads, Run workflow) with the tag, and optionally `from`, the tag where the range starts. The release is the launcher's `vX.Y.Z`: a change of the server or the website reaches players only with the next `server-X.Y.Z` tag ([Deploys](#deploys)), so the reply is sent when a release ships, which can be before that deploy.
+Without them (a fork) the run ends with a notice. To run it again for a release or a deploy (or to catch up after the secrets were added), start the workflow by hand (Actions, discord-release-threads, Run workflow) with the `vX.Y.Z` or `server-X.Y.Z` tag, and optionally `from`, the tag of the same kind where the range starts.
 
 ## VirusTotal scan
 
