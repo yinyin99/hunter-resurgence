@@ -1006,7 +1006,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     [InlineData("9007199254740993 192.0.2.7 99999 1000000\n")]  // a port that is none
     [InlineData("9007199254740993 192.0.2.7\n")]  // missing fields
     [InlineData("\0\0\u00ff garbage\n\n\n \n")]
-    public async Task TestAnIpv6HostStaysNotJoinableWhenTheListLacksItsAddressOrIsDamaged(string? content)
+    public async Task TestAnIpv6HostStaysNotJoinableWhenTheListLacksItsAddressOrIsDamaged(string? content)  // `punch` when the list is whole, has clients and lacks the host, `network` when it is missing, empty or damaged
     {
         var file = Natpt();
         if (content is null) File.Delete(file);
@@ -1015,7 +1015,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await using var proxied = await Proxied();
         await ConnectFrom(proxied, session, "2001:db8::1");
         await Beat(session, HOST, Port(Guid1));
-        await Agrees(GUEST, "network");
+        await Agrees(GUEST, content is "1234 192.0.2.8 32303 1000000\n" ? "punch" : "network");
         Assert.Equal("2001:db8::1", (string?)Json(await ConnectFrom(proxied, session, "2001:db8::1"))["network"]!["ip"]);
     }
 
@@ -1028,6 +1028,55 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await ConnectFrom(proxied, session, "203.0.113.5");
         await Agrees(GUEST, null);
         Assert.Equal("203.0.113.5", await HostIpSeenByJoiner());
+    }
+
+    [Fact]
+    public async Task TestAHostTheCurrentPunchThroughListLacksIsNotJoinableUntilItRegisters()
+    {
+        var file = Natpt($"{Guid2} 192.0.2.8 32303 1000000");  // another game only
+        await ReadyHost();
+        await Agrees(GUEST, "punch");  // listed, and the join refused with the same answer
+        Refused(await Join(GUEST));
+        File.WriteAllText(file, $"{Guid2} 192.0.2.8 32303 1000000\n{Guid1} 192.0.2.7 32303 1000000\n");  // the host's game registers
+        await Agrees(GUEST, null);
+        Assert.Equal(Guid1, (string)(await Connect(Joined(await Join(THIRD)), THIRD))["network"]!["clients"]![0]!["guid"]!);
+    }
+
+    [Fact]
+    public async Task TestAHostIsNotJoinableWhenTheCurrentListHasOtherClientsAndAStartPageJoinSaysHostNotReady()
+    {
+        Natpt($"{Guid2} 192.0.2.8 32303 1000000");
+        await ReadyHost();
+        await Agrees(GUEST, "punch");
+        var page = await server.SendAsync("POST", "web.test", "/auth/launch",
+            [("Content-Type", "application/x-www-form-urlencoded"), ("X-Requested-With", "XMLHttpRequest"), ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(GUEST, TimeSpan.FromHours(1))}")],
+            Encoding.UTF8.GetBytes($"mp=join&network_id={await NetworkId()}&lodge=101&loadout=0"));
+        Assert.Equal((400, "host_not_ready"), (page.Status, (string)Json(page)["error"]!));
+        Assert.Equal("punch", (string?)(await Listed(GUEST))["why"]);
+    }
+
+    [Fact]
+    public async Task TestAnEmptyCurrentListChangesNothingForItIsAPunchThroughServerThatJustStartedOrNobodyReaches()
+    {
+        Natpt();
+        File.WriteAllText(Path.Combine(tmp, "clients"), "");
+        await ReadyHost();
+        await Agrees(GUEST, null);
+    }
+
+    [Fact]
+    public async Task TestAMissingOrStalePunchThroughListChangesNothingAndTheHostWaitsForItsNetworkIdFirst()
+    {
+        var file = Natpt($"{Guid2} 192.0.2.8 32303 1000000");
+        var session = await Host();
+        await Agrees(GUEST, "starting");  // no event 29 yet: starting comes first
+        await Beat(session, HOST, Port(Guid1));
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow - NatClients.Stale - TimeSpan.FromMinutes(1));  // the server stopped writing
+        await Agrees(GUEST, null);
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
+        Assert.Equal("punch", (string?)(await Listed(GUEST))["why"]);  // written again: believed again
+        File.Delete(file);
+        await Agrees(GUEST, null);
     }
 
     [Fact]

@@ -48,7 +48,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
     /// <summary>The 403's reasons (<see cref="ServerPlacedRefusal"/>) and the message each has, the join's own where it has one.</summary>
     static readonly Dictionary<string, string> PlacedRefusals = new()
     {
-        ["password"] = "Join.WrongPassword", ["full"] = "Join.Full", ["friends"] = "Join.NotAllowed", ["hunterscore"] = "Join.NotAllowed", ["starting"] = "Join.HostNotReady", ["network"] = "Join.HostNetwork", ["banned"] = "Join.Banned",
+        ["password"] = "Join.WrongPassword", ["full"] = "Join.Full", ["friends"] = "Join.NotAllowed", ["hunterscore"] = "Join.NotAllowed", ["starting"] = "Join.HostNotReady", ["punch"] = "Join.HostNotReady", ["network"] = "Join.HostNetwork", ["banned"] = "Join.Banned",
     };
 
     /// <summary>The open games of the server (<see cref="ServerCatalogApi.Games"/>, for a signed-in player: the browser's host and the session cookie); none when signed out (the server is not asked) or when it does not answer. A player is placed on the map where the server says (<c>mapX</c>, <c>mapY</c>), and not when it does not.</summary>

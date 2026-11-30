@@ -23,7 +23,7 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
         // the hunters stand at fixed spots of the reserve map: the host near a lodge, the others further out
         Enumerable.Range(0, r.Players).Select(p => new GamePlayer(p == 0 ? r.Host : $"Hunter{40 + p}", 15300 - p * 4200, p == 0 ? 56 + i % 5 : 30 + p * 17, p == 0 ? 58 : 44 + p * 9)).ToList(),
         // a few games the player cannot join, to see the reasons
-        i switch { 2 => "friends", 3 => "starting", 4 => "own", 5 => "network", 7 => "banned", _ => null }, Languages[i],
+        i switch { 2 => "friends", 3 => "starting", 4 => "own", 5 => "network", 6 => "punch", 7 => "banned", _ => null }, Languages[i],
         i switch { 1 or 10 => "halloween_2026", _ => null }, i is 1 or 9)).ToList();
 
     static readonly Tutorial[] Tutorials = Enumerable.Range(1, 5).Select(i => new Tutorial(i, new[] { "The Basics", "Using Towers", "Bow/Xbow + Tree Stands Usage", "Waterfowling + Retriever Dogs", "Pheasants + Pointer Dogs" }[i - 1],
@@ -53,7 +53,7 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
         Servers.FirstOrDefault(s => s.Id == server) is not { } game ? new(null, "Launch.Failed")
         : game.Why is "friends" or "hunterscore" ? new(null, "Join.NotAllowed")
         : game.Why is "banned" ? new(null, "Join.Banned")
-        : game.Why is "starting" ? new(null, "Join.HostNotReady")
+        : game.Why is "starting" or "punch" ? new(null, "Join.HostNotReady")
         : game.Refused ? new(null, "Launch.Failed")
         : game.Password && password != Secret ? new(null, "Join.WrongPassword")
         : new([.. (await MarkersAsync(reserve)).Where(m => m.Kind != MarkerKind.Tent), new(-21, MarkerKind.Tent, "Host's tent", 40, 36), new(-22, MarkerKind.TreeStand, "Host's stand", 36, 30, true)]);

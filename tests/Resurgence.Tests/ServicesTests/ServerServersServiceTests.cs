@@ -163,6 +163,7 @@ public class ServerServersServiceTests
     [InlineData("friends", "Join.NotAllowed")]
     [InlineData("hunterscore", "Join.NotAllowed")]
     [InlineData("starting", "Join.HostNotReady")]
+    [InlineData("punch", "Join.HostNotReady")]
     [InlineData("network", "Join.HostNetwork")]
     [InlineData("banned", "Join.Banned")]
     [InlineData("own", "Launch.Failed")]
