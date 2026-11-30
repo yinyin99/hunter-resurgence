@@ -65,8 +65,36 @@ public sealed partial class State
                 }
                 result.Add(judged);
             }
+            if (!dryRun)
+            {
+                // the closed hunts' statistics were stored under the rule of their time: a kill whose verdict flipped without a line (an unmounted doe, a kill with no score) moves them too
+                con.Begin();
+                if (RecountHunts(con, id))
+                    HunterscoreIn(con, id, true);
+                con.Commit();
+            }
         }
         return result;
+    }
+
+    /// <summary>Store again the statistics of the account's closed hunts that name a species of an event, when counting their kills by today's rule gives other animal or weapon counts (<see cref="HuntStatsOf"/>); call it inside a transaction.
+    /// True when one changed: the caller recomputes the hunterscore, as <see cref="MoveMpHarvests"/> does.</summary>
+    bool RecountHunts(Db con, long account)
+    {
+        var changed = false;
+        foreach (var e in con.Rows("SELECT id, start_ts, end_ts, first_event, distance, (SELECT MIN(n.first_event) FROM expeditions n WHERE n.account_id = $a AND n.id > e.id), stats FROM expeditions e"
+                                   + " WHERE account_id = $a AND end_ts IS NOT NULL AND stats IS NOT NULL AND json_extract(stats, '$.open') IS NOT 1"))
+        {
+            if (Parse(e[6]) is not { } stored || stored["data"]?["animal"] is not JsonObject animals
+                || !animals.Any(a => long.TryParse(a.Key, out var sp) && facts.Possessing(JsonValue.Create(sp)) is not null))
+                continue;
+            var fresh = HuntStatsOf(con, account, e);
+            if (JsonNode.DeepEquals(stored["data"]?["animal"], fresh["data"]?["animal"]) && JsonNode.DeepEquals(stored["data"]?["weapon"], fresh["data"]?["weapon"]))
+                continue;
+            con.Exec("UPDATE expeditions SET stats = ? WHERE account_id = $a AND id = ?", Py.Dumps(fresh), e[0]);
+            changed = true;
+        }
+        return changed;
     }
 
     /// <summary>The lodge mount of a kill, the gm$ its kill was paid and whether a `CSS Reward` row of it exists.</summary>
@@ -121,7 +149,6 @@ public sealed partial class State
                 return null;
             if (write)
             {
-                Recount(con, page);
                 if (scored)
                 {
                     page["score"] = 0;
@@ -143,7 +170,6 @@ public sealed partial class State
         var amount = requalify && !known.Paid(killId) ? Math.Max(0, Py.RoundInt(css)) : 0;
         if (write)
         {
-            Recount(con, page);
             con.Exec("DELETE FROM unethical_kills WHERE account_id = $a AND kill_id = ?", killId);
             if (requalify)
             {
@@ -174,13 +200,6 @@ public sealed partial class State
         if (recorded is not null && facts.Possessing(page["species"], recorded) is not null && facts.EventEthical(recorded) is { } then)
             return hits.All(h => Permits(then.Ammo, h["ammunition_id"]));
         return Allowed(page["species"], null) is not { } list || hits.All(h => Permits(list, h["ammunition_id"]) || facts.EventAmmo(h["ammunition_id"]));
-    }
-
-    /// <summary>A kill whose verdict changed: its hunt, when closed, has its statistics stored again (the next start and read count them by today's rule), which moves its ethical counts and the hunterscore.</summary>
-    static void Recount(Db con, JsonObject page)
-    {
-        if (Py.IsNum(page["expedition_id"]))
-            con.Exec("UPDATE expeditions SET stats = NULL WHERE account_id = $a AND id = ? AND end_ts IS NOT NULL", Py.L(page["expedition_id"]));
     }
 
     /// <summary>The lodge (`lodges.n`) and slot (`slot_id`) of the account that hold the kill <paramref name="killId"/> (a slot's `trophy_id`); null when none does.</summary>

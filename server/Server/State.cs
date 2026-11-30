@@ -1068,7 +1068,7 @@ public sealed partial class State
     public readonly record struct HuntRule(string? Event, string? Undecided = null);
 
     /// <summary>The kind of a kill's animal (#582): the seasonal event whose possessed animal it is (null: a normal animal or a creature) and how that was decided. "species": one of the event's
-    /// creatures, or a species no event has a possessed version of (the coyote and the blacktail deer among them); "coat": its sighting's coat is in the species' possessed or normal list
+    /// creatures, or a species no event has a possessed version of; "coat": its sighting's coat is in the species' possessed or normal list
     /// (<see cref="Facts.Proves"/>); "hunt": the coat proves nothing, so it is possessed when the hunt it was killed in has an event (<paramref name="hunt"/>, <see cref="HuntEvent"/>) whose list names the species;
     /// "undecided": the coat proves nothing and the hunt is one the schema-41 step could not decide: the event is the one the hunt may have had, and the kill keeps the verdict it was made under (<see cref="AmmoCheck"/>).</summary>
     (string? Event, string Basis) KindOf(JsonNode? sp, JsonNode? coat, HuntRule hunt) =>
@@ -1747,7 +1747,7 @@ public sealed partial class State
         // the server restarted, the host's after the window closed or he changed his setting) sends what it says, the event itself and its content, and never the setting, the window or the session. A first
         // connect of a joiner takes his host's decision (HostDecision), whatever the joiner's own setting is; any other first connect decides by the player's own.
         // The decision's `Event` is the hunt's event, the fallback of its kills whose coat proves nothing (KindOf, HuntEvent): this reply's `ethical` carries that event's list (silver) for the species it names, its possessed
-        // versions and its creatures, until a tutorial ends the hunt's judging by it; the coyote and the blacktail deer keep their normal list, and without the event no species but the creatures
+        // versions and its creatures, until a tutorial ends the hunt's judging by it; a species the event does not name (a roe deer) keeps its normal list, and without the event no species but the creatures
         // (`species_rules`) gets silver. So the game's hints agree with the fallback of its animals for the whole hunt
         if (tutorial is null)
         {
