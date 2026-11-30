@@ -55,6 +55,18 @@ public class MissionReserveTests : MissionTestBase
         Assert.Equal("1", Completed());
     }
 
+    [Theory]
+    [InlineData(3, false)]
+    [InlineData(2, true)]
+    public void TestAnOverriddenRuleThatStatesNoReserveKeepsTheMissionsReserves(int reserve, bool met)
+    {
+        state = New($"override-{reserve}.db", Catalogue(["Harvest a Test Deer with a Test Carbine"], ", \"reserves\": [2]"), rules: Rules(("1/0", "harvest; species: Test Deer")));
+        ActivateAll();
+        Launch(reserve);
+        Hb(Shot(1));
+        Assert.Equal(met ? "1" : "", Completed());
+    }
+
     [Fact]
     public void TestTheRulesPrintListsTheAddedReserveAndATitlesOwnReserveStays()
     {

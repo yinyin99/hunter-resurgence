@@ -270,6 +270,6 @@ public class MissionOverrideTests : MissionTestBase
         Assert.Equal("", Completed());  // the third, which is not marked, is open
         Hb(Shot(2));
         Assert.Equal("1", Completed());
-        Assert.Contains("mission 1 objective 0 (override): Harvest a Test Deer => harvest; species: Test Deer; together", state.MissionCoverage(rules: true));
+        Assert.Contains("mission 1 objective 0 (override): Harvest a Test Deer => harvest; species: Test Deer; together; reserve: Test Reserve", state.MissionCoverage(rules: true));
     }
 }

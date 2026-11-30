@@ -27,6 +27,10 @@ public sealed partial class State
 
     sealed record Objective(long Id, string Title, Rule Rule);
 
+    /// <summary>A harvest, a spot or a clue counts in the mission's reserves only (#975, none listed: any): the rule's own `reserve` (the title's `in <reserve>`, an operator's entry) is the exception.</summary>
+    static Test[] InReserves(Kind kind, Test[] tests, long[]? reserves) =>
+        kind is Kind.Harvest or Kind.Spot or Kind.Track && reserves is { Length: > 0 } && !tests.Any(t => t.Check == Check.Reserve) ? [.. tests, new Test(Check.Reserve, Ids: [.. reserves])] : tests;
+
     /// <summary>The n-th `another <animal>` clue or spot objective of a mission needs the n-th different animal: n is 1 and the `earlier` objectives of the mission of its kind that ask for the same species, gender
     /// and kinds of clue, however they are worded (the reader leaves `another` as 1); the first one needs no other animal, so it has no test.</summary>
     static Rule Settle(Rule rule, IEnumerable<Rule> earlier)
@@ -58,7 +62,7 @@ public sealed partial class State
     static IEnumerable<Objective> Before(MissionDef m, int i) => m.Objectives[i].Rule.After is { } after ? m.Objectives.Where(o => o.Id == after) : m.Objectives[..i];
 
     /// <summary>`Gm` and `Em` are the sums of the `N gm$` and `N em$` entries of `rewards`; the other entries (items, a trophy) are not paid.</summary>
-    sealed record MissionDef(long Id, string Title, bool SingleExpedition, long[] Dependencies, long Gm, long Em, Objective[] Objectives);
+    sealed record MissionDef(long Id, string Title, bool SingleExpedition, long[] Dependencies, long Gm, long Em, Objective[] Objectives, long[]? Reserves = null);
 
     // `Then`, `Finally`, `First`, `Lastly`, `After that,` and `After spotting the Wolves,` (up to the comma) put the objective after the ones before it
     static readonly Regex OrderedWord = new(@"\A\s*(?:(?:then|finally|first|lastly)\b|after\b[^,:]*(?=[,:])|after\b)[\s,:-]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -270,9 +274,7 @@ public sealed partial class State
                 if ((animal.Count > 0 ? animal.Select(s => ((s % 100) + 100) % 100) : permits.Keys).Any(s => permits.TryGetValue(s, out var list) && list.Overlaps(rounds)))
                     tests = [.. tests, new Test(Check.Permitted)];
             }
-            // a harvest, a spot or a clue counts in the mission's reserves only (#975): the title's own `in <reserve>` is the exception
-            if (kind is Kind.Harvest or Kind.Spot or Kind.Track && places is { Length: > 0 } && !tests.Any(t => t.Check == Check.Reserve))
-                tests = [.. tests, new Test(Check.Reserve, Ids: [.. places])];
+            tests = InReserves(kind, tests, places);
             var point = Reader.PointOf(body);  // a title with coordinates is met near them, not by the name of a place beside the one it means (`Test Hill Watchtower` is not `Test Hill`)
             return new Rule(kind, species, gender, ordered.Success, text, tests, left.Length > 0, left, kind == Kind.Arrive ? new Zone(point, places ?? [], point is null ? NamedPlaces(catalogueLocations.Values, title, places ?? []) : []) : null);
         }
@@ -296,7 +298,7 @@ public sealed partial class State
             var objectives = Arr(d["objectives"]).OfType<JsonObject>().Where(o => TryKey(o["id"], out _))
                 .Select(o => new Objective(Py.L(o["id"]), Py.Str(G(o, "title", "")), Build(Py.Str(G(o, "title", ""))))).ToArray();
             missions[id] = new MissionDef(id, Py.Str(G(d, "title", "")), Py.Truthy(d["singleExpedition"]), [.. Ids(d["dependencies"]).Except(Beginner)], gm, em,
-                [.. objectives.Select((o, i) => o with { Rule = Settle(Order(o.Rule, o.Title, objectives[..i]), objectives[..i].Select(p => p.Rule)) with { Asks = AsksHarvest(o.Title) } })]);
+                [.. objectives.Select((o, i) => o with { Rule = Settle(Order(o.Rule, o.Title, objectives[..i]), objectives[..i].Select(p => p.Rule)) with { Asks = AsksHarvest(o.Title) } })], Ids(d["reserves"]));
         }
         foreach (var g in Arr(G(application, "mission_groups", null)).OfType<JsonObject>().Where(g => TryKey(g["id"], out _)))
             missionGroups[Py.L(g["id"])] = Ids(g["missions"]);
