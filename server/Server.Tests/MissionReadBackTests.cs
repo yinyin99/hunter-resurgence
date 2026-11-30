@@ -37,10 +37,11 @@ public class MissionReadBackTests : MissionTestBase
         Assert.Contains("after objective 2", Words(plain, 3));
         var state2 = New("rb-unordered.db", Ordered, rules: Rules(("1/3", "harvest; species: Test Fox; unordered")));
         var line = RuleLines(state2).Single(l => l.StartsWith("mission 1 objective 3", StringComparison.Ordinal));
-        Assert.EndsWith("=> harvest; species: Test Fox; unordered", line);
+        Assert.EndsWith("=> harvest; species: Test Fox; unordered; reserve: Test Reserve", line);
         Assert.DoesNotContain("after", line, StringComparison.Ordinal);
         state = state2;
         ActivateAll();
+        Launch();
         Hb(Shot(1, species: 5));  // a fox: objective 3 is no longer waiting for the visit to the tower (objective 4's `Then` order waits for objective 3)
         using var con = state.Store.Open(ME);
         Assert.Contains("3", string.Join(",", JsonNode.Parse((string)con.Scalar("SELECT objectives FROM missions WHERE account_id = $a AND mission_id = 1")!)!.AsArray()));
@@ -53,8 +54,8 @@ public class MissionReadBackTests : MissionTestBase
         // objective 3 is `After visiting Tower 2` (waits for objective 2), objective 4 is `Then harvest` (waits for every one before it)
         var s = New("rb-keep.db", Ordered, rules: Rules(("1/3", "harvest; species: Test Fox; ordered"), ("1/4", "harvest; species: Test Fox")));
         var lines = RuleLines(s);
-        Assert.Equal("harvest; species: Test Fox; ordered", Words(lines, 3));  // every objective before it, not the visit alone
-        Assert.Equal("harvest; species: Test Fox; ordered", Words(lines, 4));  // no order word: the title's `Then` stays
+        Assert.Equal("harvest; species: Test Fox; ordered; reserve: Test Reserve", Words(lines, 3));  // every objective before it, not the visit alone
+        Assert.Equal("harvest; species: Test Fox; ordered; reserve: Test Reserve", Words(lines, 4));  // no order word: the title's `Then` stays
         Assert.Equal(s.RuleShapes().Where(l => l.StartsWith("mission 1 objective 3", StringComparison.Ordinal) || l.StartsWith("mission 1 objective 4", StringComparison.Ordinal)).Select(l => l[(l.IndexOf(": ", StringComparison.Ordinal) + 2)..]).Distinct().Count(), 1);
     }
 

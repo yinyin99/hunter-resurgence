@@ -20,6 +20,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-start.db", Three);  // no `together` yet: one deer, one objective
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         var later = New("tg-start.db", Three, rules: Together(0, 1));
         Assert.Equal(1, later.ConfirmMissions());  // the deer that finished objective 0 finished objective 1 too
@@ -35,6 +36,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-rollback.db", Three, rules: Together(0, 1));
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         Hb(Shot(2));
         Assert.Equal("1", Completed());  // objectives 0 and 1 by the first deer, 2 by the second
@@ -49,6 +51,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-active.db", Three, rules: Together(0, 1));
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         Assert.Equal("", Completed());
         var strict = New("tg-active.db", Three, rules: Together(0, 1));
@@ -63,6 +66,7 @@ public class MissionTogetherTests : MissionTestBase
         state = New("tg-audit.db", Three, rules: Together(0, 1));
         state.Clock = () => 1_800_000_000;
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         var report = state.AuditMissions(24).ToList();
         Assert.Equal("missions audit, the last 24 h: 2 objectives completed by 1 accounts", report[0]);
@@ -74,6 +78,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-dry.db", Three);
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         Hb(Shot(2));
         var later = New("tg-dry.db", Three, rules: Together(0, 1));
@@ -106,6 +111,7 @@ public class MissionTogetherTests : MissionTestBase
         // objectives 0 and 2 are one group, ordered; objective 1 (a fox) is between them: a deer finishes 0, and 2 waits for its own order
         state = New("tg-ordered.db", Three, rules: Rules(("1/0", "harvest; species: Test Deer; ordered; together"), ("1/1", "harvest; species: Test Fox"), ("1/2", "harvest; species: Test Deer; ordered; together")));
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         using var con = state.Store.Open(ME);
         Assert.Equal("0", string.Join(",", JsonNode.Parse((string)con.Scalar("SELECT objectives FROM missions WHERE account_id = $a AND mission_id = 1")!)!.AsArray()));
