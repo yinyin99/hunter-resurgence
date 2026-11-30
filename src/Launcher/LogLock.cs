@@ -685,9 +685,6 @@ public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assig
         ];
     }
 
-    /// <summary>The jump at the site: jmp the page, then two filler bytes.</summary>
-    byte[] Jump(uint image, uint page) => [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("9090")];
-
     /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
     public string? Apply(ISuspendedGame game)
     {
@@ -702,7 +699,8 @@ public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assig
         var page = game.Allocate(Size);
         if (page == 0) return "no memory could be allocated in the game";
         if (!game.Write(page, Code(image, page))) return "the routine could not be written";
-        return game.Write(image + Site, Jump(image, page)) ? null : "the jump to the routine could not be written";
+        // jmp to the page, then two filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("9090")]) ? null : "the jump to the routine could not be written";
     }
 
     /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>

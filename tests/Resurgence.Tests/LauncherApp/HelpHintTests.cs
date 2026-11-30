@@ -8,7 +8,7 @@ public class HelpHintTests
 {
     static byte[] H(string hex) => Convert.FromHexString(hex.Replace(" ", ""));
 
-    // a synthetic exe: the three places below, above the other patches' (all in 7200..7800); the site is the function start, as in the real one
+    // a synthetic exe with the three checked places at offsets 7300, 7500 and 7700, clear of the other patches' places; the site is the first byte of the lookup, as in the real exe
     static readonly HelpHint Hint = new("synthetic", Site: 7300, Back: 7307, Assign: 7500, Checks: [
         (7300, HelpHint.Known.Checks[0].Expected),
         (7500, HelpHint.Known.Checks[1].Expected),
