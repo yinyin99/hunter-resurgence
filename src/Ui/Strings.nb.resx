@@ -255,6 +255,7 @@
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Lukker forrige spill…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Fant ikke spillet. Sjekk mappen i innstillingene.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spillet kunne ikke startes.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>Spillet kunne ikke startes: Windows krever administratorrettigheter for det. Åpne Egenskaper for spillets programfil, fanen Kompatibilitet, fjern avmerkingen for "Kjør dette programmet som administrator" (også under "Endre innstillinger for alle brukere"), og start på nytt.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Denne kopien av spillet kan ikke koble direkte til fellesskapsserveren. Sett opp den gamle tilkoblingen for å spille.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Starter Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start uten Steam</value></data>
@@ -375,9 +376,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} er bare på Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Fra nå av må du spille via Steam-plattformen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Gå til Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Det oppstod en feil</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Se {0} for mer informasjon.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>kundestøtteseksjonen</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LASTER NED</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>VERIFISERER</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>PAKKER UT</value></data>
@@ -401,45 +399,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Oppdaterer: {0}/{1} filer</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Oppdateringen er ferdig - fullfør veiviseren for å begynne å spille.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} kan nå spilles!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Det oppstod en ukjent feil (kode {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Registernøkkel mangler.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Ingen server er angitt. Start spillet fra nettstedet.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Serverspørringen feilet (ugyldig økt-ID eller utilgjengelig server).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Inkompatibel maskinvare.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Ugyldig server-URL i kommandolinjeargument.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Spillets kjørbare fil mangler.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Kunne ikke starte spillklienten.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Kunne ikke skrive til torrentfil.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Nedlasting mislyktes.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Nedlasting av torrentdata mislyktes.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Ugyldig .torrent-fil.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Ugyldig filplassering for launcherprogrammet.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Kunne ikke pakke ut selvutpakkende NSIS-arkiv.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Oppdateringsfeil.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Manifestfilen mangler eller er feil.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Kunne ikke starte det oppdaterte launcherprogrammet.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Launcheren svarer ikke.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Kunne ikke opprette spillmappen.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Kunne ikke opprette torrentmappen.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Kunne ikke opprette oppdateringsmappen.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Kunne ikke opprette mappen.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Kunne ikke kopiere filer.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Advarsel! Ikke nok diskplass.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Kan ikke oppdatere, den gjeldende installasjonen er endret eller skadet. Laster ned fullversjon av spillet i stedet.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Kunne ikke opprette Direct3D-objekt.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Kunne ikke hente gjeldende skjermmodus.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Ingen passende skjermmodi funnet.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Kunne ikke bestemme støttede skjermmodi for skjermkortet.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Kunne ikke hente enhetsfunksjonene til skjermkortet.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Ugyldig økt, start et nytt spill.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Kunne ikke koble til spillserveren. Prøv igjen.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Ugyldig operativsystem.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Start spillet fra nettstedet.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Spillet har krasjet (vi undersøker saken).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>Brukeren har ikke tilgang.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Spillet kjører allerede.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Feil versjon av innstillingsfilen. Gå til innstillinger og konfigurer på nytt.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Skjermkortet støtter ikke D3DQUERYTYPE_EVENT.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Et øyeblikk, vi prøver å logge deg inn...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Du starter spillet fra Steam, men vi kunne ikke se om du har en konto. Velg en nedenfor:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Logg inn nedenfor for å knytte kontoen din til Steam.</value></data>
@@ -1564,6 +1523,8 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Check.Name.disk" xml:space="preserve"><value>Diskplass</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spillet kjører ikke</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Filer i spillmappen</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Spillets programfil</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Skjerm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrer start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} brukes av {1}; lukk det, og prøv igjen.</value></data>
@@ -1684,6 +1645,12 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.Crash" xml:space="preserve"><value>Spillet stoppet.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Send en problemrapport</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Åpne Windows-sikkerhet</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>Serveren godtok ikke denne starten (ugyldig økt). Start spillet på nytt herfra. Hvis det skjer igjen, send en problemrapport.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Spillet kunne ikke koble til serveren. Sjekk internettforbindelsen og start på nytt. Hvis det skjer igjen, send en problemrapport.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Spillet ble ikke startet herfra, eller forbindelsen er ikke på plass. Start det herfra, ikke fra spillfilen eller fra Steam. Hvis det skjer igjen, send en problemrapport.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>En annen kopi av spillet kjører allerede. Lukk den og start på nytt. Hvis det skjer igjen, send en problemrapport.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Spillets grafikkinnstillingsfil har ikke formatet spillet forventer. Skriv den på nytt med knappen nedenfor, og start så spillet på nytt.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sette opp grafikken (Direct3D 9). Oppdater grafikkdriveren og sørg for at spillet kjører på hovedskjermen. Hvis det skjer igjen, send en problemrapport.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>

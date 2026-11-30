@@ -170,6 +170,11 @@ public sealed class GameExitTests : UiContext
     [InlineData("runtime", "#exit-runtimes")]
     [InlineData("dll", "#exit-verify")]
     [InlineData("closed", "#exit-report")]  // the clock in step: the neutral text with the report button
+    [InlineData("session", "#exit-report")]
+    [InlineData("connect", "#exit-report")]
+    [InlineData("launch", "#exit-report")]
+    [InlineData("running", "#exit-report")]
+    [InlineData("graphics", "#exit-report")]
     public void AnEarlyExitOpensItsOwnDialogWithOneAction(string? cause, string? action)
     {
         Use(null);
@@ -257,6 +262,7 @@ public sealed class GameExitTests : UiContext
     [Theory]
     [InlineData("closed")]
     [InlineData("crash")]
+    [InlineData("graphics")]
     public void ADisplayWarningReplacesTheGenericTextAndItsButtonWritesTheScreensMode(string cause)
     {
         Use(null);
@@ -294,5 +300,76 @@ public sealed class GameExitTests : UiContext
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, (GameExit)modal.Parameters![nameof(GameExitDialog.Exit)]!));
         Assert.Contains("Full screen is set to 1366x768 60 Hz", cut.Find(".message").TextContent);
         Assert.Equal("exit-fix", cut.Find(".actions .btn").Id);
+    }
+
+    // #1111: the game's own exit codes, each with its advice and the report button, at any run time (the dialog is then titled "The game stopped.")
+    [Theory]
+    [InlineData("session", "invalid session")]
+    [InlineData("connect", "could not connect to the server")]
+    [InlineData("launch", "not started from here")]
+    [InlineData("running", "Another copy of the game is already running")]
+    [InlineData("graphics", "Update your graphics driver")]
+    public void AnOwnExitCodeShowsItsAdviceAndTheReportButtonEarlyOrLate(string cause, string advice)
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        foreach (var early in new[] { true, false })
+        {
+            var exit = new GameExit(16002, early ? 4 : 85, "steam", early, cause);
+            modal.GameEnded(exit);
+            Assert.Equal(typeof(GameExitDialog), modal.Type);
+            var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
+            Assert.Equal(early ? "The game closed right away" : "The game stopped.", cut.Find("h2").TextContent);
+            Assert.Contains(advice, cut.Find(".message").TextContent);
+            Assert.Contains("send a problem report", cut.Find(".message").TextContent);
+            Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+            Assert.Single(cut.FindAll(".btn-primary"));
+        }
+    }
+
+    [Fact]
+    public void ASettingsCauseOffersTheGraphicsFileFixAndThenTheReport()
+    {
+        Use(null);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, new GameExit(16008, 85, "steam", false, "settings")));
+        Assert.Contains("graphics settings file", cut.Find(".message").TextContent);
+        Assert.Equal(["exit-fix", "exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Equal(["exit-fix"], cut.FindAll(".btn-primary").Select(b => b.Id));
+        cut.Find("#exit-fix").Click();
+        Assert.Contains("fix display", log.Seen);
+    }
+
+    [Fact]
+    public void ALateExitWithoutAnOwnCodeOpensNoExitDialog()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameEnded(new GameExit(16003, 85, "steam", false, null));
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+    }
+
+    [Theory]
+    [InlineData("exit:launch", "not started from here", "exit-report")]
+    [InlineData("exit:settings", "graphics settings file", "exit-fix")]
+    public void TheMockedOwnCodeExitReachesTheDialog(string mock, string text, string firstButton)
+    {
+        var bridge = Use(mock);
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameStarted(bridge);
+        SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(10));
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, (GameExit)modal.Parameters![nameof(GameExitDialog.Exit)]!));
+        Assert.Contains(text, cut.Find(".message").TextContent);
+        Assert.Equal(firstButton, cut.Find(".actions .btn").Id);
+    }
+
+    // #1057: a start Windows refuses with error 740 tells the player to untick the exe's administrator setting
+    [Fact]
+    public void TheElevationStartFailureTellsToUntickRunAsAdministrator()
+    {
+        Use(null);
+        var text = System.Net.WebUtility.HtmlDecode(Render<StartFailedDialog>(p => p.Add(a => a.Error, "Launch.StartElevation")).Markup);
+        Assert.Contains("untick \"Run this program as an administrator\"", text);
+        Assert.Contains("\"Change settings for all users\"", text);
     }
 }

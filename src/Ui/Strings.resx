@@ -255,6 +255,7 @@
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Closing the previous game…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>The game was not found. Check its folder in the settings.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>The game could not be started.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>The game could not be started: Windows requires administrator rights for it. Open the Properties of the game's program file, go to Compatibility, untick "Run this program as an administrator" (also under "Change settings for all users"), then start again.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>This copy of the game cannot connect to the community server directly. Set up the old connection to play.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Starting Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start without Steam</value></data>
@@ -375,9 +376,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} is Steam only</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>From now on you need to play the game via the Steam platform!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Go to Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>An error occurred</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Please see the {0} for more information.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>support section</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOADING</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>VERIFYING</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>EXTRACTING</value></data>
@@ -401,45 +399,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Updating: {0}/{1} files</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update complete - finish the wizard to begin playing.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} is ready to play!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>An unknown error occurred (code {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Registry key missing.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>No server specified. Please start the game from the website.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Server query failed (invalid session id or server inaccessible).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Incompatible hardware.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Invalid server URL in command line argument.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Missing game executable file.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Failed to start game client.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Failed to write torrent file.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Download failed.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Download of torrent data failed.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Invalid .torrent file.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Invalid launcher file location.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Failed to extract NSIS sfx archive.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Patch error.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Missing or incorrect manifest file.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Failed to start updated launcher.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Launcher is not responding.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Unable to create game directory.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Unable to create torrent directory.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Unable to create patch directory.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Unable to create directory.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Unable to copy files.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Warning! Not enough disk space.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Cannot apply patch, your current installation is modified or corrupt. Downloading full game instead.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Failed to create Direct3D object.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Failed to retrieve current display mode.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>No appropriate display modes found.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Unable to determine supported display modes of video card.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Unable to get device capabilities of video card.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Invalid session, start a new game.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Could not connect to game server. Please try again.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Invalid OS.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Start game from the website.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>The game has crashed (we will investigate).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>User does not have access.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Game already running.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Wrong settings file version. Please go into settings and reconfigure.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Graphics card does not support D3DQUERYTYPE_EVENT.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hang on, we're trying to sign you in...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hello. You are starting the game from Steam, but we couldn't see if you have an account. Please choose one below:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Sign in below to link your account to Steam.</value></data>
@@ -1564,6 +1523,8 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Check.Name.disk" xml:space="preserve"><value>Disk space</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Game not running</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Game folder files</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Game program file</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Screen</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blocks the start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} is used by {1}; close it, then try again.</value></data>
@@ -1684,6 +1645,12 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Exit.Crash" xml:space="preserve"><value>The game stopped.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Send a problem report</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Open Windows Security</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>The server did not accept this start (invalid session). Start the game again from here. If it happens again, send a problem report.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>The game could not connect to the server. Check your internet connection and start again. If it happens again, send a problem report.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>The game was not started from here, or its connection is not in place. Start it from here, not from its file or from Steam. If it happens again, send a problem report.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Another copy of the game is already running. Close it, then start again. If it happens again, send a problem report.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>The game's graphics settings file is not in the format the game expects. Write it again with the button below, then start the game again.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>The game could not set up its graphics (Direct3D 9). Update your graphics driver and make sure the game runs on your main display. If it happens again, send a problem report.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>The game folder has no components to install: verify the game in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Done</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start the game using Steam</value></data>

@@ -255,6 +255,7 @@
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Se închide jocul anterior…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Jocul nu a fost găsit. Verifică folderul lui în setări.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Jocul nu a putut fi pornit.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>Jocul nu a putut porni: Windows cere drepturi de administrator pentru el. Deschideți Proprietățile fișierului program al jocului, fila Compatibilitate, debifați "Executați acest program ca administrator" (și la "Modificare setări pentru toți utilizatorii") și porniți din nou.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Această copie a jocului nu se poate conecta direct la serverul comunității. Configurează conexiunea veche ca să joci.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Se pornește Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Pornește fără Steam</value></data>
@@ -375,9 +376,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} este disponibil doar pe Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>De acum înainte trebuie să jucați prin platforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Mergeți la Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>A apărut o eroare</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Consultați {0} pentru mai multe informații.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>secțiunea de asistență</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DESCĂRCARE</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>VERIFICARE</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>EXTRAGERE</value></data>
@@ -401,45 +399,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Fișiere actualizate: {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Actualizare finalizată - încheiați expertul pentru a începe să jucați.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} este gata de joc!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>A apărut o eroare necunoscută (cod {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Cheie de registru lipsă.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Niciun server specificat. Porniți jocul de pe site.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Interogarea serverului a eșuat (ID de sesiune invalid sau server inaccesibil).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Hardware incompatibil.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>URL de server invalid în argumentul liniei de comandă.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Lipsește fișierul executabil al jocului.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Pornirea clientului de joc a eșuat.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Nu s-a reușit scrierea fișierului torrent.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Descărcarea a eșuat.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Descărcarea datelor torrent a eșuat.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Fișier .torrent invalid.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Locație invalidă a fișierului launcherului.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Nu s-a reușit extragerea arhivei NSIS sfx.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Eroare de patch.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Fișier manifest lipsă sau incorect.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Nu s-a putut porni launcherul actualizat.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>Launcherul nu răspunde.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Nu s-a putut crea directorul jocului.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Nu s-a putut crea directorul torrent.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Nu s-a putut crea directorul de patch-uri.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Nu s-a putut crea directorul.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Nu s-au putut copia fișierele.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Atenție! Spațiu insuficient pe disc.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Patch-ul nu poate fi aplicat: instalarea curentă este modificată sau coruptă. Se descarcă în schimb jocul complet.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Nu s-a putut crea obiectul Direct3D.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Nu s-a putut obține modul de afișare curent.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Nu s-a găsit niciun mod de afișare adecvat.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Nu s-au putut determina modurile de afișare acceptate de placa video.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Nu s-au putut obține capacitățile dispozitivului pentru placa video.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Sesiune invalidă, porniți un joc nou.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Nu s-a putut face conexiunea la serverul de joc. Încercați din nou.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Sistem de operare invalid.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Porniți jocul de pe site.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>Jocul s-a blocat (vom investiga).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>Utilizatorul nu are acces.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>Jocul rulează deja.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Versiune greșită a fișierului de setări. Accesați setările și reconfigurați.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>Placa video nu acceptă D3DQUERYTYPE_EVENT.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Un moment, încercăm să vă conectăm...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Bună! Porniți jocul din Steam, dar nu am putut verifica dacă aveți un cont. Alegeți una dintre variantele de mai jos:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Conectați-vă mai jos pentru a asocia contul cu Steam.</value></data>
@@ -1564,6 +1523,8 @@ Numele:</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Spațiu pe disc</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Jocul nu rulează</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Fișierele din folderul jocului</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Fișierul program al jocului</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Ecran</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertisment</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blochează pornirea</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portul {0} este folosit de {1}; închide-l, apoi încearcă din nou.</value></data>
@@ -1684,6 +1645,12 @@ Numele:</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Jocul s-a oprit.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Trimite un raport despre problemă</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Deschide Securitate Windows</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>Serverul nu a acceptat această pornire (sesiune invalidă). Porniți jocul din nou de aici. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>Jocul nu s-a putut conecta la server. Verificați conexiunea la internet și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>Jocul nu a fost pornit de aici, sau conexiunea lui nu este pregătită. Porniți-l de aici, nu din fișierul lui și nici din Steam. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>O altă copie a jocului rulează deja. Închideți-o și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>Fișierul cu setările grafice ale jocului nu are formatul pe care îl așteaptă jocul. Scrieți-l din nou cu butonul de mai jos, apoi porniți jocul din nou.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>Jocul nu a putut pregăti grafica (Direct3D 9). Actualizați driverul plăcii video și verificați că jocul rulează pe ecranul principal. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>

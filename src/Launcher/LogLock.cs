@@ -650,14 +650,16 @@ sealed class SuspendedProcess : ISuspendedGame
 
     public uint Image { get; }
 
-    /// <summary>Null when Windows does not start it.</summary>
-    public static SuspendedProcess? Create(ProcessStartInfo info)
+    /// <summary>Null when Windows does not start it: its error is logged and kept in <see cref="GameProcess.StartError"/>.</summary>
+    public static SuspendedProcess? Create(ProcessStartInfo info, ILogger? log = null)
     {
         var env = new StringBuilder();
         foreach (var (k, v) in info.Environment.OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase)) env.Append(k).Append('=').Append(v).Append('\0');
         var si = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
-        return CreateProcessW(info.FileName, new StringBuilder($"\"{info.FileName}\" {info.Arguments}"), 0, 0, false, Suspended | UnicodeEnvironment, env.Append('\0').ToString(),
-            string.IsNullOrEmpty(info.WorkingDirectory) ? null : info.WorkingDirectory, ref si, out var p) ? new(p) : null;
+        if (CreateProcessW(info.FileName, new StringBuilder($"\"{info.FileName}\" {info.Arguments}"), 0, 0, false, Suspended | UnicodeEnvironment, env.Append('\0').ToString(),
+            string.IsNullOrEmpty(info.WorkingDirectory) ? null : info.WorkingDirectory, ref si, out var p)) return new(p);
+        GameProcess.NoteStartError(Marshal.GetLastWin32Error(), "CreateProcess", log);
+        return null;
     }
 
     public byte[]? Read(uint address, int count) => ReadAt((nint)address, count);

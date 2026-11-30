@@ -335,7 +335,8 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
     IEnumerable<(string File, GraphicsSettings? Settings)> NotOffered(IReadOnlyList<(int W, int H, int Hz)> modes) =>
         screen!.GraphicsFiles().Select(f => (f, GameFiles.ReadGraphics(f).Value)).Where(r => r.Value is { Fullscreen: true } s && !modes.Contains((s.Width, s.Height, s.Hz)));
 
-    /// <summary>The fix of <c>Check.Display.Mode</c>: the display's current mode goes into each graphics file that is full screen at a mode the display does not offer; every other value stays. Nothing while the game runs.
+    /// <summary>The fix of <c>Check.Display.Mode</c>: the display's current mode goes into each graphics file that is full screen at a mode the display does not offer; every other value stays. A graphics file in a format the launcher does not
+    /// know (the game's exit 16008, cause <c>settings</c>) is kept beside as <c>.old</c> and written anew in the game's format, windowed at the display's mode. Nothing while the game runs.
     /// A failure is a Strings key (<c>GameSettings.*</c>).</summary>
     public Result FixDisplay()
     {
@@ -345,6 +346,11 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         try
         {
             foreach (var (file, s) in NotOffered(screen.Modes()).ToList()) GameFiles.WriteGraphics(file, s! with { Width = now.W, Height = now.H, Hz = now.Hz });
+            foreach (var file in screen.GraphicsFiles().Where(f => GameFiles.ReadGraphics(f).Problem == FileProblem.BadFormat).ToList())
+            {
+                File.Move(file, file + ".old", true);
+                GameFiles.CreateGraphics(file, GameFiles.DefaultGraphics() with { Width = now.W, Height = now.H, Hz = now.Hz });
+            }
             return Result.Success;
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { return Result.Fail("GameSettings.SaveFailed"); }

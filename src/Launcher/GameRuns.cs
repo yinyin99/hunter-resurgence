@@ -41,6 +41,16 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         }
     }
 
+    /// <summary>The Windows error of the last start that failed on this thread (0: none): <see cref="LauncherBridge.StartFailure"/> tells the player what to do about it. A start is synchronous, so the thread is the start's.</summary>
+    [ThreadStatic] internal static int StartError;
+
+    /// <summary>Keeps and logs the Windows error that ended a start (number and Windows' own text).</summary>
+    internal static void NoteStartError(int error, string call, ILogger? log)
+    {
+        StartError = error;
+        log?.LogWarning("{Call} failed: Windows error {Code}, {Message}", call, error, new System.ComponentModel.Win32Exception(error).Message);
+    }
+
     /// <summary>Once: the token first, then the handle.</summary>
     public void Dispose()
     {
@@ -59,16 +69,16 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         if (sha != LogLock.Known.ExeSha256)
         {
             log?.LogInformation("The game's patches are not applied, the game starts without them: not the known exe ({Sha256})", sha ?? "unreadable");
-            return Start(info);
+            return Start(info, log);
         }
-        if (SuspendedProcess.Create(info) is not { } game) return null;
+        if (SuspendedProcess.Create(info, log) is not { } game) return null;
         return Patch(game, null, remoteKill, log).Resumed ? game.Started() : null;
     }
 
     /// <summary>A direct start (docs/launcher.md#direct-connection) of the known exe (the caller checked its SHA-256): started suspended, pointed at <paramref name="host"/> instead of <paramref name="canonical"/> by the host patch, then patched as <see cref="Start(ProcessStartInfo, bool, ILogger?)"/>.</summary>
     public static GameStart StartDirect(ProcessStartInfo info, string canonical, string host, bool remoteKill, ILogger? log)
     {
-        if (SuspendedProcess.Create(info) is not { } game) return new(null);
+        if (SuspendedProcess.Create(info, log) is not { } game) return new(null);
         var (resumed, refused) = Patch(game, (canonical, host), remoteKill, log);
         return new(resumed ? game.Started() : null, refused);
     }
@@ -100,14 +110,19 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         finally { if (!resumed) game.Kill(); }
     }
 
-    static GameProcess? Start(ProcessStartInfo info)
+    static GameProcess? Start(ProcessStartInfo info, ILogger? log)
     {
         try
         {
             if (Process.Start(info) is not { } p) return null;
             return new(() => !p.HasExited && HasVisibleWindow((uint)p.Id), () => p.HasExited ? p.ExitCode : null, p.Dispose) { Id = p.Id, Memory = () => GameMemory.Read(p.Handle) };
         }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return null; }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            if (e is System.ComponentModel.Win32Exception w) NoteStartError(w.NativeErrorCode, "Process.Start", log);
+            else log?.LogWarning("Process.Start failed: {Message}", e.Message);
+            return null;
+        }
     }
 
     /// <summary>Shows a window of the game over the others (restored when minimized).</summary>

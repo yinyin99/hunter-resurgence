@@ -166,11 +166,11 @@ public sealed class ModalService
     }
 
     /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),
-    /// and the same dialog for a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
+    /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
     public void GameEnded(GameExit? exit, bool tutorial = false)
     {
         if (exit is null || gameClosedByPlayer) return;
-        if (exit.Early || exit.Direct is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+        if (exit.Early || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else if (!tutorial) Show<GameStartedModal>();
     }
 

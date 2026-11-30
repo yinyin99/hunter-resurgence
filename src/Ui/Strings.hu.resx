@@ -255,6 +255,7 @@
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Az előző játék bezárása…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>A játék nem található. Ellenőrizd a mappáját a beállításokban.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>A játékot nem sikerült elindítani.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>A játékot nem sikerült elindítani: a Windows rendszergazdai jogot követel hozzá. Nyisd meg a játék programfájljának Tulajdonságait, a Kompatibilitás fület, vedd ki a pipát a "Program futtatása rendszergazdaként" mellől (a "Beállítások módosítása minden felhasználóhoz" alatt is), majd indítsd újra.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>A játék ezen példánya nem tud közvetlenül csatlakozni a közösségi szerverhez. A játékhoz állítsd be a régi kapcsolatot.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>A Steam indítása…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Indítás Steam nélkül</value></data>
@@ -375,9 +376,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full}: csak Steamen</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Mostantól a játékot a Steam platformon keresztül kell játszanod!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Tovább a Steamre</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Hiba történt</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>További információért lásd: {0}.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>ügyfélszolgálati rész</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LETÖLTÉS</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>ELLENŐRZÉS</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>KICSOMAGOLÁS</value></data>
@@ -401,45 +399,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Frissítés: {0}/{1} fájl</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>A frissítés kész – a játék megkezdéséhez fejezd be a varázslót.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game}: készen áll a játékra!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Ismeretlen hiba történt (kód: {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Rendszerleíró kulcs hiányzik.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Nincs megadva szerver. Kérjük, indítsd el a játékot a weboldalról.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>A szerver lekérdezése sikertelen (érvénytelen munkamenet-azonosító, vagy a szerver nem elérhető).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Nem kompatibilis hardver.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>Érvénytelen szerver-URL a parancssori argumentumban.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Hiányzó futtatható fájl.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>A játékkliens indítása sikertelen.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>A torrentfájl írása sikertelen.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>A letöltés sikertelen.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>A torrentadatok letöltése sikertelen.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Érvénytelen .torrent fájl.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>A launcher fájljának helye érvénytelen.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Az NSIS sfx archívum kicsomagolása sikertelen.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Javítási hiba.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Hiányzó vagy helytelen jegyzékfájl.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>A frissített launcher indítása sikertelen.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>A launcher nem válaszol.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>A játék mappáját nem sikerült létrehozni.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>A torrent mappáját nem sikerült létrehozni.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>A javítások mappáját nem sikerült létrehozni.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>A mappa létrehozása nem sikerült.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>A fájlok másolása nem sikerült.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Figyelem! Nincs elég hely a lemezen.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>A javítás nem alkalmazható, a jelenlegi telepítés módosított vagy sérült. Ehelyett a teljes játék letöltése következik.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>A Direct3D-objektum létrehozása sikertelen.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>A jelenlegi megjelenítési mód lekérése sikertelen.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Nem található megfelelő megjelenítési mód.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>A videokártya által támogatott megjelenítési módok nem állapíthatók meg.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>A videokártya képességeinek lekérése sikertelen.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Érvénytelen munkamenet, indíts új játékot.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Nem sikerült csatlakozni a játékszerverhez. Kérjük, próbáld újra.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Érvénytelen operációs rendszer.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Indítsd el a játékot a weboldalról.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>A játék összeomlott (kivizsgáljuk).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>A felhasználónak nincs hozzáférése.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>A játék már fut.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Hibás beállításfájl-verzió. Kérjük, nyisd meg a beállításokat, és konfiguráld újra.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>A videokártya nem támogatja a D3DQUERYTYPE_EVENT lekérdezést.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Egy pillanat, megpróbálunk bejelentkeztetni...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
@@ -1564,6 +1523,8 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Name.disk" xml:space="preserve"><value>Lemezterület</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>A játék nem fut</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>A játék mappájának fájljai</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>A játék programfájlja</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Kijelző</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>
@@ -1684,6 +1645,12 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.Crash" xml:space="preserve"><value>A játék leállt.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Hibajelentés küldése</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>A Windows biztonság megnyitása</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>A szerver nem fogadta el ezt az indítást (érvénytelen munkamenet). Indítsd újra a játékot innen. Ha megismétlődik, küldj hibajelentést.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>A játék nem tudott csatlakozni a szerverhez. Ellenőrizd az internetkapcsolatot, és indítsd újra. Ha megismétlődik, küldj hibajelentést.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>A játékot nem innen indították, vagy a kapcsolata nincs beállítva. Innen indítsd el, ne a fájljából vagy a Steamből. Ha megismétlődik, küldj hibajelentést.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>A játék egy másik példánya már fut. Zárd be, majd indítsd újra. Ha megismétlődik, küldj hibajelentést.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>A játék grafikai beállítások fájlja nem a játék által várt formátumú. Írd újra az alábbi gombbal, majd indítsd újra a játékot.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>A játék nem tudta előkészíteni a grafikát (Direct3D 9). Frissítsd a videokártya illesztőprogramját, és ellenőrizd, hogy a játék a fő kijelzőn fut. Ha megismétlődik, küldj hibajelentést.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>

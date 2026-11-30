@@ -255,6 +255,7 @@
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Fechando o jogo anterior…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Jogo não encontrado. Verifique a pasta dele nas configurações.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Não foi possível iniciar o jogo.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>Não foi possível iniciar o jogo: o Windows exige direitos de administrador para ele. Abra as Propriedades do arquivo de programa do jogo, guia Compatibilidade, desmarque "Executar este programa como administrador" (também em "Alterar configurações de todos os usuários") e inicie de novo.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Esta cópia do jogo não consegue se conectar diretamente ao servidor da comunidade. Configure a conexão antiga para jogar.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Iniciando o Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Iniciar sem o Steam</value></data>
@@ -375,9 +376,6 @@
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} é exclusivo da Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>A partir de agora, você precisa jogar pela plataforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Ir para a Steam</value></data>
-  <data name="Patch.ErrorTitle" xml:space="preserve"><value>Ocorreu um erro</value></data>
-  <data name="Patch.PleaseSee" xml:space="preserve"><value>Consulte a {0} para obter mais informações.</value></data>
-  <data name="Patch.SupportSection" xml:space="preserve"><value>seção de suporte</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>BAIXANDO</value></data>
   <data name="Patch.StateVerifying" xml:space="preserve"><value>VERIFICANDO</value></data>
   <data name="Patch.StateExtracting" xml:space="preserve"><value>EXTRAINDO</value></data>
@@ -401,45 +399,6 @@
   <data name="Installer.Updating" xml:space="preserve"><value>Atualizando: {0}/{1} arquivos</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Atualização concluída. Finalize o assistente para começar a jogar.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>{game} está pronto para jogar!</value></data>
-  <data name="Launcher.Error.Unknown" xml:space="preserve"><value>Ocorreu um erro desconhecido (código {0}).</value></data>
-  <data name="Launcher.Error.1" xml:space="preserve"><value>Faltando chave do registro.</value></data>
-  <data name="Launcher.Error.2" xml:space="preserve"><value>Nenhum servidor especificado. Por favor, inicie o jogo a partir do site.</value></data>
-  <data name="Launcher.Error.3" xml:space="preserve"><value>Falha na consulta ao servidor (id de sessão inválida ou servidor inacessível).</value></data>
-  <data name="Launcher.Error.4" xml:space="preserve"><value>Hardware incompatível.</value></data>
-  <data name="Launcher.Error.5" xml:space="preserve"><value>URL de servidor inválido no argumento de linha de comando.</value></data>
-  <data name="Launcher.Error.6" xml:space="preserve"><value>Faltando arquivo executável do jogo.</value></data>
-  <data name="Launcher.Error.7" xml:space="preserve"><value>Falha ao iniciar o cliente do jogo.</value></data>
-  <data name="Launcher.Error.8" xml:space="preserve"><value>Falha ao gravar o arquivo torrent.</value></data>
-  <data name="Launcher.Error.9" xml:space="preserve"><value>Falha ao baixar.</value></data>
-  <data name="Launcher.Error.10" xml:space="preserve"><value>Falha ao baixar dados do torrent.</value></data>
-  <data name="Launcher.Error.11" xml:space="preserve"><value>Arquivo .torrent inválido.</value></data>
-  <data name="Launcher.Error.12" xml:space="preserve"><value>Local do arquivo Launcher inválido.</value></data>
-  <data name="Launcher.Error.13" xml:space="preserve"><value>Falha ao extrair arquivo NSIS sfx.</value></data>
-  <data name="Launcher.Error.14" xml:space="preserve"><value>Erro na atualização.</value></data>
-  <data name="Launcher.Error.15" xml:space="preserve"><value>Arquivo de manifesto ausente ou incorreto.</value></data>
-  <data name="Launcher.Error.16" xml:space="preserve"><value>Falha ao carregar o Launcher atualizado.</value></data>
-  <data name="Launcher.Error.17" xml:space="preserve"><value>O Launcher não está respondendo.</value></data>
-  <data name="Launcher.Error.18" xml:space="preserve"><value>Não é possível criar o diretório do jogo.</value></data>
-  <data name="Launcher.Error.19" xml:space="preserve"><value>Não é possível criar o diretório do torrent.</value></data>
-  <data name="Launcher.Error.20" xml:space="preserve"><value>Não é possível criar o diretório de atualização.</value></data>
-  <data name="Launcher.Error.21" xml:space="preserve"><value>Não é possível criar o diretório.</value></data>
-  <data name="Launcher.Error.22" xml:space="preserve"><value>Não é possível copiar arquivos.</value></data>
-  <data name="Launcher.Error.27" xml:space="preserve"><value>Aviso! Não há espaço suficiente em disco.</value></data>
-  <data name="Launcher.Error.35" xml:space="preserve"><value>Não é possível aplicar a atualização, sua instalação atual foi modificada ou corrompida. Baixando o jogo completo em vez disso.</value></data>
-  <data name="Launcher.Error.49" xml:space="preserve"><value>Falha ao criar objeto Direct3D.</value></data>
-  <data name="Launcher.Error.50" xml:space="preserve"><value>Falha ao recuperar o modo de exibição atual.</value></data>
-  <data name="Launcher.Error.51" xml:space="preserve"><value>Não foram encontrados modos de exibição apropriados.</value></data>
-  <data name="Launcher.Error.52" xml:space="preserve"><value>Não é possível determinar os modos de exibição suportados pela placa de vídeo.</value></data>
-  <data name="Launcher.Error.53" xml:space="preserve"><value>Não é possível obter recursos de dispositivo da placa de vídeo.</value></data>
-  <data name="Launcher.Error.16001" xml:space="preserve"><value>Sessão inválida, inicie um novo jogo.</value></data>
-  <data name="Launcher.Error.16002" xml:space="preserve"><value>Não foi possível conectar ao servidor do jogo. Tente novamente.</value></data>
-  <data name="Launcher.Error.16003" xml:space="preserve"><value>Sistema operacional inválido.</value></data>
-  <data name="Launcher.Error.16004" xml:space="preserve"><value>Inicie o jogo a partir do site.</value></data>
-  <data name="Launcher.Error.16005" xml:space="preserve"><value>O jogo travou (vamos investigar).</value></data>
-  <data name="Launcher.Error.16006" xml:space="preserve"><value>O usuário não tem acesso.</value></data>
-  <data name="Launcher.Error.16007" xml:space="preserve"><value>O jogo já está em execução.</value></data>
-  <data name="Launcher.Error.16008" xml:space="preserve"><value>Versão do arquivo de configuração incorreta. Acesse os ajustes e configure novamente.</value></data>
-  <data name="Launcher.Error.16009" xml:space="preserve"><value>A placa de vídeo não oferece suporte a D3DQUERYTYPE_EVENT.</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Aguarde, estamos tentando fazer seu login…</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Olá. Você está iniciando o jogo pela Steam, mas não conseguimos verificar se você tem uma conta. Escolha uma opção abaixo:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Entre abaixo para vincular sua conta à Steam.</value></data>
@@ -1564,6 +1523,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Name.disk" xml:space="preserve"><value>Espaço em disco</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Jogo fechado</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Arquivos da pasta do jogo</value></data>
+  <data name="Check.Name.exe" xml:space="preserve"><value>Arquivo de programa do jogo</value></data>
+  <data name="Check.Name.display" xml:space="preserve"><value>Tela</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impede a inicialização</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A porta {0} está sendo usada por {1}; feche-o e tente novamente.</value></data>
@@ -1684,6 +1645,12 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.Crash" xml:space="preserve"><value>O jogo parou.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Enviar um relatório do problema</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Abrir a Segurança do Windows</value></data>
+  <data name="Exit.Session" xml:space="preserve"><value>O servidor não aceitou este início (sessão inválida). Inicie o jogo de novo a partir daqui. Se acontecer de novo, envie um relatório do problema.</value></data>
+  <data name="Exit.Connect" xml:space="preserve"><value>O jogo não conseguiu se conectar ao servidor. Verifique sua conexão com a internet e inicie de novo. Se acontecer de novo, envie um relatório do problema.</value></data>
+  <data name="Exit.Launch" xml:space="preserve"><value>O jogo não foi iniciado a partir daqui, ou sua conexão não está configurada. Inicie-o a partir daqui, não pelo arquivo do jogo nem pela Steam. Se acontecer de novo, envie um relatório do problema.</value></data>
+  <data name="Exit.Running" xml:space="preserve"><value>Outra cópia do jogo já está em execução. Feche-a e inicie de novo. Se acontecer de novo, envie um relatório do problema.</value></data>
+  <data name="Exit.Settings" xml:space="preserve"><value>O arquivo de configurações gráficas do jogo não está no formato que o jogo espera. Grave-o de novo com o botão abaixo e depois inicie o jogo de novo.</value></data>
+  <data name="Exit.Graphics" xml:space="preserve"><value>O jogo não conseguiu preparar seus gráficos (Direct3D 9). Atualize o driver da placa de vídeo e confirme que o jogo roda na tela principal. Se acontecer de novo, envie um relatório do problema.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo na Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>

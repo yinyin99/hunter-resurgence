@@ -29,6 +29,17 @@ public class LogLockTests
         Assert.True(game.Resumed);
     }
 
+    // #1057: a start Windows refuses is logged with the Windows error (number and text) and the error is kept for the dialog
+    [Fact]
+    public void ARefusedCreateProcessLogsTheWindowsErrorAndKeepsIt()
+    {
+        var log = new GooseCallTests.Lines();
+        GameProcess.StartError = 0;
+        Assert.Null(SuspendedProcess.Create(new System.Diagnostics.ProcessStartInfo(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".exe")), log));
+        Assert.Equal(2, GameProcess.StartError); // ERROR_FILE_NOT_FOUND
+        Assert.Contains(log.Seen, l => l.StartsWith("CreateProcess failed: Windows error 2, "));
+    }
+
     [Theory]
     [InlineData(64)] // the cleanup entry
     [InlineData(68)] // the write entry

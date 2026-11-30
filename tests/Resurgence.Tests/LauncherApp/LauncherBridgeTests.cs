@@ -209,6 +209,28 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // #1057: CreateProcess fails with 740 (ERROR_ELEVATION_REQUIRED) when the exe is set to "Run this program as an administrator": the dialog says so
+    [Theory]
+    [InlineData(740, "Launch.StartElevation")]
+    [InlineData(5, "Launch.StartFailed")]
+    [InlineData(0, "Launch.StartFailed")]
+    public void AFailedStartNamesTheElevationSettingOnlyForWindowsError740(int windowsError, string error)
+    {
+        Assert.Equal(error, LauncherBridge.StartFailure(windowsError));
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var exe = Path.Combine(dir, "client.exe");
+            File.WriteAllText(exe, "");
+            var failing = new LauncherBridge(() => new(dir, exe), Rest, _ => false, _ => { GameProcess.NoteStartError(windowsError, "CreateProcess", null); return null; }, LauncherFakes.Signed, null);
+            Assert.Equal(error, failing.StartGame("srv://x").Error);
+            // the next start does not carry the error over
+            var again = new LauncherBridge(() => new(dir, exe), Rest, _ => false, _ => null, LauncherFakes.Signed, null);
+            Assert.Equal("Launch.StartFailed", again.StartGame("srv://x").Error);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     // one game install on disk for the start tests; Started has what the client was started with
     sealed class Start : IDisposable
     {
@@ -465,7 +487,38 @@ public class LauncherBridgeTests
     [InlineData(0, false, "closed")]
     [InlineData(3221226505, false, "crash")]
     [InlineData(1, true, "crash")]
+    [InlineData(16001, false, "session")]
+    [InlineData(16002, true, "connect")]
+    [InlineData(16003, false, "crash")] // the Windows version check: no advice
+    [InlineData(16004, false, "launch")]
+    [InlineData(16007, true, "running")]
+    [InlineData(16008, false, "settings")]
+    [InlineData(16009, true, "graphics")]
+    [InlineData(16011, false, "graphics")]
+    [InlineData(16005, false, "crash")] // never used by the game
+    [InlineData(12345, false, "crash")]
     public void TheCauseFollowsTheExitCode(long code, bool retried, string cause) => Assert.Equal(cause, LauncherBridge.Cause(unchecked((int)code), retried));
+
+    // #1111: the game's own codes are judged at any run time, any other code only when the game closed right away
+    [Theory]
+    [InlineData(16001, "session")]
+    [InlineData(16002, "connect")]
+    [InlineData(16004, "launch")]
+    [InlineData(16007, "running")]
+    [InlineData(16008, "settings")]
+    [InlineData(16009, "graphics")]
+    [InlineData(16011, "graphics")]
+    [InlineData(16003, null)]
+    [InlineData(16010, null)]
+    [InlineData(12345, null)]
+    public async Task AnOwnExitCodeIsJudgedAfterTheEarlyWindowToo(int code, string? cause)
+    {
+        using var s = new Start();
+        var b = Watching(s, _ => new GameProcess(() => true, () => code), earlyWithin: TimeSpan.Zero);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal((code, false, cause), (exit.ExitCode, exit.Early, exit.Cause));
+    }
 
     // the server's time is the one in the Date header of its answer; this PC's is fixed at 12:00
     static ServerClock ClockOff(TimeSpan pcAhead)
