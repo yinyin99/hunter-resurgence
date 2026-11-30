@@ -7,12 +7,15 @@ namespace Resurgence.Server;
 
 public static class PlayerRows
 {
-    /// <summary>Delete the account's profile rows (items, wallet, skills, profile, statistics, achievements, trophies,
+    /// <summary>The tables <see cref="ClearModel"/> empties.</summary>
+    public static readonly string[] ModelTables = ["items", "purchases", "wallet", "skills", "profile", "statistics", "achievements", "trophies", "lodges", "extras", "loadouts", "missions", "mission_prefs", "challenges"];
+
+    /// <summary>Delete the account's profile rows (<see cref="ModelTables"/>: items, wallet, skills, profile, statistics, achievements, trophies,
     /// lodges, extras, loadouts, missions, challenges) before a restore writes them again. Hunt history (events, expeditions, kills, harvests, photos,
     /// messages, pending) and restore_audit stay, and so do the days of daily missions completed here (the calendar and streak are made again).</summary>
     public static void ClearModel(Db con)
     {
-        foreach (var table in new[] { "items", "purchases", "wallet", "skills", "profile", "statistics", "achievements", "trophies", "lodges", "extras", "loadouts", "missions", "mission_prefs", "challenges" })
+        foreach (var table in ModelTables)
             con.Exec($"DELETE FROM {table} WHERE account_id = $a");
         con.Exec("UPDATE daily_missions SET body = json_object('days', json_extract(body, '$.days')) WHERE account_id = $a");
     }

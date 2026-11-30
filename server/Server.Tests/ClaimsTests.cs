@@ -703,6 +703,8 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         var (fourth, _) = SignedIn("fourth");
         var (fresh, _) = SignedIn("fresh");
         var claims = Make();
+        using (var con = state.Store.Open(first)) PlayerRows.SetWallet(con, "gm", 20000);  // earned here, before the claim
+        var em = ((double)state.Wallet(first)["em"]!).ToString(CultureInfo.InvariantCulture);
         Assert.Equal("restored", claims.Claim(first, "alpha", useOldName: true, confirmOverwrite: false).Kind);
         Directory.CreateDirectory(PhotoDir(first));
         File.WriteAllBytes(Path.Combine(PhotoDir(first), "p.jpg"), [1]);
@@ -722,7 +724,7 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.False(Owns(first, 9001));
         Assert.False(Owns(first, 9101));
         Assert.Equal(Kit(fresh), Kit(first));  // the starting kit, as a new account has it
-        Eq(state.Wallet(fresh), state.Wallet(first));
+        Eq($$"""{"em": {{em}}, "gm": 20000}""", state.Wallet(first));  // a claim never replaced the wallet: what the player earned here stays
         Assert.Equal(Count(fresh, "skills"), Count(first, "skills"));
         foreach (var table in new[] { "trophies", "lodges", "achievements", "extras", "restore_audit", "loadouts" }) Assert.Equal(Count(fresh, table), Count(first, table));
         Assert.Equal(0.0, (double)state.Store.AccountJson(first)["hunterscore"]!);
@@ -769,6 +771,11 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Equal((Count(player, "items"), Count(player, "trophies"), Count(player, "lodges")), (done.Counts["items"], done.Counts["trophies"], done.Counts["lodges"]));
         Assert.Equal((0L, 0L), (done.Counts["restoredIds"], done.Counts["huntsSinceRestore"]));
         Assert.False(done.Counts.ContainsKey("hunts"));
+        foreach (var table in PlayerRows.ModelTables.Where(t => t != "wallet")) Assert.Equal(Count(player, table), done.Counts[table]);  // every table the apply clears is counted
+        Assert.False(done.Counts.ContainsKey("wallet"));  // a claim keeps the wallet: nothing of it goes
+        foreach (var key in new[] { "gallery", "restoredFiles", "friends", "restoreAudit", "uploadResults", "keptZips", "ownBackups", "walletChangesSinceRestore" }) Assert.True(done.Counts.ContainsKey(key), key);
+        Assert.Equal(1L, done.Counts["restoreAudit"]);
+        Assert.Contains("renamed user-", done.Message);  // the new name is shown before it is written
         Assert.Equal(items, Kit(player));
         Assert.Equal("Alpha", state.Store.HandleOf(player));
         Assert.Equal("restored", Make().Of(player)!.State);
@@ -859,6 +866,46 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Contains("wrong zip", Notices(player).Last());
         Assert.Equal(200, Revoke(zip, apply: true, delete: true).Status);
         Assert.Null(state.Store.RestoredBy(zip));
+    }
+
+    [Fact]
+    public void TestRevokingABackupZipResetsTheWalletButAClaimKeepsIt()
+    {
+        var (player, _) = SignedIn("player");
+        var (fresh, _) = SignedIn("fresh");
+        using (var wallet = state.Store.Open(player)) PlayerRows.SetWallet(wallet, "gm", 40000);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        using (var con = state.Store.Open())
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (777, ?, ?)", player, now);
+        using (var mine = state.Store.Open(player))
+            mine.Exec("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, 'abc', 'replace', '')", now);
+        var dry = Revoke(player, apply: false);
+        Assert.Equal((200, 1L, 2L), (dry.Status, dry.Counts["ownBackups"], dry.Counts["wallet"]));  // the zip's wallet (a row each of em and gm) goes
+        Assert.Equal(200, Revoke(player, apply: true).Status);
+        Eq(state.Wallet(fresh), state.Wallet(player));
+    }
+
+    [Fact]
+    public void TestAClaimOverABackupRestoreIsRefusedUnlessForcedAndAWalletChangeCountsAsPlay()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        using (var mine = state.Store.Open(player))
+            mine.Exec("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, 'abc', 'my-account', '')", DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 5);  // a backup restored earlier than the claim
+        var refused = Revoke(player, apply: true);
+        Assert.Equal((409, false), (refused.Status, refused.Applied));
+        Assert.Contains("backup of its own", refused.Message);
+        Assert.True(Owns(player, 9001));
+        Assert.Equal(200, Revoke(player, apply: true, force: true).Status);
+        Assert.False(Owns(player, 9001));
+
+        var (spender, _) = SignedIn("spender");
+        Assert.Equal("restored", Make().Claim(spender, "charlie", true, false).Kind);
+        state.Give(spender, "gm", 5);  // earned after the restore
+        var played = Revoke(spender, apply: false);
+        Assert.Equal(409, played.Status);
+        Assert.True(played.Counts["walletChangesSinceRestore"] >= 1);
+        Assert.Equal(200, Revoke(spender, apply: true, force: true).Status);
     }
 
     [Fact]

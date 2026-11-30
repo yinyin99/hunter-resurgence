@@ -82,6 +82,17 @@ public sealed partial class State
         return new(have, entries);
     }
 
+    /// <summary>The files <see cref="DropRestoredPictures"/> and <see cref="Unpack"/> remove: the restored gallery pictures and their thumbnails, the kill and image files and the imported avatar that exist in the account's folder.</summary>
+    internal long RestoredFiles(Db con, long account)
+    {
+        var dir = AccountPhotos(account);
+        if (!Directory.Exists(dir)) return 0;
+        var names = con.Rows("SELECT file FROM photos WHERE account_id = $a AND saved IS NOT NULL AND file IS NOT NULL").Select(r => (string)r[0]).SelectMany(f => new[] { f, ThumbName(f) }).ToHashSet();
+        names.UnionWith(Directory.EnumerateFiles(dir).Select(f => Path.GetFileName(f)).Where(f => StoredFolders.Any(s => f.StartsWith(s + "_", StringComparison.Ordinal))));
+        names.Add(ImportedAvatar);
+        return names.Count(n => File.Exists(Path.Combine(dir, n)));
+    }
+
     /// <summary>Inside the caller's transaction (an operator's revoke of a restore): delete the account's restored gallery rows. What <see cref="Unpack"/> then removes from disk once the transaction has committed
     /// is the returned value: the restored pictures, the kill and image files and the imported avatar. The photos taken here stay.</summary>
     internal Unpacking DropRestoredPictures(Db con)
