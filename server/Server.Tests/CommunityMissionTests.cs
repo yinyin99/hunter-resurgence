@@ -142,6 +142,29 @@ public class CommunityMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestThePanelDoesNotWaitForAWriterAndAFirstVisitMakesTheMissionRows()
+    {
+        state = New();
+        using (var con = state.Store.Open(B))
+            Assert.Null(con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a"));
+        var first = state.EventPanel(B)!.ToJsonString();  // a first visit writes the mission rows
+        using (var con = state.Store.Open(B))
+            Assert.NotNull(con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a"));
+        using var writer = state.Store.Open();
+        writer.Begin();  // a heartbeat or a harvest holds the write lock for a while
+        try
+        {
+            var read = Task.Run(() => state.EventPanel(B)!.ToJsonString());
+            Assert.True(read.Wait(2000), "the panel waited for the write lock");
+            Assert.Equal(first, read.Result);
+        }
+        finally
+        {
+            writer.Rollback();
+        }
+    }
+
+    [Fact]
     public void TestBeforeTheEventsStartThereIsNoPanel()
     {
         state = New();

@@ -66,6 +66,14 @@ public sealed class Db : IDisposable
         c.ExecuteNonQuery();
     }
 
+    /// <summary>A transaction that only reads (BEGIN, deferred): one snapshot, and it never takes the write lock, so it does not wait for a writer (WAL). A write in it may fail with SQLITE_BUSY: end it with Commit before writing.</summary>
+    public void BeginRead()
+    {
+        if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");
+        Script("BEGIN");
+        inTx = true;
+    }
+
     public void Begin()
     {
         if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");

@@ -78,15 +78,22 @@ public sealed partial class State
     /// without one) and the names of its picture slots `banner` and `background`. <paramref name="site"/> is the website's origin, for the avatars of the campaign's board.</summary>
     public JsonObject? EventPanel(long account, string? lang = null, string site = "") => EventPanelOf(account, lang, site, CampaignStanding);
 
-    JsonObject? EventPanelOf(long account, string? lang, string site, Func<SeasonalEvent, Standing> standing)
+    JsonObject? EventPanelOf(long account, string? lang, string site, Func<SeasonalEvent, Standing> standing, Action<string>? lap = null)
     {
         if (Seasonal is not { } e || !e.Running(Clock()) || !Store.PlaysEvents(account))
             return null;
         lang = MissionTexts.Code(lang);  // the request's language, read once: each text asks for it again
         var content = facts.EventOf(e.Name);
         using var con = Con(account);
-        con.Begin();
-        EnsureMissions(con);
+        lap?.Invoke("open");
+        if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)  // a first visit makes the account's mission rows: the one write
+        {
+            con.Begin();
+            EnsureMissions(con);
+            con.Commit();
+        }
+        con.BeginRead();  // a read: it never waits for a heartbeat or a harvest that holds the write lock (#1156)
+        lap?.Invoke("lock");
         var rows = MissionRows(con);
         var shared = community.Select(c => new JsonObject
         {
@@ -96,6 +103,7 @@ public sealed partial class State
                                     + " WHERE p.event = ? AND a.banned = 0 GROUP BY p.account_id ORDER BY n DESC, a.handle LIMIT 10", e.Name)
             .Select(r => new JsonObject { ["handle"] = (string)r[0], ["count"] = (long)r[1] }).ToList();
         con.Commit();
+        lap?.Invoke("missions");
         var available = Available(rows).Select(m => m.Id).ToHashSet();
         var defs = Arr(G(application, "missions", null)).OfType<JsonObject>().Where(d => TryKey(d["id"], out _)).ToDictionary(d => Py.L(d["id"]));
         var personal = Ids(content?["missions"]).Where(missions.ContainsKey).Select(id =>
@@ -111,13 +119,16 @@ public sealed partial class State
             };
         }).ToList();
         var storeItems = Ids(content?["items"]).Where(items.ContainsKey).Select(id => new JsonObject { ["id"] = id, ["name"] = Py.Str(G(items[id], "name", "")).Split(" (")[0] }).ToList();
+        lap?.Invoke("texts");
+        var campaign = CampaignPanel(account, e, site, standing);
+        lap?.Invoke("campaign");
         return new JsonObject
         {
             ["name"] = e.Name, ["title"] = content?["title"] is JsonValue t && t.TryGetValue<string>(out var title) ? title : e.Name,
             ["start"] = e.Start.ToUnixTimeSeconds(), ["end"] = e.End.ToUnixTimeSeconds(),
             ["community"] = new JsonArray([.. shared]), ["contributors"] = new JsonArray([.. contributors]),
             ["missions"] = new JsonArray([.. personal]), ["items"] = new JsonArray([.. storeItems]),
-            ["campaign"] = CampaignPanel(account, e, site, standing), ["banner"] = $"event-{e.Name}-banner", ["background"] = $"event-{e.Name}-background",
+            ["campaign"] = campaign, ["banner"] = $"event-{e.Name}-banner", ["background"] = $"event-{e.Name}-background",
         };
     }
 }

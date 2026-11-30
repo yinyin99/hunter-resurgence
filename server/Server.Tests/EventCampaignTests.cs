@@ -501,7 +501,7 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
-    public void TestCampaignCheckExitsOneOnADifferenceAndPrintsTheThreePanelTimes()
+    public void TestCampaignCheckExitsOneOnADifferenceAndPrintsThePanelTimes()
     {
         state = New(40);
         Hogs(A, 3);
@@ -512,6 +512,9 @@ public class EventCampaignTests : StateTestBase
         Assert.Contains("with the standing kept", output.ToString());
         Assert.Contains("right after the standing expired", output.ToString());
         Assert.Contains("whole panel answer, from event_counts", output.ToString());
+        Assert.Contains(" accounts, each answered once", output.ToString());  // every account that gets a panel, once, in parts, and again while a writer holds the write lock
+        Assert.Contains("a writer holding the write lock 200 ms of every 250", output.ToString());
+        Assert.Contains("slowest: account", output.ToString());
         using (var con = state.Store.Open())
             con.Exec("UPDATE event_counts SET count = count + 1 WHERE account_id = ?", A);
         output = new StringWriter();

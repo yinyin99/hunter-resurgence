@@ -135,6 +135,36 @@ public sealed partial class State : ICampaignCount
         return (Median(_ => kept), Median(_ => Recount()), Median(CampaignStanding));
     }
 
+    /// <summary>One account's panel answer timed in parts (milliseconds): `Parts` the time of `open` (the connection), `lock` (BEGIN), `missions` (the account's mission rows, the community's progress and the contributors), `texts` (the mission and item texts)
+    /// and `campaign` (the standing and the board), `Total` the whole of <see cref="EventPanel"/> (the median of the runs, `Worst` the slowest run); `Harvests` and `Events` the account's rows in those tables.</summary>
+    public sealed record PanelSample(long Account, double Total, double Worst, Dictionary<string, double> Parts, long Harvests, long Events);
+
+    /// <summary>The whole panel answer, timed in parts, for every account that gets one (the median of <paramref name="runs"/> for each): `admin campaign-check` prints their distribution (#1156).</summary>
+    public List<PanelSample> PanelSurvey(int runs, string site = "")
+    {
+        List<long> ids;
+        using (var all = Store.Open())
+            ids = [.. all.Rows("SELECT id FROM accounts WHERE banned = 0 AND id IS NOT ?", LocalAccount).Select(r => (long)r[0])];
+        var samples = new List<PanelSample>();
+        foreach (var id in ids)
+        {
+            var runsOf = new List<(double Total, Dictionary<string, double> Parts)>();
+            for (var n = 0; n < runs; n++)
+            {
+                var (timer, parts, last) = (System.Diagnostics.Stopwatch.StartNew(), new Dictionary<string, double>(), 0.0);
+                var panel = EventPanelOf(id, null, site, CampaignStanding, part => { var now = timer.Elapsed.TotalMilliseconds; parts[part] = now - last; last = now; });
+                if (panel is null) break;
+                runsOf.Add((timer.Elapsed.TotalMilliseconds, parts));
+            }
+            if (runsOf.Count == 0) continue;
+            double Median(Func<(double Total, Dictionary<string, double> Parts), double> of) => runsOf.Select(of).Order().ElementAt(runsOf.Count / 2);
+            using var con = Con(id);
+            samples.Add(new(id, Median(r => r.Total), runsOf.Max(r => r.Total), runsOf[0].Parts.Keys.ToDictionary(k => k, k => Median(r => r.Parts[k])),
+                            (long)con.Scalar("SELECT COUNT(*) FROM harvests WHERE account_id = $a")!, (long)con.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a")!));
+        }
+        return samples;
+    }
+
     /// <summary>The standing as text, one line per fact: each account's count (those with a hog), the community total, the whole board, each tier and whether it is reached. From `event_counts`, or with
     /// <paramref name="recount"/> from every account's harvests (<see cref="CampaignCounts"/>): the tests and `admin campaign-check` compare the two. Null for no campaign.</summary>
     public List<string>? CampaignLines(bool recount)
