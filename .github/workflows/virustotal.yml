@@ -1,5 +1,5 @@
 name: virustotal
-# After the release workflow succeeds (its last step publishes the release), scans the Setup and the backup zip on VirusTotal and appends the result to the release notes (docs/deploy.md, "VirusTotal scan").
+# After the release workflow succeeds (its last step publishes the release), scans the Setup, the backup zip and, from the update package, the update stub and the launcher exe on VirusTotal and appends the result to the release notes (docs/deploy.md, "VirusTotal scan").
 # A separate workflow, so the publish never waits for or fails on VirusTotal. A release published with the workflow's GITHUB_TOKEN does not fire `release: published`, so this follows the release run (workflow_run). By hand: Actions, virustotal, Run workflow, with the tag.
 # The tag comes from the run, never from a shell line. Without the secret VIRUSTOTAL_API_KEY (a fork) the script ends with a notice.
 on:
@@ -37,5 +37,15 @@ jobs:
         run: |
           mkdir assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets --pattern backup-win-x64.zip --pattern HunterResurgence-win-Setup.exe || echo "::notice::No VirusTotal result: the release files could not be downloaded"
+      # the update package (full): the exes inside it are what the installed launcher runs and what its updates replace (Velopack: the stub is lib/app/<main exe>_ExecutionStub.exe; no name or version is fixed here)
+      - name: Take the update stub and the launcher exe out of the full package
+        if: env.VIRUSTOTAL_API_KEY != ''
+        run: |
+          mkdir -p pkg assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir pkg --pattern '*-full.nupkg' || { echo "::notice::No VirusTotal result for the update stub and the launcher exe: the full package could not be downloaded"; exit 0; }
+          pkg=$(ls pkg/*-full.nupkg | head -n 1)
+          stub=$(unzip -Z1 "$pkg" | grep -m 1 -E '^lib/app/[^/]+_ExecutionStub\.exe$' || true)
+          [ -n "$stub" ] || { echo "::notice::No VirusTotal result for the update stub and the launcher exe: no lib/app/*_ExecutionStub.exe in $(basename "$pkg")"; exit 0; }
+          unzip -j -o "$pkg" "$stub" "${stub%_ExecutionStub.exe}.exe" -d assets || echo "::notice::No VirusTotal result for the update stub and the launcher exe: they could not be extracted from $(basename "$pkg")"
       - run: node .github/scripts/virustotal-notes.mjs assets/*
         if: hashFiles('assets/*') != '' || env.VIRUSTOTAL_API_KEY == ''
