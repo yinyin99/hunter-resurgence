@@ -529,6 +529,95 @@ public sealed record KeyBindings(string ExeSha256, uint Data, uint DataSize, (ui
     }
 }
 
+/// <summary>
+/// In a multiplayer game the game can add a joint of a character's ragdoll (for example when another player faints or dies on the screen) for a body that is not yet in the physics world, because another of the game's threads held the physics world at that moment;
+/// the game then closes with an access violation (a host's game closed twice as his dog carried a bird into a ground blind, a guest's game three seconds after another player fainted).
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points two places of the game at two routines that take 86 bytes of one page of the game's memory.
+/// The first routine is at the start of the "add it now" branch of the game's function that adds a joint to the physics world: it reads the joint's two bodies, and when a body is present and is not in this world it leaves through the exit
+/// the function uses after it has queued an add ("a queued add": it returns nothing and leaves the stack as it found it), without queueing one: the skipped call queues nothing. Otherwise it runs the two instructions the jump replaced and jumps back.
+/// On the route seen in the crash dump (a character's ragdoll enabled while another thread holds the physics world) the joint was also queued behind its bodies, so it still comes in; a joint added at once with nothing queued behind it
+/// (the dog's carry of a bird, if its attachment is put off at the same instant) is dropped: the bird does not hang from the dog for that one carry.
+/// The second routine is the companion: a joint that was not added has no owner, and the "remove it now" branch of the game's function that removes a joint from the physics world crashes on a joint without an owner (for example when the dog drops the bird).
+/// It reads the joint's owner and, when there is none, leaves through the exit that function uses after it has queued a remove ("a queued remove": it answers false and leaves the stack as it found it), without queueing one;
+/// otherwise it runs the two instructions its jump replaced and jumps back. A joint that was not added is therefore not removed either.
+/// Not tried in the game: it narrows the race between the game's threads, it does not close it.
+/// Every value of both is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the start of the "add it now" branch: its 7 bytes (two instructions) are replaced by a jump to the add routine and two filler bytes.</param>
+/// <param name="Back">Offset of the instruction after the two replaced ones, where the add routine jumps back.</param>
+/// <param name="Skip">Offset of the function's exit for a queued add, which the add routine jumps to for a body that is not in this world.</param>
+/// <param name="RemoveSite">Offset of the start of the "remove it now" branch: its 5 bytes (two instructions) are replaced by a jump to the remove routine.</param>
+/// <param name="RemoveBack">Offset of the instruction after the two replaced ones, where the remove routine jumps back.</param>
+/// <param name="RemoveSkip">Offset of the function's exit for a queued remove, which the remove routine jumps to for a joint without an owner.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first is the add function from its start through the add site and the instructions after it, the second is the place that crashes on a body added too early (it shows the island and the joint's owner at +8),
+/// the third is the remove function from its start through the remove site and the instructions after it, the fourth reads the joint's two bodies at +20 and +24, the fifth reads a body's world at +8: the two places the add routine copies.</param>
+public sealed record JointGuard(string ExeSha256, uint Site, uint Back, uint Skip, uint RemoveSite, uint RemoveBack, uint RemoveSkip, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly JointGuard Known = new(LogLock.Known.ExeSha256, Site: 7499078, Back: 7499085, Skip: 7499067, RemoveSite: 7499414, RemoveBack: 7499419, RemoveSkip: 7499400, Checks: [
+        // the function: the world's lock test, the queued add (its exit at 7499067: xor eax, eax and the pops), then the site (the joint to esi, its second body's world to ecx) and the call that follows
+        (7499024, "83 EC 08 53 8B D9 8B 83 84 00 00 00 85 C0 56 57 74 24 8B 44 24 18 8D 4C 24 0C 51 8B CB C6 44 24 10 08 89 44 24 14 E8 A5 A2 FF FF 33 C0 5F 5E 5B 83 C4 08 C2 04 00 8B 74 24 18 8B 4E 0C 8B 11 8B 42 10 FF D0 83 F8"),
+        // the place that crashes: the body's island, and the joint's owner written at +8
+        (7644461, "8B 83 B8 00 00 00 89 46 08 83 40 1C 01"),
+        // the remove function: the world's lock test, the queued remove (its exit at 7499400: the answer false and the pops), then the site (the joint to edi, whose owner the routine reads) and the instructions after it
+        (7499360, "83 EC 08 56 8B F1 83 BE 84 00 00 00 00 74 27 8B 44 24 14 8D 4C 24 04 51 8B CE C6 44 24 08 09 89 44 24 0C E8 58 A1 FF FF 8B 44 24 10 C6 00 00 5E 83 C4 08 C2 08 00 57 8B 7C 24 18 C7 86 84 00 00 00 01 00 00 00"),
+        // the place that reads the joint's two bodies, at +20 and +24
+        (7644336, "8B 46 14 8B 56 18"),
+        // the place that reads a body's world, at +8
+        (7644423, "52 8B 50 08 50 52"),
+    ]);
+
+    /// <summary>The remove routine starts this many bytes into the page, after the add routine (41 bytes) and a filler; <see cref="Size"/> is the whole.</summary>
+    public const int RemoveAt = 64, Size = 86;
+
+    /// <summary>The two routines for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>: the add routine, then the remove routine at <see cref="RemoveAt"/>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // mov esi, [esp+24] (the joint); mov eax, [esi+20] (body A); test eax, eax; jz to body B; cmp [eax+8], ebx (its world against this one, in ebx); jne to the skip jump
+        .. H("8B742418 8B4614 85C0 7405 395808 7514"),
+        // mov eax, [esi+24] (body B); test eax, eax; jz to the instruction replaced; cmp [eax+8], ebx; jne to the skip jump
+        .. H("8B4618 85C0 7405 395808 7508"),
+        // mov ecx, [esi+12] (the second replaced instruction); jmp back after the site
+        .. H("8B4E0C E9"), .. D(unchecked(image + Back - (page + 36))),
+        // the skip jump: jmp the function's exit for a queued add (nothing is queued)
+        .. H("E9"), .. D(unchecked(image + Skip - (page + 41))),
+        // the filler up to the remove routine
+        .. H(string.Concat(Enumerable.Repeat("CC", RemoveAt - 41))),
+        // push edi; mov edi, [esp+24] (the joint; the two replaced instructions); cmp dword [edi+8], 0 (its owner); je to the pop (no owner)
+        .. H("57 8B7C2418 837F0800 7405"),
+        // an owner: jmp back after the replaced instructions
+        .. H("E9"), .. D(unchecked(image + RemoveBack - (page + RemoveAt + 16))),
+        // no owner: pop edi (what the exit expects); jmp the function's exit for a queued remove (nothing is queued)
+        .. H("5F E9"), .. D(unchecked(image + RemoveSkip - (page + Size))),
+    ];
+
+    /// <summary>Checks every place, then writes the routines and points the two sites at them; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routines could not be written";
+        // each site in one write, after the routines: until a write lands no code points at them. The remove site first: it alone changes nothing that works today (a joint without an owner is only there once the add site skips one), and the add site is never there without it
+        if (!game.Write(image + RemoveSite, [.. H("E9"), .. D(unchecked(page + RemoveAt - (image + RemoveSite + 5)))])) return "the remove jump could not be written";
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("9090")]) ? null : "the add jump could not be written, so the guard is not in force; the remove jump is written and changes nothing";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's joint guard is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's joint guard is applied");
+    }
+}
+
 /// <summary>The game started suspended, as the host patch, the log lock and the other patches read and write it: the seam a test replaces with a byte array.</summary>
 public interface ISuspendedGame
 {
@@ -542,7 +631,7 @@ public interface ISuspendedGame
     uint Allocate(int size);
     /// <summary>Lets the game run; false when it fails.</summary>
     bool Resume();
-    /// <summary>Ends the game without letting it run (a game patched in part must never run).</summary>
+    /// <summary>Ends the game without letting it run (a game that is not resumed is never left suspended: a refused host patch, a failed resume or an exception).</summary>
     void Kill();
 }
 
