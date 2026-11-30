@@ -150,7 +150,7 @@ public sealed class Games
             { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"] })],
     };
 
-    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts, ends or its host's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
+    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
     /// file gives no sessions (logged, never a failed start). Returns the number taken back.</summary>
     public int Keep(string path, double now)
     {
@@ -161,7 +161,11 @@ public sealed class Games
             {
                 if (File.Exists(path))
                     foreach (var g in JsonNode.Parse(File.ReadAllText(path))!.AsArray().Select(j => Read(j!, now)).ToList())
+                    {
                         games[g.Id] = g;
+                        foreach (var m in g.Members.Where(m => m.Guid != ""))
+                            owners[m.Guid] = (m.Account, now);  // nobody else claims a restored member's network id before its next heartbeat
+                    }
             }
             catch (Exception ex)  // a damaged file of any shape: the sessions are lost, the server starts
             {
@@ -175,7 +179,7 @@ public sealed class Games
     void Save()
     {
         if (file is null) return;
-        var text = new JsonArray([.. games.Values.OrderBy(g => g.Id).Select(g => (JsonNode?)Dump(g))]).ToJsonString();
+        var text = new JsonArray([.. games.Values.OrderBy(g => g.Id).Select(g => (JsonNode?)Dump(g))]).ToJsonString();  // ponytail: the whole file's text is rebuilt under the lock on every member heartbeat; fine at a few sessions, track a dirty flag if sessions reach the hundreds
         if (text == saved) return;
         saved = text;  // ponytail: a failed write is tried again only when a session changes, not at every heartbeat
         try
@@ -300,7 +304,7 @@ public sealed class Games
             {
                 change(g, me);
                 TakeNatAddress(me, now);
-                Save();
+                Save();  // ponytail: see Save, the whole text is rebuilt on every member heartbeat
             }
         }
     }
