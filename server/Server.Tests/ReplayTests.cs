@@ -386,12 +386,16 @@ public class ReplayTests : IAsyncLifetime
         Assert.Contains("s.src=\"/dist/main.js?t=urls2\"", frame);  // the script rewrite of the same page still applies
         Put("static/app/9.9.8/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>");  // another list of weights: not ours to replace
         Same(("<head><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400\"></head>"u8.ToArray(), "mirror"), await own.SendAsync("GET", "game_web.test", "/static/app/9.9.8/webgui/index.html"));
+        Put("static/app/9.9.7/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css\" /></head>");
+        Assert.Equal("<head><link rel=\"stylesheet\" href=\"/static/leaflet/0.7.1/leaflet.css\" /></head>", Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.7/webgui/index.html")).Body));  // the map's style sheet from this server
+        Put("static/app/9.9.6/webgui/index.html", "<head><link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.2/leaflet.css\" /></head>");  // another version: not ours
+        Assert.Contains("0.7.2", Encoding.UTF8.GetString((await own.SendAsync("GET", "game_web.test", "/static/app/9.9.6/webgui/index.html")).Body));
     }
 
     [Fact]
     public async Task TestTheEmbeddedRobotoFilesAreServedWithTheirLicenceOnTheGameWebHostOnly()
     {
-        foreach (var (path, type, start) in new[] { (GameFonts.Regular, "font/woff2", "wOF2"), (GameFonts.Italic, "font/woff2", "wOF2"), (GameFonts.Licence, "text/plain; charset=utf-8", "Copyright 2011 The Roboto Project Authors") })
+        foreach (var (path, type, start) in new[] { (GameAssets.Regular, "font/woff2", "wOF2"), (GameAssets.Italic, "font/woff2", "wOF2"), (GameAssets.Licence, "text/plain; charset=utf-8", "Copyright 2011 The Roboto Project Authors") })
         {
             var reply = await R("GET", "game_web.test", path);
             Assert.Equal(200, reply.Status);
@@ -401,8 +405,24 @@ public class ReplayTests : IAsyncLifetime
             Assert.StartsWith(start, Encoding.UTF8.GetString(reply.Body));
             Assert.Equal("miss", (await R("GET", "static.test", path)).Source);  // the game web host's own path, not the static host's
         }
-        Assert.True((await R("GET", "game_web.test", GameFonts.Regular)).Body.Length > 20000);
+        Assert.True((await R("GET", "game_web.test", GameAssets.Regular)).Body.Length > 20000);
         Assert.Equal("miss", (await R("GET", "game_web.test", "/static/font/roboto-latin.woff")).Source);  // only the three names
+    }
+
+    [Fact]
+    public async Task TestTheEmbeddedLeafletFilesAreServedWithTheirLicenceOnTheGameWebHostOnly()
+    {
+        foreach (var (path, type, magic) in new[] { (GameAssets.LeafletCss, "text/css", "/* required styles */"), (GameAssets.LeafletFolder + "images/layers.png", "image/png", "\u0089PNG"),
+                                                    (GameAssets.LeafletFolder + "images/layers-2x.png", "image/png", "\u0089PNG"), (GameAssets.LeafletFolder + "LICENSE.txt", "text/plain; charset=utf-8", "Copyright (c) 2010-2013, Vladimir Agafonkin") })
+        {
+            var reply = await R("GET", "game_web.test", path);
+            Assert.Equal(200, reply.Status);
+            Assert.Contains(("Content-Type", type), reply.Headers);
+            Assert.StartsWith(magic, Encoding.Latin1.GetString(reply.Body));
+            Assert.Equal("miss", (await R("GET", "static.test", path)).Source);
+        }
+        Assert.Contains("url(images/layers.png)", Encoding.UTF8.GetString((await R("GET", "game_web.test", GameAssets.LeafletCss)).Body));  // the pictures are asked relative to the style sheet
+        Assert.Equal("miss", (await R("GET", "game_web.test", GameAssets.LeafletFolder + "images/other.png")).Source);
     }
 
     [Fact]

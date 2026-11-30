@@ -31,6 +31,8 @@ Bundled with the server (`server/Server`; NuGet packages, direct and transitive;
 
 The server also embeds Roboto's latin variable fonts, upright and italic (`server/Server/fonts/roboto-latin.woff2`, `roboto-latin-italic.woff2`; Roboto v3, the files Google Fonts served as `fonts.gstatic.com/s/roboto/v51/`), and serves them, with their licence text (`roboto-LICENSE.txt`, the same text as the website's), to the game's in-game pages instead of those pages loading them from Google: SIL Open Font License 1.1, copyright 2011 The Roboto Project Authors.
 
+It embeds Leaflet 0.7.1's style sheet and its two pictures (`server/Server/leaflet/leaflet.css`, `images/layers.png`, `images/layers-2x.png`, byte for byte the files cdnjs served for that version) and serves them, with the licence text (`LICENSE.txt`), to the lodge editor's frame page instead of that page loading them from a public CDN: BSD 2-clause, copyright 2010-2013 Vladimir Agafonkin, 2010-2011 CloudMade.
+
 The punch-through server's image (`server/natpt`) is built from RakNet (commit `44ec8ec` of the public repository, one line of its message numbers changed at build time), copyright Oculus VR, LLC and its contributors, under the BSD 2-clause licence; RakNet's source is cloned during the build and is not in this repository.
 
 The multiplayer list's distance dots use an offline IP database the operator supplies (the server's `geoip_file`; [DB-IP](https://db-ip.com) "IP to City Lite", [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). It is not in this repository, not bundled and not downloaded by the server; the Servers page credits it with the link its licence asks for, and the server reads the MMDB format with its own small reader, so no package is added.

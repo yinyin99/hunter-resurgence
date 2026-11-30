@@ -523,15 +523,17 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         const string CarryFix = "<style>.inventory-bottom .backpack-view-container>.backpack-view{overflow-y:auto}.inventory-bottom .backpack-view-container>.backpack-view>.backpack-slot{align-self:flex-start;min-height:100%}</style>";
         static readonly (string From, string To)[] ClientPageSrc = [("</head>", KeybindingScript + PaintFix + CarryFix + ClientStyle)];
         /// <summary>The in-game page loaded its font from Google Fonts (`css?family=Roboto`: Roboto 400) and the lodge editor's frame page the same family in 300, 400, 500 and 700 and the italic 400, 500 and 700, so the game told Google, and its DNS, that a player is playing (#1132). Each link is replaced by a style naming the server's own copy of the Roboto latin
-        /// variable fonts (<see cref="GameFonts"/>, which holds every weight): the in-game page keeps its one weight, the frame page the range it asked for. The page's two `dns-prefetch` links to Google's hosts are removed. Each page's three (one) texts must be found exactly once, else it keeps its Google links and one warning is logged.</summary>
-        const string RobotoRegular = "<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;src:url(" + GameFonts.Regular + ") format('woff2')}</style>";
-        const string RobotoRange = "<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:300 700;src:url(" + GameFonts.Regular + ") format('woff2')}@font-face{font-family:'Roboto';font-style:italic;font-weight:400 700;src:url(" + GameFonts.Italic + ") format('woff2')}</style>";
+        /// variable fonts (<see cref="GameAssets"/>, which holds every weight): the in-game page keeps its one weight, the frame page the range it asked for. The page's two `dns-prefetch` links to Google's hosts are removed. Each page's three (one) texts must be found exactly once, else it keeps its Google links and one warning is logged.</summary>
+        const string RobotoRegular = "<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;src:url(" + GameAssets.Regular + ") format('woff2')}</style>";
+        const string RobotoRange = "<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:300 700;src:url(" + GameAssets.Regular + ") format('woff2')}@font-face{font-family:'Roboto';font-style:italic;font-weight:400 700;src:url(" + GameAssets.Italic + ") format('woff2')}</style>";
         static readonly (string From, string To)[] ClientFontsSrc =
             [("<link rel=\"dns-prefetch\" href=\"//fonts.googleapis.com\">", ""), ("<link rel=\"dns-prefetch\" href=\"//fonts.gstatic.com\">", ""),
              ("<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>", RobotoRegular)];
         static readonly (string From, string To)[] FrameFontsSrc =
             [("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400,400italic,500,500italic,700,700italic\">", RobotoRange)];
-        static int warnedClientFonts, warnedFrameFonts;
+        /// <summary>The frame page also links Leaflet 0.7.1's style sheet (the map) from a public CDN, `//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css`, a third party that is told a player is in the lodge editor; the server's own copy (<see cref="GameAssets.LeafletCss"/>, with its two pictures beside it) is linked instead, by the same exact replacement, one warning when the link is not found once.</summary>
+        static readonly (string From, string To)[] FrameLeafletSrc = [("<link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css\" />", "<link rel=\"stylesheet\" href=\"" + GameAssets.LeafletCss + "\" />")];
+        static int warnedClientFonts, warnedFrameFonts, warnedFrameLeaflet;
         public static Reply Apply(Req r, Reply reply)
         {
             if (reply.Status != 200 || r.Method != "GET") return reply;
@@ -552,6 +554,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 var text = Encoding.Latin1.GetString(reply.Body);
                 var frame = ReplaceOnce(text, AppFrameSrc, ref warnedFrame, "the lodge editor's script tag") ?? text;
                 frame = ReplaceOnce(frame, FrameFontsSrc, ref warnedFrameFonts, "the lodge editor frame's Google Fonts link") ?? frame;
+                frame = ReplaceOnce(frame, FrameLeafletSrc, ref warnedFrameLeaflet, "the lodge editor frame's Leaflet style sheet link") ?? frame;
                 return frame == text ? reply : NoCache(reply, Encoding.Latin1.GetBytes(frame));
             }
             if (!Script.IsMatch(r.Path)) return reply;
@@ -702,7 +705,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             if (get)
             {
                 if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", "image/png")], File.ReadAllBytes(avatar), "image");
-                if (r.Host == GameWeb && GameFonts.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
+                if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");
                 data = ArchiveFile(Cfg, r.Host, r.Path, exact: false);
