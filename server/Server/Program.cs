@@ -193,7 +193,7 @@ void Admin(string[] a)
     {
         if (AdminApi.ParseRescoreArgs(a[1..]) is not var (name, kill, apply)) { Die(AdminUsage); return; }
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect and no connect sample in the install: nothing to seed the player state from"); return; }
         long? only = null;
         if (name is not null && (only = AdminApi.ResolveAccount(loaded, name)) is null) Die($"no account {name}");
@@ -266,7 +266,7 @@ void Admin(string[] a)
         if (opts.TryGetValue("--species", out sp)) species = long.Parse(sp!, CultureInfo.InvariantCulture);
         if (opts.TryGetValue("--since", out at)) since = DateTimeOffset.Parse(at!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUnixTimeSeconds();
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect and no connect sample in the install: nothing to seed the player state from"); return; }
         long? only = null;
         if (opts.TryGetValue("--account", out var named) && (only = AdminApi.ResolveAccount(loaded, named!)) is null) Die($"no account {named}");
@@ -345,7 +345,7 @@ void Admin(string[] a)
     {
         if (a[1..] is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (a.Length == 3 && (only = AdminApi.ResolveAccount(loaded, a[2])) is null) Die($"no account {a[2]}");
@@ -359,7 +359,7 @@ void Admin(string[] a)
         var rest = a[1..].Where(x => x != "--dry-run").ToArray();
         if (rest is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
@@ -369,7 +369,7 @@ void Admin(string[] a)
     if (a.Length > 0 && a[0] == "referral")
     {
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? Resolve(string name) => AdminApi.ResolveAccount(loaded, name) is { } id && loaded.Store.AccountExists(id) ? id : null;
         switch (a[1..])
@@ -399,7 +399,7 @@ void Admin(string[] a)
     if (a is ["sales"])
     {
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to list the sales of"); return; }
         foreach (var line in loaded.SalesReport()) Console.WriteLine(line);
         return;
@@ -436,7 +436,7 @@ void Admin(string[] a)
     {
         if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to give the prizes from"); return; }
         foreach (var line in loaded.EventPrizes(a.Contains("--apply"))) Console.WriteLine(line);
         return;
@@ -445,7 +445,7 @@ void Admin(string[] a)
     {
         if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         Console.WriteLine(loaded.FixFaces(a.Contains("--apply")));
         return;
@@ -454,7 +454,7 @@ void Admin(string[] a)
     {
         if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         Console.WriteLine(loaded.FixArchiveBodies(a.Contains("--apply")));
         return;
@@ -465,7 +465,7 @@ void Admin(string[] a)
         var rest = a[1..].Where(x => x != "--apply").ToArray();
         if (rest is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
@@ -479,7 +479,7 @@ void Admin(string[] a)
         var rest = a[1..].Where(x => x != "--apply").ToArray();
         if (rest is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
@@ -492,7 +492,7 @@ void Admin(string[] a)
         var rest = a[1..].Where(x => x != "--apply").ToArray();
         if (rest is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
@@ -541,7 +541,7 @@ void Admin(string[] a)
         var rest = a[1..].Where(x => x != "--apply").ToArray();
         if (rest is not ([] or ["--account", _])) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
@@ -552,7 +552,7 @@ void Admin(string[] a)
     {
         if (a[1..].Any(x => x != "--apply")) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         foreach (var line in loaded.MoveMpHarvests(a.Contains("--apply"))) Console.WriteLine(line);
         return;
@@ -561,7 +561,7 @@ void Admin(string[] a)
     {
         if (a[1..] is not ([] or ["--account", _])) Die(AdminUsage);
         if (!File.Exists(Path.Combine(settings.DataDir, "state.db"))) { Die($"no state.db in {settings.DataDir}: nothing to check"); return; }
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, readOnly: true);  // the named animals' ids are worked out in memory: named_animals.json is not written
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, readOnly: true, upkeep: false);  // the named animals' ids are worked out in memory: named_animals.json is not written
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (a.Length == 3 && (only = AdminApi.ResolveAccount(loaded, a[2])) is null) Die($"no account {a[2]}");
@@ -581,7 +581,7 @@ void Admin(string[] a)
             else if (a[i] == "--account" && i + 1 < a.Length) whom = a[++i];
             else Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (whom != null && (only = AdminApi.ResolveAccount(loaded, whom)) is null) Die($"no account {whom}");
@@ -602,7 +602,7 @@ void Admin(string[] a)
             }
             else Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (whom != null && (only = AdminApi.ResolveAccount(loaded, whom)) is null) Die($"no account {whom}");
@@ -614,7 +614,7 @@ void Admin(string[] a)
         if (AdminMessages.ParseSend(a[1..]) is not var (whom, all, yes, text)) { Die(AdminUsage); return; }
         if (AdminMessages.Refuse(text) is { } why) { Die(why); return; }
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (!all && (only = AdminApi.ResolveAccount(loaded, whom)) is null) { Die($"no account {whom}"); return; }
@@ -632,7 +632,7 @@ void Admin(string[] a)
     {
         if (AdminMessages.ParseList(a[1..]) is not var (whom, sentLog)) { Die(AdminUsage); return; }
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         long? only = null;
         if (whom is not null && (only = AdminApi.ResolveAccount(loaded, whom)) is null) { Die($"no account {whom}"); return; }
@@ -670,7 +670,7 @@ void Admin(string[] a)
     {
         if (AdminApi.ParseRevokeArgs(a[1..]) is not var (target, delete, force, apply, reason)) { Die($"admin revoke: no account, an unknown or repeated option, or a reason of more than {AdminApi.MaxReason} characters.\n{AdminUsage}"); return; }
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         if (AdminApi.ResolveAccount(loaded, target) is not { } id) { Die($"no account {target}"); return; }
         var done = OpenClaims(loaded).Revoke(id, delete, force, apply, reason, new Uploads(loaded, settings.DataDir));
@@ -683,7 +683,7 @@ void Admin(string[] a)
     {
         if (a.Length < 2) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         var (done, _, error) = AdminApi.Ban(loaded, a[1], string.Join(' ', a[2..]));
         if (done is null) Die(error!);
@@ -694,7 +694,7 @@ void Admin(string[] a)
     {
         if (a.Length != 2) Die(AdminUsage);
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         var (done, _, error) = AdminApi.Unban(loaded, a[1]);
         if (done is null) Die(error!);
@@ -711,7 +711,7 @@ void Admin(string[] a)
             : !double.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out amount))
         Die(AdminUsage);
     Directory.CreateDirectory(settings.DataDir);
-    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
     if (state == null) { Die("no recorded connect and no connect sample in the install: nothing to seed the player state from"); return; }
     var account = AdminApi.ResolveAccount(state, who);
     if (account is null) Die($"no account {who}");
@@ -736,7 +736,7 @@ void Import(string[] a)
     if (a is ["pictures", var zip, "--account", var who] && long.TryParse(who, out var target) && target > 0)
     {
         Directory.CreateDirectory(settings.DataDir);
-        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         try
         {
@@ -752,7 +752,7 @@ void Import(string[] a)
         Die(ImportUsage);
     if (a.Length == 4) account = long.Parse(a[3]);
     Directory.CreateDirectory(settings.DataDir);
-    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
     if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
     if (account is null && (bool?)settings.Cfg["offline_mode"] != false)
         account = state.LocalAccount;  // a local server has one account, the one the client connects as
@@ -791,7 +791,7 @@ void Review(string[] a)
     if (a is ["reject", var r, .. var rest] && Id(r)) reason = string.Join(' ', rest);
     else if (!(a is ["list"] || (a is ["approve", var n, .. var opt] && opt is [] or ["--keep-handle"] && Id(n)))) Die(ReviewUsage);
     Directory.CreateDirectory(settings.DataDir);
-    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
     if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
     var uploads = new Uploads(state, settings.DataDir) { Pictures = PictureLinks.FromCfg(settings.Cfg) };
     var claims = OpenClaims(state);
@@ -862,7 +862,7 @@ void ClaimCommand(string[] a)
     var keep = a is [_, _, "--keep-handle"];
     if (!(a.Length == 2 || keep)) Die(ClaimUsage);
     Directory.CreateDirectory(settings.DataDir);
-    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
     if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
     var account = AdminApi.ResolveAccount(state, a[0]);
     if (account is null) Die($"no account {a[0]}");
@@ -1035,7 +1035,7 @@ void ReviewReports(string[] a)
 {
     if (!(a is ["reports"] or ["reports", _, _] or ["diagnostics", _])) Die(ReviewUsage);
     Directory.CreateDirectory(settings.DataDir);
-    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
     if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
     var reports = new ProblemReports(state, settings.DataDir);
     switch (a)

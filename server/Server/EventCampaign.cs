@@ -231,7 +231,7 @@ public sealed partial class State : ICampaignCount
         foreach (var n in counts.Where(n => n.Plays && n.Count >= c.Qualify).OrderBy(n => n.Account))
         {
             using var con = Con(n.Account);
-            con.Begin();
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (con.Scalar("SELECT 1 FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is not null)
                 continue;
             if (!apply)

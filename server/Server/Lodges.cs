@@ -224,7 +224,7 @@ public sealed partial class State
             try
             {
                 using var con = Con(account);
-                con.Begin();
+                con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
                 var added = false;
                 if (con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path = ?", LodgeContentsExtra) is not string body || JsonNode.Parse(body) is not JsonObject saved) continue;
                 var contents = saved.Where(kv => long.TryParse(kv.Key, out _) && kv.Value is JsonObject).ToLookup(kv => long.Parse(kv.Key), kv => (JsonObject)kv.Value!);
@@ -233,7 +233,8 @@ public sealed partial class State
                 {
                     var (id, number) = ((string)r[0], (long)r[1]);
                     if (!held.Add(number) || contents[number].FirstOrDefault() is not { } lodge) continue;
-                    PlayerRows.AddLodge(con, LodgeOne, id, lodge.DeepClone());
+                    if (apply)
+                        PlayerRows.AddLodge(con, LodgeOne, id, lodge.DeepClone());
                     added = true;
                     var slots = ((lodge["animal_slots"] as JsonArray)?.Count ?? 0) + ((lodge["weapon_slots"] as JsonArray)?.Count ?? 0);
                     lines.Add($"account {account} lodge {number}: {(apply ? "added" : "would add")}, {slots} slots");

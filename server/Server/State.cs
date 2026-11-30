@@ -844,7 +844,7 @@ public sealed partial class State
     public State(string dbPath, byte[] connectBody, string baseUrl, string iconUrl, JsonObject application, JsonObject locale,
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
                  Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
-                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true)
+                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
@@ -933,8 +933,9 @@ public sealed partial class State
                 if (named.Add(Py.L(i["id"])))
                     names.Add(new JsonObject { ["define"] = C(i["define"]), ["item_id"] = C(i["id"]), ["name"] = C(i["name"]), ["variationName"] = C(i["variationname"]) });
         }
-        Store = new Store(dbPath, this);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
-        Store.PurgeExpired();
+        Store = new Store(dbPath, this, upkeep);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
+        if (upkeep)
+            Store.PurgeExpired();
         var local = connect["account"] as JsonObject ?? new JsonObject();
         LocalAccount = Py.L(G(local, "user_id", 1));
         Boards = new(Store, LocalAccount);
@@ -942,11 +943,13 @@ public sealed partial class State
             Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
         // its first start after the ban is lifted)
+        // `upkeep` false (an admin command, #1199): the passes of the server's start that write (this one, the expired rows above, the hunterscores below, the store's data passes) are left to `serve`, which
+        // holds the write lock a player's request waits for only in short transactions; the command opens the database and writes only what it was asked to
         List<long> ids;
         var kit = this.facts.StartVersion();  // the field: the parameter may be null
         using (var all = Store.Open())
         {
-            foreach (var id in all.Rows("SELECT id FROM accounts WHERE start_kit < ? AND banned = 0 ORDER BY id", kit).Select(r => (long)r[0]).ToList())
+            foreach (var id in upkeep ? all.Rows("SELECT id FROM accounts WHERE start_kit < ? AND banned = 0 ORDER BY id", kit).Select(r => (long)r[0]).ToList() : [])
                 using (var con = Store.Open(id))
                 {
                     con.Begin();
@@ -961,9 +964,10 @@ public sealed partial class State
         }
         // every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also
         // after a server update
-        foreach (var id in ids)
-            using (var con = Store.Open(id))
-                UpdateHunterscore(con, id);
+        if (upkeep)
+            foreach (var id in ids)
+                using (var con = Store.Open(id))
+                    UpdateHunterscore(con, id);
     }
 
     /// <summary>The start's `account`: the template of every new account. Never the recorded one when there is a start.</summary>
@@ -2176,7 +2180,7 @@ public sealed partial class State
         foreach (var id in ids)
         {
             using var con = Con(id);
-            con.Begin();
+            con.Begin(!dryRun);  // a dry run only reads: it never holds the write lock (#1199)
             int paid = 0;
             long gms = 0;
             var changed = new List<RescoredHarvest>();
@@ -2660,7 +2664,7 @@ public sealed partial class State
         foreach (var account in only is { } one ? [one] : Store.AccountIds())
         {
             using var con = Con(account);
-            con.Begin();
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             var misfits = Misfits(con);
             foreach (var (guid, ammo, weapon, slot) in misfits)
                 lines.Add($"account {account} slot {slot}: weapon {weapon} ({ItemName(weapon)}), ammunition {ammo} ({ItemName(ammo)}) stack {guid}: {(apply ? "moved" : "would move")} to the lodge");

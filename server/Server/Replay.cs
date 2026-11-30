@@ -318,8 +318,8 @@ public static class Replay
     /// install and the facts file give (Install, Facts): the connect reply, the application catalogue, the locale
     /// labels, the texture names and the populations of every reserve. The avatar list and the player's skill list come from
     /// recordings only (without them: fresh skills). The recorded Application/discounts is not read: the store's sales are the operator's (`store_sales`). Null when there is neither a recorded connect nor a
-    /// connect sample in the install.</summary>
-    public static State? LoadState(JsonObject cfg, HarTable table, string workDir, TextWriter? log = null, bool readOnly = false)
+    /// connect sample in the install. `upkeep` false (an admin command): the start's writing passes are left out (<see cref="State"/>), so the command never holds the write lock the running server's players wait for (#1199).</summary>
+    public static State? LoadState(JsonObject cfg, HarTable table, string workDir, TextWriter? log = null, bool readOnly = false, bool upkeep = true)
     {
         NewBuild.Alias(table, cfg);
         var e = table.Entries;
@@ -381,7 +381,7 @@ public static class Replay
             avatars: avatars is not null ? JsonNode.Parse(avatars.Body) as JsonArray : null,
             challenges: challenges is not null ? JsonNode.Parse(challenges.Body) as JsonArray : null,
             seasonal: SeasonalEvent.Parse(cfg["event"]), missionRules: File.Exists(missionRules) ? State.ReadMissionRules(missionRules) : null,
-            spawnNamedAnimals: (bool?)cfg["spawn_named_animals"] ?? false, writeNamedAnimals: !readOnly)
+            spawnNamedAnimals: (bool?)cfg["spawn_named_animals"] ?? false, writeNamedAnimals: !readOnly, upkeep: upkeep)
         {
             Texts = cfg["mission_texts_dir"] is JsonValue texts ? MissionTexts.Load((string)texts!, log) : MissionTexts.None,
             CommunityDivisor = cfg["event_community_divisor"] is { } divisor ? (int)Py.L(divisor) : 20, AllLicenses = (bool?)cfg["all_licenses"] ?? false,
@@ -394,6 +394,8 @@ public static class Replay
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
+        if (!upkeep)
+            return state;
         state.MigratePhotoNames();  // every server: a photo stored under its old, guessable name gets its token name
         if (!offline) { state.MigrateAvatars(); state.MigrateAvatarGenders(); state.MigrateListedAvatarUrls(); }  // a community server: the pictures its accounts imported before the avatars were served
         return state;

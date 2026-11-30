@@ -103,11 +103,23 @@ public sealed partial class State
         long objectives = 0, completed = 0, gm = 0, em = 0, touched = 0;
         foreach (var account in accounts)
         {
-            using var con = Con(account);
-            con.Begin();
             var report = new List<(long Mission, List<long> Objectives, bool Completes)>();
-            ConfirmAccount(con, report);
-            con.Rollback();
+            for (var attempt = 1; ; attempt++)
+            {
+                using var con = Con(account);
+                con.BeginRead();  // what the start would write is written in this transaction and rolled back: the write lock is held only from the first of those writes (#1199), not while the account is judged
+                report.Clear();
+                try
+                {
+                    ConfirmAccount(con, report);
+                    con.Rollback();
+                    break;
+                }
+                catch (Microsoft.Data.Sqlite.SqliteException e) when (e.SqliteErrorCode == 5 && attempt < 5)  // the snapshot is stale: a player's write committed since this read began; judge the account again
+                {
+                    Thread.Sleep(50 * attempt);
+                }
+            }
             if (report.Count == 0)
                 continue;
             touched++;
@@ -185,7 +197,7 @@ public sealed partial class State
         foreach (var account in accounts)
         {
             using var con = Con(account);
-            con.Begin();
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             var (reopened, activated, kept) = RollbackAccount(con, apply);
             notUnderstood += kept;
             if (reopened.Count == 0)
