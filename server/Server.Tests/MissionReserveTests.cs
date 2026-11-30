@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Resurgence.Server;
+using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
@@ -95,7 +96,10 @@ public class MissionReserveTests : MissionTestBase
     public void TestAHuntWithNoRecordedReserveMeetsNoObjectiveOfAMissionThatListsReserves()
     {
         state = New("no-hunt.db", Catalogue(["Harvest a Test Deer", "Spot a Test Deer"], ", \"reserves\": [2]"));
-        ActivateAll();  // no launch: the events happen in a hunt that has no reserve
+        ActivateAll();  // no launch: the connect opens a hunt with no reserve, the events happen in it
+        state.ConnectReply(ME);
+        using (var con = state.Store.Open(ME))
+            Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM expeditions WHERE account_id = $a AND end_ts IS NULL AND reserve IS NULL"));
         Hb(Shot(1));
         Hb(Spot(2));
         Assert.Equal("", Completed());
