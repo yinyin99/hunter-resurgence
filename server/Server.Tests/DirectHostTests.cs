@@ -72,8 +72,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    /// <summary>A reply as written; Robots: the values of its `X-Robots-Tag`, kept apart from the headers (only a direct reply has it, so the comparisons leave it out).</summary>
-    sealed record Got(int Status, List<(string Name, string Value)> Headers, byte[] Body, string[] Robots)
+    /// <summary>A reply as written; Robots: the values of its `X-Robots-Tag` and NoTransform: whether its `Cache-Control` has `no-transform` (HTML replies of the direct host only), both kept apart from the headers so the comparisons leave them out.</summary>
+    sealed record Got(int Status, List<(string Name, string Value)> Headers, byte[] Body, string[] Robots, bool NoTransform)
     {
         public bool Binary => Headers.Any(h => h.Name == "Content-Type" && (h.Value.StartsWith("image/", StringComparison.Ordinal) || h.Value == "application/octet-stream"));
         public string Text => Encoding.Latin1.GetString(Body);
@@ -95,8 +95,14 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         if (response.StatusCode != HttpStatusCode.NoContent && method != "HEAD")
             Assert.Equal(bytes.Length, response.Content.Headers.ContentLength);
         List<(string Name, string Value)> all = [.. response.Headers.Concat(response.Content.Headers).Where(h => h.Key != "Date").SelectMany(h => h.Value.Select(v => (h.Key, v)))];
-        return new((int)response.StatusCode, [.. all.Where(h => h.Name != "X-Robots-Tag")], bytes, [.. all.Where(h => h.Name == "X-Robots-Tag").Select(h => h.Value)]);
+        var noTransform = all.Any(h => IsNoTransform(h));
+        return new((int)response.StatusCode, [.. all.Where(h => h.Name != "X-Robots-Tag").Select(h => h.Name == "Cache-Control" ? (h.Name, WithoutNoTransform(h.Value)) : h).Where(h => h.Item2.Length > 0)], bytes, [.. all.Where(h => h.Name == "X-Robots-Tag").Select(h => h.Value)], noTransform);
     }
+
+    static bool IsNoTransform((string Name, string Value) h) => h.Name == "Cache-Control" && h.Value.Split(',').Any(d => d.Trim() == DirectHost.NoTransform);
+
+    /// <summary>A `Cache-Control` value without its `no-transform` (empty when that was all).</summary>
+    static string WithoutNoTransform(string value) => string.Join(", ", value.Split(',').Select(d => d.Trim()).Where(d => d != DirectHost.NoTransform));
 
     Task<Got> Fetch(string host, string method, string path, IEnumerable<(string, string)>? headers = null, byte[]? body = null) => Fetch(server, host, method, path, headers, body);
 
@@ -123,6 +129,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.Equal(canonical.Status, direct.Status);
         Assert.Empty(canonical.Robots);
         Assert.Equal([DirectHost.NoIndex], direct.Robots);
+        Assert.False(canonical.NoTransform);
+        Assert.Equal(direct.Headers.Any(h => h.Name == "Content-Type" && h.Value.StartsWith("text/html", StringComparison.Ordinal)), direct.NoTransform);  // an HTML reply is marked, no other
         Assert.DoesNotContain(Direct, canonical.All, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(Canonical, Bare(direct.All), StringComparison.OrdinalIgnoreCase);
         if (names) Assert.Contains(Canonical, canonical.All, StringComparison.Ordinal);  // there was something to rewrite
@@ -472,5 +480,40 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         File.WriteAllBytes(empty, []);
         Assert.ThrowsAny<Exception>(() => CheckHosts.Run(game, empty, [], new StringWriter()));  // read-only: no table is read, none is made
         Assert.Equal(0, new FileInfo(empty).Length);
+    }
+
+    /// <summary>Cloudflare injects its bot-detection script into HTML replies that lack `Cache-Control: no-transform` (#1132; docs/server.md#the-game-without-the-player-kit): an HTML reply of the direct host has it, added to the reply's own `Cache-Control` or alone, once.</summary>
+    [Theory]
+    [InlineData(null, "no-transform")]
+    [InlineData("", "no-transform")]
+    [InlineData("no-cache", "no-cache, no-transform")]
+    [InlineData("public, max-age=60", "public, max-age=60, no-transform")]
+    [InlineData("no-cache, no-transform", "no-cache, no-transform")]
+    [InlineData("No-Transform, max-age=0", "No-Transform, max-age=0")]
+    public void TestAnHtmlReplyGetsNoTransformOnce(string? have, string want)
+    {
+        List<(string Name, string Value)> headers = [("Content-Type", "TEXT/HTML; charset=utf-8"), ("ETag", "\"1\"")];
+        if (have is not null) headers.Add(("Cache-Control", have));
+        var reply = new DirectHost(Canonical, Direct).Rewrite(new Reply(200, headers, "<p>hi</p>"u8.ToArray(), "mirror"));
+        Assert.Equal([want], reply.Headers.Where(h => h.Name == "Cache-Control").Select(h => h.Value));
+        Assert.Contains(("ETag", "\"1\""), reply.Headers);  // no other header is touched
+        Assert.Equal("<p>hi</p>"u8.ToArray(), reply.Body);
+    }
+
+    [Fact]
+    public async Task TestOnlyHtmlRepliesOfTheDirectHostCarryNoTransform()
+    {
+        Directory.CreateDirectory(Path.Combine(tmp, "mirror", Canonical, "content"));
+        File.WriteAllText(Path.Combine(tmp, "mirror", Canonical, "content", "plain.html"), "<html><body>x</body></html>");
+        var page = await Fetch(Direct, "GET", "/client");  // the in-game page has a Cache-Control of its own, kept
+        Assert.True(page.NoTransform);
+        Assert.Contains(("Cache-Control", "no-cache"), page.Headers);
+        var plain = await Fetch(Direct, "GET", "/content/plain.html");  // none: the directive alone
+        Assert.True(plain.NoTransform);
+        Assert.DoesNotContain(plain.Headers, h => h.Name == "Cache-Control");
+        Assert.Equal([DirectHost.NoIndex], plain.Robots);
+        Assert.False((await Fetch(Canonical, "GET", "/content/plain.html")).NoTransform);  // the canonical host's reply is as it was
+        foreach (var path in new[] { "/static/app/1.0/client.js", "/manifest.webmanifest", "/content/recorded.json", "/content/pictures/deer.png", "/robots.txt", "/store", "/stats/game" })
+            Assert.False((await Fetch(Direct, "GET", path)).NoTransform, path);  // scripts, JSON, pictures, the redirect and robots.txt are no HTML
     }
 }
