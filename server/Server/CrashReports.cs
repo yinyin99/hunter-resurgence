@@ -12,6 +12,8 @@ public static class CrashReports
     public const int KeepDays = 30;
     /// <summary>telemetry.jsonl is cut to its newest lines under this size when the server starts (<see cref="TrimTelemetry"/>).</summary>
     public const long TelemetryCap = 32L << 20;
+    /// <summary>The largest crash host request read (the sink is open to anyone): a larger one is 413, never read. What is kept is small text; a dump or a large attachment is dropped anyway.</summary>
+    public const long MaxBodyBytes = 1L << 20;
     const int PerAccount = 200, MaxFrames = 8, MaxText = 300, MaxItems = 8;
 
     sealed record Image(ulong Start, ulong Size, string Name);

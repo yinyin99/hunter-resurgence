@@ -206,7 +206,8 @@ public class CrashReportTests : StateTestBase, IAsyncLifetime
     [Theory]
     [InlineData("play.test")]
     [InlineData("play.test:443")]  // the port is not part of the name
-    public async Task TestTheDirectHostsEnvelopesAreTheCrashHostsWithOrWithoutThePort(string host)
+    [InlineData("game_web.test")]  // the kit's forwarded game web host takes the same path
+    public async Task TestTheDirectOrGameWebHostsEnvelopesAreTheCrashHosts(string host)
     {
         var reply = await server.SendAsync("POST", host, "/api/34/envelope/?sentry_key=0", [], Envelope(("event", Event("e0000001", "fatal", player))));
         Assert.Equal((204, "sink"), (reply.Status, reply.Source));
@@ -224,10 +225,24 @@ public class CrashReportTests : StateTestBase, IAsyncLifetime
     [InlineData("POST", "/API/34/envelope/")]
     [InlineData("GET", "/api/34/envelope/")]
     [InlineData("PUT", "/api/34/envelope/")]
-    public async Task TestAnyOtherPathOrMethodOnTheDirectHostIsNotTheSinks(string method, string path)
+    public async Task TestAnyOtherPathOrMethodOnTheDirectHostIsNotTheSink(string method, string path)
     {
         var reply = await server.SendAsync(method, "play.test", path, [], Envelope(("event", Event("e0000001", "fatal", player))));
         Assert.NotEqual("sink", reply.Source);
+        Assert.Empty(Rows(player));
+    }
+
+    [Theory]
+    [InlineData("play.test", false)]
+    [InlineData("play.test", true)]  // chunked: no length to check, cut while read
+    [InlineData("crash.test", false)]
+    public async Task TestAnEnvelopeOverTheSinksCapIs413AndNotKept(string host, bool chunked)
+    {
+        byte[] body = [.. Envelope(("event", Event("e0000001", "fatal", player))), .. Enumerable.Repeat((byte)'x', (int)CrashReports.MaxBodyBytes)];
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"http://{host}/api/34/envelope/") { Content = new ByteArrayContent(body) };
+        request.Headers.TransferEncodingChunked = chunked;
+        using var response = await server.Http.SendAsync(request);
+        Assert.Equal(413, (int)response.StatusCode);
         Assert.Empty(Rows(player));
     }
 
