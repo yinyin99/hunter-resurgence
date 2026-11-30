@@ -1,5 +1,6 @@
 // Lodge edits and trophy visibility (community server): the lodge rows a restore wrote or a store purchase made, edited in place, and the
 // lodge reads of any account. A lodge exists when its rows do; a restore brings its own and the store item of a lodge type adds one (<see cref="GrantLodge"/>).
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -192,6 +193,8 @@ public sealed partial class State
     static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] SlotFields =
         [("name", Text), ("animal_slots", v => Slots(v, AnimalSlotKeys)), ("weapon_slots", v => Slots(v, WeaponSlotKeys))];
 
+    static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] GameSaveFields = [SlotFields[1], SlotFields[2]];
+
     static readonly (string Key, Func<JsonNode?, JsonNode?> Check)[] SettingFields =
         [("name", Text), ("locked", v => Is(v, JsonValueKind.True, JsonValueKind.False)), ("style_id", v => v is null ? null : Is(v, JsonValueKind.Number))];  // no style: null
 
@@ -345,6 +348,28 @@ public sealed partial class State
 
     /// <summary>`PUT lodges/<id>`: the slots (and name) of the account's lodge. 200; 400 for a body that is not as sent; 404 for a lodge the account has not.</summary>
     public int SaveLodge(long account, long id, byte[] body) => EditLodge(account, id, body, SlotFields);
+
+    /// <summary>`POST lodges/<id>` of the game, on leaving a lodge or opening the editor. The game sends JSON `{name, style_id, animal_slots?, weapon_slots?}` of the lodge as it has it (an array only when it holds
+    /// something), and the game web host's rewrite (<see cref="NewBuild.Rewrite"/>) hands it over as a form: each key a field, an array its JSON text. Only the slots are stored, as <see cref="SaveLodge"/> stores them: they carry
+    /// the pose and rotation the player set in the lodge, which only the game knows (the editor sends the pose it loaded, and 0 for a trophy it places). `name` and `style_id` are what the game read when it loaded the lodge,
+    /// so taking them would undo a rename or a style saved since (#604). A body with no slots changes nothing. Statuses as <see cref="SaveLodge"/>.</summary>
+    public int SaveLodgeOfGame(long account, long id, byte[] body)
+    {
+        if (body is [(byte)'{', ..]) return EditLodge(account, id, body, GameSaveFields);  // the rewrite leaves a body without a length as the game sent it, JSON
+        var form = Py.ParseQs(Encoding.UTF8.GetString(body));
+        var sent = new JsonObject();
+        try
+        {
+            foreach (var (key, _) in GameSaveFields)
+                if (form.TryGetValue(key, out var text))
+                    sent[key] = JsonNode.Parse(text[0]);
+        }
+        catch (JsonException)
+        {
+            return 400;
+        }
+        return EditLodge(account, id, Encoding.UTF8.GetBytes(sent.ToJsonString()), GameSaveFields);
+    }
 
     /// <summary>`PUT lodges/<id>/settings`: name, `locked` (hides the lodge from other players, in the game) and `style_id`. Statuses as <see cref="SaveLodge"/>.</summary>
     public int SaveLodgeSettings(long account, long id, byte[] body) => EditLodge(account, id, body, SettingFields);
