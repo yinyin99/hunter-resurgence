@@ -166,8 +166,9 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         var headers = sent.Headers;
         var transfer = headers.TransferEncoding.Count > 0 ? headers.TransferEncoding.ToString() : sent.ContentLength is { } n ? $"content-length {n}" : "none";
         var tail = $" {reply.Body.Length} bytes, type {sent.ContentType ?? "none"}, encoding {(headers.ContentEncoding.Count > 0 ? headers.ContentEncoding.ToString() : "none")}, transfer {transfer}, {elapsed?.TotalMilliseconds:0} ms";
+        var line = Line(r, reply, tail, (cut is null ? "" : ", " + cut) + ", " + Shape(reply.Body));  // the JSON parse of the whole body stays outside the lock
         lock (gate)
-            Console.WriteLine(Line(r, reply, tail, (cut is null ? "" : ", " + cut) + ", " + Shape(reply.Body)));
+            Console.WriteLine(line);
     }
 
     /// <summary>A connect that threw before it had a reply: the game gets Kestrel's empty 500, a status it ends its start on (16002). Kestrel prints the exception on the same console; this line adds the host, the path and the duration.</summary>
