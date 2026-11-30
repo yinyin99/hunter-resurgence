@@ -80,6 +80,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public Result StartGame(string url)
     {
         log.LogInformation("start game {Url}", url);
+        if (mock == "start:elevation") return Result.Fail("Launch.StartElevation"); // Windows refused the start with error 740
         // as the launcher: the game and the running game keep their older keys, version, files and setup say the check's text
         if (Checks().FirstOrDefault(c => c.Level == "block") is { } blocked)
             return Result.Fail(blocked.Id switch { "game" => "Launch.NoGame", "running" => "Launch.AlreadyRunning", _ => blocked.Text });

@@ -361,4 +361,14 @@ public sealed class GameExitTests : UiContext
         Assert.Contains(text, cut.Find(".message").TextContent);
         Assert.Equal(firstButton, cut.Find(".actions .btn").Id);
     }
+
+    // #1057: a start Windows refuses with error 740 tells the player to untick the exe's administrator setting
+    [Fact]
+    public void TheElevationStartFailureTellsToUntickRunAsAdministrator()
+    {
+        Use(null);
+        var text = System.Net.WebUtility.HtmlDecode(Render<StartFailedDialog>(p => p.Add(a => a.Error, "Launch.StartElevation")).Markup);
+        Assert.Contains("untick \"Run this program as an administrator\"", text);
+        Assert.Contains("\"Change settings for all users\"", text);
+    }
 }

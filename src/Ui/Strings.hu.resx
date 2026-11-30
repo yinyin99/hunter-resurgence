@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>A játékot nem sikerült bezárni. Fejezd be a Feladatkezelőben (Részletek lap), majd indítsd újra.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>A játék nem található. Ellenőrizd a mappáját a beállításokban.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>A játékot nem sikerült elindítani.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>A játékot nem sikerült elindítani: a Windows rendszergazdai jogot követel hozzá. Nyisd meg a játék programfájljának Tulajdonságait, a Kompatibilitás fület, vedd ki a pipát a "Program futtatása rendszergazdaként" mellől (a "Beállítások módosítása minden felhasználóhoz" alatt is), majd indítsd újra.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>A játék ezen példánya nem tud közvetlenül csatlakozni a közösségi szerverhez. A játékhoz állítsd be a régi kapcsolatot.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>A Steam indítása…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Indítás Steam nélkül</value></data>

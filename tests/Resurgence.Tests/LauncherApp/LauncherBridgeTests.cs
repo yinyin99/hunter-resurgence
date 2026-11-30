@@ -145,6 +145,28 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // #1057: CreateProcess fails with 740 (ERROR_ELEVATION_REQUIRED) when the exe is set to "Run this program as an administrator": the dialog says so
+    [Theory]
+    [InlineData(740, "Launch.StartElevation")]
+    [InlineData(5, "Launch.StartFailed")]
+    [InlineData(0, "Launch.StartFailed")]
+    public void AFailedStartNamesTheElevationSettingOnlyForWindowsError740(int windowsError, string error)
+    {
+        Assert.Equal(error, LauncherBridge.StartFailure(windowsError));
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var exe = Path.Combine(dir, "client.exe");
+            File.WriteAllText(exe, "");
+            var failing = new LauncherBridge(() => new(dir, exe), Rest, _ => false, _ => { GameProcess.NoteStartError(windowsError, "CreateProcess", null); return null; }, LauncherFakes.Signed, null);
+            Assert.Equal(error, failing.StartGame("srv://x").Error);
+            // the next start does not carry the error over
+            var again = new LauncherBridge(() => new(dir, exe), Rest, _ => false, _ => null, LauncherFakes.Signed, null);
+            Assert.Equal("Launch.StartFailed", again.StartGame("srv://x").Error);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     // one game install on disk for the start tests; Started has what the client was started with
     sealed class Start : IDisposable
     {

@@ -290,7 +290,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
 
         var game = Go(withSteam);
-        if (game is null) return Result.Fail(failed ?? "Launch.StartFailed");
+        if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
         // the client quit at once because Steam is not there: once more without Steam, and never again
         if (withSteam && QuitEarly(game.Game) == SteamMissing)
         {
@@ -298,7 +298,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             game.Game.Dispose();
             CarryGraphics(false);
             game = Go(false) is { } retry ? retry with { Retried = true } : null;
-            if (game is null) return Result.Fail(failed ?? "Launch.StartFailed");
+            if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
             withSteam = false;
         }
         // the process of the last start is the one watched (a process the watch never took is let go)
@@ -461,6 +461,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException) { }
     }
 
+    /// <summary>The key of the text for a start that failed with this Windows error (0: none known): 740 (<c>ERROR_ELEVATION_REQUIRED</c>) is the exe's compatibility setting "Run this program as an administrator".</summary>
+    internal static string StartFailure(int windowsError) => windowsError == ElevationRequired ? "Launch.StartElevation" : "Launch.StartFailed";
+
+    internal const int ElevationRequired = 740;
+
     /// <summary>The cause of a game that closed right away: steam (16010 of the no-Steam retry after a start with Steam that quit with 16010 too: both were tried), blocked (app control), runtime (a DLL not found), dll (a function a game file imports is missing: a file replaced), closed (exit 0), crash (anything else); and the game's own codes of <see cref="OwnCause"/> at any run time.</summary>
     internal static string Cause(int code, bool retried) => code switch
     {
@@ -598,6 +603,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var connection = host is null ? "kit" : "direct";
         GameProcess? game;
         refused = null;
+        GameProcess.StartError = 0;
         if (host is null) game = start(info);
         else
         {

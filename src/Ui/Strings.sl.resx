@@ -252,6 +252,7 @@
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Igre ni bilo mogoče zapreti. Končajte jo v upravitelju opravil (zavihek Podrobnosti) in zaženite znova.</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Igre ni bilo mogoče najti. Preverite njeno mapo v nastavitvah.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Igre ni bilo mogoče zagnati.</value></data>
+  <data name="Launch.StartElevation" xml:space="preserve"><value>Igre ni bilo mogoče zagnati: Windows zanjo zahteva skrbniške pravice. Odprite Lastnosti programske datoteke igre, zavihek Združljivost, odkljukajte "Zaženi ta program kot skrbnik" (tudi pod "Spremeni nastavitve za vse uporabnike") in znova zaženite.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Ta kopija igre se ne more neposredno povezati s strežnikom skupnosti. Za igranje nastavite staro povezavo.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Zagon Steama …</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Zaženi brez Steama</value></data>
