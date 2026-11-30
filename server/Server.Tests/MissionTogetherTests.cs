@@ -20,6 +20,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-start.db", Three);  // no `together` yet: one deer, one objective
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         var later = New("tg-start.db", Three, rules: Together(0, 1));
         Assert.Equal(1, later.ConfirmMissions());  // the deer that finished objective 0 finished objective 1 too
@@ -35,6 +36,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-rollback.db", Three, rules: Together(0, 1));
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         Hb(Shot(2));
         Assert.Equal("1", Completed());  // objectives 0 and 1 by the first deer, 2 by the second
@@ -74,6 +76,7 @@ public class MissionTogetherTests : MissionTestBase
     {
         state = New("tg-dry.db", Three);
         ActivateAll();
+        Launch();
         Hb(Shot(1));
         Hb(Shot(2));
         var later = New("tg-dry.db", Three, rules: Together(0, 1));

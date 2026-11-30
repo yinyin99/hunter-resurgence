@@ -265,6 +265,7 @@ public class MissionOverrideTests : MissionTestBase
             + "{\"id\": 0, \"title\": \"Harvest a Test Deer\"}, {\"id\": 1, \"title\": \"Harvest a Test Deer\"}, {\"id\": 2, \"title\": \"Harvest a Test Deer\"}]}]}";
         state = New("together.db", catalogue, rules: Rules(("1/0", "harvest; species: Test Deer; together"), ("1/1", "harvest; species: Test Deer; together")));
         ActivateAll();
+        Launch();
         Hb(Shot(1));  // one deer finishes the two marked objectives
         Assert.Equal("", Completed());  // the third, which is not marked, is open
         Hb(Shot(2));

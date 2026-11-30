@@ -270,6 +270,9 @@ public sealed partial class State
                 if ((animal.Count > 0 ? animal.Select(s => ((s % 100) + 100) % 100) : permits.Keys).Any(s => permits.TryGetValue(s, out var list) && list.Overlaps(rounds)))
                     tests = [.. tests, new Test(Check.Permitted)];
             }
+            // a harvest, a spot or a clue counts in the mission's reserves only (#975): the title's own `in <reserve>` is the exception
+            if (kind is Kind.Harvest or Kind.Spot or Kind.Track && places is { Length: > 0 } && !tests.Any(t => t.Check == Check.Reserve))
+                tests = [.. tests, new Test(Check.Reserve, Ids: [.. places])];
             var point = Reader.PointOf(body);  // a title with coordinates is met near them, not by the name of a place beside the one it means (`Test Hill Watchtower` is not `Test Hill`)
             return new Rule(kind, species, gender, ordered.Success, text, tests, left.Length > 0, left, kind == Kind.Arrive ? new Zone(point, places ?? [], point is null ? NamedPlaces(catalogueLocations.Values, title, places ?? []) : []) : null);
         }
