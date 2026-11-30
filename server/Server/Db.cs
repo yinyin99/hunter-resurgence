@@ -27,7 +27,7 @@ public sealed class Db : IDisposable
     readonly bool owns = true;
     bool inTx;
     long lockedAt;  // when Begin took the write lock (Stopwatch ticks)
-    string? lockedBy, lockedFile;  // who took it (the method, the source file); null in a read transaction
+    string? lockedBy, lockedFile;  // who took the write lock (the method, its source file); lockedBy is null in a read transaction
 
     /// <summary>A write transaction that holds the lock longer than this is logged (#1159): the heartbeats and harvests queue behind it.</summary>
     const double LongWriteMs = 500;
