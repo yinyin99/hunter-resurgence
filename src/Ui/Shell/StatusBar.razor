@@ -25,9 +25,12 @@
                 <a class="section" href="/messages" data-tip="@MessagesTip" aria-label="@MessagesTip"><Icon Name="envelope" />@if (unread > 0) { <span class="count">@unread</span> }</a>
                 @* the wallet is the account's on the live site too *@
                 <a class="section wallet-icon" href="/wallet" data-tip="@L["Tip.Wallet"]" aria-label="@L["Tip.Wallet"]"><Icon Name="credit-card" /></a>
-                @* a balance that could not be read is "?" until a read succeeds, never a false 0 *@
-                <a class="section" href="/wallet/ems">em$ <span class="pill ems">@(balances?.Ems.ToString() ?? "?")</span></a>
-                <a class="section" href="/wallet/gms">gm$ <span class="pill">@(balances?.Gms.ToString() ?? "?")</span></a>
+                @* a signed-out visitor has no balances: none shown; a balance that could not be read is "?" until a read succeeds, never a false 0 *@
+                @if (session is not null)
+                {
+                    <a class="section" href="/wallet/ems">em$ <span class="pill ems">@(balances?.Ems.ToString() ?? "?")</span></a>
+                    <a class="section" href="/wallet/gms">gm$ <span class="pill">@(balances?.Gms.ToString() ?? "?")</span></a>
+                }
                 <a class="section" href="/inventory">@L["Inv.Title"]</a>
                 @* the label carries its language's colon ("ammo:", "munitions :"), so the aria-label adds none *@
                 @if (balances?.AmmoDays is { } ammo) { <span class="service" role="group" data-tip="@L["Statusbar.Ammo"]" aria-label="@L["Statusbar.Ammo"] @L["Fmt.Days", ammo]"><span class="inf">&infin;</span> <span class="lbl">@L["Statusbar.Ammo"]</span> <span class="pill">@L["Fmt.Days", ammo]</span></span> }

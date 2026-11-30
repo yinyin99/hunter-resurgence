@@ -56,6 +56,17 @@ public sealed class StatusBarTests : UiContext
         Assert.Single(cut.FindAll(".pill.ems"));
     }
 
+    // a signed-out visitor has no wallet: no em$ or gm$ balance, neither "?" nor 0
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASignedOutBarShowsNoBalance(bool live)
+    {
+        Services.GetRequiredService<HostMode>().Live = live;
+        var cut = Render<StatusBar>();
+        Assert.Empty(cut.FindAll("a[href='/wallet/ems'], a[href='/wallet/gms'], .pill.ems"));
+    }
+
     // a purchase's dialog closes after it: the bar shows the new balance at once, not at the next poll
     [Fact]
     public void TheBalancesAreReadAgainWhenADialogCloses()
