@@ -89,6 +89,26 @@ public sealed class SteamStartTests : UiContext
         Assert.Single(cut.FindAll("#no-steam-note .text")); // no Steam line besides it
     }
 
+    // #1217: the router hint is up for 30 s, the game may exit before: the panel must not hide the exit dialog
+    [Fact]
+    public void TheStartPanelGoesWhenTheGameExits()
+    {
+        var bridge = Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        var page = Render<SteamStart>();
+        Assert.True(bridge.StartGame("x").Ok);
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#router-hint")));
+
+        modal.GameEnded(new Resurgence.Services.GameExit(0, 12, "steam", true, "closed", Router: true));
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+        var inside = Render<SteamStart>(p => p.Add(a => a.Inside, true));
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".steam-start")));
+        Assert.Empty(inside.FindAll(".steam-start"));
+
+        Assert.True(bridge.StartGame("x").Ok); // the next start brings the hint back
+        page.WaitForAssertion(() => Assert.NotEmpty(inside.FindAll("#router-hint")));
+    }
+
     [Fact]
     public void AFailedDirectSessionStartedAgainWithTheOldSetupSaysSoOnTheNoteLine()
     {
