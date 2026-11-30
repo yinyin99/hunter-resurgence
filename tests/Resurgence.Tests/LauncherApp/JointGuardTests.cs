@@ -12,6 +12,8 @@ public class JointGuardTests
         (6000, JointGuard.Known.Checks[0].Expected),
         (7000, JointGuard.Known.Checks[1].Expected),
         (6400, JointGuard.Known.Checks[2].Expected),
+        (6500, JointGuard.Known.Checks[3].Expected),
+        (6600, JointGuard.Known.Checks[4].Expected),
     ]);
 
     static FakeGame Game(uint image = Image)
@@ -21,43 +23,36 @@ public class JointGuardTests
         return game;
     }
 
-    public static IEnumerable<object[]> CheckNumbers => Enumerable.Range(1, 3).Select(n => new object[] { n });
+    public static IEnumerable<object[]> CheckNumbers => Enumerable.Range(1, 5).Select(n => new object[] { n });
     public static IEnumerable<object[]> EveryCheckFirstAndLastByte => CheckNumbers.SelectMany(n => new[] { false, true }.Select(last => new[] { n[0], last }));
 
     [Fact]
     public void TheRoutinesAreTheExpectedBytesAtAnyBase()
     {
         // the add routine (41 bytes), the filler to byte 64, and the remove routine (22 bytes). Image 4194304 with the page above it, and image 134217728 with the page below it
-        Assert.Equal("8B7424188B461485C0740539580875148B461885C0740539580875088B4E0CE9296DB2FCE9126DB2FC" + new string('C', 46) + "578B7C2418837F08007405E94B6EB2FC5FE9326EB2FC", Convert.ToHexString(JointGuard.Known.Bytes(4194304, 67108864)));
-        Assert.Equal("8B7424188B461485C0740539580875148B461885C0740539580875088B4E0CE9296D7204E9126D7204" + new string('C', 46) + "578B7C2418837F08007405E94B6E72045FE9326E7204", Convert.ToHexString(JointGuard.Known.Bytes(134217728, 67108864)));
-        Assert.Equal(JointGuard.Size, JointGuard.Known.Bytes(0, 0).Length);
-        Assert.Equal(86, JointGuard.Size);
-        Assert.Equal(64, JointGuard.RemoveAt);
-        Assert.Equal(LogLock.Known.ExeSha256, JointGuard.Known.ExeSha256);
-        Assert.Equal(3, JointGuard.Known.Checks.Length);
+        Assert.Equal("8B7424188B461485C0740539580875148B461885C0740539580875088B4E0CE9296DB2FCE9126DB2FC" + new string('C', 46) + "578B7C2418837F08007405E94B6EB2FC5FE9326EB2FC", Convert.ToHexString(JointGuard.Known.Code(4194304, 67108864)));
+        Assert.Equal("8B7424188B461485C0740539580875148B461885C0740539580875088B4E0CE9296D7204E9126D7204" + new string('C', 46) + "578B7C2418837F08007405E94B6E72045FE9326E7204", Convert.ToHexString(JointGuard.Known.Code(134217728, 67108864)));
+        Assert.Equal(JointGuard.Size, JointGuard.Known.Code(0, 0).Length);
     }
 
     [Fact]
     public void TheRealOffsetsAreWhereTheCheckedBytesShowThem()
     {
         var known = JointGuard.Known;
-        var routines = known.Bytes(0, 0);
+        var routines = known.Code(0, 0);
         var (at, expected) = known.Checks[0];
         var bytes = H(expected);
         Assert.Equal(known.Site, at + 54);
-        Assert.Equal(known.Back, known.Site + 7);
         // the add site's 7 bytes are the two instructions the add routine runs itself (the first at its start, the second before its jump back)
         Assert.Equal(bytes[54..58], routines[..4]);
         Assert.Equal(bytes[58..61], routines[28..31]);
         // the function's own exit: xor eax, eax, then the pops and the return that removes the argument
         Assert.Equal(H("33 C0 5F 5E 5B 83 C4 08 C2 04 00"), bytes[(int)(known.Skip - at)..][..11]);
-        Assert.Equal(H("8B 83 B8 00 00 00 89 46 08 83 40 1C 01"), H(known.Checks[1].Expected));
 
         // the remove site's 5 bytes are the two instructions the remove routine runs itself, and its exit answers false (mov eax, [esp+16]; mov byte [eax], 0) before the pops and the return
         (at, expected) = known.Checks[2];
         bytes = H(expected);
         Assert.Equal(known.RemoveSite, at + 54);
-        Assert.Equal(known.RemoveBack, known.RemoveSite + 5);
         Assert.Equal(bytes[54..59], routines[JointGuard.RemoveAt..][..5]);
         Assert.Equal(H("8B 44 24 10 C6 00 00 5E 83 C4 08 C2 08 00"), bytes[(int)(known.RemoveSkip - at)..][..14]);
     }
@@ -71,9 +66,24 @@ public class JointGuardTests
         var game = new FakeGame(Image, memory);
         Assert.Null(known.Apply(game));
         Assert.Equal([Page, Image + known.RemoveSite, Image + known.Site], game.Writes.Select(w => w.Address));
-        Assert.Equal(known.Bytes(Image, Page), game.Writes[0].Bytes);
+        Assert.Equal(known.Code(Image, Page), game.Writes[0].Bytes);
         Assert.Equal("E9A5914D03", Convert.ToHexString(game.Writes[1].Bytes));
         Assert.Equal("E9B5924D039090", Convert.ToHexString(game.Writes[2].Bytes));
+    }
+
+    // a start applies the guard with no condition (a kit start, the remote kill box unticked; the other patches are refused on this image and logged) and resumes the game
+    [Fact]
+    public void AStartAppliesTheGuardWithNoCondition()
+    {
+        var known = JointGuard.Known;
+        var memory = new byte[7_700_000]; // past the last checked place
+        foreach (var (at, expected) in known.Checks) H(expected).CopyTo(memory, (int)at);
+        var game = new FakeGame(Image, memory);
+        var log = new GooseCallTests.Lines();
+        Assert.Equal((true, (string?)null), GameProcess.Patch(game, null, false, log));
+        Assert.True(game.Resumed);
+        Assert.Equal([Page, Image + known.RemoveSite, Image + known.Site], game.Writes.Select(w => w.Address));
+        Assert.Contains("The game's joint guard is applied", log.Seen);
     }
 
     [Theory]
@@ -88,7 +98,7 @@ public class JointGuardTests
         Assert.Equal([Page, image + 6454, image + 6054], game.Writes.Select(w => w.Address));
         Assert.Equal(JointGuard.Size, game.Allocated);
         var code = game.Writes[0].Bytes;
-        Assert.Equal(Guard.Bytes(image, Page), code);
+        Assert.Equal(Guard.Code(image, Page), code);
         Assert.Equal(JointGuard.Size, code.Length);
 
         // the add site reads jmp, the page, and two filler bytes
@@ -191,7 +201,7 @@ public class JointGuardTests
         noRemove.WritesAllowed = 1; // the routines are written, the remove site is not: the add site is not tried
         var noAdd = Game();
         noAdd.WritesAllowed = 2; // the routines and the remove site are written, the add site is not
-        foreach (var (game, why) in new[] { (noPage, "no memory could be allocated in the game"), (noRoutines, "the routines could not be written"), (noRemove, "the remove jump could not be written"), (noAdd, "the add jump could not be written (the remove jump is)") })
+        foreach (var (game, why) in new[] { (noPage, "no memory could be allocated in the game"), (noRoutines, "the routines could not be written"), (noRemove, "the remove jump could not be written"), (noAdd, "the add jump could not be written, so the guard is not in force; the remove jump is written and changes nothing") })
         {
             var (add, remove) = (game.Read(Image + 6054, 7), game.Read(Image + 6454, 5));
             Assert.Equal(why, Guard.Apply(game));

@@ -78,7 +78,8 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>), the joint guard (<see cref="JointGuard"/>),
     /// the remote kill patch (<see cref="RemoteKill"/>) only when <paramref name="remoteKill"/> (the Game settings' box; when off the log says so and its places are not even read),
     /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch), and the log lock (<see cref="LogLock"/>), each on its own: one that does not apply is logged and the game starts without it.
-    /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: a game patched in part never runs.
+    /// Only the host patch's refusal ends the game on purpose; every other patch that does not apply is logged and the game starts as it is, or with a harmless part of it (the joint guard's remove jump alone changes nothing that works today).
+    /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: it is never left suspended.
     /// </summary>
     internal static (bool Resumed, string? Refused) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, bool remoteKill, ILogger? log)
     {
