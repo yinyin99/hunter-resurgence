@@ -68,13 +68,30 @@ public sealed class DirectHost
             ? new(302, [("Location", $"https://{site}{path.ToUriComponent()}{query.ToUriComponent()}")], [], "direct") : null;
     }
 
-    /// <summary>The reply with the canonical host's name replaced by the direct one in every header value and, for a text body, in the body. A binary body is never touched.</summary>
+    /// <summary>The `Cache-Control` directive that keeps Cloudflare from changing an HTML reply: it injects its bot-detection script (`/cdn-cgi/challenge-platform/...`, which the game's browser then loads and posts to on every page) into HTML
+    /// replies unless they carry it ([Cloudflare's JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/): "If your origin sends a `no-transform` header"). The reply to the direct host gets it on every HTML reply (#1132).</summary>
+    public const string NoTransform = "no-transform";
+
+    /// <summary>The reply with the canonical host's name replaced by the direct one in every header value and, for a text body, in the body, and `no-transform` added to the `Cache-Control` of an HTML reply (<see cref="NoTransform"/>). A binary body is never touched.</summary>
     public Reply Rewrite(Reply reply)
     {
         var headers = reply.Headers.ConvertAll(h => (h.Name, canonical.Replace(h.Value, Named)));
+        if (ContentType(headers) is { } type && type.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
+            AddNoTransform(headers);
         var text = reply.Body.Length > 0 && IsText(ContentType(reply.Headers), reply.Body) ? Encoding.Latin1.GetString(reply.Body) : null;  // Latin1 keeps every other byte as it was
         var named = text is null ? null : canonical.Replace(text, Named);
         return reply with { Headers = headers, Body = ReferenceEquals(named, text) ? reply.Body : Encoding.Latin1.GetBytes(named!) };
+    }
+
+    /// <summary>`no-transform` appended to the reply's first `Cache-Control` (its other directives stay as they are), or a `Cache-Control: no-transform` when it has none; nothing when a `Cache-Control` already has it.</summary>
+    static void AddNoTransform(List<(string Name, string Value)> headers)
+    {
+        var cache = headers.FindIndex(h => h.Name.Equals("Cache-Control", StringComparison.OrdinalIgnoreCase));
+        if (cache < 0)
+            headers.Add(("Cache-Control", NoTransform));
+        else if (!headers.Any(h => h.Name.Equals("Cache-Control", StringComparison.OrdinalIgnoreCase)
+                                   && h.Value.Split(',').Any(d => d.Trim().Equals(NoTransform, StringComparison.OrdinalIgnoreCase))))
+            headers[cache] = ("Cache-Control", headers[cache].Value.Trim() is { Length: > 0 } value ? $"{value}, {NoTransform}" : NoTransform);
     }
 
     public static string? ContentType(List<(string Name, string Value)> headers) =>
