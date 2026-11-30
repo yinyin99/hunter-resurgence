@@ -358,6 +358,22 @@ public sealed partial class State
         con.Rows("SELECT mission_id, state, objectives FROM missions WHERE account_id = $a ORDER BY mission_id")
             .ToDictionary(r => (long)r[0], r => ((long)r[1], Ids(JsonNode.Parse((string)r[2])).ToList()));
 
+    /// <summary>The account's rows and switches for a reply that writes nothing, read in one snapshot that waits for no writer (#1159: they began `BEGIN IMMEDIATE`, so each queued behind a heartbeat's or a harvest's transaction, and a player's missions page
+    /// or hunt reply was the next one it held up). Only an account without its rows yet (<see cref="EnsureMissions"/> writes them the first time) takes the write lock, once.</summary>
+    static (Dictionary<long, (long State, List<long> Done)> Rows, JsonObject Prefs) ReadMissions(Db con)
+    {
+        con.BeginRead();
+        if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
+        {
+            con.Commit();
+            con.Begin();
+            EnsureMissions(con);
+        }
+        var read = (MissionRows(con), PrefsOf(con));
+        con.Commit();
+        return read;
+    }
+
     /// <summary>The missions with a definition that are not started and whose dependencies are all completed.</summary>
     IEnumerable<MissionDef> Available(Dictionary<long, (long State, List<long> Done)> rows) =>
         missions.Values.Where(m => !rows.ContainsKey(m.Id) && m.Dependencies.All(d => rows.TryGetValue(d, out var r) && r.State == 3)).OrderBy(m => m.Id);
@@ -394,11 +410,7 @@ public sealed partial class State
         if (missions.Count == 0)
             return null;
         using var con = Con(account);
-        con.Begin();
-        EnsureMissions(con);
-        var rows = MissionRows(con);
-        var prefs = PrefsOf(con);
-        con.Commit();
+        var (rows, prefs) = ReadMissions(con);
         var available = Available(rows).Select(m => m.Id).ToList();
         var states = new JsonObject();
         foreach (var id in available)
@@ -471,11 +483,7 @@ public sealed partial class State
             return null;
         lang = MissionTexts.Code(lang);  // the request's language, read once: each text asks for it again
         using var con = Con(account);
-        con.Begin();
-        EnsureMissions(con);
-        var rows = MissionRows(con);
-        var prefs = PrefsOf(con);
-        con.Commit();
+        var (rows, prefs) = ReadMissions(con);
         var available = Available(rows).Select(m => m.Id).ToHashSet();
         string T(string key, string english) => Texts.Text(lang, key, english);
         string First(JsonNode? ids, Func<long, string?> name) => Ids(ids).Select(name).FirstOrDefault(n => !string.IsNullOrEmpty(n)) ?? "";

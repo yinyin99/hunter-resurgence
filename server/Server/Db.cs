@@ -1,5 +1,7 @@
 // One sqlite connection, scoped to one account. `$a` in SQL is the account id; SQL that touches a per-player table
 // without it is refused, so a missed filter fails in the tests instead of leaking another player's rows.
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -24,6 +26,14 @@ public sealed class Db : IDisposable
     readonly long? account;
     readonly bool owns = true;
     bool inTx;
+    long lockedAt;  // when Begin took the write lock (Stopwatch ticks)
+    string? lockedBy;  // who took it; null in a read transaction
+
+    /// <summary>A write transaction that holds the lock longer than this is logged (#1159): the heartbeats and harvests queue behind it.</summary>
+    const double LongWriteMs = 500;
+
+    /// <summary>Where the long write's line goes; the tests catch it.</summary>
+    public static Action<string> LogLongWrite = Console.Error.WriteLine;
 
     /// <summary>The account this connection serves, null for the shared tables only (accounts, tokens).</summary>
     public long? Account => account;
@@ -76,31 +86,45 @@ public sealed class Db : IDisposable
     }
 
     /// <summary>`Begin` for a transaction that writes, `BeginRead` for one that does not: a dry run reads with the second, so it never holds the write lock a player's heartbeat waits for (#1199).</summary>
-    public void Begin(bool writes)
+    public void Begin(bool writes, [CallerMemberName] string? by = null, [CallerFilePath] string? file = null)
     {
-        if (writes) Begin();
+        if (writes) Begin(by, file);
         else BeginRead();
     }
 
-    public void Begin()
+    /// <summary>Take the write lock. `by` and `file` are the compiler's (the caller's name): the line that says who held the lock longer than <see cref="LongWriteMs"/>.</summary>
+    public void Begin([CallerMemberName] string? by = null, [CallerFilePath] string? file = null)
     {
         if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");
         Script("BEGIN IMMEDIATE");
         inTx = true;
+        lockedAt = Stopwatch.GetTimestamp();
+        lockedBy = Path.GetFileNameWithoutExtension(file) + "." + by;
     }
 
     public void Commit()
     {
         if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");
         Script("COMMIT");
-        inTx = false;
+        Release();
     }
 
     public void Rollback()
     {
         if (!owns) throw new InvalidOperationException("a shared view takes part in its owner's transaction");
         Script("ROLLBACK");
+        Release();
+    }
+
+    void Release()
+    {
         inTx = false;
+        if (lockedBy is not { } by)
+            return;
+        lockedBy = null;
+        var ms = Stopwatch.GetElapsedTime(lockedAt).TotalMilliseconds;
+        if (ms > LongWriteMs)
+            LogLongWrite($"write lock held {ms:0} ms by {by}");
     }
 
     SqliteCommand Cmd(string sql, object?[] args)
@@ -171,8 +195,11 @@ public sealed class Db : IDisposable
         if (!owns)
             return;
         if (inTx)
+        {
             try { Script("ROLLBACK"); }
             catch (SqliteException) { }  // the connection is closed below either way
+            Release();
+        }
         con.Dispose();
     }
 }
