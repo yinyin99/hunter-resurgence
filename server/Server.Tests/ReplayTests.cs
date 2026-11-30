@@ -222,7 +222,7 @@ public class ReplayTests : IAsyncLifetime
         Same(("a({timer:e[4]});b({timer:e[4]});b({timer:e[2]});"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.7/client.js"));
         Same(("unrelated script"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.8/client.js"));
         var page = await R("GET", "game_web.test", "/client");
-        Assert.Contains("client.js?t=timer7", Encoding.UTF8.GetString(page.Body));
+        Assert.Contains("client.js?t=page8", Encoding.UTF8.GetString(page.Body));
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public class ReplayTests : IAsyncLifetime
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
         Assert.Contains("\"google_tag_manager_id\": \"\"", page);
         Assert.Contains("\"google_analytics_id\": \"\"", page);
-        Assert.Contains("client.js?t=timer7", page);
+        Assert.Contains("client.js?t=page8", page);
     }
 
     [Fact]
@@ -387,7 +387,7 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotContain("googleapis", page);
         Assert.DoesNotContain("gstatic", page);
         Assert.DoesNotContain("dns-prefetch", page);
-        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=page8\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
         Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
         Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
         Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
@@ -451,6 +451,17 @@ public class ReplayTests : IAsyncLifetime
         var f = Path.Combine(mirror, host, path);
         Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         File.WriteAllText(f, text);
+    }
+
+    [Fact]
+    public async Task TestThePageAsksForTheStyleSheetUnderTheTokenSoACachedCopyIsNotUsed()
+    {
+        // #465: the game's browser kept the sheet it fetched before the pictures moved (Cloudflare gives every .css file max-age=14400), so the page names the sheet under the token that changed with it
+        PutMirror("game_web.test", "client/index.html", "<head><link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css?t=old\"><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=old\"><script src=\"/static/app/9.9.9/client.js\"></script></head>");
+        var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
+        Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page8\"", page);
+        Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page8\"", page);
+        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page8\"", page);  // libs.css is rewritten the same way
     }
 
     [Fact]
