@@ -91,12 +91,7 @@ public sealed partial class State
             return;
         Dictionary<long, (long State, List<long> Done)> missionRows;
         using (var con = Con(account))
-        {
-            con.Begin();
-            EnsureMissions(con);
-            missionRows = MissionRows(con);
-            con.Commit();
-        }
+            (missionRows, _) = ReadMissions(con);
         var wanted = new SortedSet<long>();
         foreach (var (id, (state, done)) in missionRows)
             if (state == 2 && missions.TryGetValue(id, out var m))
