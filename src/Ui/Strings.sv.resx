@@ -778,6 +778,7 @@
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>För lite gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>För lite em$: du har {0}, det kostar {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>För lite gm$: du har {0}, det kostar {1}.</value></data>
+  <data name="Store.BalanceUnknown" xml:space="preserve"><value>Ditt saldo kunde inte läsas just nu. Du kan ändå köpa: servern kontrollerar ditt saldo.</value></data>
   <data name="Store.GetMoreEms" xml:space="preserve"><value>Skaffa mer em$</value></data>
   <data name="Store.Includes" xml:space="preserve"><value>Inkluderar</value></data>
   <data name="Store.Complete" xml:space="preserve"><value>Köpet är klart!</value></data>

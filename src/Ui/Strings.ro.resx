@@ -776,8 +776,9 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>CUMPĂRAȚI cu em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>CUMPĂRAȚI cu gm$</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Gm$ insuficienți</value></data>
-  <data name="Store.NotEnoughEms" xml:space="preserve"><value>Em$ insuficienți: ai {0}, costă {1}.</value></data>
-  <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Gm$ insuficienți: ai {0}, costă {1}.</value></data>
+  <data name="Store.NotEnoughEms" xml:space="preserve"><value>Em$ insuficienți: aveți {0}, costă {1}.</value></data>
+  <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Gm$ insuficienți: aveți {0}, costă {1}.</value></data>
+  <data name="Store.BalanceUnknown" xml:space="preserve"><value>Soldul dumneavoastră nu a putut fi citit acum. Puteți cumpăra totuși: serverul vă verifică soldul.</value></data>
   <data name="Store.GetMoreEms" xml:space="preserve"><value>Obțineți mai mulți em$</value></data>
   <data name="Store.Includes" xml:space="preserve"><value>Include</value></data>
   <data name="Store.Complete" xml:space="preserve"><value>Achiziție finalizată!</value></data>

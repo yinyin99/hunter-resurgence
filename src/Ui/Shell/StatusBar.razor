@@ -25,12 +25,13 @@
                 <a class="section" href="/messages" data-tip="@MessagesTip" aria-label="@MessagesTip"><Icon Name="envelope" />@if (unread > 0) { <span class="count">@unread</span> }</a>
                 @* the wallet is the account's on the live site too *@
                 <a class="section wallet-icon" href="/wallet" data-tip="@L["Tip.Wallet"]" aria-label="@L["Tip.Wallet"]"><Icon Name="credit-card" /></a>
-                <a class="section" href="/wallet/ems">em$ <span class="pill ems">@balances.Ems</span></a>
-                <a class="section" href="/wallet/gms">gm$ <span class="pill">@balances.Gms</span></a>
+                @* a balance that could not be read is "?" until a read succeeds, never a false 0 *@
+                <a class="section" href="/wallet/ems">em$ <span class="pill ems">@(balances?.Ems.ToString() ?? "?")</span></a>
+                <a class="section" href="/wallet/gms">gm$ <span class="pill">@(balances?.Gms.ToString() ?? "?")</span></a>
                 <a class="section" href="/inventory">@L["Inv.Title"]</a>
                 @* the label carries its language's colon ("ammo:", "munitions :"), so the aria-label adds none *@
-                @if (balances.AmmoDays is { } ammo) { <span class="service" role="group" data-tip="@L["Statusbar.Ammo"]" aria-label="@L["Statusbar.Ammo"] @L["Fmt.Days", ammo]"><span class="inf">&infin;</span> <span class="lbl">@L["Statusbar.Ammo"]</span> <span class="pill">@L["Fmt.Days", ammo]</span></span> }
-                @if (balances.FuelDays is { } fuel) { <span class="service" role="group" data-tip="@L["Statusbar.Fuel"]" aria-label="@L["Statusbar.Fuel"] @L["Fmt.Days", fuel]"><span class="inf">&infin;</span> <span class="lbl">@L["Statusbar.Fuel"]</span> <span class="pill">@L["Fmt.Days", fuel]</span></span> }
+                @if (balances?.AmmoDays is { } ammo) { <span class="service" role="group" data-tip="@L["Statusbar.Ammo"]" aria-label="@L["Statusbar.Ammo"] @L["Fmt.Days", ammo]"><span class="inf">&infin;</span> <span class="lbl">@L["Statusbar.Ammo"]</span> <span class="pill">@L["Fmt.Days", ammo]</span></span> }
+                @if (balances?.FuelDays is { } fuel) { <span class="service" role="group" data-tip="@L["Statusbar.Fuel"]" aria-label="@L["Statusbar.Fuel"] @L["Fmt.Days", fuel]"><span class="inf">&infin;</span> <span class="lbl">@L["Statusbar.Fuel"]</span> <span class="pill">@L["Fmt.Days", fuel]</span></span> }
             </div>
         }
         <div class="right">
@@ -80,7 +81,7 @@
     [Parameter] public bool Minimal { get; set; }
 
     Session? session => Session;
-    Balances balances = new(0, 0, null, null);
+    Balances? balances;
     int unread, requests, friendsKey;
     bool shut;
     string avatar = Avatars.Default;
@@ -98,7 +99,7 @@
     /// <summary>Balances, unread messages and friend requests, read now and every 30 seconds like the old status bar did.</summary>
     async Task Refresh()
     {
-        balances = await Wallet.BalancesAsync();
+        balances = await Wallet.BalancesAsync() ?? balances;  // a failed read keeps the last known balances
         requests = (await Friends.RequestsAsync()).Count;
         if (Mode.Live) return;  // read only: an unread conversation could never be marked read
         unread = (await Messages.ConversationsAsync()).Count(c => c.Unread);
@@ -120,7 +121,7 @@
         if (Minimal) return;
         Account.Changed += Picked;
         // a purchase's dialog closes after it: the balances show the new amounts at once, not at the next poll
-        Modal.Changed += modalChanged = () => _ = InvokeAsync(async () => { balances = await Wallet.BalancesAsync(); StateHasChanged(); });
+        Modal.Changed += modalChanged = () => _ = InvokeAsync(async () => { balances = await Wallet.BalancesAsync() ?? balances; StateHasChanged(); });
         if (!Mode.Live) avatar = (await Account.AccountAsync()).Avatar;  // the account's is the mock's
         await Refresh();
         _ = Poll();
