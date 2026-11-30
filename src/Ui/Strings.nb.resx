@@ -1657,6 +1657,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.Running" xml:space="preserve"><value>En annen kopi av spillet kjører allerede. Lukk den og start på nytt. Hvis det skjer igjen, send en problemrapport.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Spillets grafikkinnstillingsfil har ikke formatet spillet forventer. Skriv den på nytt med knappen nedenfor, og start så spillet på nytt.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sette opp grafikken (Direct3D 9). Oppdater grafikkdriveren og sørg for at spillet kjører på hovedskjermen. Hvis det skjer igjen, send en problemrapport.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Spillet åpnet ikke noe vindu, så launcheren avsluttet det. Oppdater grafikkdriveren, lukk eventuelle andre kopier av spillet og start på nytt. Hvis det skjer igjen, send en problemrapport.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>

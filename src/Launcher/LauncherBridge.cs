@@ -28,6 +28,7 @@ namespace Resurgence.Launcher;
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
 /// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
 /// <param name="leftOverWithin">How long a start waits for a client without a window to exit before it is a left-over copy (20 s; <see cref="WaitForPrevious"/>).</param>
+/// <param name="noWindowWithin">A game started without Steam that shows no window this long after its start is ended by the watch (<see cref="NoWindowWithin"/>, 60 s); the game's window is normally there within seconds.</param>
 /// <param name="connectEvery">The wait between two reads of a direct start's game for its connect result; null: <see cref="GameConnect"/>'s own (50 ms for the first 15 s, then 250 ms).</param>
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
@@ -35,7 +36,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -396,7 +397,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// Completes when the process the last <see cref="StartGame"/> started (the retry after a 16010) has ended, and records the run (<see cref="LastRun"/>): its mode, exit code and whether a window showed. Without such a
     /// process (the game was started by something else) the client is looked up by its exe: awaited for up to a minute (null: it never appeared), then watched until it is gone. Early: it ended within <c>earlyWithin</c> (20 s)
     /// of its start, with a known exit code. A direct session that did not connect (<see cref="DirectMode.Ended"/>) is started again at once with the player kit when it is set up, once (<see cref="RetryWithKit"/>), and that
-    /// game is watched instead. ponytail: polls every <c>poll</c> (1 s), so <see cref="GameExit.Seconds"/> may be a poll late.
+    /// game is watched instead, unless the game showed no window (<see cref="NoWindowWithin"/>: it is ended, cause <c>nowindow</c>, and nothing is started again). ponytail: polls every <c>poll</c> (1 s), so <see cref="GameExit.Seconds"/> may be a poll late.
     /// </summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
@@ -415,14 +416,33 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             // the run: when it started (seen, without a held process), how long it ran, its exit code and whether it ever showed a window (without a held process it is looked up again while it is not found yet)
             var (at, ran, mode, retried) = held is null ? (DateTimeOffset.Now, Stopwatch.StartNew(), lastStartMode, false) : (held.At, held.Ran, held.Mode, held.Retried);
             var game = held?.Game;
-            var window = false;
+            var (window, windowless, stopTried) = (false, false, false);
             var sinceMemory = Stopwatch.StartNew();
             try
             {
                 do
                 {
                     game ??= find?.Invoke(g.ClientExe);
-                    window |= game?.WindowVisible() == true;
+                    if (!window && game?.WindowVisible() == true)
+                    {
+                        window = true;
+                        log?.LogInformation("The game's first window showed {Seconds:0.0} s after its start", ran.Elapsed.TotalSeconds);
+                    }
+                    // a game of ours started without Steam that still has no window: ended here, or it stays behind as a left-over copy (the next start would find it and refuse). It was never judged as connected or not
+                    if (!window && !stopTried && held is not null && mode == "nosteam" && stopClient is not null && ran.Elapsed >= (noWindowWithin ?? NoWindowWithin) && game?.ExitCode() is null)
+                    {
+                        stopTried = true;
+                        log?.LogWarning("The game started without Steam has no window after {Seconds} s: ending it ({Processes})", (int)ran.Elapsed.TotalSeconds, Describe(processes?.Invoke(g.ClientExe) ?? []));
+                        // Windows refused (access denied): the game still runs and is watched as before, once; it is not told to the player as ended
+                        if (await stopClient(g.ClientExe, TimeSpan.FromSeconds(3)))
+                        {
+                            log?.LogWarning("The game without a window could not be ended: Windows refused (access denied)");
+                            continue;
+                        }
+                        windowless = true;
+                        log?.LogInformation("The game without a window was ended");
+                        break;
+                    }
                     if (game is not null && sinceMemory.Elapsed >= (memoryEvery ?? MemoryEvery))
                     {
                         sinceMemory.Restart();
@@ -438,8 +458,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 var quit = code == 0 && window && elapsed < TimeSpan.FromSeconds(60) && dir is not null ? GameLog.QuitCleanly(dir, at) : null;
                 // a direct session: did it connect (the game's connect result read from its memory, then its connect request in this start's netlog, then the exit code and the time)? One that did not marks the failure, whatever its
                 // exit; one that lasted clears it. The read has stopped at the exit
-                var read = held?.Connect is { } reading ? await reading : null;
-                var verdict = held?.Connection == "direct" ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
+                // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection, so the direct session is not marked failed and nothing is started again
+                var skipVerdict = windowless || retried && !window;
+                var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
+                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
                 var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
@@ -455,8 +477,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     held = kit;
                     continue;
                 }
-                var early = code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
-                var cause = code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
+                var early = !windowless && code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
+                var cause = windowless ? "nowindow" : code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
                 var ahead = early && code == 0 ? clock?.Ahead : null;
                 // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
                 var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
@@ -503,6 +525,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         StartStateChanged?.Invoke();
         return kit;
     }
+
+    /// <summary>
+    /// How long a game started without Steam may show no window before the watch ends it. The window is there within seconds of the start (problem reports: the game's connect result, which comes after it, is read 2 to 7 s after
+    /// the start, 28 s at the slowest), so a minute leaves a slow disk or PC room and still ends a game that will never show one (a graphics driver that hangs) well before the player starts it again.
+    /// </summary>
+    internal static readonly TimeSpan NoWindowWithin = TimeSpan.FromSeconds(60);
 
     /// <summary>How often the watch logs the running game's memory.</summary>
     internal static readonly TimeSpan MemoryEvery = TimeSpan.FromSeconds(30);

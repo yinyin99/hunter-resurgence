@@ -309,6 +309,7 @@ public sealed class GameExitTests : UiContext
     [InlineData("launch", "not started from here")]
     [InlineData("running", "Another copy of the game is already running")]
     [InlineData("graphics", "Update your graphics driver")]
+    [InlineData("nowindow", "did not open a window")]
     public void AnOwnExitCodeShowsItsAdviceAndTheReportButtonEarlyOrLate(string cause, string advice)
     {
         Use(null);

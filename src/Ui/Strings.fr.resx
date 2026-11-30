@@ -1657,6 +1657,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.Running" xml:space="preserve"><value>Une autre copie du jeu tourne déjà. Fermez-la, puis recommencez. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Le fichier des réglages graphiques du jeu n'a pas le format que le jeu attend. Écrivez-le à nouveau avec le bouton ci-dessous, puis relancez le jeu.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Le jeu n'a pas pu initialiser ses graphismes (Direct3D 9). Mettez à jour votre pilote graphique et vérifiez que le jeu s'exécute sur votre écran principal. Si cela se reproduit, envoyez un rapport de problème.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Le jeu n'a ouvert aucune fenêtre, le lanceur l'a donc fermé. Mettez à jour votre pilote graphique, fermez toute autre copie du jeu et relancez-le. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>

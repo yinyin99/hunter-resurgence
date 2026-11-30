@@ -1657,6 +1657,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Exit.Running" xml:space="preserve"><value>Inna kopia gry już działa. Zamknij ją i uruchom grę ponownie. Jeśli to się powtórzy, wyślij zgłoszenie problemu.</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Plik ustawień grafiki gry nie ma formatu, jakiego oczekuje gra. Zapisz go ponownie przyciskiem poniżej, a potem uruchom grę ponownie.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Gra nie mogła przygotować grafiki (Direct3D 9). Zaktualizuj sterownik karty graficznej i upewnij się, że gra działa na głównym ekranie. Jeśli to się powtórzy, wyślij zgłoszenie problemu.</value></data>
+  <data name="Exit.NoWindow" xml:space="preserve"><value>Gra nie otworzyła okna, więc launcher ją zamknął. Zaktualizuj sterownik karty graficznej, zamknij wszystkie inne kopie gry i uruchom ją ponownie. Jeśli to się powtórzy, wyślij zgłoszenie problemu.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folder gry nie zawiera składników do zainstalowania: zweryfikuj grę w Steamie.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Gotowe</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>

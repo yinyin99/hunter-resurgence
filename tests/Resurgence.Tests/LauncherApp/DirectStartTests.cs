@@ -99,9 +99,9 @@ public class DirectStartTests
         /// <summary>The memory of every game a kit start makes: readable, with a failed connect in it, so that a read of a kit start would show (#1150: never read).</summary>
         public readonly GameConnectTests.Fake KitMemory = new(0, 12029);
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; },
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -286,6 +286,34 @@ public class DirectStartTests
         Assert.Equal(["direct:" + Host, "kit", "kit"], pc.Starts);
         // a kit start's exit marks nothing
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+    }
+
+    [Fact]
+    public async Task ADirectGameThatNeverOpensAWindowIsEndedNotMarkedAndNotStartedAgainWithTheKit()
+    {
+        var ended = false;
+        using var pc = new Pc { Direct = () => new(new GameProcess(() => false, () => ended ? 1 : null)) };
+        var b = pc.Bridge(stopClient: (_, _) => { ended = true; return Task.FromResult(false); }, noWindowWithin: TimeSpan.FromMilliseconds(30));
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(("nowindow", null), (exit.Cause, exit.Direct));
+        Assert.Equal(["direct:" + Host], pc.Starts); // no second start
+        Assert.Null(pc.Prefs.DirectFailed); // the game never got as far as the connection: nothing is learned of it
+    }
+
+    [Fact]
+    public async Task AFallbackGameWithoutSteamThatQuitsWithoutAWindowIsNotMarkedNorStartedAgainWithTheKit()
+    {
+        // the start with Steam quits with 16010, the direct fallback without Steam quits by itself with the could-not-connect code and never showed a window
+        var tries = 0;
+        using var pc = new Pc { Steam = true, Direct = () => new(++tries == 1 ? Exited(16010) : new GameProcess(() => false, () => DirectMode.CouldNotConnect)) };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts); // no start with the kit
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(exit.Direct); // the dialog does not say that the next starts use the old setup
+        Assert.Equal("connect", exit.Cause);
     }
 
     [Fact]
