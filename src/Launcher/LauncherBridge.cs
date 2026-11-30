@@ -62,11 +62,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>The last game start this watcher saw; null before any.</summary>
     public GameRun? LastRun { get; private set; }
 
-    /// <summary>The client's arguments: the switch that turns the game's crash reporter off when asked (<see cref="NoCrashReports"/>; the game's own parser reads only the tokens that start with <c>/</c>), the server, a random number with bit 128 clear, and <c>/steam</c> when the game starts with Steam.</summary>
-    public static string Arguments(string url, int param, bool steam, bool noCrashReports = false) => $"{(noCrashReports ? NoCrashReports + " " : "")}/connect:{url} /param:{param & int.MaxValue & ~128}{(steam ? " /steam" : "")}";
+    /// <summary>The client's arguments: the switch that turns the game's crash reporter off when asked (<see cref="NoCrashReports"/>), the switches for the game's browser (<see cref="BrowserSwitches"/>; the game's own parser reads only the tokens that start with <c>/</c>, its browser the ones that start with <c>--</c>), the server, a random number with bit 128 clear, and <c>/steam</c> when the game starts with Steam.</summary>
+    public static string Arguments(string url, int param, bool steam, bool noCrashReports = false) => $"{(noCrashReports ? NoCrashReports + " " : "")}{BrowserSwitches} /connect:{url} /param:{param & int.MaxValue & ~128}{(steam ? " /steam" : "")}";
 
     /// <summary>The command-line switch the game's crash reporter checks: with it the reporter never starts.</summary>
     public const string NoCrashReports = "-nosentry";
+
+    /// <summary>Chromium switches that ask the game's embedded browser not to run its background services (issue #1132). The browser takes all five; whether its requests to Google stop was not shown.</summary>
+    public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings";
 
     public bool IsSteam => rest.IsSteam;
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;

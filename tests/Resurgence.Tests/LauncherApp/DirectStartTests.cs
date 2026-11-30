@@ -163,7 +163,7 @@ public class DirectStartTests
         bool? retargeted = true; // the patch's own result: the call written and read back
         pc.Direct = () => new(new GameConnectTests.Fake(200).Game(), CrashRedirected: retargeted);
         Assert.True(b.StartGame("srv://x").Ok);
-        Assert.StartsWith(LauncherBridge.NoCrashReports + " /connect:srv://x ", pc.Args[^1]);
+        Assert.StartsWith(LauncherBridge.NoCrashReports + " " + LauncherBridge.BrowserSwitches + " /connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
         Assert.Equal((true, true), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
         Assert.Contains(log.Seen, l => l.StartsWith("Game process started", StringComparison.Ordinal) && l.EndsWith("crash reporter redirected", StringComparison.Ordinal));
@@ -177,7 +177,7 @@ public class DirectStartTests
         pc.HostsBlock = true;
         retargeted = null;
         Assert.True(b.StartGame("srv://x").Ok);
-        Assert.StartsWith("/connect:srv://x ", pc.Args[^1]);
+        Assert.StartsWith(LauncherBridge.BrowserSwitches + " /connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
         Assert.Equal((false, (bool?)null), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
 

@@ -10,12 +10,12 @@ public class LauncherBridgeTests
     static readonly MockLauncherBridge Rest = new(NullLogger<MockLauncherBridge>.Instance);
 
     [Fact]
-    public void TheCommandLineHasTheServerARandomNumberWithBit128ClearAndTheSteamFlagOnlyWithSteam()
+    public void TheCommandLineHasTheBrowserSwitchesTheServerARandomNumberWithBit128ClearAndTheSteamFlagOnlyWithSteam()
     {
-        Assert.Equal("/connect:srv://x /param:0 /steam", LauncherBridge.Arguments("srv://x", 128, true));
-        Assert.Equal("/connect:srv://x /param:1 /steam", LauncherBridge.Arguments("srv://x", 129, true));
-        Assert.Equal($"/connect:u /param:{int.MaxValue - 128} /steam", LauncherBridge.Arguments("u", -1, true));
-        Assert.Equal("/connect:srv://x /param:1", LauncherBridge.Arguments("srv://x", 129, false));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:0 /steam", LauncherBridge.Arguments("srv://x", 128, true));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:1 /steam", LauncherBridge.Arguments("srv://x", 129, true));
+        Assert.Equal($"--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:u /param:{int.MaxValue - 128} /steam", LauncherBridge.Arguments("u", -1, true));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:1", LauncherBridge.Arguments("srv://x", 129, false));
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class LauncherBridgeTests
             var i = Assert.Single(started);
             Assert.Equal(exe, i.FileName);
             Assert.Equal(Path.GetDirectoryName(exe), i.WorkingDirectory);
-            Assert.StartsWith("/connect:srv://x /param:", i.Arguments);
+            Assert.StartsWith(LauncherBridge.BrowserSwitches + " /connect:srv://x /param:", i.Arguments);
             Assert.EndsWith(" /steam", i.Arguments);
             Assert.Equal("123", i.Environment["SteamAppId"]);
             Assert.Equal("123", i.Environment["SteamGameId"]);
