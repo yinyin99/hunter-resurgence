@@ -44,6 +44,24 @@ public class NatClientsTests : IDisposable
     }
 
     [Fact]
+    public void TestAFileNotWrittenForOverThreeMinutesKnowsNobodyAndAnAddressIsNormalised()
+    {
+        File.WriteAllText(File_, "1 192.000.002.001 1 1\n");
+        var written = File.GetLastWriteTimeUtc(File_);
+        var clock = written;
+        var clients = new NatClients(File_, () => clock);
+        Assert.Null(clients.Ipv4Of("2"));
+        Assert.Equal("192.0.2.1", clients.Ipv4Of("1"));  // the address as .NET writes it
+        clock = written + NatClients.Stale;
+        Assert.Equal("192.0.2.1", clients.Ipv4Of("1"));
+        clock = written + NatClients.Stale + TimeSpan.FromSeconds(1);
+        Assert.Null(clients.Ipv4Of("1"));
+        File.WriteAllText(File_, "1 192.0.2.1 1 1\n");  // written again
+        File.SetLastWriteTimeUtc(File_, clock);
+        Assert.Equal("192.0.2.1", clients.Ipv4Of("1"));
+    }
+
+    [Fact]
     public void TestWithoutASettingThereIsNoList()
     {
         Assert.Null(NatClients.Open(null).Clients);

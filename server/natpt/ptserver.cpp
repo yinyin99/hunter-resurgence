@@ -1,5 +1,5 @@
 // Minimal RakNet NatPunchthroughServer (the plugin of RakNet's NATCompleteServer sample, nothing else), plus a snapshot file of the connected clients for the game server.
-// Usage: ptserver [port=10000] [clients file]; the file defaults to $NATPT_CLIENTS, else /state/clients. One line per client: "guid ip port unix-time", rewritten (temp file, then rename) at start and at every connect and disconnect.
+// Usage: ptserver [port=10000] [clients file]; the file defaults to $NATPT_CLIENTS, else /state/clients. One line per client: "guid ip port unix-time", rewritten (temp file, then rename) at start, at every connect and disconnect and at least every 60 s (the server treats an older file as empty).
 #include "RakPeerInterface.h"
 #include "RakSleep.h"
 #include "MessageIdentifiers.h"
@@ -43,6 +43,7 @@ int main(int argc, char **argv)
 	printf("NatPunchthroughServer on UDP %u, guid %s\n", port, peer->GetMyGUID().ToString());
 	fflush(stdout);
 	Snapshot();
+	time_t written = time(NULL);
 	for (;;)
 	{
 		bool changed = false;
@@ -62,7 +63,7 @@ int main(int argc, char **argv)
 			else if (p->data[0] == ID_DISCONNECTION_NOTIFICATION || p->data[0] == ID_CONNECTION_LOST)
 				changed |= clients.erase(p->guid.ToString()) > 0;
 		}
-		if (changed) Snapshot();
+		if (changed || time(NULL) - written >= 60) { Snapshot(); written = time(NULL); }
 		RakSleep(30);
 	}
 }

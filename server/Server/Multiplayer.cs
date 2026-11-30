@@ -64,11 +64,29 @@ public sealed class Games
 
     static bool IsIpv6(string? ip) => IPAddress.TryParse(ip, out var address) && address.AddressFamily == AddressFamily.InterNetworkV6;
 
-    /// <summary>A player whose address is IPv6 and whose network id (event 29) the punch-through server lists with an IPv4 address gets that address, unless another player holds the same network id (a claim on somebody else's). Inside the lock;
-    /// called whenever the address or the network id may have changed. The one line it logs, once per player, names neither the player nor an address.</summary>
-    void TakeNatAddress(Member me)
+    /// <summary>Seconds a network id stays its first reporter's after it was last seen reported or listed by the punch-through server (a game's id is made at its start, so a later game has another).</summary>
+    public const double BindingGrace = 3600;
+
+    readonly Dictionary<string, (long Account, double Seen)> owners = [];
+
+    /// <summary>The account that first reported the network id (event 29) owns it for as long as the punch-through server lists it, and for <see cref="BindingGrace"/> after it was last seen: ids are public (the games list) and a
+    /// player's game stays on the punch-through server after he left the session, so another account's claim of the id must never get the owner's address. True when `me` owns `me.Guid` (now, or because it was free). Inside the lock.</summary>
+    bool Owns(Member me, double now)
     {
-        if (Nat is null || me.Guid == "" || !IsIpv6(me.Ip) || games.Values.Any(g => g.Members.Any(m => m != me && m.Guid == me.Guid)) || Nat.Ipv4Of(me.Guid) is not { } ipv4) return;
+        foreach (var (guid, (_, seen)) in owners.ToList())
+            if (now - seen >= BindingGrace)
+                if (Nat?.Ipv4Of(guid) is not null) owners[guid] = (owners[guid].Account, now);
+                else owners.Remove(guid);
+        if (owners.TryGetValue(me.Guid, out var owner) && owner.Account != me.Account) return false;
+        owners[me.Guid] = (me.Account, now);
+        return true;
+    }
+
+    /// <summary>A player who owns his network id (<see cref="Owns"/>), whose address is IPv6 and whose network id the punch-through server lists with an IPv4 address gets that address. Inside the lock; called whenever the address or the
+    /// network id may have changed. The one line it logs, once per player, names neither the player nor an address.</summary>
+    void TakeNatAddress(Member me, double now)
+    {
+        if (Nat is null || me.Guid == "" || !Owns(me, now) || !IsIpv6(me.Ip) || Nat.Ipv4Of(me.Guid) is not { } ipv4) return;
         me.Ip = ipv4;
         if (!me.Natted) Console.WriteLine("multiplayer: a player's IPv6 address was replaced by the punch-through server's IPv4 address");
         me.Natted = true;
@@ -169,7 +187,7 @@ public sealed class Games
                 if (g.Members.Find(m => m.Session == session) is { } me)
                 {
                     me.Ip = ip;
-                    TakeNatAddress(me);
+                    TakeNatAddress(me, now);
                     return (g.Copy(), me.Copy());
                 }
             return null;
@@ -185,7 +203,7 @@ public sealed class Games
             if (Of(account) is { } g && g.Members.Find(m => m.Account == account) is { } me)
             {
                 change(g, me);
-                TakeNatAddress(me);
+                TakeNatAddress(me, now);
             }
         }
     }

@@ -5,8 +5,12 @@ using System.Net.Sockets;
 
 namespace Resurgence.Server;
 
-public sealed class NatClients(string path)
+public sealed class NatClients(string path, Func<DateTime>? clock = null)
 {
+    /// <summary>The punch-through server rewrites the file at least every minute; one not written for this long is of a server that stopped, and knows nobody.</summary>
+    public static readonly TimeSpan Stale = TimeSpan.FromMinutes(3);
+
+    readonly Func<DateTime> clock = clock ?? (() => DateTime.UtcNow);
     readonly object gate = new();
     (DateTime Written, long Length)? read;
     Dictionary<string, string> table = [];
@@ -15,7 +19,7 @@ public sealed class NatClients(string path)
     public static (NatClients? Clients, string Message) Open(string? path) =>
         path is null ? (null, "punch-through addresses: off (no natpt_clients_file)") : (new NatClients(path), "punch-through addresses: from " + Path.GetFileName(path));
 
-    /// <summary>The IPv4 address the punch-through server has for the network id `guid` (decimal text), null when it has none. The file is read again when its write time or length changed (once per call at most: a stat).</summary>
+    /// <summary>The IPv4 address the punch-through server has for the network id `guid` (decimal text), null when it has none. The file is read again when its write time or length changed (a stat per call); a file not written for over <see cref="Stale"/> knows nobody.</summary>
     public string? Ipv4Of(string guid)
     {
         lock (gate)
@@ -35,7 +39,7 @@ public sealed class NatClients(string path)
                 table = [];
                 read = null;  // read again next time: the writer may have been replacing the file
             }
-            return table.GetValueOrDefault(guid);
+            return read is { } r && clock() - r.Written > Stale ? null : table.GetValueOrDefault(guid);
         }
     }
 
@@ -46,7 +50,7 @@ public sealed class NatClients(string path)
         foreach (var line in text[..(text.LastIndexOf('\n') + 1)].Split('\n', StringSplitOptions.RemoveEmptyEntries))
             if (line.Split(' ') is [var id, var ip, var port, var time] && ulong.TryParse(id, out var guid) && ushort.TryParse(port, out _) && long.TryParse(time, out _)
                 && ip.Count(c => c == '.') == 3 && IPAddress.TryParse(ip, out var address) && address.AddressFamily == AddressFamily.InterNetwork)
-                map[guid.ToString()] = ip;
+                map[guid.ToString()] = address.ToString();
         return map;
     }
 }

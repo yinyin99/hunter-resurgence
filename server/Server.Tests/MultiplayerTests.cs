@@ -957,6 +957,50 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAnOwnersNetworkIdStaysHisAfterHeLeavesSoAnotherAccountsClaimGetsNoAddress()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");  // the owner's game stays on the punch-through server after he left the session
+        await using var proxied = await Proxied();
+        var owner = await Host();
+        await ConnectFrom(proxied, owner, "203.0.113.5");
+        await Beat(owner, HOST, Port(Guid1));
+        Assert.Equal(HOST, (long)(await Listed(GUEST))["host"]!);
+        Assert.Equal(200, (await Send("POST", Api, "/v1/Launch/start", HOST, Start)).Status);  // the owner leaves: his session ends
+        now += 1;
+        var attacker = await Host(who: GUEST);
+        await ConnectFrom(proxied, attacker, "2001:db8::1");
+        await Beat(attacker, GUEST, Port(Guid1));  // the public id of the owner's game
+        Assert.Equal("2001:db8::1", (string?)Json(await ConnectFrom(proxied, attacker, "2001:db8::1"))["network"]!["ip"]);  // no IPv4 of the owner in his own reply
+        Assert.Equal("network", (string?)(await Listed(THIRD))["why"]);  // and none for a joiner
+    }
+
+    [Fact]
+    public async Task TestAPlayerCopyingAHostsNetworkIdDoesNotMakeTheHostRefused()
+    {
+        Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        await using var proxied = await Proxied();
+        var host = await Host();
+        await ConnectFrom(proxied, host, "2001:db8::1");
+        await Beat(host, HOST, Port(Guid1));
+        var copier = await Host(who: GUEST);
+        await Beat(copier, GUEST, Port(Guid1));  // copies it into his own heartbeat
+        Assert.Equal("192.0.2.7", (string?)Json(await ConnectFrom(proxied, host, "2001:db8::1"))["network"]!["ip"]);  // the host's reconnect still resolves
+        Assert.Equal("2001:db8::2", (string?)Json(await ConnectFrom(proxied, copier, "2001:db8::2"))["network"]!["ip"]);  // the copier gets nothing
+    }
+
+    [Fact]
+    public async Task TestAFileThePunchThroughServerStoppedWritingIsNotTrusted()
+    {
+        var file = Natpt($"{Guid1} 192.0.2.7 32303 1000000");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow - NatClients.Stale - TimeSpan.FromMinutes(1));
+        var session = await Host();
+        await using var proxied = await Proxied();
+        await ConnectFrom(proxied, session, "2001:db8::1");
+        await Beat(session, HOST, Port(Guid1));
+        await Agrees(GUEST, "network");
+    }
+
+    [Fact]
     public async Task TestTheAddressIsReplacedOnceAndTheLineLogsNoAddress()
     {
         Natpt($"{Guid1} 192.0.2.7 32303 1000000");
