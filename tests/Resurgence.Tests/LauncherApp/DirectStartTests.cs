@@ -301,6 +301,19 @@ public class DirectStartTests
         Assert.Null(pc.Prefs.DirectFailed); // the game never got as far as the connection: nothing is learned of it
     }
 
+    // #1217 with #1215: a game the watch ended for showing no window exits 1 too, in the netlog's network start-up: it is told as nowindow, never as a router close
+    [Fact]
+    public async Task AGameTheWatchEndedForNoWindowIsNeverARouterClose()
+    {
+        var ended = false;
+        using var pc = new Pc();
+        pc.Direct = () => { pc.Session(200, 1, Searching); return new(new GameProcess(() => false, () => ended ? 1 : null)); };
+        var b = pc.Bridge(stopClient: (_, _) => { ended = true; return Task.FromResult(false); }, noWindowWithin: TimeSpan.FromMilliseconds(30));
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal((1, "nowindow", false), (exit.ExitCode, exit.Cause, exit.Router));
+    }
+
     [Fact]
     public async Task AFallbackGameWithoutSteamThatQuitsWithoutAWindowIsNotMarkedNorStartedAgainWithTheKit()
     {
