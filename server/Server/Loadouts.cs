@@ -48,22 +48,31 @@ public sealed partial class State
             .Select(r => (JsonNode?)Loadout((long)r[0], (string)r[1], Py.FromSql(r[2]), JsonNode.Parse((string)r[3]) as JsonArray ?? [])).ToArray()));
     }
 
+    /// <summary>One entry of a save as stored: a slot of 1 or more (never the placed items' slot), an `item_id` of 0 or more (item 0, the wind indicator, is every account's own and the
+    /// original page saved it: #1105) and an `item_guid` absent, null or 1 or more. Anything else throws a FormatException naming the field.</summary>
+    static JsonObject Entry(JsonNode? entry) => entry is JsonObject e
+        ? new() { ["slot_id"] = Slot(e["slot_id"]), ["item_id"] = Int(e["item_id"], "item_id", 0), ["item_guid"] = e["item_guid"] is null ? null : Int(e["item_guid"], "item_guid", 1) }
+        : throw new FormatException("item");
+
     /// <summary>`PUT loadout/<id>` `{name, color, items}`: replaces all three of the account's loadout; the inventory is not touched. 200 with the saved loadout;
-    /// 400 for a body that is not as sent (a name of 2 to 50 characters, a color 0 to 11, at most MaxItems items of whole numbers, `item_guid` absent or a number);
-    /// 404 for a loadout the account has not. One log line per save: its outcome (a 400 names the field that failed) and how many entries each slot group has (#1105).</summary>
+    /// 400 for a body that is not as sent (a name of 2 to 50 characters, a color 0 to 11, a list of at most MaxItems items); 404 for a loadout the account has not. An entry that is
+    /// no usable item (see <see cref="Entry"/>) is left out and the rest is saved, as one bad entry must not lose the whole kit. One log line per save: its outcome (a 400 names the
+    /// field that failed), how many entries each slot group has and the entries left out with their field and slot (#1105).</summary>
     public (int Status, byte[] Body) SaveLoadout(long account, long id, byte[] body)
     {
         string name;
         long color;
         var items = new JsonArray();
         JsonArray? list = null;
+        List<string> skipped = [];
         (int Status, byte[] Body) Done(int status, string? refusal = null)
         {
             var groups = new int[LoadoutGroups.Length];
             foreach (var s in (list ?? []).OfType<JsonObject>())
                 if (IntOf(s["slot_id"], out var slot) && LoadoutGroup(slot) is var g and >= 0) groups[g]++;
             Console.WriteLine($"loadout save: account {account} loadout {id} {(status == 400 ? $"400 {refusal}" : $"{status}")} entries {list?.Count ?? 0} "
-                              + $"({string.Join(", ", LoadoutGroups.Select((label, i) => $"{label} {groups[i]}"))})");
+                              + $"({string.Join(", ", LoadoutGroups.Select((label, i) => $"{label} {groups[i]}"))})"
+                              + (skipped.Count > 0 ? $" skipped {skipped.Count} ({string.Join(", ", skipped)})" : ""));
             return (status, []);
         }
         try
@@ -74,14 +83,14 @@ public sealed partial class State
             color = Int(sent["color"], "colour", 0, MaxColor);
             if (list is null || list.Count > MaxItems) return Done(400, "items count");
             foreach (var entry in list)
-            {
-                if (entry is not JsonObject e) return Done(400, "item");
-                items.Add(new JsonObject
+                try
                 {
-                    ["slot_id"] = Slot(e["slot_id"]), ["item_id"] = Int(e["item_id"], "item_id", 1),
-                    ["item_guid"] = e["item_guid"] is null ? null : Int(e["item_guid"], "item_guid", 1),
-                });
-            }
+                    items.Add(Entry(entry));
+                }
+                catch (FormatException e)
+                {
+                    skipped.Add(entry is JsonObject o && IntOf(o["slot_id"], out var slot) ? $"slot {slot}: {e.Message}" : e.Message);
+                }
         }
         catch (JsonException)
         {

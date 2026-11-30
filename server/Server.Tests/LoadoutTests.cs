@@ -176,11 +176,7 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
             """{"name": "x", "color": 1, "items": []}""", $$"""{"name": "{{new string('a', 51)}}", "color": 1, "items": []}""", """{"name": 5, "color": 1, "items": []}""",
             """{"name": "ok", "color": 12, "items": []}""", """{"name": "ok", "color": -1, "items": []}""", """{"name": "ok", "color": "1", "items": []}""",
             """{"name": "ok", "color": 1.5, "items": []}""", """{"name": "ok", "items": []}""",
-            """{"name": "ok", "color": 1}""", """{"name": "ok", "color": 1, "items": {}}""", """{"name": "ok", "color": 1, "items": [5]}""",
-            """{"name": "ok", "color": 1, "items": [{"slot_id": "3", "item_id": 5}]}""", """{"name": "ok", "color": 1, "items": [{"slot_id": 3}]}""",
-            """{"name": "ok", "color": 1, "items": [{"slot_id": 3, "item_id": 5, "item_guid": "x"}]}""",
-            """{"name": "ok", "color": 1, "items": [{"slot_id": 0, "item_id": 5}]}""", """{"name": "ok", "color": 1, "items": [{"slot_id": -1, "item_id": 5}]}""",
-            """{"name": "ok", "color": 1, "items": [{"slot_id": 23, "item_id": 5}]}""", $$"""{"name": "ok", "color": 1, "items": [{{many}}]}""",
+            """{"name": "ok", "color": 1}""", """{"name": "ok", "color": 1, "items": {}}""", $$"""{"name": "ok", "color": 1, "items": [{{many}}]}""",
         ];
         var before = await Read(V2, "/game/user/loadout", owner);
         foreach (var body in bodies)
@@ -189,6 +185,20 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
         // the limits themselves are fine
         Assert.Equal(200, (await Call("PUT", V2, path, owner, $$"""{"name": "{{new string('a', 50)}}", "color": 11, "items": [{"slot_id": 1, "item_id": 5, "item_guid": null}]}""")).Status);
         Assert.Equal(200, (await Call("PUT", V2, path, owner, """{"name": "ab", "color": 0, "items": []}""")).Status);
+    }
+
+    /// <summary>An entry that is no usable item is left out, the rest is saved (#1105: one refused entry used to lose the whole kit); item 0 is a real item.</summary>
+    [Fact]
+    public async Task TestAnEntryThatIsNoUsableItemIsLeftOutAndTheRestIsSaved()
+    {
+        state.GrantItems(OWNER, 811);
+        var id = Ids(OWNER)[0];
+        var reply = await Call("PUT", V2, $"/game/user/loadout/{id}", owner, Items(
+            """{"slot_id": 3, "item_id": 5}""", "5", """{"slot_id": "3", "item_id": 5}""", """{"slot_id": 3}""", """{"slot_id": 4, "item_id": "5"}""", """{"slot_id": 4, "item_id": -1}""",
+            """{"slot_id": 29, "item_id": 700, "item_guid": "x"}""", """{"slot_id": 0, "item_id": 5}""", """{"slot_id": 23, "item_id": 5}""", """{"slot_id": 12, "item_id": 0}"""));
+        Assert.Equal(200, reply.Status);
+        Eq("""[{"slot_id": 3, "item_id": 5, "item_guid": null}, {"slot_id": 12, "item_id": 0, "item_guid": null}]""", JsonNode.Parse(reply.Body)!["items"]);
+        Eq(JsonNode.Parse(reply.Body)!["items"], (await Read(V2, "/game/user/loadout", owner))[0]!["items"]);
     }
 
     [Fact]
@@ -270,7 +280,8 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
         (long Guid, long Item, long Slot)[] rows =
         [
             (401, 286, 18), (402, 287, 19), (403, 288, 20), (404, 289, 21), (405, 290, 22), (406, 175, 24), (407, 763, 33), (408, 1128, 34),
-            (301, 5, 2), (409, 6, 3), (410, 7, 4), (303, 2, 5), (411, 3, 6), (412, 4, 7), (307, 15, 8), (413, 16, 9), (414, 17, 10), (415, 20, 1), (416, 21, 1), (304, 700, 29),
+            (301, 5, 2), (409, 6, 3), (410, 7, 4), (303, 2, 5), (411, 3, 6), (412, 4, 7), (307, 15, 8), (413, 16, 9), (414, 17, 10), (415, 20, 1), (416, 21, 1),
+            (417, 0, 12), (418, 0, 1), (304, 700, 29),  // item 0, the wind indicator every account owns: in a gear slot and in the backpack, as in the reporting player's save (#1105)
         ];
         using (var con = state.Store.Open(OWNER))
         {
@@ -284,7 +295,7 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
         Reply? reply = null;
         var line = await Logged(async () => reply = await Call("PUT", Web, $"/v1/game/user/loadout/{id}?locale=en_US", owner, Items(entries), "application/json; charset=UTF-8"));
         Assert.Equal(("state", 200), (reply!.Source, reply.Status));
-        Assert.Equal($"loadout save: account {OWNER} loadout {id} 200 " + Counts(20, weapons: 3, scopes: 3, ammunition: 3, backpack: 2, dog: 1, clothing: 5), line);
+        Assert.Equal($"loadout save: account {OWNER} loadout {id} 200 " + Counts(22, weapons: 3, scopes: 3, ammunition: 3, gear: 1, backpack: 3, dog: 1, clothing: 5), line);
         Assert.DoesNotContain("owner", line);  // no handle
 
         var stored = (await Read(Web, "/v1/game/user/loadout?locale=en_US", owner))[0]!["items"]!.AsArray();
@@ -311,11 +322,11 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
             ("""{"name": "ok", "color": 12, "items": [{"slot_id": 18, "item_id": 5}]}""", id, "400 colour", Counts(1, clothing: 1)),
             ("""{"name": "ok", "color": 1, "items": {}}""", id, "400 items count", Counts(0)),
             ($$"""{"name": "ok", "color": 1, "items": [{{many}}]}""", id, "400 items count", Counts(201, weapons: 201)),
-            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 23, "item_id": 5}]}""", id, "400 slot", Counts(1)),
-            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 0, "item_id": 5}]}""", id, "400 slot", Counts(1)),
-            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 18, "item_id": 0}]}""", id, "400 item_id", Counts(1, clothing: 1)),
-            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 29, "item_id": 700, "item_guid": "x"}]}""", id, "400 item_guid", Counts(1, dog: 1)),
-            ("""{"name": "ok", "color": 1, "items": [5]}""", id, "400 item", Counts(1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 12, "item_id": 0}]}""", id, "200", Counts(1, gear: 1)),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 23, "item_id": 5}, {"slot_id": 0, "item_id": 5}]}""", id, "200", Counts(2) + " skipped 2 (slot 23: slot, slot 0: slot)"),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 18, "item_id": -1}, {"slot_id": 3}, {"slot_id": 5, "item_id": "2"}]}""", id, "200",
+             Counts(3, weapons: 1, scopes: 1, clothing: 1) + " skipped 3 (slot 18: item_id, slot 3: item_id, slot 5: item_id)"),
+            ("""{"name": "ok", "color": 1, "items": [{"slot_id": 29, "item_id": 700, "item_guid": "x"}, 5]}""", id, "200", Counts(2, dog: 1) + " skipped 2 (slot 29: item_guid, item)"),
             ("not json", id, "400 body", Counts(0)),
         ];
         foreach (var (body, loadout, outcome, counts) in cases)
