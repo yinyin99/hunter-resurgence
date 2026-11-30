@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Détails des textures</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Les textures haute qualité nécessitent une carte graphique dotée de 512 Mo de mémoire vidéo pour le mode simple joueur ou 768 Mo pour le mode multijoueur.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Vous disposez de {0} Mo de mémoire vidéo</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Les résolutions très élevées peuvent faire fermer le jeu pendant une chasse. Si cela arrive, choisissez 2560 x 1440 ou moins.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Qualité des ombres</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multi-échantillonnage</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtrage anisotrope</value></data>
@@ -1679,6 +1680,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.Dll" xml:space="preserve"><value>Un fichier du jeu a été remplacé (souvent steam_api.dll ou la DLL d'un mod). Vérifiez les fichiers du jeu dans Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Vérifier les fichiers du jeu dans Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Le jeu s'est arrêté.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Le jeu tournait en {0} x {1}. Les résolutions très élevées peuvent faire fermer le jeu pendant une chasse : choisissez d'abord 2560 x 1440 ou moins dans les paramètres de jeu.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Envoyer un rapport de problème</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Ouvrir Sécurité Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>

@@ -415,7 +415,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 });
                 // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock
                 var warned = Interlocked.Exchange(ref displayWarning, null);
-                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null, directOutcome);
+                var heavy = code is not (null or 0) && cause is null or "crash" && directOutcome is null && Ran(mode) is { Heavy: true } r ? r : null;
+                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, cause is "closed" or "crash" && ahead is null ? warned : null, directOutcome, heavy);
             }
             finally { game?.Dispose(); }
         }
@@ -449,6 +450,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         startNote = "Launch.DirectRetry";
         StartStateChanged?.Invoke();
         return kit;
+    }
+
+    /// <summary>#703: the resolution the graphics file of the mode the game ran in says (<see cref="Settings.GraphicsFileNoSteam"/> for "nosteam"); null without that file or when it cannot be read.</summary>
+    Resolution? Ran(string? mode)
+    {
+        if (settings is null || appData is null || (mode == "nosteam" ? settings.GraphicsFileNoSteam ?? settings.GraphicsFile : settings.GraphicsFile) is not { } file) return null;
+        try { return GameFiles.ReadGraphics(Path.Combine(appData, file)).Value is { } g ? new(g.Width, g.Height, g.Hz) : null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     /// <summary>How often the watch logs the running game's memory.</summary>

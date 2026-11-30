@@ -61,6 +61,7 @@
         "blocked" => L["Exit.BlockedHow"].Value,
         "closed" when Exit.ClockAhead is { } off => L[off > TimeSpan.Zero ? "Exit.ClockAhead" : "Exit.ClockBehind", Difference(off.Duration())].Value,
         "closed" => L["Exit.ClosedReport"].Value,
+        "crash" or null when Exit.Resolution is { } r => L["Exit.Resolution", r.Width, r.Height].Value, // #703: the first thing to try
         _ => null,
     });
 

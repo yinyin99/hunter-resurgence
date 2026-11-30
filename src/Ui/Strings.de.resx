@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Texturqualität</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Hochwertige Texturen benötigen 512 MB Grafikspeicher im Einzelspielermodus und 768 MB im Multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Sie haben {0} MB Grafikspeicher</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Sehr hohe Auflösungen können dazu führen, dass sich das Spiel während einer Jagd schließt. Wählen Sie dann 2560 x 1440 oder weniger.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Schattenqualität</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisampling-Antialiasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrope Filterung</value></data>
@@ -1679,6 +1680,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Exit.Dll" xml:space="preserve"><value>Eine Spieldatei wurde ersetzt (oft steam_api.dll oder die DLL einer Mod). Überprüfen Sie die Spieldateien in Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Spieldateien in Steam überprüfen</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Das Spiel wurde angehalten.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Das Spiel lief mit {0} x {1}. Sehr hohe Auflösungen können dazu führen, dass sich das Spiel während einer Jagd schließt: Wählen Sie zuerst in den Spieleinstellungen 2560 x 1440 oder weniger.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Problembericht senden</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Windows-Sicherheit öffnen</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>

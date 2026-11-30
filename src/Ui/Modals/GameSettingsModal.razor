@@ -39,7 +39,7 @@
                     <option value="@DisplayMode.Windowed">@L["GameSettings.Windowed"]</option>
                 </select>
                 @* Borderless runs at the screen's own resolution: the resolution list is not offered then *@
-                @if (display == DisplayMode.Borderless) { <small>@L["GameSettings.BorderlessHelp"]</small> }</label>
+                @if (display == DisplayMode.Borderless) { <small>@L["GameSettings.BorderlessHelp"]</small> if (heavy) { <small id="highResolutionWarning">@L["GameSettings.ResolutionHigh"]</small> } }</label>
             <label class="row"><span>@L["GameSettings.Vsync"]</span><input class="tick" type="checkbox" id="vsync" @bind="vsync" /></label>
             @if (display != DisplayMode.Borderless)
             {
@@ -51,6 +51,7 @@
                             <option value="@i">@L["GameSettings.ResolutionFormat", r.Width, r.Height, r.Hz]</option>
                         }
                     </select>
+                    @if (heavy) { <small id="highResolutionWarning">@L["GameSettings.ResolutionHigh"]</small> }
                 </label>
             }
             <label class="row"><span>@L["GameSettings.Scene"]</span><select class="field-sel" id="scene_complexity" @bind="scene">@Levels(4)</select><small>@L["GameSettings.SceneHelp"]</small></label>
@@ -99,6 +100,9 @@
         language = savedLanguage = await Service.LanguageAsync();
         if (await Sessions.CurrentAsync() is { } session) (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
     }
+
+    // #703: the one line under the resolution (in Borderless under the display mode, whose resolution is the screen's), never a block
+    bool heavy => (display == DisplayMode.Borderless ? settings?.Monitor : settings?.Resolutions.ElementAtOrDefault(resolution)) is { Heavy: true };
 
     RenderFragment Levels(int count) => b =>
     {

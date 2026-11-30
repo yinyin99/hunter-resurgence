@@ -33,16 +33,19 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         }
         // before the player's choice a file that says fullscreen shows Borderless: the exclusive full screen only by choice
         var mode = Mode(g);
-        g ??= GameFiles.DefaultGraphics();  // the game never writes this file: Save creates it
+        g ??= GameFiles.DefaultGraphics(monitor);  // the game never writes this file: Save creates it
         // the options file is optional: without it the contextual help switch is simply not offered
         var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
         var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, OldConnection = prefs.OldConnection, RemoteKill = prefs.RemoteKill };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
-        return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb()));
+        return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb(), Monitor: Screen()));
     }
 
-    /// <summary>The player's choice; before one, Windowed for a file that says windowed, else Borderless (no file yet, or a file that says fullscreen).</summary>
-    internal DisplayMode Mode(GraphicsSettings? g) => prefs.DisplayMode ?? (g is { Fullscreen: false } ? DisplayMode.Windowed : DisplayMode.Borderless);
+    /// <summary>The player's choice; before one, Windowed for a file that says windowed, and for no file on a screen above 2560x1440 (#703: Borderless would run at the screen's size), else Borderless (no file yet, or a file that says fullscreen).</summary>
+    internal DisplayMode Mode(GraphicsSettings? g) => prefs.DisplayMode ?? (g is { Fullscreen: false } || g is null && Screen() is { Heavy: true } ? DisplayMode.Windowed : DisplayMode.Borderless);
+
+    /// <summary>The primary display's current mode (where the game starts); null when Windows does not say.</summary>
+    Resolution? Screen() => (monitor ?? GameFiles.CurrentDisplayMode)() is var (w, h, hz) ? new(w, h, hz) : null;
 
     /// <summary>Borderless runs at the monitor's size; the other modes keep the chosen resolution.</summary>
     GameOptions Native(GameOptions o) => o.Display == DisplayMode.Borderless && (monitor ?? GameFiles.CurrentDisplayMode)() is var (w, h, hz) ? o with { Resolution = new(w, h, hz) } : o;
@@ -66,7 +69,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
                 savePrefs();
             }
             if (mode != DisplayMode.Borderless) return (false, null);
-            var b = g ?? GameFiles.DefaultGraphics();
+            var b = g ?? GameFiles.DefaultGraphics(monitor);
             b = ToGraphics(b, Native(ToOptions(b, null, mode)));
             if (problem == FileProblem.Missing) GameFiles.CreateGraphics(path, b);
             else GameFiles.WriteGraphics(path, b);
@@ -88,7 +91,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             var read = paths.Select(gp => (gp, GameFiles.ReadGraphics(gp))).ToList();
             if (read.Any(r => r.Item2.Value is null && r.Item2.Problem != FileProblem.Missing)) return Task.FromResult(Result.Fail("GameSettings.BadFormat"));
             foreach (var (gp, (g, _)) in read)
-                if (g is null) GameFiles.CreateGraphics(gp, ToGraphics(GameFiles.DefaultGraphics() with { ExtendedAudio = 0 }, options));
+                if (g is null) GameFiles.CreateGraphics(gp, ToGraphics(GameFiles.DefaultGraphics(monitor) with { ExtendedAudio = 0 }, options));
                 else GameFiles.WriteGraphics(gp, ToGraphics(g, options));
             if (OptionsPath is { } op && GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value is { } o && options.ContextualHelp is { } help && o.Has("ContextualHelp"))
             {

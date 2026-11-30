@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Textúra minősége</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>A magas minőségű textúrákhoz egyjátékos módban 512 MB, többjátékos módban 768 MB videokártya-memória szükséges.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Videomemória: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>A nagyon magas felbontás miatt a játék bezárulhat vadászat közben. Ha ez megtörténik, válasszon 2560 x 1440 vagy kisebb felbontást.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Árnyékok minősége</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Többmintás élsimítás (MSAA)</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotrop szűrés</value></data>
@@ -1679,6 +1680,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.Dll" xml:space="preserve"><value>Egy játékfájlt lecseréltek (gyakran a steam_api.dll vagy egy mod DLL-je). Ellenőrizze a játék fájljait a Steamben.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Játékfájlok ellenőrzése a Steamben</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>A játék leállt.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>A játék {0} x {1} felbontáson futott. A nagyon magas felbontás miatt a játék bezárulhat vadászat közben: először válasszon 2560 x 1440 vagy kisebb felbontást a Játékbeállításokban.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Hibajelentés küldése</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>A Windows biztonság megnyitása</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>

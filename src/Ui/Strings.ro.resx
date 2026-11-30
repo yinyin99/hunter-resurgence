@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Calitatea texturilor</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Texturile de calitate ridicată necesită 512 MB de memorie video în modul single-player și 768 MB în multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Aveți {0} MB de memorie video</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Rezoluțiile foarte mari pot face ca jocul să se închidă în timpul unei vânători. Dacă se întâmplă asta, alegeți 2560 x 1440 sau mai puțin.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Calitatea umbrelor</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Anti-aliasing multisample</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtrare anisotropică</value></data>
@@ -1679,6 +1680,7 @@ Numele:</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Un fișier al jocului a fost înlocuit (adesea steam_api.dll sau DLL-ul unui mod). Verificați fișierele jocului în Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Verificarea fișierelor jocului în Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Jocul s-a oprit.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Jocul rula la {0} x {1}. Rezoluțiile foarte mari pot face ca jocul să se închidă în timpul unei vânători: alegeți mai întâi 2560 x 1440 sau mai puțin în Setările de joc.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Trimite un raport despre problemă</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Deschide Securitate Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>

@@ -4,6 +4,7 @@ using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using Resurgence.Services;
 
 namespace Resurgence.Launcher;
 
@@ -160,10 +161,14 @@ public static class GameFiles
     }
 
     /// <summary>The game only reads the graphics file (the old launcher wrote it): without one it runs on built-in values. These stand in for them in the dialog:
-    /// windowed at the desktop's mode, medium quality, vertical sync on.</summary>
-    public static GraphicsSettings DefaultGraphics() => CurrentDisplayMode() is var (w, h, hz)
-        ? new() { Width = w, Height = h, Hz = hz, Scene = 1, Texture = 1, Shadow = 1, Vsync = true }
-        : new() { Width = 1280, Height = 720, Hz = 60, Scene = 1, Texture = 1, Shadow = 1, Vsync = true };
+    /// windowed at the desktop's mode, medium quality, vertical sync on. #703: never above 2560x1440, even on a bigger screen. ponytail: 2560x1440 at the screen's refresh rate, not looked up in the mode list; the display check
+    /// fixes a mode the screen does not offer.</summary>
+    public static GraphicsSettings DefaultGraphics(Func<(int W, int H, int Hz)?>? current = null)
+    {
+        var (w, h, hz) = (current ?? CurrentDisplayMode)() ?? (1280, 720, 60);
+        if (new Resolution(w, h, hz).Heavy) (w, h) = (Resolution.SafeWidth, Resolution.SafeHeight);
+        return new() { Width = w, Height = h, Hz = hz, Scene = 1, Texture = 1, Shadow = 1, Vsync = true };
+    }
 
     /// <summary>Writes a new graphics file in the game's format: 12 lines, CRLF; the three after vertical sync (contextual help, extended audio memory, one unknown) are 0, the audio line holds the switch when the caller has one.
     /// Never replaces a file: one that appeared in the meantime is an IOException.</summary>

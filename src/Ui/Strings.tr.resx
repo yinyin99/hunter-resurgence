@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Doku Kalitesi</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Yüksek kaliteli dokular tekli oyunda 512 MB, çoklu oyunda 768 MB ekran kartı belleği gerektirir.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Ekran kartı belleğiniz: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Çok yüksek çözünürlükler oyunun av sırasında kapanmasına neden olabilir. Bu olursa 2560 x 1440 veya daha düşük bir çözünürlük seçin.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Gölge Kalitesi</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Çoklu Örneklemeli Kenar Yumuşatma</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotropik Filtreleme</value></data>
@@ -1679,6 +1680,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.Dll" xml:space="preserve"><value>Bir oyun dosyası değiştirilmiş (çoğunlukla steam_api.dll veya bir modun DLL'si). Steam'de oyunun dosyalarını doğrulayın.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Steam'de oyunun dosyalarını doğrulayın</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Oyun durdu.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Oyun {0} x {1} çözünürlüğünde çalışıyordu. Çok yüksek çözünürlükler oyunun av sırasında kapanmasına neden olabilir: önce Oyun ayarları'ndan 2560 x 1440 veya daha düşük bir çözünürlük seçin.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Sorun raporu gönder</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Windows Güvenliği'ni aç</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Oyun klasöründe yüklenecek bileşen yok: oyunu Steam'de doğrulayın.</value></data>

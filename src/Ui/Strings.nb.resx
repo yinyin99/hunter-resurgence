@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Teksturkvalitet</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Teksturer med høy kvalitet krever 512 MB skjermkortminne i enspillermodus og 768 MB i flerspillermodus.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Du har {0} MB skjermkortminne</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Svært høye oppløsninger kan føre til at spillet lukkes under en jakt. Hvis det skjer, velg 2560 x 1440 eller lavere.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Skyggekvalitet</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample-kantutjevning</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropisk filtrering</value></data>
@@ -1679,6 +1680,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.Dll" xml:space="preserve"><value>En spillfil ble erstattet (ofte steam_api.dll eller DLL-en til en mod). Bekreft spillfilene i Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Bekreft spillfilene i Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Spillet stoppet.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Spillet kjørte i {0} x {1}. Svært høye oppløsninger kan føre til at spillet lukkes under en jakt: velg først 2560 x 1440 eller lavere i Spillinnstillinger.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Send en problemrapport</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Åpne Windows-sikkerhet</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>

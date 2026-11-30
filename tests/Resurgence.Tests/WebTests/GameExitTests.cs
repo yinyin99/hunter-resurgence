@@ -54,6 +54,30 @@ public sealed class GameExitTests : UiContext
         Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
     }
 
+    // #703: a crash during a hunt at a resolution above 2560 x 1440 opens the exit dialog (titled "The game stopped.") and names the resolution as the first thing to try; at 2560 x 1440 it is a plain hunt's end
+    [Fact]
+    public void ACrashDuringAHuntAtAHighResolutionNamesTheResolution()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        var exit = new GameExit(-1073741819, 240, "steam", false, null, Resolution: new(3840, 2160, 60));
+        modal.GameEnded(exit);
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, exit));
+        Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
+        Assert.Equal(["The game was running at 3840 x 2160. Very high resolutions can make it close during a hunt: first choose 2560 x 1440 or lower in Game settings."], cut.FindAll("section p").Select(p => p.TextContent));
+        Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+    }
+
+    // an early crash names it as well, after the generic text
+    [Fact]
+    public void AnEarlyCrashAtAHighResolutionNamesItToo()
+    {
+        Use(null);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, new GameExit(3, 4, "steam", true, "crash", Resolution: new(3840, 2160, 60))));
+        Assert.Equal(["The game stopped.", "The game was running at 3840 x 2160. Very high resolutions can make it close during a hunt: first choose 2560 x 1440 or lower in Game settings."], cut.FindAll("section p").Select(p => p.TextContent));
+    }
+
     static GameExit Late(string direct) => new(16002, 45, "steam", false, null, Direct: direct);
 
     // without the old setup: the server answers the launcher, so the setup is offered; or it does not, so there is nothing to do but wait

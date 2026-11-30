@@ -240,6 +240,42 @@ public class GameSettingsServiceTests
         Assert.True(!borderless && error is not null);
     }
 
+    // #703: a new graphics file never says more than 2560 x 1440, even on a bigger screen: the first start shows Windowed (Borderless would run at the screen's size) and saves it
+    [Theory]
+    [InlineData(3840, 2160, 60, 2560, 1440)]
+    [InlineData(3440, 1440, 100, 2560, 1440)]
+    [InlineData(5120, 2880, 144, 2560, 1440)]
+    [InlineData(2560, 1440, 144, 2560, 1440)]
+    [InlineData(1920, 1080, 60, 1920, 1080)]
+    public async Task AFirstStartOnABigScreenWritesAtMost2560x1440(int w, int h, int hz, int writtenW, int writtenH)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        var screen = () => ((int, int, int)?)(w, h, hz);
+        var svc = new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, monitor: screen);
+        var read = await svc.ReadAsync();
+        Assert.Equal(new Resolution(w, h, hz), read.Monitor);
+        Assert.Equal(new Resolution(writtenW, writtenH, hz), read.Options.Resolution);
+        Assert.Equal(w * h > 2560 * 1440 ? DisplayMode.Windowed : DisplayMode.Borderless, read.Options.Display);
+        Assert.False(File.Exists(g));
+        Assert.True((await svc.SaveAsync(read.Options)).Ok);
+        var written = GameFiles.ReadGraphics(g).Value!;
+        Assert.Equal((writtenW, writtenH, hz), (written.Width, written.Height, written.Hz));
+    }
+
+    // #703: no file and no choice on a 4K screen: the start writes nothing (the game runs on its built-in values); only the player's own choice of Borderless runs at the screen's size
+    [Fact]
+    public void ABorderlessChoiceOnA4KScreenStillRunsAtTheScreensSize()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Func<(int, int, int)?> screen = () => (3840, 2160, 60);
+        Assert.Equal((false, (string?)null), new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, monitor: screen).PrepareStart(true));
+        Assert.False(File.Exists(g));
+        Assert.Equal((true, (string?)null), new GameSettingsService(Config(), new Prefs { DisplayMode = DisplayMode.Borderless }, temp.Path, () => { }, monitor: screen).PrepareStart(true));
+        Assert.Equal(3840, GameFiles.ReadGraphics(g).Value!.Width);
+    }
+
     // #825: the game's language is the player's choice; before one, the launcher's language when the game has it, else English
     [Theory]
     [InlineData("fr", "fr_FR")]

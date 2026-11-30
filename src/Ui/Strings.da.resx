@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Teksturkvalitet</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Teksturer i høj kvalitet kræver 512 MB grafikkortshukommelse i singleplayer og 768 MB i multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Du har {0} MB videohukommelse</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Meget høje opløsninger kan få spillet til at lukke under en jagt. Hvis det sker, så vælg 2560 x 1440 eller lavere.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Skyggekvalitet</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample Anti-Aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropisk filtrering</value></data>
@@ -1679,6 +1680,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.Dll" xml:space="preserve"><value>En spilfil blev erstattet (ofte steam_api.dll eller en mods DLL). Bekræft spillets filer i Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Bekræft spillets filer i Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Spillet stoppede.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Spillet kørte i {0} x {1}. Meget høje opløsninger kan få spillet til at lukke under en jagt: vælg først 2560 x 1440 eller lavere i Spilindstillinger.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Send en problemrapport</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Åbn Windows-sikkerhed</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spilmappen har ingen komponenter at installere: bekræft spillets filer i Steam.</value></data>

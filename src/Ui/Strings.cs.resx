@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Kvalita textur</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Textury ve vysoké kvalitě vyžadují 512 MB paměti grafické karty ve hře pro jednoho a 768 MB ve hře s ostatními.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Paměť grafické karty: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Velmi vysoká rozlišení mohou způsobit, že se hra během lovu zavře. Pokud se tak stane, zvolte 2560 x 1440 nebo méně.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Kvalita stínů</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample Anti-Aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotropní filtrování</value></data>
@@ -1679,6 +1680,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.Dll" xml:space="preserve"><value>Soubor hry byl nahrazen (často steam_api.dll nebo DLL modu). Ověřte soubory hry ve službě Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Ověřit soubory hry ve službě Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Hra se zastavila.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Hra běžela v rozlišení {0} x {1}. Velmi vysoká rozlišení mohou způsobit, že se hra během lovu zavře: nejprve v Nastavení hry zvolte 2560 x 1440 nebo méně.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Odeslat hlášení o problému</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Otevřít Zabezpečení Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Složka hry neobsahuje žádné součásti k instalaci: ověřte hru ve Steamu.</value></data>

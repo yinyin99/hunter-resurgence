@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Jakość tekstur</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Tekstury wysokiej jakości wymagają 512 MB pamięci karty graficznej w grze jednoosobowej i 768 MB w trybie wieloosobowym.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Pamięć karty graficznej: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Bardzo wysokie rozdzielczości mogą sprawić, że gra zamknie się podczas polowania. Jeśli tak się stanie, wybierz 2560 x 1440 lub niższą.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Jakość cieni</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Wygładzanie krawędzi (MSAA)</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtrowanie anizotropowe</value></data>
@@ -1679,6 +1680,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Exit.Dll" xml:space="preserve"><value>Plik gry został zastąpiony (często steam_api.dll lub DLL modyfikacji). Zweryfikuj pliki gry w Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Zweryfikuj pliki gry w Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Gra została zatrzymana.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Gra działała w rozdzielczości {0} x {1}. Bardzo wysokie rozdzielczości mogą sprawić, że gra zamknie się podczas polowania: najpierw wybierz w Ustawieniach gry 2560 x 1440 lub niższą.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Wyślij zgłoszenie problemu</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Otwórz Zabezpieczenia Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folder gry nie zawiera składników do zainstalowania: zweryfikuj grę w Steamie.</value></data>

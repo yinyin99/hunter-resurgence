@@ -106,6 +106,34 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Single(cut.FindAll("#display_mode"));
     }
 
+    // #703: one line under the resolution above 2560 x 1440 (never a block: Save still works), none at 2560 x 1440 or lower
+    [Fact]
+    public void TheResolutionWarningShowsAbove2560x1440()
+    {
+        var cut = Render<GameSettingsModal>();
+        cut.Find("#window_mode").Change("Windowed");
+        var list = cut.FindAll("#display_mode option");
+        var high = list.Single(o => o.TextContent.StartsWith("3840 x 2160")).GetAttribute("value")!;
+        var edge = list.Single(o => o.TextContent.StartsWith("2560 x 1440")).GetAttribute("value")!;
+        Assert.Empty(cut.FindAll("#highResolutionWarning"));
+        cut.Find("#display_mode").Change(high);
+        Assert.Equal("Very high resolutions can make the game close during a hunt. If it does, choose 2560 x 1440 or lower.", cut.Find("#highResolutionWarning").TextContent);
+        cut.Find("#display_mode").Change(edge);
+        Assert.Empty(cut.FindAll("#highResolutionWarning"));
+    }
+
+    // #703: Borderless runs at the screen's own size, so a 4K screen warns there too
+    [Theory]
+    [InlineData("settings:4k", 1)]
+    [InlineData(null, 0)]
+    public void TheResolutionWarningInBorderlessFollowsTheScreen(string? mock, int shown)
+    {
+        Services.AddSingleton<IGameSettingsService>(new Resurgence.Services.Mocks.MockGameSettingsService(Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockGameSettingsService>.Instance, mock));
+        var cut = Render<GameSettingsModal>();
+        Assert.Equal("Borderless", cut.Find("#window_mode").GetAttribute("value"));
+        Assert.Equal(shown, cut.FindAll("#highResolutionWarning").Count);
+    }
+
     // #825: the game's language by its own name, English by default, saved with the other settings; the units are the signed-in player's
     [Fact]
     public async Task TheGameLanguageListsTheGamesLanguagesByTheirOwnNameAndIsSaved()

@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Kwaliteit textures</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Textures van hoge kwaliteit vereisen 512 MB videogeheugen in singleplayer en 768 MB in multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Je hebt {0} MB videogeheugen</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Zeer hoge resoluties kunnen ervoor zorgen dat het spel tijdens een jacht sluit. Kies dan 2560 x 1440 of lager.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Kwaliteit schaduwen</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample anti-aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrope filtering</value></data>
@@ -1679,6 +1680,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Dll" xml:space="preserve"><value>Een spelbestand is vervangen (vaak steam_api.dll of de DLL van een mod). Controleer de spelbestanden in Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Spelbestanden in Steam controleren</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Het spel is gestopt.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Het spel draaide op {0} x {1}. Zeer hoge resoluties kunnen ervoor zorgen dat het spel tijdens een jacht sluit: kies eerst 2560 x 1440 of lager in de spelinstellingen.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Een probleemrapport versturen</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Windows-beveiliging openen</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>

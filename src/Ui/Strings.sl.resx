@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Kakovost tekstur</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Teksture visoke kakovosti zahtevajo 512 MB pomnilnika grafične kartice pri samostojnem lovu in 768 MB pri skupinskem.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Video pomnilnik: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Zelo visoke ločljivosti lahko povzročijo, da se igra med lovom zapre. Če se to zgodi, izberite 2560 x 1440 ali manj.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Kakovost senc</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample glajenje</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotropno filtriranje</value></data>
@@ -1679,6 +1680,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.Dll" xml:space="preserve"><value>Datoteka igre je bila zamenjana (pogosto steam_api.dll ali DLL modifikacije). Preverite datoteke igre v Steamu.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Preveri datoteke igre v Steamu</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Igra se je ustavila.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Igra je tekla pri ločljivosti {0} x {1}. Zelo visoke ločljivosti lahko povzročijo, da se igra med lovom zapre: najprej v Nastavitvah igre izberite 2560 x 1440 ali manj.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Pošlji poročilo o težavi</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Odpri Varnost sistema Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>

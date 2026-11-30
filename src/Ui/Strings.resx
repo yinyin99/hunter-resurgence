@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Texture Quality</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>High quality textures require 512 MB video card memory in single player and 768 MB in multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>You have {0} MB of video memory</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Very high resolutions can make the game close during a hunt. If it does, choose 2560 x 1440 or lower.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Shadow Quality</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample Anti-Aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropic Filtering</value></data>
@@ -1679,6 +1680,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Exit.Dll" xml:space="preserve"><value>A game file was replaced (often steam_api.dll or a mod's DLL). Verify the game's files in Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Verify the game's files in Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>The game stopped.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>The game was running at {0} x {1}. Very high resolutions can make it close during a hunt: first choose 2560 x 1440 or lower in Game settings.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Send a problem report</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Open Windows Security</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>The game folder has no components to install: verify the game in Steam.</value></data>

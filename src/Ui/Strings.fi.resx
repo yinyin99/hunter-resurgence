@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Tekstuurien laatu</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Korkealaatuiset tekstuurit vaativat 512 MB:n näytönohjaimen muistin yksinpelissä ja 768 MB:n moninpelissä.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Näytönohjaimen muistia: {0} MB</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Hyvin suuret resoluutiot voivat saada pelin sulkeutumaan metsästyksen aikana. Jos näin käy, valitse 2560 x 1440 tai pienempi.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Varjojen laatu</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample-pehmennys</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrooppinen suodatus</value></data>
@@ -1679,6 +1680,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Dll" xml:space="preserve"><value>Pelitiedosto on korvattu (usein steam_api.dll tai modin DLL). Tarkista pelin tiedostot Steamissa.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Tarkista pelin tiedostot Steamissa</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Peli pysähtyi.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Peli toimi resoluutiolla {0} x {1}. Hyvin suuret resoluutiot voivat saada pelin sulkeutumaan metsästyksen aikana: valitse ensin Pelin asetuksista 2560 x 1440 tai pienempi.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Lähetä ongelmaraportti</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Avaa Windows-suojaus</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>

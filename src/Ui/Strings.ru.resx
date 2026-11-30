@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Качество текстур</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Для текстур высокого качества нужно 512 МБ видеопамяти в одиночной игре и 768 МБ в мультиплеере.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Объём вашей видеопамяти: {0} МБ</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Очень высокие разрешения могут привести к закрытию игры во время охоты. Если это случится, выберите 2560 x 1440 или ниже.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Качество теней</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Множественное сглаживание</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Анизотропная фильтрация</value></data>
@@ -1679,6 +1680,7 @@
   <data name="Exit.Dll" xml:space="preserve"><value>Файл игры был заменён (часто steam_api.dll или DLL мода). Проверьте целостность файлов игры в Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Проверить файлы игры в Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Игра остановилась.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>Игра работала в разрешении {0} x {1}. Очень высокие разрешения могут привести к закрытию игры во время охоты: сначала выберите 2560 x 1440 или ниже в настройках игры.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Отправить отчёт о проблеме</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Открыть Безопасность Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>

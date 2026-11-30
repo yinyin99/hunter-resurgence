@@ -337,6 +337,7 @@
   <data name="GameSettings.Texture" xml:space="preserve"><value>Qualidade das texturas</value></data>
   <data name="GameSettings.TextureHelp" xml:space="preserve"><value>As texturas de alta qualidade exigem 512 MB de memória da placa gráfica no modo para um jogador e 768 MB no modo multijogador.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Tens {0} MB de memória de vídeo</value></data>
+  <data name="GameSettings.ResolutionHigh" xml:space="preserve"><value>Resoluções muito altas podem fazer o jogo fechar durante uma caçada. Se tal acontecer, escolha 2560 x 1440 ou menos.</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Qualidade das sombras</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Suavização de serrilhado multiamostra</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtragem anisotrópica</value></data>
@@ -1679,6 +1680,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.Dll" xml:space="preserve"><value>Um ficheiro do jogo foi substituído (muitas vezes steam_api.dll ou a DLL de um mod). Verifique os ficheiros do jogo no Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Verificar os ficheiros do jogo no Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>O jogo parou.</value></data>
+  <data name="Exit.Resolution" xml:space="preserve"><value>O jogo estava a funcionar a {0} x {1}. Resoluções muito altas podem fazer o jogo fechar durante uma caçada: escolha primeiro 2560 x 1440 ou menos nas Definições do jogo.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Enviar um relatório do problema</value></data>
   <data name="Exit.OpenSecurity" xml:space="preserve"><value>Abrir a Segurança do Windows</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo no Steam.</value></data>

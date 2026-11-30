@@ -377,6 +377,25 @@ public class LauncherBridgeTests
         Assert.Equal((16010, "nosteam", true, "crash"), (exit.ExitCode, exit.Mode, exit.Early, exit.Cause));
     }
 
+    // #703: a crash (an exit code other than 0) of a game whose graphics file said more than 2560 x 1440 carries the resolution, early or in a hunt; a clean exit, 2560 x 1440 and a cause of its own do not
+    [Theory]
+    [InlineData("0\r\n3840 2160 60\r\n", 3, false, 3840)]
+    [InlineData("0\r\n3840 2160 60\r\n", 3, true, 3840)]
+    [InlineData("0\r\n3840 2160 60\r\n", 0, false, null)]
+    [InlineData("0\r\n2560 1440 60\r\n", 3, false, null)]
+    [InlineData("0\r\n3840 2160 60\r\n", 16010, true, null)]
+    public async Task ACrashAtAHighResolutionCarriesTheResolution(string lines, int code, bool early, int? width)
+    {
+        using var s = new Start();
+        using var temp = new TempDir("resurgence-test-");
+        File.WriteAllText(Path.Combine(temp.Path, "pSettings_steam_live.cfg"), "129\r\n" + lines + "2\r\n1\r\n1\r\n0\r\n0\r\n1\r\n");
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return new GameProcess(() => false, () => code); }, LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1),
+            quitWithin: TimeSpan.FromMilliseconds(20), earlyWithin: early ? null : TimeSpan.Zero, appData: temp.Path, settings: new(null, null, "pSettings_steam_live.cfg"));
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal((early, width), (exit.Early, exit.Resolution?.Width));
+    }
+
     [Fact]
     public async Task AGameThatRanLongerThanTheLimitIsNotEarly()
     {
