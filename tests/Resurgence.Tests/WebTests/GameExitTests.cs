@@ -206,6 +206,10 @@ public sealed class GameExitTests : UiContext
         Assert.Equal(title, cut.Find("h2").TextContent);
         Assert.Contains("up to 30 seconds while the game looks for your router", cut.Find(".message").TextContent);
         Assert.Equal(["exit-report", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Single(cut.FindAll("section p")); // not the generic "Send a problem report so we can look."
+        // the same icon early and late
+        var other = Render<GameExitDialog>(p => p.Add(x => x.Exit, new GameExit(0, early ? 25 : 12, "steam", !early, early ? null : "closed", Router: true)));
+        Assert.Equal(other.Find(".mark").InnerHtml, cut.Find(".mark").InnerHtml);
     }
 
     [Fact]

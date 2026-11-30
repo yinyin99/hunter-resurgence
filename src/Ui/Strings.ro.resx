@@ -262,7 +262,7 @@
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Pornește fără Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Pornit fără Steam: realizările Steam sunt dezactivate în această sesiune.</value></data>
   <data name="Launch.DirectRetry" xml:space="preserve"><value>Jocul nu s-a putut conecta direct la server: pornește din nou cu configurarea veche a conexiunii.</value></data>
-  <data name="Launch.RouterWait" xml:space="preserve"><value>Pornirea unei vânători poate dura până la 30 de secunde cât timp jocul îți caută routerul. Fereastra poate să nu răspundă: așteaptă.</value></data>
+  <data name="Launch.RouterWait" xml:space="preserve"><value>Pornirea unei vânători poate dura până la 30 de secunde cât timp jocul vă caută routerul. Fereastra poate să nu răspundă: așteptați.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>GĂSIȚI UN JOC MULTIPLAYER</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Găsiți un joc sau o gazdă...</value></data>
   <data name="Servers.Clear" xml:space="preserve"><value>Ștergeți</value></data>
@@ -1659,7 +1659,7 @@ Numele:</value></data>
   <data name="Exit.Settings" xml:space="preserve"><value>Fișierul cu setările grafice ale jocului nu are formatul pe care îl așteaptă jocul. Scrieți-l din nou cu butonul de mai jos, apoi porniți jocul din nou.</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Jocul nu a putut pregăti grafica (Direct3D 9). Actualizați driverul plăcii video și verificați că jocul rulează pe ecranul principal. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Jocul nu a deschis nicio fereastră, așa că launcherul l-a oprit. Actualizați driverul plăcii video, închideți orice altă copie a jocului și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
-  <data name="Exit.Router" xml:space="preserve"><value>Jocul a fost închis în timp ce pornea vânătoarea. Asta poate dura până la 30 de secunde cât timp jocul îți caută routerul, iar fereastra poate să nu răspundă. Pornește din nou și așteaptă.</value></data>
+  <data name="Exit.Router" xml:space="preserve"><value>Jocul a fost închis în timp ce pornea vânătoarea. Asta poate dura până la 30 de secunde cât timp jocul vă caută routerul, iar fereastra poate să nu răspundă. Porniți din nou și așteptați.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>

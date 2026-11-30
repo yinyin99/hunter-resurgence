@@ -99,9 +99,9 @@ public class DirectStartTests
         /// <summary>The memory of every game a kit start makes: readable, with a failed connect in it, so that a read of a kit start would show (#1150: never read).</summary>
         public readonly GameConnectTests.Fake KitMemory = new(0, 12029);
 
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -565,7 +565,10 @@ public class DirectStartTests
     [InlineData(Searching, -805306369, true, true)] // Windows ended the game that did not respond (AppHang)
     [InlineData(Searching, 0, false, true)] // closed after the early window
     [InlineData(Searched, 0, true, false)] // left the state: the router search is not what it waited for
+    [InlineData(Searching, 1, true, true)] // Task Manager's End task
     [InlineData(Searching, 16002, true, false)] // the game's own code names its cause
+    [InlineData(Searching, -1073741819, true, false)] // a real crash (an access violation) keeps its crash advice
+    [InlineData(Searching, -1073740791, false, false)] // a real crash after the early window
     public async Task AGameClosedInNetworkStartupNamesTheRouterSearch(string tail, int code, bool early, bool router)
     {
         using var pc = new Pc();
@@ -574,6 +577,16 @@ public class DirectStartTests
         Assert.True(b.StartGame("srv://x").Ok);
         var exit = (await b.WhenGameExitsAsync())!;
         Assert.Equal((early, router), (exit.Early, exit.Router));
+    }
+
+    [Fact]
+    public async Task ARunOfAMinuteOrMoreIsNotARouterClose()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => pc.Session(200, 0, Searching);
+        var b = pc.Bridge(earlyWithin: TimeSpan.Zero, routerWithin: TimeSpan.Zero); // any run lasts as long as the limit
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.False((await b.WhenGameExitsAsync())!.Router);
     }
 
     [Fact]

@@ -16,6 +16,7 @@ namespace Resurgence.Launcher;
 /// <param name="steamWait">How long a start waits for a Steam that is installed but has nobody signed in (20 s).</param>
 /// <param name="quitWithin">How long a start with Steam is watched for the client to quit at once (5 s).</param>
 /// <param name="earlyWithin">A game that ends within this long of its start closed right away (20 s).</param>
+/// <param name="routerWithin">A game that ends within this long of its start can have been closed during the router search (<see cref="GameExit.Router"/>, 60 s).</param>
 /// <param name="runInstaller">Runs one redistributable with its switches and completes when it is done (Windows asks for its rights); null: the mock's.</param>
 /// <param name="clock">The PC's clock against the server's; an early exit 0 names the clock only when it is off (<see cref="GameExit.ClockAhead"/>). Null: never.</param>
 /// <param name="processes">The client's processes with their main windows; null: none is known to have a window.</param>
@@ -36,7 +37,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -479,8 +480,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 }
                 var early = !windowless && code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
                 var cause = windowless ? "nowindow" : code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
-                // the game closed while it looked for the router (#1217): the netlog is the evidence, so it wins over the clock and the display warning; a game the watch ended (no window) never is
-                var router = !windowless && code is not null && elapsed < TimeSpan.FromSeconds(60) && cause is null or "closed" or "crash" && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
+                // the game closed while it looked for the router (#1217): the netlog is the evidence, so it wins over the clock and the display warning. Only the exits of a frozen window the player or Windows ended: 0 (closed), 1 (Task Manager's End task),
+                // -805306369 (Windows ending the window that does not respond); a real crash keeps its crash advice, and a game the watch ended (no window) never is a router close
+                var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
                 var ahead = early && code == 0 && !router ? clock?.Ahead : null;
                 // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
                 var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
@@ -533,6 +535,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// the start, 28 s at the slowest), so a minute leaves a slow disk or PC room and still ends a game that will never show one (a graphics driver that hangs) well before the player starts it again.
     /// </summary>
     internal static readonly TimeSpan NoWindowWithin = TimeSpan.FromSeconds(60);
+
+    /// <summary>The exit code of a game Windows ended because its window did not respond.</summary>
+    const int HungWindow = -805306369;
 
     /// <summary>How often the watch logs the running game's memory.</summary>
     internal static readonly TimeSpan MemoryEvery = TimeSpan.FromSeconds(30);
