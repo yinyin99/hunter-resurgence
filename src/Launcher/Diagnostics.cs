@@ -370,14 +370,15 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
     internal static List<string> PickEvents(IEnumerable<WinEvent> events, IReadOnlyList<string> names) =>
         [.. events.Where(e => names.Any(n => e.Text.Contains(n, StringComparison.OrdinalIgnoreCase)) && !HelperExit(e, names)).Take(EventsMax).Select(e => FormatEvent(e.Time, e.Id, e.Provider, e.Text))];
 
-    /// <summary>The game's built-in browser runs its helper processes from the game's exe, and each one, as it ends normally, faults in its last step: an access violation (c0000005) at offset 5c5a of the game's exe (docs/launcher.md, "Report a problem"). The game itself is not affected.</summary>
+    /// <summary>The game's built-in browser runs its helper processes from the game's exe, and each one, as it ends normally, faults in its last step: an access violation (c0000005) at offset 5c5a of the supported build's exe (<see cref="CleanDlls.ExeStamp"/>; docs/launcher.md, "Report a problem"). The game itself is not affected. A new supported build updates the offset with the stamp.</summary>
     internal static bool HelperExit(WinEvent e, IReadOnlyList<string> names)
     {
-        // the faulting module, exception code and offset: Application Error 1000 has them at 3, 6 and 7, Windows Error Reporting's APPCRASH (1001) at 8, 11 and 12
+        // the faulting module, its PE time stamp, exception code and offset: Application Error 1000 has them at 3, 5, 6 and 7, Windows Error Reporting's APPCRASH (1001) at 8, 10, 11 and 12
         var (module, code, offset) = e.Id == 1000 ? (3, 6, 7) : (8, 11, 12);
         string? At(int i) => i < e.Values.Count ? e.Values[i] : null;
         if (e.Id == 1001 && At(2) != "APPCRASH") return false;
         return At(module) is { } m && !OwnExes.Contains(m, StringComparer.OrdinalIgnoreCase) && names.Contains(m, StringComparer.OrdinalIgnoreCase)
+            && uint.TryParse(At(module + 2), NumberStyles.HexNumber, null, out var stamp) && stamp == CleanDlls.ExeStamp
             && string.Equals(At(code), "c0000005", StringComparison.OrdinalIgnoreCase)
             && long.TryParse(At(offset), NumberStyles.HexNumber, null, out var o) && o == 0x5c5a;
     }
