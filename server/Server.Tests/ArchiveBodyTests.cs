@@ -83,7 +83,7 @@ public class ArchiveBodyTests : StateTestBase
     }
 
     [Fact]
-    public void AnArchiveRestoreIsMaleWhetherItHasItsOwnPictureNoneOrAListedAvatarOfThatGender()
+    public void AnArchiveRestoreIsMaleWhetherItHasItsOwnPictureOrAListedAvatarOfThatGender()
     {
         var own = Claim("Ownpic");
         Assert.Equal((1L, 1000000L), Body(own));  // no gender in the archive and no listed avatar: the male body and its default head
@@ -107,6 +107,15 @@ public class ArchiveBodyTests : StateTestBase
         Restorer.Import(state, TestZip.Own(uid: "1002", handle: "man", steam: "76561190000000002", gender: 1).Write(dir, "m.zip"), null, tmp);
         Assert.Equal((0L, 1000009L), Body(1001));  // the zip's gender is the real one: no male default over it
         Assert.Equal((1L, 1000000L), Body(1002));
+    }
+
+    [Fact]
+    public void APublicZipRestoreIsMaleLikeAnArchiveRestore()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(tmp, "zips")).FullName;
+        Restorer.Import(state, TestZip.Public("1003").Write(dir, "p.zip"), null, tmp);  // the public pages hold no gender
+        Assert.Equal((1L, 1000000L), Body(1003));
+        Assert.Equal(1L, ProfileGender(1003));
     }
 
     [Fact]

@@ -157,8 +157,8 @@ public static class Restorer
         }
         var hashes = state.HashPictures(read, current, zipPath, linked, replace: fill is null && !merge);  // before the transaction: it holds the database for writing
         var avatarUrl = state.RestoredAvatarUrl(read, finalId, state.AvatarFetched(read, hashes));
-        // an archive claim has no zip and no gender (the official pages never showed one): the original's default body, male, unless the profile's listed avatar names its own; a zip keeps its gender
-        var (face, picture, gender) = state.AvatarFace(state.ListedAvatarOf(read), zipPath is null ? State.MaleBody : model.Profile.Gender);  // a 3D face of the body's gender, whatever the archive's face and gender were
+        // a public-mode zip or an archive claim (the same public pages, which never showed a gender) has none: the original's default body, male, unless the profile's listed avatar names its own; an own backup's zip keeps its gender
+        var (face, picture, gender) = state.AvatarFace(state.ListedAvatarOf(read), model.Identity.Mode == "public" ? State.MaleBody : model.Profile.Gender);  // a 3D face of the body's gender, whatever the archive's face and gender were
         model = model with { Profile = model.Profile with { Gender = (int)gender }, Account = model.Account with { Face = (int)face } };
         double? scoreBefore = null;  // the account's hunterscore before the restore, read in its transaction: a referral entry counts what is gained after it, not what the backup brings
         var account = AccountObject(exists ? store.AccountJson(current) : state.NewAccount(current, handle), model, finalId, handle, avatarUrl, picture);

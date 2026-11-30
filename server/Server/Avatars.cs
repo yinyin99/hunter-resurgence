@@ -201,9 +201,10 @@ public sealed partial class State
     {
         int fixes = 0;
         var restoreHead = DefaultFace(0);
+        var catalogue = new ItemCatalogue(items, avatars);
         foreach (var (id, url, face) in Store.ArchiveFemaleBodies())
         {
-            if (new ItemCatalogue(items, avatars).AvatarId(url) is { } listed && listed != DefaultAvatar || face is { } f && f != restoreHead) continue;
+            if (catalogue.AvatarId(url) is { } listed && listed != DefaultAvatar || face is { } f && f != restoreHead) continue;
             fixes++;
             if (apply) Store.SetBody(id, DefaultFace(MaleBody), MaleBody);
         }
