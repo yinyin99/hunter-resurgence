@@ -236,6 +236,11 @@ public static class Replay
 
     static readonly Regex PictureUrl = new(@"\A/content/(animal_organs/\d{1,4}/(?:male|female|\d{1,3})\.png|lodge/(?:animals|skulls|weapons|slots|styles|layouts|lodges)/[a-z0-9][\w.-]{0,79})\z", RegexOptions.ECMAScript);
 
+    /// <summary>The current build's browser reads every picture whose address contains `static/img` from the game's install and never asks the network, so the in-game page's style sheets (`client.css`, `libs.css`) are served with their pictures under
+    /// `/static/img/` moved to <see cref="PictureAlias"/> + the path below it (<see cref="TimerFix"/>, #465), which <see cref="Game.SheetStatic"/> turns back into the `static/img/` address the archives and the mirror are asked for. A picture's path below `/static/img/`: folder names and a file name of
+    /// letters, digits, `_`, `-` and `.` (79 characters each at most, none starting with a dot, so the path never leaves the folder) with a picture's extension.</summary>
+    const string PictureAlias = "/content/img/", PictureRest = @"(?:(?![^/]{80})[A-Za-z0-9_-][\w.-]*/)*(?![^/]{80})[A-Za-z0-9_-][\w.-]*\.(?:png|jpe?g|gif|svg|webp|ico)";
+
     /// <summary>The in-game app's trophy lodge editor page: the lodge editor frame (`client#lodge_edit`) loads `/static/app/<version>/webgui/index.html`, and that page loads `/dist/main.js`. Both are the app pages of the install's archives (`webguiv2/`).</summary>
     static readonly Regex AppPage = new(@"\A/(?:static/app/[^/]+/webgui/(index\.html)|dist/main\.js)\z", RegexOptions.ECMAScript);
 
@@ -539,6 +544,22 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>The frame page also links Leaflet 0.7.1's style sheet (the map) from a public CDN, `//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css`, a third party that is told a player is in the lodge editor; the server's own copy (<see cref="GameAssets.LeafletCss"/>, with its two pictures beside it) is linked instead, by the same exact replacement, one warning when the link is not found once.</summary>
         static readonly (string From, string To)[] FrameLeafletSrc = [("<link rel=\"stylesheet\" href=\"//cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.1/leaflet.css\" />", "<link rel=\"stylesheet\" href=\"" + GameAssets.LeafletCss + "\" />")];
         static int warnedClientFonts, warnedFrameFonts, warnedFrameLeaflet;
+        /// <summary>The in-game page's style sheets (`client.css`, `libs.css`) name pictures under `static/img` (the outline of each empty inventory slot, the character outlines, 32 places in `client.css` of 3.0.81), which the current build's browser takes from the
+        /// game's install and never from the network (#465), so they were missing. Each `url(...)` whose address, resolved against the sheet's own path (quoted or not; `/static/img/...`, `//host/static/img/...`, `https://host/static/img/...`, `../../img/...`), is a picture under `/static/img/` becomes
+        /// <see cref="PictureAlias"/> + the path below it (query kept), a path the server answers from the mirror (<see cref="Game.PictureMirror"/>). Any other address, data URIs included, stays. Served with `Cache-Control: no-cache` like the page and its script.</summary>
+        static readonly Regex Sheet = new(@"\A/static/app/[^/]+/(?:client|libs)\.css\z", RegexOptions.ECMAScript), SheetUrl = new(@"url\(\s*([""']?)(?!data:)([^)""'\s]+)\1\s*\)", RegexOptions.ECMAScript | RegexOptions.IgnoreCase),
+            PictureTail = new(@"\A" + PictureRest + @"\z", RegexOptions.ECMAScript | RegexOptions.IgnoreCase);
+        const string StaticImg = "/static/img/";
+        static readonly Uri SheetBase = new("https://sheet/static/app/x/client.css");  // the sheets all sit one folder below /static/app/, so the base's depth is theirs
+
+        static Reply MovePictures(Reply reply)
+        {
+            var was = Encoding.Latin1.GetString(reply.Body);  // Latin1 keeps every byte of the rest of a file as it was
+            var moved = SheetUrl.Replace(was, m =>
+                Uri.TryCreate(SheetBase, m.Groups[2].Value, out var u) && u.Scheme is "http" or "https" && u.AbsolutePath.StartsWith(StaticImg, StringComparison.Ordinal) && PictureTail.IsMatch(u.AbsolutePath[StaticImg.Length..])
+                    ? $"url({m.Groups[1].Value}{PictureAlias}{u.AbsolutePath[StaticImg.Length..]}{u.Query}{u.Fragment}{m.Groups[1].Value})" : m.Value);
+            return moved == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(moved));
+        }
         public static Reply Apply(Req r, Reply reply)
         {
             if (reply.Status != 200 || r.Method != "GET") return reply;
@@ -551,6 +572,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 return page == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(page));
             }
             if (Locale.IsMatch(r.Path)) return AddHide(reply);  // no-cache too, so a copy cached before is not used
+            if (Sheet.IsMatch(r.Path)) return MovePictures(reply);
             // Latin1 keeps every byte of the rest of a file as it was
             if (AppScript.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppUrls, ref warnedApp, "the lodge editor's server addresses") is { } app)
                 return NoCache(reply, Encoding.Latin1.GetBytes(DragGhost.Replace(PictureDir.Replace(FixedPictureHost.Replace(app, "'/content/"), "/content/"), "$1")));
@@ -682,14 +704,23 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>An award's picture on the game web host, `/content/trophies/&lt;file&gt;.png` (<see cref="Facts.TrophyPicturePath"/>, the address <see cref="Facts.FixTrophyPicture"/> gives a restored row and the event prize row has): the file is in the static host's folder of the mirror.</summary>
         static readonly Regex TrophyPictureUrl = new(@"\A/content/trophies/([A-Za-z0-9][A-Za-z0-9_]{0,79}\.png)\z", RegexOptions.ECMAScript);
 
-        /// <summary>The kill screen's organ pictures and the lodge pictures (the lodge editor's own too), when the archive lacks one, and the award pictures: the static host's folder of the mirror.</summary>
+        /// <summary>The kill screen's organ pictures and the lodge pictures (the lodge editor's own too), when the archive lacks one, and the award pictures: the static host's folder of the mirror. The in-game page's style-sheet pictures moved by <see cref="TimerFix"/>
+        /// (<see cref="PictureAlias"/> + the path below `static/img/`, #465) and the loader picture the page's script asks for (`/content/ajax-loader2.gif`, #449) are `static/img/<path>` of the game web host's folder, else the static host's.</summary>
         string? PictureMirror(Req r)
         {
             if (r.Host != GameWeb) return null;
             var staticHost = S(Cfg, "static_host").ToLowerInvariant();
+            if (SheetStatic(r) is { } path)
+                return MirrorPath(MirrorDir, GameWeb, path) ?? MirrorPath(MirrorDir, staticHost, path);
             return PictureUrl.Match(r.Path) is { Success: true } m ? MirrorPath(MirrorDir, staticHost, "/static/img/" + m.Groups[1].Value)
                 : TrophyPictureUrl.Match(r.Path) is { Success: true } t ? MirrorPath(MirrorDir, staticHost, "/static/img/trophies/" + t.Groups[1].Value) : null;
         }
+
+        static readonly Regex SheetPicture = new(@"\A/content/(?:img/(" + PictureRest + @")|(ajax-loader2\.gif))\z", RegexOptions.ECMAScript | RegexOptions.IgnoreCase);
+
+        /// <summary>The `static/img/` address a moved style-sheet picture or the loader picture stands for (<see cref="PictureAlias"/>), on the game web host; null for any other request. The archives and the mirror are asked for that address.</summary>
+        string? SheetStatic(Req r) =>
+            r.Host == GameWeb && SheetPicture.Match(r.Path) is { Success: true } s ? "/static/img/" + s.Groups[1].Value + s.Groups[2].Value : null;
 
         static readonly Regex TileUrl = new(@"\A/content/map/(v7/tiles/([1-5])/(\d{1,4})/(\d{1,4})\.jpg)\z", RegexOptions.ECMAScript);
 
@@ -751,7 +782,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         Reply Served(Req r)
         {
             var get = r.Method is "GET" or "HEAD";
-            var data = get ? ArchiveFile(Cfg, r.Host, r.Path, exact: true) : null;
+            var archived = SheetStatic(r) ?? r.Path;  // a moved picture is looked up in the archives as the `static/img/` address it was
+            var data = get ? ArchiveFile(Cfg, r.Host, archived, exact: true) : null;
             if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
             var denied = ReplayScope.Denied(this, r);
             var hit = denied ? null : Recorded(r);
@@ -770,7 +802,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 if (r.Host == GameWeb && GameAssets.Find(r.Path) is { } font) return new(200, [("Content-Type", font.Type), ("Cache-Control", "public, max-age=604800")], font.Body, "font");
                 var f = MirrorPath(MirrorDir, r.Host, r.Path) ?? MapTile(r) ?? PictureMirror(r);
                 if (f != null) return new(200, [("Content-Type", ContentType(System.IO.Path.GetFileName(f)))], File.ReadAllBytes(f), "mirror");
-                data = ArchiveFile(Cfg, r.Host, r.Path, exact: false);
+                data = ArchiveFile(Cfg, r.Host, archived, exact: false);
                 if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
             }
             if (hit != null) return new(200, hit.Headers, [], "weak");
