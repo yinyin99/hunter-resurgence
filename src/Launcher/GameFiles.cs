@@ -4,6 +4,7 @@ using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
 
@@ -90,21 +91,22 @@ public static class GameFiles
     }
 
     /// <summary>Asks every process named like the client exe to close like its window's × (the hunt ends as a normal quit) and stops those still running after <paramref name="grace"/>.
-    /// An error-reporting window that holds one of them (<c>WerFault.exe -p &lt;id&gt;</c>) is ended first: a crashed client stays alive behind it.</summary>
-    public static async Task StopClientAsync(string? clientExe, TimeSpan grace)
+    /// An error-reporting window that holds one of them (<c>WerFault.exe -p &lt;id&gt;</c>) is ended first: a crashed client stays alive behind it. Every step goes to <paramref name="log"/> (launcher.log).
+    /// True when Windows refused to end a process (access denied: the game runs elevated or under another user).</summary>
+    public static async Task<bool> StopClientAsync(string? clientExe, TimeSpan grace, ILogger? log = null)
     {
-        if (string.IsNullOrEmpty(clientExe)) return;
+        if (string.IsNullOrEmpty(clientExe)) return false;
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
         var ids = all.Select(p => p.Id).ToArray();
-        await Task.Run(() => EndErrorReporting(ids)); // a WMI query: never on the window's thread
-        await StopAsync(all, grace);
+        await Task.Run(() => EndErrorReporting(ids, log)); // a WMI query: never on the window's thread
+        return await StopAsync(all, grace, log);
     }
 
     /// <summary>The ids of the <c>WerFault.exe</c> processes whose command line names one of <paramref name="clients"/> as <c>-p &lt;id&gt;</c>.</summary>
     internal static IEnumerable<int> ErrorReportingOf(IReadOnlyCollection<int> clients, IEnumerable<(int Id, string? CommandLine)> werFaults) =>
         werFaults.Where(w => w.CommandLine is { } c && clients.Any(id => Regex.IsMatch(c, $@"(?<=\s)-p\s+{id}(?!\d)"))).Select(w => w.Id);
 
-    static void EndErrorReporting(int[] clients)
+    static void EndErrorReporting(int[] clients, ILogger? log)
     {
         if (clients.Length == 0) return;
         try
@@ -113,30 +115,67 @@ public static class GameFiles
             var found = new List<(int, string?)>();
             foreach (var o in s.Get()) using (o) found.Add((Convert.ToInt32(o["ProcessId"]), o["CommandLine"] as string));
             foreach (var id in ErrorReportingOf(clients, found))
-                try { using var p = Process.GetProcessById(id); p.Kill(); }
-                catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { } // gone already, or not ours to end
+                try { using var p = Process.GetProcessById(id); p.Kill(); log?.LogInformation("Close the game: ended the error-reporting window {Id}", id); }
+                catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: the error-reporting window {Id} could not be ended: {Error}", id, e.Message); } // gone already, or not ours to end
         }
-        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { } // the client is still stopped by its own id
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("Close the game: the error-reporting windows could not be listed: {Error}", e.Message); } // the client is still stopped by its own id
     }
 
-    /// <summary>Close, wait up to <paramref name="grace"/>, then kill what is left; disposes <paramref name="processes"/>.</summary>
-    internal static async Task StopAsync(Process[] processes, TimeSpan grace)
+    /// <summary>Close, wait up to <paramref name="grace"/>, then kill what is left; disposes <paramref name="processes"/>. True when a kill was refused with access denied.</summary>
+    internal static async Task<bool> StopAsync(Process[] processes, TimeSpan grace, ILogger? log = null)
     {
+        var denied = false;
+        var ids = processes.Select(p => p.Id).ToArray();
         try
         {
             foreach (var p in processes)
-                try { p.CloseMainWindow(); } catch (Exception e) when (e is InvalidOperationException or Win32Exception) { } // gone already
+                try { var sent = p.CloseMainWindow(); log?.LogInformation("Close the game: close sent to {Id} (window {Window}): {Sent}", p.Id, p.MainWindowHandle, sent); }
+                catch (Exception e) when (e is InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: {Id} is gone already ({Error})", p.Id, e.Message); }
+            var waited = Stopwatch.StartNew();
             using var cts = new CancellationTokenSource(grace);
-            try { await Task.WhenAll(processes.Select(p => p.WaitForExitAsync(cts.Token))); }
-            catch (OperationCanceledException)
+            var exited = await Task.WhenAll(processes.Select(p => ExitedAsync(p, cts.Token, log)));
+            for (var i = 0; i < processes.Length; i++)
             {
-                foreach (var p in processes)
-                    try { if (!p.HasExited) p.Kill(); } catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }
-                foreach (var p in processes)
-                    try { p.WaitForExit(5000); } catch (InvalidOperationException) { }
+                if (exited[i]) { log?.LogInformation("Close the game: {Id} exited after {Seconds:0.0} s", ids[i], waited.Elapsed.TotalSeconds); continue; }
+                try
+                {
+                    if (processes[i].HasExited) continue;
+                    log?.LogInformation("Close the game: {Id} still runs after {Seconds:0.0} s, killing it", ids[i], waited.Elapsed.TotalSeconds);
+                    processes[i].Kill();
+                    log?.LogInformation("Close the game: killed {Id}", ids[i]);
+                }
+                catch (InvalidOperationException) { } // gone already
+                catch (Win32Exception e)
+                {
+                    denied |= e.NativeErrorCode == AccessDenied;
+                    log?.LogWarning("Close the game: the kill of {Id} failed: {Error} (code {Code})", ids[i], e.Message, e.NativeErrorCode);
+                }
             }
+            for (var i = 0; i < processes.Length; i++)
+            {
+                try { processes[i].WaitForExit(5000); } catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }
+                if (StillRunning(processes[i])) log?.LogWarning("Close the game: {Id} still runs after the kill", ids[i]);
+            }
+            return denied;
         }
         finally { foreach (var p in processes) p.Dispose(); }
+    }
+
+    const int AccessDenied = 5;
+
+    /// <summary>True once the process has exited; false when <paramref name="stop"/> fires first, or when Windows does not let this process wait for it (access denied: the kill then says whether it can be ended).</summary>
+    static async Task<bool> ExitedAsync(Process p, CancellationToken stop, ILogger? log)
+    {
+        try { await p.WaitForExitAsync(stop); return true; }
+        catch (OperationCanceledException) { return false; }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: {Id} cannot be waited for: {Error}", p.Id, e.Message); return false; }
+    }
+
+    static bool StillRunning(Process p)
+    {
+        try { return !p.HasExited; }
+        catch (InvalidOperationException) { return false; }
+        catch (Win32Exception) { return true; }
     }
 
     // ---------- graphics file ----------

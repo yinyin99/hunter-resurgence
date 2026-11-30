@@ -19,9 +19,6 @@ public sealed partial class State : ICampaignCount
     /// <summary>How many board rows the panel sends.</summary>
     const int CampaignBoardRows = 50;
 
-    /// <summary>Where the game's host serves an award's picture (the static host's folder of the mirror, #1086).</summary>
-    const string TrophyImagePath = "/static/img/trophies/";
-
     CampaignDef? CampaignOf(string eventName)
     {
         var content = facts.EventOf(eventName);
@@ -252,11 +249,11 @@ public sealed partial class State : ICampaignCount
             lines.Add($"{n.Account} {n.Handle}: {n.Count}: gave {em} em$ and {top.Name}");
             given++;
             con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
-            // a row like the restored award rows: the picture is the one the game's host serves (#1086, as Facts.FixTrophyYear builds it); `trophy_id` only where the original's id is known
+            // a row like the restored award rows: the picture is on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the restored rows); `trophy_id` only where the original's id is known
             var row = new JsonObject
             {
                 ["id"] = (long)con.Scalar("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list'")!,
-                ["image"] = $"{baseUrl}{TrophyImagePath}{top.Image}.png", ["name"] = top.Name, ["competition_id"] = null, ["competition_name"] = null, ["ts"] = (long)Clock(),
+                ["image"] = $"{baseUrl}{Facts.TrophyPicturePath}{top.Image}.png", ["name"] = top.Name, ["competition_id"] = null, ["competition_name"] = null, ["ts"] = (long)Clock(),
             };
             if (top.TrophyId is { } trophyId)
                 row["trophy_id"] = trophyId;

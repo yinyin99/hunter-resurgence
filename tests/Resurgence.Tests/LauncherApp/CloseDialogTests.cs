@@ -49,8 +49,11 @@ public class CloseDialogTests
         // a console program has no window to close, so only the stop ends it
         var p = Process.Start(new ProcessStartInfo("ping.exe", "-n 60 127.0.0.1") { CreateNoWindow = true })!;
         var id = p.Id;
-        await GameFiles.StopAsync([p], TimeSpan.FromMilliseconds(300));
+        var log = new GooseCallTests.Lines();
+        Assert.False(await GameFiles.StopAsync([p], TimeSpan.FromMilliseconds(300), log)); // not refused
         Assert.Throws<ArgumentException>(() => Process.GetProcessById(id)); // gone
+        Assert.Contains(log.Seen, l => l.StartsWith($"Close the game: {id} still runs after ") && l.EndsWith("killing it"));
+        Assert.Contains($"Close the game: killed {id}", log.Seen);
     }
 
     static void Sta(Action body)
