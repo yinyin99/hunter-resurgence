@@ -1372,7 +1372,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestTheAddressIsReplacedOnceAndTheLineLogsNoAddress()
+    public async Task TestTheAddressIsReplacedOnceAndTheLinesNameTheHostAndItsJoinerButNoAddress()
     {
         Natpt($"{Guid1} 192.0.2.7 32303 1000000");
         var session = await Host();
@@ -1385,12 +1385,17 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
             await Beat(session, HOST, Port(Guid1));
             await ConnectFrom(proxied, session, "2001:db8::1");  // the game reconnects over IPv6 again
             await Beat(session, HOST, Port(Guid1));
+            var guest = Joined(await Join(GUEST));
+            await Connect(guest, GUEST);
+            await Beat(guest, GUEST, Port(Guid2));  // the joiner's game is in the hunt
+            await Beat(guest, GUEST, Port(Guid2));
         }
         finally
         {
             Console.SetOut(old);
         }
-        Assert.Single(output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        Assert.Equal(["multiplayer: a host's IPv6 address was replaced by the punch-through server's IPv4 address", "multiplayer: a joiner is in the hunt of a host whose IPv6 address was replaced"],
+            output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Where(l => l.StartsWith("multiplayer:", StringComparison.Ordinal)));  // the guest's start logs its loadout too
         foreach (var leak in new[] { "192.0.2", "2001:db8", Guid1 })
             Assert.DoesNotContain(leak, output.ToString());
     }
