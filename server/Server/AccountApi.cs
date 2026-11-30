@@ -578,7 +578,7 @@ public static class AccountApi
                     ? Json(200, thread)
                     : Refuse(404, "invalid", "This is none of your conversations."))
             .WithName("AccountMessagesThread").WithSummary("One of the player's conversations, newest message first (query `handle`)")
-            .WithDescription("`{messages: [{mine, content, ts}]}`, read only (nothing is marked read); 404 `invalid` for a handle that is none of the conversations.")
+            .WithDescription("`{messages: [{mine, content, ts}]}`; reading the server's notice thread marks it read, as the game's read does (a restored conversation stays as saved); 404 `invalid` for a handle that is none of the conversations.")
             .QueryParams(("handle", "The conversation's handle, any case"))
             .Produces(200, contentType: "application/json");
 

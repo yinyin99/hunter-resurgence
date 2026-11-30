@@ -588,6 +588,23 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(401, (await Get("web.test", "/account/messages/thread?handle=Fern")).Status);
     }
 
+    // the launcher and the website read a thread as the game does: the notices are read after it, so the status bar's dot and the game's counter go
+    [Fact]
+    public async Task TestReadingTheNoticeThreadOnTheWebsiteMarksItRead()
+    {
+        var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
+        var me = state.Store.Listed("one", null)!.Value;
+        using (var con = state.Store.Open(me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'welcome', 1)", State.SYSTEM_SENDER);
+        static JsonNode? Unread(Reply list) => JsonNode.Parse(list.Body)!["conversations"]![0]!["unread"];
+        Eq("true", Unread(await Get("web.test", "/account/messages", ck)));
+        Assert.Equal(1, state.Unread(me));
+
+        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=server", ck)).Status);
+
+        Eq("false", Unread(await Get("web.test", "/account/messages", ck)));
+        Assert.Equal(0, state.Unread(me));  // Me/poll's unread_messages
+    }
+
     const string Picked = "https://gameserver.test/media/avatar/256/1000001.png";
     const string PickedSite = "https://web.test/images/avatars/256/1000001.png";  // the website's copy: a browser cannot reach the game host
 

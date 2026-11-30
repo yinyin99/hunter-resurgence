@@ -1568,13 +1568,14 @@ public sealed partial class State
         })])
         };
 
-    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; null for a handle that is no conversation.
+    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first; reading the notice thread marks it read, as the game's read does (a restored one stays as saved);
+    /// null for a handle that is no conversation.
     /// A message is the player's own when its author's user id is not the partner's.</summary>
     public JsonObject? WebThread(long account, string handle)
     {
         if (Conversations(account).FirstOrDefault(c => string.Equals(Plain(c?["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
         var partner = Plain(c["user_id"]);
-        var messages = (ThreadOf(account, partner, false) as JsonObject)?["messages"] as JsonArray ?? [];
+        var messages = (ThreadOf(account, partner, true) as JsonObject)?["messages"] as JsonArray ?? [];
         return new()
         {
             ["messages"] = new JsonArray([.. messages.Select(m => (JsonNode?)new JsonObject
