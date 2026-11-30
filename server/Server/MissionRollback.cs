@@ -79,20 +79,19 @@ public sealed partial class State
         var confirmed = 0;
         foreach (var account in accounts)
         {
-            // judged in read snapshots, which take no lock; only what a round found is written, each mission in its own short transaction (#1211: an account's judging took up to 31 s under BEGIN IMMEDIATE)
+            // judged in read snapshots, which take no lock; only what a round found is written, each mission in its own short transaction (#1219: an account's judging took up to 31 s under BEGIN IMMEDIATE)
             var read = new ConfirmRead();
             using var look = Con(account);
-            while (true)
+            for (var round = 0; round < 100; round++)  // a round finds what the rows allow; a row a player changed meanwhile is judged again in the next
             {
                 look.BeginRead();  // a fresh snapshot each round: it sees what the last round wrote
                 var found = ConfirmAccount(look, read: read, judgeOnly: true);
                 look.Rollback();
                 if (found == 0)
                     break;
+                AfterConfirmJudged?.Invoke(account);
                 using var con = Con(account);
-                con.Begin();
-                confirmed += ConfirmAccount(con, read: read, oneRound: true, commitEach: true);
-                con.Commit();
+                confirmed += ConfirmAccount(con, read: read, oneRound: true, commitEach: true);  // it begins and ends a transaction for each mission it writes
             }
         }
         return confirmed;
@@ -140,24 +139,33 @@ public sealed partial class State
         yield return $"would finish {objectives} objectives in {touched} accounts, complete {completed} missions and pay {gm} gm$ and {em} em$; would reopen 0 (the start never reopens); dry run: nothing written";
     }
 
-    // ponytail: every start checks every open harvest, clue and arrive objective of every active mission again, whether an event met it earlier or not; a per-mission checked mark
-    // if the starts get slow; an ordered arrive objective also counts a place entered before the objective before it was finished (the row keeps no event for it)
-    /// <summary>What the dry run's read pass judged of one account (#1199): each active mission's met objectives (with the event that met each) and the events they were judged against, from event `From` on.</summary>
+    /// <summary>A test's hook: called after the read pass of an account found something and before its write pass, where a player's or an operator's write can land (#1219).</summary>
+    internal Action<long>? AfterConfirmJudged;
+
+    /// <summary>A test's hook: called with the mission just written, between its transaction and the next mission's (#1219).</summary>
+    internal Action<long>? AfterConfirmWrite;
+
+    /// <summary>What a read pass judged of one account (#1219): each active mission's met objectives (with the event that met each), what each was judged with (<see cref="Basis"/>: the row as it was, so that a row that
+    /// changed since is judged again, not written from a stale result), and the events they were judged against, from event `From` on (their lazy values read from the connection that loaded them).</summary>
     sealed class ConfirmRead
     {
         public readonly Dictionary<long, List<(Objective Objective, long At)>> Met = [];
+        public readonly Dictionary<long, string> Basis = [];
         public List<Recorded> Events = [];
         public long From = long.MaxValue;
-        /// <summary>The missions whose judging is out of date in the write pass: those with a finding it applied (their finished objectives changed what an ordered one waits for), and those the pass itself activates.</summary>
-        public readonly HashSet<long> Dirty = [];
     }
 
-    /// <summary>`read`, with `judgeOnly`, is the dry run's read pass (#1199): every active mission's judging is kept in it, nothing is written and the cascade of activated missions is not followed. With `read` and no `judgeOnly` it is
-    /// the write pass, which does what <see cref="ConfirmMissions"/> does and judges only what changed since: the first round uses the read pass's results; a mission it finished objectives of is judged again in the next round
-    /// (what it finished can let an ordered objective after it be met by an earlier event), and so is a mission it activates, in memory against the events the read pass loaded (those from before them are read under the lock).
-    /// The transaction that holds the write lock then does the writes and little judging, not the judging of the account.</summary>
-    /// <summary>The start's pass (<see cref="ConfirmMissions"/>, #1211) takes no write lock for judging: each round is a `judgeOnly` pass in a fresh read snapshot (the missions the earlier rounds changed or activated are judged again, in memory against
-    /// the events of the first round; the others are not), then a write pass with `oneRound` and `commitEach`: it writes what the round found, each mission in a transaction of its own, so none holds the lock for more than the writes of one mission.</summary>
+    /// <summary>The mission's row as the judging reads it: state, finished objectives, `seen`, `earlier` and `kept`; null when the account has no row of it. A result judged on one row is written only while the row is still the same.</summary>
+    static string? RowBasis(Db con, long id) =>
+        con.Rows("SELECT state, objectives, seen, earlier, kept FROM missions WHERE account_id = $a AND mission_id = ?", id).FirstOrDefault() is { } r ? string.Join("|", r.Select(c => Convert.ToString(c, CultureInfo.InvariantCulture))) : null;
+
+    /// <summary>Check the account's active missions against the harvests, clues and places entered stored since they were activated, and finish what they meet (every start checks every open harvest, clue and arrive objective
+    /// of every active mission again, whether an event met it earlier or not; a per-mission checked mark if the starts get slow, ponytail; an ordered arrive objective also counts a place entered before the objective before it
+    /// was finished: the row keeps no event for it). Without `read` it judges and writes in the caller's transaction (<see cref="MoveMpHarvests"/>).
+    /// With `read` it is one of the passes of #1219, which keep the write lock away from the judging (an account of 22,000 events took 27 s): `judgeOnly` is the read pass, in a read snapshot, which writes nothing, judges the
+    /// missions whose row differs from what `read` holds (or that it holds nothing of) and keeps the results in `read`; without `judgeOnly` it is the write pass: the dry run (<see cref="RecheckMissions"/>, rolled back) judges
+    /// in memory what changed in its own rounds, against the events the read pass loaded; the start (`oneRound`) judges nothing and loads nothing under the lock: it writes a result only while the mission's row, read again
+    /// after the transaction began, is the one it was judged on (else the mission waits for the next read pass), each mission in a transaction of its own (`commitEach`). It returns how many objectives it finished.</summary>
     int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
@@ -169,7 +177,9 @@ public sealed partial class State
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
-            var todo = read is not null ? work.Where(r => !read.Met.ContainsKey(r.Key) || read.Dirty.Contains(r.Key)).ToList() : work;  // what must be judged now
+            bool Current(long id) => read is not null && read.Met.ContainsKey(id) && read.Basis.TryGetValue(id, out var basis) && basis == RowBasis(con, id);
+            var todo = read is null ? work : oneRound ? [] : work.Where(r => !Current(r.Key)).ToList();  // what must be judged now: nothing in the start's write pass
+            var judgeIds = todo.Select(t => t.Key).ToHashSet();
             List<Recorded> events = [];
             if (todo.Count > 0)
             {
@@ -188,15 +198,31 @@ public sealed partial class State
                 var (m, mark) = (missions[id], marks[id]);
                 var after = Math.Max(mark.Seen, m.SingleExpedition ? hunt : 0);
                 List<(Objective Objective, long At)> met;
-                if (read is not null && read.Met.TryGetValue(id, out var judged) && !read.Dirty.Contains(id))
-                    met = [.. judged.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of it changed since
+                List<long> doneNow = done;
+                if (oneRound && read is not null && !judgeOnly)
+                {
+                    if (!read.Met.TryGetValue(id, out var judged) || judged.Count == 0)
+                        continue;
+                    if (commitEach)
+                        con.Begin();  // this mission's transaction: the lock is taken here, after the row check below reads it
+                    if (!Current(id))  // the row changed since it was judged (a player's write, an operator's): not written from this result; the next read pass judges it again
+                    {
+                        if (commitEach)
+                            con.Rollback();
+                        continue;
+                    }
+                    met = judged;
+                    doneNow = [.. Ids(JsonNode.Parse((string)con.Scalar("SELECT objectives FROM missions WHERE account_id = $a AND mission_id = ?", id)!))];  // the row as it is now, in this transaction
+                }
+                else if (read is not null && read.Met.TryGetValue(id, out var cached) && !judgeIds.Contains(id))
+                    met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
                     met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id))];
                     if (read is not null)
                     {
                         read.Met[id] = met;
-                        read.Dirty.Remove(id);
+                        read.Basis[id] = RowBasis(con, id)!;
                     }
                 }
                 if (met.Count == 0)
@@ -207,8 +233,7 @@ public sealed partial class State
                     continue;
                 }
                 (confirmed, again) = (confirmed + met.Count, true);
-                read?.Dirty.Add(id);  // judged again next round: what it finished may let an ordered objective after it be met
-                var finished = done.Concat(met.Select(x => x.Objective.Id)).ToList();
+                var finished = doneNow.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
                 Stamp(con, m, met.Select(x => x.Objective));
                 void Pending(JsonObject u) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u));
@@ -223,7 +248,7 @@ public sealed partial class State
                 if (commitEach)
                 {
                     con.Commit();
-                    con.Begin();
+                    AfterConfirmWrite?.Invoke(id);
                 }
             }
             if (oneRound)
