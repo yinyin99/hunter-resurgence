@@ -457,11 +457,11 @@ public class ReplayTests : IAsyncLifetime
     public async Task TestThePageAsksForTheStyleSheetUnderTheTokenSoACachedCopyIsNotUsed()
     {
         // #465: the game's browser kept the sheet it fetched before the pictures moved (Cloudflare gives every .css file max-age=14400), so the page names the sheet under the token that changed with it
-        PutMirror("game_web.test", "client/index.html", "<head><link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css\"><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=old\"><script src=\"/static/app/9.9.9/client.js\"></script></head>");
+        PutMirror("game_web.test", "client/index.html", "<head><link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css?t=old\"><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=old\"><script src=\"/static/app/9.9.9/client.js\"></script></head>");
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
         Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page8\"", page);
         Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page8\"", page);
-        Assert.Contains("href=\"/static/app/9.9.9/libs.css\"", page);  // libs.css names no picture to move: left as it is
+        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page8\"", page);  // libs.css is rewritten the same way
     }
 
     [Fact]
