@@ -9,7 +9,8 @@ namespace Resurgence.Server;
 
 /// <summary>One sqlite connection (from the pool) plus the transaction of a Python `with con:` block (Begin … Commit;
 /// Dispose rolls back). Plain `?` placeholders bind in order like sqlite3's; `?N` ones by number; `$a` is the account.
-/// Begin is BEGIN IMMEDIATE: every transaction here may write, and a read that upgrades later can fail with SQLITE_BUSY.</summary>
+/// Begin is BEGIN IMMEDIATE, for a transaction that may write (a read that upgrades later can fail with SQLITE_BUSY);
+/// BeginRead is a deferred BEGIN, for a read that needs one snapshot and must not wait for a writer.</summary>
 public sealed class Db : IDisposable
 {
     // each reference to a per-player table (FROM, JOIN, INTO, UPDATE, comma join) needs its own `$a` in the statement
