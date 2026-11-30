@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Sezonski dogodki</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Dokler poteka sezonski dogodek, strežnik skupnosti igri doda njegove živali, zaganjalnik pa prikaže njegove slike. Izklopite to, če želite igrati brez dogodka. Sprememba velja ob naslednjem zagonu igre.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Igraj sezonske dogodke</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Dogodek je za vas izklopljen: v vaših lovih ni ničesar iz njegove vsebine. Vklopite "Igraj sezonske dogodke", da sodelujete od naslednjega lova.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nastavitve ni bilo mogoče shraniti. Poskusite znova.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Odpri dogodek {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Dovoljeno za lov</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Uporaba {0} pri lovu je etična: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Uporaba {0} pri lovu ni etična: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Dovoljeno za lov na živali dogodka</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Tega predmeta ni mogoče kupiti</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Si že lastnik tega artikla</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tega paketa ni mogoče kupiti. Za vsaj enega od vključenih predmetov je dosežena meja lastništva.</value></data>

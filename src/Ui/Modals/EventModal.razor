@@ -5,8 +5,18 @@
 @implements IDisposable
 
 @* the window of the running event (docs/launcher.md#seasonal-events): the picture and intro, the lanterns and the community bar, the player's own bar, the event missions, the leaderboard and its store items *@
-<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="@(panel is null ? null : "event-title")" aria-label="@(panel is null ? L["Splash.Loading"].Value : null)" tabindex="-1" @onkeydown="Key" @ref="box">
-    @if (panel is null)
+<div class="event dialog-card" role="dialog" aria-modal="true" aria-labelledby="@(panel is null && off is null ? null : "event-title")" aria-label="@(panel is null && off is null ? L["Splash.Loading"].Value : null)" tabindex="-1" @onkeydown="Key" @ref="box">
+    @if (off is { } state)
+    {
+        @* the player opted out: the event is off for them, and the window offers the setting; turning it on shows the panel *@
+        <div class="pending off">
+            <button type="button" class="close" aria-label="@L["Alert.Close"]" @onclick="Modal.Close">&times;</button>
+            <h1 id="event-title">@EventTitle(state.Event)</h1>
+            <p>@L["Events.Off"]</p>
+            <EventSwitch State="state" Line="false" StateChanged="Switched" />
+        </div>
+    }
+    else if (panel is null)
     {
         @* the window opens at once; the panel fills it when the read is done. It can be closed meanwhile *@
         <div class="pending">
@@ -118,6 +128,7 @@
 
 @code {
     EventPanelData? panel;
+    SeasonalEvents? off;  // the setting of a player who does not play events
     bool boardOpen = true;
 
     bool disposed;
@@ -137,6 +148,16 @@
         else await Show(kept);  // still on its way: it is as fresh as a read now
     }
 
+    /// <summary>"halloween_2026" reads "Halloween 2026".</summary>
+    static string EventTitle(string? id) => System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase((id ?? "").Replace('_', ' '));
+
+    // the player turned the setting on: the window shows the panel now
+    async Task Switched()
+    {
+        off = null;
+        await Show(Events.PanelAsync(fresh: true));
+    }
+
     // the window takes the focus, so Escape reaches it
     protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) await box.FocusAsync(); }
 
@@ -146,8 +167,9 @@
         await Show(Events.PanelAsync(fresh: true));
     }
 
-    /// <summary>The answer of a read fills the window. An older read answering after a newer one is ignored. No answer means the event ended or the player opted out: the window closes when it shows
-    /// nothing yet, else it keeps what it shows (a refresh that failed). A closed window is left alone: it must not close another one.</summary>
+    /// <summary>The answer of a read fills the window. An older read answering after a newer one is ignored. No answer means the event ended or the player opted out (the server's panel is for players who play events
+    /// only): the window shows the "off" view for a player who opted out of a running event, else closes when it shows nothing yet; it keeps what it shows on a refresh that failed. A closed window is left alone: it must not
+    /// close another one.</summary>
     async Task Show(Task<EventPanelData?> read)
     {
         var mine = ++started;
@@ -155,7 +177,13 @@
         if (disposed || mine < applied) return;
         applied = mine;
         if (answer is not null) panel = answer;
-        else if (panel is null) Modal.Close();
+        else if (panel is null)
+        {
+            var seasonal = await Events.GetAsync();
+            if (disposed) return;
+            if (seasonal is { Play: false, Event: not null }) off = seasonal;
+            else Modal.Close();
+        }
         await InvokeAsync(StateHasChanged);
     }
 

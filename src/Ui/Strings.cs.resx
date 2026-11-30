@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Sezónní události</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Dokud probíhá sezónní událost, komunitní server přidává do hry její zvířata a launcher zobrazuje její obrázky. Vypněte to, pokud chcete hrát bez události. Změna se projeví při dalším spuštění hry.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Hrát sezónní události</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Událost je pro vás vypnutá: vaše lovy nemají nic z jejího obsahu. Zapněte „Hrát sezónní události“ a připojíte se od příštího lovu.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nastavení se nepodařilo uložit. Zkuste to znovu.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Otevřít událost {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Povoleno pro</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Je etické používat {0} při lovu: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Není etické používat {0} při lovu: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Povoleno pro zvířata události</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Tento předmět nelze koupit</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Tuto položku již vlastníte</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Tento balíček nelze koupit. U alespoň jednoho z obsažených předmětů je dosažen maximální limit vlastnictví.</value></data>

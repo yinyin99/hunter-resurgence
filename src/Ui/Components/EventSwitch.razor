@@ -1,10 +1,10 @@
 @inject ISeasonalEventsService Events
 
-@* while an event runs: its name, where it is on, and the "Play seasonal events" setting of the Settings menu (docs/launcher.md#seasonal-events) *@
+@* while an event runs: its name, where it is on, and the "Play seasonal events" setting of the Settings menu (docs/launcher.md#seasonal-events); <Line> false leaves the line out *@
 @if (State.Event is { } name)
 {
     <div class="event-switch">
-        <p>@L["Event.Line", Title(name), Where]</p>
+        @if (Line) { <p>@L["Event.Line", Title(name), Where]</p> }
         <label><input type="checkbox" class="tick" id="play-events-inline" disabled="@busy" @bind="play" @bind:after="Save" /> @L["Events.Play"]</label>
         @if (failed) { <span class="error" role="alert">@L["Events.Failed"]</span> }
     </div>
@@ -14,6 +14,7 @@
     bool play, busy, failed;
 
     [Parameter, EditorRequired] public SeasonalEvents State { get; set; } = new(true, null, []);
+    [Parameter] public bool Line { get; set; } = true;
     [Parameter] public EventCallback<SeasonalEvents> StateChanged { get; set; }
     /// <summary>The launch map's reserves, to name where the event is on; empty: the line says every reserve.</summary>
     [Parameter] public IReadOnlyList<Reserve> Reserves { get; set; } = [];

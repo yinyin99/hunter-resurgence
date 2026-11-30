@@ -311,7 +311,7 @@ public class CatalogTests : StateTestBase
         Assert.Equal([("Sights", "5"), ("Ammo", "10")], fits.Select(f => ((string)f!["title"]!, (string)f["key"]!)));  // the key is the store's, the one its category texts are by
         Assert.Equal(["Test Scope"], fits[0]!["items"]!.AsArray().Select(i => (string)i!["name"]!));
         Assert.Equal(["Test Shot A", "Test Slug"], fits[1]!["items"]!.AsArray().Select(i => (string)i!["name"]!));  // the hidden one is left out
-        var ethical = page["ethical"]!;
+        var ethical = page["ethics"]!;
         Assert.Equal(["Test Shot A", "Test Slug"], ethical["ammo"]!.AsArray().Select(a => (string)a!["name"]!));
         // 14 is in species 17's list, 300 is not; species 1 has none and no row
         Assert.Equal(["Test Rabbit", "Test Rabbit (Non-Typical)"], ethical["species"]!.AsArray().Select(s => (string)s!["name"]!));
@@ -326,49 +326,68 @@ public class CatalogTests : StateTestBase
         Assert.Equal((0.85, 30L, "shotshells"), ((double)page["capacity"]!, (long)page["contents"]!["count"]!, (string)page["contents"]!["name"]!));
         var fit = page["fits"]![0]!;
         Assert.Equal(("Weapons", "0", "Test Rifle", "Blue"), ((string)fit["title"]!, (string)fit["key"]!, (string)fit["items"]![0]!["name"]!, (string)fit["items"]![0]!["variant"]!));
-        Assert.Equal(["Test Shot A"], page["ethical"]!["ammo"]!.AsArray().Select(a => (string)a!["name"]!));
-        Assert.All(page["ethical"]!["species"]!.AsArray(), s => Assert.Equal([true], s!["permitted"]!.AsArray().Select(p => (bool)p!)));
+        Assert.Equal(["Test Shot A"], page["ethics"]!["ammo"]!.AsArray().Select(a => (string)a!["name"]!));
+        Assert.All(page["ethics"]!["species"]!.AsArray(), s => Assert.Equal([true], s!["permitted"]!.AsArray().Select(p => (bool)p!)));
     }
 
     [Fact]
     public async Task AnItemThatFitsNothingHasNoTableAndAnUnlistedOneNoPage()
     {
         var scope = await Page(2);
-        Assert.Null(scope["ethical"]);
+        Assert.Null(scope["ethics"]);
+        Assert.Null(scope["eventEthics"]);
         Assert.Equal(0.0, (double)scope["capacity"]!);
         Assert.Equal(404, (await Get(Fitting, path: "/catalog/item/99")).Status);  // hidden
         Assert.Equal(404, (await Get(Fitting, path: "/catalog/item/404")).Status);
     }
 
-    // the event "season" names species 17 (and its non-typical 117) and the creature 19, and permits the slug (300) on them; species 18 is a normal one; 14 is in the lists of 17 and 18, 300 in the one of 19
+    // the event "season" names species 17 (and its non-typical 117) and the creature 19, permits the slug (300) on them and owns it (`items`); species 18 is a normal one; 14 is in the lists of 17 and 18, 300 in the one of 19
     static readonly Facts SilverFacts = Facts.Parse("""
-        {"format": 1, "events": {"season": {"title": "Season", "missions": [], "items": [], "creatures": [19], "ethical": {"ammo": [300], "species": [17, 19]}}}}
+        {"format": 1, "events": {"season": {"title": "Season", "missions": [], "items": [300], "creatures": [19], "ethical": {"ammo": [300], "species": [17, 19]}}}}
         """);
     static readonly DateTimeOffset EventStart = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
 
-    /// <summary>The rows of the rifle's page (ammunition 14, then 300) for a player at <paramref name="now"/> seconds after the event's start, one "id:flags" per species.</summary>
-    async Task<string[]> Rows(long now, bool plays = true)
+    /// <summary>The page of item <paramref name="item"/> for a player at <paramref name="now"/> seconds after the event's start.</summary>
+    async Task<JsonNode> EventPage(int item, long now, bool plays = true)
     {
         var connect = CONNECT;
         var lists = (JsonArray)connect["ethical"]!;
         lists.Add(new JsonArray(14, 241));  // species 18
         lists.Add(new JsonArray(300));  // species 19, the creature
-        var reply = await Get(Fitting, path: "/catalog/item/5", facts: SilverFacts, seasonal: new("season", "SEASON", [], EventStart, EventStart.AddDays(10)), connect: connect,
+        var reply = await Get(Fitting, path: $"/catalog/item/{item}", facts: SilverFacts, seasonal: new("season", "SEASON", [], EventStart, EventStart.AddDays(10)), connect: connect,
                               setup: s => { s.Clock = () => EventStart.ToUnixTimeSeconds() + now; s.Store.SetPlaysEvents(ME, plays); });
-        return [.. JsonNode.Parse(reply.Body)!["ethical"]!["species"]!.AsArray().Select(s => $"{s!["id"]}:{string.Join(",", s["permitted"]!.AsArray().Select(p => (bool)p! ? "yes" : "no"))}")];
+        return JsonNode.Parse(reply.Body)!;
+    }
+
+    /// <summary>One "id:flags" per species row of a table.</summary>
+    static string[] Rows(JsonNode? table) =>
+        [.. table!["species"]!.AsArray().Select(s => $"{s!["id"]}:{string.Join(",", s["permitted"]!.AsArray().Select(p => (bool)p! ? "yes" : "no"))}")];
+
+    [Fact]
+    public async Task TheItemPageHasTheNormalAnimalsTableAndTheEventAnimalsOwnWhileTheEventRuns()
+    {
+        var page = await EventPage(5, 3600);
+        Assert.Equal(["17:yes,no", "117:yes,no", "18:yes,no"], Rows(page["ethics"]));  // the species' own lists; the creature is no normal animal
+        Assert.Equal(["17:no,yes", "117:no,yes", "19:no,yes"], Rows(page["eventEthics"]));  // the event's list on the possessed species, the creature keeps its own (the werewolf's and the wendigo's `species_rules`)
+        Assert.Equal(["Test Shot A", "Test Slug"], page["eventEthics"]!["ammo"]!.AsArray().Select(a => (string)a!["name"]!));
     }
 
     [Fact]
-    public async Task DuringTheEventTheItemPageShowsTheEventAmmunitionOnItsSpeciesOnly() =>
-        Assert.Equal(["17:no,yes", "117:no,yes", "18:yes,no", "19:no,yes"], await Rows(3600));  // the creature keeps its own list (the werewolf's and the wendigo's `species_rules`)
+    public async Task TheItemPageIsTheSameWhateverThePlayersSetting() =>
+        Assert.Equal((await EventPage(5, 3600)).ToJsonString(), (await EventPage(5, 3600, plays: false)).ToJsonString());
 
     [Fact]
-    public async Task OutsideTheEventOrOptedOutTheItemPageIsTheNormalOne()
+    public async Task OutsideTheEventTheItemPageHasNoEventTableUnlessTheEventOwnsTheItem()
     {
-        var normal = new[] { "17:yes,no", "117:yes,no", "18:yes,no", "19:no,yes" };
-        Assert.Equal(normal, await Rows(-1));
-        Assert.Equal(normal, await Rows(11 * 86400));
-        Assert.Equal(normal, await Rows(3600, plays: false));
+        foreach (var now in new long[] { -1, 11 * 86400 })
+        {
+            var rifle = await EventPage(5, now);
+            Assert.Equal(["17:yes,no", "117:yes,no", "18:yes,no"], Rows(rifle["ethics"]));
+            Assert.Null(rifle["eventEthics"]);
+            var slug = await EventPage(300, now);  // the event's own ammunition: not permitted on a normal animal, permitted on the event's
+            Assert.Equal(["17:no", "117:no", "18:no"], Rows(slug["ethics"]));
+            Assert.Equal(["17:yes", "117:yes", "19:yes"], Rows(slug["eventEthics"]));
+        }
     }
 
     [Fact]

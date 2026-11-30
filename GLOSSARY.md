@@ -286,7 +286,9 @@ A creature that lives only on the reserves of a seasonal event while it runs, su
 
 **Possessed animal**:
 The seasonal event's version of an ordinary species on its reserves: the event's coat, much more health, and only the event's silver ammunition permitted on it. Players who turn the event off get the normal animals. The coyote and the blacktail deer have no possessed version.
-_Avoid_: event animal (that is an event creature)
+
+**Event animals**:
+The event creatures and the possessed animals together: the animals judged by the event's permitted ammunition (the store's second "Permitted for" table); a normal animal is judged by its species' own list.
 
 **Season**:
 A leaderboard period of the community server: 0 is all time, 1 the harvests restored from the original (up to 2026-11-11), 2 and later the server's own, each started by the operator. A harvest belongs to the season its kill time falls in; an ended season has a Hall of Fame.

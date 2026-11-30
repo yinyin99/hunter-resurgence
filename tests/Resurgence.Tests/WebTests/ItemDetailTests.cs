@@ -71,6 +71,39 @@ public sealed class ItemDetailTests : UiContext
         finally { (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = before; }
     }
 
+    // the event's animals have a table apart, the same layout, while an event runs: normal ammunition is not permitted on them
+    [Fact]
+    public void WhileAnEventRunsAnAmmunitionShowsTheEventAnimalsTableApartAndNotPermittedOnThem()
+    {
+        Services.AddSingleton<IStoreService>(new Resurgence.Services.Mocks.MockStoreService(new Resurgence.Services.Mocks.MockWalletState(), "events:running"));
+
+        var cut = Render<ItemDetail>(p => p.Add(i => i.Id, 1225));
+
+        var strings = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        var sections = cut.FindAll(".ethics");
+        Assert.Equal([strings["Store.Ethical"].Value, strings["Store.EventEthical"].Value], sections.Select(s => s.QuerySelector("h4")!.TextContent));
+        Assert.Equal(5, sections[0].QuerySelectorAll("tbody tr").Length);
+        Assert.Equal(4, sections[1].QuerySelectorAll("tbody tr").Length);  // the possessed species and the two creatures
+        Assert.Equal(sections[0].QuerySelectorAll("th .nm").Select(n => n.TextContent), sections[1].QuerySelectorAll("th .nm").Select(n => n.TextContent));  // the same columns
+        Assert.Empty(sections[1].QuerySelectorAll("td.yes"));
+    }
+
+    // an item with no event ammunition owns no event table when no event runs; the event's own ammunition has one always: silver is not permitted on normal animals, permitted on the event's
+    [Fact]
+    public void WithoutAnEventOnlyTheEventsOwnAmmunitionShowsTheEventTable()
+    {
+        Assert.Single(Render<ItemDetail>(p => p.Add(i => i.Id, 1225)).FindAll(".ethics"));
+
+        var slug = Render<ItemDetail>(p => p.Add(i => i.Id, 962));
+
+        var sections = slug.FindAll(".ethics");
+        Assert.Equal(2, sections.Count);
+        Assert.Empty(sections[0].QuerySelectorAll("td.yes"));
+        Assert.Equal(5, sections[0].QuerySelectorAll("td.no").Length);
+        Assert.Equal(4, sections[1].QuerySelectorAll("td.yes").Length);
+        Assert.Empty(sections[1].QuerySelectorAll("td.no"));
+    }
+
     // the fit titles are the store's category texts and the units are the catalogue's unit word by a text, not the catalogue's English
     [Fact]
     public void TheFitTitlesAndTheContentsAreInThePlayersLanguage()

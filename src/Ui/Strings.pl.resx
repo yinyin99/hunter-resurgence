@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Wydarzenia sezonowe</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Gdy trwa wydarzenie sezonowe, serwer społeczności dodaje do gry jego zwierzęta, a launcher pokazuje jego obrazy. Wyłącz to, aby grać bez wydarzenia. Zmiana obowiązuje od następnego uruchomienia gry.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Graj w wydarzenia sezonowe</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Wydarzenie jest dla ciebie wyłączone: twoje polowania nie mają nic z jego zawartości. Włącz „Graj w wydarzenia sezonowe”, aby dołączyć od następnego polowania.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nie udało się zapisać ustawienia. Spróbuj ponownie.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Otwórz wydarzenie {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Dozwolone dla</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Używanie {0} podczas polowania jest etyczne: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Używanie {0} podczas polowania nie jest etyczne: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Dozwolone dla zwierząt wydarzenia</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Nie można kupić tego przedmiotu</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Posiadasz już ten przedmiot</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Kupno zestawu nie jest możliwe. Osiągnięto maksymalny limit posiadania co najmniej jednego z zawartych przedmiotów</value></data>

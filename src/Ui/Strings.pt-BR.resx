@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Eventos sazonais</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Enquanto um evento sazonal está em andamento, o servidor da comunidade adiciona seus animais ao jogo e o launcher mostra suas imagens. Desative para jogar sem o evento. A mudança vale na próxima vez que você iniciar o jogo.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Jogar eventos sazonais</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>O evento está desativado para você: suas caçadas não têm nada do conteúdo dele. Ative "Jogar eventos sazonais" para participar a partir da sua próxima caçada.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Não foi possível salvar a configuração. Tente novamente.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Abrir o evento {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>até {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Permitida Para:</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>É ético usar {0} ao caçar: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Não é ético usar {0} ao caçar: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Permitida para os animais do evento</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Não é possível comprar este item</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Você já possui este item.</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Não é possível comprar este pacote. Pelo menos um dos itens incluídos atingiu o limite máximo permitido.</value></data>

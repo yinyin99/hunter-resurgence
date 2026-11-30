@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Événements saisonniers</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Pendant un événement saisonnier, le serveur communautaire ajoute ses animaux au jeu et le launcher affiche ses images. Désactivez cette option pour jouer sans l'événement. Le changement s'applique au prochain démarrage du jeu.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Jouer les événements saisonniers</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>L'événement est désactivé pour vous : vos chasses n'ont rien de son contenu. Activez « Jouer les événements saisonniers » pour y participer dès votre prochaine chasse.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Le paramètre n'a pas pu être enregistré. Réessayez.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Ouvrir l'événement {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>jusqu'au {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Autorisé pour</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Il est éthique d’utiliser {0} pour chasser : {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Il n’est pas éthique d’utiliser {0} pour chasser : {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Autorisé pour les animaux de l'événement</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Vous ne pouvez pas acheter cet article</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Vous possédez déjà cet article</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Vous ne pouvez pas acheter ce pack. Vous avez atteint le nombre limite pour au moins un des articles inclus.</value></data>

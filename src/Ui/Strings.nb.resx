@@ -97,6 +97,7 @@
   <data name="Settings.SeasonalEvents" xml:space="preserve"><value>Sesongbegivenheter</value></data>
   <data name="Events.Info" xml:space="preserve"><value>Mens en sesongbegivenhet pågår, legger fellesskapsserveren dyrene sine til i spillet, og launcheren viser bildene sine. Slå av dette for å spille uten begivenheten. Endringen gjelder neste gang du starter spillet.</value></data>
   <data name="Events.Play" xml:space="preserve"><value>Spill sesongbegivenheter</value></data>
+  <data name="Events.Off" xml:space="preserve"><value>Begivenheten er slått av for deg: jaktene dine har ingenting av innholdet. Slå på «Spill sesongbegivenheter» for å delta fra neste jakt.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Innstillingen kunne ikke lagres. Prøv igjen.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Åpne arrangementet {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>til {0}</value></data>
@@ -762,6 +763,7 @@
   <data name="Store.Ethical" xml:space="preserve"><value>Tillatt for</value></data>
   <data name="Store.Ethical.Yes" xml:space="preserve"><value>Det er etisk å bruke {0} når man jakter på: {1}</value></data>
   <data name="Store.Ethical.No" xml:space="preserve"><value>Det er ikke etisk å bruke {0} når man jakter på: {1}</value></data>
+  <data name="Store.EventEthical" xml:space="preserve"><value>Tillatt for begivenhetens dyr</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>Det er ikke mulig å kjøpe denne varen</value></data>
   <data name="Store.AlreadyOwn" xml:space="preserve"><value>Du eier allerede denne artikkelen</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>Det er ikke mulig å kjøpe denne pakken. Grensen for hvor mange du kan eie, er nådd for minst én av de inkluderte varene</value></data>

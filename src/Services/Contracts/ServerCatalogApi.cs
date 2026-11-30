@@ -95,8 +95,9 @@ public sealed record ServerBundleOffer(int Id, int Price, int Owned, int Of, boo
 public sealed record ServerBundleOffers(ServerBundleOffer[] Bundles);
 
 /// <summary>The JSON of <see cref="ServerCatalogApi.Item"/>: what an item's page shows beyond the list. <see cref="Capacity"/> is the inventory weight as the store shows it, with no unit (0 for none); <see cref="Fits"/> what fits it, under
-/// its category's title; <see cref="Ethical"/> the permitted species of a weapon's ammunition or of an ammunition, by the rule the server judges kills by.</summary>
-public sealed record ServerItemPage(double Capacity, ServerContents? Contents, ServerFits[]? Fits, ServerEthical? Ethical);
+/// its category's title; <see cref="Ethics"/> the permitted species of a weapon's ammunition or of an ammunition for the normal animals, <see cref="EventEthics"/> the same for the event's animals (null while no event runs
+/// and none owns the item), by the rules the server judges kills by; neither depends on the player.</summary>
+public sealed record ServerItemPage(double Capacity, ServerContents? Contents, ServerFits[]? Fits, ServerEthical? Ethics, ServerEthical? EventEthics);
 
 /// <summary>An item sold by the pack: <c>10 cartridges</c>.</summary>
 public sealed record ServerContents(int Count, string Name);

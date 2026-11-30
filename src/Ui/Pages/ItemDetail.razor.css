@@ -20,6 +20,7 @@ h4 { margin: 0 0 12px; padding: 0 0 0 10px; font-size: 18px; line-height: 26px; 
 .fit:hover { color: #fff; }
 .fit ::deep .thumb { display: block; width: 100% !important; max-width: 520px; height: auto !important; aspect-ratio: 260 / 70; object-fit: contain; margin: 0 0 4px; }
 .ethics table { width: 100%; font-size: 14px; }
+.ethics + .ethics { margin-top: 28px; }
 .ethics td, .ethics th { padding: 4px 5px; line-height: 20px; border-top: 1px solid var(--surface-2, #2a2a2a); }
 .ethics td:not(:first-child) { text-align: center; }
 .ethics th { width: 10%; padding-bottom: 6px; font-size: 12px; line-height: 16px; text-align: center; vertical-align: bottom; }

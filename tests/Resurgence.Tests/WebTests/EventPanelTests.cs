@@ -27,7 +27,7 @@ public sealed class EventPanelTests : UiContext
         public void Dispose() => System.Globalization.CultureInfo.CurrentCulture = old;
     }
 
-    sealed class Fake(EventPanelData? panel) : ISeasonalEventsService
+    sealed class Fake(EventPanelData? panel, bool play = true) : ISeasonalEventsService
     {
         public int Panels { get; private set; }
         public List<bool> Asked { get; } = [];
@@ -38,7 +38,7 @@ public sealed class EventPanelTests : UiContext
             return Task.FromResult(panel);
         }
 
-        public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(true, "halloween_2026", []));
+        public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(play, "halloween_2026", []));
         public Task<Result> SetAsync(bool play) => Task.FromResult(Result.Success);
     }
 
@@ -73,9 +73,11 @@ public sealed class EventPanelTests : UiContext
     [InlineData("events:running", true, true, true)]
     [InlineData("events:running", true, true, false)]  // the website has the banner too
     [InlineData("event:qualified", true, true, true)]
-    [InlineData("events:running", false, false, true)]  // the player opted out
+    [InlineData("events:running", false, true, true)]  // the player opted out: the banner is there, so the event can be seen and turned on
+    [InlineData("events:running", false, true, false)]
     [InlineData(null, true, false, true)]               // no event runs
-    public async Task TheShellShowsTheBannerOnlyWhileAnEventRunsForAPlayerWhoPlaysEvents(string? mock, bool play, bool shown, bool launcher)
+    [InlineData(null, false, false, true)]
+    public async Task TheShellShowsTheBannerWhileAnEventRunsWhetherOrNotThePlayerPlaysEvents(string? mock, bool play, bool shown, bool launcher)
     {
         Services.AddSingleton<ISeasonalEventsService>(await Service(mock, play));
 
@@ -83,6 +85,40 @@ public sealed class EventPanelTests : UiContext
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".page")));
         cut.WaitForAssertion(() => Assert.Equal(shown, cut.FindAll(".banner").Count == 1));
+    }
+
+    [Fact]
+    public void ThePanelIsNotReadAheadForAPlayerWhoOptedOut()
+    {
+        var opted = new Fake(null, play: false);
+        Services.AddSingleton<ISeasonalEventsService>(opted);
+
+        var banner = Render<EventPanel>();
+
+        banner.WaitForAssertion(() => Assert.Single(banner.FindAll(".banner")));
+        Assert.Equal(0, opted.Panels);
+    }
+
+    [Fact]
+    public async Task TheWindowOfAPlayerWhoOptedOutSaysTheEventIsOffAndOffersTheSwitch()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", false));
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.Show<EventModal>();
+
+        var cut = Render<EventModal>();
+
+        cut.WaitForAssertion(() => Assert.Contains("event is off for you", cut.Find(".off p").TextContent));
+        Assert.Equal("Halloween 2026", cut.Find("#event-title").TextContent);
+        Assert.Contains("Play seasonal events", cut.Find(".off").TextContent);
+        Assert.False(cut.Find("#play-events-inline").HasAttribute("checked"));
+        Assert.Empty(cut.FindAll(".content"));
+        Assert.Equal(typeof(EventModal), modal.Type);  // it stays open
+
+        cut.Find("#play-events-inline").Change(true);  // turning it on shows the event's panel in the same window
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".content")));
+        Assert.Empty(cut.FindAll(".off"));
     }
 
     [Fact]
@@ -476,18 +512,5 @@ public sealed class EventPanelTests : UiContext
         var cut = Window(new Fake(data with { Missions = [data.Missions[0] with { Rewards = rewards }] }));
 
         Assert.Equal(["store-item-1227", "trophy-halloween-2026-mission"], cut.FindAll(".rewards .asset-slot").Select(s => s.GetAttribute("aria-label")));
-    }
-
-    [Fact]
-    public async Task AnOptedOutPlayerGetsNoWindow()
-    {
-        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", false));
-        var modal = Services.GetRequiredService<ModalService>();
-        modal.Show<EventModal>();
-
-        var cut = Render<EventModal>();
-
-        cut.WaitForAssertion(() => Assert.Null(modal.Type));  // it closes itself
-        Assert.Empty(cut.FindAll(".content"));
     }
 }

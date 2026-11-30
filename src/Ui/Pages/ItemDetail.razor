@@ -62,26 +62,32 @@
                         }
                     </section>
                 }
-                @if (item.Ethics is { } ethics)
+                @if (item.Ethics is not null || item.EventEthics is not null)
                 {
-                    <section class="ethics">
-                        <h4>@L["Store.Ethical"]</h4>
-                        <table class="tbl tbl-c">
-                            <thead><tr><th></th>@foreach (var c in ethics.Columns) { <th><AssetSlot Name="@Mode.ItemSlot(c.Id)" Width="46" Height="34" Class="thumb" /><span class="nm">@c.Name@if (c.Variant.Length > 0) { <text> (@c.Variant)</text> }</span></th> }</tr></thead>
-                            <tbody>
-                                @foreach (var (name, r) in ethics.Rows.Select(r => (L.Term("species", r.Id, r.Species), r)).OrderBy(x => x.Item1, StringComparer.CurrentCultureIgnoreCase))
-                                {
-                                    <tr>
-                                        <td>@name</td>
-                                        @foreach (var (c, ok) in ethics.Columns.Zip(r.Permitted))
+                    @* the normal animals' table, then the event's animals' (while an event runs, or on the event's own items), the same layout; neither follows the player's setting *@
+                    <div class="tables">
+                        @foreach (var (title, ethics) in Tables())
+                        {
+                            <section class="ethics">
+                                <h4>@title</h4>
+                                <table class="tbl tbl-c">
+                                    <thead><tr><th></th>@foreach (var c in ethics.Columns) { <th><AssetSlot Name="@Mode.ItemSlot(c.Id)" Width="46" Height="34" Class="thumb" /><span class="nm">@c.Name@if (c.Variant.Length > 0) { <text> (@c.Variant)</text> }</span></th> }</tr></thead>
+                                    <tbody>
+                                        @foreach (var (name, r) in ethics.Rows.Select(r => (L.Term("species", r.Id, r.Species), r)).OrderBy(x => x.Item1, StringComparer.CurrentCultureIgnoreCase))
                                         {
-                                            <td class="@(ok ? "yes" : "no")" title="@L[ok ? "Store.Ethical.Yes" : "Store.Ethical.No", c.Name, name]"><Icon Name="@(ok ? "check" : "xmark")" /></td>
+                                            <tr>
+                                                <td>@name</td>
+                                                @foreach (var (c, ok) in ethics.Columns.Zip(r.Permitted))
+                                                {
+                                                    <td class="@(ok ? "yes" : "no")" title="@L[ok ? "Store.Ethical.Yes" : "Store.Ethical.No", c.Name, name]"><Icon Name="@(ok ? "check" : "xmark")" /></td>
+                                                }
+                                            </tr>
                                         }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </section>
+                                    </tbody>
+                                </table>
+                            </section>
+                        }
+                    </div>
                 }
             </div>
         </article>
@@ -99,6 +105,12 @@
 
     // the texts of the store's own categories, as StoreFrame has them; an unknown one keeps the catalogue's title
     string Title(ItemFit f) => L["Store.Cat." + f.Key] is { ResourceNotFound: false } s ? s.Value : f.Title;
+
+    IEnumerable<(string Title, EthicalMatrix Table)> Tables()
+    {
+        if (item!.Ethics is { } normal) yield return (L["Store.Ethical"], normal);
+        if (item.EventEthics is { } events) yield return (L["Store.EventEthical"], events);
+    }
 
     // "10 cartridges" in the player's language by the catalogue's unit word; a word with no text stays as the catalogue gives it
     string Units(StoreContents c) => L["Store.Unit." + c.Unit, c.Count] is { ResourceNotFound: false } s ? s.Value : $"{c.Count} {c.Unit}";
