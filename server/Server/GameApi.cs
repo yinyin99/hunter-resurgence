@@ -670,13 +670,13 @@ public static class GameApi
     static RouteGroupBuilder Group(WebApplication app, string host, string tag) =>
         app.MapGroup("/").RequireHost(host).WithGroupName("game").WithTags(tag);
 
-    /// <summary>Answer with the handler, or fall back to the replay when it returns null.</summary>
+    /// <summary>Answer with the handler, or fall back to the replay when it returns null; the links of the reply to the original's avatar host are this server's own (<see cref="Game.OwnAvatars"/>).</summary>
     static Func<HttpContext, Task<Reply>> Handle(Game game, Func<Req, Reply?> handle) => async ctx =>
     {
         var r = await Req.ReadAsync(ctx);
         try
         {
-            return handle(r) ?? game.Fallback(r);
+            return game.OwnAvatars(handle(r) ?? game.Fallback(r));
         }
         catch (Exception e) when (r.Path == Replay.CONNECT)  // the game gets Kestrel's empty 500 and ends its start with 16002 (#1052): the only line of it
         {
