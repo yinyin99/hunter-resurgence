@@ -578,8 +578,21 @@ public static class AccountApi
                     ? Json(200, thread)
                     : Refuse(404, "invalid", "This is none of your conversations."))
             .WithName("AccountMessagesThread").WithSummary("One of the player's conversations, newest message first (query `handle`)")
-            .WithDescription("`{messages: [{mine, content, ts}]}`; reading the server's notice thread marks it read, as the game's read does (a restored conversation stays as saved); 404 `invalid` for a handle that is none of the conversations.")
+            .WithDescription("`{messages: [{mine, content, ts}]}`, read only (nothing is marked read: `POST /account/messages/read` does); 404 `invalid` for a handle that is none of the conversations.")
             .QueryParams(("handle", "The conversation's handle, any case"))
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/messages/read", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                return form.TryGetValue("handle", out var h) && state.WebThread(account, h[0], markRead: true) is not null
+                    ? Json(200, new JsonObject { ["status"] = "ok" })
+                    : Refuse(404, "invalid", "This is none of your conversations.");
+            })
+            .WithName("AccountMessagesRead").WithSummary("Mark one of the player's conversations read (form `handle`)")
+            .WithDescription("The player opened it on the website or in the launcher: the server's notice thread is marked read, as the game's read does, so `unread_messages` follows; a restored conversation stays as saved. `{status: ok}`; 404 `invalid` for a handle that is none of the conversations.")
             .Produces(200, contentType: "application/json");
 
         foreach (var (path, name, add) in new[] { ("/friends/add", "AccountFriendAdd", true), ("/friends/remove", "AccountFriendRemove", false) })
