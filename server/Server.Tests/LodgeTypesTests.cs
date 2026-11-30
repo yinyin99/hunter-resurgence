@@ -79,4 +79,42 @@ public class LodgeTypesTests : StateTestBase
         Assert.Equal(expected, state.LodgeReply(player, 3));
         Assert.Equal(Py.DumpBytes(new JsonArray(JsonNode.Parse(lodge))), state.LodgesReply(player));
     }
+
+    [Fact]
+    public void AWholeNumberStoredAsADecimalIsSentAsTheIntegerAndAFractionIsCut()
+    {
+        Store("""
+            {"id": 3.0, "name": "decimals", "animal_slots": [{"slot_id": 2.0, "trophy_id": 5.0, "pose_id": 7.5, "rotation": 3, "trophy_details": {"species": 4.0, "reserve_id": -2.5, "gender": 4294967296.0, "antlers_seed": 2147483647.0}},
+                                                             {"slot_id": 3, "trophy_id": 5.5, "pose_id": -2147483648.0}],
+             "weapon_slots": [{"slot_id": 1.0, "weapon_id": 8.0}]}
+            """);
+        foreach (var lodge in Sent(3))
+        {
+            var (first, second) = (lodge["animal_slots"]![0]!.AsObject(), lodge["animal_slots"]![1]!.AsObject());
+            Assert.Equal("""{"slot_id": 2, "trophy_id": 5, "pose_id": 7, "rotation": 3, "trophy_details": {"species": 4, "reserve_id": -2}}""", Py.Dumps(first));
+            Assert.Equal("""{"slot_id": 3, "pose_id": -2147483648}""", Py.Dumps(second));
+            Assert.Equal("""[{"slot_id": 1, "weapon_id": 8}]""", Py.Dumps(lodge["weapon_slots"]));
+            Assert.Equal(3, (int)lodge["id"]!);
+        }
+    }
+
+    [Fact]
+    public void ACleanSlotIsSentWholeAndASlotWithoutDetailsGetsThePlayersTrophyRowAsItIs()
+    {
+        Store("""
+            {"id": 3, "name": "mix", "animal_slots": [
+              {"slot_id": 0, "trophy_id": 4, "pose_id": 1, "rotation": 2.5, "base_texture": "a", "is_skull": false, "trophy_details": {"species": 2, "gender": 0, "texture_id": 3, "timestamp": "2020-09-13T12:26:40Z", "additional_data": {}}},
+              {"slot_id": 1, "trophy_id": 5, "pose_id": 2, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}
+            """);
+        const string row = """{"id": 5, "hidden": false, "species": 3, "gender": 1, "scale": "x", "timestamp": 1600000000, "lodge_id": 3, "slot_id": 1, "pose_id": 2}""";
+        using (var con = state.Store.Open(player))
+            con.Exec("INSERT INTO trophies (account_id, source, id, node) VALUES ($a, '/game/user/trophies', '5', ?)", row);
+        const string clean = """{"slot_id": 0, "trophy_id": 4, "pose_id": 1, "rotation": 2.5, "base_texture": "a", "is_skull": false, "trophy_details": {"species": 2, "gender": 0, "texture_id": 3, "timestamp": "2020-09-13T12:26:40Z", "additional_data": {}}}""";
+        const string filled = """{"slot_id": 1, "trophy_id": 5, "pose_id": 2, "rotation": 0, "base_texture": "", "is_skull": false, "trophy_details": {"id": 5, "hidden": false, "species": 3, "gender": 1, "timestamp": "2020-09-13T12:26:40Z", "lodge_id": 3, "slot_id": 1, "pose_id": 2}}""";
+        foreach (var lodge in Sent(3))
+        {
+            Assert.Equal(Py.Dumps(JsonNode.Parse(clean)), Py.Dumps(lodge["animal_slots"]![0]));
+            Assert.Equal(Py.Dumps(JsonNode.Parse(filled)), Py.Dumps(lodge["animal_slots"]![1]));  // the row's text `scale` is left out, its numeric `timestamp` is a date
+        }
+    }
 }

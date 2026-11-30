@@ -49,28 +49,29 @@ public sealed partial class State
     };
     static readonly Dictionary<string, Read> ExtraReads = new() { ["tail_feather_scale"] = Read.Number };
 
-    /// <summary>A value as the game reads it, else null (a missing key or null reads safely, so a value that cannot be read is left out, not guessed). An integer kind takes an integer in range or text holding one
-    /// (the original API sent numbers as text too); a number kind a finite number or text holding one; a text kind text, and for `timestamp` a number (Unix seconds) written as the server writes one; an object kind an object.</summary>
+    /// <summary>A value as the game reads it, else null (a missing key or null reads safely, so a value that cannot be read is left out, not guessed). An integer kind takes an integer in range, text holding one
+    /// (the original API sent numbers as text too: sent as the integer), or a real in range (the game cuts it: sent as the integer, so a stored `2.0` is 2); a number kind a finite number, or text holding a number (sent as the number);
+    /// a text kind text, and for `timestamp` a number (Unix seconds) written as the server writes one; an object kind an object. A value that is returned unchanged is the same node.</summary>
     static JsonNode? Readable(JsonNode v, Read kind, string key)
     {
         if (kind == Read.Object) return v is JsonObject ? v : null;
         if (v is not JsonValue j || Py.IsBool(j)) return null;
-        var text = Py.IsStr(j) ? (string)j! : j.ToJsonString();
+        var (isText, isInt) = (Py.IsStr(j), Py.IsInt(j));
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        switch (kind)
-        {
-            case Read.Text:
-                return Py.IsStr(j) ? v : key == "timestamp" && double.TryParse(text, System.Globalization.NumberStyles.Float, inv, out var secs) && secs is > -62135596800 and < 253402300800
-                    ? JsonValue.Create(DateTimeOffset.FromUnixTimeSeconds((long)Math.Floor(secs)).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)) : null;
-            case Read.Number:
-                return double.TryParse(text, System.Globalization.NumberStyles.Float, inv, out var d) && double.IsFinite(d) ? Py.IsStr(j) ? JsonValue.Create(d) : v : null;
-            default:
-                var (low, high, style) = kind == Read.Unsigned ? (0L, (long)uint.MaxValue, System.Globalization.NumberStyles.None) : (int.MinValue, int.MaxValue - 1L, System.Globalization.NumberStyles.AllowLeadingSign);
-                return (Py.IsStr(j) || Py.IsInt(j)) && long.TryParse(text, style, inv, out var n) && n >= low && n <= high ? Py.IsStr(j) ? JsonValue.Create(n) : v : null;
-        }
+        if (kind == Read.Text)
+            return isText ? v : key == "timestamp" && Py.D(j) is > -62135596800 and < 253402300800 and var secs ? JsonValue.Create(RewardEvents.Iso((long)Math.Floor(secs))) : null;
+        double d;
+        if (!isText) d = Py.D(j);
+        else if (!double.TryParse((string)j!, System.Globalization.NumberStyles.Float, inv, out d)) return null;
+        if (!double.IsFinite(d)) return null;
+        if (key == "trophy_id" && d % 1 != 0) return null;  // a fraction is no trophy id: it is not cut to another trophy's
+        if (kind == Read.Number) return isText ? JsonValue.Create(d) : v;
+        var (low, high) = kind == Read.Unsigned ? (0d, (double)uint.MaxValue) : (int.MinValue, int.MaxValue - 1d);
+        if (d < low || d > high || isText && !long.TryParse((string)j!, System.Globalization.NumberStyles.AllowLeadingSign, inv, out _)) return null;  // text must hold an integer
+        return isInt ? v : JsonValue.Create((long)d);
     }
 
-    /// <summary>A lodge slot's `trophy_id` as the game can read it, else null (an empty slot): an integer 0..4294967295 stays, a string of digits holding one becomes that integer.</summary>
+    /// <summary>A lodge slot's `trophy_id` as the game can read it, else null (an empty slot): an integer 0..4294967295 stays, text holding one or a whole real (`7.0`) becomes that integer. A fraction is no id: it is not cut to another trophy's.</summary>
     internal static JsonNode? TrophyId(JsonNode? n) => n is null ? null : Readable(n, Read.Unsigned, "trophy_id")?.DeepClone();
 
     /// <summary>The keys of the object the game reads, each as <see cref="Readable"/>; one left out is logged (account, lodge, place, key; never the value).</summary>
@@ -109,7 +110,7 @@ public sealed partial class State
                     }
     }
 
-    /// <summary>Every animal slot of a lodge row keeps only a <see cref="TrophyId"/>: what a restore stores and a lodge reply sends.</summary>
+    /// <summary>Every animal slot of a lodge row keeps only what <see cref="TrophyId"/> reads from its `trophy_id` (an unreadable id becomes null: an empty slot): what a restore stores.</summary>
     internal static void ReadableTrophyIds(JsonNode? lodge)
     {
         foreach (var slot in (lodge?["animal_slots"] as JsonArray ?? []).OfType<JsonObject>())
