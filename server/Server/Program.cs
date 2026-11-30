@@ -336,6 +336,8 @@ void Admin(string[] a)
             unscored = judged.Count(j => j.Change == "unscored"),
             gmsKept = lost.Sum(j => j.Gms),
             gmsPaid = judged.Where(j => j.Change == "requalify").Sum(j => j.Gms),
+            recountHunts = loaded.Recounted.Hunts,
+            recountAccounts = loaded.Recounted.Accounts,
             applied = apply,
         }));
         Console.WriteLine(apply ? "applied (the boards of a running server show it at once)" : "dry run: nothing written; add --apply to write");

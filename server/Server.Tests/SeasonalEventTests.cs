@@ -621,8 +621,10 @@ public class SeasonalEventTests : StateTestBase
         using (var con = s.Store.Open(ME))  // the statistics as the rule of an earlier time counted them
             con.Exec("UPDATE expeditions SET stats = json_set(stats, '$.data.animal.6.ethical_kills', 0) WHERE account_id = $a AND id = (SELECT MIN(id) FROM expeditions WHERE account_id = $a)");
         Assert.Empty(s.JudgeKills(ME, dryRun: true));
+        Assert.Equal((1, 1), s.Recounted);  // the dry run says what it would count again
         Assert.Equal(0, Ethical());
         Assert.Empty(s.JudgeKills(ME, dryRun: false));
+        Assert.Equal((1, 1), s.Recounted);
         Assert.Equal(1, Ethical());  // counted again, with no restart
         Assert.Equal(1, Counted(s));
     }
