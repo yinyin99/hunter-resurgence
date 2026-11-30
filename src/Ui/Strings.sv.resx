@@ -249,7 +249,10 @@
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopia av spelet körs fortfarande i bakgrunden utan fönster, troligen efter en krasch. Stäng den och starta igen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Stäng spelet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spelet är stängt. Starta det igen härifrån.</value></data>
-  <data name="Launch.CloseFailed" xml:space="preserve"><value>Spelet kunde inte stängas. Avsluta det i Aktivitetshanteraren (fliken Information) och starta igen.</value></data>
+  <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunde inte avsluta spelet. Starta om datorn.</value></data>
+  <data name="Launch.CloseDenied" xml:space="preserve"><value>Spelet körs med administratörsrättigheter. Stäng det i Aktivitetshanteraren eller starta launchern som administratör.</value></data>
+  <data name="Launch.Closing" xml:space="preserve"><value>Stänger spelet…</value></data>
+  <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Stänger det föregående spelet…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Spelet hittades inte. Kontrollera dess mapp i inställningarna.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spelet kunde inte startas.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Den här kopian av spelet kan inte ansluta direkt till communityservern. Konfigurera den gamla anslutningen för att spela.</value></data>

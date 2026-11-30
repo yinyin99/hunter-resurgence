@@ -249,7 +249,10 @@
   <data name="Launch.LeftOver" xml:space="preserve"><value>Uma cópia do jogo ainda está em execução em segundo plano, sem janela, provavelmente após uma falha. Feche-a e inicie de novo.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fechar o jogo</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>O jogo foi fechado. Inicie-o novamente a partir daqui.</value></data>
-  <data name="Launch.CloseFailed" xml:space="preserve"><value>Não foi possível fechar o jogo. Termine-o no Gestor de Tarefas (separador Detalhes) e inicie de novo.</value></data>
+  <data name="Launch.CloseFailed" xml:space="preserve"><value>O Windows não conseguiu terminar o jogo. Reinicie o PC.</value></data>
+  <data name="Launch.CloseDenied" xml:space="preserve"><value>O jogo está a ser executado com direitos de administrador. Feche-o através do Gestor de Tarefas ou inicie o launcher como administrador.</value></data>
+  <data name="Launch.Closing" xml:space="preserve"><value>A fechar o jogo…</value></data>
+  <data name="Launch.ClosingPrevious" xml:space="preserve"><value>A fechar o jogo anterior…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Jogo não encontrado. Verifique a pasta dele nas definições.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Não foi possível iniciar o jogo.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Esta cópia do jogo não consegue ligar-se diretamente ao servidor da comunidade. Configure a ligação antiga para jogar.</value></data>

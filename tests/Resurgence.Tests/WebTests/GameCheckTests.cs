@@ -232,6 +232,23 @@ public sealed class GameCheckTests : UiContext
         Assert.Equal("The game is closed. Start it again from here.", modal.Parameters!["Text"]);
     }
 
+    [Theory]
+    [InlineData("close:denied", "The game runs with administrator rights; close it from Task Manager or start the launcher as administrator.")]
+    [InlineData("close:stuck", "Windows could not end the game; restart the PC.")]
+    public void TheCloseGameButtonSaysWhyTheGameCouldNotBeClosed(string state, string text)
+    {
+        Use(state);
+        ((MockLauncherBridge)Services.GetRequiredService<ILauncherBridge>()).Pause = TimeSpan.FromMilliseconds(100);
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Render<StartFailedDialog>(p => p.Add(a => a.Error, "Launch.LeftOver"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#alert-fix")));
+        cut.Find("#alert-fix").Click();
+        cut.WaitForAssertion(() => Assert.Equal(typeof(StartFailedDialog), modal.Type), TimeSpan.FromSeconds(5));
+        var reason = Render<StartFailedDialog>(p => p.Add(a => a.Error, (string)modal.Parameters![nameof(StartFailedDialog.Error)]!));
+        cut.WaitForAssertion(() => Assert.Equal(text, reason.Find("p").TextContent));
+        Assert.Empty(reason.FindAll("#alert-fix")); // no button: the way out is Task Manager or a restart
+    }
+
     [Fact]
     public void TheExitOfTheGameThePlayerClosedDoesNotReplaceTheClosedText()
     {

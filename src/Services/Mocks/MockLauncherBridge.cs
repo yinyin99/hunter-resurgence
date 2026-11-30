@@ -6,12 +6,14 @@ namespace Resurgence.Services.Mocks;
 /// "folder:refuse" (the picker refuses the folder). "licence:owned", "licence:not_owned" and "licence:unknown" (no game, and the Steam licence the server reports for the account), "licence:nosteam" (no game, no Steam). States of the game check (docs/website.md#the-game-check): "check:old", "check:updating", "check:newer", "check:files", "check:path", "check:steam",
 /// "check:setup", "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
 /// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.
-/// "direct:retry": each start's note says the direct connection failed and the game started again with the old connection setup (<see cref="StartNote"/>).</param>
+/// "direct:retry": each start's note says the direct connection failed and the game started again with the old connection setup (<see cref="StartNote"/>).
+/// States of a game that is closing (docs/website.md#the-game-check): "leftover:wait" (a start waits 4 seconds for the previous game, "Closing the previous game…", then goes on, without Steam as "steam:none"; Close the game works as slowly), and with the game running "close:slow" (Close the game
+/// works 4 seconds, then the game is closed), "close:denied" (then it says the game runs with administrator rights) and "close:stuck" (then it says Windows could not end it).</param>
 public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? mock = null) : ILauncherBridge
 {
     const string Steam = @"C:\Program Files (x86)\Steam\steamapps\common\Hunter", Chosen = @"D:\Games\Hunter";
 
-    string? check = mock switch { { } m when m.StartsWith("check:") => m[6..], "steam:wait" => "steam", "steam:none" => "steam-none", _ => null };
+    string? check = mock switch { { } m when m.StartsWith("check:") => m[6..], "close:slow" or "close:denied" or "close:stuck" => "running", "leftover:wait" => "steam-none", "steam:wait" => "steam", "steam:none" => "steam-none", _ => null };
     readonly ManualResetEventSlim skipWait = new();
 
     public Task<IReadOnlyList<InstallCheck>> CheckInstallAsync() => Task.FromResult(Checks());
@@ -83,6 +85,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         // as the launcher: the game and the running game keep their older keys, version, files and setup say the check's text
         if (Checks().FirstOrDefault(c => c.Level == "block") is { } blocked)
             return Result.Fail(blocked.Id switch { "game" => "Launch.NoGame", "running" => "Launch.AlreadyRunning", _ => blocked.Text });
+        if (mock == "leftover:wait") Closing("Launch.ClosingPrevious").GetAwaiter().GetResult(); // off the UI thread, like the real wait
         LastStartMode = null; // as the launcher: this start has no mode yet
         StartStateChanged?.Invoke();
         if (mock == "steam:wait" && check == "steam")
@@ -98,12 +101,27 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         StartStateChanged?.Invoke();
         return Result.Success;
     }
-    public Task<Result> CloseGameAsync()
+    public async Task<Result> CloseGameAsync()
     {
         log.LogInformation("close game");
+        if (mock is "leftover:wait" or "close:slow" or "close:denied" or "close:stuck") await Closing("Launch.Closing");
+        if (mock == "close:denied") return Result.Fail("Launch.CloseDenied");
+        if (mock == "close:stuck") return Result.Fail("Launch.CloseFailed");
         if (check == "running") check = null;
-        return Task.FromResult(Result.Success);
+        return Result.Success;
     }
+    public string? ClosingGame { get; private set; }
+    /// <summary>The game "closes" for <see cref="Pause"/>, then the state is gone again.</summary>
+    async Task Closing(string text)
+    {
+        ClosingGame = text;
+        StartStateChanged?.Invoke();
+        await Task.Delay(Pause);
+        ClosingGame = null;
+        StartStateChanged?.Invoke();
+    }
+    /// <summary>How long the closing states last: long enough to look at the progress text.</summary>
+    public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(4);
     public bool WaitingForSteam { get; private set; }
     public void StartWithoutSteam() => skipWait.Set();
     public event Action? StartStateChanged;

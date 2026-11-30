@@ -249,7 +249,10 @@
   <data name="Launch.LeftOver" xml:space="preserve"><value>Een kopie van het spel draait nog op de achtergrond zonder venster, waarschijnlijk na een crash. Sluit het af en start opnieuw.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Spel sluiten</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Het spel is gesloten. Start het opnieuw vanaf hier.</value></data>
-  <data name="Launch.CloseFailed" xml:space="preserve"><value>Het spel kon niet worden gesloten. Beëindig het in Taakbeheer (tabblad Details) en start opnieuw.</value></data>
+  <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kon het spel niet beëindigen. Start de pc opnieuw op.</value></data>
+  <data name="Launch.CloseDenied" xml:space="preserve"><value>Het spel draait met beheerdersrechten. Sluit het af via Taakbeheer of start de launcher als beheerder.</value></data>
+  <data name="Launch.Closing" xml:space="preserve"><value>Het spel wordt gesloten…</value></data>
+  <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Het vorige spel wordt gesloten…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Het spel is niet gevonden. Controleer de map in de instellingen.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Het spel kon niet worden gestart.</value></data>
   <data name="Launch.Unsupported" xml:space="preserve"><value>Deze kopie van het spel kan niet rechtstreeks verbinden met de communityserver. Stel de oude verbinding in om te spelen.</value></data>
