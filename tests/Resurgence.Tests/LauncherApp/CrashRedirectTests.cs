@@ -45,9 +45,6 @@ public class CrashRedirectTests
         Assert.Equal(code.Length, game.Allocated);
         var call = game.Read(Site(), 6)!;
         Assert.Equal([232, .. BitConverter.GetBytes(unchecked(Page - (Site() + 5))), 144], call);
-        Assert.True(Known.Applied(Image, game.Read));
-        Assert.False(Known.Applied(Image, Game().Read));
-        Assert.False(Known.Applied(0, game.Read));
     }
 
     [Theory]
@@ -109,9 +106,13 @@ public class CrashRedirectTests
         var game = Started();
         game.WritesAllowed = counted.Writes.FindIndex(w => w.Address == Site());
         var log = new GooseCallTests.Lines();
-        Assert.True(GameProcess.Patch(game, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: true).Resumed);
+        Assert.Equal((true, (string?)null, (bool?)false), GameProcess.Patch(game, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: true));
         Assert.Contains("The game's crash reporter stays off, the game starts as it is: the call could not be retargeted", log.Seen);
         Assert.False(game.Killed);
+        // a call written that reads back otherwise is not counted as retargeted either
+        var differs = Started();
+        differs.Lost = counted.Writes.FindIndex(w => w.Address == Site());
+        Assert.Equal((true, (string?)null, (bool?)false), GameProcess.Patch(differs, (HostPatchTests.Canonical, Host), false, null, reporterOff: true, dllsClean: true));
     }
 
     [Fact]
@@ -119,30 +120,32 @@ public class CrashRedirectTests
     {
         var game = Started();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: true));
+        Assert.Equal((true, (string?)null, (bool?)true), GameProcess.Patch(game, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: true));
         Assert.Contains("The game's crash reporter is redirected to " + Host, log.Seen);
-        Assert.True(Known.Applied(Image, game.Read));
+        Assert.Equal(232, game.Read(Site(), 1)![0]);
         Assert.True(game.Resumed);
 
         var unclean = Started();
         log = new GooseCallTests.Lines();
-        Assert.True(GameProcess.Patch(unclean, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: false).Resumed);
+        Assert.Equal((true, (string?)null, (bool?)false), GameProcess.Patch(unclean, (HostPatchTests.Canonical, Host), false, log, reporterOff: true, dllsClean: false));
         Assert.Contains("The game's crash reporter stays off, the game starts as it is: the DLLs of the crash reporter are not the known ones", log.Seen);
-        Assert.False(Known.Applied(Image, unclean.Read));
+        Assert.DoesNotContain(unclean.Writes, w => w.Address == Site());
     }
 
     [Fact]
     public void WithoutTheReporterOffADirectStartOrWhenTheHostPatchRefusedTheCallIsLeftAlone()
     {
         var on = Started();
-        Assert.True(GameProcess.Patch(on, (HostPatchTests.Canonical, Host), false, null, reporterOff: false, dllsClean: true).Resumed);
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(on, (HostPatchTests.Canonical, Host), false, null, reporterOff: false, dllsClean: true));
         Assert.DoesNotContain(on.Writes, w => w.Address == Site());
         var kit = Started();
-        Assert.True(GameProcess.Patch(kit, null, false, null, reporterOff: true, dllsClean: true).Resumed);
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(kit, null, false, null, reporterOff: true, dllsClean: true));
         Assert.DoesNotContain(kit.Writes, w => w.Address == Site());
         var refused = Started();
         refused.Memory[(int)HostPatch.Known.Pushes[2] + 1]++;
-        Assert.NotNull(GameProcess.Patch(refused, (HostPatchTests.Canonical, Host), false, null, reporterOff: true, dllsClean: true).Refused);
+        var (resumed, why, redirected) = GameProcess.Patch(refused, (HostPatchTests.Canonical, Host), false, null, reporterOff: true, dllsClean: true);
+        Assert.Equal((false, (bool?)null), (resumed, redirected));
+        Assert.NotNull(why);
         Assert.Empty(refused.Writes);
         Assert.True(refused.Killed);
     }

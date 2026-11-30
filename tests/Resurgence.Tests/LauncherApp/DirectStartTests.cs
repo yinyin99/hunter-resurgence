@@ -158,22 +158,24 @@ public class DirectStartTests
     public async Task ADirectStartWithoutTheHostsBlockTurnsTheCrashReporterOff()
     {
         using var pc = new Pc { HostsBlock = false };
-        var b = pc.Bridge();
-        var call = new GameConnectTests.Fake(200);
-        call.Values[GameConnectTests.Image + CrashRedirect.Known.Site] = 232; // the game's call pointed at the redirect's routine
-        pc.Direct = () => new(call.Game());
+        var log = new GooseCallTests.Lines();
+        var b = pc.Bridge(log: log);
+        bool? retargeted = true; // the patch's own result: the call written and read back
+        pc.Direct = () => new(new GameConnectTests.Fake(200).Game(), CrashRedirected: retargeted);
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.StartsWith(LauncherBridge.NoCrashReports + " /connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();
         Assert.Equal((true, true), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
-        call.Values.Remove(GameConnectTests.Image + CrashRedirect.Known.Site); // the redirect refused: the call is the game's
+        Assert.Contains(log.Seen, l => l.StartsWith("Game process started", StringComparison.Ordinal) && l.EndsWith("crash reporter redirected", StringComparison.Ordinal));
+        retargeted = false; // the redirect refused: the reporter stays off
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.Equal((true, false), (pc.History.Load()[^1].CrashReporterOff, pc.History.Load()[^1].CrashRedirected));
+        Assert.EndsWith("crash reporter off", log.Seen.Last(l => l.StartsWith("Game process started", StringComparison.Ordinal)));
 
         // with the block in place its reports reach the server through the forwarder: kept
         pc.HostsBlock = true;
-        call.Values[GameConnectTests.Image + CrashRedirect.Known.Site] = 232; // not even looked at
+        retargeted = null;
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.StartsWith("/connect:srv://x ", pc.Args[^1]);
         await b.WhenGameExitsAsync();

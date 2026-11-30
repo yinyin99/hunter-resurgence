@@ -585,7 +585,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <param name="Patch">the host patch's result (<see cref="GameRun.HostPatch"/>)</param>
     /// <param name="CrashReporterOff">the game was started with <see cref="NoCrashReports"/> (<see cref="GameRun.CrashReporterOff"/>)</param>
     /// <param name="Preflight">the start's pre-flight (<see cref="GameRun.Preflight"/>)</param>
-    /// <param name="CrashRedirected">the crash reporter was off on the command line and the launcher's redirect is in the game (<see cref="GameRun.CrashRedirected"/>)</param>
+    /// <param name="CrashRedirected">the crash reporter was off on the command line: whether the patch retargeted its call at the launcher's routine (written and read back; <see cref="GameRun.CrashRedirected"/>); null when it was not off</param>
     /// <param name="Connect">a direct start: the read of the game's connect result (<see cref="GameConnect"/>), which ends at the latest when the game exits</param>
     sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false, string Url = "", int Param = 0,
         string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null);
@@ -655,18 +655,21 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         GameProcess? game;
         refused = null;
         GameProcess.StartError = 0;
+        var redirected = false;
         if (host is null) game = start(info);
         else
         {
-            (game, refused) = startDirect!(info, host);
+            (game, refused, var call) = startDirect!(info, host);
+            redirected = call == true && game is not null;
             // a game that did not start or could not be resumed was ended: whatever was written, nothing of it runs
             patch = refused is not null ? "refused: " + refused : game is null ? "none: the game did not start" : "applied";
         }
-        var reporter = off ? "off" : "on";
+        // off: -nosentry in the arguments; redirected: the call that starts the reporter was retargeted at the launcher's routine as well
+        var reporter = !off ? "on" : redirected ? "redirected" : "off";
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off, Url: url, Param: param, Preflight: preflight,
-            Connect: host is null ? null : ReadConnect(game), CrashRedirected: off && game.Read is { } read ? CrashRedirect.Known.Applied(game.Image, read) : null);
+            Connect: host is null ? null : ReadConnect(game), CrashRedirected: off ? redirected : null);
     }
 
     /// <summary>Reads a direct start's game for its connect result from its start (<see cref="GameConnect.WatchAsync"/>) and logs it at once; off the start's thread. Ends when the game's object is disposed. Never throws.</summary>

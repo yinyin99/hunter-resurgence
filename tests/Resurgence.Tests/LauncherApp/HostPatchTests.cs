@@ -176,7 +176,7 @@ public class HostPatchTests
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         game.Memory[(int)HostPatch.Known.Pushes[2] + 1]++;
-        var (resumed, refused) = GameProcess.Patch(game, (Canonical, Direct), true, null);
+        var (resumed, refused, _) = GameProcess.Patch(game, (Canonical, Direct), true, null);
         Assert.False(resumed);
         Assert.Contains("place 8 ", refused);
         Assert.True(game.Killed);
@@ -197,7 +197,7 @@ public class HostPatchTests
     {
         var game = Game(HostPatch.Known, size: 10_800_000);
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, (Canonical, Direct), true, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, (Canonical, Direct), true, log));
         Assert.True(game.Resumed);
         Assert.False(game.Killed);
         Assert.Equal([.. Encoding.ASCII.GetBytes(Direct), 0], game.Read(Page, Direct.Length + 1));
@@ -205,7 +205,7 @@ public class HostPatchTests
 
         var kit = Game(HostPatch.Known, size: 10_800_000);
         log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(kit, null, true, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(kit, null, true, log));
         Assert.True(kit.Resumed);
         Assert.False(kit.Killed);
         Assert.DoesNotContain(kit.Writes, w => w.Address == Image + HostPatch.Known.Pushes[0]);
@@ -225,7 +225,7 @@ public class HostPatchTests
 
             var stuck = Game(HostPatch.Known, size: 10_800_000);
             stuck.ResumeFails = true;
-            Assert.Equal((false, (string?)null), GameProcess.Patch(stuck, direct, false, null));
+            Assert.Equal((false, (string?)null, (bool?)null), GameProcess.Patch(stuck, direct, false, null));
             Assert.True(stuck.Killed);
         }
     }

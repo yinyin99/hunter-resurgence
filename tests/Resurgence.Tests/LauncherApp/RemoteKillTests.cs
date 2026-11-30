@@ -199,7 +199,7 @@ public class RemoteKillTests
         var game = Built(known, Image, (int)(known.Code + known.CodeSize));
         var memory = game.Memory.ToArray();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, null, ticked, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, ticked, log));
         Assert.True(game.Resumed);
         // the patch's reads: each of its 8 places, and its code section once
         var own = game.Reads.Where(r => known.Checks.Any(c => r.Address == Image + c.At) || r == (Image + known.Code, (int)known.CodeSize)).ToList();

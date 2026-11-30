@@ -695,15 +695,17 @@ public sealed record CrashRedirect(string ExeSha256, uint Site, uint Init, uint 
         return game.Read(image + Site, call.Length) is { } at && at.AsSpan().SequenceEqual(call) ? null : "the call reads back otherwise";
     }
 
-    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
-    public void ApplyAndLog(ISuspendedGame game, string host, bool dllsClean, ILogger? log)
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>. True when the call was retargeted (written and read back): what the routine's own checks then do in the game is not known to the launcher.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, string host, bool dllsClean, ILogger? log)
     {
-        if (Apply(game, host, dllsClean) is { } why) log?.LogWarning("The game's crash reporter stays off, the game starts as it is: {Why}", why);
-        else log?.LogInformation("The game's crash reporter is redirected to {Host}", host);
+        if (Apply(game, host, dllsClean) is { } why)
+        {
+            log?.LogWarning("The game's crash reporter stays off, the game starts as it is: {Why}", why);
+            return false;
+        }
+        log?.LogInformation("The game's crash reporter is redirected to {Host}", host);
+        return true;
     }
-
-    /// <summary>Whether the call of a running game (<paramref name="read"/>: its memory) is the routine's (<c>E8</c>, not the game's <c>FF 15</c>): the launcher's own patch is in place (what the routine's checks do in the game is not known to the launcher).</summary>
-    public bool Applied(uint image, Func<uint, int, byte[]?> read) => image != 0 && read(image + Site, 4) is [0xE8, ..];
 }
 
 /// <summary>The game started suspended, as the host patch, the log lock and the other patches read and write it: the seam a test replaces with a byte array.</summary>

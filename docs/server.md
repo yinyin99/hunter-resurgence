@@ -215,7 +215,7 @@ Through the player kit (a hosts file block, a local certificate, a local forward
 | Toast icon, achievement icons, photo upload address, avatar folder | the server's replies (connect, heartbeat), built from `game_web_host` | the reply rewrite |
 | Imported avatars (`/photos/<account>/avatar.jpg`), trophy pictures, the splash link | stored or recorded replies that hold `game_web_host` | the reply rewrite; nothing stored changes, so the kit's requests still get `game_web_host` |
 | Pictures served from the game's files (`static/img`, map tiles) | the game's built-in browser | never leave the PC |
-| Crash reports | a crash-report library loaded after the start | not moved by the patch |
+| Crash reports | a crash-report library loaded after the start | not moved by the host patch; without the hosts block the launcher's crash reporter redirect ([launcher.md](launcher.md#direct-connection)) points it at `POST /api/<project>/envelope/` on the direct host, the crash host's sink ([Crash reports](#crash-reports)) |
 | Multiplayer punch-through | the connect reply | `nat_host`, unchanged |
 | Fonts, map styles | the pages | third-party font and style hosts; cosmetic if blocked |
 | Avatars, splash and challenge pictures of the original service | the pages | the original service's picture hosts, as today |

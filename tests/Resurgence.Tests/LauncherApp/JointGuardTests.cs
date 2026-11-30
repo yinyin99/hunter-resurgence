@@ -80,7 +80,7 @@ public class JointGuardTests
         foreach (var (at, expected) in known.Checks) H(expected).CopyTo(memory, (int)at);
         var game = new FakeGame(Image, memory);
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null), GameProcess.Patch(game, null, false, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, false, log));
         Assert.True(game.Resumed);
         Assert.Equal([Page, Image + known.RemoveSite, Image + known.Site], game.Writes.Select(w => w.Address));
         Assert.Contains("The game's joint guard is applied", log.Seen);
