@@ -36,6 +36,37 @@ public sealed class SteamStartTests : UiContext
     }
 
     [Fact]
+    public async Task WhileAStartWaitsForTheLastGameToCloseTheLauncherSaysSoAndThenTheStartGoesOn()
+    {
+        var bridge = Use("leftover:wait");
+        bridge.Pause = TimeSpan.FromMilliseconds(500);
+        var cut = Render<SteamStart>();
+        var start = Task.Run(() => bridge.StartGame("x"));
+        cut.WaitForAssertion(() => Assert.Equal("Closing the previous game…", cut.Find("#closing-game .text").TextContent));
+        Assert.True((await start).Ok);
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("#closing-game")));
+        Assert.Null(bridge.ClosingGame);
+    }
+
+    [Fact]
+    public async Task WhileTheGameIsClosedTheLauncherSaysSoAndTheGoneNoteOfTheLastStartDoesNotComeBack()
+    {
+        var bridge = Use("leftover:wait");
+        bridge.Pause = TimeSpan.FromMilliseconds(500);
+        var cut = Render<SteamStart>();
+        await Task.Run(() => bridge.StartGame("x"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#no-steam-note")));
+        await cut.InvokeAsync(() => cut.Instance.Dismiss());
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("#no-steam-note")));
+
+        var close = bridge.CloseGameAsync();
+        cut.WaitForAssertion(() => Assert.Equal("Closing the game…", cut.Find("#closing-game .text").TextContent));
+        Assert.True((await close).Ok);
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("#closing-game")));
+        Assert.Empty(cut.FindAll("#no-steam-note"));
+    }
+
+    [Fact]
     public void WithoutSteamInstalledTheStartDoesNotWaitAndSaysSo()
     {
         var bridge = Use("steam:none");

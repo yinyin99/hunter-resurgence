@@ -20,21 +20,22 @@ namespace Resurgence.Launcher;
 /// <param name="clock">The PC's clock against the server's; an early exit 0 names the clock only when it is off (<see cref="GameExit.ClockAhead"/>). Null: never.</param>
 /// <param name="processes">The client's processes with their main windows; null: none is known to have a window.</param>
 /// <param name="bringToFront">Shows a client window over the others.</param>
-/// <param name="stopClient">Closes the client and stops it when it stays (<see cref="GameFiles.StopClientAsync"/>); null: nothing is closed.</param>
+/// <param name="stopClient">Closes the client and stops it when it stays (<see cref="GameFiles.StopClientAsync"/>); true: Windows refused to end it (access denied). Null: nothing is closed.</param>
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: every start goes without Steam. Null: checked.</param>
 /// <param name="memoryEvery">How often the watch logs the running game's memory (<see cref="GameMemory"/>); 30 s when null.</param>
 /// <param name="display">Before a start (<c>/steam</c> or not): writes the graphics file for the display mode (<see cref="GameSettingsService.PrepareStart"/>); true when the game's window is to be made borderless.</param>
 /// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
 /// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
+/// <param name="leftOverWithin">How long a start waits for a client without a window to exit before it is a left-over copy (20 s; <see cref="WaitForPrevious"/>).</param>
 /// <param name="connectEvery">The wait between two reads of a direct start's game for its connect result; null: <see cref="GameConnect"/>'s own (50 ms for the first 15 s, then 250 ms).</param>
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
-    Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null) : ILauncherBridge
+    Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -42,7 +43,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         find: GameProcess.Find, history: new RunHistory(RunHistory.PathNextTo(env.PrefsPath)), reports: Reporter(env, cookie), openFolder: LauncherEnv.OpenFolder, showFile: LauncherEnv.ShowFile, appData: GameFiles.AppData,
         pictures: Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), clearBrowser: MainWindow.ClearBrowserCache,
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
-        processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: GameFiles.StopClientAsync,
+        processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, bridgeLog), winHttp: WinHttpSetup.Describe)
     { }
@@ -233,16 +234,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         Interlocked.Increment(ref starts);
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
-        if (isRunning(g.ClientExe))
-        {
-            // a window: show it and start nothing; none: a copy left behind, probably by a crash
-            if (processes?.Invoke(g.ClientExe).FirstOrDefault(p => p.Window != 0).Window is nint and not 0 and var window)
-            {
-                bringToFront?.Invoke(window);
-                return Result.Fail("Launch.AlreadyRunning");
-            }
-            return Result.Fail("Launch.LeftOver");
-        }
+        if (isRunning(g.ClientExe) && WaitForPrevious(g.ClientExe) is { } refused) return refused;
         // direct or the player kit (docs/launcher.md#direct-connection): the server's switch is read once, now, and the decision holds for this whole start
         var plan = direct is null || startDirect is null ? new DirectPlan(null, "this launcher has no direct connection") : direct.PlanAsync(g.ClientExe).GetAwaiter().GetResult();
         // version, files, exe and setup block a start with the dashboard's text (setup never for a direct start); display is probed too: when the game then closes right away, its warning is named (WhenGameExitsAsync); ponytail: the first start after a cold cache waits for the server's answer (5 s at most) on this thread
@@ -310,14 +302,72 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         return Result.Success;
     }
 
+    /// <summary>
+    /// The client runs. With a window: shown, and the start is refused (<c>Launch.AlreadyRunning</c>). Without one it is a game still closing (Alt+F4, leaving a room, a slow exit) or a copy a crash left behind: waited for up to
+    /// <c>leftOverWithin</c> (20 s, <see cref="ClosingGame"/> says so), the start goes on when it exits (null); one still there then is <c>Launch.LeftOver</c>. A window that shows meanwhile (a game started elsewhere) ends the wait as a window does.
+    /// </summary>
+    Result? WaitForPrevious(string exe)
+    {
+        var (limit, step, waited) = (leftOverWithin ?? TimeSpan.FromSeconds(20), poll ?? TimeSpan.FromSeconds(1), Stopwatch.StartNew());
+        try
+        {
+            for (var first = true; ; first = false)
+            {
+                var seen = processes?.Invoke(exe) ?? [];
+                var shown = seen.FirstOrDefault(p => p.Window != 0).Window;
+                if (first) log?.LogInformation("The client runs before the start: {Processes}", Describe(seen));
+                if (shown != 0)
+                {
+                    bringToFront?.Invoke(shown);
+                    log?.LogInformation("The client has a window ({Window}) after {Seconds:0.0} s: the game is already running", shown, waited.Elapsed.TotalSeconds);
+                    return Result.Fail("Launch.AlreadyRunning");
+                }
+                if (!isRunning(exe))
+                {
+                    log?.LogInformation("The client without a window exited after {Seconds:0.0} s: the start goes on", waited.Elapsed.TotalSeconds);
+                    return null;
+                }
+                if (waited.Elapsed >= limit)
+                {
+                    log?.LogWarning("The client without a window still runs after {Seconds:0.0} s: a left-over copy, {Processes}", waited.Elapsed.TotalSeconds, Describe(seen));
+                    return Result.Fail("Launch.LeftOver");
+                }
+                if (first) SetClosing("Launch.ClosingPrevious");
+                Thread.Sleep(step);
+            }
+        }
+        finally { SetClosing(null); }
+    }
+
+    /// <summary>"pid 41 (no window), pid 42 (window 777)"</summary>
+    static string Describe(IReadOnlyList<ClientProcess> seen) => seen.Count == 0 ? "none seen" : string.Join(", ", seen.Select(p => $"pid {p.Id} ({(p.Window == 0 ? "no window" : "window " + p.Window)})"));
+
     public async Task<Result> CloseGameAsync()
     {
         if (install() is not { } g) return Result.Success;
         // the player ends the game: it is not started again with the kit
         closedByPlayer = true;
-        if (stopClient is not null) await stopClient(g.ClientExe, TimeSpan.FromSeconds(10));
-        return isRunning(g.ClientExe) ? Result.Fail("Launch.CloseFailed") : Result.Success;
+        log?.LogInformation("Close the game: asked, the client runs as {Processes}", Describe(processes?.Invoke(g.ClientExe) ?? []));
+        var denied = false;
+        if (stopClient is not null)
+        {
+            SetClosing("Launch.Closing");
+            try { denied = await stopClient(g.ClientExe, TimeSpan.FromSeconds(10)); }
+            finally { SetClosing(null); }
+        }
+        if (!isRunning(g.ClientExe))
+        {
+            log?.LogInformation("Close the game: the client is closed");
+            return Result.Success;
+        }
+        log?.LogWarning("Close the game: the client still runs ({Why})", denied ? "access denied" : "not ended");
+        return Result.Fail(denied ? "Launch.CloseDenied" : "Launch.CloseFailed");
     }
+
+    /// <summary>A text key while a start waits for the previous game or "Close the game" works; null otherwise.</summary>
+    public string? ClosingGame => closingGame;
+    volatile string? closingGame;
+    void SetClosing(string? text) { if (closingGame == text) return; closingGame = text; StartStateChanged?.Invoke(); }
 
     /// <summary>The graphics settings follow the start's mode (<see cref="GameFiles.CarryGraphics"/>), then the display mode's file is written (<c>display</c>); a failure is logged and never blocks the start.</summary>
     void CarryGraphics(bool withSteam)
