@@ -104,16 +104,17 @@ public sealed partial class State
         foreach (var account in accounts)
         {
             var report = new List<(long Mission, List<long> Objectives, bool Completes)>();
+            var found = new Dictionary<long, List<(Objective Objective, long At)>>();
             using (var look = Con(account))
             {
-                look.BeginRead();  // judged read-only first (one snapshot, no lock, no write to go stale): most accounts have nothing to finish (#1199)
-                if (ConfirmAccount(look, findOnly: true) == 0)
+                look.BeginRead();  // the account is judged in a read snapshot (no lock, no write to go stale): most accounts have nothing to finish, and the judging is the long part (#1199)
+                if (ConfirmAccount(look, found: found, judgeOnly: true) == 0)
                     continue;
             }
             using (var con = Con(account))
             {
-                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for this one account's judging, short, and never over a snapshot that can go stale
-                ConfirmAccount(con, report);
+                con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for those writes only, not for the judging
+                ConfirmAccount(con, report, found);
                 con.Rollback();
             }
             if (report.Count == 0)
@@ -132,7 +133,10 @@ public sealed partial class State
 
     // ponytail: every start checks every open harvest, clue and arrive objective of every active mission again, whether an event met it earlier or not; a per-mission checked mark
     // if the starts get slow; an ordered arrive objective also counts a place entered before the objective before it was finished (the row keeps no event for it)
-    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, bool findOnly = false)
+    /// <summary>`found`, with `judgeOnly`, is the dry run's read pass (#1199): every active mission's judging (its met objectives, each with the event that met it) is kept in `found`, nothing is written and the cascade
+    /// of activated missions is not followed; with `found` and no `judgeOnly` it is the write pass: a mission in `found` is not judged again (its events and rules are the same; only what the pass writes is new), so the
+    /// transaction that holds the write lock does the writes and the judging of the missions the pass itself activates, not the judging of the account.</summary>
+    int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, Dictionary<long, List<(Objective Objective, long At)>>? found = null, bool judgeOnly = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -143,17 +147,28 @@ public sealed partial class State
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
-            var events = work.Count == 0 ? new List<Recorded>() : RecordedOf(con, work.Min(r => marks[r.Key].Seen), arrivals: true);
+            var todo = found is null || judgeOnly ? work : work.Where(r => !found.ContainsKey(r.Key)).ToList();
+            var events = todo.Count == 0 ? new List<Recorded>() : RecordedOf(con, todo.Min(r => marks[r.Key].Seen), arrivals: true);
             foreach (var (id, (_, done)) in work)
             {
                 var (m, mark) = (missions[id], marks[id]);
                 var after = Math.Max(mark.Seen, m.SingleExpedition ? hunt : 0);
-                var met = Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after)
-                    .Where(x => !done.Contains(x.Objective.Id)).ToList();
+                List<(Objective Objective, long At)> met;
+                if (found is not null && !judgeOnly && found.TryGetValue(id, out var judged))
+                    met = [.. judged.Where(x => !done.Contains(x.Objective.Id))];  // judged by the read pass
+                else
+                {
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id))];
+                    if (found is not null)
+                        found[id] = met;
+                }
                 if (met.Count == 0)
                     continue;
-                if (findOnly)  // the first finding: the account has something to finish, nothing is written
-                    return met.Count;
+                if (judgeOnly)  // the read pass writes nothing
+                {
+                    confirmed += met.Count;
+                    continue;
+                }
                 (confirmed, again) = (confirmed + met.Count, true);
                 var finished = done.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
