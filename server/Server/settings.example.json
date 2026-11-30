@@ -21,6 +21,7 @@
     { "address": "127.0.0.1", "port": 80, "admin": true }
   ],
   "geoip_file": null,
+  "natpt_clients_file": null,
   "trusted_proxies": [],
   "host_header": "X-Game-Host",
   "max_body_bytes": 16777216,

@@ -15,6 +15,8 @@ RUN clang++ -std=gnu++11 -O2 -w -pthread -static-libstdc++ -static-libgcc -IRakN
 
 FROM debian:bookworm-slim
 COPY --from=build /src/ptserver /usr/local/bin/ptserver
+# the folder of the clients file: a new named volume mounted here takes its owner
+RUN mkdir /state && chown nobody /state
 USER nobody
 EXPOSE 10000/udp
 ENTRYPOINT ["ptserver", "10000"]

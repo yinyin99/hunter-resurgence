@@ -267,6 +267,15 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void ThePunchThroughClientsFileIsOptionalAndItsPathIsRelativeToTheFile()
+    {
+        Assert.Null(Load(Minimal()).Cfg["natpt_clients_file"]);
+        var o = Minimal();
+        o["natpt_clients_file"] = "natpt/clients";
+        Assert.Equal(Path.Combine(tmp, "natpt", "clients"), (string)Load(o).Cfg["natpt_clients_file"]!);
+    }
+
+    [Fact]
     public void TheIpDatabaseIsOptionalAndItsPathIsRelativeToTheFile()
     {
         Assert.Null(Load(Minimal()).Cfg["geoip_file"]);

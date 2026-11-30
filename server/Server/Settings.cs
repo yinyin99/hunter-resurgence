@@ -51,6 +51,7 @@ public sealed class Settings
         cfg["game_direct"] = ParseGameDirect(root);  // whether GET /stats/game announces it, read again by GmBonusWatch
         cfg["game_direct_min_launcher"] = ParseGameDirectMinLauncher(root)?.ToString(3);  // the oldest launcher it is announced to, read again by GmBonusWatch; unset: every requester
         cfg["geoip_file"] = Text(root, "geoip_file") is { } geoip ? Path.GetFullPath(geoip, baseDir) : null;  // optional: the offline city-level IP database (MMDB) behind the multiplayer list's distance dots (HostDistance.cs); unset or missing: no dots
+        cfg["natpt_clients_file"] = Text(root, "natpt_clients_file") is { } clients ? Path.GetFullPath(clients, baseDir) : null;  // optional: the punch-through server's list of connected clients (NatClients.cs): an IPv6 host's IPv4 address; unset: an IPv6 host is not joinable
         cfg["install_dir"] = Path_("install_dir");
         // true: a request that no token resolves is the local account's (a player's own PC); false: a community server refuses it
         cfg["offline_mode"] = root["offline_mode"] switch

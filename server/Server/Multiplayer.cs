@@ -18,7 +18,8 @@ public sealed class Games
     {
         public readonly long Account = account;
         public readonly string Session = session;
-        public string? Ip;  // as the server saw the player's connect
+        public string? Ip;  // as the server saw the player's connect, or the punch-through server's IPv4 address of it once the connect came over IPv6 (<see cref="Games.TakeNatAddress"/>)
+        public bool Natted;  // that replacement happened (logged once per player)
         public int Port;  // event 29
         public string Guid = "", Color = "";  // event 29: the network id as decimal text, the colour as rrggbb
         public double X, Y, Z, Joined = now;
@@ -57,6 +58,21 @@ public sealed class Games
 
     readonly object gate = new();
     readonly Dictionary<long, Game> games = [];
+
+    /// <summary>The punch-through server's clients (the `natpt_clients_file` setting); null: an IPv6 address stays as it is.</summary>
+    public NatClients? Nat { get; set; }
+
+    static bool IsIpv6(string? ip) => IPAddress.TryParse(ip, out var address) && address.AddressFamily == AddressFamily.InterNetworkV6;
+
+    /// <summary>A player whose address is IPv6 and whose network id (event 29) the punch-through server lists with an IPv4 address gets that address, unless another player holds the same network id (a claim on somebody else's). Inside the lock;
+    /// called whenever the address or the network id may have changed. The one line it logs, once per player, names neither the player nor an address.</summary>
+    void TakeNatAddress(Member me)
+    {
+        if (Nat is null || me.Guid == "" || !IsIpv6(me.Ip) || games.Values.Any(g => g.Members.Any(m => m != me && m.Guid == me.Guid)) || Nat.Ipv4Of(me.Guid) is not { } ipv4) return;
+        me.Ip = ipv4;
+        if (!me.Natted) Console.WriteLine("multiplayer: a player's IPv6 address was replaced by the punch-through server's IPv4 address");
+        me.Natted = true;
+    }
 
     static bool Gone(Member m, double now) => now - (m.Seen ?? m.Joined) >= (m.Seen is null ? Grace : State.HEARTBEAT_TIMEOUT);
 
@@ -110,7 +126,7 @@ public sealed class Games
     }
 
     /// <summary>Why the player cannot join `g` now, the first of: `own` (the player hosts it), `banned` (the host banned the player from its games, `bannedBy` says so of a host), `friends` (a friends-only session of a stranger), `hunterscore` (a score out of its range), `starting` (the host's port and
-    /// network id are not known yet), `network` (the host's connect came over IPv6, which the game cannot use; the connect's address is already IPv4 for an IPv4-mapped peer), `password` (the session has one and `password` is not it; null asks for none), `full`; null when the player may. The one rule of <see cref="Join"/> and of the games list's `why`.</summary>
+    /// network id are not known yet), `network` (the host's connect came over IPv6, which the game cannot use, and the punch-through server has no IPv4 address for its network id, <see cref="TakeNatAddress"/>; the connect's address is already IPv4 for an IPv4-mapped peer), `password` (the session has one and `password` is not it; null asks for none), `full`; null when the player may. The one rule of <see cref="Join"/> and of the games list's `why`.</summary>
     public static string? Why(Game g, long account, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, string? password = null)
     {
         if (g.Host == account) return "own";
@@ -118,7 +134,7 @@ public sealed class Games
         if (!g.Public && !friendOf(g.Host)) return "friends";
         if (score < g.HsMin || score > g.HsMax) return "hunterscore";
         if (!g.Ready) return "starting";
-        if (IPAddress.TryParse(g.Members[0].Ip, out var host) && host.AddressFamily == AddressFamily.InterNetworkV6) return "network";
+        if (IsIpv6(g.Members[0].Ip)) return "network";
         if (g.Password != "" && (password is null || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(password), Encoding.UTF8.GetBytes(g.Password)))) return "password";
         return g.Members.Count(m => m.Account != account) >= g.Max ? "full" : null;
     }
@@ -153,6 +169,7 @@ public sealed class Games
                 if (g.Members.Find(m => m.Session == session) is { } me)
                 {
                     me.Ip = ip;
+                    TakeNatAddress(me);
                     return (g.Copy(), me.Copy());
                 }
             return null;
@@ -166,7 +183,10 @@ public sealed class Games
         {
             Prune(now);
             if (Of(account) is { } g && g.Members.Find(m => m.Account == account) is { } me)
+            {
                 change(g, me);
+                TakeNatAddress(me);
+            }
         }
     }
 
@@ -305,6 +325,9 @@ public sealed partial class State
 
     /// <summary>The offline IP database's places, from the `geoip_file` setting; null without one: every `distance` of the website's list is null.</summary>
     public Places? Places { get; set; }
+
+    /// <summary>The punch-through server's list of connected clients, from the `natpt_clients_file` setting; null without one: an IPv6 host stays `network`.</summary>
+    public NatClients? Nat { set => games.Nat = value; }
 
     long HunterScore(long account) => Store.AccountJson(account)["hunterscore"] is { } h && Py.IsNum(h) ? Py.L(h) : 0;
 
