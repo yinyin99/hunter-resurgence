@@ -608,7 +608,7 @@ public static class GameApi
                  .Produces(200, contentType: "application/vnd.game_data.user.loadout+json; type=collection");
             apiv2.MapPut("/game/user/loadout/{id}", loadouts).WithName("LoadoutSave").WithSummary("Save one of the own loadouts")
                  .WithDescription("Replaces `name` (2 to 50 characters), `color` (0 to 11) and `items` of the loadout; the body is read as JSON whatever its content type. The answer is 200 with the saved loadout; "
-                                  + "400 for a body that is not as shown (name, color, no list of at most 200 items), 404 for a loadout the account has not. An item that is not as shown (a slot of 1 or more but not 23, an `item_id` of 0 or more) is left out of the save. The inventory is not touched. Also at `/v1/game/user/loadout/<id>` (the current build).")
+                                  + "400 for a body that is not as shown (name, color, no list of at most 200 items), 404 for a loadout the account has not. An entry that is not as shown (a slot of 1 or more but not 23, an `item_id` of 0 or more, an `item_guid` absent, null or 1 or more, an object) is left out of the save. The inventory is not touched. Also at `/v1/game/user/loadout/<id>` (the current build).")
                  .PathParams(("id", "loadout id")).Body<LoadoutBody>("text/plain").Produces(200, contentType: "application/vnd.game_data.user.loadout+json; type=collection");
             api.MapGet("/v1/game/user/loadout", loadouts).ExcludeFromDescription();  // the current build's paths of the same calls
             api.MapPut("/v1/game/user/loadout/{id}", loadouts).ExcludeFromDescription();
