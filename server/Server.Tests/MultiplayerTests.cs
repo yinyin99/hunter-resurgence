@@ -250,17 +250,24 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         var hostSession = await ReadyHost("&password=s3cret");
         await Connect(hostSession, HOST);  // the host's address
         var id = await NetworkId();
-        Assert.Contains("s3cret", File.ReadAllText(file));  // data_dir is private: the password is kept with the session
+        var guestSession = Joined(await Join(GUEST, "&password=s3cret"));
+        var text = File.ReadAllText(file);
+        Assert.Contains("s3cret", text);  // data_dir is private: the password is kept with the session
+        Assert.DoesNotContain(hostSession, text);  // a session token is kept as its hash only
+        Assert.DoesNotContain(guestSession, text);
         now += 30;
 
         var restarted = Restart();
         restarted.KeepGames(file);
         var game = Assert.Single(Listed(restarted))!;
         Assert.Equal((id, "Test Camp", Guid1, true), ((long)game["id"]!, (string)game["name"]!, (string)game["clients"]![0]!["guid"]!, (bool)game["password"]!));
+        Assert.Equal([HOST, GUEST], game["clients"]!.AsArray().Select(c => (long)c!["user_id"]!));  // the joiner survives too
         now += 200;  // heard from at the start, then silent
         Assert.Empty(Listed(restarted));
         restarted.HeartbeatReply(HOST, """{"events": []}"""u8.ToArray());
-        Assert.Equal(id, (long)Assert.Single(Listed(restarted))!["id"]!);
+        game = Assert.Single(Listed(restarted))!;
+        Assert.Equal(id, (long)game["id"]!);
+        Assert.Equal([HOST], game["clients"]!.AsArray().Select(c => (long)c!["user_id"]!));  // the joiner sent nothing: the 120 s rule dropped him
         Assert.Null(restarted.JoinGame(GUEST, Encoding.UTF8.GetBytes($"start=101&loctype=LODGE&network_id={id}&loadout_id=0&password=s3cret")).Error);  // its port and network id came with the file
 
         var again = Restart();  // a second restart, and the host sends nothing

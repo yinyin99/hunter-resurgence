@@ -17,7 +17,7 @@ public sealed class Games
     public sealed class Member(long account, string session, double now)
     {
         public readonly long Account = account;
-        public readonly string Session = session;
+        public readonly string Session = session;  // the SHA-256 of the session token (<see cref="Store"/>'s own form), so the file of <see cref="Keep"/> never holds a token
         public string? Ip;  // as the server saw the player's connect, or the punch-through server's IPv4 address of it once the connect came over IPv6 (<see cref="Games.TakeNatAddress"/>)
         public bool Natted;  // that replacement happened (logged once per player)
         public int Port;  // event 29
@@ -118,31 +118,36 @@ public sealed class Games
     /// <summary>Silent players go; a host silent for <see cref="Grace"/> takes its session along. Inside the lock.</summary>
     void Prune(double now)
     {
-        var before = games.Count;
+        var changed = false;
         foreach (var g in games.Values.ToList())
-            if (Gone(g.Members[0], now, host: true)) games.Remove(g.Id);
-            else g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now));
-        if (games.Count != before) Save();
+            if (Gone(g.Members[0], now, host: true)) changed |= games.Remove(g.Id);
+            else changed |= g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now)) > 0;
+        if (changed) Save();
     }
 
     string? file;
     string saved = "";
 
-    /// <summary>A host's session as <see cref="Keep"/> stores it: the form's settings (with the password, if any), the host's address, port and network id; no joiner.</summary>
+    /// <summary>A session as <see cref="Keep"/> stores it: the form's settings (with the password, if any) and every member (the host first) with the account, the SHA-256 of its session token (never the token), when it joined, its address,
+    /// port, network id, colour and start tent. Not the positions or the time of the last heartbeat.</summary>
     static JsonObject Dump(Game g) => new()
     {
         ["id"] = g.Id, ["host"] = g.Host, ["reserve"] = g.Reserve, ["name"] = g.Name, ["description"] = g.Description, ["password"] = g.Password, ["time"] = g.Time, ["language"] = g.Language,
         ["public"] = g.Public, ["free"] = g.Free, ["hs_min"] = g.HsMin, ["hs_max"] = g.HsMax, ["max"] = g.Max, ["start"] = g.Start,
-        ["session"] = g.Members[0].Session, ["ip"] = g.Members[0].Ip, ["port"] = g.Members[0].Port, ["guid"] = g.Members[0].Guid, ["color"] = g.Members[0].Color,
+        ["members"] = new JsonArray([.. g.Members.Select(m => (JsonNode?)new JsonObject
+        {
+            ["account"] = m.Account, ["session"] = m.Session, ["joined"] = m.Joined, ["ip"] = m.Ip, ["port"] = m.Port, ["guid"] = m.Guid, ["color"] = m.Color, ["host_tent"] = m.HostTent,
+        })]),
     };
 
-    /// <summary>The host of a session as <see cref="Dump"/> wrote it, heard from at `now` (so the silence rules count from the start).</summary>
+    /// <summary>A session as <see cref="Dump"/> wrote it, every member heard from at `now` (so the silence rules count from the start).</summary>
     static Game Read(JsonNode j, double now) => new()
     {
         Id = (long)j["id"]!, Host = (long)j["host"]!, Reserve = (long)j["reserve"]!, Name = (string)j["name"]!, Description = (string)j["description"]!, Password = (string)j["password"]!,
         Time = (string)j["time"]!, Language = (string)j["language"]!, Public = (bool)j["public"]!, Free = (bool)j["free"]!, HsMin = (long?)j["hs_min"], HsMax = (long?)j["hs_max"],
         Max = (int)j["max"]!, Start = (double)j["start"]!,
-        Members = [new((long)j["host"]!, (string)j["session"]!, now) { Seen = now, Ip = (string?)j["ip"], Port = (int)j["port"]!, Guid = (string)j["guid"]!, Color = (string)j["color"]! }],
+        Members = [.. j["members"]!.AsArray().Select(m => new Member((long)m!["account"]!, (string)m["session"]!, (double)m["joined"]!)
+            { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"] })],
     };
 
     /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts, ends or its host's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
@@ -195,8 +200,9 @@ public sealed class Games
     void LeaveLocked(long account)
     {
         if (Of(account) is not { } g) return;
-        if (g.Host == account) { games.Remove(g.Id); Save(); }
+        if (g.Host == account) games.Remove(g.Id);
         else g.Members.RemoveAll(m => m.Account == account);
+        Save();
     }
 
     /// <summary>The account is in no session any more; its own ends with it.</summary>
@@ -209,7 +215,11 @@ public sealed class Games
     public void Kick(long host, long banned)
     {
         lock (gate)
-            if (Of(banned) is { } g && g.Host == host && banned != host) g.Members.RemoveAll(m => m.Account == banned);
+            if (Of(banned) is { } g && g.Host == host && banned != host)
+            {
+                g.Members.RemoveAll(m => m.Account == banned);
+                Save();
+            }
     }
 
     /// <summary>A new session with its host (`g.Host`) as the only member; the network id is made here.</summary>
@@ -220,7 +230,7 @@ public sealed class Games
             LeaveLocked(g.Host);
             do g.Id = 7_000_000_000L + RandomNumberGenerator.GetInt32(1_000_000_000); while (games.ContainsKey(g.Id));
             g.Start = now;
-            g.Members = [new(g.Host, session, now)];
+            g.Members = [new(g.Host, Store.Hash(session), now)];
             games[g.Id] = g;
             Save();
         }
@@ -255,7 +265,8 @@ public sealed class Games
             if (!startOk) return (null, "bad_start", null);
             LeaveLocked(account);
             var token = session();
-            g.Members.Add(new(account, token, now) { HostTent = hostTent });
+            g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent });
+            Save();
             return (g.Copy(), null, token);
         }
     }
@@ -266,12 +277,13 @@ public sealed class Games
         lock (gate)
         {
             Prune(now);
+            var hash = Store.Hash(session);
             foreach (var g in games.Values)
-                if (g.Members.Find(m => m.Session == session) is { } me)
+                if (g.Members.Find(m => m.Session == hash) is { } me)
                 {
                     me.Ip = ip;
                     TakeNatAddress(me, now);
-                    if (me == g.Members[0]) Save();
+                    Save();
                     return (g.Copy(), me.Copy());
                 }
             return null;
@@ -288,7 +300,7 @@ public sealed class Games
             {
                 change(g, me);
                 TakeNatAddress(me, now);
-                if (me == g.Members[0]) Save();
+                Save();
             }
         }
     }
