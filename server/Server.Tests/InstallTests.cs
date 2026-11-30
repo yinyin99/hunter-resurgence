@@ -7,6 +7,7 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The server's starting data without recordings: a fake install (tiny files in a temp folder) and a small facts file.</summary>
+[Collection("ProcessState")]  // a test swaps the process-wide Console.Out
 public class InstallTests : IDisposable
 {
     const string SAMPLE = """
@@ -294,6 +295,33 @@ public class InstallTests : IDisposable
         Assert.All(reply["populations"]!.AsArray(), p => Assert.Contains((int)p!["reserve"]!, new[] { 3, -1 }));  // the facts file's reserve 3
         Assert.NotEmpty(reply["species_ammo"]!.AsArray());
         Assert.NotNull(state.ItemInfo(14));  // the catalogue is built from the install's archives
+    }
+
+    /// <summary>The connect route's two console lines (#1052): the reply written, and a connect that throws (here a broken table), which the game gets as an empty 500.</summary>
+    [Fact]
+    public async Task AConnectIsLoggedByTheRouteWhenItIsAnsweredAndWhenItThrows()
+    {
+        var table = new HarTable();
+        var state = LoadState(cfg, table, tmp)!;
+        await using var server = await Loopback.StartAsync(new Game(table, cfg, state, Path.Combine(tmp, "mirror")), console: true);
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try
+        {
+            await server.SendAsync("POST", "gameserver.test", Replay.CONNECT);
+            using (var con = state.Store.Open())
+                con.Exec("ALTER TABLE expeditions RENAME TO gone");
+            await Assert.ThrowsAsync<InvalidOperationException>(() => server.SendAsync("POST", "gameserver.test", Replay.CONNECT));  // HTTP 500, no game reply
+        }
+        finally
+        {
+            Console.SetOut(old);
+        }
+        var lines = output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Where(l => l.StartsWith("state ") || l.StartsWith("error ")).ToList();
+        Assert.Equal(2, lines.Count);
+        Assert.Matches($@"\Astate  200 POST gameserver\.test{System.Text.RegularExpressions.Regex.Escape(Replay.CONNECT)} \d+ bytes, type application/json, encoding none, transfer content-length \d+, \d+ ms, first byte \{{, json(, err 0)?\z", lines[0]);
+        Assert.DoesNotContain("sample_person", lines[0]);
+        Assert.Matches($@"\Aerror  500 POST gameserver\.test{System.Text.RegularExpressions.Regex.Escape(Replay.CONNECT)} 0 bytes, no reply, \d+ ms, SqliteException: ", lines[1]);
     }
 
     [Fact]

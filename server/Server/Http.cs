@@ -1,6 +1,7 @@
 // HTTP glue for the game hosts: the request as handlers see it (Req), the reply they build (Reply, written byte for
 // byte) and the request log (one console line per request, the miss log).
 using System.Diagnostics;
+using System.Text.Json;
 using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http.Features;
@@ -72,7 +73,7 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
         var reply = ctx.Items[DirectHost.Key] is DirectHost direct ? direct.Rewrite(this) : this;  // a reply to the direct host names it, never the canonical one
         var log = ctx.RequestServices.GetRequiredService<RequestLog>();
         log.Write(req, reply);
-        string? failed = null;
+        string? cut = null;
         try
         {
             var response = ctx.Response;
@@ -90,13 +91,13 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
         }
         catch (Exception e) when (req.Path == Replay.CONNECT)
         {
-            failed = e.GetType().Name;
+            cut = "write failed: " + e.GetType().Name;
             throw;
         }
         finally
         {
-            if (req.Path == Replay.CONNECT)
-                log.ConnectSent(req, reply, ctx.Response, Req.Elapsed(ctx), failed);
+            if (req.Path == Replay.CONNECT)  // Kestrel does not throw when the client closed the connection: it drops the bytes, so the abort token says it
+                log.ConnectSent(req, reply, ctx.Response, Req.Elapsed(ctx), cut ?? (ctx.RequestAborted.IsCancellationRequested ? "client gone" : null));
         }
     }
 }
@@ -155,21 +156,21 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
     }
 
     /// <summary>The one console line of a connect (#1052: the game that cannot read its reply says only "parse failed" and not what it got): the status, the size, the content type, the content encoding and transfer
-    /// as the response actually carries them (the reverse proxy in front is not seen here), the time since the request was read (the wait for the account's database included), and the first 32 bytes of the body (<see cref="FirstBytes"/>), nothing else of it.
-    /// Written after the body was written; <paramref name="failed"/> names the exception of a write that failed (the connection was cut).</summary>
-    public void ConnectSent(Req r, Reply reply, HttpResponse sent, TimeSpan? elapsed, string? failed)
+    /// as the response actually carries them (the reverse proxy in front is not seen here), the time since the request was read (the wait for the database included), the direct host (`via` and its name) when the game used it,
+    /// <paramref name="cut"/> when the reply did not get through (a write that threw, or a client that was gone when the write ended: Kestrel then drops the bytes without an error; a cut after the bytes reached the socket stays invisible),
+    /// and the shape of the body (<see cref="Shape"/>), never its content. Written after the body was written.</summary>
+    public void ConnectSent(Req r, Reply reply, HttpResponse sent, TimeSpan? elapsed, string? cut)
     {
         if (!console)
             return;
         var headers = sent.Headers;
         var transfer = headers.TransferEncoding.Count > 0 ? headers.TransferEncoding.ToString() : sent.ContentLength is { } n ? $"content-length {n}" : "none";
-        var tail = $" {reply.Body.Length} bytes, type {sent.ContentType ?? "none"}, encoding {(headers.ContentEncoding.Count > 0 ? headers.ContentEncoding.ToString() : "none")}, transfer {transfer}, {elapsed?.TotalMilliseconds:0} ms"
-                   + (failed is null ? "" : ", write failed: " + failed);
+        var tail = $" {reply.Body.Length} bytes, type {sent.ContentType ?? "none"}, encoding {(headers.ContentEncoding.Count > 0 ? headers.ContentEncoding.ToString() : "none")}, transfer {transfer}, {elapsed?.TotalMilliseconds:0} ms";
         lock (gate)
-            Console.WriteLine(Line(r, reply, tail) + ", starts " + FirstBytes(reply.Body));
+            Console.WriteLine(Line(r, reply, tail, (cut is null ? "" : ", " + cut) + ", " + Shape(reply.Body)));
     }
 
-    /// <summary>A connect that threw before it had a reply: the game gets Kestrel's empty 500, a status it ends its start on (16002), and no other line says it.</summary>
+    /// <summary>A connect that threw before it had a reply: the game gets Kestrel's empty 500, a status it ends its start on (16002). Kestrel prints the exception on the same console; this line adds the host, the path and the duration.</summary>
     public void ConnectFailed(Req r, Exception e, TimeSpan? elapsed)
     {
         if (!console)
@@ -178,16 +179,26 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
             Console.WriteLine($"error  500 {r.Method} {r.Host}{r.Path} 0 bytes, no reply, {elapsed?.TotalMilliseconds:0} ms" + (r.DirectHost is { } direct ? " via " + direct : "") + $", {e.GetType().Name}: {e.Message}");
     }
 
-    string Line(Req r, Reply reply, string tail = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
-        + (r.DirectHost is { } direct ? " via " + direct : "") + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+    string Line(Req r, Reply reply, string tail = "", string after = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
+        + (r.DirectHost is { } direct ? " via " + direct : "") + after + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
 
-    /// <summary>The first 32 bytes of a body as one line of text: printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte as <c>\xNN</c> (the launcher's connect line is the same, <c>Forwarder.FirstBytes</c>).</summary>
-    public static string FirstBytes(byte[] body)
+    /// <summary>What a body looks like, never what it says (the connect reply opens with the account's own data): `empty`, or its first byte (printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte as <c>\xNN</c>),
+    /// whether the whole body parses as JSON and, for a JSON object, its numeric `err` (the game ends its start with 16002 on an `err` other than 0 and 3).</summary>
+    public static string Shape(byte[] body)
     {
-        var text = new StringBuilder();
-        foreach (var b in body.AsSpan(0, Math.Min(body.Length, 32)))
-            text.Append(b switch { (byte)'\\' => @"\\", (byte)'\r' => @"\r", (byte)'\n' => @"\n", (byte)'\t' => @"\t", >= 0x20 and < 0x7F => ((char)b).ToString(), _ => $@"\x{b:x2}" });
-        return text.ToString();
+        if (body.Length == 0)
+            return "empty";
+        var first = body[0] switch { (byte)'\\' => @"\\", (byte)'\r' => @"\r", (byte)'\n' => @"\n", (byte)'\t' => @"\t", >= 0x20 and < 0x7F and var b => ((char)b).ToString(), var b => $@"\x{b:x2}" };
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            var err = json.RootElement is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("err", out var e) && e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var code) ? $", err {code}" : "";
+            return $"first byte {first}, json{err}";
+        }
+        catch (JsonException)
+        {
+            return $"first byte {first}, not json";
+        }
     }
 
     /// <summary>The logged misses, oldest first; read under the log's lock so a miss being appended can't collide.</summary>

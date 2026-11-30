@@ -71,7 +71,7 @@ public class RequestLogTests : IDisposable
     }
 
     /// <summary>What a connect's console line says once <see cref="Reply.ExecuteAsync"/> has written the reply (to <paramref name="body"/>, a stream that may fail); no line before it, none for another path.</summary>
-    static async Task<string> SentConsoleOf(Reply reply, string path = Replay.CONNECT, string? direct = null, Stream? body = null, string? contentEncoding = null)
+    static async Task<string> SentConsoleOf(Reply reply, string path = Replay.CONNECT, string? direct = null, Stream? body = null, bool gone = false)
     {
         var (old, output) = (Console.Out, new StringWriter());
         Console.SetOut(output);
@@ -85,8 +85,8 @@ public class RequestLogTests : IDisposable
             ctx.Response.Body = body ?? new MemoryStream();
             if (direct is not null)
                 ctx.Items[DirectHost.Key] = new DirectHost("signup.test", direct);
-            if (contentEncoding is not null)
-                reply.Headers.Add(("Content-Encoding", contentEncoding));
+            if (gone)
+                ctx.RequestAborted = new CancellationToken(true);
             try { await reply.ExecuteAsync(ctx); }
             catch (IOException) { }
             return output.ToString();
@@ -97,41 +97,40 @@ public class RequestLogTests : IDisposable
         }
     }
 
+    const string ReplyText = """{"account": {"account_id": 4711, "handle": "someone"}, "err": 0}""";  // a connect reply opens with the account's own data
+
     [Fact]
-    public async Task TestAConnectIsOneLineAfterItsReplyWasWrittenWithWhatWasSent()
+    public async Task TestAConnectIsOneLineAfterItsReplyWasWrittenWithWhatWasSentAndNoContent()
     {
-        var line = Assert.Single((await SentConsoleOf(new(200, Replay.Json(), "{\"err\": 0}"u8.ToArray(), "state"))).Split('\n', StringSplitOptions.RemoveEmptyEntries)).TrimEnd();
-        Assert.Matches($@"\Astate  200 POST signup\.test{Regex.Escape(Replay.CONNECT)} 10 bytes, type application/json, encoding none, transfer content-length 10, \d+ ms, starts \{{""err"": 0\}}\z", line);
-        Assert.DoesNotContain("via", line);  // the canonical name: the hosts file or the forwarder
+        var text = await SentConsoleOf(new(200, Replay.Json(), Encoding.ASCII.GetBytes(ReplyText), "state"));
+        var line = Assert.Single(text.Split('\n', StringSplitOptions.RemoveEmptyEntries)).TrimEnd();
+        Assert.Matches($@"\Astate  200 POST signup\.test{Regex.Escape(Replay.CONNECT)} {ReplyText.Length} bytes, type application/json, encoding none, transfer content-length {ReplyText.Length}, \d+ ms, first byte \{{, json, err 0\z", line);
+        Assert.DoesNotContain("4711", line);
+        Assert.DoesNotContain("account", line);
         Assert.Equal("state  200 POST signup.test/v1/heartbeat", (await SentConsoleOf(new(200, [], "{}"u8.ToArray(), "state"), "/v1/heartbeat")).TrimEnd());
     }
 
     [Fact]
-    public async Task TestAConnectLineNamesTheDirectHostTheEncodingAndAFailedWrite()
+    public async Task TestAConnectLineNamesTheDirectHostRightAfterTheTimeThenTheCutAndTheShape()
     {
-        var direct = await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), direct: "play.site.test");
-        Assert.Matches(@" 2 bytes, .*, \d+ ms via play\.site\.test, starts \{\}\s*\z", direct);
-        Assert.Contains("encoding gzip,", await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), contentEncoding: "gzip"));
-        var failed = await SentConsoleOf(new(200, Replay.Json(), "{}"u8.ToArray(), "state"), body: new FailingBody());
-        Assert.Matches(@" ms, write failed: IOException, starts \{\}\s*\z", failed);
+        var ok = new Reply(200, Replay.Json(), "{}"u8.ToArray(), "state");
+        Assert.Matches(@" \d+ ms via play\.site\.test, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test"));
+        Assert.Contains("encoding gzip,", await SentConsoleOf(ok with { Headers = [.. ok.Headers, ("Content-Encoding", "gzip")] }));
+        Assert.Matches(@" \d+ ms via play\.site\.test, write failed: IOException, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test", body: new FailingBody()));
+        // Kestrel does not throw for a client that closed the connection: it drops the bytes, the abort token is the only trace
+        Assert.Matches(@" \d+ ms via play\.site\.test, client gone, first byte \{, json\s*\z", await SentConsoleOf(ok, direct: "play.site.test", gone: true));
     }
 
     [Fact]
-    public void TestAConnectThatThrewIsLoggedAsAnEmpty500AndTheFirstBytesAreEscaped()
+    public void TestTheShapeOfABodyIsItsFirstByteAndWhetherItParsesNeverItsContent()
     {
-        var (old, output) = (Console.Out, new StringWriter());
-        Console.SetOut(output);
-        try
-        {
-            new RequestLog(console: true, null).ConnectFailed(new("POST", "signup.test", Replay.CONNECT, "", _ => null, [], false, DirectHost: "play.site.test"), new InvalidOperationException("database is locked"), TimeSpan.FromSeconds(5));
-        }
-        finally
-        {
-            Console.SetOut(old);
-        }
-        Assert.Equal($"error  500 POST signup.test{Replay.CONNECT} 0 bytes, no reply, 5000 ms via play.site.test, InvalidOperationException: database is locked", output.ToString().TrimEnd());
-        Assert.Equal(@"{\x1f\x8b\\\r\n\t\xe9", RequestLog.FirstBytes([(byte)'{', 0x1f, 0x8b, (byte)'\\', 13, 10, 9, 0xe9]));
-        Assert.Equal(32, RequestLog.FirstBytes(new byte[100].Select(_ => (byte)'a').ToArray()).Length);
+        Assert.Equal("empty", RequestLog.Shape([]));
+        Assert.Equal("first byte {, json, err 0", RequestLog.Shape(Encoding.ASCII.GetBytes(ReplyText)));
+        Assert.Equal("first byte {, json, err 3", RequestLog.Shape("""{"err": 3}"""u8.ToArray()));
+        Assert.Equal("first byte {, json", RequestLog.Shape("""{"err": "x"}"""u8.ToArray()));
+        Assert.Equal("first byte {, not json", RequestLog.Shape("""{"account": {"acc"""u8.ToArray()));  // a cut body
+        Assert.Equal(@"first byte \x1f, not json", RequestLog.Shape([0x1f, 0x8b, 8]));  // a gzip body
+        Assert.Equal(@"first byte \n, not json", RequestLog.Shape([10]));
     }
 
     [Fact]
