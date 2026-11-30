@@ -233,6 +233,19 @@ public class CrashReportTests : StateTestBase, IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("/")]
+    [InlineData("/api/34/store/")]
+    [InlineData("/api/34/envelope")]
+    [InlineData("/api/34/envelope/x")]
+    public async Task TestTheCrashHostKeepsReportsFromTheEnvelopePathOnly(string path)
+    {
+        var reply = await server.SendAsync("POST", "crash.test", path, [], Envelope(("event", Event("e0000001", "fatal", player))));
+        Assert.Equal((204, "sink"), (reply.Status, reply.Source));  // answered as before
+        Assert.Empty(Rows(player));
+        Assert.False(File.Exists(Path.Combine(tmp, "telemetry.jsonl")));
+    }
+
+    [Theory]
     [InlineData("play.test", false)]
     [InlineData("play.test", true)]  // chunked: no length to check, cut while read
     [InlineData("crash.test", false)]

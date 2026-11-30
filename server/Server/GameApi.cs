@@ -35,7 +35,7 @@ public static class GameApi
         var s = game.State;
         app.Map("/{**path}", Handle(game, r =>
             {
-                if (s is not null && r.Host == game.CrashHost)
+                if (s is not null && r.Host == game.CrashHost && NewBuild.Envelope.IsMatch(r.Path))  // any other path: 204, nothing kept
                     KeepCrashReports(s.Store, r);
                 return new Reply(204, [], [], "sink");
             }))

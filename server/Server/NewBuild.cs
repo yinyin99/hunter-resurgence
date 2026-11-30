@@ -22,8 +22,9 @@ public static class NewBuild
     public static string Canonical(Replay.Game game, string path) =>
         Known.TryGetValue(path, out var known) ? known : game.RecordedApiPaths.TryGetValue(path, out var recorded) ? recorded : path;
 
-    /// <summary>The crash reporter's upload path (`/api/&lt;project&gt;/envelope/`): on the game web host (the direct host's requests) it is the crash host's.</summary>
-    static readonly Regex Envelope = new(@"\A/api/[0-9]{1,9}/envelope/\z", RegexOptions.ECMAScript);
+    /// <summary>The crash reporter's upload path (`/api/&lt;project&gt;/envelope/`): on the game web host (the direct host's requests) it is the crash host's,
+    /// and on the crash host the one path whose reports are kept (GameApi.MapGame).</summary>
+    internal static readonly Regex Envelope = new(@"\A/api/[0-9]{1,9}/envelope/\z", RegexOptions.ECMAScript);
 
     /// <summary>Where the game web host's request for this path is answered: the host and path the handlers know and whether its
     /// JSON body becomes a form; null: it stays as it is (the pages, the mirror, the launcher's ping).</summary>
