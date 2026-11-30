@@ -309,7 +309,7 @@ public class LaunchCatalogueTests : StateTestBase
         Place(505, 905, 1, 0, 0);                    // a climbing rope in the corner of the first reserve's map
         Place(508, 908, 1, 500_000, -500_000);       // a tripod and a deployable tower: kinds of their own, not the stand's
         Place(509, 909, 1, 1_000_000, 1_000_000);
-        Place(510, 910, 1, 250_000, 750_000);        // a bait barrel and another bait site: kinds of their own, whatever their define
+        Place(510, 910, 1, 250_000, 750_000);        // a bait barrel and another bait site: bait sites are told by the row's bait_item: the barrel is kind bait, any other one feeder
         Place(511, 911, 2, -6_420_000, 3_310_000);
         using (var con = state.Store.Open(ME))
         {
