@@ -1116,11 +1116,14 @@ public sealed class Store
         return con.Scalar("SELECT steam_id64 FROM accounts WHERE id = ?", id) as string;
     }
 
-    /// <summary>The connect reply's `account` object of an account.</summary>
+    /// <summary>The connect reply's `account` object of an account, naming its current handle (`accounts.handle`).</summary>
     public JsonObject AccountJson(long id)
     {
         using var con = Open();
-        return JsonNode.Parse((string)con.Scalar("SELECT account FROM accounts WHERE id = ?", id)!)!.AsObject();
+        var row = con.Rows("SELECT account, handle FROM accounts WHERE id = ?", id).Single();
+        var account = JsonNode.Parse((string)row[0])!.AsObject();
+        Retitle(account, (string)row[1]);  // the column is the handle; the stored object may be older (a hand edit of the column)
+        return account;
     }
 
     /// <summary>The account's place on the hunterscore board among the accounts not banned, except `excluded`: 1 for the highest;

@@ -261,6 +261,7 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         using (var con = state.Store.Open())
             con.Exec("UPDATE accounts SET handle = 'Hand' WHERE id = 8");
         Assert.Equal("Hand", (string?)(await Page("Hand")).Body!["handle"]);
+        Assert.Equal("Hand", (string?)state.Store.AccountJson(8)["handle"]);  // and the connect reply's account
     }
 
     [Fact]

@@ -690,7 +690,7 @@ void Admin(string[] a)
         if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
         var (done, _, error) = AdminApi.Rename(loaded, target, handle, apply);
         if (done is null) Die(error!);
-        Console.WriteLine(apply ? $"account {done!.Account}: {done.Old} is now {done.New}" : $"Dry run: nothing was written. Add --apply to rename account {done!.Account} from {done.Old} to {done.New}.");
+        if (!apply) Console.WriteLine($"Dry run: nothing was written. Add --apply to rename account {done!.Account} from {done.Old} to {done.New}.");
         return;
     }
     if (a.Length > 0 && a[0] == "ban")
