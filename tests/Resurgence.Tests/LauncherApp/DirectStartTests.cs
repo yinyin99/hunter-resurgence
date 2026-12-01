@@ -685,7 +685,8 @@ public class DirectStartTests
         Assert.Contains(log.Seen, l => l.StartsWith("The game's connect result was not read", StringComparison.Ordinal));
     }
 
-    // the order of the evidence: the netlog's answer line first (200, the server's own answers, any other status), then the read (200, 0 with an error), then a request without answer and the exit code; never against a game that did not start
+    // the order of the evidence: the netlog's answer line first (200, the server's own answers, any other status), then a failed read (0 with an error), then the exit code 16002 within 5 minutes, then a read of 200, then a
+    // request without answer and the rest; never against a game that did not start
     [Fact]
     public void TheNetlogsAnswerComesBeforeTheRead()
     {
@@ -695,14 +696,57 @@ public class DirectStartTests
         Assert.Equal(new DirectVerdict(false, "netlog status 0"), DirectMode.Verdict((true, 0), 0, five, twoHundred));
         Assert.Equal(new DirectVerdict(true, "netlog status 200"), DirectMode.Verdict((true, 200), 0, five, failed));
         Assert.Equal(new DirectVerdict(null, "netlog status 401, the server's own answer"), DirectMode.Verdict((true, 401), 0, five, twoHundred));
-        // only the request line: the read decides
+        // only the request line: the read decides (the game's threads can lose the answer line)
         Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, null), 0, five, twoHundred));
         Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict((true, null), 0, five, failed));
         Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict(null, 0, TimeSpan.FromMinutes(30), failed));
+        // the game's own could-not-connect exit, whatever the read says (something on the PC may answer the game in the server's place); a read of 200 decides without it
+        Assert.Equal(new DirectVerdict(false, "exit code 16002 (game memory status 200)"), DirectMode.Verdict(null, DirectMode.CouldNotConnect, TimeSpan.FromSeconds(30), twoHundred));
+        Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict(null, 0, five, twoHundred));
+        Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, null), 0, TimeSpan.FromMinutes(30), twoHundred)); // a long session whose answer line was lost
         // another read status leaves it to the rest
         Assert.Equal(new DirectVerdict(false, "netlog connect without answer"), DirectMode.Verdict((true, null), 0, five, new ConnectResult(403, 0)));
         Assert.Equal(new DirectVerdict(null, "none"), DirectMode.Verdict(null, 0, five, new ConnectResult(403, 0)));
         Assert.Equal(new DirectVerdict(null, "exit code 3221225781, the game did not start"), DirectMode.Verdict(null, LauncherBridge.DllNotFound, TimeSpan.FromSeconds(1), failed));
+    }
+
+    // a game whose connect something on the PC answered 200 in the server's place: the game exits 16002 after its 30 s, with the request and no answer in the netlog or no netlog; the read does not hide it
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AReadOf200DoesNotHideTheCouldNotConnectExit(bool request)
+    {
+        using var pc = new Pc();
+        pc.Direct = () =>
+        {
+            if (request) pc.Session(null);
+            return new(new GameConnectTests.Fake(200).Game(code: DirectMode.CouldNotConnect));
+        };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+        var run = pc.History.Load()[0];
+        Assert.Equal(("false", "exit code 16002 (game memory status 200)", 200), (run.Connected, run.ConnectEvidence, run.ConnectStatus));
+    }
+
+    // a short session whose answer line the game lost, its read 200, ended without 16002: connected, nothing marked or started again
+    [Fact]
+    public async Task ALostAnswerLineWithARead200IsConnected()
+    {
+        using var pc = new Pc();
+        pc.Direct = () =>
+        {
+            pc.Session(null);
+            return new(new GameConnectTests.Fake(200).Game());
+        };
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host], pc.Starts);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Equal(("true", "game memory status 200"), (pc.History.Load()[0].Connected, pc.History.Load()[0].ConnectEvidence));
     }
 
     // a start the watch never took is disposed by the next start: its read ends with it, though that game never says it exited
