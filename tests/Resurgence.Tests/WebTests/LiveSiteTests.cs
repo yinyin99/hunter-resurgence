@@ -132,19 +132,19 @@ public sealed class LiveSiteTests : UiContext
     {
         var modal = Services.GetRequiredService<ModalService>();
         var page = Render<Settings>(p => p.Add(s => s.Tab, "bans"));
-        void Answer(bool yes)
+        void Answer(string handle, bool yes)
         {
             page.Find("ul.list li button").Click();
-            var wait = Assert.IsType<TaskCompletionSource<bool>>(modal.Parameters!["Answer"]);
-            Assert.Contains("Hunter04", (string)modal.Parameters["Text"]!);
-            wait.SetResult(yes);
+            // the click may wait behind the last answer's render: answer only the dialog it opens, never the last one again
+            page.WaitForAssertion(() => Assert.True(modal.Parameters?["Answer"] is TaskCompletionSource<bool> { Task.IsCompleted: false }));
+            Assert.Contains(handle, (string)modal.Parameters!["Text"]!);
+            ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(yes);
         }
-        Answer(false);  // the player says no: nothing changes
+        Answer("Hunter04", false);  // the player says no: nothing changes
         page.WaitForAssertion(() => Assert.Equal(["Hunter04", "Hunter02"], page.FindAll("ul.list li a.handle").Select(a => a.TextContent.Trim())));
-        Answer(true);
+        Answer("Hunter04", true);
         page.WaitForAssertion(() => Assert.Equal(["Hunter02"], page.FindAll("ul.list li a.handle").Select(a => a.TextContent.Trim())));
-        page.Find("ul.list li button").Click();
-        Assert.IsType<TaskCompletionSource<bool>>(modal.Parameters!["Answer"]).SetResult(true);
+        Answer("Hunter02", true);
         page.WaitForAssertion(() => Assert.Equal("You have not banned any player.", page.Find("p.empty").TextContent.Trim()));
         Assert.Empty(page.FindAll("ul.list"));
     }
