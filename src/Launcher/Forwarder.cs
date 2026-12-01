@@ -68,8 +68,8 @@ static class Forwarder
             {
                 using var resp = await http.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead, ctx.RequestAborted);
                 ctx.Response.StatusCode = (int)resp.StatusCode;
-                // The game's V1 reader needs a Content-Length (the official server sends one); a proxy in front of the server (Cloudflare) turns the reply into a chunked one.
-                // So buffer the body and send its length. HEAD has no body: its headers, Content-Length included, go through.
+                // The body is buffered and sent with its Content-Length, as the official server sent it; a proxy in front of the server (Cloudflare) may send it chunked. The game reads a reply to its end
+                // and does not need the length (#1252); the buffer also gives the connect line below its size. HEAD has no body: its headers, Content-Length included, go through.
                 var head = HttpMethods.IsHead(req.Method);
                 var body = head ? Array.Empty<byte>() : await resp.Content.ReadAsByteArrayAsync(ctx.RequestAborted);
                 foreach (var h in resp.Headers.Concat(resp.Content.Headers))
