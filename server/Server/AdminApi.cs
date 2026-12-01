@@ -243,6 +243,19 @@ public static class AdminApi
              .WithDescription("As `POST /admin/accounts/{account}/message`, to every account: an announcement. `{sent}` is the number of accounts that got it. There is no confirmation here: the command line asks for one.")
              .ProducesProblem(400).ProducesProblem(503);
 
+        admin.MapPost("/accounts/{account}/rename", Results<Ok<RenameResult>, ProblemHttpResult> ([Description("User id or handle of the account")] string account, [Description("The new handle, checked as a sign-up checks it")] string? handle,
+                                                                                                  [Description("true: write; default false: a dry run")] bool? apply) =>
+            {
+                if (state is null) return NoState();
+                var (done, status, error) = Rename(state, account, handle ?? "", apply ?? false);
+                return done is { } renamed ? TypedResults.Ok(renamed) : TypedResults.Problem(error, statusCode: status, title: status switch { 400 => "Bad handle", 404 => "Unknown account", _ => "Handle not free" });
+            })
+             .WithName("RenameAccount").WithSummary("Give an account a new handle")
+             .WithDescription("Dry run unless `apply` is true: `{account, old, new, applied}`. The new handle must be valid as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and free in any case; "
+                              + "`accounts.handle` and the handle in the account's stored profile change in one transaction, so its public pages answer under the new handle at once and the old one is free. 400 for a handle that is not valid, 404 for an account that does not exist, "
+                              + "409 for a handle another account has or the account's own.")
+             .ProducesProblem(400).ProducesProblem(404).ProducesProblem(409).ProducesProblem(503);
+
         admin.MapPost("/accounts/{account}/revoke", Results<JsonHttpResult<Claims.Revocation>, ProblemHttpResult> ([Description("User id or handle of the account")] string account, [Description("true: delete the account, as `POST /account/delete` does")] bool? delete,
                                                                                                                    [Description("true: revoke although the account has played since its earliest restore or has a claim over a backup of its own")] bool? force, [Description("true: write; default false: a dry run")] bool? apply,
                                                                                                                    [Description("Why; the player gets it in the inbox, at most 500 characters")] string? reason) =>
@@ -305,6 +318,28 @@ public static class AdminApi
         if (!IsSteamId(steam)) return (null, 400, "a Steam id is 17 digits");
         if (!state.Store.Unban(steam, (long)state.Clock())) return (null, 404, $"{steam} is not banned");
         return (new BanResult(steam, state.Store.AccountBySteam(steam)), 200, null);
+    }
+
+    /// <summary>`admin rename`: the account (user id or handle) gets a new handle, checked as a sign-up checks it (<see cref="Handles.Problem"/>; unique in any case). Without apply nothing is written.
+    /// Status and Error say why Done is null: 400 not a handle, 404 unknown account, 409 taken by another account or already its handle.</summary>
+    public static (RenameResult? Done, int Status, string? Error) Rename(State state, string who, string handle, bool apply)
+    {
+        handle = handle.Trim();
+        if (string.IsNullOrWhiteSpace(who) || ResolveAccount(state, who) is not { } id) return (null, 404, $"no account {who}");
+        if (Handles.Problem(handle) is { } bad) return (null, 400, bad);
+        var old = state.Store.HandleOf(id)!;
+        if (old == handle) return (null, 409, $"account {id} is {handle} already");
+        if (!state.Store.Rename(id, handle, apply)) return (null, 409, $"the name {handle} belongs to another player");
+        if (apply) Console.WriteLine($"admin rename: account {id} {old} is now {handle}");
+        return (new RenameResult(id, old, handle, apply), 200, null);
+    }
+
+    /// <summary>The arguments after `admin rename`: the account, the new handle and `--apply`, the option anywhere; null when they are not that.</summary>
+    public static (string Account, string Handle, bool Apply)? ParseRenameArgs(string[] a)
+    {
+        var words = a.Where(w => w != "--apply").ToArray();
+        var apply = a.Length - words.Length;
+        return apply > 1 || words.Length != 2 || words.Any(w => w.StartsWith("--", StringComparison.Ordinal)) ? null : (words[0], words[1], apply == 1);
     }
 
     /// <summary>The longest reason of a revoke, in characters (the player reads it in the inbox).</summary>
@@ -387,6 +422,8 @@ public static class AdminApi
 
     public sealed record Balance(string Currency, double Amount);
     public sealed record BanResult([property: Description("The Steam id (17 digits)")] string Steam, [property: Description("The account of that Steam id that was banned or unbanned; null: it has none")] long? Account);
+    public sealed record RenameResult([property: Description("The account's user id")] long Account, [property: Description("Its handle before")] string Old, [property: Description("Its handle now (dry run: the one it would get)")] string New,
+                                      [property: Description("true: written; false: a dry run")] bool Applied);
     public sealed record MessageText([property: Description("Plain text, 1 to 2000 characters")] string? Text);
     public sealed record MessageSent([property: Description("How many accounts got the message")] int Sent);
 

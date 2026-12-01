@@ -74,6 +74,7 @@ const string AdminUsage = """
     --all asks for confirmation with the number of accounts; --yes answers it (needed when the input is not a terminal). The game, the launcher and the website show the message as unread.
     admin messages [--account <id or handle>] lists the replies players left to the server, newest first; admin messages --sent lists what was sent (time, recipient, text), newest first; --account narrows either to one account (--sent: its messages and the ones to everyone).
     admin news add|list|edit|hide|lang publishes and changes the posts of the website's and the launcher's feed (state.db in the data folder; a running server shows a change within a minute): `admin news` prints its options.
+    admin rename <account> <new handle> [--apply] gives one account (user id or handle) a new handle, checked as a sign-up checks it (3 to 30 letters, digits, - or _, starting with a letter or a digit; free in any case). It changes `accounts.handle` and the handle in the account's profile in one transaction, so the website, the launcher and the game name the new handle at once and the old one is free. Without --apply it writes nothing and says what it would do.
     admin revoke <account> [--delete] [--force] [--apply] [reason] undoes a wrong restore (an archive claim or a restored backup zip) of one account (user id or handle). Without --apply it writes nothing and prints what would go: one `name: count` line per row kind (every table it clears, the restored files, the restore records, friend edges), then what the account did since its earliest restore (hunts, events, wallet changes).
     Without --delete the account is back to the starting profile (items, trophies, lodges, achievements, restored gallery, friend edges; skills and kit as a new account's, the wallet too when a backup zip was restored: a claim never replaced it), its restored user ids and the archived profile are free again (the claim row becomes `revoked` with the reason, which the player gets in the inbox), and the archived name it took is replaced by user-<id>; hunts, kills and photos taken here stay.
     With --delete the account is deleted as the website's delete does (its Steam id waits 24 hours before it can claim). An account that played since its earliest restore, or restored a backup of its own as well as a claim, is refused unless --force; a restored backup zip that gave the account its user id can only be deleted. The reason is at most 500 characters.
@@ -679,6 +680,17 @@ void Admin(string[] a)
         foreach (var (kind, n) in done.Counts) Console.WriteLine($"{kind}: {n}");
         if (done.Status != 200) Die($"refused: {done.Message}");
         Console.WriteLine(done.Message);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "rename")
+    {
+        if (AdminApi.ParseRenameArgs(a[1..]) is not var (target, handle, apply)) { Die(AdminUsage); return; }
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        var (done, _, error) = AdminApi.Rename(loaded, target, handle, apply);
+        if (done is null) Die(error!);
+        if (!apply) Console.WriteLine($"Dry run: nothing was written. Add --apply to rename account {done!.Account} from {done.Old} to {done.New}.");
         return;
     }
     if (a.Length > 0 && a[0] == "ban")

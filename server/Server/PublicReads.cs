@@ -532,11 +532,15 @@ public sealed partial class State
     /// <summary>The Unix seconds of a numeric date, null when it is not a number or outside 1970..9999.</summary>
     static double? Day(JsonNode? v) => Py.IsNum(v) && Num(v) is > 0 and <= 253402300799 and var n ? n : null;
 
-    /// <summary>The account's Me/me as it stands: the restored profile, else what a new account has (no recorded value).</summary>
+    /// <summary>The account's Me/me as it stands: the restored profile, else what a new account has (no recorded value). On a community server the profile names the account's
+    /// current handle (`accounts.handle`), never the one a restore wrote: a rename must reach every page and reply that names the account (#1243).</summary>
     JsonObject MeOf(Db con, long account)
     {
         if (RestoredReads.Me(con) is { } restored)
+        {
+            if (Online) Store.Retitle(restored, (string)con.Scalar("SELECT handle FROM accounts WHERE id = $a")!);
             return restored;
+        }
         var a = Account(account);
         return new JsonObject
         {

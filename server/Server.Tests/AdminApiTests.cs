@@ -37,6 +37,15 @@ public class AdminApiTests : IAsyncLifetime
             Assert.Null(AdminApi.ParseRescoreArgs(bad.Split(' ')));
     }
 
+    [Fact]
+    public void RenameCommandLineTakesAccountAndHandleAndApply()
+    {
+        Assert.Equal(("alice", "bob", false), AdminApi.ParseRenameArgs(["alice", "bob"]));
+        Assert.Equal(("7", "bob", true), AdminApi.ParseRenameArgs(["--apply", "7", "bob"]));
+        foreach (var bad in new[] { "", "alice", "alice bob carol", "alice bob --apply --apply", "alice --dry-run", "--apply --apply a b" })
+            Assert.Null(AdminApi.ParseRenameArgs(bad.Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+    }
+
     Task<HttpResponseMessage> Post(string path, object body) => server.Http.PostAsJsonAsync($"http://localhost{path}", body);
 
     [Fact]
