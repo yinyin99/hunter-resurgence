@@ -297,6 +297,71 @@ public class OwnLimitTests : StateTestBase
         Assert.Null(Reply(state.ConnectReply(ME))["inventory"]!["active_services"]!["UNLIMITED_FUEL"]);
     }
 
+    const long Jeep = 951;
+
+    /// <summary>The catalogue of the fuel tests: a vehicle, and the Vehicle Fuel 100 pack (100 units) that the connect delivers.</summary>
+    static IEnumerable<JsonObject> FuelCatalogue()
+    {
+        var pack = Item(Fuel100, 28, true, 40);
+        pack["units"] = O("""{"count": 100, "name": "units"}""");
+        return [Item(Jeep, 42, false, 999), pack];
+    }
+
+    /// <summary>The (slot, units) of every fuel row of the connect reply, and the item ids its definitions cover.</summary>
+    (string Rows, long[] Infos) FuelInConnect()
+    {
+        var inventory = Reply(state.ConnectReply(ME))["inventory"]!;
+        var rows = inventory["items"]!.AsArray().Where(i => new[] { Fuel25, Fuel50, Fuel100 }.Contains((long)i!["item_id"]!));
+        return (string.Join(" ", rows.Select(i => $"{i!["item_id"]}:{i["slot"]}:{i["units"]}")), [.. inventory["infos"]!.AsArray().Select(i => (long)i!["item_id"]!)]);
+    }
+
+    [Fact]
+    public void AVehicleOwnerWithNoFuelGetsAFullFuelPackInTheLodgeAtTheConnectOnce()
+    {
+        Make(FuelCatalogue(), fuel: true);
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        var (rows, infos) = FuelInConnect();
+        Assert.Equal("955:0:100", rows);  // the lodge, full: the game keeps a lodge fuel full while the car is driven
+        Assert.Contains(Fuel100, infos);  // its definition goes with it, or the game stops after connect
+        Assert.Equal(1, Owned(Fuel100));  // a real row, so it is the account's from now on
+        Assert.Equal("955:0:100", FuelInConnect().Rows);  // the next connect adds none
+        Assert.Equal(1, Owned(Fuel100));
+    }
+
+    [Fact]
+    public void NoFuelRowIsAddedWithoutAVehicleWhenFuelIsSoldOrWhenTheLodgeHasFuel()
+    {
+        Make(FuelCatalogue(), fuel: true, name: "novehicle.db");
+        Assert.Equal("", FuelInConnect().Rows);  // no vehicle
+        Make(FuelCatalogue(), fuel: false, name: "sold.db");
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Assert.Equal("", FuelInConnect().Rows);  // fuel is sold: the player buys it
+        Make(FuelCatalogue(), fuel: true, name: "has.db");
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel25, (1002, 0, "{}"));
+        Assert.Equal("953:0:", FuelInConnect().Rows);  // a lodge fuel row stays as it is, whatever its units: the game refills it
+        Assert.Equal(0, Owned(Fuel100));
+    }
+
+    [Fact]
+    public void FuelOnlyOutsideTheLodgeDoesNotCountSoThePackIsAddedToTheLodgeAndTheOtherRowStays()
+    {
+        Make(FuelCatalogue(), fuel: true);
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel25, (1002, 1, "{}"));  // in the backpack: the game does not refill it
+        Assert.Equal("953:1: 955:0:100", FuelInConnect().Rows);
+        Assert.Equal(1, Owned(Fuel100));
+        Assert.Equal("953:1: 955:0:100", FuelInConnect().Rows);  // once
+    }
+
+    [Fact]
+    public void AnItemIsAVehicleByItsClientType()
+    {
+        Make([Item(Jeep, 43, false, 999), Item(Fuel100, 28, true, 40)], fuel: true);  // not client type 42: no vehicle
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Assert.Equal("", FuelInConnect().Rows);
+    }
+
     /// <summary>The account owns the copies of an item as the rows say, bypassing every rule (as the inventories of before the limits are).</summary>
     void Rows(long account, long item, params (long Guid, long Slot, string Metadata)[] copies)
     {
