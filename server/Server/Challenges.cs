@@ -123,6 +123,15 @@ public sealed partial class State
     /// <summary>One animal's death: its row id, receive time, species (0 to 99) and the shot that killed it (null when none is known).</summary>
     sealed record Death(long Id, double Ts, long Species, long? Shot);
 
+    /// <summary>The death rows (event 2) up to row <paramref name="upTo"/>: received at <paramref name="since"/> or later, else (no window) after the hunt's first event <paramref name="firstEvent"/>; by row id.
+    /// Each reads the account's deaths in an index and only the rows it returns, not all the account's events under the heartbeat's write lock (#1159): without a hint the planner
+    /// takes `events_account` for the `id` range, which is every event of the account up to now.</summary>
+    internal static List<(long Id, double Ts, JsonObject Body)> DeathRows(Db con, long upTo, long firstEvent, double? since) =>
+        [.. (since is { } from
+                ? con.Rows("SELECT id, ts, body FROM events INDEXED BY events_ts WHERE account_id = $a AND event = 2 AND ts >= ? AND id <= ? ORDER BY id", from, upTo)
+                : con.Rows("SELECT id, ts, body FROM events INDEXED BY events_individual WHERE account_id = $a AND event = 2 AND id > ? AND id <= ? ORDER BY id", firstEvent, upTo))
+            .Select(r => ((long)r[0], r[1] is double t ? t : double.NegativeInfinity, Parse(r[2])))];
+
     /// <summary>What a condition's `a` (the animal of the event) and `e` (the events of the hunt) answer, read from the account's stored events up to the current one.
     /// Distances are millimetres; a number a call cannot read is -1.</summary>
     sealed class Hunt(State s, Db con, JsonObject e, long id, double now)
@@ -161,15 +170,12 @@ public sealed partial class State
         {
             if (deaths.TryGetValue(seconds ?? -1, out var known))
                 return known;
-            return deaths[seconds ?? -1] = [.. con.Rows("SELECT id, ts, body FROM events WHERE account_id = $a AND event = 2 AND id <= ? AND (id > ? OR ts >= ?) ORDER BY id",
-                    id, FirstEvent, now - (seconds ?? 0)).Select(r => (Id: (long)r[0], Ts: r[1] is double t ? t : double.NegativeInfinity, Body: Parse(r[2])))
-                .Where(d => seconds is { } w ? d.Ts >= now - w : d.Id > FirstEvent)
-                .Select(d =>
-                {
-                    var (spawn, hits) = Animal(d.Body["individual"], d.Id);
-                    return new Death(d.Id, d.Ts, SpeciesOf(Number(spawn?["species"])),
-                                     Py.IsNum(d.Body["shot_id"]) ? Py.L(d.Body["shot_id"]) : hits.Count > 0 && Py.IsNum(hits[^1]["shot_id"]) ? Py.L(hits[^1]["shot_id"]) : null);
-                })];
+            return deaths[seconds ?? -1] = [.. DeathRows(con, id, FirstEvent, seconds is { } w ? now - w : null).Select(d =>
+            {
+                var (spawn, hits) = Animal(d.Body["individual"], d.Id);
+                return new Death(d.Id, d.Ts, SpeciesOf(Number(spawn?["species"])),
+                                 Py.IsNum(d.Body["shot_id"]) ? Py.L(d.Body["shot_id"]) : hits.Count > 0 && Py.IsNum(hits[^1]["shot_id"]) ? Py.L(hits[^1]["shot_id"]) : null);
+            })];
         }
 
         public object? Call(string name, object?[] a, Dictionary<string, object?> kw)
