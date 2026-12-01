@@ -77,10 +77,10 @@ public sealed class SettingsMenuTests : UiContext
 
         var cut = Render<SettingsMenu>();
         cut.Find("#moved-files").Click();
-        Assert.Contains("d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi", (string)modal.Parameters!["Text"]!);
+        Assert.Equal("Put back d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi?", modal.Parameters!["Text"]);
         cut.InvokeAsync(() => { ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(true); modal.Close(); }); // as the Yes button does
 
-        cut.WaitForAssertion(() => Assert.Equal("The files are back in the game folder.", modal.Parameters!["Text"]));
+        cut.WaitForAssertion(() => Assert.Equal("The files are back.", modal.Parameters!["Text"]));
         Assert.Null(bridge.MovedFiles);
         Assert.Empty(Render<SettingsMenu>().FindAll("#moved-files"));
     }

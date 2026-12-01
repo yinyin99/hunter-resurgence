@@ -1662,20 +1662,18 @@
   <data name="Exit.Graphics" xml:space="preserve"><value>Игре не удалось подготовить графику (Direct3D 9). Обновите драйвер видеокарты и убедитесь, что игра запускается на основном дисплее. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Игра не открыла окно, поэтому лаунчер её закрыл. Обновите драйвер видеокарты, закройте другие копии игры и запустите её снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Игра была закрыта во время начала охоты. Это может занять до 30 секунд, пока игра ищет ваш роутер, и её окно может не отвечать. Запустите игру снова и подождите.</value></data>
-  <data name="Exit.Mods" xml:space="preserve"><value>Эти файлы не относятся к игре и могут мешать её запуску: {0}. Уберите их из папки игры или проверьте целостность файлов игры в Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll в папке игры — это копия графического файла Windows. На многих ПК из-за неё игра закрывается сразу при запуске.</value></data>
-  <data name="Exit.ModsWith" xml:space="preserve"><value>Остальные файлы пришли с ней из того же мода и переносятся вместе с ней.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Игра вылетела из-за файлов модов в её папке: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Убрать их</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Вернуть их</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Эти файлы перенесены в {1}: {0}. Запустите игру снова. Вернуть их: Настройки, Файлы, убранные из папки игры.</value></data>
-  <data name="Mods.MovedOne" xml:space="preserve"><value>Файл {0} перенесён в {1}. Запустите игру снова. Вернуть его: Настройки, Файлы, убранные из папки игры.</value></data>
-  <data name="Mods.Restored" xml:space="preserve"><value>Файлы снова в папке игры.</value></data>
-  <data name="Mods.None" xml:space="preserve"><value>В папке игры больше нет лишних файлов: ничего не перенесено.</value></data>
-  <data name="Mods.Locked" xml:space="preserve"><value>{0} используется другой программой, или Windows не даёт его перенести: ничего не перенесено. Закройте игру и другие программы и попробуйте снова.</value></data>
-  <data name="Mods.Exists" xml:space="preserve"><value>{0} снова есть в папке игры: ничего не возвращено, чтобы не перезаписать его.</value></data>
-  <data name="Mods.Failed" xml:space="preserve"><value>Не удалось перенести файлы. Ничего не потеряно: каждый файл всё ещё в папке игры или в резервной копии лаунчера.</value></data>
-  <data name="Settings.MovedFiles" xml:space="preserve"><value>Файлы, убранные из папки игры</value></data>
-  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Вернуть в папку игры файлы, убранные {0}? {1}</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Проверить в Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Перенесено. Вернуть их можно в Настройках.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Файлы возвращены.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Нет файлов модов для переноса.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} используется. Закройте программу, которая его использует, и попробуйте снова.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} уже есть в папке игры.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Не удалось перенести файлы.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Вернуть убранные файлы</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Вернуть {0}?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>

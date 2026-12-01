@@ -1662,20 +1662,18 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sette opp grafikken (Direct3D 9). Oppdater grafikkdriveren og sørg for at spillet kjører på hovedskjermen. Hvis det skjer igjen, send en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spillet åpnet ikke noe vindu, så launcheren avsluttet det. Oppdater grafikkdriveren, lukk eventuelle andre kopier av spillet og start på nytt. Hvis det skjer igjen, send en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spillet ble lukket mens jakten startet. Det kan ta opptil 30 sekunder mens spillet leter etter ruteren din, og vinduet svarer kanskje ikke. Start på nytt og vent.</value></data>
-  <data name="Exit.Mods" xml:space="preserve"><value>Disse filene er ikke en del av spillet og kan hindre det i å starte: {0}. Flytt dem ut av spillmappen, eller bekreft spillfilene i Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll i spillmappen er en kopi av en grafikkfil fra Windows. På mange PC-er stopper den spillet når det starter.</value></data>
-  <data name="Exit.ModsWith" xml:space="preserve"><value>De andre filene kom med den i samme mod og flyttes sammen med den.</value></data>
-  <data name="Exit.MoveMods" xml:space="preserve"><value>Flytt dem til side</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Spillet krasjet på grunn av mod-filer i mappen: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Flytt dem</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Legg dem tilbake</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Disse filene ble flyttet til {1}: {0}. Start spillet på nytt. For å legge dem tilbake: Innstillinger, Filer flyttet ut av spillmappen.</value></data>
-  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} ble flyttet til {1}. Start spillet på nytt. For å legge den tilbake: Innstillinger, Filer flyttet ut av spillmappen.</value></data>
-  <data name="Mods.Restored" xml:space="preserve"><value>Filene er tilbake i spillmappen.</value></data>
-  <data name="Mods.None" xml:space="preserve"><value>Spillmappen har ingen ekstra filer nå: ingenting ble flyttet.</value></data>
-  <data name="Mods.Locked" xml:space="preserve"><value>{0} brukes av et annet program, eller Windows tillater ikke at den flyttes: ingenting ble flyttet. Lukk spillet og andre programmer, og prøv igjen.</value></data>
-  <data name="Mods.Exists" xml:space="preserve"><value>{0} ligger i spillmappen igjen: ingenting ble lagt tilbake, så den ikke blir overskrevet.</value></data>
-  <data name="Mods.Failed" xml:space="preserve"><value>Filene kunne ikke flyttes. Ingenting gikk tapt: hver fil ligger fortsatt i spillmappen eller i oppstarterens sikkerhetskopi.</value></data>
-  <data name="Settings.MovedFiles" xml:space="preserve"><value>Filer flyttet ut av spillmappen</value></data>
-  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Legge tilbake filene som ble flyttet ut av spillmappen {0}? {1}</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Bekreft i Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Flyttet. Du kan legge dem tilbake i Innstillinger.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Filene er tilbake.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Ingen mod-filer å flytte.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} er i bruk. Lukk programmet som bruker den, og prøv igjen.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} ligger allerede i spillmappen.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Filene kunne ikke flyttes.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Legg tilbake flyttede filer</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Legge tilbake {0}?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>

@@ -1662,20 +1662,18 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.Graphics" xml:space="preserve"><value>Spelet kunde inte ställa in sin grafik (Direct3D 9). Uppdatera grafikdrivrutinen och kontrollera att spelet körs på din huvudskärm. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spelet öppnade inget fönster, så startprogrammet avslutade det. Uppdatera grafikdrivrutinen, stäng alla andra kopior av spelet och starta igen. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spelet stängdes medan jakten startade. Det kan ta upp till 30 sekunder medan spelet letar efter din router, och fönstret svarar kanske inte. Starta igen och vänta.</value></data>
-  <data name="Exit.Mods" xml:space="preserve"><value>De här filerna hör inte till spelet och kan hindra det från att starta: {0}. Flytta ut dem ur spelets mapp, eller verifiera spelets filer i Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll i spelets mapp är en kopia av en grafikfil från Windows. På många datorer stoppar den spelet när det startar.</value></data>
-  <data name="Exit.ModsWith" xml:space="preserve"><value>De andra filerna kom med den i samma modd och flyttas tillsammans med den.</value></data>
-  <data name="Exit.MoveMods" xml:space="preserve"><value>Flytta undan dem</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Spelet kraschade på grund av moddfiler i dess mapp: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Flytta dem</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Lägg tillbaka dem</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>De här filerna flyttades till {1}: {0}. Starta spelet igen. För att lägga tillbaka dem: Inställningar, Filer flyttade ut ur spelets mapp.</value></data>
-  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} flyttades till {1}. Starta spelet igen. För att lägga tillbaka den: Inställningar, Filer flyttade ut ur spelets mapp.</value></data>
-  <data name="Mods.Restored" xml:space="preserve"><value>Filerna är tillbaka i spelets mapp.</value></data>
-  <data name="Mods.None" xml:space="preserve"><value>Spelets mapp har inga extra filer nu: inget flyttades.</value></data>
-  <data name="Mods.Locked" xml:space="preserve"><value>{0} används av ett annat program, eller så tillåter Windows inte att den flyttas: inget flyttades. Stäng spelet och andra program och försök igen.</value></data>
-  <data name="Mods.Exists" xml:space="preserve"><value>{0} ligger i spelets mapp igen: inget lades tillbaka, så att den inte skrivs över.</value></data>
-  <data name="Mods.Failed" xml:space="preserve"><value>Filerna kunde inte flyttas. Inget gick förlorat: varje fil finns kvar i spelets mapp eller i startprogrammets säkerhetskopia.</value></data>
-  <data name="Settings.MovedFiles" xml:space="preserve"><value>Filer flyttade ut ur spelets mapp</value></data>
-  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Lägga tillbaka filerna som flyttades ut ur spelets mapp {0}? {1}</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Verifiera i Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Flyttade. Du kan lägga tillbaka dem i Inställningar.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Filerna är tillbaka.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Inga moddfiler att flytta.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} används. Stäng programmet som använder den och försök igen.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} finns redan i spelets mapp.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Filerna kunde inte flyttas.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Lägg tillbaka flyttade filer</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Lägga tillbaka {0}?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spelmappen har inga komponenter att installera: verifiera spelet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>

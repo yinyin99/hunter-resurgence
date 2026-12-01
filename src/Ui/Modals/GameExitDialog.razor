@@ -37,7 +37,7 @@
                     @if (moved is null) { <button class="btn btn-primary" id="exit-move" @onclick="Move">@L["Exit.MoveMods"]</button> }
                     else { <button class="btn btn-primary" id="exit-restore" @onclick="Restore">@L["Exit.RestoreMods"]</button> }
                 }
-                <button class="btn @(Exit.Mods?.Extra.Count > 0 ? null : "btn-primary")" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Exit.Verify"]</button>
+                <button class="btn @(Exit.Mods?.Extra.Count > 0 ? null : "btn-primary")" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Mods.Verify"]</button>
                 break;
             case "dll":
                 <button class="btn btn-primary" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Exit.Verify"]</button>
@@ -76,8 +76,6 @@
         "blocked" => L["Exit.BlockedHow"].Value,
         "closed" when Exit.ClockAhead is { } off => L[off > TimeSpan.Zero ? "Exit.ClockAhead" : "Exit.ClockBehind", Difference(off.Duration())].Value,
         "closed" => L["Exit.ClosedReport"].Value,
-        // the mod's other files are named only when there are some
-        "mods" when Exit.Mods?.Extra is [var first, ..] extra && first.Equals("d3d9.dll", StringComparison.OrdinalIgnoreCase) => L["Exit.ModsD3d9"].Value + (extra.Count > 1 ? " " + L["Exit.ModsWith"].Value : ""),
         _ => null,
     });
 
@@ -94,8 +92,7 @@
         error = r.Ok ? null : L[r.Error!, r.File ?? ""].Value;
         if (!r.Ok) return;
         moved = r.Moved;
-        // the names, not a count: one file reads in the singular, several in the plural, in every language
-        moveLine = moved!.Names.Count == 1 ? L["Mods.MovedOne", moved.Names[0], moved.Folder].Value : L["Mods.Moved", string.Join(", ", moved.Names), moved.Folder].Value;
+        moveLine = L["Mods.Moved"].Value;
     }
 
     void Restore()

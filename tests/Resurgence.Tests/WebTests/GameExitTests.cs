@@ -243,35 +243,35 @@ public sealed class GameExitTests : UiContext
     {
         Use(null);
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack, "steam_api.dll")));
-        Assert.Equal("These files are not part of the game and can stop it from starting: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi, …. Move them out of the game folder, or verify the game's files in Steam.", cut.Find(".message").TextContent);
-        Assert.Equal("d3d9.dll in the game folder is a copy of a Windows graphics file. On many PCs it stops the game as it starts. The other files came with it in the same mod and are moved together with it.", cut.Find(".how").TextContent);
+        Assert.Equal("The game crashed because of mod files in its folder: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi, ….", cut.Find(".message").TextContent);
+        Assert.Empty(cut.FindAll(".how")); // one sentence, nothing more
+        Assert.Equal(["Move them", "Verify in Steam", "OK"], cut.FindAll(".actions .btn").Select(b => b.TextContent));
         Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
         Assert.Equal("exit-move", cut.Find(".btn-primary").Id);
 
         cut.Find("#exit-move").Click();
         Assert.Contains("move mod files", log.Seen);
-        Assert.StartsWith("These files were moved to C:\\Users\\Hunter\\AppData\\Roaming\\hunter-resurgence\\moved-files\\", cut.Find("#exit-moved").TextContent);
-        Assert.Contains(": d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi. Start the game again.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal("Moved. You can put them back in Settings.", cut.Find("#exit-moved").TextContent);
         Assert.Equal(["exit-restore", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
 
         cut.Find("#exit-restore").Click();
-        Assert.Equal("The files are back in the game folder.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal("The files are back.", cut.Find("#exit-moved").TextContent);
         Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
 
         cut.Find("#exit-verify").Click();
         Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
     }
 
-    // d3d9.dll alone: no "other files", and the move says it of one file
+    // d3d9.dll alone: the same one sentence with its name, and the same line after the move
     [Fact]
-    public void D3d9AloneIsNamedWithoutOtherFilesAndItsMoveInTheSingular()
+    public void D3d9AloneIsNamedAndMovedWithTheSameShortTexts()
     {
         Use("exit:modsone");
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ["d3d9.dll"])));
-        Assert.Equal("d3d9.dll in the game folder is a copy of a Windows graphics file. On many PCs it stops the game as it starts.", cut.Find(".how").TextContent);
+        Assert.Equal("The game crashed because of mod files in its folder: d3d9.dll.", cut.Find(".message").TextContent);
+        Assert.Empty(cut.FindAll(".how"));
         cut.Find("#exit-move").Click();
-        Assert.StartsWith("d3d9.dll was moved to C:\\Users\\Hunter\\AppData\\Roaming\\hunter-resurgence\\moved-files\\", cut.Find("#exit-moved").TextContent);
-        Assert.EndsWith("To put it back: Settings, Files moved out of the game folder.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal("Moved. You can put them back in Settings.", cut.Find("#exit-moved").TextContent);
     }
 
     [Fact]
@@ -280,7 +280,7 @@ public sealed class GameExitTests : UiContext
         Use("exit:modslocked");
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack)));
         cut.Find("#exit-move").Click();
-        Assert.StartsWith("d3d9.dll is in use by another program", cut.Find("#exit-error").TextContent);
+        Assert.Equal("d3d9.dll is in use. Close the program using it and try again.", cut.Find("#exit-error").TextContent);
         Assert.Empty(cut.FindAll("#exit-moved"));
         Assert.Single(cut.FindAll("#exit-move"));
     }
@@ -296,8 +296,7 @@ public sealed class GameExitTests : UiContext
 
         var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, late));
         Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
-        Assert.StartsWith("These files are not part of the game and can stop it from starting: steam_api.dll.", cut.Find(".message").TextContent);
-        Assert.Empty(cut.FindAll(".how")); // no d3d9.dll
+        Assert.Equal("The game crashed because of mod files in its folder: steam_api.dll.", cut.Find(".message").TextContent);
         Assert.Equal(["exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id)); // a changed game DLL is never moved
         Assert.Equal("exit-verify", cut.Find(".btn-primary").Id);
     }

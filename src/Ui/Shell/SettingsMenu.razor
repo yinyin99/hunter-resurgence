@@ -42,7 +42,7 @@
     // the newest backup goes back into the game folder, never over a file that is there now (docs/launcher.md#files-moved-out-of-the-game-folder); off the UI thread, so the outcome opens after the question has closed
     async Task PutBack(MovedFiles moved)
     {
-        if (!await Modal.Confirm(L["Mods.RestoreConfirm", moved.At.ToLocalTime().ToString("g"), string.Join(", ", moved.Names)])) return;
+        if (!await Modal.Confirm(L["Mods.RestoreConfirm", string.Join(", ", moved.Names)])) return;
         var r = await Task.Run(Bridge.RestoreModFiles);
         Modal.Alert(r.Ok ? L["Mods.Restored"] : L[r.Error!, r.File ?? ""]);
     }
