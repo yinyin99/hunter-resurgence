@@ -1663,10 +1663,12 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.NoWindow" xml:space="preserve"><value>Oyun bir pencere açmadı, bu yüzden başlatıcı onu kapattı. Ekran kartı sürücünüzü güncelleyin, oyunun diğer kopyalarını kapatın ve yeniden başlatın. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Oyun, av başlarken kapatıldı. Oyun yönlendiricinizi ararken bu 30 saniyeye kadar sürebilir ve penceresi yanıt vermeyebilir. Yeniden başlatın ve bekleyin.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Bu dosyalar oyunun parçası değil ve oyunun başlamasını engelleyebilir: {0}. Bunları oyun klasörünün dışına taşıyın veya Steam'de oyunun dosyalarını doğrulayın.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>Oyun klasöründeki d3d9.dll, bir Windows grafik dosyasının kopyasıdır. Birçok bilgisayarda oyunu daha başlarken durdurur. Diğer dosyalar aynı modla birlikte geldi ve onunla birlikte taşınır.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>Oyun klasöründeki d3d9.dll, bir Windows grafik dosyasının kopyasıdır. Birçok bilgisayarda oyunu daha başlarken durdurur.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Diğer dosyalar aynı modla birlikte geldi ve onunla birlikte taşınır.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Kenara taşı</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Geri koy</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} dosya {1} konumuna taşındı. Oyunu yeniden başlatın. Geri koymak için: Ayarlar, Oyun klasöründen taşınan dosyalar.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Bu dosyalar {1} konumuna taşındı: {0}. Oyunu yeniden başlatın. Geri koymak için: Ayarlar, Oyun klasöründen taşınan dosyalar.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} dosyası {1} konumuna taşındı. Oyunu yeniden başlatın. Geri koymak için: Ayarlar, Oyun klasöründen taşınan dosyalar.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Dosyalar yeniden oyun klasöründe.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Oyun klasöründe artık fazladan dosya yok: hiçbir şey taşınmadı.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} başka bir program tarafından kullanılıyor veya Windows taşınmasına izin vermiyor: hiçbir şey taşınmadı. Oyunu ve diğer programları kapatıp yeniden deneyin.</value></data>

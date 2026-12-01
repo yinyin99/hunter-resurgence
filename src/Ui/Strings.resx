@@ -1663,10 +1663,12 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Exit.NoWindow" xml:space="preserve"><value>The game did not open a window, so the launcher ended it. Update your graphics driver, close any other copy of the game and start again. If it happens again, send a problem report.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>The game was closed while it was starting the hunt. That can take up to 30 seconds while the game looks for your router, and its window may not respond. Start again and wait.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>These files are not part of the game and can stop it from starting: {0}. Move them out of the game folder, or verify the game's files in Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll in the game folder is a copy of a Windows graphics file. On many PCs it stops the game as it starts. The other files came with it in the same mod and are moved together with it.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll in the game folder is a copy of a Windows graphics file. On many PCs it stops the game as it starts.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>The other files came with it in the same mod and are moved together with it.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Move them aside</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Put them back</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} files were moved to {1}. Start the game again. To put them back: Settings, Files moved out of the game folder.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>These files were moved to {1}: {0}. Start the game again. To put them back: Settings, Files moved out of the game folder.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} was moved to {1}. Start the game again. To put it back: Settings, Files moved out of the game folder.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>The files are back in the game folder.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>The game folder has no extra files now: nothing was moved.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} is in use by another program, or Windows does not allow moving it: nothing was moved. Close the game and other programs, then try again.</value></data>

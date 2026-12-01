@@ -1663,10 +1663,12 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Exit.NoWindow" xml:space="preserve"><value>Gra nie otworzyła okna, więc launcher ją zamknął. Zaktualizuj sterownik karty graficznej, zamknij wszystkie inne kopie gry i uruchom ją ponownie. Jeśli to się powtórzy, wyślij zgłoszenie problemu.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Gra została zamknięta podczas rozpoczynania polowania. To może potrwać do 30 sekund, gdy gra szuka twojego routera, a jej okno może nie odpowiadać. Uruchom ją ponownie i poczekaj.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Te pliki nie należą do gry i mogą uniemożliwić jej uruchomienie: {0}. Przenieś je poza folder gry albo zweryfikuj pliki gry w Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll w folderze gry to kopia pliku graficznego Windows. Na wielu komputerach przez nią gra kończy się przy starcie. Pozostałe pliki pochodzą z tego samego moda i są przenoszone razem z nim.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll w folderze gry to kopia pliku graficznego Windows. Na wielu komputerach przez nią gra kończy się przy starcie.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Pozostałe pliki pochodzą z tego samego moda i są przenoszone razem z nim.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Odłóż je na bok</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Przywróć je</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Przeniesiono pliki ({0}) do {1}. Uruchom grę ponownie. Aby je przywrócić: Ustawienia, Pliki przeniesione z folderu gry.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Te pliki przeniesiono do {1}: {0}. Uruchom grę ponownie. Aby je przywrócić: Ustawienia, Pliki przeniesione z folderu gry.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>Plik {0} przeniesiono do {1}. Uruchom grę ponownie. Aby go przywrócić: Ustawienia, Pliki przeniesione z folderu gry.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Pliki są z powrotem w folderze gry.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Folder gry nie ma teraz dodatkowych plików: nic nie przeniesiono.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} jest używany przez inny program albo Windows nie pozwala go przenieść: nic nie przeniesiono. Zamknij grę i inne programy, a potem spróbuj ponownie.</value></data>

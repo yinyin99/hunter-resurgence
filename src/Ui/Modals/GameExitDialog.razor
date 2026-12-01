@@ -76,7 +76,8 @@
         "blocked" => L["Exit.BlockedHow"].Value,
         "closed" when Exit.ClockAhead is { } off => L[off > TimeSpan.Zero ? "Exit.ClockAhead" : "Exit.ClockBehind", Difference(off.Duration())].Value,
         "closed" => L["Exit.ClosedReport"].Value,
-        "mods" when Exit.Mods?.Extra.FirstOrDefault() is { } first && first.Equals("d3d9.dll", StringComparison.OrdinalIgnoreCase) => L["Exit.ModsD3d9"].Value,
+        // the mod's other files are named only when there are some
+        "mods" when Exit.Mods?.Extra is [var first, ..] extra && first.Equals("d3d9.dll", StringComparison.OrdinalIgnoreCase) => L["Exit.ModsD3d9"].Value + (extra.Count > 1 ? " " + L["Exit.ModsWith"].Value : ""),
         _ => null,
     });
 
@@ -93,7 +94,8 @@
         error = r.Ok ? null : L[r.Error!, r.File ?? ""].Value;
         if (!r.Ok) return;
         moved = r.Moved;
-        moveLine = L["Mods.Moved", moved!.Names.Count, moved.Folder].Value;
+        // the names, not a count: one file reads in the singular, several in the plural, in every language
+        moveLine = moved!.Names.Count == 1 ? L["Mods.MovedOne", moved.Names[0], moved.Folder].Value : L["Mods.Moved", string.Join(", ", moved.Names), moved.Folder].Value;
     }
 
     void Restore()

@@ -79,10 +79,10 @@ public class ProblemReportTests
         var root = Path.Combine(temp.Path, "moved-files");
         Files.Write(Path.Combine(g.Folder, "d3d9.dll"), "old copy");
         Files.Write(Path.Combine(g.Folder, "thpatch.asi"), "mod");
-        Assert.DoesNotContain("Files moved out", Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root)).Build("manual").Path)["system.txt"]);
+        Assert.DoesNotContain("Files moved out", Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root, g.Folder)).Build("manual").Path)["system.txt"]);
 
         Assert.True(GameFolderMods.Move(g.Folder, root, new DateTimeOffset(2026, 12, 1, 18, 4, 0, TimeSpan.Zero), null, CleanTable).Ok);
-        var system = Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root)).Build("manual").Path)["system.txt"];
+        var system = Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root, g.Folder)).Build("manual").Path)["system.txt"];
         Assert.Single(system.Split('\n'), l => l.StartsWith("Files moved out of the game folder by the launcher on 2026-12-01 18:04 +00:00, not put back: d3d9.dll, thpatch.asi"));
     }
 

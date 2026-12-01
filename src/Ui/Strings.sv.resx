@@ -1663,10 +1663,12 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spelet öppnade inget fönster, så startprogrammet avslutade det. Uppdatera grafikdrivrutinen, stäng alla andra kopior av spelet och starta igen. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spelet stängdes medan jakten startade. Det kan ta upp till 30 sekunder medan spelet letar efter din router, och fönstret svarar kanske inte. Starta igen och vänta.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>De här filerna hör inte till spelet och kan hindra det från att starta: {0}. Flytta ut dem ur spelets mapp, eller verifiera spelets filer i Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll i spelets mapp är en kopia av en grafikfil från Windows. På många datorer stoppar den spelet när det startar. De andra filerna kom med den i samma modd och flyttas tillsammans med den.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll i spelets mapp är en kopia av en grafikfil från Windows. På många datorer stoppar den spelet när det startar.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>De andra filerna kom med den i samma modd och flyttas tillsammans med den.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Flytta undan dem</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Lägg tillbaka dem</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} filer flyttades till {1}. Starta spelet igen. För att lägga tillbaka dem: Inställningar, Filer flyttade ut ur spelets mapp.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>De här filerna flyttades till {1}: {0}. Starta spelet igen. För att lägga tillbaka dem: Inställningar, Filer flyttade ut ur spelets mapp.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} flyttades till {1}. Starta spelet igen. För att lägga tillbaka den: Inställningar, Filer flyttade ut ur spelets mapp.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Filerna är tillbaka i spelets mapp.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Spelets mapp har inga extra filer nu: inget flyttades.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} används av ett annat program, eller så tillåter Windows inte att den flyttas: inget flyttades. Stäng spelet och andra program och försök igen.</value></data>

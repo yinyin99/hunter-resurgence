@@ -1663,10 +1663,12 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Exit.NoWindow" xml:space="preserve"><value>A játék nem nyitott ablakot, ezért az indító bezárta. Frissítsd a videokártya illesztőprogramját, zárd be a játék többi példányát, és indítsd újra. Ha megismétlődik, küldj hibajelentést.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>A játékot bezárták a vadászat indítása közben. Ez akár 30 másodpercig is tarthat, amíg a játék megkeresi az útválasztót, és az ablaka nem biztos, hogy válaszol. Indítsd újra, és várj.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Ezek a fájlok nem tartoznak a játékhoz, és megakadályozhatják az indulását: {0}. Vigye ki őket a játék mappájából, vagy ellenőrizze a játék fájljait a Steamben.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>A játék mappájában lévő d3d9.dll egy Windows grafikai fájl másolata. Sok gépen emiatt a játék már induláskor leáll. A többi fájl ugyanabból a modból származik, és vele együtt kerül át.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>A játék mappájában lévő d3d9.dll egy Windows grafikai fájl másolata. Sok gépen emiatt a játék már induláskor leáll.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>A többi fájl ugyanabból a modból származik, és vele együtt kerül át.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Áthelyezés máshová</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Visszahelyezés</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} fájl átkerült ide: {1}. Indítsa újra a játékot. Visszahelyezés: Beállítások, A játék mappájából áthelyezett fájlok.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Ezek a fájlok átkerültek a(z) {1} mappába: {0}. Indítsa újra a játékot. Visszahelyezés: Beállítások, A játék mappájából áthelyezett fájlok.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>A(z) {0} átkerült a(z) {1} mappába. Indítsa újra a játékot. Visszahelyezés: Beállítások, A játék mappájából áthelyezett fájlok.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>A fájlok újra a játék mappájában vannak.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>A játék mappájában most nincs fölösleges fájl: semmi sem lett áthelyezve.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>A(z) {0} fájlt egy másik program használja, vagy a Windows nem engedi áthelyezni: semmi sem lett áthelyezve. Zárja be a játékot és a többi programot, majd próbálja újra.</value></data>

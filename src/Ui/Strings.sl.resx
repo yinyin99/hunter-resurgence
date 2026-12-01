@@ -1663,10 +1663,12 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.NoWindow" xml:space="preserve"><value>Igra ni odprla okna, zato jo je zaganjalnik zaprl. Posodobite gonilnik grafične kartice, zaprite vse druge kopije igre in jo znova zaženite. Če se bo ponovilo, pošljite poročilo o težavi.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Igra je bila zaprta med začetkom lova. To lahko traja do 30 sekund, medtem ko igra išče vaš usmerjevalnik, okno pa se morda ne odziva. Zaženite znova in počakajte.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Te datoteke niso del igre in lahko preprečijo njen zagon: {0}. Premaknite jih iz mape igre ali preverite datoteke igre v Steamu.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll v mapi igre je kopija grafične datoteke sistema Windows. Na mnogih računalnikih zaradi nje igra ob zagonu preneha delovati. Druge datoteke so prišle z njo v isti modifikaciji in se premaknejo skupaj z njo.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll v mapi igre je kopija grafične datoteke sistema Windows. Na mnogih računalnikih zaradi nje igra ob zagonu preneha delovati.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Druge datoteke so prišle z njo v isti modifikaciji in se premaknejo skupaj z njo.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Umakni jih</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Vrni jih</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Premaknjenih datotek: {0}, v {1}. Znova zaženite igro. Za vrnitev: Nastavitve, Datoteke, premaknjene iz mape igre.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Te datoteke so bile premaknjene v {1}: {0}. Znova zaženite igro. Za vrnitev: Nastavitve, Datoteke, premaknjene iz mape igre.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>Datoteka {0} je bila premaknjena v {1}. Znova zaženite igro. Za vrnitev: Nastavitve, Datoteke, premaknjene iz mape igre.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Datoteke so spet v mapi igre.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Mapa igre zdaj nima odvečnih datotek: nič ni bilo premaknjeno.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} uporablja drug program ali pa Windows ne dovoli premika: nič ni bilo premaknjeno. Zaprite igro in druge programe ter poskusite znova.</value></data>

@@ -1663,10 +1663,12 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.NoWindow" xml:space="preserve"><value>Le jeu n'a ouvert aucune fenêtre, le lanceur l'a donc fermé. Mettez à jour votre pilote graphique, fermez toute autre copie du jeu et relancez-le. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Le jeu a été fermé pendant le démarrage de la chasse. Cela peut prendre jusqu'à 30 secondes pendant que le jeu cherche votre routeur, et sa fenêtre peut ne pas répondre. Relancez et patientez.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Ces fichiers ne font pas partie du jeu et peuvent l'empêcher de démarrer : {0}. Déplacez-les hors du dossier du jeu, ou vérifiez les fichiers du jeu dans Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll dans le dossier du jeu est une copie d'un fichier graphique de Windows. Sur de nombreux PC, il arrête le jeu dès son démarrage. Les autres fichiers sont venus avec lui dans le même mod et sont déplacés avec lui.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll dans le dossier du jeu est une copie d'un fichier graphique de Windows. Sur de nombreux PC, il arrête le jeu dès son démarrage.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Les autres fichiers sont venus avec lui dans le même mod et sont déplacés avec lui.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Les mettre de côté</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Les remettre</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} fichiers ont été déplacés vers {1}. Relancez le jeu. Pour les remettre : Paramètres, Fichiers déplacés hors du dossier du jeu.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Ces fichiers ont été déplacés vers {1} : {0}. Relancez le jeu. Pour les remettre : Paramètres, Fichiers déplacés hors du dossier du jeu.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} a été déplacé vers {1}. Relancez le jeu. Pour le remettre : Paramètres, Fichiers déplacés hors du dossier du jeu.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Les fichiers sont de retour dans le dossier du jeu.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Le dossier du jeu n'a plus de fichiers en trop : rien n'a été déplacé.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} est utilisé par un autre programme, ou Windows ne permet pas de le déplacer : rien n'a été déplacé. Fermez le jeu et les autres programmes, puis réessayez.</value></data>

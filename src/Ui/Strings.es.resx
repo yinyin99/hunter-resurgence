@@ -1663,10 +1663,12 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Exit.NoWindow" xml:space="preserve"><value>El juego no abrió ninguna ventana, así que el lanzador lo cerró. Actualiza el controlador de tu tarjeta gráfica, cierra cualquier otra copia del juego y vuelve a iniciarlo. Si vuelve a ocurrir, envía un informe del problema.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>El juego se cerró mientras iniciaba la cacería. Eso puede tardar hasta 30 segundos mientras el juego busca tu router, y puede que su ventana no responda. Inícialo de nuevo y espera.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Estos archivos no forman parte del juego y pueden impedir que se inicie: {0}. Sáquelos de la carpeta del juego o verifique los archivos del juego en Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll en la carpeta del juego es una copia de un archivo gráfico de Windows. En muchos PC detiene el juego al iniciarse. Los demás archivos vinieron con él en el mismo mod y se mueven junto con él.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll en la carpeta del juego es una copia de un archivo gráfico de Windows. En muchos PC detiene el juego al iniciarse.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Los demás archivos vinieron con él en el mismo mod y se mueven junto con él.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Apartarlos</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Devolverlos</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Se movieron {0} archivos a {1}. Inicie el juego de nuevo. Para devolverlos: Ajustes, Archivos sacados de la carpeta del juego.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Estos archivos se movieron a {1}: {0}. Inicie el juego de nuevo. Para devolverlos: Ajustes, Archivos sacados de la carpeta del juego.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} se movió a {1}. Inicie el juego de nuevo. Para devolverlo: Ajustes, Archivos sacados de la carpeta del juego.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Los archivos están de nuevo en la carpeta del juego.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>La carpeta del juego ya no tiene archivos de más: no se movió nada.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} lo está usando otro programa, o Windows no permite moverlo: no se movió nada. Cierre el juego y los demás programas e inténtelo de nuevo.</value></data>

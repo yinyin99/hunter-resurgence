@@ -1663,10 +1663,12 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Exit.NoWindow" xml:space="preserve"><value>Hra neotevřela okno, a proto ji launcher ukončil. Aktualizujte ovladač grafické karty, zavřete všechny další kopie hry a spusťte ji znovu. Pokud se to bude opakovat, odešlete hlášení o problému.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Hra byla zavřena během spouštění lovu. To může trvat až 30 sekund, než hra vyhledá váš router, a její okno nemusí reagovat. Spusťte hru znovu a počkejte.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Tyto soubory nejsou součástí hry a mohou zabránit jejímu spuštění: {0}. Přesuňte je ze složky hry, nebo ověřte soubory hry ve službě Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll ve složce hry je kopie grafického souboru Windows. Na mnoha počítačích kvůli ní hra při spuštění skončí. Ostatní soubory pocházejí ze stejného modu a přesunou se spolu s ní.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll ve složce hry je kopie grafického souboru Windows. Na mnoha počítačích kvůli ní hra při spuštění skončí.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Ostatní soubory pocházejí ze stejného modu a přesunou se spolu s ní.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Přesunout stranou</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Vrátit zpět</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Soubory ({0}) byly přesunuty do {1}. Spusťte hru znovu. Vrácení zpět: Nastavení, Soubory přesunuté ze složky hry.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Tyto soubory byly přesunuty do {1}: {0}. Spusťte hru znovu. Vrácení zpět: Nastavení, Soubory přesunuté ze složky hry.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>Soubor {0} byl přesunut do {1}. Spusťte hru znovu. Vrácení zpět: Nastavení, Soubory přesunuté ze složky hry.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Soubory jsou zpět ve složce hry.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Složka hry teď nemá žádné soubory navíc: nic nebylo přesunuto.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} používá jiný program, nebo jeho přesun Windows nedovolí: nic nebylo přesunuto. Zavřete hru a ostatní programy a zkuste to znovu.</value></data>

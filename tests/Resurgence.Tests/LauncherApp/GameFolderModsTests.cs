@@ -68,7 +68,7 @@ public sealed class GameFolderModsTests : IDisposable
             var files = list.RootElement.GetProperty("files").EnumerateArray().Select(f => $"{f.GetProperty("name").GetString()} {f.GetProperty("size").GetInt64()} {f.GetProperty("sha256").GetString()}");
             Assert.Equal(moved.Moved.Names.Select(n => $"{n} {new FileInfo(Path.Combine(moved.Moved.Folder, n)).Length} {before[n]}"), files);
         }
-        Assert.Equal(moved.Moved.Names, GameFolderMods.Newest(Root)!.Names);
+        Assert.Equal(moved.Moved.Names, GameFolderMods.Newest(Root, Game)!.Names);
 
         var back = GameFolderMods.Restore(Game, Root, lines);
 
@@ -76,7 +76,7 @@ public sealed class GameFolderModsTests : IDisposable
         Assert.Equal(before, Everywhere());
         Assert.All(Mod, n => Assert.Equal(before[n], Sha(Path.Combine(Game, n))));
         Assert.False(Directory.Exists(moved.Moved.Folder)); // the empty backup and its list go
-        Assert.Null(GameFolderMods.Newest(Root));
+        Assert.Null(GameFolderMods.Newest(Root, Game));
         Assert.Equal(3, lines.Seen.Count(l => l.StartsWith("Put back into the game folder: ")));
     }
 
@@ -93,7 +93,7 @@ public sealed class GameFolderModsTests : IDisposable
         Assert.Equal("the player's own copy", File.ReadAllText(Path.Combine(Game, "d3d9.dll")));
         Assert.False(File.Exists(Path.Combine(Game, "winmm.dll"))); // all or nothing
         Assert.All(Mod, n => Assert.Equal(before[n], Sha(Path.Combine(moved.Folder, n))));
-        Assert.Equal(moved.Names, GameFolderMods.Newest(Root)!.Names); // still offered
+        Assert.Equal(moved.Names, GameFolderMods.Newest(Root, Game)!.Names); // still offered
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class GameFolderModsTests : IDisposable
         Assert.Equal(before, Everywhere());
         Assert.All(Mod, n => Assert.True(File.Exists(Path.Combine(Game, n))));
         Assert.True(!Directory.Exists(Root) || !Directory.EnumerateFileSystemEntries(Root).Any()); // no backup was left
-        Assert.Null(GameFolderMods.Newest(Root));
+        Assert.Null(GameFolderMods.Newest(Root, Game));
     }
 
     [Fact]
@@ -134,9 +134,53 @@ public sealed class GameFolderModsTests : IDisposable
         var second = GameFolderMods.Move(Game, Root, at, null, clean).Moved!;
 
         Assert.NotEqual(first.Folder, second.Folder);
-        Assert.Equal(["dxgi.dll"], GameFolderMods.Newest(Root)!.Names);
+        Assert.Equal(["dxgi.dll"], GameFolderMods.Newest(Root, Game)!.Names);
         Assert.True(GameFolderMods.Restore(Game, Root, null).Ok);
         Assert.Equal("another mod", File.ReadAllText(Path.Combine(Game, "dxgi.dll")));
-        Assert.Equal(first.Names, GameFolderMods.Newest(Root)!.Names);
+        Assert.Equal(first.Names, GameFolderMods.Newest(Root, Game)!.Names);
+    }
+
+    // the launcher stopped after a move's list but before its deletes: every file is in both places. Not offered (a restore would refuse it every time), not in the report, and the duplicates in the backup go
+    [Fact]
+    public void ABackupWhoseFilesAreAllStillInTheGameFolderIsDroppedNotOffered()
+    {
+        var before = Everywhere();
+        var moved = GameFolderMods.Move(Game, Root, DateTimeOffset.Now, null, clean).Moved!;
+        foreach (var name in moved.Names) File.Copy(Path.Combine(moved.Folder, name), Path.Combine(Game, name));
+
+        Assert.Null(GameFolderMods.Newest(Root, Game));
+
+        Assert.False(Directory.Exists(moved.Folder));
+        Assert.Equal(before, Everywhere()); // each file once again, in the game folder, with its bytes
+        Assert.True(GameFolderMods.Restore(Game, Root, null) is { Ok: true, Moved: null }); // nothing left to put back
+    }
+
+    // the deletes stopped part way: the files still in the game folder with the list's SHA-256 count as back, the others are put back
+    [Fact]
+    public void ARestoreTakesAFileThatIsStillInTheGameFolderUnchangedAsBack()
+    {
+        var before = Everywhere();
+        var moved = GameFolderMods.Move(Game, Root, DateTimeOffset.Now, null, clean).Moved!;
+        File.Copy(Path.Combine(moved.Folder, "winmm.dll"), Path.Combine(Game, "winmm.dll"));
+        Assert.Equal(moved.Names, GameFolderMods.Newest(Root, Game)!.Names); // two are still out: offered
+
+        Assert.True(GameFolderMods.Restore(Game, Root, null).Ok);
+
+        Assert.Equal(before, Everywhere());
+        Assert.False(Directory.Exists(moved.Folder));
+    }
+
+    // #1253 review: a game whose Steam build is unknown (a folder without a manifest) is judged only when its exe is the clean list's build
+    [Theory]
+    [InlineData(null, CleanDlls.ExeStamp, true)]
+    [InlineData(null, 2275921254u, false)]    // another exe
+    [InlineData(null, null, false)]           // not a PE file
+    [InlineData("26432499", 2275921254u, true)] // the manifest says the list's build: the exe check judges the exe
+    [InlineData("1", CleanDlls.ExeStamp, false)] // another build by its manifest
+    public void AnUnknownBuildIsJudgedOnlyByTheExeOfTheListsBuild(string? build, uint? stamp, bool judged)
+    {
+        var exe = Path.Combine(Game, "client.exe");
+        if (stamp is { } s) InstallChecksTests.Exe(new(Game, exe), s);
+        Assert.Equal(judged, GameFolderMods.Judges(exe, build));
     }
 }

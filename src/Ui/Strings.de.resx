@@ -1663,10 +1663,12 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Exit.NoWindow" xml:space="preserve"><value>Das Spiel hat kein Fenster geöffnet, deshalb hat der Launcher es beendet. Aktualisieren Sie Ihren Grafiktreiber, schließen Sie alle anderen Kopien des Spiels und starten Sie erneut. Wenn es wieder passiert, senden Sie einen Problembericht.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Das Spiel wurde geschlossen, während die Jagd startete. Das kann bis zu 30 Sekunden dauern, während das Spiel nach Ihrem Router sucht, und das Fenster reagiert eventuell nicht. Starten Sie erneut und warten Sie.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Diese Dateien gehören nicht zum Spiel und können seinen Start verhindern: {0}. Verschieben Sie sie aus dem Spielordner oder überprüfen Sie die Spieldateien in Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll im Spielordner ist eine Kopie einer Grafikdatei von Windows. Auf vielen PCs bricht das Spiel deshalb beim Start ab. Die anderen Dateien gehören zur selben Mod und werden zusammen mit ihr verschoben.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll im Spielordner ist eine Kopie einer Grafikdatei von Windows. Auf vielen PCs bricht das Spiel deshalb beim Start ab.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Die anderen Dateien gehören zur selben Mod und werden zusammen mit ihr verschoben.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Beiseite legen</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Zurücklegen</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} Dateien wurden nach {1} verschoben. Starten Sie das Spiel erneut. Zum Zurücklegen: Einstellungen, Aus dem Spielordner verschobene Dateien.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Diese Dateien wurden nach {1} verschoben: {0}. Starten Sie das Spiel erneut. Zum Zurücklegen: Einstellungen, Aus dem Spielordner verschobene Dateien.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} wurde nach {1} verschoben. Starten Sie das Spiel erneut. Zum Zurücklegen: Einstellungen, Aus dem Spielordner verschobene Dateien.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Die Dateien sind wieder im Spielordner.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>Der Spielordner hat jetzt keine zusätzlichen Dateien: Es wurde nichts verschoben.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} wird von einem anderen Programm verwendet, oder Windows erlaubt das Verschieben nicht: Es wurde nichts verschoben. Schließen Sie das Spiel und andere Programme und versuchen Sie es erneut.</value></data>

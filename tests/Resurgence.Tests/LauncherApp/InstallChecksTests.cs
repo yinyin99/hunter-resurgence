@@ -264,7 +264,7 @@ public class InstallChecksTests
     }
 
     /// <summary>The game's exe made into a PE file with just the header fields the check reads: the DOS header's pointer, the PE signature and the time stamp.</summary>
-    static GameInstall Exe(GameInstall g, uint stamp)
+    internal static GameInstall Exe(GameInstall g, uint stamp)
     {
         var pe = new byte[0x100];
         (pe[0], pe[1], pe[0x80], pe[0x81]) = ((byte)'M', (byte)'Z', (byte)'P', (byte)'E');

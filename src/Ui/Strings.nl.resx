@@ -1663,10 +1663,12 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.NoWindow" xml:space="preserve"><value>Het spel opende geen venster, dus de launcher heeft het afgesloten. Werk je grafische stuurprogramma bij, sluit eventuele andere kopieën van het spel en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Het spel is gesloten terwijl de jacht startte. Dat kan tot 30 seconden duren terwijl het spel naar je router zoekt, en het venster reageert mogelijk niet. Start opnieuw en wacht.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Deze bestanden horen niet bij het spel en kunnen voorkomen dat het start: {0}. Verplaats ze uit de map van het spel, of controleer de spelbestanden in Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll in de map van het spel is een kopie van een grafisch bestand van Windows. Op veel pc's stopt het spel daardoor bij het starten. De andere bestanden kwamen mee in dezelfde mod en worden samen ermee verplaatst.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll in de map van het spel is een kopie van een grafisch bestand van Windows. Op veel pc's stopt het spel daardoor bij het starten.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>De andere bestanden kwamen mee in dezelfde mod en worden samen ermee verplaatst.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Opzij zetten</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Terugzetten</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} bestanden zijn verplaatst naar {1}. Start het spel opnieuw. Terugzetten: Instellingen, Uit de map van het spel verplaatste bestanden.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Deze bestanden zijn verplaatst naar {1}: {0}. Start het spel opnieuw. Terugzetten: Instellingen, Uit de map van het spel verplaatste bestanden.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} is verplaatst naar {1}. Start het spel opnieuw. Terugzetten: Instellingen, Uit de map van het spel verplaatste bestanden.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>De bestanden staan weer in de map van het spel.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>De map van het spel heeft nu geen extra bestanden: er is niets verplaatst.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} wordt door een ander programma gebruikt, of Windows staat verplaatsen niet toe: er is niets verplaatst. Sluit het spel en andere programma's en probeer het opnieuw.</value></data>

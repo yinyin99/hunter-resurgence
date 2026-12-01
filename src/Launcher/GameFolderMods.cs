@@ -42,7 +42,7 @@ public static class GameFolderMods
         for (var n = 2; Directory.Exists(to); n++) to = Path.Combine(root, stamp + "-" + n.ToString(CultureInfo.InvariantCulture));
         var done = new List<Entry>();
         // the list is written once every copy is checked, before an original is deleted: a backup never lacks it
-        var refused = Transfer(folder, names, to, _ => null, done, () => File.WriteAllBytes(Path.Combine(to, ListName), JsonSerializer.SerializeToUtf8Bytes(new Backup(folder, now, done), RunHistory.Json)));
+        var refused = Transfer(folder, names, to, _ => null, done, () => WriteList(Path.Combine(to, ListName), new Backup(folder, now, done)));
         if (refused is not null)
         {
             log?.LogWarning("The files were not moved out of the game folder: {Error} {File}", refused.Error, refused.File);
@@ -54,37 +54,83 @@ public static class GameFolderMods
         return new(true, Moved: new(now, to, [.. done.Select(e => e.Name)]));
     }
 
-    /// <summary>Moves the files of the newest backup (<see cref="Newest"/>) back into <paramref name="folder"/>, each with the SHA-256 of the list; then the empty backup and its list go. Nothing to put back is Ok with no backup.</summary>
+    // on the disk before an original is deleted, as the copies: a backup is never left without its list
+    static void WriteList(string path, Backup backup)
+    {
+        using var s = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        JsonSerializer.Serialize(s, backup, RunHistory.Json);
+        s.Flush(true);
+    }
+
+    /// <summary>
+    /// Moves the files of the newest backup (<see cref="Newest"/>) back into <paramref name="folder"/>, each with the SHA-256 of the list; then the empty backup and its list go. A file that is in the game folder already with the
+    /// list's size and SHA-256 is back (the launcher stopped between a move's copies and its deletes): its copy in the backup goes, it is not refused. Nothing to put back is Ok with no backup.
+    /// </summary>
     public static FileMove Restore(string folder, string root, ILogger? log)
     {
-        if (Read(root) is not { } newest) return new(true);
+        if (Read(root, folder) is not { } newest) return new(true);
         var (dir, backup) = newest;
+        var back = backup.Files.Where(f => IsBack(folder, f)).ToList();
         var done = new List<Entry>();
-        var refused = Transfer(dir, [.. backup.Files.Select(f => f.Name)], folder, name => backup.Files.First(f => f.Name == name).Sha256, done, () => { });
+        var refused = Transfer(dir, [.. backup.Files.Except(back).Select(f => f.Name)], folder, name => backup.Files.First(f => f.Name == name).Sha256, done, () => { });
         if (refused is not null)
         {
             log?.LogWarning("The moved files were not put back into the game folder: {Error} {File}", refused.Error, refused.File);
             return refused;
         }
         foreach (var e in done) log?.LogInformation("Put back into the game folder: {File}, {Size} bytes, SHA-256 {Sha256}, from {Folder}", e.Name, e.Size, e.Sha256, dir);
-        File.Delete(Path.Combine(dir, ListName));
-        try { Directory.Delete(dir); }
-        catch (IOException) { } // something else was put in it: it stays
-        return new(true, Moved: new(backup.At, dir, [.. done.Select(e => e.Name)]));
+        foreach (var e in back) log?.LogInformation("Already in the game folder with the same SHA-256: {File}, its copy in {Folder} goes", e.Name, dir);
+        try { Drop(dir, back); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // every file is back: the rest of the backup is dropped at the next read
+        return new(true, Moved: new(backup.At, dir, [.. backup.Files.Select(e => e.Name)]));
     }
 
-    /// <summary>The newest backup under <paramref name="root"/> whose list can be read; null when there is none.</summary>
-    public static MovedFiles? Newest(string root) => Read(root) is var (dir, b) ? new(b.At, dir, [.. b.Files.Select(f => f.Name)]) : null;
+    /// <summary>The newest backup under <paramref name="root"/> whose list can be read and whose files are not all back in <paramref name="folder"/> already (such a backup is dropped: see <see cref="Read"/>); null when there is none.</summary>
+    public static MovedFiles? Newest(string root, string? folder) => Read(root, folder) is var (dir, b) ? new(b.At, dir, [.. b.Files.Select(f => f.Name)]) : null;
 
-    static (string Dir, Backup List)? Read(string root)
+    /// <summary>
+    /// Whether the files of the game folder are judged against the clean list: the game's Steam build (<paramref name="build"/>, the manifest's) is the list's, or, unknown (a folder without a manifest), its exe is the list's build by its PE
+    /// time stamp (<see cref="CleanDlls.ExeStamp"/>). Another build's own DLLs are not in the list and must never read as a mod's.
+    /// </summary>
+    public static bool Judges(string exe, string? build)
+    {
+        if (build is not null) return CleanDlls.Judges(build);
+        try { return InstallChecks.ExeStamp(exe) == CleanDlls.ExeStamp; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>The newest backup under <paramref name="root"/> with a readable list. One whose every file is in <paramref name="folder"/> with the list's size and SHA-256 is back already: its list and copies are removed and the next one is read.</summary>
+    static (string Dir, Backup List)? Read(string root, string? folder)
     {
         if (!Directory.Exists(root)) return null;
         foreach (var dir in Directory.EnumerateDirectories(root).OrderDescending(StringComparer.Ordinal))
         {
-            try { if (JsonSerializer.Deserialize<Backup>(File.ReadAllBytes(Path.Combine(dir, ListName)), RunHistory.Json) is { Files.Count: > 0 } b) return (dir, b); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { } // a backup without a readable list is not one of ours
+            Backup? b;
+            try { b = JsonSerializer.Deserialize<Backup>(File.ReadAllBytes(Path.Combine(dir, ListName)), RunHistory.Json); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { continue; } // a backup without a readable list is not one of ours
+            if (b is not { Files.Count: > 0 }) continue;
+            if (folder is null || !b.Files.All(f => IsBack(folder, f))) return (dir, b);
+            try { Drop(dir, b.Files); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (dir, b); } // not removed: still offered, its restore drops it
         }
         return null;
+    }
+
+    /// <summary>Whether the file of <paramref name="entry"/> is in <paramref name="folder"/> with its size and SHA-256; a file that cannot be read is not.</summary>
+    static bool IsBack(string folder, Entry entry)
+    {
+        var path = Path.Combine(folder, entry.Name);
+        try { return File.Exists(path) && new FileInfo(path).Length == entry.Size && Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Removes the copies of <paramref name="back"/> (their files are in the game folder), then the list and the backup folder when nothing else is in it.</summary>
+    static void Drop(string dir, IEnumerable<Entry> back)
+    {
+        foreach (var e in back) File.Delete(Path.Combine(dir, e.Name));
+        File.Delete(Path.Combine(dir, ListName));
+        try { Directory.Delete(dir); }
+        catch (IOException) { } // something else was put in it: it stays
     }
 
     /// <summary>
@@ -118,6 +164,7 @@ public static class GameFolderMods
                     {
                         written.Add(path);
                         source.CopyTo(copy);
+                        copy.Flush(true); // on the disk, not only in the cache, before the original's delete
                     }
                     using (var check = File.OpenRead(path)) if (Convert.ToHexString(SHA256.HashData(check)) != sha) return new(false, "Mods.Failed", name);
                     File.SetLastWriteTimeUtc(path, File.GetLastWriteTimeUtc(source.Name));

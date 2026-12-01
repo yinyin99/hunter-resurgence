@@ -63,7 +63,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var http = env.Settings.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromMinutes(2)) : null;
         // Build runs off the UI thread (ProblemReporter.BuildAsync), so waiting for the checks is fine here
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
-            connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset, movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath))), env.Prefs, env.Save, http, cookie);
+            connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset,
+            movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null)), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -184,9 +185,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>The game folder the files are moved out of and back into: the folder of the game's exe.</summary>
     string? GameDir => install() is { } g ? Path.GetDirectoryName(g.ClientExe) : null;
 
-    public FileMove MoveModFiles() => movedFiles is null ? rest.MoveModFiles() : GameDir is { } dir ? Guard(() => GameFolderMods.Move(dir, movedFiles, DateTimeOffset.Now, log)) : new(false, "Mods.None");
+    // only a folder of the clean list's build (GameFolderMods.Judges): another build's own DLLs are never moved
+    public FileMove MoveModFiles() => movedFiles is null ? rest.MoveModFiles()
+        : install() is { } g && GameFolderMods.Judges(g.ClientExe, startBuild) ? Guard(() => GameFolderMods.Move(Path.GetDirectoryName(g.ClientExe)!, movedFiles, DateTimeOffset.Now, log)) : new(false, "Mods.None");
     public FileMove RestoreModFiles() => movedFiles is null ? rest.RestoreModFiles() : GameDir is { } dir ? Guard(() => GameFolderMods.Restore(dir, movedFiles, log)) : new(false, "Settings.NoFolder");
-    public MovedFiles? MovedFiles => movedFiles is null ? rest.MovedFiles : GameFolderMods.Newest(movedFiles);
+    public MovedFiles? MovedFiles => movedFiles is null ? rest.MovedFiles : GameFolderMods.Newest(movedFiles, GameDir);
 
     // a folder that cannot be listed or a backup folder that cannot be made: nothing was moved
     static FileMove Guard(Func<FileMove> move)
@@ -195,11 +198,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(false, "Mods.Failed"); }
     }
 
-    /// <summary>The files of the game folder a clean install does not have, for the exit dialog; null when there are none, the folder cannot be read or the start's game is of another build than the clean list's.</summary>
-    ModFiles? FindMods(string dir)
+    /// <summary>The files of the game folder a clean install does not have, for the exit dialog; null when there are none, the folder cannot be read or the game is not of the clean list's build (<see cref="GameFolderMods.Judges"/>).</summary>
+    ModFiles? FindMods(GameInstall g)
     {
-        if (!CleanDlls.Judges(startBuild)) return null;
-        try { return GameFolderMods.Find(dir); }
+        if (!GameFolderMods.Judges(g.ClientExe, startBuild)) return null;
+        try { return GameFolderMods.Find(Path.GetDirectoryName(g.ClientExe)!); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
@@ -515,7 +518,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 var early = !windowless && code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
                 var cause = windowless ? "nowindow" : code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
                 // #1253: an abort within a minute with files in the game folder that a clean install does not have (a mod's old copy of d3d9.dll aborts as the game creates its Direct3D device): they are named, whatever else is told
-                var mods = !windowless && code == StackBufferOverrun && elapsed < (modsWithin ?? ModsWithin) && dir is not null ? FindMods(dir) : null;
+                var mods = !windowless && code == StackBufferOverrun && elapsed < (modsWithin ?? ModsWithin) ? FindMods(g) : null;
                 if (mods is not null)
                 {
                     cause = "mods";

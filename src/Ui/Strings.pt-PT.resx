@@ -1663,10 +1663,12 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.NoWindow" xml:space="preserve"><value>O jogo não abriu nenhuma janela, por isso o launcher terminou-o. Atualize o controlador da placa gráfica, feche qualquer outra cópia do jogo e inicie de novo. Se voltar a acontecer, envie um relatório do problema.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>O jogo foi fechado enquanto iniciava a caçada. Isso pode demorar até 30 segundos enquanto o jogo procura o seu router, e a janela pode não responder. Inicie de novo e aguarde.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Estes ficheiros não fazem parte do jogo e podem impedir que ele inicie: {0}. Retire-os da pasta do jogo ou verifique os ficheiros do jogo no Steam.</value></data>
-  <data name="Exit.ModsD3d9" xml:space="preserve"><value>O d3d9.dll na pasta do jogo é uma cópia de um ficheiro gráfico do Windows. Em muitos PC faz o jogo fechar ao iniciar. Os outros ficheiros vieram com ele no mesmo mod e são movidos em conjunto.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>O d3d9.dll na pasta do jogo é uma cópia de um ficheiro gráfico do Windows. Em muitos PC faz o jogo fechar ao iniciar.</value></data>
+  <data name="Exit.ModsWith" xml:space="preserve"><value>Os outros ficheiros vieram com ele no mesmo mod e são movidos em conjunto.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Retirar da pasta</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Repor</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>{0} ficheiros foram movidos para {1}. Inicie o jogo de novo. Para os repor: Definições, Ficheiros retirados da pasta do jogo.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Estes ficheiros foram movidos para {1}: {0}. Inicie o jogo de novo. Para os repor: Definições, Ficheiros retirados da pasta do jogo.</value></data>
+  <data name="Mods.MovedOne" xml:space="preserve"><value>{0} foi movido para {1}. Inicie o jogo de novo. Para o repor: Definições, Ficheiros retirados da pasta do jogo.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Os ficheiros estão de volta na pasta do jogo.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>A pasta do jogo já não tem ficheiros a mais: nada foi movido.</value></data>
   <data name="Mods.Locked" xml:space="preserve"><value>{0} está a ser usado por outro programa, ou o Windows não permite movê-lo: nada foi movido. Feche o jogo e os outros programas e tente de novo.</value></data>
