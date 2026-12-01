@@ -14,7 +14,7 @@ public class MockWalletTests
         Assert.Equal((98, 2, 1), (state.Ems, state.EmsSpent, state.Bought(1227)));
         var row = (await wallet.EntriesAsync(false, 0))[0];
         Assert.Equal((2, 100, 98), (row.Amount, row.Before, row.After));
-        Assert.Equal(98, (await wallet.BalancesAsync()).Ems);
+        Assert.Equal(98, (await wallet.BalancesAsync())!.Ems);
     }
 
     [Fact]

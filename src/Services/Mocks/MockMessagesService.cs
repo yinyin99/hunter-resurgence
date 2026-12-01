@@ -14,6 +14,8 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
     readonly DateTime started = DateTime.UtcNow;
     bool onlyFriends, arrived;
 
+    public event Action? Changed;
+
     // a hunter who is not a conversation yet shows the same sample thread as the first two
     List<Message> Thread(string handle) => threads.TryGetValue(handle, out var t) ? t : threads[handle] = [.. Seed];
 
@@ -46,6 +48,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
     public Task MarkReadAsync(string handle)
     {
         Replace(handle, c => c with { Unread = false });
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 

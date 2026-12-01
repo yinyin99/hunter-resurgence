@@ -25,9 +25,14 @@ public class GooseCallTests
     internal sealed class Lines : ILogger
     {
         public List<string> Seen { get; } = [];
+        public List<LogLevel> Levels { get; } = [];  // the level of each line of Seen: the launcher's log drops anything below Information
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => Seen.Add(formatter(state, exception));
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            Levels.Add(logLevel);
+            Seen.Add(formatter(state, exception));
+        }
     }
 
     [Theory]
