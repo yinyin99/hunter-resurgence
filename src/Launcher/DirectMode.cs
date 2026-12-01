@@ -207,10 +207,11 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>
     /// Whether a direct session connected. Not connected needs evidence that the game tried. The game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) decides first: 200 is connected;
     /// the server's own answers, 401 (a launch token expired, unknown or banned) and 500 to 599 (the server is down or deploying), prove the direct connection works: unknown; another status (0: no reply) is not connected.
-    /// Without an answer line, the game's connect result read from its memory (<see cref="GameConnect"/>) with status 0 and an error is not connected; so are, within <see cref="Lasting"/>, the could-not-connect exit
-    /// (<see cref="CouldNotConnect"/>; the game's own connect and receive time-outs are 30 and 60 s) and the connect request without an answer, even when the read says 200: something on the PC (a security program that
-    /// scans HTTPS) can answer the game in the server's place with a reply it cannot use. Only then does a read of 200 count as connected (a long session whose answer line was lost). An exit of a game that could not start
-    /// (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line) is unknown (null): counted as connected, the exit's own cause decides what the player is told.
+    /// Without an answer line, the game's connect result read from its memory (<see cref="GameConnect"/>) with status 0 and an error is not connected; so is the could-not-connect exit (<see cref="CouldNotConnect"/>) of a session
+    /// under <see cref="Lasting"/> (the game's own connect and receive time-outs are 30 and 60 s), even when the read says 200: something on the PC (a security program that scans HTTPS) can answer the game in the server's
+    /// place with a reply it cannot use. Then a read of 200 is connected, also with a connect request without an answer (the game's threads can lose the answer line); without a read, that request is not connected in a
+    /// session under <see cref="Lasting"/>. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost)
+    /// is unknown (null): counted as connected, the exit's own cause decides what the player is told.
     /// </summary>
     public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran, ConnectResult? read = null) =>
         code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
@@ -218,14 +219,10 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
         : netlog is (true, { } s) ? new(false, $"netlog status {s}")
         : read is { Status: 0, Error: not 0 } r ? new(false, "game memory " + r.Text)
-        : code == CouldNotConnect && ran <= Lasting ? new(false, $"exit code {CouldNotConnect}" + Overruled(read))
-        : netlog is (true, null) && ran <= Lasting ? new(false, "netlog connect without answer" + Overruled(read))
+        : code == CouldNotConnect && ran <= Lasting ? new(false, $"exit code {CouldNotConnect}" + (read is { Status: 200 } ? " (game memory status 200)" : ""))
         : read is { Status: 200 } ? new(true, "game memory status 200")
-        : netlog is (true, null) ? new(null, "netlog connect without answer, over 5 minutes")
+        : netlog is (true, null) ? (ran <= Lasting ? new(false, "netlog connect without answer") : new(null, "netlog connect without answer, over 5 minutes"))
         : new(null, "none");
-
-    /// <summary>A read of 200 that the evidence before it overrules, named in it.</summary>
-    static string Overruled(ConnectResult? read) => read is { Status: 200 } ? " (game memory status 200)" : "";
 
     /// <summary>The exit of a game that never reached the network: Windows app control blocked it, a DLL or a DLL's function is missing, or Steam is missing.</summary>
     static bool StartUp(int code) => code is LauncherBridge.Blocked or LauncherBridge.DllNotFound or LauncherBridge.EntryPointNotFound or LauncherBridge.SteamMissing;
