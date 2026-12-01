@@ -1662,6 +1662,18 @@
   <data name="Exit.Graphics" xml:space="preserve"><value>Игре не удалось подготовить графику (Direct3D 9). Обновите драйвер видеокарты и убедитесь, что игра запускается на основном дисплее. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Игра не открыла окно, поэтому лаунчер её закрыл. Обновите драйвер видеокарты, закройте другие копии игры и запустите её снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Игра была закрыта во время начала охоты. Это может занять до 30 секунд, пока игра ищет ваш роутер, и её окно может не отвечать. Запустите игру снова и подождите.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Игра вылетела из-за файлов модов в её папке: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Убрать их</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Вернуть их</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Проверить в Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Перенесено. Вернуть их можно в Настройках.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Файлы возвращены.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Нет файлов модов для переноса.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} используется. Закройте программу, которая его использует, и попробуйте снова.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} уже есть в папке игры.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Не удалось перенести файлы.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Вернуть убранные файлы</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Вернуть {0}?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>

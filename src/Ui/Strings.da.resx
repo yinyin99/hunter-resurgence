@@ -1662,6 +1662,18 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sætte sin grafik op (Direct3D 9). Opdater din grafikdriver, og sørg for, at spillet kører på din hovedskærm. Hvis det sker igen, så send en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spillet åbnede ikke et vindue, så launcheren afsluttede det. Opdater din grafikdriver, luk eventuelle andre kopier af spillet, og start igen. Hvis det sker igen, så send en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spillet blev lukket, mens jagten startede. Det kan tage op til 30 sekunder, mens spillet leder efter din router, og vinduet svarer måske ikke. Start igen og vent.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Spillet gik ned på grund af mod-filer i dets mappe: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Flyt dem</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Læg dem tilbage</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Bekræft i Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Flyttet. Du kan lægge dem tilbage i Indstillinger.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Filerne er tilbage.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Ingen mod-filer at flytte.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} er i brug. Luk programmet, der bruger den, og prøv igen.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} ligger allerede i spillets mappe.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Filerne kunne ikke flyttes.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Læg flyttede filer tilbage</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Læg {0} tilbage?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spilmappen har ingen komponenter at installere: bekræft spillets filer i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Færdig</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>

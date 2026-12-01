@@ -65,4 +65,23 @@ public sealed class SettingsMenuTests : UiContext
         Services.GetRequiredService<HostMode>().Launcher = true;
         Assert.Empty(Render<SettingsMenu>().FindAll("#game-folder"));
     }
+
+    // #1253: "Files moved out of the game folder" only while a backup is there; it asks, then puts the files back
+    [Fact]
+    public void MovedFilesAreOfferedBackOnlyWhileTheyAreOut()
+    {
+        var bridge = new Resurgence.Services.Mocks.MockLauncherBridge(Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance, "mods:moved");
+        Services.AddSingleton<ILauncherBridge>(bridge);
+        Services.GetRequiredService<HostMode>().Launcher = true;
+        var modal = Services.GetRequiredService<ModalService>();
+
+        var cut = Render<SettingsMenu>();
+        cut.Find("#moved-files").Click();
+        Assert.Equal("Put back d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi?", modal.Parameters!["Text"]);
+        cut.InvokeAsync(() => { ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(true); modal.Close(); }); // as the Yes button does
+
+        cut.WaitForAssertion(() => Assert.Equal("The files are back.", modal.Parameters!["Text"]));
+        Assert.Null(bridge.MovedFiles);
+        Assert.Empty(Render<SettingsMenu>().FindAll("#moved-files"));
+    }
 }

@@ -234,6 +234,73 @@ public sealed class GameExitTests : UiContext
         Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
     }
 
+    // #1253: an abort with a mod's files in the game folder names them (d3d9.dll first, at most 5), offers to move them aside and to put them back, and Steam's verify
+    static GameExit Mods(bool early, string[] extra, params string[] changed) => new(unchecked((int)3221226505), early ? 11 : 35, "steam", early, "mods", Mods: new(extra, changed));
+    static readonly string[] ModPack = ["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"];
+
+    [Fact]
+    public void AnAbortWithAModsFilesNamesThemAndMovesThemAsideAndBack()
+    {
+        Use(null);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack, "steam_api.dll")));
+        Assert.Equal("The game crashed because of mod files in its folder: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi, ….", cut.Find(".message").TextContent);
+        Assert.Empty(cut.FindAll(".how")); // one sentence, nothing more
+        Assert.Equal(["Move them", "Verify in Steam", "OK"], cut.FindAll(".actions .btn").Select(b => b.TextContent));
+        Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Equal("exit-move", cut.Find(".btn-primary").Id);
+
+        cut.Find("#exit-move").Click();
+        Assert.Contains("move mod files", log.Seen);
+        Assert.Equal("Moved. You can put them back in Settings.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal(["exit-restore", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+
+        cut.Find("#exit-restore").Click();
+        Assert.Equal("The files are back.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+
+        cut.Find("#exit-verify").Click();
+        Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
+    }
+
+    // d3d9.dll alone: the same one sentence with its name, and the same line after the move
+    [Fact]
+    public void D3d9AloneIsNamedAndMovedWithTheSameShortTexts()
+    {
+        Use("exit:modsone");
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ["d3d9.dll"])));
+        Assert.Equal("The game crashed because of mod files in its folder: d3d9.dll.", cut.Find(".message").TextContent);
+        Assert.Empty(cut.FindAll(".how"));
+        cut.Find("#exit-move").Click();
+        Assert.Equal("Moved. You can put them back in Settings.", cut.Find("#exit-moved").TextContent);
+    }
+
+    [Fact]
+    public void AFileInUseRefusesTheMoveWithItsName()
+    {
+        Use("exit:modslocked");
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack)));
+        cut.Find("#exit-move").Click();
+        Assert.Equal("d3d9.dll is in use. Close the program using it and try again.", cut.Find("#exit-error").TextContent);
+        Assert.Empty(cut.FindAll("#exit-moved"));
+        Assert.Single(cut.FindAll("#exit-move"));
+    }
+
+    [Fact]
+    public void ALateAbortOpensTheDialogAndAChangedGameDllAloneIsOnlyVerified()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        var late = Mods(false, [], "steam_api.dll");
+        modal.GameEnded(late);
+        Assert.Equal(typeof(GameExitDialog), modal.Type); // after the early window too
+
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, late));
+        Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
+        Assert.Equal("The game crashed because of mod files in its folder: steam_api.dll.", cut.Find(".message").TextContent);
+        Assert.Equal(["exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id)); // a changed game DLL is never moved
+        Assert.Equal("exit-verify", cut.Find(".btn-primary").Id);
+    }
+
     [Fact]
     public void ClosedBlamesTheClockOnlyWhenItIsOffAndSaysByHowMuch()
     {

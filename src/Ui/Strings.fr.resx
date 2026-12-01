@@ -1662,6 +1662,18 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Exit.Graphics" xml:space="preserve"><value>Le jeu n'a pas pu initialiser ses graphismes (Direct3D 9). Mettez à jour votre pilote graphique et vérifiez que le jeu s'exécute sur votre écran principal. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Le jeu n'a ouvert aucune fenêtre, le lanceur l'a donc fermé. Mettez à jour votre pilote graphique, fermez toute autre copie du jeu et relancez-le. Si cela se reproduit, envoyez un rapport de problème.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Le jeu a été fermé pendant le démarrage de la chasse. Cela peut prendre jusqu'à 30 secondes pendant que le jeu cherche votre routeur, et sa fenêtre peut ne pas répondre. Relancez et patientez.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Le jeu a planté à cause de fichiers de mods dans son dossier : {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Les déplacer</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Les remettre</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Vérifier dans Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Déplacés. Vous pouvez les remettre dans les Paramètres.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Les fichiers sont revenus.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Aucun fichier de mod à déplacer.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} est utilisé. Fermez le programme qui l'utilise et réessayez.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} est déjà dans le dossier du jeu.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Les fichiers n'ont pas pu être déplacés.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Remettre les fichiers déplacés</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Remettre {0} ?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>

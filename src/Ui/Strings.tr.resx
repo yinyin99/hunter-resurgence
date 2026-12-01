@@ -1662,6 +1662,18 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Exit.Graphics" xml:space="preserve"><value>Oyun grafiklerini (Direct3D 9) hazırlayamadı. Ekran kartı sürücünüzü güncelleyin ve oyunun ana ekranınızda çalıştığından emin olun. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Oyun bir pencere açmadı, bu yüzden başlatıcı onu kapattı. Ekran kartı sürücünüzü güncelleyin, oyunun diğer kopyalarını kapatın ve yeniden başlatın. Yine olursa bir sorun raporu gönderin.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Oyun, av başlarken kapatıldı. Oyun yönlendiricinizi ararken bu 30 saniyeye kadar sürebilir ve penceresi yanıt vermeyebilir. Yeniden başlatın ve bekleyin.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Oyun, klasöründeki mod dosyaları yüzünden çöktü: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Taşı</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Geri koy</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Steam'de doğrula</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Taşındı. Ayarlar'dan geri koyabilirsiniz.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Dosyalar geri geldi.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Taşınacak mod dosyası yok.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} kullanımda. Onu kullanan programı kapatıp yeniden deneyin.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} zaten oyun klasöründe.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Dosyalar taşınamadı.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Taşınan dosyaları geri koy</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} geri konsun mu?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Oyun klasöründe yüklenecek bileşen yok: oyunu Steam'de doğrulayın.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>

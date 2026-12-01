@@ -128,7 +128,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     public event Action? StartStateChanged;
     public string? LastStartMode { get; private set; }
     public string? StartNote { get; private set; }
-    /// <summary>No game runs here: after the old five seconds a normal hunt; "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|router|crash|session|connect|launch|running|settings|graphics" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned).</summary>
+    /// <summary>No game runs here: after the old five seconds a normal hunt; "exit:steam|blocked|runtime|noruntime|dll|closed|clock|display|router|crash|session|connect|launch|running|settings|graphics|mods|modsone|modslocked" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "display": a closed-right-away exit after a start where the display check warned; "mods": an abort with a mod's five files in the game folder, "modsone": with d3d9.dll alone, "modslocked": the five, and their move is refused for a file in use).</summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
         var cause = mock is { } m && m.StartsWith("exit:") ? m[5..] : null;
@@ -141,10 +141,30 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         await Task.Delay(1500);
         var code = cause switch { "steam" => 16010, "blocked" => unchecked((int)3236495362), "runtime" or "noruntime" => unchecked((int)3221225781), "closed" or "clock" or "display" or "router" => 0, "dll" => unchecked((int)3221225785), "session" => 16001, "connect" => 16002, "launch" => 16004, "running" => 16007, "settings" => 16008, "graphics" => 16009, _ => unchecked((int)3221226505) };
         LastRun = new(DateTimeOffset.Now.AddSeconds(-4), TimeSpan.FromSeconds(4), code, cause != "steam", LastStartMode ?? "steam");
-        return new(code, 4, LastStartMode ?? "steam", true, cause == "noruntime" ? "runtime" : cause is "clock" or "display" or "router" ? "closed" : cause, cause == "clock" ? TimeSpan.FromHours(3) : null,
-            cause == "display" ? new InstallCheck("display", "warn", "Check.Display.Mode", new Dictionary<string, string> { ["mode"] = "1366x768 60 Hz" }, "fix-display") : null, Router: cause == "router");
+        return new(code, 4, LastStartMode ?? "steam", true, cause == "noruntime" ? "runtime" : cause is "clock" or "display" or "router" ? "closed" : cause is "modslocked" or "modsone" ? "mods" : cause, cause == "clock" ? TimeSpan.FromHours(3) : null,
+            cause == "display" ? new InstallCheck("display", "warn", "Check.Display.Mode", new Dictionary<string, string> { ["mode"] = "1366x768 60 Hz" }, "fix-display") : null, Router: cause == "router",
+            Mods: cause is "mods" or "modslocked" or "modsone" ? new(ModFilesHere, []) : null);
     }
     public Result RunGameRuntimes() { log.LogInformation("run game runtimes"); return mock == "exit:noruntime" ? Result.Fail("Launch.NoRuntimes") : Result.Success; }
+
+    // files moved out of the game folder (#1253): "exit:mods" moves the mod's five files, "mods:moved" starts with them moved (Settings offers them back)
+    static readonly string[] ModPack = ["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"];
+    string[] ModFilesHere => mock == "exit:modsone" ? ["d3d9.dll"] : ModPack;
+    public MovedFiles? MovedFiles { get; private set; } = mock == "mods:moved" ? new(new DateTimeOffset(2026, 12, 1, 18, 4, 0, TimeSpan.Zero), @"C:\Users\Hunter\AppData\Roaming\hunter-resurgence\moved-files\2026-12-01_18-04-00", ModPack) : null;
+    public FileMove MoveModFiles()
+    {
+        log.LogInformation("move mod files");
+        if (mock == "exit:modslocked") return new(false, "Mods.Locked", "d3d9.dll");
+        MovedFiles = new(DateTimeOffset.Now, @$"C:\Users\Hunter\AppData\Roaming\hunter-resurgence\moved-files\{DateTimeOffset.Now:yyyy-MM-dd_HH-mm-ss}", ModFilesHere);
+        return new(true, Moved: MovedFiles);
+    }
+    public FileMove RestoreModFiles()
+    {
+        log.LogInformation("restore mod files");
+        var back = MovedFiles;
+        MovedFiles = null;
+        return new(true, Moved: back);
+    }
     public void ToggleDevTools() => log.LogInformation("toggle dev tools");
     public void RestartLauncher() => log.LogInformation("restart launcher");
     public Result FixDisplay() { log.LogInformation("fix display"); check = null; return Result.Success; }

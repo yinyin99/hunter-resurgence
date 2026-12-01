@@ -1662,6 +1662,18 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.Graphics" xml:space="preserve"><value>O jogo não conseguiu preparar seus gráficos (Direct3D 9). Atualize o driver da placa de vídeo e confirme que o jogo roda na tela principal. Se acontecer de novo, envie um relatório do problema.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>O jogo não abriu nenhuma janela, então o launcher o encerrou. Atualize o driver da placa de vídeo, feche qualquer outra cópia do jogo e inicie de novo. Se acontecer de novo, envie um relatório do problema.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>O jogo foi fechado enquanto iniciava a caçada. Isso pode levar até 30 segundos enquanto o jogo procura o seu roteador, e a janela pode não responder. Inicie de novo e aguarde.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>O jogo travou por causa de arquivos de mods na pasta dele: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Movê-los</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Colocar de volta</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Verificar no Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Movidos. Você pode colocá-los de volta em Configurações.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Os arquivos voltaram.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Nenhum arquivo de mod para mover.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} está em uso. Feche o programa que o usa e tente de novo.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} já está na pasta do jogo.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Não foi possível mover os arquivos.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Colocar de volta os arquivos movidos</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Colocar de volta {0}?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo na Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>

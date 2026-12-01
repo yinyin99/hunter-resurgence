@@ -11,9 +11,10 @@
         <h2 id="exit-title">@L[Exit.Early ? "Exit.Title" : "Exit.Crash"]</h2>
     </header>
     <section>
-        @if (Exit.Early || Exit.Router || Exit.Cause is not null && Exit.Direct is null) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : L[message].Value)</p> }
+        @if (Exit.Early || Exit.Router || Exit.Cause is not null && Exit.Direct is null) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : Exit.Mods is { } mods ? L["Exit.Mods", Names(mods)].Value : L[message].Value)</p> }
         @if (how is not null) { <p class="how">@how</p> }
         @if (error is not null) { <p class="how" id="exit-error" role="alert">@error</p> }
+        @if (moveLine is not null) { <p class="how" id="exit-moved" role="status">@moveLine</p> }
         @if (sendLine is not null) { <p class="how" id="exit-sent" role="status">@sendLine</p> }
     </section>
     <div class="actions">
@@ -29,6 +30,14 @@
                 break;
             case "runtime":
                 <button class="btn btn-primary" id="exit-runtimes" @onclick="RunRuntimes">@L["Exit.RunRuntimes"]</button>
+                break;
+            case "mods": // #1253: the files of a mod are moved aside together (never a changed game DLL), and back; Steam's verify puts a changed game DLL right
+                @if (Exit.Mods?.Extra.Count > 0)
+                {
+                    @if (moved is null) { <button class="btn btn-primary" id="exit-move" @onclick="Move">@L["Exit.MoveMods"]</button> }
+                    else { <button class="btn btn-primary" id="exit-restore" @onclick="Restore">@L["Exit.RestoreMods"]</button> }
+                }
+                <button class="btn @(Exit.Mods?.Extra.Count > 0 ? null : "btn-primary")" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Mods.Verify"]</button>
                 break;
             case "dll":
                 <button class="btn btn-primary" id="exit-verify" @onclick="@(() => Bridge.OpenExternal("steam://validate/{steam_app_id}"))">@L["Exit.Verify"]</button>
@@ -53,8 +62,10 @@
 @code {
     [Parameter, EditorRequired] public GameExit Exit { get; set; } = null!;
 
-    string? error, sendLine;
+    string? error, sendLine, moveLine;
     bool disposed;
+    /// <summary>The backup the files were just moved to; null before a move and after "Put them back".</summary>
+    MovedFiles? moved;
 
     string icon => Exit.Router ? "triangle-exclamation" : Exit.Cause switch { "blocked" => "shield-halved", "runtime" => "download", "closed" => Exit.ClockAhead is null ? "bug" : "clock", "crash" => "bug", _ => "triangle-exclamation" };
     string message => Exit.Router ? "Exit.Router" : Exit.Cause switch { "steam" => "Exit.Steam", "blocked" => "Exit.Blocked", "runtime" => "Exit.Runtime", "dll" => "Exit.Dll", "closed" => "Exit.Closed", "session" => "Exit.Session", "connect" => "Exit.Connect", "launch" => "Exit.Launch", "running" => "Exit.Running", "settings" => "Exit.Settings", "graphics" => "Exit.Graphics", "nowindow" => "Exit.NoWindow", _ => "Exit.Crash" };
@@ -67,6 +78,31 @@
         "closed" => L["Exit.ClosedReport"].Value,
         _ => null,
     });
+
+    // the extra files first (d3d9.dll leads them), then the changed ones; at most 5, as the install check
+    static string Names(ModFiles mods)
+    {
+        var all = mods.Extra.Concat(mods.Changed).ToList();
+        return string.Join(", ", all.Take(5)) + (all.Count > 5 ? ", …" : "");
+    }
+
+    void Move()
+    {
+        var r = Bridge.MoveModFiles();
+        error = r.Ok ? null : L[r.Error!, r.File ?? ""].Value;
+        if (!r.Ok) return;
+        moved = r.Moved;
+        moveLine = L["Mods.Moved"].Value;
+    }
+
+    void Restore()
+    {
+        var r = Bridge.RestoreModFiles();
+        error = r.Ok ? null : L[r.Error!, r.File ?? ""].Value;
+        if (!r.Ok) return;
+        moved = null;
+        moveLine = L["Mods.Restored"].Value;
+    }
 
     // a late exit used to open "Done hunting for now?", which sends the failed start's report by itself when the player agreed to that: this dialog does the same
     protected override void OnInitialized()

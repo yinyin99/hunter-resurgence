@@ -1662,6 +1662,18 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Exit.Graphics" xml:space="preserve"><value>Het spel kon zijn graphics (Direct3D 9) niet instellen. Werk je grafische stuurprogramma bij en controleer of het spel op je hoofdscherm draait. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Het spel opende geen venster, dus de launcher heeft het afgesloten. Werk je grafische stuurprogramma bij, sluit eventuele andere kopieën van het spel en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Het spel is gesloten terwijl de jacht startte. Dat kan tot 30 seconden duren terwijl het spel naar je router zoekt, en het venster reageert mogelijk niet. Start opnieuw en wacht.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Het spel is gecrasht door modbestanden in de map: {0}.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Verplaatsen</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Terugzetten</value></data>
+  <data name="Mods.Verify" xml:space="preserve"><value>Controleren in Steam</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Verplaatst. Je kunt ze terugzetten in Instellingen.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>De bestanden zijn terug.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Geen modbestanden om te verplaatsen.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} is in gebruik. Sluit het programma dat het gebruikt en probeer het opnieuw.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} staat al in de map van het spel.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>De bestanden konden niet worden verplaatst.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Verplaatste bestanden terugzetten</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} terugzetten?</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>

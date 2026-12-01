@@ -67,8 +67,24 @@ public class ProblemReportTests
     static readonly Dictionary<string, (long, string)> CleanTable = new() { ["steam_api.dll"] = (5, Convert.ToHexString(SHA256.HashData("steam"u8))) };
 
     static Diagnostics Direct(TempDir temp, GameInstall install, Func<IReadOnlyList<GameRun>>? runs = null, Func<string, IEnumerable<string>>? popups = null, Func<IReadOnlyList<InstallCheck>>? checks = null,
-        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null) =>
-        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable);
+        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null) =>
+        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles);
+
+    // #1253: support sees when the launcher moved files out of the game folder and they are not back
+    [Fact]
+    public void TheReportHasOneLineForFilesMovedOutOfTheGameFolder()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var root = Path.Combine(temp.Path, "moved-files");
+        Files.Write(Path.Combine(g.Folder, "d3d9.dll"), "old copy");
+        Files.Write(Path.Combine(g.Folder, "thpatch.asi"), "mod");
+        Assert.DoesNotContain("Files moved out", Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root, g.Folder)).Build("manual").Path)["system.txt"]);
+
+        Assert.True(GameFolderMods.Move(g.Folder, root, new DateTimeOffset(2026, 12, 1, 18, 4, 0, TimeSpan.Zero), null, CleanTable).Ok);
+        var system = Read(Direct(temp, g.Install, movedFiles: () => GameFolderMods.Newest(root, g.Folder)).Build("manual").Path)["system.txt"];
+        Assert.Single(system.Split('\n'), l => l.StartsWith("Files moved out of the game folder by the launcher on 2026-12-01 18:04 +00:00, not put back: d3d9.dll, thpatch.asi"));
+    }
 
     [Fact]
     public void TheReportListsEveryExtraOrChangedDllWithItsSizeAndVersionElseSaysAsInstalled()
