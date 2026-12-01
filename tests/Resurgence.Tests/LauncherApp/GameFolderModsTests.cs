@@ -78,6 +78,12 @@ public sealed class GameFolderModsTests : IDisposable
         Assert.False(Directory.Exists(moved.Moved.Folder)); // the empty backup and its list go
         Assert.Null(GameFolderMods.Newest(Root, Game));
         Assert.Equal(3, lines.Seen.Count(l => l.StartsWith("Put back into the game folder: ")));
+
+        // every line reaches the launcher's log and the problem report: the log's scrub removes a line with a whole SHA-256 as a possible credential, so only its first 12 digits are logged
+        var moves = lines.Seen.Where(l => l.StartsWith("Moved out of the game folder: ") || l.StartsWith("Put back into the game folder: ")).ToList();
+        Assert.Equal(6, moves.Count);
+        Assert.All(moves, l => Assert.StartsWith(l[..(l.IndexOf("…, ") + 1)], Diagnostics.Scrub(l))); // not removed: name, size and hash start kept; only the user name in the folder may change
+        Assert.Contains(moves, l => l.StartsWith($"Moved out of the game folder: d3d9.dll, 4104 bytes, SHA-256 {before["d3d9.dll"][..12]}…, to "));
     }
 
     [Fact]

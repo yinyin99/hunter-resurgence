@@ -50,9 +50,12 @@ public static class GameFolderMods
             if (done.Count == 0 && Directory.Exists(to)) Directory.Delete(to, true);
             return refused;
         }
-        foreach (var e in done) log?.LogInformation("Moved out of the game folder: {File}, {Size} bytes, SHA-256 {Sha256}, to {Folder}", e.Name, e.Size, e.Sha256, to);
+        foreach (var e in done) log?.LogInformation("Moved out of the game folder: {File}, {Size} bytes, SHA-256 {Sha256}…, to {Folder}", e.Name, e.Size, Short(e.Sha256), to);
         return new(true, Moved: new(now, to, [.. done.Select(e => e.Name)]));
     }
+
+    /// <summary>The first 12 hexadecimal digits of a SHA-256, for the log: the whole hash reads as a credential to the log's scrub (<see cref="Diagnostics.Scrub(string)"/>), which would remove the line; the full one is in the backup's list.</summary>
+    internal static string Short(string sha256) => sha256[..12];
 
     // on the disk before an original is deleted, as the copies: a backup is never left without its list
     static void WriteList(string path, Backup backup)
@@ -78,7 +81,7 @@ public static class GameFolderMods
             log?.LogWarning("The moved files were not put back into the game folder: {Error} {File}", refused.Error, refused.File);
             return refused;
         }
-        foreach (var e in done) log?.LogInformation("Put back into the game folder: {File}, {Size} bytes, SHA-256 {Sha256}, from {Folder}", e.Name, e.Size, e.Sha256, dir);
+        foreach (var e in done) log?.LogInformation("Put back into the game folder: {File}, {Size} bytes, SHA-256 {Sha256}…, from {Folder}", e.Name, e.Size, Short(e.Sha256), dir);
         foreach (var e in back) log?.LogInformation("Already in the game folder with the same SHA-256: {File}, its copy in {Folder} goes", e.Name, dir);
         try { Drop(dir, back); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // every file is back: the rest of the backup is dropped at the next read
