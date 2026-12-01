@@ -642,7 +642,8 @@ public sealed class LiveSiteTests : UiContext
         Services.AddSingleton<IFriendsService>(FriendsOf(server));
         Live(true);
         var cut = Render<StatusBar>(p => p.Add(b => b.Session, new Session("Fox", 5)));
-        cut.WaitForAssertion(() => Assert.Equal("2", cut.Find("button.friends .count").TextContent));
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("button.friends .dot")));
+        Assert.Contains("2", cut.Find("button.friends").GetAttribute("aria-label"));
         cut.Find("button.friends").Click();
         cut.WaitForAssertion(() => Assert.Equal(["Oak", "Birch", "Elm"], cut.FindAll("#friends .handle").Select(e => e.TextContent)));
         Assert.Empty(cut.FindAll("#friends a[href^='/new-message']"));
@@ -653,15 +654,19 @@ public sealed class LiveSiteTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(["/account/friends/add?handle=Oak", "/account/friends/remove?handle=Oak"], server.Posts));
     }
 
-    /// <summary>Answers the signed-in player's conversations and the thread of one.</summary>
+    /// <summary>Answers the signed-in player's conversations and the thread of one; Fern's is unread until the page posts that it was opened, as the server does.</summary>
     sealed class MessagesServer : HttpMessageHandler
     {
+        bool read;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var body = request.RequestUri!.AbsolutePath switch
             {
-                "/account/messages" => """{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":true},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}]}""",
+                "/account/messages" => $$"""{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":{{(read ? "false" : "true")}}},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}]}""",
                 "/account/messages/thread" when request.RequestUri.Query == "?handle=Fern" => """{"messages":[{"mine":false,"content":"see you","ts":1700000200},{"mine":true,"content":"where?","ts":1700000150}]}""",
+                "/account/messages/read" when request.Method == HttpMethod.Post && request.Headers.Contains("X-Requested-With")
+                    && request.Content!.ReadAsStringAsync(ct).Result == "handle=Fern" && (read = true) => """{"status":"ok"}""",
                 _ => """{"messages":[]}""",
             };
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") });
@@ -679,5 +684,21 @@ public sealed class LiveSiteTests : UiContext
         Assert.Equal(["see you", "where?"], cut.FindAll("div.thread .msg p").Select(e => e.TextContent));
         Assert.Equal(1, cut.FindAll("div.thread div.me").Count);
         Assert.Empty(cut.FindAll("textarea, #sendMessage, a[href='/new-message'], #receive-private-messages"));  // nothing is sent
+    }
+
+    // opening a conversation in the launcher or on the website marks it read on the server: the status bar's dot goes at once, not at its next read
+    [Fact]
+    public void OpeningAnUnreadConversationClearsTheStatusBarsDot()
+    {
+        Services.AddSingleton<IMessagesService>(new ServerMessagesService(new HttpClient(new MessagesServer()) { BaseAddress = new Uri("http://server.test") },
+            new ServerCookie { Value = "abc" }, NullLogger<ServerMessagesService>.Instance));
+        Live(true);
+        var bar = Render<StatusBar>(p => p.Add(b => b.Session, new Session("Fox", 5)));
+        bar.WaitForAssertion(() => Assert.Single(bar.FindAll("a[href='/messages'] .dot")));
+
+        var page = Render<Messages>(p => p.Add(m => m.Handle, "Fern"));
+
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("aside .dot")));
+        bar.WaitForAssertion(() => Assert.Empty(bar.FindAll("a[href='/messages'] .dot")));
     }
 }

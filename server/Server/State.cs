@@ -1557,24 +1557,27 @@ public sealed partial class State
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
     /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar}]}`, the notice sender's first, then the restored ones as saved; `avatar` is the partner's
-    /// (<see cref="AvatarUrl"/>, on `site`) when they have an account here, else null.</summary>
+    /// (<see cref="AvatarUrl"/>, on `site`) when they have an account here, else null. Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
+    /// conversation saved unread can never be marked read, so it is sent as read.</summary>
     public JsonObject WebConversations(long account, string site) =>
         new()
         {
             ["conversations"] = new JsonArray([.. Conversations(account).Select(c => (JsonNode?)new JsonObject
         {
-            ["handle"] = Plain(c?["handle"]), ["preview"] = Plain(c?["preview"]), ["ts"] = Time(c?["ts"]), ["unread"] = !Py.Truthy(c?["read"]),
+            ["handle"] = Plain(c?["handle"]), ["preview"] = Plain(c?["preview"]), ["ts"] = Time(c?["ts"]),
+            ["unread"] = Py.IsNum(c?["user_id"]) && Py.L(c?["user_id"]) == SYSTEM_SENDER && !Py.Truthy(c?["read"]),
             ["avatar"] = long.TryParse(Plain(c?["user_id"]), out var partner) && PublicAccount(partner) is { } other ? AvatarUrl(other, site) : null,
         })])
         };
 
-    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; null for a handle that is no conversation.
+    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
+    /// thread read, as the game's read does (a restored one stays as saved). Null for a handle that is no conversation.
     /// A message is the player's own when its author's user id is not the partner's.</summary>
-    public JsonObject? WebThread(long account, string handle)
+    public JsonObject? WebThread(long account, string handle, bool markRead = false)
     {
         if (Conversations(account).FirstOrDefault(c => string.Equals(Plain(c?["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
         var partner = Plain(c["user_id"]);
-        var messages = (ThreadOf(account, partner, false) as JsonObject)?["messages"] as JsonArray ?? [];
+        var messages = (ThreadOf(account, partner, markRead) as JsonObject)?["messages"] as JsonArray ?? [];
         return new()
         {
             ["messages"] = new JsonArray([.. messages.Select(m => (JsonNode?)new JsonObject

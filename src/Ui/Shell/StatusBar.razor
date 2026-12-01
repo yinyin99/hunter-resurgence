@@ -19,10 +19,10 @@
         @if (!Minimal)
         {
             <div class="left">
-                @* the friends are the account's on the server too *@
-                <button class="section friends" popovertarget="friends" data-tip="@FriendsTip" aria-label="@FriendsTip" @onclick="() => friendsKey++"><Icon Name="user" />@if (requests > 0) { <span class="count">@requests</span> }</button>
-                @* the messages are the account's too, read only: no unread count, which the website cannot clear *@
-                <a class="section" href="/messages" data-tip="@MessagesTip" aria-label="@MessagesTip"><Icon Name="envelope" />@if (unread > 0) { <span class="count">@unread</span> }</a>
+                @* the friends are the account's on the server too; a dot when a received request waits (the number is in the tooltip and the label) *@
+                <button class="section friends" popovertarget="friends" data-tip="@FriendsTip" aria-label="@FriendsTip" @onclick="() => friendsKey++"><Icon Name="user" />@if (requests > 0) { <span class="dot"></span> }</button>
+                @* the messages are the account's too: a dot while one is unread, gone once its conversation is opened *@
+                <a class="section" href="/messages" data-tip="@MessagesTip" aria-label="@MessagesTip"><Icon Name="envelope" />@if (unread > 0) { <span class="dot"></span> }</a>
                 @* the wallet is the account's on the live site too *@
                 <a class="section wallet-icon" href="/wallet" data-tip="@L["Tip.Wallet"]" aria-label="@L["Tip.Wallet"]"><Icon Name="credit-card" /></a>
                 @* a signed-out visitor has no balances: none shown; a balance that could not be read is "?" until a read succeeds, never a false 0 *@
@@ -104,9 +104,11 @@
     {
         balances = await Wallet.BalancesAsync() ?? balances;  // a failed read keeps the last known balances
         requests = (await Friends.RequestsAsync()).Count;
-        if (Mode.Live) return;  // read only: an unread conversation could never be marked read
         unread = (await Messages.ConversationsAsync()).Count(c => c.Unread);
     }
+
+    // a conversation opened on the messages page was marked read: the dot goes at once, not at the next poll
+    void Read() => _ = InvokeAsync(async () => { unread = (await Messages.ConversationsAsync()).Count(c => c.Unread); StateHasChanged(); });
 
     // another avatar in the settings shows here at once
     void Picked() => _ = InvokeAsync(async () => { avatar = (await Account.AccountAsync()).Avatar; StateHasChanged(); });
@@ -123,6 +125,7 @@
     {
         if (Minimal) return;
         Account.Changed += Picked;
+        Messages.Changed += Read;
         // a purchase's dialog closes after it: the balances show the new amounts at once, not at the next poll
         Modal.Changed += modalChanged = () => _ = InvokeAsync(async () => { balances = await Wallet.BalancesAsync() ?? balances; StateHasChanged(); });
         if (!Mode.Live) avatar = (await Account.AccountAsync()).Avatar;  // the account's is the mock's
@@ -144,6 +147,7 @@
     public void Dispose()
     {
         Account.Changed -= Picked;
+        Messages.Changed -= Read;
         Modal.Changed -= modalChanged;
         stop.Cancel();
     }
