@@ -222,6 +222,65 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         Assert.Equal(404, (await Send(community, "GET", "web.test", "/hunters/nobody/trophies", null)).Status);
     }
 
+    /// <summary>A restored account (its profile row names the handle the backup had) renamed by an operator: every page and reply names the account's current handle (#1243).</summary>
+    [Fact]
+    public async Task TestARenamedAccountsPagesAnswerUnderTheNewHandle()
+    {
+        using (var con = state.Store.Open(8))
+        {
+            con.Begin();
+            PlayerRows.SetProfile(con, O("""{"id": 8, "handle": "Oldie", "hostname": "oldie", "hunterscore": 7, "avatar": "x"}"""));
+            con.Commit();
+        }
+        async Task<(int Status, JsonNode? Body)> Page(string handle, string tail = "")
+        {
+            var r = await Send(community, "GET", "web.test", $"/hunters/{handle}{tail}", null);
+            return (r.Status, r.Status == 200 ? JsonNode.Parse(r.Body) : null);
+        }
+        Assert.Equal("second", (string?)(await Page("second")).Body!["handle"]);  // the account's handle, not the stored one
+
+        var (dry, _, _) = AdminApi.Rename(state, "second", "Oldie", apply: false);
+        Assert.NotNull(dry);
+        Assert.Equal((200, 404), ((await Page("second")).Status, (await Page("Oldie")).Status));  // a dry run writes nothing
+        Assert.Equal("second", state.Store.HandleOf(8));
+
+        var (done, _, _) = AdminApi.Rename(state, "8", "Newname", apply: true);
+        Assert.Equal(("second", "Newname"), (done!.Old, done.New));
+        Assert.Equal("Newname", state.Store.HandleOf(8));
+        Assert.Equal("Newname", (string?)(await Page("newname")).Body!["handle"]);  // any case finds it, the header spells it as stored
+        foreach (var tail in new[] { "/ranks", "/statistics" })
+            Assert.Equal(200, (await Page("Newname", tail)).Status);
+        Assert.Equal(404, (await Page("second")).Status);
+        Assert.Equal("Newname", (string?)state.Store.AccountJson(8)["handle"]);  // the copies follow
+        using (var con = state.Store.Open(8))
+            Assert.Equal(("Newname", "newname"), (RestoredReads.Me(con)!["handle"]!.ToString(), RestoredReads.Me(con)!["hostname"]!.ToString()));
+        Assert.Equal("Newname", (string?)state.MeReply(8, new JsonObject())!["handle"]);
+        Assert.Equal("Newname", (string?)state.PublicUser(8)["handle"]);
+
+        // an operator's hand edit of accounts.handle alone is enough for the header too
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE accounts SET handle = 'Hand' WHERE id = 8");
+        Assert.Equal("Hand", (string?)(await Page("Hand")).Body!["handle"]);
+    }
+
+    [Fact]
+    public void TestRenameRefusesABadOrTakenHandleAndChangesNothing()
+    {
+        foreach (var (who, handle, status) in new[] { ("second", "no", 400), ("second", "bad name", 400), ("second", "-dash", 400), ("second", "", 400), ("second", "second", 409), ("nobody", "fresh", 404), ("", "fresh", 404) })
+        {
+            var (done, got, _) = AdminApi.Rename(state, who, handle, apply: true);
+            Assert.Null(done);
+            Assert.Equal(status, got);
+        }
+        state.CreateAccount(9, "ninth");
+        Assert.Equal(409, AdminApi.Rename(state, "second", "NINTH", apply: true).Status);  // taken, any case
+        Assert.Equal(("second", "ninth"), (state.Store.HandleOf(8), state.Store.HandleOf(9)));
+        Assert.Equal("second", (string?)state.Store.AccountJson(8)["handle"]);
+        Assert.NotNull(AdminApi.Rename(state, "second", "SECOND2", apply: true).Done);
+        Assert.NotNull(AdminApi.Rename(state, "second2", "Second2", apply: true).Done);  // a case-only change of its own handle
+        Assert.Equal("Second2", state.Store.HandleOf(8));
+    }
+
     [Fact]
     public async Task TestTheProfileHeaderCarriesTheRestoredBackground()
     {

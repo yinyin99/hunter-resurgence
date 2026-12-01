@@ -832,6 +832,35 @@ public sealed class Store
         return con.Scalar("SELECT handle FROM accounts WHERE id = ?", id) as string;
     }
 
+    /// <summary>An operator's rename of an existing account (the caller has checked the handle's form): `accounts.handle` and the handle in the two stored copies the reads use, the connect `account` object
+    /// and the restored profile (<see cref="Retitle"/>), in one transaction. False: another account has the handle (any case), nothing is written. Without <paramref name="apply"/> the transaction only reads.</summary>
+    public bool Rename(long id, string handle, bool apply)
+    {
+        using var con = Open(id);
+        con.Begin(apply);
+        if (con.Scalar("SELECT 1 FROM accounts WHERE handle = ? AND id <> $a", handle) is not null) return false;
+        if (!apply) return true;
+        var account = JsonNode.Parse((string)con.Scalar("SELECT account FROM accounts WHERE id = $a")!)!.AsObject();
+        Retitle(account, handle);
+        con.Exec("UPDATE accounts SET handle = ?, account = ? WHERE id = $a", handle, Py.Dumps(account));
+        if (RestoredReads.Me(con) is { } me)
+        {
+            Retitle(me, handle);
+            PlayerRows.SetProfile(con, me);
+        }
+        con.Commit();
+        return true;
+    }
+
+    /// <summary>Make a stored copy of an account's Me/me or `account` object name <paramref name="handle"/>; its `hostname` follows when it was the old handle in lower case (a restored one that is another text stays).</summary>
+    public static void Retitle(JsonObject copy, string handle)
+    {
+        if (copy["handle"] is JsonValue old && old.TryGetValue(out string? was) && copy["hostname"] is JsonValue host && host.TryGetValue(out string? hostname)
+            && string.Equals(hostname, was, StringComparison.OrdinalIgnoreCase))
+            copy["hostname"] = handle.ToLowerInvariant();
+        copy["handle"] = handle;
+    }
+
     /// <summary>Has the account played: a hunt was opened (`expeditions`) or an event came in (`events`). Only its starting rows otherwise.</summary>
     public bool Played(long id)
     {
