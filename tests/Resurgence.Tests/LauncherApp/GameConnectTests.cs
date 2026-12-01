@@ -33,8 +33,8 @@ public class GameConnectTests
             return [.. bytes];
         }
 
-        /// <summary>A game reading this memory, which has exited once <paramref name="exited"/> says so (by default at once).</summary>
-        public GameProcess Game(Func<bool>? exited = null, uint image = Image) => new(() => true, () => exited is null || exited() ? 0 : null) { Image = image, Read = Read };
+        /// <summary>A game reading this memory, which has exited with <paramref name="code"/> once <paramref name="exited"/> says so (by default at once).</summary>
+        public GameProcess Game(Func<bool>? exited = null, uint image = Image, int code = 0) => new(() => true, () => exited is null || exited() ? code : null) { Image = image, Read = Read };
     }
 
     [Theory]
