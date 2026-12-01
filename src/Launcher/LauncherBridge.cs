@@ -643,25 +643,30 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// True: start with <c>/steam</c>. The box "Start the game using Steam" unchecked or Steam not installed: false at once. Signed in: true. Installed with nobody signed in: Steam is started minimized and waited for (<see cref="WaitingForSteam"/>) at most
     /// <c>steamWait</c> (20 s) or until <see cref="StartWithoutSteam"/>; false when it is late, so a Steam that updates itself does not hold the start, and the next start tries it again. Only the player's press
     /// of Start without Steam leaves Steam closed: the Steam this start launched, still without anybody signed in, is asked to exit (<see cref="SteamProbes.StopStarted"/>; never one that ran before). When the 20 s
-    /// run out Steam is left alone, the player may be typing a sign-in code.
+    /// run out Steam is left alone, the player may be typing a sign-in code. Every way to false says why in the log.
     /// </summary>
     bool SteamUp()
     {
-        if (startWithSteam?.Invoke() == false || !steam.Installed()) return false;
+        if (startWithSteam?.Invoke() == false) return Without("the box \"Start the game using Steam\" is unchecked");
+        if (!steam.Installed()) return Without("Steam is not installed");
         if (steam.SignedIn()) return true;
-        if (!steam.Start()) return false;
+        if (!steam.Start()) return Without("nobody is signed in to Steam and Steam did not start");
         skipSteam.Reset();
         waitingForSteam = true;
         StartStateChanged?.Invoke();
         try
         {
-            var step = poll ?? TimeSpan.FromSeconds(1);
-            for (var waited = TimeSpan.Zero; waited < (steamWait ?? TimeSpan.FromSeconds(20)); waited += step)
+            var (step, limit) = (poll ?? TimeSpan.FromSeconds(1), steamWait ?? TimeSpan.FromSeconds(20));
+            for (var waited = TimeSpan.Zero; waited < limit; waited += step)
             {
-                if (skipSteam.Wait(step)) return Abandon();
+                if (skipSteam.Wait(step))
+                {
+                    if (!steam.SignedIn()) steam.StopStarted?.Invoke();
+                    return Without("the player pressed Start without Steam");
+                }
                 if (steam.SignedIn()) return true;
             }
-            return false;
+            return Without($"nobody signed in to Steam within {limit.TotalSeconds:0} s");
         }
         finally
         {
@@ -670,9 +675,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
     }
 
-    bool Abandon()
+    bool Without(string why)
     {
-        if (!steam.SignedIn()) steam.StopStarted?.Invoke();
+        log?.LogInformation("The game starts without Steam: {Why}", why);
         return false;
     }
 

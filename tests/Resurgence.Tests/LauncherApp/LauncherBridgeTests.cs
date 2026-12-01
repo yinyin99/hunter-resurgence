@@ -236,6 +236,7 @@ public class LauncherBridgeTests
     {
         readonly string dir = Directory.CreateTempSubdirectory().FullName;
         public readonly List<ProcessStartInfo> Started = [];
+        public readonly GooseCallTests.Lines Log = new();
         public readonly string Exe;
         public Start() { Exe = Path.Combine(dir, "client.exe"); File.WriteAllText(Exe, ""); }
         public void Dispose() => Directory.Delete(dir, true);
@@ -243,7 +244,7 @@ public class LauncherBridgeTests
         /// <param name="exits">The exit code each start ends with (null: the client keeps running), in the order of the starts.</param>
         public LauncherBridge Bridge(SteamProbes steam, params int?[] exits) => new(() => new(dir, Exe), Rest, _ => false,
             i => { Started.Add(i); var code = exits.Length >= Started.Count ? exits[Started.Count - 1] : null; return new GameProcess(() => false, () => code); },
-            steam, "123", poll: TimeSpan.FromMilliseconds(1), steamWait: TimeSpan.FromMilliseconds(50), quitWithin: TimeSpan.FromMilliseconds(20));
+            steam, "123", poll: TimeSpan.FromMilliseconds(1), steamWait: TimeSpan.FromMilliseconds(50), quitWithin: TimeSpan.FromMilliseconds(20), log: Log);
 
         public string[] Modes => [.. Started.Select(i => i.Arguments.EndsWith(" /steam") ? "steam" : "nosteam")];
     }
@@ -314,6 +315,7 @@ public class LauncherBridgeTests
         var b = s.Bridge(new(() => true, () => !late, () => true));
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal("nosteam", b.LastStartMode);
+        Assert.Contains("The game starts without Steam: nobody signed in to Steam within 0 s", s.Log.Seen); // 50 ms here, 20 s in the launcher
         late = false;
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(["nosteam", "steam"], s.Modes);
@@ -323,8 +325,9 @@ public class LauncherBridgeTests
     public async Task StartWithoutSteamEndsTheWaitAtOnce()
     {
         using var s = new Start();
+        var log = new GooseCallTests.Lines();
         var b = new LauncherBridge(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return LauncherFakes.Alive(); }, new(() => true, () => false, () => true), "123",
-            poll: TimeSpan.FromMilliseconds(5), steamWait: TimeSpan.FromMinutes(5));
+            poll: TimeSpan.FromMilliseconds(5), steamWait: TimeSpan.FromMinutes(5), log: log);
         b.StartWithoutSteam(); // nothing waits: ignored, it must not skip the next wait
         var start = Task.Run(() => b.StartGame("srv://x"));
         while (!b.WaitingForSteam) await Task.Delay(1);
@@ -333,6 +336,7 @@ public class LauncherBridgeTests
         Assert.Equal(["nosteam"], s.Modes);
         Assert.False(b.WaitingForSteam);
         Assert.Equal("nosteam", b.LastStartMode);
+        Assert.Contains("The game starts without Steam: the player pressed Start without Steam", log.Seen);
     }
 
     [Fact]
