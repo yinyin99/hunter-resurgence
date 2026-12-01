@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>При создании игровой сессии что-то пошло не так. Обновите список серверов и попробуйте присоединиться к другой игре.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Игра уже запущена.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Копия игры всё ещё работает в фоне без окна, вероятно, после сбоя. Закройте её и запустите игру снова.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Недостаточно свободной памяти для запуска игры. Закройте другие программы и повторите попытку.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Закрыть игру</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Игра закрыта. Запустите её снова отсюда.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows не смог завершить игру. Перезагрузите компьютер.</value></data>

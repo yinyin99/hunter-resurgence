@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Something went wrong when creating your game session. Please reload the server list and try joining another game.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>The game is already running.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Not enough free memory to start the game. Close other programs and try again.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Close the game</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>The game is closed. Start it again from here.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows could not end the game; restart the PC.</value></data>
