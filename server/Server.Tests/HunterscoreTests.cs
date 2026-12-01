@@ -749,4 +749,37 @@ public class HunterscoreTests : StateTestBase
            JsonNode.Parse(state.AchievementReply(B, "user_id=8"u8.ToArray())!)![2]);
         Assert.Null(state.AchievementReply(B, "user_id=7"u8.ToArray()));  // the recorded player's user id: not a player of this server
     }
+
+    [Fact]
+    public void TestAHuntsKillsAndAHarvestsRowAreWhatTheScansOfAllTheAccountsHarvestsGave()
+    {
+        // #1159: a hunt's kills are read through the harvests' expedition index, a harvest's row through its individual; on the same rows they are what the earlier queries (every harvest, every
+        // event of the account) gave. Two hunts, an animal of the first hunt harvested again in the second (the same event 3), a harvest that names no animal, and another account's harvest of it
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.CreateAccount(9, "third");
+        state.ConnectReply(B);
+        Kill(B, 81, 1, 10);
+        Kill(B, 82, 17, 10);
+        state.Disconnect(B, "{}"u8.ToArray());
+        state.ConnectReply(B);
+        Kill(B, 81, 1, 10);
+        state.HeartbeatReply(B, Events(O("""{"event": 3, "extended_species": 1}""")));
+        state.ConnectReply(9);
+        Kill(9, 81, 1, 10);
+        static string Show(List<object[]> rows) => string.Join("|", rows.Select(r => string.Join(",", r)));
+        using var con = state.Store.Open(B);
+        var hunts = con.Rows("SELECT id FROM expeditions WHERE account_id = $a ORDER BY id").Select(r => r[0]).ToList();
+        Assert.Equal(2, hunts.Count);
+        foreach (var hunt in hunts.Append(999L))
+            Assert.Equal(Show(con.Rows("SELECT k.individual, k.harvest, json_extract(h.body, '$.texture_id') FROM kills k JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id"
+                                       + " WHERE k.account_id = $a AND json_extract(h.body, '$.expedition_id') = ? ORDER BY k.kill_id DESC", hunt)), Show(State.HuntKills(con, hunt)));
+        Assert.Equal("2,2", string.Join(",", hunts.Select(h => State.HuntKills(con, h).Count)));  // the second hunt: the animal again and the harvest with no animal
+        var harvests = con.Rows("SELECT harvest FROM kills WHERE account_id = $a ORDER BY kill_id").Select(r => (string)r[0]).Append("""{"event": 3, "individual": 404}""").ToList();
+        foreach (var harvest in harvests)
+        {
+            var row = con.Scalar("SELECT MAX(id) FROM events WHERE account_id = $a AND event = 3 AND body = ?", harvest);
+            Assert.Equal(row is long id ? State.HuntEvent(con, id) : default, State.HarvestEvent(con, harvest));
+        }
+    }
 }

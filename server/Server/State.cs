@@ -1133,9 +1133,10 @@ public sealed partial class State
         con.Scalar("SELECT CASE WHEN event IS NULL THEN NULL WHEN ?1 <= COALESCE(event_until, ?1) THEN COALESCE(event_sent, event) ELSE '' END"
                    + " FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) < ?1 ORDER BY id DESC LIMIT 1", eventId) as string;
 
-    /// <summary>The <see cref="HuntEvent"/> of a harvest by its stored event 3 JSON (the latest row of it); none when it has none.</summary>
+    /// <summary>The <see cref="HuntEvent"/> of a harvest by its stored event 3 JSON (the latest row of it); none when it has none. The row's `individual` is its body's, so the lookup names it: one
+    /// `events_individual` range, not a walk back through every event of the account since the harvest (#1159).</summary>
     public static HuntRule HarvestEvent(Db con, string harvest) =>
-        con.Scalar("SELECT MAX(id) FROM events WHERE account_id = $a AND event = 3 AND body = ?", harvest) is long harvested ? HuntEvent(con, harvested) : default;
+        con.Scalar("SELECT MAX(id) FROM events WHERE account_id = $a AND event = 3 AND individual IS json_extract(?1, '$.individual') AND body = ?1", harvest) is long harvested ? HuntEvent(con, harvested) : default;
 
     /// <summary>The spawn a harvest page was made from, as far as the page holds it (<see cref="HarvestPage"/>): species, coat, gender and weight.</summary>
     static JsonObject PageSpawn(JsonObject page) => new()

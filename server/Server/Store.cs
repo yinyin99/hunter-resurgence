@@ -738,6 +738,8 @@ public sealed class Store
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event_sent'")! == 0)
             con.Script("ALTER TABLE expeditions ADD COLUMN event_sent TEXT");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
+        con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
         if ((long)con.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE name = 'purchases'")! == 0)  // schema 46 (#928), every start and guarded by the table (not by the version), like the steps above
         {
             con.Script(Purchases);

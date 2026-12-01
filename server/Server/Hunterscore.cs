@@ -58,14 +58,19 @@ public sealed partial class State
         }
     }
 
+    /// <summary>The kills of the hunt <paramref name="hunt"/> (its harvests' pages name it), newest first: (individual, harvest, the coat the page holds). Read through `harvests_expedition`, not every harvest
+    /// of the account, under the write lock of each heartbeat with hunt events (#1159); CROSS JOIN keeps the harvests the outer loop (the planner would rather read the account's kills in order than sort).</summary>
+    internal static List<object[]> HuntKills(Db con, object hunt) =>
+        con.Rows("SELECT k.individual, k.harvest, json_extract(h.body, '$.texture_id') FROM harvests h CROSS JOIN kills k ON k.account_id = $a AND k.kill_id = h.kill_id"
+                 + " WHERE h.account_id = $a AND json_extract(h.body, '$.expedition_id') = ? ORDER BY k.kill_id DESC", hunt);
+
     /// <summary>The statistics (<see cref="HuntStats"/>) of the expedition row `e` (id, start_ts, end_ts, first_event, distance, the next expedition's first_event). Its events end where the next expedition's begin; its kills are its
     /// harvests (event 3): each counts for its species and for the ammo of its last hit, ethical when no hit used an ammo not permitted on its species. An open expedition (no end_ts) lasts until now and has no distance
     /// (the game reports it at the end). A kill whose rows cannot be read back (a number that is not finite) is skipped and logged; a hunt with such an event counts nothing (logged).</summary>
     JsonObject HuntStatsOf(Db con, long account, object[] e)
     {
         var kills = new List<(JsonNode?, List<JsonObject>, bool)>();
-        foreach (var k in con.Rows("SELECT k.individual, k.harvest, json_extract(h.body, '$.texture_id') FROM kills k JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id"
-                                   + " WHERE k.account_id = $a AND json_extract(h.body, '$.expedition_id') = ? ORDER BY k.kill_id DESC", e[0]))
+        foreach (var k in HuntKills(con, e[0]))
             try
             {
                 var sp = Parse(k[1])["extended_species"];
