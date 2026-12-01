@@ -24,6 +24,8 @@ public sealed class Prefs
     public bool RemoteKill { get; set; }
     /// <summary>The public name the server announced last for direct starts (<c>direct_host</c> of <c>GET /stats/game</c>); null: direct starts are off, or were never announced. Used when the server does not answer.</summary>
     public string? DirectHost { get; set; }
+    /// <summary>The server's remote switch of a direct start's decompression patch (<see cref="Launcher.Decompression"/>) as it was last read: false when <c>GET /stats/game</c> answered <c>"compression": false</c>, true when the field was missing. Used when the server does not answer.</summary>
+    public bool Compression { get; set; } = true;
     /// <summary>When a direct start last failed (the game could not connect, or the host patch refused), the launcher version and the announced name of that start, and how many direct starts failed with no direct session over 5 minutes in between (<see cref="DirectMode.Fail"/>); null and 0: none.</summary>
     public DateTimeOffset? DirectFailed { get; set; }
     public string? DirectFailedLauncher { get; set; }

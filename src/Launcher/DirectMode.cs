@@ -47,11 +47,11 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>A direct start turns the game's crash reporter off (<see cref="LauncherBridge.NoCrashReports"/>): without the hosts block its reports, with the player's id, would go to the original third-party service.</summary>
     public bool CrashReporterOff => hostsBlock?.Invoke() != true;
 
-    /// <summary>The server's answer to <c>GET /stats/game</c>: its <c>direct_host</c>, null when the answer has none (the switch is off).</summary>
-    public void Announce(string? host)
+    /// <summary>The server's answer to <c>GET /stats/game</c>: its <c>direct_host</c>, null when the answer has none (the switch is off), and its <c>compression</c>, false only when the answer turns the decompression patch off.</summary>
+    public void Announce(string? host, bool compression = true)
     {
-        if (host == prefs.DirectHost) return;
-        prefs.DirectHost = host;
+        if (host == prefs.DirectHost && compression == prefs.Compression) return;
+        (prefs.DirectHost, prefs.Compression) = (host, compression);
         save();
     }
 

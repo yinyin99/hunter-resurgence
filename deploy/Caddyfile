@@ -56,7 +56,8 @@
 }
 
 # the game without the player kit (docs/deploy.md, "The game's direct host"): the launcher points the game's web host at this name, and the server routes by the Host
-# (a visitor's X-Game-Host is removed). No encode: the game reads the reply's Content-Length
+# (a visitor's X-Game-Host is removed). No encode: the CDN already compresses a reply for a client that asks (the game does in a direct start); a compressed reply comes
+# without Content-Length, and the game reads a reply to its end without needing it
 play.{$SITE_DOMAIN} {
 	tls /certs/origin.pem /certs/origin.key
 	header -Server

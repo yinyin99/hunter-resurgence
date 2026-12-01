@@ -801,6 +801,86 @@ public sealed record CrashRedirect(string ExeSha256, uint Site, uint Init, uint 
     }
 }
 
+/// <summary>
+/// The game's own HTTP requests (connect, heartbeat, ping, token refresh, photo upload) never ask for a compressed reply, and the game could not read one: its one WinHTTP session never has decompression set, and it hands the reply's raw bytes to its JSON parser.
+/// The connect reply is 400 to 940 KB of JSON that compresses to about 15%, which matters on a slow path to the CDN (#1252). At each direct start of the known exe (the one of <see cref="LogLock.Known"/>; <see cref="GameProcess.Patch"/>: a start with the player kit
+/// runs the game as before), while the game is suspended, the launcher points the game's call of its session setup, right after <c>WinHttpOpen</c>, at a routine in a page of the game's memory. The routine finds <c>WinHttpSetOption</c> (the game does not import it)
+/// through the game's imports of <c>GetModuleHandleA</c> and <c>GetProcAddress</c>, sets <c>WINHTTP_OPTION_DECOMPRESSION</c> (118) to gzip and deflate on the new session and jumps to the session setup, which returns to the game. WinHTTP then sends
+/// <c>Accept-Encoding: gzip, deflate</c> with each request of the session and hands the game the reply decompressed. The routine ignores a failure: before Windows 8.1 the option does not exist, and the game keeps uncompressed replies.
+/// Every value is checked before anything is written (the opening of the session and the call, the session setup, both imports, which the suspended game still holds unresolved: the address of the function's name), the page is read back, and the call is written last:
+/// on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the call of the session setup (<c>call</c>, five bytes) after <c>WinHttpOpen</c>, pointed at the routine.</param>
+/// <param name="Setup">Offset of the game's session setup (timeouts and status callback), where the routine jumps (its first instruction checked, never changed).</param>
+/// <param name="Session">Offset of the game's session handle, which the setup reads.</param>
+/// <param name="Open">Offset of the exe's import of <c>WinHttpOpen</c>.</param>
+/// <param name="GetModule">Offset of the exe's import of <c>GetModuleHandleA</c>; <paramref name="GetModuleName"/> the offset of its hint and name, which the import holds until the game runs.</param>
+/// <param name="GetProc">Offset of the exe's import of <c>GetProcAddress</c>; <paramref name="GetProcName"/> the offset of its hint and name.</param>
+public sealed record Decompression(string ExeSha256, uint Site, uint Setup, uint Session, uint Open, uint GetModule, uint GetModuleName, uint GetProc, uint GetProcName)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly Decompression Known = new(LogLock.Known.ExeSha256, Site: 6139257, Setup: 7030832, Session: 14214128, Open: 9807472, GetModule: 9806136, GetModuleName: 11835946, GetProc: 9806148, GetProcName: 11835882);
+
+    /// <summary>Where the page's data start, after the routine (53 bytes) and a filler: the flags (gzip and deflate), <c>winhttp.dll</c> and <c>WinHttpSetOption</c>; <see cref="Size"/> is the whole.</summary>
+    public const int Flags = 56, Dll = 60, Name = 72, Size = 89;
+
+    /// <summary>The routine and its data for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>. It uses absolute addresses but for the jump.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // GetModuleHandleA("winhttp.dll") (the game imports it, so it is loaded); 0: jz to the jump
+        .. H("68"), .. D(page + Dll), .. H("FF15"), .. D(image + GetModule), .. H("85C0 7421"),
+        // GetProcAddress(it, "WinHttpSetOption"); 0: jz to the jump
+        .. H("68"), .. D(page + Name), .. H("50 FF15"), .. D(image + GetProc), .. H("85C0 7411"),
+        // WinHttpSetOption(the session, WINHTTP_OPTION_DECOMPRESSION, &flags, 4); its result is ignored
+        .. H("6A04 68"), .. D(page + Flags), .. H("6A76 FF35"), .. D(image + Session), .. H("FFD0"),
+        // the jump: the game's session setup, which returns to the game's call; filler up to the data
+        .. H("E9"), .. D(unchecked(image + Setup - (page + 53))), .. H("CCCCCC"),
+        // WINHTTP_DECOMPRESSION_FLAG_ALL (gzip and deflate), the module's name, the function's name
+        .. D(3), .. "winhttp.dll\0"u8, .. "WinHttpSetOption\0"u8,
+    ];
+
+    /// <summary>The call at <see cref="Site"/> of an image loaded at <paramref name="image"/> when it calls <paramref name="target"/>.</summary>
+    byte[] Call(uint image, uint target) => [.. H("E8"), .. D(unchecked(target - (image + Site + 5)))];
+
+    /// <summary>Checks every place, then writes the page, reads it back, points the call at it and reads that back; nothing is written unless every check passed, and until the call is written no code points at the page. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        (uint At, byte[] Expected, string What)[] checks = [
+            // call [WinHttpOpen]; mov [session], eax; cmp eax, ebx; jz past the call; call the setup
+            (Site - 15, [.. H("FF15"), .. D(image + Open), .. H("A3"), .. D(image + Session), .. H("3BC3 7405"), .. Call(image, image + Setup)], "the session's opening"),
+            // mov eax, [session]
+            (Setup, [.. H("A1"), .. D(image + Session)], "the session setup"),
+            (GetModule, D(GetModuleName), "the import of GetModuleHandleA"),
+            (GetModuleName + 2, [.. "GetModuleHandleA\0"u8], "the name of GetModuleHandleA"),
+            (GetProc, D(GetProcName), "the import of GetProcAddress"),
+            (GetProcName + 2, [.. "GetProcAddress\0"u8], "the name of GetProcAddress"),
+        ];
+        foreach (var (at, expected, what) in checks)
+        {
+            if (game.Read(image + at, expected.Length) is not { } found) return "the game's memory could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"other values in {what}";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        var code = Code(image, page);
+        if (!game.Write(page, code)) return "the routine could not be written";
+        if (game.Read(page, code.Length) is not { } back || !back.AsSpan().SequenceEqual(code)) return "the routine reads back otherwise";
+        var call = Call(image, page);
+        if (!game.Write(image + Site, call)) return "the call could not be written";
+        return game.Read(image + Site, call.Length) is { } written && written.AsSpan().SequenceEqual(call) ? null : "the call reads back otherwise";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; with the server's switch off (<paramref name="on"/> false) it says so and reads nothing. The game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, bool on, ILogger? log)
+    {
+        if (!on) log?.LogInformation("The game's decompression patch is off (server)");
+        else if (Apply(game) is { } why) log?.LogWarning("The game's decompression patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's decompression patch is applied");
+    }
+}
+
 /// <summary>The game started suspended, as the host patch, the log lock and the other patches read and write it: the seam a test replaces with a byte array.</summary>
 public interface ISuspendedGame
 {

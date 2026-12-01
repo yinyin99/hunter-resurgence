@@ -1120,6 +1120,25 @@ public class DirectStartTests
     }
 
     [Fact]
+    public async Task TheServerTurnsTheDecompressionPatchOffWithFalseOnlyAndNoAnswerKeepsTheSavedSwitch()
+    {
+        using var pc = new Pc();
+        var mode = pc.Mode();
+        Assert.True(pc.Prefs.Compression);
+        Assert.True(await InstallChecks.ReadSwitchAsync(Reply(HttpStatusCode.OK, "{\"build\": 7, \"direct_host\": \"" + Host + "\", \"compression\": false}"), null, mode));
+        Assert.False(pc.Prefs.Compression);
+        Assert.Equal(Host, mode.Announced);
+        Assert.False(await InstallChecks.ReadSwitchAsync(Reply(HttpStatusCode.InternalServerError, "{}"), null, mode));
+        Assert.False(pc.Prefs.Compression);
+        foreach (var on in new[] { "{\"build\": 7}", "{\"build\": 7, \"compression\": true}", "{\"build\": 7, \"compression\": \"false\"}", "{\"build\": 7, \"compression\": 0}" })
+        {
+            Assert.True(await InstallChecks.ReadSwitchAsync(Reply(HttpStatusCode.OK, "{\"build\": 7, \"compression\": false}"), null, mode));
+            Assert.True(await InstallChecks.ReadSwitchAsync(Reply(HttpStatusCode.OK, on), null, mode));
+            Assert.True(pc.Prefs.Compression);
+        }
+    }
+
+    [Fact]
     public async Task TheSetupCheckDoesNotBlockADirectStart()
     {
         using var pc = new Pc();
