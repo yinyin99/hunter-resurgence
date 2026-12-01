@@ -364,7 +364,7 @@ public static class AccountApi
                 ? Json(200, state.AccountLodges(account))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountLodges").WithSummary("The player's own trophy lodges, for Settings, Game Management")
-            .WithDescription("`{lodges: [{id, name, locked, style_id, lodge_type, trophies, weapons}]}`: `id` is a string, `lodge_type` the lodge type's display name (null when unknown), `trophies` and `weapons` the mounted counts (docs/server.md#game-management).")
+            .WithDescription("`{lodges: [{id, name, locked, lodge_type}]}`: `id` is a string, `lodge_type` the lodge type's display name (null when unknown) (docs/server.md#game-management).")
             .Produces(200, contentType: "application/json");
 
         group.MapPut("/lodges/{id}/settings", async (HttpContext ctx, string id) =>
