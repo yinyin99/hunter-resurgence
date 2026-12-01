@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Pelisession luomisessa tapahtui virhe. Lataa palvelinluettelo uudelleen ja yritä liittyä toiseen peliin.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Peli on jo käynnissä.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopio pelistä on yhä käynnissä taustalla ilman ikkunaa, todennäköisesti kaatumisen jälkeen. Sulje se ja aloita uudelleen.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Windowsilla on liian vähän vapaata muistia pelin käynnistämiseen: alle 512 Mt:lla se sulkeutuu heti. Sulje muut ohjelmat (selain ensin) ja aloita uudelleen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Sulje peli</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Peli on suljettu. Käynnistä se uudelleen täältä.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows ei voinut lopettaa peliä. Käynnistä tietokone uudelleen.</value></data>

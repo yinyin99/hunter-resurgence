@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Noget gik galt under oprettelsen af din spilsession. Genindlæs serverlisten, og prøv at deltage i et andet spil.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spillet kører allerede.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopi af spillet kører stadig i baggrunden uden vindue, sandsynligvis efter et nedbrud. Luk den, og start igen.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Windows har for lidt ledig hukommelse til at starte spillet: det lukker straks med mindre end 512 MB. Luk andre programmer (en browser først), og start igen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Luk spillet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spillet er lukket. Start det igen herfra.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunne ikke afslutte spillet. Genstart pc'en.</value></data>

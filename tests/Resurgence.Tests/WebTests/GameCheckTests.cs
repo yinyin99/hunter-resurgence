@@ -195,6 +195,7 @@ public sealed class GameCheckTests : UiContext
     [InlineData("check:setup", "Kit.NoHosts", "The hosts file has no block from setup (not run, or removed), so the game still talks to its own servers.", "Set up")]
     [InlineData("check:running", "Launch.AlreadyRunning", "The game is already running.", "Close the game")]
     [InlineData("check:running", "Launch.LeftOver", "A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.", "Close the game")]
+    [InlineData(null, "Launch.LowMemory", "Windows has too little free memory for the game to start: it quits at once with less than 512 MB. Close other programs (a browser first) and start again.", null)]
     [InlineData("folder:none", "Launch.NoGame", "The game was not found. Check its folder in the settings.", "Choose folder…")]
     [InlineData(null, "Launch.StartFailed", "The game could not be started.", null)]
     public void ARefusedStartSaysWhyAndOffersTheFixOfItsCheck(string? state, string error, string text, string? button)

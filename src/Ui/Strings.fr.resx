@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Une erreur est survenue lors de la création de votre session de jeu. Veuillez actualiser la liste des parties et essayer d’en rejoindre une autre.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Le jeu est déjà en cours d’exécution.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Une copie du jeu tourne encore en arrière-plan sans fenêtre, probablement après un plantage. Fermez-la et recommencez.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Windows a trop peu de mémoire libre pour lancer le jeu : avec moins de 512 Mo, il se ferme aussitôt. Fermez d'autres programmes (un navigateur d'abord) et recommencez.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fermer le jeu</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Le jeu est fermé. Relancez-le d'ici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows n’a pas pu terminer le jeu. Redémarrez le PC.</value></data>

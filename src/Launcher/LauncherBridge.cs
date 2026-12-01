@@ -32,12 +32,13 @@ namespace Resurgence.Launcher;
 /// <param name="noWindowWithin">A game started without Steam that shows no window this long after its start is ended by the watch (<see cref="NoWindowWithin"/>, 60 s); the game's window is normally there within seconds.</param>
 /// <param name="connectEvery">The wait between two reads of a direct start's game for its connect result; null: <see cref="GameConnect"/>'s own (50 ms for the first 15 s, then 250 ms).</param>
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
+/// <param name="availableMemory">The physical memory Windows has available now, in bytes (<see cref="GameMemory.AvailablePhysical"/>); null when unknown or not asked. Below <see cref="GameMemory.StartNeeds"/> a start is refused (<c>Launch.LowMemory</c>): the game quits by itself at once.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -47,7 +48,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
-        direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, bridgeLog), winHttp: WinHttpSetup.Describe)
+        direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -240,6 +241,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
         if (isRunning(g.ClientExe) && WaitForPrevious(g.ClientExe) is { } refused) return refused;
+        // the game's own start code quits with exit code 0 (after a box) when Windows has under 512 MB available: start it only when it will run (#1247)
+        if (availableMemory?.Invoke() is { } free && free < GameMemory.StartNeeds)
+        {
+            log?.LogWarning("The game is not started: Windows has {Free} MB of physical memory available, the game quits at once with less than {Needed} MB", free / (1024 * 1024), GameMemory.StartNeeds / (1024 * 1024));
+            return Result.Fail("Launch.LowMemory");
+        }
         // direct or the player kit (docs/launcher.md#direct-connection): the server's switch is read once, now, and the decision holds for this whole start
         var plan = direct is null || startDirect is null ? new DirectPlan(null, "this launcher has no direct connection") : direct.PlanAsync(g.ClientExe).GetAwaiter().GetResult();
         // version, files, exe and setup block a start with the dashboard's text (setup never for a direct start); display is probed too: when the game then closes right away, its warning is named (WhenGameExitsAsync); ponytail: the first start after a cold cache waits for the server's answer (5 s at most) on this thread

@@ -66,6 +66,30 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // #1247: the game's own start code quits with exit code 0 when Windows has under 512 MB available; the start says so instead of starting it
+    [Theory]
+    [InlineData(100L << 20, false)]
+    [InlineData((512L << 20) - 1, false)]
+    [InlineData(512L << 20, true)]
+    [InlineData(4L << 30, true)]
+    [InlineData(null, true)]
+    public void AStartWithUnder512MbOfPhysicalMemoryAvailableIsRefusedAndStartsNothing(long? available, bool starts)
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var exe = Path.Combine(dir, "client.exe");
+        File.WriteAllText(exe, "");
+        try
+        {
+            var started = new List<ProcessStartInfo>();
+            var b = new LauncherBridge(() => new(dir, exe), Rest, _ => false, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1), availableMemory: () => available);
+            var result = b.StartGame("srv://x");
+            Assert.Equal(starts, result.Ok);
+            Assert.Equal(starts ? 1 : 0, started.Count);
+            if (!starts) Assert.Equal("Launch.LowMemory", result.Error);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null)
     {
         var dir = Directory.CreateTempSubdirectory().FullName;

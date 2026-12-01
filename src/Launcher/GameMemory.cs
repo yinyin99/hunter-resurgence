@@ -32,4 +32,23 @@ public readonly record struct GameMemory(long Virtual, long Private, long PeakVi
     }
 
     [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(nint process, int kind, out Counters value, int size, nint returned);
+
+    /// <summary>The game's own start code quits (exit code 0, after a box) when this PC has less physical memory available than this (512 MB), whatever its own use; the launcher refuses such a start (<c>Launch.LowMemory</c>, #1247).</summary>
+    public const long StartNeeds = 512L << 20;
+
+    /// <summary>The physical memory Windows has available now, in bytes, as <c>GlobalMemoryStatusEx</c> says (the figure the game checks); null when Windows does not tell.</summary>
+    public static long? AvailablePhysical()
+    {
+        var status = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
+        return GlobalMemoryStatusEx(ref status) ? (long)status.AvailPhys : null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct MemoryStatus
+    {
+        public uint Length, MemoryLoad;
+        public ulong TotalPhys, AvailPhys, TotalPageFile, AvailPageFile, TotalVirtual, AvailVirtual, AvailExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] static extern bool GlobalMemoryStatusEx(ref MemoryStatus buffer);
 }

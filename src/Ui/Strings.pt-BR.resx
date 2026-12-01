@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Algo deu errado ao criar a sessão do seu jogo. Recarregue a lista de servidores e tente entrar em outro jogo.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>O jogo já está em execução.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Uma cópia do jogo ainda está em execução em segundo plano, sem janela, provavelmente após uma falha. Feche-a e inicie de novo.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>O Windows tem pouca memória livre para iniciar o jogo: com menos de 512 MB ele fecha na hora. Feche outros programas (um navegador primeiro) e inicie de novo.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fechar o jogo</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>O jogo foi fechado. Inicie-o novamente por aqui.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>O Windows não conseguiu encerrar o jogo. Reinicie o PC.</value></data>

@@ -248,6 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Při vytváření herní relace se něco pokazilo. Obnovte prosím seznam serverů a zkuste se připojit k jiné hře.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Hra už běží.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopie hry stále běží na pozadí bez okna, pravděpodobně po pádu. Zavřete ji a spusťte hru znovu.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Windows má příliš málo volné paměti, aby se hra spustila: s méně než 512 MB se hned ukončí. Zavřete jiné programy (nejdřív prohlížeč) a spusťte hru znovu.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zavřít hru</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Hra je zavřená. Spusťte ji znovu odtud.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows hru nemohl ukončit. Restartujte počítač.</value></data>
