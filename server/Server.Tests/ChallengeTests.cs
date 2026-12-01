@@ -315,6 +315,7 @@ public class ChallengeTests : StateTestBase
             con.Exec("DROP TABLE daily_missions");
             con.Exec("DROP TABLE claim_lookups");
             con.Exec("DROP TABLE claims");
+            con.Exec("DROP INDEX events_ts");  // #1159: made on ts, which a schema-13 database does not have yet
             con.Exec("ALTER TABLE events DROP COLUMN ts");
             con.Exec("PRAGMA user_version = 13");
         }
@@ -329,6 +330,36 @@ public class ChallengeTests : StateTestBase
         using var check = migrated.Open(5);
         Assert.Equal((long)Store.Version, check.Scalar("PRAGMA user_version"));
         Assert.Empty(check.Rows("SELECT ts FROM events WHERE account_id = $a"));
+    }
+
+    [Fact]
+    public void TestTheDeathRowsAreWhatTheOneQueryOverAllTheEventsGave()
+    {
+        // #1159: the hunt's deaths and the window's are each read in an index; the rows are the ones the earlier query (every death up to the event, by id or receive time) and its filter kept.
+        // Deaths of other animals and accounts, other events, a death before the hunt but in the window, one with no receive time (before schema 14), one received out of order and one from the future
+        using var con = state.Store.Open(P);
+        state.CreateAccount(9, "other");
+        con.Sharing(9).Exec("INSERT INTO events (account_id, event, body, ts) VALUES ($a, 2, ?, ?)", """{"event": 2, "individual": 1}""", T0);
+        var ids = new List<long>();
+        foreach (var (ev, individual, ts) in new (int, int, double?)[]
+                 {
+                     (2, 1, T0 - 4000), (7, 2, T0 - 900), (2, 2, null), (2, 3, T0 - 400), (1, 4, T0 - 250), (2, 4, T0 - 240), (2, 5, T0 - 260), (3, 5, T0 - 100), (2, 6, T0 - 50), (2, 7, T0 + 500), (2, 8, T0),
+                 })
+            ids.Add(con.Insert("INSERT INTO events (account_id, event, body, ts) VALUES ($a, ?, ?, ?)", ev, Py.Dumps(new JsonObject { ["event"] = ev, ["individual"] = individual }), ts));
+        var checkedRows = 0;
+        foreach (var upTo in ids)
+            foreach (var first in new[] { 0, ids[0], ids[2], ids[5], ids[^1] })
+                foreach (var seconds in new long?[] { null, 0, 60, 300, 3600, 10_000 })
+                {
+                    var at = T0;
+                    var old = con.Rows("SELECT id, ts, body FROM events WHERE account_id = $a AND event = 2 AND id <= ? AND (id > ? OR ts >= ?) ORDER BY id", upTo, first, at - (seconds ?? 0))
+                        .Select(r => (Id: (long)r[0], Ts: r[1] is double t ? t : double.NegativeInfinity, Body: (string)r[2]))
+                        .Where(d => seconds is { } w ? d.Ts >= at - w : d.Id > first).Select(d => $"{d.Id} {d.Ts} {Py.Dumps(JsonNode.Parse(d.Body))}");
+                    var rows = State.DeathRows(con, upTo, first, seconds is { } s ? at - s : null).Select(d => $"{d.Id} {d.Ts} {Py.Dumps(d.Body)}").ToList();
+                    Assert.Equal(old, rows);
+                    checkedRows += rows.Count;
+                }
+        Assert.True(checkedRows > 100);
     }
 }
 

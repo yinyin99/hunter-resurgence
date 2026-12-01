@@ -193,6 +193,10 @@ public sealed partial class State
                                       double gmMultiplier = 1, (double X, double Z)? standingAt = null, long? gmEvent = null,
                                       Func<Db, JsonObject, long, JsonArray, bool>? credit = null, Func<long, bool>? isFeeder = null)
     {
+        // a harvest's kill id reads all the account's restored photos and payments (NextKillId): read them once before the lock, so the disk reads are not made while the
+        // heartbeats of every player wait for it (#1159); the transaction reads them again, from memory
+        if (events.OfType<JsonObject>().Any(e => Is(e["event"], 3)))
+            NextKillId(con);
         con.Begin();
         // a late heartbeat reopens the hunt a stale close ended at its last heartbeat (every other close ends elsewhere);
         // its statistics are counted again when it closes, and its distance is the walk measured up to then, which goes on
