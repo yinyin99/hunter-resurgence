@@ -1662,6 +1662,18 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Exit.Graphics" xml:space="preserve"><value>Peli ei saanut grafiikkaansa (Direct3D 9) käyttöön. Päivitä näytönohjaimen ajuri ja varmista, että peli toimii päänäytöllä. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Peli ei avannut ikkunaa, joten käynnistin sulki sen. Päivitä näytönohjaimen ajuri, sulje muut pelin kopiot ja käynnistä peli uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Peli suljettiin metsästyksen alkaessa. Se voi kestää jopa 30 sekuntia, kun peli etsii reititintäsi, eikä sen ikkuna välttämättä vastaa. Käynnistä uudelleen ja odota.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Nämä tiedostot eivät kuulu peliin ja voivat estää sen käynnistymisen: {0}. Siirrä ne pois pelin kansiosta tai tarkista pelin tiedostot Steamissa.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>Pelin kansiossa oleva d3d9.dll on kopio Windowsin grafiikkatiedostosta. Monella PC:llä se pysäyttää pelin heti käynnistyksessä. Muut tiedostot tulivat samassa modissa, ja ne siirretään sen mukana.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Siirrä ne sivuun</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Palauta ne</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>{0} tiedostoa siirrettiin kansioon {1}. Käynnistä peli uudelleen. Palautus: Asetukset, Pelin kansiosta siirretyt tiedostot.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Tiedostot ovat taas pelin kansiossa.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Pelin kansiossa ei nyt ole ylimääräisiä tiedostoja: mitään ei siirretty.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} on toisen ohjelman käytössä, tai Windows ei salli sen siirtämistä: mitään ei siirretty. Sulje peli ja muut ohjelmat ja yritä uudelleen.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} on taas pelin kansiossa: mitään ei palautettu, jottei sitä kirjoiteta yli.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Tiedostoja ei voitu siirtää. Mitään ei kadonnut: jokainen on yhä pelin kansiossa tai käynnistimen varmuuskopiossa.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Pelin kansiosta siirretyt tiedostot</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Palautetaanko pelin kansiosta {0} siirretyt tiedostot? {1}</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>

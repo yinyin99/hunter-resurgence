@@ -234,6 +234,61 @@ public sealed class GameExitTests : UiContext
         Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
     }
 
+    // #1253: an abort with a mod's files in the game folder names them (d3d9.dll first, at most 5), offers to move them aside and to put them back, and Steam's verify
+    static GameExit Mods(bool early, string[] extra, params string[] changed) => new(unchecked((int)3221226505), early ? 11 : 35, "steam", early, "mods", Mods: new(extra, changed));
+    static readonly string[] ModPack = ["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"];
+
+    [Fact]
+    public void AnAbortWithAModsFilesNamesThemAndMovesThemAsideAndBack()
+    {
+        Use(null);
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack, "steam_api.dll")));
+        Assert.Equal("These files are not part of the game and can stop it from starting: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi, …. Move them out of the game folder, or verify the game's files in Steam.", cut.Find(".message").TextContent);
+        Assert.Contains("copy of a Windows graphics file", cut.Find(".how").TextContent);
+        Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Equal("exit-move", cut.Find(".btn-primary").Id);
+
+        cut.Find("#exit-move").Click();
+        Assert.Contains("move mod files", log.Seen);
+        Assert.StartsWith("5 files were moved to C:\\Users\\Hunter\\AppData\\Roaming\\hunter-resurgence\\moved-files\\", cut.Find("#exit-moved").TextContent);
+        Assert.Equal(["exit-restore", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+
+        cut.Find("#exit-restore").Click();
+        Assert.Equal("The files are back in the game folder.", cut.Find("#exit-moved").TextContent);
+        Assert.Equal(["exit-move", "exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id));
+
+        cut.Find("#exit-verify").Click();
+        Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
+    }
+
+    [Fact]
+    public void AFileInUseRefusesTheMoveWithItsName()
+    {
+        Use("exit:modslocked");
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, Mods(true, ModPack)));
+        cut.Find("#exit-move").Click();
+        Assert.StartsWith("d3d9.dll is in use by another program", cut.Find("#exit-error").TextContent);
+        Assert.Empty(cut.FindAll("#exit-moved"));
+        Assert.Single(cut.FindAll("#exit-move"));
+    }
+
+    [Fact]
+    public void ALateAbortOpensTheDialogAndAChangedGameDllAloneIsOnlyVerified()
+    {
+        Use(null);
+        var modal = Services.GetRequiredService<ModalService>();
+        var late = Mods(false, [], "steam_api.dll");
+        modal.GameEnded(late);
+        Assert.Equal(typeof(GameExitDialog), modal.Type); // after the early window too
+
+        var cut = Render<GameExitDialog>(p => p.Add(x => x.Exit, late));
+        Assert.Equal("The game stopped.", cut.Find("h2").TextContent);
+        Assert.StartsWith("These files are not part of the game and can stop it from starting: steam_api.dll.", cut.Find(".message").TextContent);
+        Assert.Empty(cut.FindAll(".how")); // no d3d9.dll
+        Assert.Equal(["exit-verify", "exit-ok"], cut.FindAll(".actions .btn").Select(b => b.Id)); // a changed game DLL is never moved
+        Assert.Equal("exit-verify", cut.Find(".btn-primary").Id);
+    }
+
     [Fact]
     public void ClosedBlamesTheClockOnlyWhenItIsOffAndSaysByHowMuch()
     {

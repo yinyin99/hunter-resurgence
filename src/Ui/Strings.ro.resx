@@ -1662,6 +1662,18 @@ Numele:</value></data>
   <data name="Exit.Graphics" xml:space="preserve"><value>Jocul nu a putut pregăti grafica (Direct3D 9). Actualizați driverul plăcii video și verificați că jocul rulează pe ecranul principal. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Jocul nu a deschis nicio fereastră, așa că launcherul l-a oprit. Actualizați driverul plăcii video, închideți orice altă copie a jocului și porniți din nou. Dacă se repetă, trimiteți un raport despre problemă.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Jocul a fost închis în timp ce pornea vânătoarea. Asta poate dura până la 30 de secunde cât timp jocul vă caută routerul, iar fereastra poate să nu răspundă. Porniți din nou și așteptați.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Aceste fișiere nu fac parte din joc și îi pot împiedica pornirea: {0}. Mutați-le din folderul jocului sau verificați fișierele jocului în Steam.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll din folderul jocului este o copie a unui fișier grafic din Windows. Pe multe PC-uri oprește jocul chiar la pornire. Celelalte fișiere au venit cu el în același mod și sunt mutate împreună cu el.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Puneți-le deoparte</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Puneți-le înapoi</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>{0} fișiere au fost mutate în {1}. Porniți jocul din nou. Pentru a le pune înapoi: Setări, Fișiere mutate din folderul jocului.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>Fișierele sunt din nou în folderul jocului.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>Folderul jocului nu mai are fișiere în plus: nu s-a mutat nimic.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} este folosit de alt program sau Windows nu permite mutarea lui: nu s-a mutat nimic. Închideți jocul și celelalte programe, apoi încercați din nou.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} este din nou în folderul jocului: nu s-a pus nimic înapoi, ca să nu fie suprascris.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Fișierele nu au putut fi mutate. Nu s-a pierdut nimic: fiecare este încă în folderul jocului sau în copia de rezervă a launcherului.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>Fișiere mutate din folderul jocului</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Puneți înapoi în folderul jocului fișierele mutate pe {0}? {1}</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>

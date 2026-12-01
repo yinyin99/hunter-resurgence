@@ -421,9 +421,33 @@ public class LauncherBridgeTests
     }
 
     /// <summary>A bridge whose starts end as the test says (Steam installed and signed in); the watch must never look the game up by name.</summary>
-    static LauncherBridge Watching(Start s, Func<ProcessStartInfo, GameProcess?> start, RunHistory? history = null, TimeSpan? earlyWithin = null, SteamProbes? steam = null, ServerClock? clock = null, Func<bool>? startWithSteam = null) =>
+    static LauncherBridge Watching(Start s, Func<ProcessStartInfo, GameProcess?> start, RunHistory? history = null, TimeSpan? earlyWithin = null, SteamProbes? steam = null, ServerClock? clock = null, Func<bool>? startWithSteam = null,
+        TimeSpan? modsWithin = null) =>
         new(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => false, i => { s.Started.Add(i); return start(i); }, steam ?? LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20),
-            find: _ => throw new InvalidOperationException("a game with a handle is never looked up by name"), history: history, earlyWithin: earlyWithin, clock: clock, startWithSteam: startWithSteam);
+            find: _ => throw new InvalidOperationException("a game with a handle is never looked up by name"), history: history, earlyWithin: earlyWithin, clock: clock, startWithSteam: startWithSteam, modsWithin: modsWithin);
+
+    // #1253: an abort (3221226505) within a minute with files in the game folder that a clean install does not have names them, d3d9.dll first; not in a clean folder, not after the minute, not for another exit code
+    [Theory]
+    [InlineData(3221226505, "d3d9.dll", null, null, "mods", true)]    // at once: early, the files named
+    [InlineData(3221226505, "d3d9.dll", 0, null, "mods", false)]      // after the early 20 s, within the minute: still named, not early
+    [InlineData(3221226505, null, null, null, "crash", true)]         // a clean folder: the generic crash
+    [InlineData(3221226505, "d3d9.dll", 0, 0, null, false)]           // after the minute (90 s): nothing changes
+    [InlineData(1, "d3d9.dll", null, null, "crash", true)]             // another exit code: nothing changes
+    [InlineData(3221225477, "d3d9.dll", null, null, "crash", true)]
+    public async Task AnAbortWithinAMinuteNamesTheFilesThatAreNotTheGames(long code, string? extra, int? earlySeconds, int? modsSeconds, string? cause, bool early)
+    {
+        using var s = new Start();
+        var folder = Path.GetDirectoryName(s.Exe)!;
+        if (extra is not null) foreach (var name in new[] { "winmm.dll", "thpatch.asi", extra }) File.WriteAllText(Path.Combine(folder, name), name);
+        var b = Watching(s, _ => new GameProcess(() => true, () => unchecked((int)code)), earlyWithin: earlySeconds is { } e ? TimeSpan.FromSeconds(e) : null, modsWithin: modsSeconds is { } m ? TimeSpan.FromSeconds(m) : null);
+        Assert.True(b.StartGame("srv://x").Ok);
+
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+
+        Assert.Equal((cause, early), (exit.Cause, exit.Early));
+        Assert.Equal(cause == "mods" ? new[] { "d3d9.dll", "thpatch.asi", "winmm.dll" } : null, exit.Mods?.Extra);
+        if (cause == "mods") Assert.Empty(exit.Mods!.Changed);
+    }
 
     [Fact]
     public void TheStartWithSteamBoxCheckedStartsWithSteam()

@@ -33,12 +33,15 @@ namespace Resurgence.Launcher;
 /// <param name="connectEvery">The wait between two reads of a direct start's game for its connect result; null: <see cref="GameConnect"/>'s own (50 ms for the first 15 s, then 250 ms).</param>
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 /// <param name="availableMemory">The physical memory Windows has available now, in bytes (<see cref="GameMemory.AvailablePhysical"/>); null when unknown or not asked. Below <see cref="GameMemory.StartNeeds"/> a start is refused (<c>Launch.LowMemory</c>): the game quits by itself at once.</param>
+/// <param name="movedFiles">The folder of the backups of files moved out of the game folder (<see cref="GameFolderMods.RootNextTo"/>); null: the mock's.</param>
+/// <param name="modsWithin">An abort (exit code 3221226505) within this long of the start, with files in the game folder a clean install does not have, is cause <c>mods</c> (<see cref="ModsWithin"/>, 60 s).</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
-    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null) : ILauncherBridge
+    DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
+    string? movedFiles = null, TimeSpan? modsWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -48,7 +51,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
-        direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical)
+        direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath))
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -59,7 +63,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var http = env.Settings.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromMinutes(2)) : null;
         // Build runs off the UI thread (ProblemReporter.BuildAsync), so waiting for the checks is fine here
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
-            connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset), env.Prefs, env.Save, http, cookie);
+            connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset, movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath))), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -177,6 +181,28 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
+    /// <summary>The game folder the files are moved out of and back into: the folder of the game's exe.</summary>
+    string? GameDir => install() is { } g ? Path.GetDirectoryName(g.ClientExe) : null;
+
+    public FileMove MoveModFiles() => movedFiles is null ? rest.MoveModFiles() : GameDir is { } dir ? Guard(() => GameFolderMods.Move(dir, movedFiles, DateTimeOffset.Now, log)) : new(false, "Mods.None");
+    public FileMove RestoreModFiles() => movedFiles is null ? rest.RestoreModFiles() : GameDir is { } dir ? Guard(() => GameFolderMods.Restore(dir, movedFiles, log)) : new(false, "Settings.NoFolder");
+    public MovedFiles? MovedFiles => movedFiles is null ? rest.MovedFiles : GameFolderMods.Newest(movedFiles);
+
+    // a folder that cannot be listed or a backup folder that cannot be made: nothing was moved
+    static FileMove Guard(Func<FileMove> move)
+    {
+        try { return move(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(false, "Mods.Failed"); }
+    }
+
+    /// <summary>The files of the game folder a clean install does not have, for the exit dialog; null when there are none, the folder cannot be read or the start's game is of another build than the clean list's.</summary>
+    ModFiles? FindMods(string dir)
+    {
+        if (!CleanDlls.Judges(startBuild)) return null;
+        try { return GameFolderMods.Find(dir); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     const string AppControl = "windowsdefender://appbrowser";
 
     /// <summary>
@@ -253,6 +279,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var results = checks?.RunAsync(false, true, plan.Host is not null).GetAwaiter().GetResult();
         if (results?.FirstOrDefault(r => r.Level == "block" && r.Id is "version" or "files" or "exe" or "setup") is { } blocked) return Result.Fail(blocked.Text);
         displayWarning = results?.FirstOrDefault(r => r is { Id: "display", Level: "warn" });
+        startBuild = results?.FirstOrDefault(r => r.Id == "version")?.Args?.GetValueOrDefault("build");
         var (host, why) = (plan.Host, plan.Why);
         string? patch = null, failed = null;
         var param = Random.Shared.Next();
@@ -487,6 +514,13 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 }
                 var early = !windowless && code is not null && elapsed < (earlyWithin ?? TimeSpan.FromSeconds(20));
                 var cause = windowless ? "nowindow" : code is { } exit ? early ? Cause(exit, retried) : OwnCause(exit) : null;
+                // #1253: an abort within a minute with files in the game folder that a clean install does not have (a mod's old copy of d3d9.dll aborts as the game creates its Direct3D device): they are named, whatever else is told
+                var mods = !windowless && code == StackBufferOverrun && elapsed < (modsWithin ?? ModsWithin) && dir is not null ? FindMods(dir) : null;
+                if (mods is not null)
+                {
+                    cause = "mods";
+                    log?.LogWarning("The game aborted after {Seconds} s with files in its folder that are not the game's: {Files}", (int)elapsed.TotalSeconds, string.Join(", ", mods.Extra.Concat(mods.Changed)));
+                }
                 // the game closed while it looked for the router (#1217): the netlog is the evidence, so it wins over the clock and the display warning. Only the exits of a frozen window the player or Windows ended: 0 (closed), 1 (Task Manager's End task),
                 // -805306369 (Windows ending the window that does not respond); a real crash keeps its crash advice, and a game the watch ended (no window) never is a router close
                 var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
@@ -501,7 +535,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 });
                 // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock; the graphics codes keep it (a main adapter with no screen is what fails 16011)
                 var warned = Interlocked.Exchange(ref displayWarning, null);
-                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, directOutcome, router);
+                return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, mods is null ? directOutcome : null, router, mods);
             }
             finally { game?.Dispose(); }
         }
@@ -624,6 +658,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Started? started;
     /// <summary>The <c>display</c> warning of the last start's install check, until the watch takes it.</summary>
     InstallCheck? displayWarning;
+    /// <summary>The game's Steam build of the last start's install check (its <c>version</c> result); null when unknown: the folder's files are judged against the clean list (<see cref="CleanDlls.Judges"/>).</summary>
+    string? startBuild;
 
     /// <param name="Retried">a start with Steam quit with 16010 and this process is the start without Steam that followed it</param>
     /// <param name="Connection">"direct" or "kit" (<see cref="GameRun.Connection"/>)</param>
@@ -645,6 +681,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     internal const int SteamMissing = 16010;
     // as the signed exit codes of Process: 3236495362 (blocked by Windows app control), 3221225781 (DLL not found) and 3221225785 (STATUS_ENTRYPOINT_NOT_FOUND)
     internal const int Blocked = unchecked((int)3236495362u), DllNotFound = unchecked((int)3221225781u), EntryPointNotFound = unchecked((int)3221225785u);
+    /// <summary>STATUS_STACK_BUFFER_OVERRUN, also the C runtime's <c>abort</c> (a fast fail), as Process's signed exit code.</summary>
+    internal const int StackBufferOverrun = unchecked((int)3221226505u);
+    /// <summary>How long after its start an abort is judged for files in the game folder (#1253): the affected players' aborts came 4 to 150 s after the start, median 11 s.</summary>
+    internal static readonly TimeSpan ModsWithin = TimeSpan.FromSeconds(60);
 
     /// <summary>
     /// True: start with <c>/steam</c>. The box "Start the game using Steam" unchecked or Steam not installed: false at once. Signed in: true. Installed with nobody signed in: Steam is started minimized and waited for (<see cref="WaitingForSteam"/>) at most

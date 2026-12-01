@@ -1662,6 +1662,18 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Exit.Graphics" xml:space="preserve"><value>Il gioco non è riuscito a preparare la grafica (Direct3D 9). Aggiorna il driver della scheda grafica e controlla che il gioco giri sul display principale. Se si ripete, invia una segnalazione del problema.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Il gioco non ha aperto alcuna finestra, quindi il launcher lo ha chiuso. Aggiorna il driver della scheda grafica, chiudi ogni altra copia del gioco e riavvia. Se si ripete, invia una segnalazione del problema.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Il gioco è stato chiuso mentre avviava la caccia. Può richiedere fino a 30 secondi mentre il gioco cerca il tuo router, e la sua finestra potrebbe non rispondere. Riavvia e attendi.</value></data>
+  <data name="Exit.Mods" xml:space="preserve"><value>Questi file non fanno parte del gioco e possono impedirne l'avvio: {0}. Spostali fuori dalla cartella del gioco, oppure verifica i file del gioco in Steam.</value></data>
+  <data name="Exit.ModsD3d9" xml:space="preserve"><value>d3d9.dll nella cartella del gioco è una copia di un file grafico di Windows. Su molti PC fa chiudere il gioco all'avvio. Gli altri file sono arrivati con lui nella stessa mod e vengono spostati insieme.</value></data>
+  <data name="Exit.MoveMods" xml:space="preserve"><value>Mettili da parte</value></data>
+  <data name="Exit.RestoreMods" xml:space="preserve"><value>Rimettili a posto</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>{0} file sono stati spostati in {1}. Riavvia il gioco. Per rimetterli: Impostazioni, File spostati fuori dalla cartella del gioco.</value></data>
+  <data name="Mods.Restored" xml:space="preserve"><value>I file sono di nuovo nella cartella del gioco.</value></data>
+  <data name="Mods.None" xml:space="preserve"><value>La cartella del gioco ora non ha file in più: non è stato spostato nulla.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} è in uso da un altro programma, oppure Windows non permette di spostarlo: non è stato spostato nulla. Chiudi il gioco e gli altri programmi, poi riprova.</value></data>
+  <data name="Mods.Exists" xml:space="preserve"><value>{0} è di nuovo nella cartella del gioco: non è stato rimesso nulla, per non sovrascriverlo.</value></data>
+  <data name="Mods.Failed" xml:space="preserve"><value>Non è stato possibile spostare i file. Non si è perso nulla: ognuno è ancora nella cartella del gioco o nel backup del launcher.</value></data>
+  <data name="Settings.MovedFiles" xml:space="preserve"><value>File spostati fuori dalla cartella del gioco</value></data>
+  <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Rimettere nella cartella del gioco i file spostati il {0}? {1}</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>La cartella del gioco non contiene componenti da installare: verifica il gioco in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Completato</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>
