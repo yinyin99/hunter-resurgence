@@ -19,7 +19,7 @@ public sealed class Games
         public readonly long Account = account;
         public readonly string Session = session;  // the SHA-256 of the session token (<see cref="Store"/>'s own form), so the file of <see cref="Keep"/> never holds a token
         public string? Ip;  // as the server saw the player's connect, or the punch-through server's IPv4 address of it once the connect came over IPv6 (<see cref="Games.SettleNetworkId"/>)
-        public bool Natted;  // that replacement happened (logged once per player)
+        public bool Natted;  // that replacement happened (logged once per player; not kept by <see cref="Games.Keep"/>, so a restart forgets it)
         public int Port;  // event 29
         public string Guid = "", Color = "";  // event 29: the network id as decimal text, the colour as rrggbb
         public double X, Y, Z, Joined = now;
@@ -102,15 +102,15 @@ public sealed class Games
 
     /// <summary>A player's network id is his only when he owns it (<see cref="Owns"/>): the id of another account's game is dropped (the member keeps none, so a host stays `starting`, not joinable, and its joiners are never punched through to the other game). A player who owns
     /// his id, whose address is IPv6 and whose network id the punch-through server lists with an IPv4 address gets that address. Inside the lock; called whenever the address or the network id may have changed. The one line it logs, once per player,
-    /// names neither the player nor an address.</summary>
-    void SettleNetworkId(Member me, double now)
+    /// says whether he hosts and names neither the player nor an address.</summary>
+    void SettleNetworkId(Game g, Member me, double now)
     {
         if (me.Guid == "") return;
         if (!Owns(me, now)) me.Guid = "";
         else if (Nat is not null && IsIpv6(me.Ip) && Nat.Ipv4Of(me.Guid) is { } ipv4)
         {
             me.Ip = ipv4;
-            if (!me.Natted) Console.WriteLine("multiplayer: a player's IPv6 address was replaced by the punch-through server's IPv4 address");
+            if (!me.Natted) Console.WriteLine($"multiplayer: a {(me == g.Members[0] ? "host" : "joiner")}'s IPv6 address was replaced by the punch-through server's IPv4 address");
             me.Natted = true;
         }
     }
@@ -325,7 +325,7 @@ public sealed class Games
                 if (g.Members.Find(m => m.Session == hash) is { } me)
                 {
                     me.Ip = ip;
-                    SettleNetworkId(me, now);
+                    SettleNetworkId(g, me, now);
                     Save();
                     return (g.Copy(), me.Copy());
                 }
@@ -344,9 +344,13 @@ public sealed class Games
                 var first = me != g.Members[0] && me.Seen is null;
                 change(g, me);
                 if (first && me.Seen is not null)  // a joiner's first heartbeat: its game is in the hunt, unless it came to say it could not connect (it is out of the session then)
-                    if (g.Members.Contains(me)) failedJoins.Remove(g.Host);
+                    if (g.Members.Contains(me))
+                    {
+                        failedJoins.Remove(g.Host);
+                        if (g.Members[0].Natted) Console.WriteLine("multiplayer: a joiner is in the hunt of a host whose IPv6 address was replaced");
+                    }
                     else JoinFailed(g.Host, account, now);
-                SettleNetworkId(me, now);
+                SettleNetworkId(g, me, now);
                 Save();  // ponytail: see Save, the whole text is rebuilt on every member heartbeat
             }
         }

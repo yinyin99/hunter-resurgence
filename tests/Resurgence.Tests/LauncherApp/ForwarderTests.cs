@@ -94,7 +94,6 @@ public class ForwarderTests
     /// <summary>A connect reply that needs every escape of <see cref="Forwarder.FirstBytes"/> (CR, LF, tab, backslash, NUL, a byte over 0x7F, DEL), then 16 bytes that fill the first 32 and 48 that must not be logged.</summary>
     static readonly byte[] ConnectBody = Encoding.Latin1.GetBytes("{\"err\":0}\r\n\t\\\u0000\u00e9\u007f" + new string('A', 16) + new string('B', 48));
 
-
     static HttpClient Client(Action<SocketsHttpHandler>? tune = null)
     {
         var h = new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false, RequestHeaderEncodingSelector = (_, _) => Encoding.Latin1, ResponseHeaderEncodingSelector = (_, _) => Encoding.Latin1 };
@@ -201,6 +200,7 @@ public class ForwarderTests
         using var resp = await http.PostAsync(Forwarder.Addresses(fwd)[0] + path, new StringContent("{}"));
         Assert.Equal(ConnectBody, await resp.Content.ReadAsByteArrayAsync());
         Assert.Equal("""connect reply to the game: status 200, 80 bytes, starts {"err":0}\r\n\t\\\x00\xe9\x7fAAAAAAAAAAAAAAAA""", Assert.Single(log.Seen));
+        Assert.Equal(LogLevel.Information, Assert.Single(log.Levels)); // the launcher's log drops anything below Information
     }
 
     [Theory]
@@ -240,6 +240,7 @@ public class ForwarderTests
         using var resp = await http.GetAsync(Forwarder.Addresses(fwd)[0]);
         Assert.Equal(HttpStatusCode.BadGateway, resp.StatusCode);
         Assert.Contains(" not relayed (502): ", Assert.Single(log.Seen)); // the launcher's log is the only place a relay that failed shows
+        Assert.Equal(LogLevel.Warning, Assert.Single(log.Levels));
     }
 
     /// <summary>A started listener on `ip` (port 0: a free one).</summary>

@@ -22,23 +22,28 @@
             </ul>
         }
         else { <OwnedLine Owned="Owned" Counted="Counted" Expires="Expires" DaysLeft="DaysLeft" /> }
-        @if (balances is not null)
+        @if (read)
         {
             <div class="buttons">
                 @* an item the community server sells for gm$ alone has no em$ button *@
                 @if (Ems > 0 || Gms <= 0)
                 {
-                    @if (balances.Ems >= Ems * count) { <button class="btn btn-primary" disabled="@pending" @onclick="() => Pay(false)">@L["Store.BuyEms"]</button> }
+                    @if (EnoughEms) { <button class="btn btn-primary" disabled="@pending" @onclick="() => Pay(false)">@L["Store.BuyEms"]</button> }
                     else if (Mode.Live) { @* no bank on the live site: the button stays off and the line below says why *@<button class="btn btn-primary" disabled>@L["Store.BuyEms"]</button> }
                     else { <a class="btn btn-primary" href="/bank/ems" @onclick="Modal.Close">@L["Store.GetMoreEms"]</a> }
                 }
                 @if (Gms > 0)
                 {
-                    <button class="btn btn-primary" disabled="@(pending || balances.Gms < Gms * count)" @onclick="() => Pay(true)">@(balances.Gms >= Gms * count || Mode.Live ? L["Store.BuyGms"] + " (" + Gms * count + " gm$)" : L["Store.NotEnoughGms"])</button>
+                    <button class="btn btn-primary" disabled="@(pending || !EnoughGms)" @onclick="() => Pay(true)">@(EnoughGms || Mode.Live ? L["Store.BuyGms"] + " (" + Gms * count + " gm$)" : L["Store.NotEnoughGms"])</button>
                 }
             </div>
-            @if (Mode.Live && Ems > 0 && balances.Ems < Ems * count) { <p class="line">@L["Store.NotEnoughEms", balances.Ems, Ems * count]</p> }
-            @if (Mode.Live && Gms > 0 && balances.Gms < Gms * count) { <p class="line">@L["Store.NotEnoughGmsHave", balances.Gms, Gms * count]</p> }
+            @* an unread balance is not an empty one: the buttons stay on and the server checks the price *@
+            @if (balances is null) { <p class="line">@L["Store.BalanceUnknown"]</p> }
+            else
+            {
+                @if (Mode.Live && Ems > 0 && !EnoughEms) { <p class="line">@L["Store.NotEnoughEms", balances.Ems, Ems * count]</p> }
+                @if (Mode.Live && Gms > 0 && !EnoughGms) { <p class="line">@L["Store.NotEnoughGmsHave", balances.Gms, Gms * count]</p> }
+            }
         }
     }
     else if (state == 1) { <h2>@L["Store.Complete"]</h2><p class="line">@L["Store.Enjoy", Name]</p> }
@@ -49,7 +54,10 @@
     readonly CancellationTokenSource gone = new();
     Balances? balances;
     int state, count = 1;
-    bool pending;
+    bool pending, read;
+
+    bool EnoughEms => balances is null || balances.Ems >= Ems * count;
+    bool EnoughGms => balances is null || balances.Gms >= Gms * count;
 
     [Parameter, EditorRequired] public int Id { get; set; }
     [Parameter, EditorRequired] public string Name { get; set; } = "";
@@ -68,7 +76,7 @@
     /// <summary>Raised after a purchase went through, so the page can show the new amounts.</summary>
     [Parameter] public EventCallback Bought { get; set; }
 
-    protected override async Task OnInitializedAsync() => balances = await Wallet.BalancesAsync();
+    protected override async Task OnInitializedAsync() => (balances, read) = (await Wallet.BalancesAsync(), true);
 
     // the buttons stay disabled while the request runs; the dialog closes by itself after the thanks (2 s) or the error (5 s)
     async Task Pay(bool gms)

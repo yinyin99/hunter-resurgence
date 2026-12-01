@@ -13,7 +13,7 @@ namespace Resurgence.Tests.LauncherApp;
 /// <summary>The launcher's store page as a player uses it (launcher and live mode, the server's services): the buy button opens the dialog, the em$ or the gm$ button sends the purchase.</summary>
 public sealed class LauncherBuyFlowTests : UiContext
 {
-    sealed class Server(int ems = 100, int gms = 472) : HttpMessageHandler
+    sealed class Server(int ems = 100, int gms = 472, bool meFails = false) : HttpMessageHandler
     {
         public readonly List<string> Seen = [], Forms = [];
 
@@ -21,6 +21,7 @@ public sealed class LauncherBuyFlowTests : UiContext
         {
             var path = request.RequestUri!.AbsolutePath;
             lock (Seen) Seen.Add($"{request.Method} {path}");
+            if (meFails && path == "/auth/me") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
             if (request.Content is not null) lock (Forms) Forms.Add(request.Content.ReadAsStringAsync().Result);
             var body = path switch
             {
@@ -33,9 +34,9 @@ public sealed class LauncherBuyFlowTests : UiContext
         }
     }
 
-    Server Launcher(int ems, int gms = 472)
+    Server Launcher(int ems, int gms = 472, bool meFails = false)
     {
-        var server = new Server(ems, gms);
+        var server = new Server(ems, gms, meFails);
         var http = new HttpClient(server) { BaseAddress = new Uri("http://server.test") };
         var cookie = new ServerCookie { Value = "secret" };
         Services.AddSingleton<ISessionService>(new ServerSessionService(http, cookie, NullLogger<ServerSessionService>.Instance));
@@ -112,5 +113,20 @@ public sealed class LauncherBuyFlowTests : UiContext
         Assert.DoesNotContain("POST /account/buy", server.Seen);
         buttons[0].Click();
         host.WaitForAssertion(() => Assert.Equal("id=9&count=1&bundle=0&wallet=GOLD", Assert.Single(server.Forms)));
+    }
+
+    // the balances could not be read: no "not enough" line and no false 0, the buttons stay on and the server checks the price
+    [Fact]
+    public void AnUnreadBalanceClaimsNoShortage()
+    {
+        var server = Launcher(ems: 0, meFails: true);
+
+        var dialog = Render<BuyModal>(p => p.Add(m => m.Id, 9).Add(m => m.Name, "Boot").Add(m => m.Ems, 30).Add(m => m.Gms, 40));
+
+        dialog.WaitForAssertion(() => Assert.Equal(Text("Store.BalanceUnknown"), dialog.Find("p.line:last-of-type").TextContent));
+        Assert.DoesNotContain(dialog.FindAll("p.line"), p => p.TextContent.Contains("em$:") || p.TextContent.Contains("gm$:"));
+        Assert.All(dialog.FindAll(".buttons button"), b => Assert.False(b.HasAttribute("disabled")));
+        dialog.FindAll(".buttons button")[0].Click();
+        dialog.WaitForAssertion(() => Assert.Contains("POST /account/buy", server.Seen));
     }
 }

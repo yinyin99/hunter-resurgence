@@ -9,13 +9,13 @@ namespace Resurgence.Services;
 /// membership are still the mock's; the website hides the bank (<c>HostMode.Live</c>). The store buys from the server (<see cref="ServerStoreService"/>).</summary>
 public sealed class ServerWalletService(HttpClient http, ServerCookie cookie, MockWalletService mock, ILogger<ServerWalletService> log) : IWalletService
 {
-    public async Task<Balances> BalancesAsync() =>
-        await GetAsync<ServerAccount>(ServerSessionApi.Me) is { } me ? new Balances(me.Ems, me.Gms, null, null) : new Balances(0, 0, null, null);
+    public async Task<Balances?> BalancesAsync() =>
+        await GetAsync<ServerAccount>(ServerSessionApi.Me) is { } me ? new Balances(me.Ems, me.Gms, null, null) : null;
 
-    public async Task<WalletSummary> SummaryAsync()
+    public async Task<WalletSummary?> SummaryAsync()
     {
         var (balances, spent) = (await BalancesAsync(), await GetAsync<ServerSpent>($"{ServerAccountApi.Wallet}/spent"));
-        return new(balances.Ems, balances.Gms, (decimal)(spent?.Spent ?? 0), (decimal)(spent?.SilverSpent ?? 0));
+        return balances is null ? null : new(balances.Ems, balances.Gms, (decimal)(spent?.Spent ?? 0), (decimal)(spent?.SilverSpent ?? 0));
     }
 
     public async Task<IReadOnlyList<WalletEntry>> EntriesAsync(bool gms, int offset) =>

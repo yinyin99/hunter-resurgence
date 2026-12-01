@@ -577,8 +577,9 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Eq("[]", Parse(state.ConversationsReply(9)));  // another account sees none of them
         Eq("""{"total": 0, "messages": []}""", Parse(state.ConversationReply(9, "user_id=501"u8.ToArray())));
 
+        // a restored conversation saved unread is sent as read: nothing could ever mark it read, and the game's unread_messages does not count it (the status bar shows no dot for it)
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq("""[["Fern", "see you", 1700000200, true], ["Moss", "hello", 1700000100, false]]""", new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["preview"]!.DeepClone(), c["ts"]!.DeepClone(), c["unread"]!.DeepClone()))]));
+        Eq("""[["Fern", "see you", 1700000200, false], ["Moss", "hello", 1700000100, false]]""", new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["preview"]!.DeepClone(), c["ts"]!.DeepClone(), c["unread"]!.DeepClone()))]));
         var thread = await Get("web.test", "/account/messages/thread?handle=fern", ck);
         Assert.Equal(200, thread.Status);
         Eq("""{"messages": [{"mine": false, "content": "see you", "ts": 1700000200}, {"mine": true, "content": "where?", "ts": 1700000150}]}""", JsonNode.Parse(thread.Body));
@@ -586,6 +587,32 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(404, (await Get("web.test", "/account/messages/thread?handle=nobody", ck)).Status);
         Assert.Equal(401, (await Get("web.test", "/account/messages")).Status);
         Assert.Equal(401, (await Get("web.test", "/account/messages/thread?handle=Fern")).Status);
+    }
+
+    // the launcher and the website mark a thread read when the player opens it, as the game's read does: the status bar's dot and the game's counter go; reading it alone (the page's poll) marks nothing
+    [Fact]
+    public async Task TestOpeningTheNoticeThreadOnTheWebsiteMarksItRead()
+    {
+        var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
+        var me = state.Store.Listed("one", null)!.Value;
+        using (var con = state.Store.Open(me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'welcome', 1)", State.SYSTEM_SENDER);
+        static JsonNode? Unread(Reply list) => JsonNode.Parse(list.Body)!["conversations"]![0]!["unread"];
+        Task<Reply> MarkRead(string form, params (string, string)[] headers) =>
+            server.SendAsync("POST", "web.test", "/account/messages/read", [("Content-Type", "application/x-www-form-urlencoded"), .. headers], Encoding.UTF8.GetBytes(form));
+        var xhr = new[] { ck, ("X-Requested-With", "XMLHttpRequest") };
+        Eq("true", Unread(await Get("web.test", "/account/messages", ck)));
+
+        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=server", ck)).Status);
+        Assert.Equal(1, state.Unread(me));  // read only
+        Assert.Equal(400, (await MarkRead("handle=Server", ck)).Status);  // not from a page of this server
+        Assert.Equal(401, (await MarkRead("handle=Server", ("X-Requested-With", "XMLHttpRequest"))).Status);
+        Assert.Equal(404, (await MarkRead("handle=nobody", xhr)).Status);
+        Assert.Equal(1, state.Unread(me));
+
+        Assert.Equal(200, (await MarkRead("handle=server", xhr)).Status);
+
+        Eq("false", Unread(await Get("web.test", "/account/messages", ck)));
+        Assert.Equal(0, state.Unread(me));  // Me/poll's unread_messages
     }
 
     const string Picked = "https://gameserver.test/media/avatar/256/1000001.png";

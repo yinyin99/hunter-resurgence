@@ -7,11 +7,11 @@ namespace Resurgence.Tests.WebTests;
 
 public sealed class GameManagementPageTests : UiContext
 {
-    sealed class Fake(FeederList feeders, bool refuse = false) : IGameManagementService
+    sealed class Fake(FeederList feeders, bool refuse = false, string firstName = "Made-up Lodge") : IGameManagementService
     {
         public readonly List<(string Name, bool Locked)> Saved = [];
         public readonly List<(string Id, string Currency, int Max)> Refills = [];
-        public Task<IReadOnlyList<LodgeRow>> LodgesAsync() => Task.FromResult<IReadOnlyList<LodgeRow>>([new("1", "Made-up Lodge", false, "Cabin", 2, 1), new("2", "Made-up Hideaway", true, null, 0, 0)]);
+        public Task<IReadOnlyList<LodgeRow>> LodgesAsync() => Task.FromResult<IReadOnlyList<LodgeRow>>([new("1", firstName, false, "Cabin"), new("2", "Made-up Hideaway", true, null)]);
         public Task<Result> SaveLodgeAsync(LodgeRow lodge, string name, bool locked) { Saved.Add((name, locked)); return Task.FromResult(Result.Success); }
         public Task<FeederList> FeedersAsync() => Task.FromResult(feeders);
         public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount) { Refills.Add((id, currency, maxAmount)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, maxAmount, null))); }
@@ -86,11 +86,11 @@ public sealed class GameManagementPageTests : UiContext
     [Fact]
     public void LockingWorksWhateverTheName()
     {
-        var fake = new Fake(new([], 0, new(1, 2)));
+        var fake = new Fake(new([], 0, new(1, 2)), firstName: "");
         Services.AddSingleton<IGameManagementService>(fake);
         var cut = Render<GameManagement>();
         cut.FindAll("button.lock")[0].Click();
-        Assert.Single(fake.Saved);
+        Assert.Equal([("", true)], fake.Saved);  // the blank name is sent back as it is
     }
 
     [Fact]
