@@ -15,6 +15,20 @@ public sealed partial class State
 
     bool IsUnlimitedFuel(long itemId) => UnlimitedFuel && FuelItems.Contains(itemId);
 
+    /// <summary>The Park Ranger variants (949 to 952 and the iBUYpremiums one): the vehicles of the catalogue.</summary>
+    static readonly long[] VehicleItems = [949, 950, 951, 952, 1152];
+
+    /// <summary>With `unlimited_fuel`: a vehicle owner with no fuel row at all gets a Vehicle Fuel 100 in the lodge, inside the connect's transaction (<paramref name="rows"/> are the connect's rows, the new row is added to them).
+    /// The game adds up its fuel from the fuel rows it holds (the lodge's included, at most 100) and the service only keeps those lodge rows full while a vehicle is driven: with no row there is no fuel to start with, and the
+    /// store no longer sells one (#1259). Returns the rows to send. A fuel row the account has stays as it is, whatever its units.</summary>
+    JsonArray EnsureFuel(Db con, JsonArray rows)
+    {
+        if (!UnlimitedFuel || ItemInfo(FuelItems[^1]) is null || !rows.Any(r => VehicleItems.Contains(Py.L(r!["item_id"]))) || rows.Any(r => FuelItems.Contains(Py.L(r!["item_id"]))))
+            return rows;
+        Give(con, [FuelItems[^1]]);
+        return Items(con, Clock());
+    }
+
     /// <summary>The most copies of the item a player owns, null for no limit: what the facts file's `own_limits` says of the item or of its `client_type` (a number, 0 for no limit, or the catalogue's own), then the catalogue's
     /// own `ownLimit` as a cap. The catalogue's own is its `ownMultiple` false, which is 1: an item with `units` (a one-use order or refill) is exempt from it, as the original store never showed one as owned.</summary>
     long? LimitOf(JsonObject? item)

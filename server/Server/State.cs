@@ -1617,7 +1617,7 @@ public sealed partial class State
         using (var con = Con(account))
         {
             con.Begin();  // items read and their pending update 10 dropped atomically: a buy in between is not lost
-            rows = Items(con, Clock());
+            rows = EnsureFuel(con, Items(con, Clock()));
             if (AllLicenses)
                 UnlimitedLicenses(rows);
             // the game adds the capacity of every owned Increased Capacity row, so a second copy would add 10 more: it gets one
