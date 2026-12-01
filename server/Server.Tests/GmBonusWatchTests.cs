@@ -166,6 +166,25 @@ public class GmBonusWatchTests : StateTestBase
     }
 
     [Fact]
+    public void TheCompressionSwitchIsReadAgainAndAWrongValueKeepsTheOneInForce()
+    {
+        var watch = Start(0);
+        Assert.True(state.GameCompression);
+        Write("""{"game_compression": false}""");
+        watch.Check();
+        Assert.False(state.GameCompression);
+        Assert.Equal($"game_compression: the launcher's decompression patch off, read from {SettingsFile}", Assert.Single(log));
+        Write("""{"game_compression": "on"}""");
+        watch.Check();
+        Assert.False(state.GameCompression);
+        Assert.StartsWith("game_compression: not applied", log[^1]);
+        Write("{}");  // left out: on
+        watch.Check();
+        Assert.True(state.GameCompression);
+        Assert.Equal($"game_compression: the launcher's decompression patch on, read from {SettingsFile}", log[^1]);
+    }
+
+    [Fact]
     public void TheSwitchTurnedOnWithoutTheHostInForceSaysDirectModeStaysOffUntilARestart()
     {
         var watch = Start(0);  // started without game_direct_host

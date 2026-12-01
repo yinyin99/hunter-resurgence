@@ -461,6 +461,20 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void TheCompressionSwitchIsTrueOrFalseAndOnWhenLeftOut()
+    {
+        var o = Minimal();
+        Assert.True((bool)Load(o).Cfg["game_compression"]!);
+        o["game_compression"] = false;
+        Assert.False((bool)Load(o).Cfg["game_compression"]!);
+        foreach (var bad in new JsonNode[] { "false", 0, new JsonObject() })
+        {
+            o["game_compression"] = bad;
+            Assert.Equal("game_compression: true or false", Assert.Throws<InvalidDataException>(() => Load(o)).Message);
+        }
+    }
+
+    [Fact]
     public void TheDirectHostIsADnsNameTheGameAcceptsAndNoOtherHost()
     {
         var cfg = Load(Minimal()).Cfg;

@@ -50,6 +50,7 @@ public sealed class Settings
         cfg["game_direct_host"] = GameDirectHost(root, cfg);  // optional: the project's public name the patched game talks to (DirectHost.cs); unset: no such host
         cfg["game_direct"] = ParseGameDirect(root);  // whether GET /stats/game announces it, read again by GmBonusWatch
         cfg["game_direct_min_launcher"] = ParseGameDirectMinLauncher(root)?.ToString(3);  // the oldest launcher it is announced to, read again by GmBonusWatch; unset: every requester
+        cfg["game_compression"] = ParseGameCompression(root);  // false: GET /stats/game turns the launcher's decompression patch off, read again by GmBonusWatch
         cfg["geoip_file"] = Text(root, "geoip_file") is { } geoip ? Path.GetFullPath(geoip, baseDir) : null;  // optional: the offline city-level IP database (MMDB) behind the multiplayer list's distance dots (HostDistance.cs); unset or missing: no dots
         cfg["natpt_clients_file"] = Text(root, "natpt_clients_file") is { } clients ? Path.GetFullPath(clients, baseDir) : null;  // optional: the punch-through server's list of connected clients (NatClients.cs): an IPv6 host's IPv4 address; unset: an IPv6 host is not joinable
         cfg["install_dir"] = Path_("install_dir");
@@ -241,6 +242,14 @@ public sealed class Settings
         null => false,
         JsonValue v when v.TryGetValue<bool>(out var on) => on && Text(root, "game_direct_host") is null ? throw new InvalidDataException("game_direct: true needs game_direct_host") : on,
         _ => throw new InvalidDataException("game_direct: true or false"),
+    };
+
+    /// <summary>`game_compression`: true or false (absent: true); false turns the launcher's decompression patch off (`"compression": false` in GET /stats/game). Read at the start and again by <see cref="GmBonusWatch"/>; InvalidDataException says what is wrong.</summary>
+    public static bool ParseGameCompression(JsonObject root) => root["game_compression"] switch
+    {
+        null => true,
+        JsonValue v when v.TryGetValue<bool>(out var on) => on,
+        _ => throw new InvalidDataException("game_compression: true or false"),
     };
 
     /// <summary>`referral`: checked as <see cref="ReferralConfig.Parse"/> does (InvalidDataException says what is wrong; the item ids are checked by <see cref="State.LoadReferral"/>); returns the setting as it is, absent: null.</summary>

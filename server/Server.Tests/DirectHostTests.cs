@@ -402,6 +402,17 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestStatsGameTurnsTheDecompressionPatchOffOnlyWhileTheSwitchIsOff()
+    {
+        async Task<string> Stats() => (await Fetch("web.test", "GET", "/stats/game")).Text;
+        Assert.Equal("""{"build": null}""", await Stats());  // left out: on
+        state.GameCompression = false;
+        Assert.Equal("""{"build": null, "compression": false}""", await Stats());
+        state.GameDirect = true;
+        Assert.Equal($$"""{"build": null, "direct_host": "{{Direct}}", "compression": false}""", await Stats());
+    }
+
+    [Fact]
     public async Task TestStatsGameAnnouncesTheDirectHostOnlyToALauncherOfAtLeastTheMinimum()
     {
         async Task<Got> Stats(string? agent) => await Fetch("web.test", "GET", "/stats/game", agent is null ? [] : [("User-Agent", agent)]);
