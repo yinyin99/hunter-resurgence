@@ -248,7 +248,7 @@
   <data name="Launch.Failed" xml:space="preserve"><value>Pri ustvarjanju seje igre je prišlo do napake. Osveži seznam strežnikov in se poskusi pridružiti drugi igri.</value></data>
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Igra že teče.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopija igre še vedno teče v ozadju brez okna, verjetno po sesutju. Zaprite jo in zaženite znova.</value></data>
-  <data name="Launch.LowMemory" xml:space="preserve"><value>Windows ima premalo proste pomnilnika za zagon igre: z manj kot 512 MB se takoj zapre. Zaprite druge programe (najprej brskalnik) in znova zaženite.</value></data>
+  <data name="Launch.LowMemory" xml:space="preserve"><value>Za zagon igre ni dovolj prostega pomnilnika. Zaprite druge programe in poskusite znova.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zapri igro</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Igra je zaprta. Znova jo zaženite od tu.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows igre ni mogel končati. Znova zaženite računalnik.</value></data>
