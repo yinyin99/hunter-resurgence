@@ -64,7 +64,7 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
 }
 
 /// <summary>A game reply: status, headers in order, body, and where it came from (state, stub, har, patch, archive,
-/// mirror, weak, sink, denied, miss, direct: the direct host's own) for the log, and a `Note` the log line ends with (null: none). 204 has no Content-Length; HEAD gets the headers only.</summary>
+/// mirror, weak, sink, denied, miss, direct: the direct host's own) for the log, and a `Note` the log line ends with (null: none). 204 and 304 have no Content-Length; HEAD gets the headers only.</summary>
 public sealed record Reply(int Status, List<(string Name, string Value)> Headers, byte[] Body, string Source, string? Note = null) : IResult
 {
     public async Task ExecuteAsync(HttpContext ctx)
@@ -83,7 +83,7 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
             // Swagger UI on localhost calls the game hosts cross-origin; the client never sends a localhost origin
             if (ServerApp.IsLocalOrigin(req.Header("Origin")) && !response.Headers.ContainsKey("Access-Control-Allow-Origin"))
                 response.Headers.AccessControlAllowOrigin = req.Header("Origin");
-            if (reply.Status == 204)
+            if (reply.Status is 204 or 304)
                 return;
             response.ContentLength = reply.Body.Length;
             if (!HttpMethods.IsHead(req.Method))

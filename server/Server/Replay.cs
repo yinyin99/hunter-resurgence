@@ -773,8 +773,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>Everything the player state does not answer, in order: archive file pinned to the URL's directory,
         /// recorded reply (JSONP callback swapped), mirror, archive file found by basename, an empty 200 for a request
         /// only recorded as 304/0 ("weak"), else a miss. A community server replays a recording only for a global endpoint
-        /// (<see cref="ReplayScope"/>); a per-player one gets its empty reply, an unlisted one the miss.</summary>
-        public Reply Fallback(Req r) => TimerFix.Apply(r, NoStoreMiss(Served(r)));
+        /// (<see cref="ReplayScope"/>); a per-player one gets its empty reply, an unlisted one the miss. The in-game page's files are added after its load, and a no-cache reply can be answered 304 (<see cref="FirstLoad"/>).</summary>
+        public Reply Fallback(Req r) => FirstLoad.Apply(r, TimerFix.Apply(r, NoStoreMiss(Served(r))));
 
         /// <summary>A miss may be answered later (a picture the server learns to serve), so the client must not keep it in its disk cache.</summary>
         static Reply NoStoreMiss(Reply reply) =>
