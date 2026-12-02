@@ -51,18 +51,30 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.RemoteKill);
     }
 
-    // the tutorial's graphics dialog saves the same options: what it does not show (the three launcher boxes) stays as it was
+    // #1271: the box is checked by default and saved with the other settings
+    [Fact]
+    public async Task TheMinimizeLauncherBoxIsCheckedByDefaultAndSaved()
+    {
+        var cut = Render<GameSettingsModal>();
+        Assert.True(cut.Find("#minimize_launcher").HasAttribute("checked"));
+        cut.Find("#minimize_launcher").Change(false);
+        cut.Find(".btn-primary").Click();
+        Assert.False((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.MinimizeLauncher);
+    }
+
+    // the tutorial's graphics dialog saves the same options: what it does not show (the four launcher boxes) stays as it was
     [Fact]
     public async Task ATutorialSaveKeepsTheLauncherBoxes()
     {
         var service = Services.GetRequiredService<IGameSettingsService>();
-        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, RemoteKill = true });
+        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, RemoteKill = true, MinimizeLauncher = false });
         var cut = Render<TutorialDialog>();
         cut.Find("form").Submit();
         var saved = (await service.ReadAsync()).Options;
         Assert.True(saved.OldConnection);
         Assert.False(saved.StartWithSteam);
         Assert.True(saved.RemoteKill);
+        Assert.False(saved.MinimizeLauncher);
     }
 
     // #654: "Remove the setup" says what is removed and what the game does then, by the decision its next start makes (the official servers are closed)

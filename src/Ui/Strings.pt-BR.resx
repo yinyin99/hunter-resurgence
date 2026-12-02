@@ -1677,6 +1677,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo na Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizar o launcher enquanto o jogo está em execução</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usar a configuração de conexão antiga</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Só quando o suporte pedir: o jogo então se conecta pela configuração deste PC (arquivo hosts, certificado e encaminhador).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Teste multiplayer: abates do anfitrião</value></data>

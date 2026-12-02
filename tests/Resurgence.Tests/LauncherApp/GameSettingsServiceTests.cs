@@ -90,6 +90,23 @@ public class GameSettingsServiceTests
         Assert.True((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.RemoteKill);
     }
 
+    // #1271: the box is checked by default and survives a reload through launcher.json
+    [Fact]
+    public async Task TheMinimizeLauncherBoxIsOnByDefaultAndSurvivesAReload()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        var json = Path.Combine(temp.Path, "launcher.json");
+        var prefs = new Prefs();
+        var svc = new GameSettingsService(Config(), prefs, temp.Path, () => prefs.Save(json));
+        var read = await svc.ReadAsync();
+        Assert.True(read.Options.MinimizeLauncher);
+        Assert.True((await svc.SaveAsync(read.Options with { MinimizeLauncher = false })).Ok);
+        Assert.Contains("\"minimize_while_running\": false", File.ReadAllText(json));
+        Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.MinimizeLauncher);
+    }
+
     [Fact]
     public async Task AMissingFileOfTheOtherModeIsCreatedWhenBothAreWritten()
     {

@@ -238,6 +238,22 @@ public partial class MainWindow : Window
         finally { asking = false; }
     }
 
+    /// <summary>#1271: a start that runs minimizes the launcher (<paramref name="minimize"/>), the game's closing brings it back in the state it had before (normal or maximized, <c>maximized</c>) and in front, so its exit dialogs show. Any thread. A window that is
+    /// being closed by the player (<c>asking</c>: the close question keeps it minimized while the game stops) is left alone; one the player restored by hand stays as it is until the exit, and is not minimized again before the next start.</summary>
+    public static void MoveForGame(bool minimize) => Application.Current?.Dispatcher.Invoke(() =>
+    {
+        if (Application.Current.MainWindow is not MainWindow w || w.asking) return;
+        if (minimize) w.WindowState = WindowState.Minimized;
+        else
+        {
+            w.WindowState = Back(w.WindowState, w.maximized);
+            w.Activate();
+        }
+    });
+
+    /// <summary>The state the window has when the game has closed: a minimized one goes back to the state it had before (<paramref name="wasMaximized"/>), one the player restored by hand stays.</summary>
+    public static WindowState Back(WindowState now, bool wasMaximized) => now != WindowState.Minimized ? now : wasMaximized ? WindowState.Maximized : WindowState.Normal;
+
     /// <summary>Settings, Clear launcher cache: the launcher's own browser drops its disk cache and cache storage while it runs; cookies, local storage and settings stay.</summary>
     public static Task ClearBrowserCache() => Application.Current.Dispatcher.InvokeAsync(() =>
         (((MainWindow)Application.Current.MainWindow).Blazor.WebView.CoreWebView2 ?? throw new InvalidOperationException("the browser has not started"))

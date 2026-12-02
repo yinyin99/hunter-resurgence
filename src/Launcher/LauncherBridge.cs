@@ -34,6 +34,8 @@ namespace Resurgence.Launcher;
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 /// <param name="availableMemory">The physical memory Windows has available now, in bytes (<see cref="GameMemory.AvailablePhysical"/>); null when unknown or not asked. Below <see cref="GameMemory.StartNeeds"/> a start is refused (<c>Launch.LowMemory</c>): the game quits by itself at once.</param>
 /// <param name="movedFiles">The folder of the backups of files moved out of the game folder (<see cref="GameFolderMods.RootNextTo"/>); null: the mock's.</param>
+/// <param name="minimizeLauncher">The Game settings' box "Minimize the launcher while the game runs" (#1271); null: off.</param>
+/// <param name="launcherWindow">Moves the launcher window out of the game's way (<c>true</c>: minimize it) and back (<c>false</c>: the state it had before, in front); null: the window is left alone.</param>
 /// <param name="modsWithin">An abort (exit code 3221226505) within this long of the start, with files in the game folder a clean install does not have, is cause <c>mods</c> (<see cref="ModsWithin"/>, 60 s).</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
@@ -41,7 +43,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<bool>? minimizeLauncher = null, Action<bool>? launcherWindow = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -52,7 +54,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
-        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath))
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), minimizeLauncher: () => env.Prefs.MinimizeWhileRunning, launcherWindow: MainWindow.MoveForGame)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -266,7 +268,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public Result StartGame(string url)
     {
         // first of all: a watch deciding now to start the game again with the kit sees this start, however long its checks take
-        Interlocked.Increment(ref starts);
+        var mine = Interlocked.Increment(ref starts);
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
         if (isRunning(g.ClientExe) && WaitForPrevious(g.ClientExe) is { } refused) return refused;
@@ -341,8 +343,17 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         // the mode is told only now, once the game has really started: a start that failed says nothing of Steam
         lastStartMode = withSteam ? "steam" : "nosteam";
         StartStateChanged?.Invoke();
+        // #1271: the game has the GPU to itself; the watch of this start brings the window back (<see cref="WhenGameExitsAsync"/>). Never for a start that failed: its error stays visible
+        if (minimizeLauncher?.Invoke() == true && launcherWindow is not null)
+        {
+            Volatile.Write(ref minimizedFor, mine);
+            launcherWindow(true);
+        }
         return Result.Success;
     }
+
+    /// <summary>The start (<see cref="starts"/>) that minimized the launcher window and whose watch brings it back; 0: none.</summary>
+    int minimizedFor;
 
     /// <summary>
     /// The client runs. With a window: shown, and the start is refused (<c>Launch.AlreadyRunning</c>). Without one it is a game still closing (Alt+F4, leaving a room, a slow exit) or a copy a crash left behind: waited for up to
@@ -438,6 +449,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// game is watched instead, unless the game showed no window (<see cref="NoWindowWithin"/>: it is ended, cause <c>nowindow</c>, and nothing is started again). ponytail: polls every <c>poll</c> (1 s), so <see cref="GameExit.Seconds"/> may be a poll late.
     /// </summary>
     public async Task<GameExit?> WhenGameExitsAsync()
+    {
+        var generation = Volatile.Read(ref starts);
+        try { return await WatchAsync(); }
+        // #1271: whatever the end (an exit, a game that never appeared, a failed watch) the launcher comes back before the exit dialogs, once, and only when this start minimized it: a newer start that did owns the window now
+        finally { if (Interlocked.CompareExchange(ref minimizedFor, 0, generation) == generation) launcherWindow?.Invoke(false); }
+    }
+
+    async Task<GameExit?> WatchAsync()
     {
         if (install() is not { } g) return null;
         var step = poll ?? TimeSpan.FromSeconds(1);

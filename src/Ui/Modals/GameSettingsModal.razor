@@ -15,6 +15,7 @@
             <label class="row"><span>@L["GameSettings.StartWithSteam"]</span><input class="tick" type="checkbox" id="start_with_steam" @bind="startWithSteam" /></label>
             @* the player kit instead of the direct connection, so support can move a player back (docs/launcher.md#direct-connection); only where the kit exists *@
             @if (Kit.Available) { <label class="row"><span>@L["GameSettings.OldConnection"]</span><input class="tick" type="checkbox" id="old_connection" @bind="oldConnection" /><small>@L["GameSettings.OldConnectionHelp"]</small></label> }
+            <label class="row"><span>@L["GameSettings.MinimizeLauncher"]</span><input class="tick" type="checkbox" id="minimize_launcher" @bind="minimizeLauncher" /></label>
             @* #1143: a multiplayer test option, off by default (docs/launcher.md, the remote kill patch) *@
             <label class="row"><span>@L["GameSettings.RemoteKill"]</span><input class="tick" type="checkbox" id="remote_kill" @bind="remoteKill" /><small>@L["GameSettings.RemoteKillHelp"]</small></label>
             <label class="row"><span>@L["GameSettings.Language"]</span>
@@ -75,7 +76,7 @@
     GameSettings? settings;
     DisplayMode display;
     string path => Bridge.GameInstall.Folder ?? L["GameFolder.None"].Value;
-    bool vsync, startWithSteam, oldConnection, remoteKill;
+    bool vsync, startWithSteam, oldConnection, remoteKill, minimizeLauncher;
     bool? contextual, audio;
     int resolution, scene, texture, shadow, msaa, aniso;
     string language = GameLanguages.Default, savedLanguage = GameLanguages.Default;
@@ -95,7 +96,7 @@
         var o = settings.Options;
         (display, vsync, resolution, scene, texture, shadow, msaa, aniso, contextual, audio) =
             (o.Display, o.Vsync, Math.Max(0, settings.Resolutions.ToList().IndexOf(o.Resolution)), o.Scene, o.Texture, o.Shadow, o.Msaa, o.Aniso, o.ContextualHelp, o.ExtendedAudio);
-        (startWithSteam, oldConnection, remoteKill) = (o.StartWithSteam, o.OldConnection, o.RemoteKill);
+        (startWithSteam, oldConnection, remoteKill, minimizeLauncher) = (o.StartWithSteam, o.OldConnection, o.RemoteKill, o.MinimizeLauncher);
         language = savedLanguage = await Service.LanguageAsync();
         if (await Sessions.CurrentAsync() is { } session) (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
     }
@@ -114,7 +115,7 @@
         var result = await Service.SaveAsync(settings!.Options with
         {
             Display = display, Vsync = vsync, Resolution = settings.Resolutions[resolution], Scene = scene, Texture = texture, Shadow = shadow, Msaa = msaa, Aniso = aniso,
-            ContextualHelp = contextual, ExtendedAudio = audio, StartWithSteam = startWithSteam, OldConnection = oldConnection, RemoteKill = remoteKill,
+            ContextualHelp = contextual, ExtendedAudio = audio, StartWithSteam = startWithSteam, OldConnection = oldConnection, RemoteKill = remoteKill, MinimizeLauncher = minimizeLauncher,
         });
         if (!result.Ok) { error = result.Error; return; }
         if (language != savedLanguage) await Service.SetLanguageAsync(language);  // untouched, it keeps following the launcher's language

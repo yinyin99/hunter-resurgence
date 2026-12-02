@@ -1677,6 +1677,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Az indító kis méretűre állítása a játék futása közben</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>A régi kapcsolatbeállítás használata</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Csak ha a támogatás kéri: a játék ekkor ennek a gépnek a beállításán keresztül csatlakozik (hosts fájl, tanúsítvány és továbbító).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Többjátékos teszt: a házigazda elejtései</value></data>

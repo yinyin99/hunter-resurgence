@@ -1677,6 +1677,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spillmappen har ingen komponenter å installere: bekreft spillet i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer starteren mens spillet kjører</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Bruk det gamle tilkoblingsoppsettet</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Bare når kundestøtte ber om det: spillet kobler da til gjennom oppsettet på denne PC-en (hosts-fil, sertifikat og lokal proxy).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Flerspillertest: vertens fellinger</value></data>

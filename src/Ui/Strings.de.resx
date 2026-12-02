@@ -1677,6 +1677,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Alte Verbindungseinrichtung verwenden</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Nur wenn der Support darum bittet: Das Spiel verbindet sich dann über die Einrichtung dieses PCs (hosts-Datei, Zertifikat und Weiterleitung).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Multiplayer-Test: Abschüsse des Gastgebers</value></data>
