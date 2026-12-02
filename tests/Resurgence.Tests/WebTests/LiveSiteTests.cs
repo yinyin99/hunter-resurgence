@@ -517,6 +517,20 @@ public sealed class LiveSiteTests : UiContext
         Assert.NotEmpty(cut.FindAll(".dm"));
     }
 
+    // the daily missions' tab is for signed-in players
+    [Theory]
+    [InlineData(true, new[] { "/help" })]
+    [InlineData(false, new[] { "/help", "/help/guides", "/help/tutorials", "/help/community" })]
+    public async Task SignedOutTheHelpHasNoDailyMissionsTab(bool live, string[] tabs)
+    {
+        Live(live);
+        await Services.GetRequiredService<ISessionService>().SignOutAsync();
+
+        var cut = Render<Help>();
+
+        Assert.Equal(tabs, cut.FindAll(".tabs a").Select(a => a.GetAttribute("href")));
+    }
+
     [Fact]
     public void TheMockHelpKeepsItsTabsAndBanner()
     {

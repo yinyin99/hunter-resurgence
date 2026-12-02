@@ -1,7 +1,9 @@
 @page "/help"
 @page "/help/{Tab}"
 @page "/help/tutorials/{Section:int}"
+@implements IDisposable
 @inject IHelpService Service
+@inject ISessionService Sessions
 @inject Branding Brand
 @inject HostMode Mode
 @inject ModalService Modal
@@ -89,14 +91,27 @@
 
     string G(string text) => Brand.Expand(text);
 
+    Action? changed;
+
     protected override async Task OnInitializedAsync()
     {
-        tabs = [(L["Help.Tabs.Support"], "/help"), (L["Mis.Daily"], "/help/day-mission"), (L["Help.Tabs.Guides"], "/help/guides"), (L["Help.Tabs.Video"], "/help/tutorials"), (L["Help.Tabs.Community"], "/help/community")];
-        // the live site keeps the support tab and the daily missions': the guides, tutorials and community sites are the mock's (#225)
-        if (Mode.Live) { tabs = tabs.Take(2).ToList(); return; }
+        await ReadTabs();
+        // the launcher stays on this page while the player signs in: the daily missions' tab appears then
+        Sessions.Changed += changed = async () => await InvokeAsync(async () => { await ReadTabs(); StateHasChanged(); });
+        if (Mode.Live) return;
         (guides, sections, communities) = (await Service.GuidesAsync(), await Service.TutorialsAsync(), await Service.CommunitiesAsync());
         pills = sections.Select(s => (s.Title, "/help/tutorials/" + s.Id)).ToList();
     }
+
+    /// <summary>The daily missions' tab is for signed-in players, like the missions themselves (<see cref="LauncherGuard.NeedsSession"/>).</summary>
+    async Task ReadTabs()
+    {
+        var daily = await Sessions.CurrentAsync() is null ? [] : new[] { (L["Mis.Daily"].Value, "/help/day-mission") };
+        // the live site keeps the support tab and the daily missions': the guides, tutorials and community sites are the mock's (#225)
+        tabs = [(L["Help.Tabs.Support"], "/help"), .. daily, .. Mode.Live ? [] : new[] { (L["Help.Tabs.Guides"].Value, "/help/guides"), (L["Help.Tabs.Video"].Value, "/help/tutorials"), (L["Help.Tabs.Community"].Value, "/help/community") }];
+    }
+
+    public void Dispose() => Sessions.Changed -= changed;
 
     protected override void OnParametersSet()
     {

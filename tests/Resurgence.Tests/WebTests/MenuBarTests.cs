@@ -13,7 +13,7 @@ public sealed class MenuBarTests : UiContext
     {
         Services.GetRequiredService<HostMode>().Launcher = launcher;
         Services.GetRequiredService<BunitNavigationManager>().NavigateTo(path);
-        var cut = Render<MenuBar>();
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
         return [.. cut.FindAll("ul.items a.active").Select(a => a.TextContent)];
     }
 
@@ -45,7 +45,7 @@ public sealed class MenuBarTests : UiContext
     public void TheMenuHasNoBankLinkInAnyMode(bool live)
     {
         Services.GetRequiredService<HostMode>().Live = live;
-        var cut = Render<MenuBar>();
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
         Assert.Empty(cut.FindAll("a[href='/bank/ems']"));
     }
 
@@ -55,7 +55,7 @@ public sealed class MenuBarTests : UiContext
     public void TheCompetitionsItemShowsOnlyOffTheLiveSite(bool live, int items)
     {
         Services.GetRequiredService<HostMode>().Live = live;
-        var cut = Render<MenuBar>();
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
         Assert.Equal(items, cut.FindAll("a[href='/competitions']").Count);
     }
 
@@ -65,7 +65,7 @@ public sealed class MenuBarTests : UiContext
     public void TheMissionsItemOpensTheDailyPage(bool live)
     {
         Services.GetRequiredService<HostMode>().Live = live;
-        var cut = Render<MenuBar>();
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
         Assert.Equal("/missions/daily", cut.Find("ul.items a.active, ul.items a[href^='/missions']").GetAttribute("href"));
     }
 
@@ -75,9 +75,34 @@ public sealed class MenuBarTests : UiContext
     public void OnTheWebsiteHuntNowOpensTheLauncherAndFallsBackToTheDownloadPage(bool launcher, int links)
     {
         Services.GetRequiredService<HostMode>().Launcher = launcher;
-        var cut = Render<MenuBar>();
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
         var hunt = cut.FindAll("a.hunt");
         Assert.Equal(links, hunt.Count);
         Assert.All(hunt, a => { Assert.Equal("/download", a.GetAttribute("href")); Assert.Equal("hunter-resurgence://open", a.GetAttribute("data-launch")); });
+    }
+
+    // signed out (website and launcher): the news, the downloads and the help; HUNT NOW is the link that opens the launcher, with no drop-down
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SignedOutTheMenuHasNoStoreMissionsOrLeaderboardsAndHuntNowIsOnlyALink(bool launcher)
+    {
+        Services.GetRequiredService<HostMode>().Launcher = launcher;
+        var cut = Render<MenuBar>();
+        Assert.Empty(cut.FindAll("a.store, a[href='/store'], a[href^='/missions'], a[href^='/leaderboards']"));
+        Assert.Empty(cut.FindAll(".hunt-now"));
+        var hunt = Assert.Single(cut.FindAll("a.hunt"));
+        Assert.Equal(("/download", "hunter-resurgence://open"), (hunt.GetAttribute("href"), hunt.GetAttribute("data-launch")));
+        Assert.NotEmpty(cut.FindAll("a[href='/help']"));
+    }
+
+    [Fact]
+    public void SignedInTheLauncherKeepsItsHuntNowDropDownAndTheStoreMissionsAndLeaderboards()
+    {
+        Services.GetRequiredService<HostMode>().Launcher = true;
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, true));
+        Assert.Equal(5, cut.FindAll(".hunt-now li a").Count);
+        Assert.Empty(cut.FindAll("a.hunt"));
+        Assert.Equal(["/store", "/leaderboards", "/missions/daily"], cut.FindAll("a.store, a[href='/leaderboards'], a[href^='/missions']").Select(a => a.GetAttribute("href")));
     }
 }
