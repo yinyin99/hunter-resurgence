@@ -127,7 +127,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         var self = left;
         string[] names = [exe, .. OwnExes];
         foreach (var e in Try(() => (faults ?? ReadFaults)(names).Where(e => e.Id == 1000 && e.Values.Count > 8).ToList(), missing, "crash events") ?? [])
-            if (long.TryParse(e.Values[8]?.Replace("0x", "", StringComparison.OrdinalIgnoreCase), NumberStyles.HexNumber, null, out var id))
+            if (long.TryParse(e.Values[8]?.TrimStart('0', 'x', 'X'), NumberStyles.HexNumber, null, out var id))
                 (HelperExit(e, names) ? helper : fault)[id] = e.Values[7] ?? "";
         return Try(() =>
         {

@@ -560,7 +560,7 @@ public class ProblemReportTests
 
     /// <summary>Application Error (1000) as Windows gives its values: module, stamp, code, offset at 3, 5, 6, 7 and the process id in hex at 8.</summary>
     static Diagnostics.WinEvent Fault(string offset, int pid, string stamp) =>
-        new(null, 1000, "Application Error", $"Faulting application name: client.exe, code c0000005, offset {offset}", ["client.exe", "1.0.0.1", stamp, "client.exe", "1.0.0.1", stamp, "c0000005", offset, "0x" + pid.ToString("x")]);
+        new(null, 1000, "Application Error", $"Faulting application name: client.exe, code c0000005, offset {offset}", ["client.exe", "1.0.0.1", stamp, "client.exe", "1.0.0.1", stamp, "c0000005", offset, $"{0}x{pid:x}"]);
 
     [Fact]
     public void ALargeGameDumpIsKeptCompressedBesideASmallerNewerHelperDumpAndTheReportFitsTheLimit()
