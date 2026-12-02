@@ -1677,6 +1677,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Réduire le launcher pendant que le jeu tourne</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Utiliser l’ancienne configuration de connexion</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Seulement si le support le demande : le jeu se connecte alors par la configuration de ce PC (fichier hosts, certificat et relais).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test multijoueur : animaux tués par l’hôte</value></data>

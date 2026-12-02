@@ -1677,6 +1677,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Gebruik de oude verbindingsinstelling</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Alleen als support erom vraagt: het spel verbindt dan via de instelling van deze pc (hosts-bestand, certificaat en doorstuurprogramma).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Multiplayertest: afschot van de host</value></data>

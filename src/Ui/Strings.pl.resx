@@ -1677,6 +1677,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folder gry nie zawiera składników do zainstalowania: zweryfikuj grę w Steamie.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Gotowe</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Zminimalizuj launcher, gdy gra jest uruchomiona</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Użyj starej konfiguracji połączenia</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Tylko na prośbę wsparcia: gra łączy się wtedy przez konfigurację tego komputera (plik hosts, certyfikat i przekaźnik).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test gry wieloosobowej: zdobycze gospodarza</value></data>

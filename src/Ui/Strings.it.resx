@@ -1677,6 +1677,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>La cartella del gioco non contiene componenti da installare: verifica il gioco in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Completato</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Riduci a icona il launcher mentre il gioco è in esecuzione</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usa la vecchia configurazione di connessione</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Solo se te lo chiede il supporto: il gioco si connette allora tramite la configurazione di questo PC (file hosts, certificato e inoltro).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test multiplayer: abbattimenti dell'host</value></data>

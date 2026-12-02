@@ -22,6 +22,8 @@ public sealed class Prefs
     public bool OldConnection { get; set; }
     /// <summary>The Game settings' multiplayer test box: every start of the known exe gets the remote kill patch (<see cref="Launcher.RemoteKill"/>). Off by default until it is proven in real multiplayer hunts.</summary>
     public bool RemoteKill { get; set; }
+    /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
+    public bool MinimizeWhileRunning { get; set; } = true;
     /// <summary>The public name the server announced last for direct starts (<c>direct_host</c> of <c>GET /stats/game</c>); null: direct starts are off, or were never announced. Used when the server does not answer.</summary>
     public string? DirectHost { get; set; }
     /// <summary>The server's remote switch of a direct start's decompression patch (<see cref="Launcher.Decompression"/>) as it was last read: false when <c>GET /stats/game</c> answered <c>"compression": false</c>, true when the field was missing. Used when the server does not answer.</summary>

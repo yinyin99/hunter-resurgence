@@ -1677,6 +1677,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
+  <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimiziraj zaganjalnik, medtem ko igra teče</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Uporabi staro nastavitev povezave</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Samo kadar to zahteva podpora: igra se takrat poveže prek nastavitve tega računalnika (datoteka hosts, potrdilo in posredovalnik).</value></data>
   <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Preizkus skupinskega lova: odstreli gostitelja</value></data>
