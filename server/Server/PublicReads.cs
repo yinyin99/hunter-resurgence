@@ -318,6 +318,13 @@ public sealed partial class State
         return page;
     }
 
+    /// <summary>The hunt time the account's statistics tab shows (`huntSeconds`: the restored statistics plus the server hunts, the open one so far), in whole seconds.</summary>
+    public long HuntSecondsTotal(long account)
+    {
+        using var con = Con(account);
+        return RestoredReads.StatisticsTotal(con)["duration"] is { } d && Py.IsNum(d) ? (long)Math.Clamp(Py.D(d), 0, int.MaxValue) : 0;
+    }
+
     /// <summary>The metres the account walked on this server since <see cref="PlaytimeSince"/>, the closed hunts <see cref="HuntSecondsHere"/> counts: each one's `distance` (the game's own, or the measured one set at its close).
     /// The open hunt adds 0 until it closes, as in the total.</summary>
     double DistanceHere(Db con) =>

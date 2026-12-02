@@ -411,6 +411,14 @@ public static class AccountApi
                              + "empty for every reserve), or null outside its window or with none set. The launcher shows the event's pictures only while `play` is true.")
             .Produces(200, contentType: "application/json");
 
+        group.MapGet("/donate", (HttpContext ctx) => Account(ctx) is { } account
+                ? Json(200, Donate.Reply(game.Cfg, state.HuntSecondsTotal(account)))
+                : Refuse(401, "signed_out", "Sign in first."))
+            .WithName("AccountDonate").WithSummary("What the Donate page needs: the threshold, the player's time played and the ways to donate")
+            .WithDescription("`{minHours, seconds, btc, eth, sol, ltc, kofi}`: `minHours` is the setting `donate_min_hours` (12 unless set; 0 hides the page for everyone), `seconds` the player's hunt time as the profile's statistics tab shows it "
+                             + "(`huntSeconds`), and each way the setting `donate_<way>` (a coin's address, Ko-fi's link), null when the operator has not set it. The website and the launcher show the page and its menu entry when `minHours` is above 0, `seconds` is at least `minHours` hours and one way is set. 401 `signed_out`.")
+            .Produces(200, contentType: "application/json");
+
         group.MapGet("/events/panel", (HttpContext ctx) =>
             {
                 if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");

@@ -130,6 +130,10 @@ public sealed class Settings
         // at most 10 million: the website reads it as an int, and its progress bar multiplies a score below it by 100
         cfg["discord_veteran_at"] = Whole(root, "discord_veteran_at", LinkedRoles.RoleBot.DefaultVeteranAt, 0) is var veteranAt && veteranAt <= 10_000_000 ? veteranAt
             : throw new InvalidDataException("discord_veteran_at: a whole number from 0 to 10000000");
+        // the Donate page (Donate.cs): the hours played from which a player is offered it (0: off), and the operator's addresses and Ko-fi link; each way unset is not shown
+        cfg["donate_min_hours"] = Whole(root, "donate_min_hours", Donate.DefaultMinHours, 0) is var donateHours && donateHours <= 100_000 ? donateHours
+            : throw new InvalidDataException("donate_min_hours: a whole number from 0 to 100000");
+        foreach (var way in Donate.Ways) cfg["donate_" + way] = Donate.Valid(way, Text(root, "donate_" + way));
         // the Steam licence check (SteamLicence.cs): the operator's Steam Web API key and the game's Steam app id, both or neither; the key is never committed. Unset: /auth/me says unknown and Steam is never called
         string? steamKey = Text(root, "steam_web_api_key"), steamApp = Text(root, "steam_app_id");
         if ((steamKey is null) != (steamApp is null))
