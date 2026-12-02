@@ -31,9 +31,9 @@ public class ProblemReportTests
     }
 
     static Diagnostics Make(TempDir temp, GameInstall? install, string[]? settings = null, Func<IEnumerable<string>>? processes = null, Func<IReadOnlyList<GameRun>>? runs = null, string? outFolder = null, Func<string, IEnumerable<string>>? dumps = null,
-        string? launcherLog = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null) =>
+        string? launcherLog = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null) =>
         new(() => install, settings ?? [], "1.2.3", runs ?? (() => []), outFolder ?? Path.Combine(temp.Path, "out"), processes ?? (() => ["explorer"]), () => ["Test Antivirus"], () => ["Graphics: Test GPU"],
-            events ?? (names => names.Select(n => $"event 1000 {n} crashed")), dumps: dumps, launcherLog: launcherLog);
+            events ?? (names => names.Select(n => $"event 1000 {n} crashed")), dumps: dumps, launcherLog: launcherLog, faults: faults ?? (_ => []));
 
     static Dictionary<string, string> Read(string zip)
     {
@@ -558,27 +558,62 @@ public class ProblemReportTests
         Assert.Contains("crash dump", Make(temp, g.Install, runs: () => ran, dumps: _ => throw new IOException()).Build("manual").Missing);
     }
 
+    /// <summary>Application Error (1000) as Windows gives its values: module, stamp, code, offset at 3, 5, 6, 7 and the process id in hex at 8.</summary>
+    static Diagnostics.WinEvent Fault(string offset, int pid, string stamp) =>
+        new(null, 1000, "Application Error", $"Faulting application name: client.exe, code c0000005, offset {offset}", ["client.exe", "1.0.0.1", stamp, "client.exe", "1.0.0.1", stamp, "c0000005", offset, "0x" + pid.ToString("x")]);
+
     [Fact]
-    public void ACrashDumpOver32MiBIsSkippedAndOneThatWouldBreakTheZipLimitIsDropped()
+    public void ALargeGameDumpIsKeptCompressedBesideASmallerNewerHelperDumpAndTheReportFitsTheLimit()
     {
         using var temp = new TempDir("resurgence-test-");
         var g = NewGame(temp);
         IReadOnlyList<GameRun> ran = [new(DateTimeOffset.UtcNow.AddHours(-1), TimeSpan.FromSeconds(3), 3, true)];
-        var big = Path.Combine(temp.Path, "dumps", "client.exe.1.dmp");
-        Directory.CreateDirectory(Path.GetDirectoryName(big)!);
-        using (var f = File.Create(big)) f.SetLength(Diagnostics.DumpMax + 1);
-        var skipped = Make(temp, g.Install, runs: () => ran, dumps: _ => [big]).Build("exitcode");
-        Assert.DoesNotContain(skipped.Files, f => f.EndsWith(".dmp"));
-        Assert.Contains(skipped.Missing, m => m.Contains("client.exe.1.dmp") && m.Contains("32 MiB"));
+        var dir = Path.Combine(temp.Path, "dumps");
+        Directory.CreateDirectory(dir);
+        // 40 MiB of memory: pages of which a tenth is data and the rest zeros, which deflates about 10 to 1 as the game's dumps do; the helper's dump, a second after the crash, is small
+        var memory = new byte[40 << 20];
+        var rnd = new Random(3);
+        var data = new byte[400];
+        for (var at = 0; at < memory.Length; at += 4096) { rnd.NextBytes(data); data.CopyTo(memory, at); }
+        var game = Path.Combine(dir, "client.exe.100.dmp");
+        var helper = Path.Combine(dir, "client.exe.200.dmp");
+        File.WriteAllBytes(game, memory);
+        File.WriteAllBytes(helper, memory[..(3 << 20)]);
+        File.SetLastWriteTimeUtc(game, DateTime.UtcNow.AddMinutes(-2));
+        File.SetLastWriteTimeUtc(helper, DateTime.UtcNow.AddMinutes(-2).AddSeconds(1));
+        var stamp = CleanDlls.ExeStamp.ToString("x8");
 
-        // 6 MiB that do not compress: allowed as a dump, but the zip would pass the limit: dropped, the rest stays full
-        var noise = new byte[6 * 1024 * 1024];
+        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [helper, game], faults: _ => [Fault("00005c5a", 200, stamp), Fault("0012abcd", 100, stamp)]).Build("exitcode");
+
+        Assert.InRange(report.Bytes, 1, Diagnostics.Limit);
+        Assert.Contains("game/client.exe.100.dmp", report.Files);
+        Assert.DoesNotContain("game/client.exe.200.dmp", report.Files);
+        using var zip = ZipFile.OpenRead(report.Path);
+        using var kept = zip.GetEntry("game/client.exe.100.dmp")!.Open();
+        var back = new byte[memory.Length];
+        kept.ReadExactly(back);
+        Assert.True(memory.AsSpan().SequenceEqual(back)); // the whole dump, not a cut one
+        Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.200.dmp") && m.Contains("fault offset 00005c5a") && m.Contains("process id 200"));
+    }
+
+    [Fact]
+    public void ADumpLeftOutForTheSizeLimitIsListedWithItsFaultOffsetAndProcessId()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        IReadOnlyList<GameRun> ran = [new(DateTimeOffset.UtcNow.AddHours(-1), TimeSpan.FromSeconds(3), 3, true)];
+        // 40 MiB that do not compress: the zip would pass the limit, the rest of the report stays full
+        var noise = new byte[40 << 20];
         new Random(7).NextBytes(noise);
+        var big = Path.Combine(temp.Path, "dumps", "client.exe.4444.dmp");
+        Directory.CreateDirectory(Path.GetDirectoryName(big)!);
         File.WriteAllBytes(big, noise);
-        var dropped = Make(temp, g.Install, runs: () => ran, dumps: _ => [big]).Build("exitcode");
-        Assert.InRange(dropped.Bytes, 1, Diagnostics.Limit);
-        Assert.DoesNotContain(dropped.Files, f => f.EndsWith(".dmp"));
-        Assert.Contains(dropped.Missing, m => m.Contains("client.exe.1.dmp") && m.Contains("size limit"));
+
+        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [big], faults: _ => [Fault("0012abcd", 4444, CleanDlls.ExeStamp.ToString("x8"))]).Build("exitcode");
+
+        Assert.InRange(report.Bytes, 1, Diagnostics.Limit);
+        Assert.DoesNotContain(report.Files, f => f.EndsWith(".dmp"));
+        Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.4444.dmp") && m.Contains("size limit") && m.Contains("fault offset 0012abcd") && m.Contains("process id 4444"));
     }
 
     [Fact]
