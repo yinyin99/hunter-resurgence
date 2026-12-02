@@ -453,7 +453,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var generation = Volatile.Read(ref starts);
         try { return await WatchAsync(); }
         // #1271: whatever the end (an exit, a game that never appeared, a failed watch) the launcher comes back before the exit dialogs, once, and only when this start minimized it: a newer start that did owns the window now
-        finally { if (Interlocked.CompareExchange(ref minimizedFor, 0, generation) == generation) launcherWindow?.Invoke(false); }
+        finally { if (generation != 0 && Interlocked.CompareExchange(ref minimizedFor, 0, generation) == generation) launcherWindow?.Invoke(false); }
     }
 
     async Task<GameExit?> WatchAsync()
