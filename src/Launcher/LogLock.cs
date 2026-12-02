@@ -731,7 +731,7 @@ public sealed record DoomedStrike(string ExeSha256, uint Site, uint Back, uint S
 {
     /// <summary>The same exe as the log lock.</summary>
     public static readonly DoomedStrike Known = new(LogLock.Known.ExeSha256, Site: 3746886, Back: 3746894, Skip: 3747405, Damage: 3586832, Checks: [
-        // the strike range tests, the jump past the strike (to 3747405), the two replaced instructions, and the animal's load from the character
+        // the strike range tests, the jump past the strike (to Skip), the two replaced instructions, and the animal's load from the character
         (3746860, "F3 0F 10 87 E4 00 00 00 0F 2F 44 24 48 73 0B 0F 2F 44 24 60 0F 82 07 02 00 00 8B 44 24 20 F3 0F 7E 00 8B 40 08 8B 9B 74 04 00 00 89 84 24"),
         // where the jump lands
         (3747405, "8B 54 24 2C 80 BA EC 15 00 00 00 75 24"),
