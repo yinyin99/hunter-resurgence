@@ -23,7 +23,7 @@ public partial class MainWindow : Window
         // a driver that cannot draw leaves the window black without any failure: no first successful navigation after the timeout is reported too
         var late = new System.Windows.Threading.DispatcherTimer { Interval = WebViewStart.LoadTimeout };
         // not over the close question (asking): that one is about a running game
-        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !asking) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
+        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !gameWindow.Asking) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
         late.Start();
         Title += " v" + LauncherEnv.AppVersion;
         // dev aid: resurgence-launcher.exe --route=/store opens that route first
@@ -33,12 +33,12 @@ public partial class MainWindow : Window
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
             (Left, Top, Width, Height) = (place.Left, place.Top, place.Width, place.Height);
-            if (place.Maximized) WindowState = WindowState.Maximized;
+            if (gameWindow.Maximized) WindowState = WindowState.Maximized;
         }
         else Loaded += (_, _) => { Width += 1280 - Blazor.ActualWidth; Height += 760 - Blazor.ActualHeight; };
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
-        maximized = WindowState == WindowState.Maximized;
-        StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) maximized = WindowState == WindowState.Maximized; };
+        gameWindow = new(WindowState == WindowState.Maximized);
+        StateChanged += (_, _) => gameWindow.Changed(WindowState);
         // #1171: the page control (WebView2CompositionControl) keeps drawing a minimized window's page and copying every frame; hidden, the browser stops drawing it (document.hidden) until the window is shown again.
         // A control built while minimized (the busy-start retry, the browser-process recovery) starts hidden too (NewBlazor)
         StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; };
@@ -50,7 +50,7 @@ public partial class MainWindow : Window
             if (closing || !NeedsAnswer(ending, GameRunning)) { RememberPlace(); return; }
             e.Cancel = true;
             // the dialog opens after this event: a window cannot own a dialog while it is closing
-            if (!asking) Dispatcher.InvokeAsync(Ask);
+            if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
         };
     }
 
@@ -191,14 +191,15 @@ public partial class MainWindow : Window
         }));
     }
 
-    bool ending, closing, asking, maximized;
+    bool ending, closing;
+    GameWindow gameWindow = new(); // replaced in the constructor, once the window has its first state
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>
     void RememberPlace()
     {
         var b = RestoreBounds;
         if (b.IsEmpty) return;
-        env.Prefs.Window = new(b.Left, b.Top, b.Width, b.Height, maximized);
+        env.Prefs.Window = new(b.Left, b.Top, b.Width, b.Height, gameWindow.Maximized);
         env.Save();
     }
 
@@ -215,15 +216,20 @@ public partial class MainWindow : Window
 
     async Task Ask()
     {
-        asking = true;
+        gameWindow.Asking = true;
         try
         {
             var d = Decide(ending, GameRunning, () =>
             {
-                if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; // a dialog centres on a visible owner
+                WindowState = gameWindow.ForQuestion(WindowState); // a dialog centres on a visible owner; a maximized window is shown maximized again
                 return new CloseDialog { Owner = this }.ShowDialog() == true;
             });
-            if (d == CloseChoice.Minimize) { WindowState = WindowState.Minimized; return; }
+            if (d == CloseChoice.Minimize)
+            {
+                // the game closed while the question was open: its exit dialog is waiting here, so the window stays
+                if (gameWindow.Answered() is { } state) WindowState = state; else Activate();
+                return;
+            }
             if (d == CloseChoice.CloseGame)
             {
                 // the forwarder runs until the launcher exits, so the game can still end its hunt on the server while it closes
@@ -235,24 +241,21 @@ public partial class MainWindow : Window
             closing = true; // the game ended before the dialog opened
             Close();
         }
-        finally { asking = false; }
+        finally { gameWindow.Asking = false; }
     }
 
-    /// <summary>#1271: a start that runs minimizes the launcher (<paramref name="minimize"/>), the game's closing brings it back in the state it had before (normal or maximized, <c>maximized</c>) and in front, so its exit dialogs show. Any thread. A window that is
-    /// being closed by the player (<c>asking</c>: the close question keeps it minimized while the game stops) is left alone; one the player restored by hand stays as it is until the exit, and is not minimized again before the next start.</summary>
+    /// <summary>#1271: a start that runs minimizes the launcher (<paramref name="minimize"/>), the game's closing brings it back in the state it had before (<see cref="GameWindow"/>) and in front, so its exit dialogs show. Any thread. While the
+    /// close question is open a restore waits for its answer (<see cref="GameWindow.Restore"/>); a window the player restored by hand stays as it is until the exit, and is not minimized again before the next start.</summary>
     public static void MoveForGame(bool minimize) => Application.Current?.Dispatcher.Invoke(() =>
     {
-        if (Application.Current.MainWindow is not MainWindow w || w.asking) return;
-        if (minimize) w.WindowState = WindowState.Minimized;
-        else
+        if (Application.Current.MainWindow is not MainWindow w) return;
+        if (minimize) { if (!w.gameWindow.Asking) w.WindowState = WindowState.Minimized; }
+        else if (w.gameWindow.Restore(w.WindowState) is { } state)
         {
-            w.WindowState = Back(w.WindowState, w.maximized);
+            w.WindowState = state;
             w.Activate();
         }
     });
-
-    /// <summary>The state the window has when the game has closed: a minimized one goes back to the state it had before (<paramref name="wasMaximized"/>), one the player restored by hand stays.</summary>
-    public static WindowState Back(WindowState now, bool wasMaximized) => now != WindowState.Minimized ? now : wasMaximized ? WindowState.Maximized : WindowState.Normal;
 
     /// <summary>Settings, Clear launcher cache: the launcher's own browser drops its disk cache and cache storage while it runs; cookies, local storage and settings stay.</summary>
     public static Task ClearBrowserCache() => Application.Current.Dispatcher.InvokeAsync(() =>

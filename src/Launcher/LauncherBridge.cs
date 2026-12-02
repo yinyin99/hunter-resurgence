@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Net.Http;
 using Microsoft.Extensions.Logging;
 using Resurgence.Services;
@@ -268,7 +269,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public Result StartGame(string url)
     {
         // first of all: a watch deciding now to start the game again with the kit sees this start, however long its checks take
-        var mine = Interlocked.Increment(ref starts);
+        Interlocked.Increment(ref starts);
         if (install() is not { } g || !File.Exists(g.ClientExe)) return Result.Fail("Launch.NoGame");
         if (url.Any(c => char.IsWhiteSpace(c) || c == '"')) return Result.Fail("Launch.Failed");
         if (isRunning(g.ClientExe) && WaitForPrevious(g.ClientExe) is { } refused) return refused;
@@ -337,23 +338,33 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
             withSteam = false;
         }
+        // #1271: the game has the GPU to itself. The start that runs carries the window's ownership to its watch, which brings the window back (<see cref="WhenGameExitsAsync"/>). Never for a start that failed: its error stays visible
+        if (minimizeLauncher?.Invoke() == true && launcherWindow is not null) game = game with { Window = new() };
         // the process of the last start is the one watched (a process the watch never took is let go)
         Interlocked.Exchange(ref started, game)?.Game.Dispose();
         if (borderless) _ = Task.Run(() => KeepBorderless(game.Game));
         // the mode is told only now, once the game has really started: a start that failed says nothing of Steam
         lastStartMode = withSteam ? "steam" : "nosteam";
         StartStateChanged?.Invoke();
-        // #1271: the game has the GPU to itself; the watch of this start brings the window back (<see cref="WhenGameExitsAsync"/>). Never for a start that failed: its error stays visible
-        if (minimizeLauncher?.Invoke() == true && launcherWindow is not null)
-        {
-            Volatile.Write(ref minimizedFor, mine);
-            launcherWindow(true);
-        }
+        if (game.Window is { } window) lock (windowGate) { windowOwner = window; launcherWindow!(true); }
         return Result.Success;
     }
 
-    /// <summary>The start (<see cref="starts"/>) that minimized the launcher window and whose watch brings it back; 0: none.</summary>
-    int minimizedFor;
+    /// <summary>The window ownership (<see cref="Started.Window"/>) of the start that minimized the launcher last and has not brought it back; null: none. The check and the move happen together under <c>windowGate</c>, so two starts' watches never undo each other.</summary>
+    object? windowOwner;
+    readonly object windowGate = new();
+
+    /// <summary>The watch that holds <paramref name="window"/> brings the launcher back, once; an older start's ownership (a newer start minimized since) does nothing.</summary>
+    void RestoreWindow(object? window)
+    {
+        if (window is null) return;
+        lock (windowGate)
+        {
+            if (windowOwner != window) return;
+            windowOwner = null;
+            launcherWindow?.Invoke(false);
+        }
+    }
 
     /// <summary>
     /// The client runs. With a window: shown, and the start is refused (<c>Launch.AlreadyRunning</c>). Without one it is a game still closing (Alt+F4, leaving a room, a slow exit) or a copy a crash left behind: waited for up to
@@ -450,18 +461,19 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// </summary>
     public async Task<GameExit?> WhenGameExitsAsync()
     {
-        var generation = Volatile.Read(ref starts);
-        try { return await WatchAsync(); }
-        // #1271: whatever the end (an exit, a game that never appeared, a failed watch) the launcher comes back before the exit dialogs, once, and only when this start minimized it: a newer start that did owns the window now
-        finally { if (generation != 0 && Interlocked.CompareExchange(ref minimizedFor, 0, generation) == generation) launcherWindow?.Invoke(false); }
+        var owner = new StrongBox<object?>();
+        try { return await WatchAsync(owner); }
+        // #1271: whatever the end (an exit, a game that never appeared, a failed watch) the launcher comes back before the exit dialogs, once, and only for the start that minimized it and that this watch took (never the attempt count: a refused start in between does not count)
+        finally { RestoreWindow(owner.Value); }
     }
 
-    async Task<GameExit?> WatchAsync()
+    async Task<GameExit?> WatchAsync(StrongBox<object?> owner)
     {
         if (install() is not { } g) return null;
         var step = poll ?? TimeSpan.FromSeconds(1);
         var dir = Path.GetDirectoryName(g.ClientExe);
         var held = Interlocked.Exchange(ref started, null);
+        owner.Value = held?.Window;
         var generation = Volatile.Read(ref starts);
         if (held is null)
         {
@@ -689,9 +701,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <param name="CrashReporterOff">the game was started with <see cref="NoCrashReports"/> (<see cref="GameRun.CrashReporterOff"/>)</param>
     /// <param name="Preflight">the start's pre-flight (<see cref="GameRun.Preflight"/>)</param>
     /// <param name="CrashRedirected">the crash reporter was off on the command line: whether the patch retargeted its call at the launcher's routine (written and read back; <see cref="GameRun.CrashRedirected"/>); null when it was not off</param>
+    /// <param name="Window">the start minimized the launcher window (#1271): the token its watch gives back to <see cref="RestoreWindow"/>; null: it did not</param>
     /// <param name="Connect">a direct start: the read of the game's connect result (<see cref="GameConnect"/>), which ends at the latest when the game exits</param>
     sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string Connection = "kit", string? Patch = null, bool CrashReporterOff = false, string Url = "", int Param = 0,
-        string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null);
+        string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null, object? Window = null);
 
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
