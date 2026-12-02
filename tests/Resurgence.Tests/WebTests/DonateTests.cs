@@ -46,25 +46,45 @@ public sealed class DonateTests : UiContext
         Assert.Equal("note", notice.GetAttribute("role"));
         Assert.Equal([T("Donate.Notice1"), T("Donate.Notice2"), T("Donate.Notice3")], notice.QuerySelectorAll("p > strong").Select(s => s.TextContent));
         Assert.Equal(3, notice.QuerySelectorAll("p").Length);
-        Assert.True(cut.Markup.IndexOf("donate-btc", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
+        Assert.True(cut.Markup.IndexOf("donate-choose", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
         Assert.True(cut.Markup.IndexOf("ko-fi.test", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
     }
 
     [Fact]
-    public void EachSetAddressShowsItsNetworkTextCopyButtonAndAQrCodeOfThatAddressAndAnUnsetOneIsHidden()
+    public void OnlyTheChosenCoinShowsItsNetworkTextCopyButtonAndAQrCodeOfThatAddressTheFirstSetOneUntilAClick()
     {
-        var cut = Page(Open(new("btc", Btc), new("sol", Sol)));
+        var cut = Page(Open(new DonateWay("btc", Btc), new DonateWay("sol", Sol)));
 
-        Assert.Equal(["donate-btc", "donate-sol"], cut.FindAll("section.coin").Select(s => s.Id));
-        var btc = cut.Find("#donate-btc");
+        // the choice offers the coins that are set, in the page's order; the first is shown
+        Assert.Equal(["Bitcoin (BTC)", "Solana (SOL)"], cut.FindAll(".choice button").Select(b => b.TextContent));
+        Assert.Equal(["true", "false"], cut.FindAll(".choice button").Select(b => b.GetAttribute("aria-pressed")));
+        var btc = Assert.Single(cut.FindAll("section.coin"));
+        Assert.Equal("donate-btc", btc.Id);
         Assert.Contains("Bitcoin", btc.QuerySelector(".network")!.TextContent);
         Assert.Equal(Btc, btc.QuerySelector("code.address")!.TextContent);
         Assert.Equal(T("Referral.Copy"), btc.QuerySelector(".copy button")!.TextContent);
-        Assert.Empty(cut.FindAll("#donate-eth, #donate-ltc, a.btn"));  // no address, no Ko-fi link
+        Assert.Single(cut.FindAll(".qr svg"));  // one code on screen
         // the picture is the QR code of the address: the modules it draws are the ones QRCoder makes of that text
         Assert.Equal(Qr.Modules(Btc), Drawn(btc.QuerySelector(".qr svg path")!.GetAttribute("d")!));
-        Assert.Equal(Qr.Modules(Sol), Drawn(cut.Find("#donate-sol .qr svg path").GetAttribute("d")!));
+
+        cut.FindAll(".choice button")[1].Click();
+
+        var sol = Assert.Single(cut.FindAll("section.coin"));
+        Assert.Equal(("donate-sol", Sol), (sol.Id, sol.QuerySelector("code.address")!.TextContent));
+        Assert.Single(cut.FindAll(".qr svg"));
+        Assert.Equal(Qr.Modules(Sol), Drawn(sol.QuerySelector(".qr svg path")!.GetAttribute("d")!));
         Assert.NotEqual(Qr.Modules(Btc), Qr.Modules(Sol));
+        Assert.Equal(["false", "true"], cut.FindAll(".choice button").Select(b => b.GetAttribute("aria-pressed")));
+        Assert.Empty(cut.FindAll("a.btn"));  // no Ko-fi link set
+    }
+
+    [Fact]
+    public void AWayThatIsNotSetIsNotOffered()
+    {
+        var cut = Page(Open(new DonateWay("ltc", Ltc), new DonateWay("kofi", "https://ko-fi.test/a")));
+
+        Assert.Equal(["Litecoin (LTC)"], cut.FindAll(".choice button").Select(b => b.TextContent));
+        Assert.Equal("donate-ltc", Assert.Single(cut.FindAll("section.coin")).Id);
     }
 
     [Fact]

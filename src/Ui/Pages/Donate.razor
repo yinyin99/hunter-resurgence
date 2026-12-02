@@ -17,20 +17,22 @@
         </div>
         @if (coins.Count > 0)
         {
-            <h3>@L["Donate.Crypto"]</h3>
-            <div class="coins">
-                @foreach (var (coin, way) in coins)
+            <h3 id="donate-choose">@L["Donate.Crypto"]</h3>
+            @* the player picks a coin; only that one's name, network, address and QR code show, so one code is on screen at a time *@
+            <div class="choice" role="group" aria-labelledby="donate-choose">
+                @foreach (var (coin, _) in coins)
                 {
-                    <section class="coin" id="donate-@coin.Id">
-                        <h4>@coin.Name (@coin.Id.ToUpperInvariant())</h4>
-                        <p class="network">@L["Donate.Network"]: @coin.Network</p>
-                        <div class="qr" role="img" aria-label="@L["Donate.Qr", coin.Name]">@((MarkupString)Qr.Svg(way.Address))</div>
-                        <p class="address-label">@L["Donate.Address"]</p>
-                        <code class="address">@way.Address</code>
-                        <ReferralCopy Value="@way.Address" Text="@L["Referral.Copy"].Value" />
-                    </section>
+                    <button type="button" class="btn @(coin.Id == shown.Coin.Id ? "btn-primary" : "btn-ui")" aria-pressed="@(coin.Id == shown.Coin.Id ? "true" : "false")" @onclick="() => selected = coin.Id">@coin.Name (@coin.Id.ToUpperInvariant())</button>
                 }
             </div>
+            <section class="coin" id="donate-@shown.Coin.Id">
+                <h4>@shown.Coin.Name (@shown.Coin.Id.ToUpperInvariant())</h4>
+                <p class="network">@L["Donate.Network"]: @shown.Coin.Network</p>
+                <div class="qr" role="img" aria-label="@L["Donate.Qr", shown.Coin.Name]">@((MarkupString)Qr.Svg(shown.Way.Address))</div>
+                <p class="address-label">@L["Donate.Address"]</p>
+                <code class="address">@shown.Way.Address</code>
+                <ReferralCopy @key="shown.Coin.Id" Value="@shown.Way.Address" Text="@L["Referral.Copy"].Value" />
+            </section>
         }
         @if (kofi is not null)
         {
@@ -50,6 +52,10 @@
     Donation? donation;
     IReadOnlyList<(Coin Coin, DonateWay Way)> coins = [];
     string? kofi;
+    string? selected;
+
+    /// <summary>The coin the player chose, the first one set until a click.</summary>
+    (Coin Coin, DonateWay Way) shown => coins.FirstOrDefault(c => c.Coin.Id == selected) is { Way: not null } chosen ? chosen : coins[0];
 
     protected override async Task OnInitializedAsync()
     {

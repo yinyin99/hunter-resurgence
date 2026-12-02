@@ -61,6 +61,7 @@ public sealed class ShellLayoutTests : UiContext
     [InlineData(false, "/missions/daily")]
     [InlineData(true, "/servers")]        // the launcher's open games
     [InlineData(false, "/leaderboards/hunterscore")]
+    [InlineData(false, "/competitions")]
     [InlineData(true, "/help/day-mission")]
     public async Task APageForSignedInPlayersIsTheSignInPromptWhileSignedOut(bool launcher, string path)
     {

@@ -89,7 +89,7 @@ public sealed class MenuBarTests : UiContext
     {
         Services.GetRequiredService<HostMode>().Launcher = launcher;
         var cut = Render<MenuBar>();
-        Assert.Empty(cut.FindAll("a.store, a[href='/store'], a[href^='/missions'], a[href^='/leaderboards']"));
+        Assert.Empty(cut.FindAll("a.store, a[href='/store'], a[href^='/missions'], a[href^='/leaderboards'], a[href^='/competitions']"));
         Assert.Empty(cut.FindAll(".hunt-now"));
         var hunt = Assert.Single(cut.FindAll("a.hunt"));
         Assert.Equal(("/download", "hunter-resurgence://open"), (hunt.GetAttribute("href"), hunt.GetAttribute("data-launch")));
