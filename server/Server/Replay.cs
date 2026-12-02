@@ -468,8 +468,8 @@ public static class Replay
         /// <summary>The game now pushes the confirm-kill score a second time, when the page has finished loading (the launcher's patch, so a score that arrived before the page could take it is not lost, #1287), and the page binds the Taxidermize click with `.click(...)` and no unbind each time it enables the button, so two pushes opened two purchase dialogs
         /// per click. The click is unbound before it is bound (`$("#onClickTaxidermize").unbind("click").click(...)`). Matched by pattern (the script's minified names differ between versions); not found exactly once: skipped, one warning.</summary>
         static readonly Regex TaxidermyClick = new(@"([\w$]+)\(""#onClickTaxidermize""\)\.click\(", RegexOptions.ECMAScript);
-        /// <summary>For a scenery carcass (one that was placed in the level, not shot) the game has no score: it keeps the text "No score: 0.0. CSS: 0.0", never pushed to the page, and the page shows "You can continue to play" after 45 s (the maintainer's decision, #1287: that line stays for a score that never comes).
-        /// The game's second push (see <see cref="TaxidermyClick"/>) would send that text, and the page would show it as a score with a reward. The page's `setConfirmKillScore` therefore ignores a push whose score begins with "No score", which keeps its spinner and its 45 s timer as before.
+        /// <summary>For a scenery carcass (one that was placed in the level, not shot) the game has no score: it keeps the text "No score: 0.0. CSS: 0.0", never pushed to the page, and script 3.0.81 shows "You can continue to play" after 45 s and 3.0.62 keeps its spinner (the maintainer's decision, #1287: that stays for a score that never comes).
+        /// The game's second push (see <see cref="TaxidermyClick"/>) would send that text, and the page would show it as a score with a reward. The page's `setConfirmKillScore` therefore ignores a push whose score is exactly that text, which keeps its spinner and, in 3.0.81, its 45 s timer as before. An ordinary harvest with no score (a doe: the text "No score. CSS: 0.0") is a different text and is shown as before.
         /// Matched by pattern; not found exactly once: skipped, one warning.</summary>
         static readonly Regex ScoreFromGame = new(@"([\w$]+\.setConfirmKillScore=function\((\w)\)\{\2=JSON\.parse\(\2\);)", RegexOptions.ECMAScript);
         static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars;
@@ -607,7 +607,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             else if (Interlocked.Exchange(ref warnedClick, 1) == 0)
                 Console.Error.WriteLine("warning: the confirm-kill page's Taxidermize click was not found; that rewrite is skipped");
             if (ScoreFromGame.Matches(script).Count == 1)
-                script = ScoreFromGame.Replace(script, "$1if(/^No score/.test($2.score))return;");
+                script = ScoreFromGame.Replace(script, "$1if($2.score===\"No score: 0.0. CSS: 0.0\")return;");
             else if (Interlocked.Exchange(ref warnedScore, 1) == 0)
                 Console.Error.WriteLine("warning: the confirm-kill page's score push was not found; that rewrite is skipped");
             if (AvatarRewrite.Matches(script).Count == 1)
