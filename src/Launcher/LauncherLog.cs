@@ -97,13 +97,32 @@ public sealed class LauncherLog(string path) : ILoggerProvider
         });
     }
 
-    /// <summary>Logs the exceptions of the UI thread that nothing handled: the dispatcher's <c>UnhandledException</c>, the event <c>Application.DispatcherUnhandledException</c> raises. It only logs.</summary>
+    /// <summary>
+    /// Logs the exceptions of the UI thread that nothing handled: the dispatcher's <c>UnhandledException</c>, the event <c>Application.DispatcherUnhandledException</c> raises. It only logs, except for
+    /// <see cref="FromDisplayChange"/>, which it marks handled so that the launcher stays open (#1262).
+    /// </summary>
     public IDisposable WatchUi(Dispatcher dispatcher)
     {
-        DispatcherUnhandledExceptionEventHandler ui = (_, e) => Write(LogLevel.Error, "Unhandled exception on the UI thread", e.Exception);
+        DispatcherUnhandledExceptionEventHandler ui = (_, e) =>
+        {
+            if (FromDisplayChange(e.Exception))
+            {
+                e.Handled = true;
+                Write(LogLevel.Warning, "WebView2 could not rebuild its drawing after a display change, the page may stay blank until the next one", e.Exception);
+            }
+            else Write(LogLevel.Error, "Unhandled exception on the UI thread", e.Exception);
+        };
         dispatcher.UnhandledException += ui;
         return new Stop(() => dispatcher.UnhandledException -= ui);
     }
+
+    /// <summary>
+    /// An exception of WebView2's composition control (<c>WebView2CompositionControl</c>, the only one BlazorWebView uses) rebuilding its Direct3D devices after a display change, for example a game that switches to exclusive full screen:
+    /// <c>GraphicsItemD3DImage.RecoverAfterDisplayChange</c> retries only a <c>COMException</c>, and an HRESULT that maps to another type (E_INVALIDARG, E_NOTIMPL) reaches the dispatcher.
+    /// Nothing is left half-drawn: the control drops every frame until its next display change runs the rebuild again (MicrosoftEdge/WebView2Feedback#5792). Judged by the runtime's frames, not the stack text.
+    /// </summary>
+    internal static bool FromDisplayChange(Exception e) =>
+        new StackTrace(e).GetFrames().Any(f => f.GetMethod() is { Name: "RecoverAfterDisplayChange", DeclaringType.FullName: "Microsoft.Web.WebView2.Wpf.GraphicsItemD3DImage" });
 
     sealed class Stop(Action stop) : IDisposable
     {
