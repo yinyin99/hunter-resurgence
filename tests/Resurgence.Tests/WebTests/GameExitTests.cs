@@ -58,6 +58,27 @@ public sealed class GameExitTests : UiContext
         Assert.Equal([true, false], Calls());
     }
 
+    // #1171: a page loaded again during a hunt (a language switch, a recovered renderer, GPU or browser process) is a new scope with a new ModalService: it still sets the class,
+    // and the old page's watch clears it when the game closes
+    [Fact]
+    public void APageLoadedAgainWhileTheGameRunsStopsItsAnimationsToo()
+    {
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        var game = Services.GetRequiredService<RunningGame>();
+        var before = new ModalService(game); // the page that started the game
+        var exit = new TaskCompletionSource<GameExit?>();
+        before.GameStarted(exit.Task, tutorial: true);
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/help");
+        Render<Resurgence.Launcher.Routes>(); // the page loaded anew
+        bool[] Calls() => [.. shell.Invocations["gameRunning"].Select(i => (bool)i.Arguments.Single()!)];
+        void Await(bool[] calls) => Assert.True(SpinWait.SpinUntil(() => Calls().SequenceEqual(calls), TimeSpan.FromSeconds(5)), string.Join(",", Calls()));
+        Assert.NotSame(before, Services.GetRequiredService<ModalService>());
+        Assert.True(Services.GetRequiredService<ModalService>().GameRunning);
+        Await([true]);
+        exit.SetResult(new GameExit(0, 1800, "steam", false, null));
+        Await([true, false]);
+    }
+
     [Fact]
     public void ARealHuntOpensTheDoneWindowAndAGameThatNeverAppearedNone()
     {

@@ -14,6 +14,7 @@ public abstract class UiContext : BunitContext
         Services.AddUiLocalization(new Branding());
         Services.AddMockServices();
         Services.AddSingleton(new HostMode());
+        Services.AddSingleton<RunningGame>();
         Services.AddSingleton<ModalService>();
         Services.AddSingleton(new AssetImages(new Dictionary<string, string>()));
         JSInterop.Mode = JSRuntimeMode.Loose;
