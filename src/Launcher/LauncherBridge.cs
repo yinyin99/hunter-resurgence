@@ -446,7 +446,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var generation = Volatile.Read(ref starts);
         if (held is null)
         {
-            for (var waited = TimeSpan.Zero; !isRunning(g.ClientExe) && waited < (appearWithin ?? TimeSpan.FromMinutes(1)); waited += step) await Task.Delay(step);
+            for (var waited = Stopwatch.StartNew(); !isRunning(g.ClientExe) && waited.Elapsed < (appearWithin ?? TimeSpan.FromMinutes(1));) await Task.Delay(step);
             if (!isRunning(g.ClientExe)) return null;
         }
         while (true)
@@ -707,7 +707,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         try
         {
             var (step, limit) = (poll ?? TimeSpan.FromSeconds(1), steamWait ?? TimeSpan.FromSeconds(20));
-            for (var waited = TimeSpan.Zero; waited < limit; waited += step)
+            for (var waited = Stopwatch.StartNew(); waited.Elapsed < limit;)
             {
                 if (skipSteam.Wait(step))
                 {
@@ -785,7 +785,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     int? QuitEarly(GameProcess game)
     {
         var step = poll ?? TimeSpan.FromSeconds(1);
-        for (var waited = TimeSpan.Zero; waited < (quitWithin ?? TimeSpan.FromSeconds(5)); waited += step)
+        for (var waited = Stopwatch.StartNew(); waited.Elapsed < (quitWithin ?? TimeSpan.FromSeconds(5));)
         {
             if (game.ExitCode() is { } code) return code;
             if (game.WindowVisible()) return null;
