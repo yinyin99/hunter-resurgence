@@ -95,7 +95,7 @@ Yes. The official servers closed on November 11, 2026, and the game needs a serv
 
 ### Is it free?
 
-Yes. Playing on the community server is free: no paid tier, no ads, no sales of items or currency and no perks. The only currency is the in-game one.
+Yes, it's free to play.
 
 ### Do I need to buy licenses?
 
