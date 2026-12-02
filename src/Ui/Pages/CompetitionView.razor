@@ -137,7 +137,8 @@
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         try
         {
-            while (await timer.WaitForNextTickAsync(stop.Token)) await InvokeAsync(StateHasChanged);
+            // the countdown is not drawn while a started game runs (#1171: the page shares the game's GPU); it is right again at the next second after
+            while (await timer.WaitForNextTickAsync(stop.Token)) if (!Modal.GameRunning) await InvokeAsync(StateHasChanged);
         }
         catch (OperationCanceledException) { }
     }

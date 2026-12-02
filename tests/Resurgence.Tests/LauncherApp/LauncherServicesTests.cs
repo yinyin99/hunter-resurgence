@@ -23,6 +23,10 @@ public class LauncherServicesTests
         using var before = services.CreateScope();
         using var after = services.CreateScope();
         Assert.NotSame(before.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.ModalService>(), after.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.ModalService>());
+        // #1171: but the running game is the launcher's: a new page sees the one the old page started
+        Assert.Same(before.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.RunningGame>(), after.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.RunningGame>());
+        before.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.ModalService>().GameStarted(new TaskCompletionSource<Resurgence.Services.GameExit?>().Task);
+        Assert.True(after.ServiceProvider.GetRequiredService<Resurgence.Ui.Modals.ModalService>().GameRunning);
     }
 
     // server_url: the website's services with one cookie and live mode; without it the mocks

@@ -4,8 +4,10 @@ using Resurgence.Services;
 namespace Resurgence.Ui.Modals;
 
 /// <summary>The one open modal of the shell. Backdrop kinds: "page" (dark, for full-page modals) and "alert" (light, centred panel).</summary>
-public sealed class ModalService
+/// <param name="game">The launcher's one <see cref="RunningGame"/>; without it (the website) a new one.</param>
+public sealed class ModalService(RunningGame? game = null)
 {
+    readonly RunningGame game = game ?? new();
     public Type? Type { get; private set; }
     public IDictionary<string, object?>? Parameters { get; private set; }
     public string Backdrop { get; private set; } = "page";
@@ -157,12 +159,21 @@ public sealed class ModalService
     /// <param name="tutorial">A tutorial's start: watched for the direct connection's mark and the failure dialogs, but a normal exit opens nothing, as before.</param>
     public void GameStarted(ILauncherBridge bridge, bool tutorial = false) => GameStarted(bridge.WhenGameExitsAsync(), tutorial);
 
+    /// <summary>True from a start until its game has closed (the watch of the latest start has ended; <see cref="RunningGame"/>, which outlives this page).</summary>
+    public bool GameRunning => game.Running;
+
     /// <summary><see cref="GameStarted(ILauncherBridge, bool)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>
     public void GameStarted(Task<GameExit?> exits, bool tutorial = false)
     {
         int mine;
+        var start = game.Started();
         lock (gate) { gameClosedByPlayer = false; mine = ++watch; }
-        _ = exits.ContinueWith(ran => { lock (gate) { if (mine == watch) GameEnded(ran.Result, tutorial); } }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        _ = exits.ContinueWith(ran =>
+        {
+            game.Ended(start); // also when the watch failed, and from a page that has been loaded again since
+            if (!ran.IsCompletedSuccessfully) return;
+            lock (gate) { if (mine == watch) GameEnded(ran.Result, tutorial); }
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
     /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),

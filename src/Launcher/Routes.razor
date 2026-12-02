@@ -1,6 +1,8 @@
 @using Microsoft.JSInterop
+@implements IAsyncDisposable
 @inject HostMode Mode
 @inject Resurgence.Services.ISessionService Sessions
+@inject Resurgence.Ui.Modals.RunningGame Game
 @inject IJSRuntime JS
 
 <Router AppAssembly="typeof(Routes).Assembly"
@@ -12,13 +14,37 @@
 </Router>
 
 @code {
-    protected override Task OnInitializedAsync() => Mode.ApplyMockSessionAsync(Sessions);
+    IJSObjectReference? shell;
+    Action? changed;
+    bool still;
+
+    protected override Task OnInitializedAsync()
+    {
+        // #1171: the root lives as long as the page, whatever the layout: it keeps <html class="game-running"> in step with the started game (theme.css)
+        Game.Changed += changed = () => _ = InvokeAsync(SyncGameRunning);
+        return Mode.ApplyMockSessionAsync(Sessions);
+    }
 
     // the host page is static HTML: tell it the language of this run
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await using var shell = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+        shell = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
         await shell.InvokeVoidAsync("setLang", System.Globalization.CultureInfo.CurrentUICulture.Name);
+        await SyncGameRunning(); // a page loaded again while the game runs (RunningGame outlives the page), or a start before the module was there
+    }
+
+    async Task SyncGameRunning()
+    {
+        if (shell is null || still == Game.Running) return;
+        still = Game.Running;
+        await shell.InvokeVoidAsync("gameRunning", still);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Game.Changed -= changed;
+        try { if (shell is not null) await shell.DisposeAsync(); }
+        catch (JSDisconnectedException) { } // the page is gone with its module
     }
 }

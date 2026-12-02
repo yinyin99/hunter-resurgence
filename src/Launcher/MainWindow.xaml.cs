@@ -39,6 +39,9 @@ public partial class MainWindow : Window
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
         maximized = WindowState == WindowState.Maximized;
         StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) maximized = WindowState == WindowState.Maximized; };
+        // #1171: the page control (WebView2CompositionControl) keeps drawing a minimized window's page and copying every frame; hidden, the browser stops drawing it (document.hidden) until the window is shown again.
+        // A control built while minimized (the busy-start retry, the browser-process recovery) starts hidden too (NewBlazor)
+        StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; };
         // closing while the game runs would stop the forwarder (it lives as long as the launcher process, not as long as the page) and disconnect the game, so the player is asked; Windows shutdown and sign-out are never held up
         Application.Current.SessionEnding += (_, _) => ending = true;
         Closed += (_, _) => (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
@@ -56,10 +59,11 @@ public partial class MainWindow : Window
     readonly ILogger<MainWindow> log;
     readonly string startPath;
     BlazorWebView Blazor => (BlazorWebView)Content;
+    Visibility PageVisibility => WindowState == WindowState.Minimized ? Visibility.Hidden : Visibility.Visible;
 
     BlazorWebView NewBlazor()
     {
-        var b = new BlazorWebView { HostPage = @"wwwroot\index.html", Services = services, StartPath = startPath };
+        var b = new BlazorWebView { HostPage = @"wwwroot\index.html", Services = services, StartPath = startPath, Visibility = PageVisibility };
         b.RootComponents.Add(new RootComponent { Selector = "head::after", ComponentType = typeof(Microsoft.AspNetCore.Components.Web.HeadOutlet) });
         b.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Routes) });
         b.BlazorWebViewInitializing += (_, e) =>

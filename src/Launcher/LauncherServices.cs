@@ -59,6 +59,7 @@ static class LauncherServices
         services.AddSingleton<IMessagesService>(new MockMessagesService(mock));
         services.AddSingleton<IProfileService>(sp => new MockProfileService(mock, sp.GetRequiredService<IFriendsService>(), sp.GetRequiredService<MockWalletState>()));
         if (server is not null) AddServerServices(services, server);
+        services.AddSingleton<RunningGame>(); // outlives a page loaded again during a hunt (#1171)
         services.AddScoped<ModalService>();
         services.AddScoped<ILanguageSwitcher, LauncherLanguageSwitcher>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
