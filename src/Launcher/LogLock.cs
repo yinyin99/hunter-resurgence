@@ -712,6 +712,80 @@ public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assig
 }
 
 /// <summary>
+/// In the seasonal event the game's possessed animals (a rabbit, a hare, a hog, a bison and others) charge the player and strike him down as soon as they are close; the charge ends only when the animal is dead (or by a chance of its own to turn away after a hit).
+/// A shot does its damage over five seconds, not at once, except when the wound is lethal on the spot, and a possessed animal has many times the health of the normal one: a hit that is certain to kill the animal, but not yet (a slug in the body of a possessed rabbit
+/// takes about three seconds to bring it down), leaves it charging, and it reaches the player and strikes within that time.
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the one call where the strike's action asks whether the animal is dead at a 68-byte routine in a page of the game's memory.
+/// The routine asks the game's own question first; when the animal is not dead it also reads the damage that the animal's wounds have yet to do (the game's own sum, which the game also compares with the animal's health to decide whether a wounded animal is lost)
+/// and its health, and answers "dead" when the first is not less than the second. The action then ends the charge as it does for a dead animal, so a possessed animal that is bound to die does not strike. It dies of its wound a few seconds later as before.
+/// A hit that does not kill (a leg, an ear) leaves the animal charging as before. Single-player and multiplayer games alike: the game that simulates the animal runs the action. Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes (#1273).
+/// Not tried in the game.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the call to the game's test whether the animal is dead, in the strike's action: only its 4-byte target is changed.</param>
+/// <param name="Dead">Offset of that test (the animal's character in <c>eax</c>, the answer in <c>al</c>), which the routine calls.</param>
+/// <param name="Damage">Offset of the game's sum of the damage the animal's wounds have yet to do (the address of the animal's wound list on the stack, which it removes, the sum in <c>xmm0</c>), which the routine calls.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first is the action's chain of tests that end the charge, ending with the dead test's call and the jump it takes; the second is where that jump lands (it marks the action done and answers),
+/// the third is the start of the dead test, the fourth and fifth the start and the end of the sum, the sixth the game's own comparison of that sum with the animal's health (it proves the two offsets), the seventh the start of a function that proves the offset of the animal in its character.</param>
+public sealed record DoomedStrike(string ExeSha256, uint Site, uint Dead, uint Damage, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly DoomedStrike Known = new(LogLock.Known.ExeSha256, Site: 3745615, Dead: 2247536, Damage: 3586832, Checks: [
+        // the chain of tests that end the charge: the flee roll after a hit, then the dead test's call (at 3745615: mov eax, ebx; call) and the jump it takes, the same jump as after the other tests
+        (3745585, "8B 4C 24 18 8B 74 24 24 8D 83 10 01 00 00 50 E8 1B F9 FF FF 84 C0 0F 85 4B 07 00 00 8B C3 E8 1C 24 E9 FF 84 C0 0F 85 3C 07 00 00"),
+        // where the jump lands: the action is marked done and the answer is 1
+        (3747480, "8B 44 24 24 C6 80 C0 00 00 00 01 B8 01 00 00 00"),
+        // the dead test: it reads the animal's state through the character in eax
+        (2247536, "8B 80 CC 03 00 00 8B 00 8B 48 3C 83 79 0C 00 74 08 8B 41 0C 83 C0 0C EB 03 83 C0 4C 8B 00"),
+        // the sum: its start (the list's address from the stack) and its end (the accumulated damage at +16 added, the return that removes the argument)
+        (3586832, "0F 57 C9 53 8B 5C 24 08 8B 4B 04 56 57 8B 3B 2B CF B8 67 66"),
+        (3587018, "F3 0F 10 43 10 5F 5E F3 0F 58 C1 5B C2 04 00"),
+        // the game's own comparison: the animal's health at +4768 and its wound list at +4724 (the address passed to the sum), then the sum against the health
+        (2491563, "8B 86 A8 00 00 00 F3 0F 10 90 A0 12 00 00 05 74 12 00 00 50 E8 4C B6 10 00 0F 2F C2 72 0A"),
+        // a function that takes the animal from the character at +1140
+        (2249680, "8B 88 74 04 00 00 80 B9 A4 1E 00 00"),
+    ]);
+
+    /// <summary>The routine's size.</summary>
+    public const int Size = 68;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>; it keeps every register but <c>eax</c> and <c>ecx</c> and the flags, and <c>xmm0</c> and <c>xmm1</c>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // push edx; push eax (the character); call the dead test; pop ecx (the character); test al, al; jnz to the end (dead: the answer stays)
+        .. H("52 50 E8"), .. D(unchecked(image + Dead - (page + 7))), .. H("59 84C0 7536"),
+        // mov ecx, [ecx+1140] (the animal); lea eax, [ecx+4724] (its wound list); room for xmm0 and xmm1, saved; push ecx; push eax; call the sum
+        .. H("8B8974040000 8D8174120000 83EC20 0F110424 0F114C2410 51 50 E8"), .. D(unchecked(image + Damage - (page + 43))),
+        // pop ecx (the animal); comiss xmm0, [ecx+4768] (its health); setae al (the sum is not less); xmm0 and xmm1 back; the room back; pop edx; ret
+        .. H("59 0F2F81A0120000 0F93C0 0F100424 0F104C2410 83C420 5A C3"),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the call at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // only the call's 4-byte target changes, after the opcode: until this write lands no code points at the routine
+        return game.Write(image + Site + 1, D(unchecked(page - (image + Site + 5)))) ? null : "the call could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's doomed strike patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's doomed strike patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
