@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Neuradni skupnostni strežnik za {game_full}: igrajte naprej, s profilom, obnovljenim iz varnostne kopije.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: skupnostni strežnik za {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Neuradni skupnostni strežnik za klasično lovsko igro: igrajte naprej, s profilom, obnovljenim iz varnostne kopije.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: skupnostni lovski strežnik</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Strani ni mogoče najti</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Ta stran ne obstaja.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Za ogled te strani se prijavite</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>LESTVICE</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>MISIJE</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>NAJNOVEJŠE NOVICE</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>NOVICE: {GAME}</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>NOVICE</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>RAZVIJALEC</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>SLEDI</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Glavni meni</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>težave s povezavo</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Potrebujete več informacij o funkcijah igre?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Ne najdete plena? Ne veste, kako uporabiti določeno opremo? Se sprašujete, kateri lovski revir vam najbolj ustreza? Za več informacij si oglejte {0}. Wiki ustvarja in upravlja skupnost.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>wiki {game}</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Wiki skupnosti</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Imate druge tehnične težave?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Je prišlo do težave pri zagonu igre? Ste prejeli čudno sporočilo o napaki? Obiščite {0}, če pa ne najdete rešitve svoje težave, se obrnite na {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>vodnik za odpravljanje težav</value></data>
   <data name="Done.Support" xml:space="preserve"><value>podporo</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Priporočamo, da preden začneš prvi pravi lov v prvem rezervatu, opraviš osnovne vadnice. V njih spoznaš lovskega čuvaja tamkajšnjega rezervata, ki ti bo predstavil osnove in te naučil vsega, kar potrebuješ za uspeh v igri {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Priporočamo, da preden začneš prvi pravi lov v prvem rezervatu, opraviš osnovne vadnice. V njih spoznaš lovskega čuvaja tamkajšnjega rezervata, ki ti bo predstavil osnove in te naučil vsega, kar potrebuješ za uspeh v igri.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Začni vadnico</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Lokacija: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Nastavitve igre</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Opombe posodobitve</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Posodobitev {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Ogled dnevnika sprememb</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Prenos igre {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Popolna namestitev igre {game} se prenaša v tvoj računalnik. Z igranjem lahko začneš takoj po koncu prenosa. Medtem se lahko prosto sprehajaš po strani.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Prenos igre</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Popolna namestitev igre se prenaša v tvoj računalnik. Z igranjem lahko začneš takoj po koncu prenosa. Medtem se lahko prosto sprehajaš po strani.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Zaganjalnik se posodablja</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Zaganjalnik se mora posodobiti. Posodobitev se bo prenesla samodejno. Ko bo zaganjalnik posodobljen, ga bo treba znova zagnati.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Posodobitev končana. Zaganjalnik se mora ponovno zagnati.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Potrebna je posodobitev igre</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro {game}. Igro {game} moraš pred igranjem posodobiti v Steamu. Za posodobitev moraš zapreti zaganjalnik.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} je samo za Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro. Igro moraš pred igranjem posodobiti v Steamu. Za posodobitev moraš zapreti zaganjalnik.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Igra je samo za Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Od zdaj naprej moraš igro igrati prek platforme Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Odpri Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>PRENAŠANJE</value></data>
@@ -403,12 +403,12 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Nameščanje</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Posodabljanje datotek: {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Posodobitev je končana – zaključi čarovnika, da začneš igrati.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Igra {game} je pripravljena za igranje!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Igra je pripravljena za igranje!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Trenutek, poskušamo te prijaviti ...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Živjo. Igro zaganjaš prek Steama, vendar nismo mogli ugotoviti, ali imaš račun. Izberi eno od možnosti spodaj:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Prijavi se spodaj, da povežeš svoj račun s Steamom.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Poveži obstoječi račun s Steamom</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Ustvari nov račun za igro {game}</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Ustvari nov račun</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>– ali –</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-naslov</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Nadaljuj</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Rezultat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Ni rezultatov za prikaz</value></data>
   <data name="League.Title" xml:space="preserve"><value>SKUPNOSTNA LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Dobrodošli v skupnostni ligi igre {game}, ki bo nadomestila naš dosedanji format vikend tekmovanj.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Dobrodošli v skupnostni ligi, ki bo nadomestila naš dosedanji format vikend tekmovanj.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Vsak petek lovi drugo žival v določenem rezervatu (živali, uplenjene zunaj tega rezervata, se ne štejejo). Za oddajo rezultata imaš cel teden in 7 poskusov. Tekmovanje aktiviraš in deaktiviraš kot običajno. V tednu, ko se lovi določena žival, so vsa redna tekmovanja, namenjena tej živali, ustavljena. In ja, akcije zdaj trajajo cel teden. Nagrade posameznega ligaškega tekmovanja bodo enake nagradam vikend tekmovanj, ki jih nadomeščajo.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Liga ne vpliva na dogodke.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Vsa tekmovanja bodo samo samostojna, razen tekmovanj v lovu na race ali gosi.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Začetni paketi</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Dobi vse, kar potrebuješ, da začneš loviti katerokoli žival v rezervatu Evergreen Hunting. Naši začetni paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako žival v igri, in posebno izbiro predmetov, s katerimi boš hitro na poti, da postaneš lovski mojster.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Posebni paketi</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Izberi enega od naših posebnih paketov in dobi vse, kar potrebuješ za lov na najbolj priljubljene živali v igri {game}. Vsi ti paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako vrsto v igri, in izbor priporočenih predmetov za posamezne živali in njihov način lova.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Izberi enega od naših posebnih paketov in dobi vse, kar potrebuješ za lov na najbolj priljubljene živali v igri. Vsi ti paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako vrsto v igri, in izbor priporočenih predmetov za posamezne živali in njihov način lova.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Osnovna članstva</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Članstvo: {0} mes.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licenca za lov na vse živali</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Weapons included:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Items included:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Predmeti, vključeni v članstvo ali kupljeni posebej, ostanejo tvoji, tudi ko članstvo poteče</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* V primerjavi s 3-mesečnim članstvom v igri {game}</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>Trgovina {game}: vprašanja in odgovori</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* V primerjavi s 3-mesečnim članstvom</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Trgovina: vprašanja in odgovori</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Kaj je em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ je virtualna valuta igre {game}, s katero lahko v trgovini kupuješ predmete, kot so orožje, oprema, oblačila in še veliko več.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ je virtualna valuta igre, s katero lahko v trgovini kupuješ predmete, kot so orožje, oprema, oblačila in še veliko več.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Kako kupim em$ kot darilo za prijatelja?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>V zavihku „Kupi em$“ tega okna obkljukaj polje „Kupi kot darilo“ in nato klikni gumb „KUPI“ pri znesku valute, ki ga želiš kupiti. Odprla se bo stran s povzetkom nakupa na spletni strani Steam. Klikni gumb „Authorize“. Odprla se bo potrditvena stran (hvala za nakup). Klikni svoje stanje em$ na vrhu zaslona (kjer piše „em$ XXXX“) in preglej svojo {0}zgodovino nakupov{1}. Zadnji vnos v zgodovini nakupov se mora glasiti „Kupljeno kot darilo. Koda darila:“, ki mu sledi koda darila. Kopiraj kodo in jo pošlji prijatelju, ki mu želiš podariti em$. Prijatelj mora nato kodo unovčiti, da se darilo em$ doda na njegovo stanje.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Kako unovčim kodo darila?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Pravilnik o vračilih</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Kot pri večini digitalnih valut tudi pri nakupih em$ ne omogočamo vračil. Igra je brezplačna za prenos in preizkus, zato preveri, ali deluje na tvojem računalniku in ali je takšna, kot pričakuješ, preden kupiš em$.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Opozorilo</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Upoštevaj, da se em$ ne morejo prodati ali prenesti in jih ni mogoče zamenjati za gotovino ali karkoli drugega razen za dejansko vsebino igre {game}. em$ se ne vračajo. em$ nimajo denarne vrednosti in niso valuta ali lastnina katere koli vrste.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Upoštevaj, da se em$ ne morejo prodati ali prenesti in jih ni mogoče zamenjati za gotovino ali karkoli drugega razen za dejansko vsebino igre. em$ se ne vračajo. em$ nimajo denarne vrednosti in niso valuta ali lastnina katere koli vrste.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Dodatno orožje: {0}, drugi predmeti: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} mes.</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Notranja napaka Steama, poskusi znova pozneje.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Pri povezavi s Steamom je prišlo do napake. Poskusi znova.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Hvala, ker uporabljaš trgovino {game}, tvoj račun je bil posodobljen s kupljenim predmetom.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klikni Zapri v zgornjem desnem kotu, da se vrneš v {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Hvala, ker uporabljaš trgovino, tvoj račun je bil posodobljen s kupljenim predmetom.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klikni Zapri v zgornjem desnem kotu, da se vrneš v igro.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Nekaj je šlo narobe. Poskusi znova. Če še vedno ne deluje, kontaktiraj podporo</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Hvala za nakup!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Tvoj nakup {0} prek Steama je zaključen, blago pa je bilo dodano v tvoj račun.</value></data>
@@ -900,16 +900,16 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Slika</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>V igri</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokler je izbrana tvoja slika, je glava, ki jo uporablja igra, označena z »V igri«. Če jo želiš spremeniti, izberi avatar s seznama in nato znova izberi svojo sliko.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v igri {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun za igro {game} je ustvarjen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je igra {game} zate nova, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun je ustvarjen!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je igra zate nova, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Imaš kodo od prodajalca?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Če imaš igro {game} kupljeno pri prodajalcu, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Če imaš igro kupljeno pri prodajalcu, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Vadnice</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Naj te Doc, lovski čuvaj rezervata Evergreen Hunting, nauči vsega, kar moraš vedeti o igranju igre {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Naj te Doc, lovski čuvaj rezervata Evergreen Hunting, nauči vsega, kar moraš vedeti o igranju igre.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Pojdi na vadnice</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Pojdi na lov</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Začni pravi lov, če igro {game} že poznaš ali pa se preprosto ne moreš dočakati, da greš ven.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Začni pravi lov, če igro že poznaš ali pa se preprosto ne moreš dočakati, da greš ven.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Zaženi novo igro</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Prenosi</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Če zaganjalnik in odjemalec igre še nista preneseni, ju moraš prenesti, preden se odpraviš na lov.</value></data>
@@ -918,7 +918,7 @@
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Če želite spremeniti svoj avatar igralca, lahko to storite na strani z nastavitvami.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Spremeni nastavitve računa</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profil</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Ves tvoj napredek v igri {game} je prikazan na strani tvojega profila, kjer najdeš podrobno statistiko vseh svojih preteklih lovov.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Ves tvoj napredek je prikazan na strani tvojega profila, kjer najdeš podrobno statistiko vseh svojih preteklih lovov.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Moj profil</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Pomoč</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Potrebuješ pomoč na začetku? Preveri razdelek s pomočjo in odlične vire, ki jih upravlja skupnost.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Povabi prijatelja</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Kako povabiti prijatelja</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Pošlji povabilo</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klikni spodnji gumb, da dobiš svojo povezavo za povabilo, in jo pošlji prijatelju, ki ga želiš povabiti v igro {game}.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Igrajta skupaj igro {game}</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klikni spodnji gumb, da dobiš svojo povezavo za povabilo, in jo pošlji prijatelju, ki ga želiš povabiti v igro.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Igrajta skupaj</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Ko tvoj prijatelj ustvari račun {0}prek tvoje povezave{1}, prejme 200 em$, merilnik razdalje 5x30mm, vabo za losa in sredstvo za odstranjevanje vonja!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Prejmi nagrado</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Če tvoj prijatelj kupi em$, te čaka nagrada!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Uporabnik</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Pridružitev</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Nagrada</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>To je tvoja povezava za povabilo. Kopiraj jo in jo pošlji vsem, ki jih želiš povabiti v igro {game}:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>To je tvoja povezava za povabilo. Kopiraj jo in jo pošlji vsem, ki jih želiš povabiti v igro:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Uvrstitve</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Dosežki</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Izbriši</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Share this trophy shot</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Kopiraj URL ali BBCode, da deliš to trofejno sliko s prijatelji na forumu ali na družabnih omrežjih.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Image URL</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Prijavljanje ...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Prijava je končana!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ta stran se je odprla, ker te mora igra {game} prijaviti.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ta stran se je odprla, ker te mora zaganjalnik prijaviti.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Počakaj ...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>To okno ali zavihek lahko zdaj zapreš.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>To lahko traja nekaj sekund ...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Potrjevanje e-naslova poteka ...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Potrditev e-naslova je končana!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Hvala za pridružitev! Za začetek igranja nadaljuj v zaganjalniku igre {game}!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Hvala za pridružitev! Za začetek igranja nadaljuj v zaganjalniku!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Odjava je končana</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alpski kozorog</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Ameriška črna raca</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>pred {0} d</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Nalaganje</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Napaka</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>Podpora igre {game}</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Podpora</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Vodiči in vadnice</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video vadnice</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokalne skupnosti</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Igra {game} ima več uradnih kanalov za podporo. Veliko informacij o igranju igre in odpravljanju težav najdeš na wiki strani, ki jo ureja skupnost.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Na voljo je več kanalov za podporo. Veliko informacij o igranju igre in odpravljanju težav najdeš na wiki strani, ki jo ureja skupnost.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Če odgovora na svoja vprašanja ne najdeš na wikiju, lahko v našem sistemu za podporo odpreš zahtevek in poskusili ti bomo pomagati čim prej!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora {game}</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vprašanja o varnostni kopiji ali računu? Vprašajte na Discordu</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki {game}</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (tudi v jezikih: {1}, {2} in {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>nemščina</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francoščina</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španščina</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informacije o večigralskih povezavah</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Prvič v igri {game}?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Prvič v igri?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Oglej si video vadnice &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Viri skupnosti in vodiči</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Igra {game} ima veliko skupnost. Oglej si nekaj teh odličnih virov, ki so jih ustvarili naši člani.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Spoznaj osnove igranja igre {game}. Pred prvim lovom v rezervatu Evergreen Hunting obvezno opravi tudi {0}igralne vadnice{1}!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Igra ima veliko skupnost. Oglej si nekaj teh odličnih virov, ki so jih ustvarili naši člani.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Spoznaj osnove igranja igre. Pred prvim lovom v rezervatu Evergreen Hunting obvezno opravi tudi {0}igralne vadnice{1}!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Avtor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokalne spletne strani skupnosti</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Igra {game} ima živahno skupnost, mnogi naši igralci pa se družijo v lokalnih skupnostih z igralci iz svoje regije! Oglej si te lokalne spletne strani oboževalcev igre {game}!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Igra ima živahno skupnost, mnogi naši igralci pa se družijo v lokalnih skupnostih z igralci iz svoje regije! Oglej si te lokalne spletne strani oboževalcev!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>KAZALO</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Storitve dnevnih misij</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Nadaljuj niz</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Nadaljevanje niza</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dnevne misije so povsem nov dodatek k sistemu misij v igri {game}, ki ga najdeš v {0}razdelku Misije{1} v zaganjalniku ali na spletni strani.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dnevne misije so povsem nov dodatek k sistemu misij v igri, ki ga najdeš v {0}razdelku Misije{1} v zaganjalniku ali na spletni strani.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Ker jih je treba opraviti v enem dnevu, so dnevne misije precej preproste in večina ne zahteva posebnega orožja ali opreme. Težke dnevne misije so lahko včasih izjema, a ne obupaj! Dnevne misije lahko opravljaš tudi v skupinskem lovu, če želiš.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Nov vmesnik dnevnih misij</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Kako deluje?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Storitev lahko kupiš neposredno na strani DM: takoj ko prekineš niz, se levo od tvoje DM „Dan 1“ prikaže gumb, ki te pozove, da jo kupiš (ali uporabiš, če jo že imaš).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Lahko jo kupiš tudi v {0}trgovini{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Ko jo kupiš, jo lahko uporabiš neposredno na strani DM:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Kako igrati {game} na Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Kako igrati na Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Kaj potrebujete</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Računalnik z Windows 10 ali 11, Steam in lastno kopijo igre {game}, nameščeno iz knjižnice Steam. Hunter Resurgence ne vsebuje datotek igre: njegov zaganjalnik poveže vašo kopijo s skupnostnim strežnikom.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Računalnik z Windows 10 ali 11, Steam in lastno kopijo igre, nameščeno iz knjižnice Steam. Hunter Resurgence ne vsebuje datotek igre: njegov zaganjalnik poveže vašo kopijo s skupnostnim strežnikom.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Že nameščeno? Zaženite Hunter Resurgence iz menija Start.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Prenesite zaganjalnik Hunter Resurgence in ga zaženite. Namesti se samo za vašega uporabnika (brez vprašanja za skrbnika), doda bližnjico in se sam posodablja.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Ste že igrali? Povrnite svoj profil</value></data>

@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>{game_full} için resmî olmayan topluluk sunucusu: oynamaya devam edin, profiliniz bir yedekten geri yüklenir.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: {game_full} topluluk sunucusu</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Klasik av oyunu için resmî olmayan topluluk sunucusu: oynamaya devam edin, profiliniz bir yedekten geri yüklenir.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: topluluğun av sunucusu</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Sayfa bulunamadı</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Bu sayfa mevcut değil.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Bu sayfayı görmek için giriş yap</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>SIRALAMALAR</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>GÖREVLER</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>SON HABERLER</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME} HABERLERİ</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>HABERLER</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>GELİŞTİREN</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>TAKİP EDİN</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Ana menü</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>bağlantı sorunları</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Oyun özellikleri hakkında daha fazla bilgiye mi ihtiyacın var?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Avını bulamıyor musun? Belirli bir ekipmanın nasıl kullanılacağını mı çözemedin? Hangi av sahasının sana en uygun olduğunu mu merak ediyorsun? Daha fazla bilgi için {0} sayfasına göz at. Wiki topluluk tarafından oluşturulur ve yönetilir.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>{game} wiki</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Topluluk wiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Başka teknik sorunların mı var?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Oyunu başlatırken bir sorun mu oldu? Garip bir hata mesajı mı aldın? {0} sayfasına göz at; sorununun cevabını bulamazsan {1} ekibimize bir mesaj gönder.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>sorun giderme kılavuzu</value></data>
   <data name="Done.Support" xml:space="preserve"><value>destek</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>İlk rezervde ilk gerçek avınıza başlamadan önce temel eğitimleri oynamanız önerilir. Bu eğitimlerde o rezervin yerleşik bekçisiyle tanışacaksınız. Size temel bilgileri gösterecek ve {game} oyununda başarılı olmak için bilmeniz gerekenleri öğretecek.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>İlk rezervde ilk gerçek avınıza başlamadan önce temel eğitimleri oynamanız önerilir. Bu eğitimlerde o rezervin yerleşik bekçisiyle tanışacaksınız. Size temel bilgileri gösterecek ve oyunda başarılı olmak için bilmeniz gerekenleri öğretecek.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Eğitimi başlat</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Konum: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Oyun ayarları</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Güncelleme Notları</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Güncelleştirme {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Değişiklik günlüğünü görüntüle</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>{game} indiriliyor</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>{game} oyununun tam kurulumu bilgisayarınıza indiriliyor. İşlem biter bitmez oynamaya başlayabileceksiniz. Bu sırada serbestçe göz atabilirsiniz.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Oyun indiriliyor</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Oyunun tam kurulumu bilgisayarınıza indiriliyor. İşlem biter bitmez oynamaya başlayabileceksiniz. Bu sırada serbestçe göz atabilirsiniz.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Başlatıcı güncelleniyor</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Başlatıcının güncellenmesi gerekiyor. Güncelleme otomatik olarak indirilecek. Başlatıcı güncellendikten sonra yeniden başlatılması gerekecek.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Güncelleştirme tamamlandı. Launcher tekrar başlatılacak.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Oyun güncellemesi gerekli</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>{game} için bir güncelleme mevcut. Oynayabilmek için {game} oyununu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için başlatıcıyı kapatmanız gerekiyor.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} yalnızca Steam'de</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Oyun için bir güncelleme mevcut. Oynayabilmek için oyunu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için başlatıcıyı kapatmanız gerekiyor.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Oyun yalnızca Steam'de</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Bundan sonra oyunu Steam platformu üzerinden oynamanız gerekiyor!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Steam'e git</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>İNDİRİLİYOR</value></data>
@@ -403,12 +403,12 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Kuruluyor</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Güncelleniyor: {0}/{1} dosya</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Güncelleme tamamlandı - oynamaya başlamak için sihirbazı bitirin.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game} oynamaya hazır!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Oyun oynamaya hazır!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Biraz bekleyin, oturumunuzu açmaya çalışıyoruz...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Merhaba. Oyunu Steam üzerinden başlatıyorsunuz ancak bir hesabınız olup olmadığını göremedik. Lütfen aşağıdan birini seçin:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Hesabınızı Steam'e bağlamak için aşağıdan oturum açın.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Mevcut hesabı Steam'e bağla</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Yeni bir {game} hesabı oluştur</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Yeni bir hesap oluştur</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- veya -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-posta adresi</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Devam</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Sonuç</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Gösterilecek sonuç yok</value></data>
   <data name="League.Title" xml:space="preserve"><value>TOPLULUK LİGİ</value></data>
-  <data name="League.P1" xml:space="preserve"><value>{game} Topluluk Ligi'ne hoş geldiniz; bu lig, mevcut hafta sonu yarışma biçimimizin yerini alacak.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Topluluk Ligi'ne hoş geldiniz; bu lig, mevcut hafta sonu yarışma biçimimizin yerini alacak.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Her Cuma, belirlenen rezervde farklı bir hayvanı avlayın (o rezerv dışında avlanan hayvanlar sayılmaz). Katılım için tam bir haftanız ve 7 giriş hakkınız var. Yarışma her zamanki gibi etkinleştirilir ve devre dışı bırakılır. Bir hayvanın avlandığı hafta boyunca, o hayvana ayrılmış tüm normal yarışmalar askıya alınır. Ve evet, indirimler artık tam bir hafta sürecek. Lig yarışması başına ödüller, yerini aldıkları hafta sonu yarışmalarıyla aynı olacak.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Etkinlikler Lig'den etkilenmeyecek.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Ördek veya kaz yarışmaları dışında tüm yarışmalar yalnızca tek oyunculu olacak.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Başlangıç Paketleri</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Evergreen Av Rezervi'ndeki herhangi bir hayvanı avlamaya başlamak için ihtiyacınız olan her şeyi edinin. Başlangıç paketlerimiz, oyundaki her hayvanı avlama lisansı veren bir Temel Üyelik ve sizi usta avcı olma yolunda doğru yola sokacak özel bir ürün seçkisi içerir.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Özel Paketler</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>{game} oyunundaki en popüler hayvanları avlamak için ihtiyacınız olan her şeyi edinmek üzere özel paketlerimizden birini seçin. Bu paketlerin hepsi, oyundaki her türü avlama lisansı veren bir Temel üyelik ve belirli hayvanlara ve onların av oynanışına odaklanmanız için önerilen ürünlerden oluşan bir seçki içerir.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>oyundaki en popüler hayvanları avlamak için ihtiyacınız olan her şeyi edinmek üzere özel paketlerimizden birini seçin. Bu paketlerin hepsi, oyundaki her türü avlama lisansı veren bir Temel üyelik ve belirli hayvanlara ve onların av oynanışına odaklanmanız için önerilen ürünlerden oluşan bir seçki içerir.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Temel Üyelikler</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} aylık üyelik</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Tüm hayvanları avlama lisansı</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Weapons included:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Items included:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Üyeliğe dahil olan veya ayrıca satın alınan ürünler, üyeliğiniz sona erse bile sizde kalır</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* 3 aylık {game} Üyeliği ile karşılaştırıldığında</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>{game} Mağazası Soru ve Cevapları</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* 3 aylık Üyelik ile karşılaştırıldığında</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Mağaza Soru ve Cevapları</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>em$ nedir?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$, {game} oyununun sanal para birimidir; mağazadan silah, ekipman, kıyafet ve çok daha fazlasını satın almak için kullanılabilir.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$, oyunun sanal para birimidir; mağazadan silah, ekipman, kıyafet ve çok daha fazlasını satın almak için kullanılabilir.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Bir arkadaşıma hediye olarak em$ nasıl satın alırım?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Bu pencerenin “em$ satın al” sekmesinde “Hediye olarak satın al” kutusunu işaretleyin, ardından satın almak istediğiniz miktarın “SATIN AL” düğmesine tıklayın. Steam web sitesinde bir satın alma özetine yönlendirileceksiniz. “Yetkilendir” düğmesine tıklayın. Bir onay sayfasına yönlendirileceksiniz (satın alımınız için teşekkürler). Ekranın üst kısmındaki em$ bakiyenize (“em$ XXXX” yazan yer) tıklayın ve {0}Satın Alma Geçmişi{1} bölümünüzü kontrol edin. Satın Alma Geçmişinizdeki en son kayıtta “Hediye olarak satın alındı. Hediye kodu:” yazmalı ve ardından hediye kodu gelmelidir. Kodu kopyalayın ve hediye etmek istediğiniz arkadaşınıza gönderin. Ardından arkadaşınızın, em$ hediyesinin bakiyesine eklenmesi için kodu kullanması gerekir.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Hediye kodunu nasıl kullanırım?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>İade Politikası</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Çoğu dijital para biriminde olduğu gibi, em$ satın alımları için iade yapmıyoruz. Oyunun indirilmesi ve denenmesi ücretsizdir; em$ satın almadan önce oyunun bilgisayarınızda çalıştığını ve beklentilerinizi karşıladığını lütfen doğrulayın.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Yasal Uyarı</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Lütfen unutmayın: em$ satılamaz, devredilemez; nakde veya gerçek {game} içeriği dışındaki herhangi bir şeye çevrilemez. em$ iade edilemez. em$ birimlerinin parasal değeri yoktur ve hiçbir türde para birimi veya mülk niteliği taşımaz.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Lütfen unutmayın: em$ satılamaz, devredilemez; nakde veya gerçek oyun içeriği dışındaki herhangi bir şeye çevrilemez. em$ iade edilemez. em$ birimlerinin parasal değeri yoktur ve hiçbir türde para birimi veya mülk niteliği taşımaz.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Ek silah: {0}, diğer ürünler: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} ay</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Steam dahili hatası, lütfen daha sonra tekrar deneyin.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Steam'e bağlanırken bir hata oluştu. Lütfen tekrar deneyin.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>{game} Mağazası'nı kullandığınız için teşekkürler, hesabınız satın alınan öğeyle güncellendi.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>{game} oyununa dönmek için sağ üst köşedeki Kapat'a tıklayın.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Mağazayı kullandığınız için teşekkürler, hesabınız satın alınan öğeyle güncellendi.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Oyuna dönmek için sağ üst köşedeki Kapat'a tıklayın.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Bir şeyler ters gitti. Lütfen yeniden deneyin. İşe yaramazsa lütfen destek ekibiyle iletişime geçin</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Satın alımınız için teşekkürler!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Steam üzerinden yaptığınız {0} satın alımı tamamlandı ve ürünleriniz hesabınıza eklendi.</value></data>
@@ -900,16 +900,16 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Resim</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Oyunda</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Resminiz seçiliyken oyunun kullandığı kafa “Oyunda” olarak işaretlenir. Değiştirmek için listeden bir avatar seçin, ardından resminizi yeniden seçin.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>{game} oyununa hoş geldiniz</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni {game} hesabınız oluşturuldu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! {game} oyununda yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Hunter Resurgence'a hoş geldiniz</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni hesabınız oluşturuldu!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! Oyunda yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Perakende kodunuz var mı?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>{game} oyununun perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Oyunun perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Eğitimler</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Evergreen Av Rezervi'nin yerleşik bekçisi Doc, {game} oynamak için bilmeniz gereken her şeyi size öğretsin.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Evergreen Av Rezervi'nin yerleşik bekçisi Doc, oynamak için bilmeniz gereken her şeyi size öğretsin.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Eğitimlere git</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Ava Çık</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>{game} oyununa zaten aşinaysanız veya dışarı çıkmak için sabırsızlanıyorsanız gerçek bir ava başlayın.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Oyuna zaten aşinaysanız veya dışarı çıkmak için sabırsızlanıyorsanız gerçek bir ava başlayın.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Yeni bir oyun başlat</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>İndirmeler</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi henüz indirmediyseniz, ava başlamadan önce bunu yapmanız gerekir.</value></data>
@@ -918,7 +918,7 @@
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Oyuncu avatarınızı değiştirmek istiyorsanız bunu ayarlar sayfasında yapabilirsiniz.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Hesap ayarlarını değiştir</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profil</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>{game} oyunundaki tüm ilerlemeniz profil sayfanızda gösterilir; orada geçmiş tüm avlarınızın ayrıntılı istatistiklerini bulacaksınız.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Tüm ilerlemeniz profil sayfanızda gösterilir; orada geçmiş tüm avlarınızın ayrıntılı istatistiklerini bulacaksınız.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Profilimi görüntüle</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Yardım</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Başlamak için yardıma mı ihtiyacınız var? Yardım bölümüne ve topluluğumuzun yönettiği harika kaynaklara göz atın.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Arkadaşınızı Çağırın</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Arkadaş nasıl davet edilir?</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Davet gönderin</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Yönlendirme bağlantınızı almak için aşağıdaki düğmeye tıklayın ve {game} oyununa davet etmek istediğiniz bir arkadaşınıza gönderin.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>{game} oyununu birlikte oynayın</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Yönlendirme bağlantınızı almak için aşağıdaki düğmeye tıklayın ve oynamaya davet etmek istediğiniz bir arkadaşınıza gönderin.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Birlikte oynayın</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Arkadaşınız {0}bağlantınızı kullanarak{1} bir hesap kaydettiğinde 200 em$, bir 5x30mm Telemetre, bir Sığın Geyiği çağrısı ve bir koku yok edici kazanır!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Ödüllendirilin</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Arkadaşınız em$ satın alırsa ödüllendirilirsiniz!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Kullanıcı</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Katıldı</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Ödül</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Bu sizin yönlendirme bağlantınız; kopyalayıp {game} oyununa davet etmek istediğiniz herkese gönderin:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Bu sizin yönlendirme bağlantınız; kopyalayıp davet etmek istediğiniz herkese gönderin:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>{0} adlı kişinin profili</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Sıralamalar</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Başarılar</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Share this trophy shot</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Bu ödül fotoğrafını arkadaşlarınızla bir forumda veya sosyal medyada paylaşmak için URL adresini ya da BBCode kodunu kopyalayın.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Image URL</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Oturum açılıyor...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Oturum açma tamamlandı!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Bu sayfa, {game} oyununun oturumunuzu açması gerektiği için açıldı.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Bu sayfa, başlatıcının oturumunuzu açması gerektiği için açıldı.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Lütfen bekleyin...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>İsterseniz bu pencereyi/sekmeyi artık kapatabilirsiniz.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Bu birkaç saniye sürebilir...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>E-posta onayı sürüyor...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>E-posta onayı tamamlandı!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Katıldığınız için teşekkürler! Oynamaya başlamak için {game} başlatıcısından devam edin!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Katıldığınız için teşekkürler! Oynamaya başlamak için başlatıcıdan devam edin!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Oturum kapatma tamamlandı</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alp Dağ Keçisi</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Amerikan Kara Ördeği</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Yükleniyor</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Hata</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>{game} desteği</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Destek</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Rehberler ve Eğitimler</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video Eğitimler</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Yerel topluluk siteleri</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game} oyununun birkaç resmi destek kanalı vardır. Oyunun nasıl oynanacağı ve sorun giderme hakkında pek çok bilgiyi topluluk tarafından yönetilen Wiki sayfamızda bulabilirsiniz.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Birkaç destek kanalı vardır. Oyunun nasıl oynanacağı ve sorun giderme hakkında pek çok bilgiyi topluluk tarafından yönetilen Wiki sayfamızda bulabilirsiniz.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Sorularınızın cevabını wikide bulamazsanız destek sistemimizde bir talep oluşturabilirsiniz; size olabildiğince çabuk yardımcı olmaya çalışacağız!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>{game} Desteği</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Destek</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Yedeğin veya hesabın hakkında sorun mu var? Discord'da sor</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>{game} Wiki</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (ayrıca {1}, {2} ve {3} dillerinde)</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Almanca</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Fransızca</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>İspanyolca</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Çok oyunculu bağlantılar hakkında bilgi</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>{game} oyununda yeni misiniz?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Oyunda yeni misiniz?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bazı video eğitimlere göz atın &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Topluluk Kaynakları ve Rehberler</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game} oyununun geniş bir topluluğu var; üyelerimizin oluşturduğu şu harika kaynaklara göz atın.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>{game} oynamanın temellerini öğrenin. Evergreen Av Rezervi'ndeki ilk avınıza çıkmadan önce {0}oynanabilir eğitimleri{1} de mutlaka tamamlayın!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Oyunun geniş bir topluluğu var; üyelerimizin oluşturduğu şu harika kaynaklara göz atın.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Oyunu oynamanın temellerini öğrenin. Evergreen Av Rezervi'ndeki ilk avınıza çıkmadan önce {0}oynanabilir eğitimleri{1} de mutlaka tamamlayın!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Yazan: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Yerel Topluluk Siteleri</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game} oyununun canlı bir topluluğu var ve oyuncularımızın çoğu kendi bölgelerindeki oyuncularla yerel topluluklarda buluşuyor! Şu yerel {game} hayran sitelerine göz atın!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Oyunun canlı bir topluluğu var ve oyuncularımızın çoğu kendi bölgelerindeki oyuncularla yerel topluluklarda buluşuyor! Şu yerel hayran sitelerine göz atın!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>İÇİNDEKİLER</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Günlük Görev Hizmetleri</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Seriyi Sürdür</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Bir Seriyi Sürdürme</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Günlük görevler, {game} oyununun görev sistemine eklenen yepyeni bir özelliktir ve Başlatıcıda veya Web Sitesinde {0}Görevler bölümünde{1} bulunabilir.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Günlük görevler, oyunun görev sistemine eklenen yepyeni bir özelliktir ve Başlatıcıda veya Web Sitesinde {0}Görevler bölümünde{1} bulunabilir.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Bir günde tamamlanmak üzere tasarlandıkları için Günlük Görevler oldukça basit olmalıdır ve çoğu belirli silah veya ekipman gerektirmez. Zor Günlük Görevler bazen buna istisna olabilir, ancak cesaretiniz kırılmasın! Günlük görevleri isterseniz çok oyunculu modda da tamamlayabilirsiniz.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Yeni Günlük Görevler arayüzü</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Nasıl çalışır?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Bu hizmeti doğrudan Günlük Görev sayfasından satın alabilirsiniz: serinizi bozduğunuz anda “1. gün” Günlük Görevinizin soluna, onu satın almanızı (veya en az bir tanesine zaten sahipseniz kullanmanızı) isteyen bir düğme gelir.</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Alternatif olarak {0}Mağaza{1} üzerinden de satın alabilirsiniz.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Satın aldıktan sonra bu hizmeti doğrudan Günlük Görev sayfasında kullanabilirsiniz:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Hunter Resurgence'ta {game} nasıl oynanır</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Hunter Resurgence ile nasıl oynanır</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Neye ihtiyacın var</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 veya 11 yüklü bir PC, Steam ve Steam kütüphanenden kurulmuş kendi {game} kopyan. Hunter Resurgence oyun dosyası içermez: başlatıcısı kopyanı topluluk sunucusuna bağlar.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 veya 11 yüklü bir PC, Steam ve Steam kütüphanenden kurulmuş kendi oyun kopyan. Hunter Resurgence oyun dosyası içermez: başlatıcısı kopyanı topluluk sunucusuna bağlar.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Zaten yüklü mü? Hunter Resurgence'ı Başlat menüsünden aç.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Hunter Resurgence başlatıcısını indir ve çalıştır. Yalnızca senin kullanıcın için kurulur (yönetici sorusu yok), bir kısayol ekler ve kendini günceller.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Daha önce oynadın mı? Profilini geri al</value></data>

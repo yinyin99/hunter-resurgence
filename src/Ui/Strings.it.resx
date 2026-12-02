@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Server della community non ufficiale per {game_full}: continua a giocare, con il tuo profilo ripristinato da un backup.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: server della community per {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Server della community non ufficiale per il classico gioco di caccia: continua a giocare, con il tuo profilo ripristinato da un backup.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: il server di caccia della community</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Pagina non trovata</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Questa pagina non esiste.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Accedi per vedere questa pagina</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>CLASSIFICHE</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>MISSIONI</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>ULTIME NOTIZIE</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>NOTIZIE SU {GAME}</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>NOTIZIE</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>SVILUPPATO DA</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>SEGUICI</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Menu principale</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>problemi di connessione</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Ti servono più informazioni sulle funzioni del gioco?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Non trovi la tua preda? Non sai come usare un particolare equipaggiamento? Ti chiedi quale riserva di caccia faccia più per te? Consulta {0} per maggiori informazioni. La wiki è creata e gestita dalla community.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>la wiki di {game}</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Wiki della community</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Hai altri problemi tecnici?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>C'è stato un problema nell'avvio del gioco? Hai ricevuto uno strano messaggio di errore? Consulta la {0} e, se non trovi la risposta al tuo problema, invia un messaggio al nostro {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>guida alla risoluzione dei problemi</value></data>
   <data name="Done.Support" xml:space="preserve"><value>supporto</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Ti consigliamo di completare i tutorial di base prima di iniziare la tua prima vera battuta di caccia nella prima riserva. In questi tutorial incontrerai il guardiacaccia di quella riserva, che ti guiderà attraverso le basi e ti insegnerà ciò che serve per avere successo in {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Ti consigliamo di completare i tutorial di base prima di iniziare la tua prima vera battuta di caccia nella prima riserva. In questi tutorial incontrerai il guardiacaccia di quella riserva, che ti guiderà attraverso le basi e ti insegnerà ciò che serve per avere successo nel gioco.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Inizia il tutorial</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Luogo: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Impostazioni di gioco</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Note di aggiornamento</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Aggiornamento {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Visualizza il changelog</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Download di {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Sul tuo computer è in corso il download dell’installazione completa di {game}. Potrai iniziare a giocare appena sarà terminato. Nel frattempo puoi navigare liberamente.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Download del gioco</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Sul tuo computer è in corso il download dell’installazione completa del gioco. Potrai iniziare a giocare appena sarà terminato. Nel frattempo puoi navigare liberamente.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Il launcher si sta aggiornando</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Il launcher deve aggiornarsi. L’aggiornamento verrà scaricato automaticamente. Una volta aggiornato, il launcher dovrà essere riavviato.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Aggiornamento fatto. Il launcher si deve riavviare.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Aggiornamento del gioco necessario</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>È disponibile un aggiornamento per {game}. Devi aggiornare {game} su Steam prima di poter giocare. Per aggiornare devi chiudere il launcher.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} è solo su Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>È disponibile un aggiornamento per il gioco. Devi aggiornare il gioco su Steam prima di poter giocare. Per aggiornare devi chiudere il launcher.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Il gioco è solo su Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>D’ora in poi devi giocare tramite la piattaforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Vai su Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOAD</value></data>
@@ -403,12 +403,12 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Installazione</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Aggiornamento: {0}/{1} file</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aggiornamento completato: termina la procedura guidata per iniziare a giocare.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game} è pronto per giocare!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Il gioco è pronto per giocare!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Un attimo, stiamo cercando di farti accedere...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Ciao. Stai avviando il gioco da Steam, ma non siamo riusciti a verificare se hai un account. Scegli un’opzione qui sotto:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Accedi qui sotto per collegare il tuo account a Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Collega un account esistente a Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Registra un nuovo account {game}</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Registra un nuovo account</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- oppure -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Indirizzo email</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continua</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Risultato</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Nessun risultato da mostrare</value></data>
   <data name="League.Title" xml:space="preserve"><value>LEGA DELLA COMMUNITY</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Benvenuto nella Lega della community di {game}, che sostituirà l’attuale formato delle competizioni del fine settimana.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Benvenuto nella Lega della community, che sostituirà l’attuale formato delle competizioni del fine settimana.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Ogni venerdì si caccia un animale diverso nella riserva assegnata (gli animali cacciati fuori da quella riserva non contano). Hai una settimana intera e 7 tentativi per partecipare. La competizione si attiva e si disattiva come al solito. Durante la settimana in cui si caccia un determinato animale, tutte le competizioni regolari dedicate a quell’animale sono sospese. E sì, da ora le offerte durano una settimana intera. I premi di ogni competizione della Lega corrispondono a quelli delle competizioni del fine settimana che sostituiscono.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Gli eventi non sono interessati dalla Lega.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Tutte le competizioni saranno solo in single player, tranne quelle di anatre od oche.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Pacchetti iniziali</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Ottieni tutto ciò che ti serve per iniziare a cacciare qualsiasi animale nella Riserva di caccia Evergreen. I nostri pacchetti iniziali includono un abbonamento base che ti dà la licenza per cacciare ogni animale del gioco e una selezione speciale di articoli per metterti subito sulla strada per diventare un cacciatore esperto.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Pacchetti speciali</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Scegli uno dei nostri pacchetti speciali per avere tutto ciò che serve per cacciare gli animali più popolari in {game}. Tutti questi pacchetti includono un abbonamento base che ti dà la licenza per cacciare ogni specie del gioco e una selezione di articoli consigliati per concentrarti su animali specifici e sul loro gameplay di caccia.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Scegli uno dei nostri pacchetti speciali per avere tutto ciò che serve per cacciare gli animali più popolari nel gioco. Tutti questi pacchetti includono un abbonamento base che ti dà la licenza per cacciare ogni specie del gioco e una selezione di articoli consigliati per concentrarti su animali specifici e sul loro gameplay di caccia.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Abbonamenti base</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Abbonamento di {0} mesi</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licenza per cacciare tutti gli animali</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Armi incluse:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Oggetti inclusi:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Gli articoli inclusi in un abbonamento o acquistati separatamente restano tuoi anche dopo la scadenza dell’abbonamento</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Rispetto a 3 mesi di abbonamento a {game}</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>Domande e risposte sul negozio di {game}</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Rispetto a 3 mesi di abbonamento</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Domande e risposte sul negozio</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Cosa sono le em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ è la valuta virtuale di {game}, utilizzabile per acquistare articoli nel Negozio, come armi, equipaggiamento, abbigliamento e molto altro.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ è la valuta virtuale del gioco, utilizzabile per acquistare articoli nel Negozio, come armi, equipaggiamento, abbigliamento e molto altro.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Come acquisto le em$ in regalo per un amico?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Nella scheda «Acquista em$» di questa finestra, seleziona la casella «Acquista come regalo» e poi clicca sul pulsante «ACQUISTA» dell’importo che desideri acquistare. Verrai portato al riepilogo d’acquisto sul sito di Steam. Clicca sul pulsante «Autorizza». Verrai portato a una pagina di conferma (grazie per l’acquisto). Clicca sul tuo saldo em$ in alto sullo schermo (dove c’è scritto «em$ XXXX») e controlla la tua {0}Cronologia acquisti{1}. La voce più recente della tua Cronologia acquisti dovrebbe riportare «Acquistato come regalo. Codice regalo:», seguito dal codice regalo. Copia il codice e invialo all’amico a cui vuoi fare il regalo. Il tuo amico dovrà poi riscattare il codice affinché il regalo di em$ venga aggiunto al suo saldo.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Come riscatto un codice regalo?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Politica di rimborso</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Come per la maggior parte delle valute digitali, non offriamo rimborsi per gli acquisti di em$. Il gioco è gratuito da scaricare e provare: verifica che funzioni sul tuo computer e che sia ciò che ti aspetti prima di acquistare em$.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Avvertenza</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Ti ricordiamo che le em$ non possono essere vendute né trasferite e non possono essere convertite in denaro o in nient’altro che non sia contenuto effettivo di {game}. Le em$ non sono rimborsabili. Le em$ non hanno alcun valore monetario e non costituiscono valuta né proprietà di alcun tipo.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Ti ricordiamo che le em$ non possono essere vendute né trasferite e non possono essere convertite in denaro o in nient’altro che non sia contenuto effettivo del gioco. Le em$ non sono rimborsabili. Le em$ non hanno alcun valore monetario e non costituiscono valuta né proprietà di alcun tipo.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Armi extra: {0}, altri articoli: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} mesi</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Errore interno di Steam, riprova più tardi.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Si è verificato un errore durante la connessione a Steam. Riprova.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Grazie per aver usato il negozio di {game}, il tuo account è stato aggiornato con l'oggetto acquistato.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Clicca su Chiudi in alto a destra per tornare a {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Grazie per aver usato il negozio, il tuo account è stato aggiornato con l'oggetto acquistato.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Clicca su Chiudi in alto a destra per tornare al gioco.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Qualcosa è andato storto. Per favore riprova. Se ancora non funziona contatta il supporto</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Grazie per il tuo acquisto!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Il tuo acquisto di {0} tramite Steam è completato e i tuoi articoli sono stati aggiunti al tuo account.</value></data>
@@ -900,16 +900,16 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Immagine</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>In gioco</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Finché la tua immagine è selezionata, la testa usata dal gioco è contrassegnata con «In gioco». Per cambiarla, scegli un avatar dall’elenco e poi scegli di nuovo la tua immagine.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Benvenuto in {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Congratulazioni {0}, il tuo nuovo account {game} è stato creato!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Se hai già scaricato e installato il launcher e il client del gioco, sei pronto per iniziare a giocare! Se sei nuovo in {game}, ti consigliamo di completare i tutorial prima della tua prima vera battuta di caccia. I tutorial ti insegneranno tutto ciò che devi sapere per cavartela da solo nella Riserva di caccia Evergreen. Inizia qui sotto.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Benvenuto in Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Congratulazioni {0}, il tuo nuovo account è stato creato!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Se hai già scaricato e installato il launcher e il client del gioco, sei pronto per iniziare a giocare! Se sei nuovo nel gioco, ti consigliamo di completare i tutorial prima della tua prima vera battuta di caccia. I tutorial ti insegneranno tutto ciò che devi sapere per cavartela da solo nella Riserva di caccia Evergreen. Inizia qui sotto.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Hai un codice retail?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Se hai acquistato una versione retail di {game}, {0}clicca qui{1} per attivare il tuo codice retail.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Se hai acquistato una versione retail del gioco, {0}clicca qui{1} per attivare il tuo codice retail.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutorial</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lascia che il Doc, il guardiacaccia della Riserva di caccia Evergreen, ti insegni tutto ciò che devi sapere per giocare a {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lascia che il Doc, il guardiacaccia della Riserva di caccia Evergreen, ti insegni tutto ciò che devi sapere per giocare.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Vai ai tutorial</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Vai a caccia</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Inizia una vera battuta di caccia se conosci già {game} o se non vedi l’ora di uscire.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Inizia una vera battuta di caccia se conosci già il gioco o se non vedi l’ora di uscire.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Inizia una nuova partita</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Download</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Se non hai ancora scaricato il launcher e il client del gioco, devi farlo prima di poter iniziare a cacciare.</value></data>
@@ -918,7 +918,7 @@
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Se vuoi cambiare il tuo avatar da giocatore, puoi farlo nella pagina delle impostazioni.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Modifica impostazioni account</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profilo</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Tutti i tuoi progressi in {game} sono mostrati nella tua pagina del profilo, dove troverai statistiche dettagliate su tutte le tue battute di caccia precedenti.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Tutti i tuoi progressi sono mostrati nella tua pagina del profilo, dove troverai statistiche dettagliate su tutte le tue battute di caccia precedenti.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Vedi il mio profilo</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Guida</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Hai bisogno di aiuto per iniziare? Dai un’occhiata alla sezione della guida e alle nostre ottime risorse gestite dalla community.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Recluta un amico</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Come reclutare un amico</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Invia un invito</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Clicca sul pulsante qui sotto per ottenere il tuo link di invito e invialo a un amico che vuoi invitare in {game}.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Giocate a {game} insieme</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Clicca sul pulsante qui sotto per ottenere il tuo link di invito e invialo a un amico che vuoi invitare a giocare.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Giocate insieme</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Quando il tuo amico registra un account {0}usando il tuo link{1}, riceve 200 em$, un telemetro 5x30mm, un richiamo per alce e un eliminatore di odori!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Fatti premiare</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Se il tuo amico acquista em$, sarai ricompensato!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Utente</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Iscritto</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Ricompensa</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Questo è il tuo link di invito: copialo e invialo a chiunque tu voglia invitare in {game}:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Questo è il tuo link di invito: copialo e invialo a chiunque tu voglia invitare:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profilo di {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Posizioni</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Risultati</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Elimina</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Condividi questa foto</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copia l’URL o il BBCode per condividere questa foto del trofeo con i tuoi amici su un forum o sui social media.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>URL dell'immagine</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Accesso in corso...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Accesso completato!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Questa pagina si è aperta perché {game} deve farti accedere.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Questa pagina si è aperta perché il launcher deve farti accedere.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Attendi...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Ora puoi chiudere questa finestra/scheda, se vuoi.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Potrebbero volerci alcuni secondi...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Conferma dell’email in corso...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Conferma dell’email completata!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Grazie per l’iscrizione! Continua nel launcher di {game} per iniziare a giocare!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Grazie per l’iscrizione! Continua nel launcher per iniziare a giocare!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Disconnessione completata</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Stambecco alpino</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Anatra nera americana</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} giorni fa</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Caricamento</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Errore</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>Assistenza {game}</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Assistenza</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guide e tutorial</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video tutorial</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Siti delle community locali</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game} offre diversi canali di assistenza ufficiali. Molte informazioni su come giocare e sulla risoluzione dei problemi si trovano nella nostra pagina Wiki gestita dalla community.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Ci sono diversi canali di assistenza. Molte informazioni su come giocare e sulla risoluzione dei problemi si trovano nella nostra pagina Wiki gestita dalla community.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Se non riesci a trovare una risposta alle tue domande nella wiki, puoi aprire un ticket nel nostro sistema di assistenza e cercheremo di aiutarti il più in fretta possibile!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Assistenza {game}</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Assistenza</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Domande sul tuo backup o sul tuo account? Chiedi su Discord</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki di {game}</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (anche in {1}, {2} e {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Tedesco</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Francese</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spagnolo</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informazioni sulle connessioni multiplayer</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nuovo in {game}?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nuovo nel gioco?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Guarda alcuni video tutorial &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Risorse della community e guide</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game} ha una grande community: dai un’occhiata ad alcune di queste ottime risorse create dai nostri membri.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Impara le basi di come si gioca a {game}. Assicurati di completare anche i {0}tutorial giocabili{1} prima di andare alla tua prima caccia nella Riserva di caccia Evergreen!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Il gioco ha una grande community: dai un’occhiata ad alcune di queste ottime risorse create dai nostri membri.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Impara le basi di come si gioca. Assicurati di completare anche i {0}tutorial giocabili{1} prima di andare alla tua prima caccia nella Riserva di caccia Evergreen!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Di {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Siti delle community locali</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game} ha una community vivace e molti dei nostri giocatori si ritrovano in community locali con giocatori della loro regione! Dai un’occhiata a questi siti locali dei fan di {game}!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>La community è vivace e molti dei nostri giocatori si ritrovano in community locali con giocatori della loro regione! Dai un’occhiata a questi siti locali dei fan!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDICE</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Servizi delle Missioni giornaliere</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Riprendi serie</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Riprendere una serie</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Le Missioni giornaliere sono una novità assoluta del sistema di missioni di {game} e si trovano nella {0}sezione Missioni{1} del launcher o del sito web.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Le Missioni giornaliere sono una novità assoluta del sistema di missioni e si trovano nella {0}sezione Missioni{1} del launcher o del sito web.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Poiché sono pensate per essere completate in un giorno, le Missioni giornaliere sono piuttosto semplici e la maggior parte non richiede armi o equipaggiamento specifici. Le Missioni giornaliere difficili possono talvolta fare eccezione, ma non scoraggiarti! Se vuoi, puoi completare le missioni giornaliere anche in multiplayer.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>La nuova interfaccia delle Missioni giornaliere</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Come funziona?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Puoi acquistare questo servizio direttamente nella pagina delle MG: non appena interrompi la tua serie, a sinistra della tua MG «Giorno 1» comparirà un pulsante che ti invita ad acquistarlo (o a usarlo, se ne possiedi già almeno uno).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>In alternativa, puoi acquistarlo dal {0}Negozio{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Una volta acquistato, potrai usare questo servizio direttamente nella pagina delle MG:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Come giocare a {game} su Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Come giocare su Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Cosa ti serve</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Un PC con Windows 10 o 11, Steam e la tua copia di {game}, installata dalla tua libreria di Steam. Hunter Resurgence non contiene file del gioco: il suo launcher collega la tua copia al server della community.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Un PC con Windows 10 o 11, Steam e la tua copia del gioco, installata dalla tua libreria di Steam. Hunter Resurgence non contiene file del gioco: il suo launcher collega la tua copia al server della community.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Già installato? Avvia Hunter Resurgence dal menu Start.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Scarica il launcher di Hunter Resurgence ed eseguilo. Si installa solo per il tuo utente (senza richiesta di amministratore), aggiunge un collegamento e si aggiorna da solo.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Giocavi già? Recupera il tuo profilo</value></data>

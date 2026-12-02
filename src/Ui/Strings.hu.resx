@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Nem hivatalos közösségi szerver ({game_full}): játssz tovább, a profilodat egy biztonsági mentésből visszaállítva.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: közösségi szerver ({game_full})</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Nem hivatalos közösségi szerver a klasszikus vadászjátékhoz: játssz tovább, a profilodat egy biztonsági mentésből visszaállítva.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: a közösségi vadászszerver</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Az oldal nem található</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Ez az oldal nem létezik.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Jelentkezz be az oldal megtekintéséhez</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>HELYEZÉSEK</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>KÜLDETÉSEK</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>LEGFRISSEBB HÍREK</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME} HÍREK</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>HÍREK</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>FEJLESZTŐ</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>KÖVESS</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Főmenü</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>kapcsolódási problémák</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Több információra van szükséged a játék funkcióiról?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Nem találod a zsákmányod? Nem tudod, hogyan használj egy adott felszerelést? Azon tűnődsz, melyik vadászterület illik hozzád a legjobban? További információért nézd meg a(z) {0} oldalt. A wikit a közösség hozza létre és kezeli.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>{game} wiki</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Közösségi wiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Egyéb technikai problémád van?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Probléma volt a játék indításakor? Furcsa hibaüzenetet kaptál? Nézd meg a(z) {0} oldalt, és ha nem találod a választ a problémádra, küldj üzenetet a {1} csapatunknak.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>hibaelhárítási útmutató</value></data>
   <data name="Done.Support" xml:space="preserve"><value>támogatási</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Ajánlott végigjátszani az alapvető oktatójátékokat, mielőtt elkezded az első igazi vadászatodat az első vadászterületen. Ezekben az oktatójátékokban megismered a vadászterület helyi vadőrét. Ő végigvezet az alapokon, és megtanítja, mit kell tudnod ahhoz, hogy sikeres légy ebben a játékban ({game}).</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Ajánlott végigjátszani az alapvető oktatójátékokat, mielőtt elkezded az első igazi vadászatodat az első vadászterületen. Ezekben az oktatójátékokban megismered a vadászterület helyi vadőrét. Ő végigvezet az alapokon, és megtanítja, mit kell tudnod ahhoz, hogy sikeres légy a játékban.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Oktatójáték indítása</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Helyszín: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Játékbeállítások</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Frissítési információk</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Frissítés: {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Változásnapló megtekintése</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Letöltés: {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>A játék ({game}) teljes telepítése letöltődik a számítógépedre. Amint végzett, elkezdhetsz játszani. Addig szabadon böngészhetsz.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>A játék letöltése</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>A játék teljes telepítése letöltődik a számítógépedre. Amint végzett, elkezdhetsz játszani. Addig szabadon böngészhetsz.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>A launcher frissül</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>A launchert frissíteni kell. A frissítés automatikusan letöltődik. A frissítés után a launchert újra kell indítani.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Frissítés kész, a programindító újraindul.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Játékfrissítés szükséges</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Elérhető egy frissítés a játékhoz ({game}). Mielőtt játszhatnál, frissítened kell a Steamen: {game}. A frissítéshez be kell zárnod a launchert.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full}: csak Steamen</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Elérhető egy frissítés a játékhoz. Mielőtt játszhatnál, frissítened kell a játékot a Steamen. A frissítéshez be kell zárnod a launchert.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>A játék csak Steamen érhető el</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Mostantól a játékot a Steam platformon keresztül kell játszanod!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Tovább a Steamre</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LETÖLTÉS</value></data>
@@ -403,12 +403,12 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Telepítés</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Frissítés: {0}/{1} fájl</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>A frissítés kész – a játék megkezdéséhez fejezd be a varázslót.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game}: készen áll a játékra!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>A játék készen áll!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Egy pillanat, megpróbálunk bejelentkeztetni...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Meglévő fiók összekapcsolása a Steammel</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új {game} fiók regisztrálása</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új fiók regisztrálása</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- vagy -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mail cím</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Tovább</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Eredmény</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Nincs megjeleníthető eredmény</value></data>
   <data name="League.Title" xml:space="preserve"><value>KÖZÖSSÉGI LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Üdvözlünk a Közösségi Ligában ({game})! Ez váltja fel a jelenlegi hétvégi versenyformátumot.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Üdvözlünk a Közösségi Ligában! Ez váltja fel a jelenlegi hétvégi versenyformátumot.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Minden pénteken más állatra vadászhatsz a kijelölt vadászterületen (a vadászterületen kívül elejtett állatok nem számítanak). Egy teljes hét és 7 próbálkozás áll rendelkezésedre a nevezéshez. A versenyt a szokásos módon kell aktiválni és deaktiválni. Azon a héten, amikor egy állatra vadásznak, az adott állatnak szentelt összes rendes verseny szünetel. És igen, a leárazások mostantól egy teljes hétig tartanak. A Liga-versenyek jutalmai megegyeznek az általuk felváltott hétvégi versenyekével.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Az Eseményeket a Liga nem érinti.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Minden verseny kizárólag egyjátékos módú lesz, kivéve a kacsa- és lúdversenyeket.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Kezdő csomagok</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Szerezz meg mindent, ami ahhoz kell, hogy bármelyik állatra vadászhass az Evergreen vadászterületen. Kezdő csomagjaink Alap tagságot tartalmaznak, amely a játék minden állatára vadászengedélyt ad, valamint különleges tárgyválogatást, amellyel egyenesen a mestervadász felé veheted az irányt.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Különleges csomagok</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Válaszd ki valamelyik különleges csomagunkat, hogy mindent megkapj, ami a legnépszerűbb állatokra való vadászathoz kell ebben a játékban: {game}. Ezek a csomagok mind Alap tagságot tartalmaznak, amely a játék minden fajára vadászengedélyt ad, valamint ajánlott tárgyakat, amelyekkel egy-egy állatra és annak vadászati játékmenetére összpontosíthatsz.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Válaszd ki valamelyik különleges csomagunkat, hogy mindent megkapj, ami a legnépszerűbb állatokra való vadászathoz kell ebben a játékban. Ezek a csomagok mind Alap tagságot tartalmaznak, amely a játék minden fajára vadászengedélyt ad, valamint ajánlott tárgyakat, amelyekkel egy-egy állatra és annak vadászati játékmenetére összpontosíthatsz.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Alap tagságok</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} hónapos tagság</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Engedély minden állat vadászatához</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>A következő fegyvereket tartalmazza:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>A következő eszközöket tartalmazza:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>A tagságban foglalt vagy külön megvásárolt tárgyak a tagság lejárta után is megmaradnak</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Összehasonlítva a 3 hónapos tagsággal ({game})</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>{game} Áruház – kérdések és válaszok</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Összehasonlítva a 3 hónapos tagsággal</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Áruház – kérdések és válaszok</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Mi az em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>{game} virtuális pénzneme az em$, amellyel az Áruházban vásárolhatsz fegyvereket, felszerelést, ruházatot és még sok mást.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>Az em$ a játék virtuális pénzneme, amellyel az Áruházban vásárolhatsz fegyvereket, felszerelést, ruházatot és még sok mást.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Hogyan vásárolhatok em$-ajándékot egy barátomnak?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Ennek az ablaknak az „em$ vásárlása” lapján jelöld be a „Vásárlás ajándékba” négyzetet, majd kattints a megvásárolni kívánt összeg „VÁSÁRLÁS” gombjára. A Steam weboldalán egy vásárlási összesítőre jutsz. Kattints az „Engedélyezés” gombra. Egy megerősítő oldalra kerülsz (köszönjük a vásárlást). Kattints az em$ egyenlegedre a képernyő tetején (ahol az „em$ XXXX” látható), és nézd meg a {0}vásárlási előzményeidet{1}. Az előzmények legutóbbi bejegyzésének így kell szólnia: „Ajándékba vásárolva. Ajándékkód:”, utána az ajándékkóddal. Másold ki a kódot, és küldd el annak a barátodnak, akinek ajándékozni szeretnéd. A barátodnak be kell váltania a kódot, hogy az em$ ajándék hozzáadódjon az egyenlegéhez.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Hogyan válthatok be ajándékkódot?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Visszatérítési szabályok</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Mint a legtöbb digitális pénznem esetében, az em$ vásárlására sem biztosítunk visszatérítést. A játék ingyenesen letölthető és kipróbálható; kérjük, em$ vásárlása előtt ellenőrizd, hogy működik a számítógépeden, és megfelel az elvárásaidnak.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Felelősségkizárás</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Kérjük, vedd figyelembe, hogy az em$ nem eladható és nem átruházható, és kizárólag a játék ({game}) tényleges tartalmára váltható; készpénzre vagy bármi másra nem. Az em$ nem téríthető vissza. Az em$ semmilyen pénzbeli értékkel nem bír, és semmilyen formában nem minősül pénznek vagy tulajdonnak.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Kérjük, vedd figyelembe, hogy az em$ nem eladható és nem átruházható, és kizárólag a játék tényleges tartalmára váltható; készpénzre vagy bármi másra nem. Az em$ nem téríthető vissza. Az em$ semmilyen pénzbeli értékkel nem bír, és semmilyen formában nem minősül pénznek vagy tulajdonnak.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Extra fegyverek: {0}, egyéb tárgyak: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} hónap</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Belső Steam-hiba, kérjük, próbáld újra később.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Hiba történt a Steamhez való csatlakozás közben. Kérjük, próbáld újra.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Köszönjük, hogy a(z) {game} Áruházat használod, a fiókod frissült a megvásárolt tárggyal.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>A(z) {game} játékhoz való visszatéréshez kattints a jobb felső sarokban a Bezárás gombra.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Köszönjük, hogy az Áruházat használod, a fiókod frissült a megvásárolt tárggyal.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>A játékhoz való visszatéréshez kattints a jobb felső sarokban a Bezárás gombra.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Valami nem működött jól. Próbáld meg újra. Ha ne megy továbbra sem, keresd meg az ügyfélszolgálatot</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Köszönjük a vásárlást!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>A(z) {0} Steamen keresztüli vásárlása befejeződött, az áruk hozzá lettek adva a fiókodhoz.</value></data>
@@ -900,16 +900,16 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Kép</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Játékban</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Amíg a képed ki van választva, a játék által használt fej „Játékban” jelöléssel látható. A módosításhoz válassz egy avatart a listából, majd válaszd újra a képedet.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Üdvözlünk: {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új {game} fiókod elkészült!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy ebben a játékban ({game}), azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Üdvözlünk a Hunter Resurgence-ben</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új fiókod elkészült!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy a játékban, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Van dobozos változathoz tartozó kódod?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a játék ({game}) dobozos változatát vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a játék dobozos változatát vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Oktatójátékok</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Hagyd, hogy Doc, az Evergreen vadászterület helyi vadőre megtanítson mindenre, amit tudnod kell a játékról ({game}).</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Hagyd, hogy Doc, az Evergreen vadászterület helyi vadőre megtanítson mindenre, amit tudnod kell a játékról.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Az oktatójátékokhoz</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Irány vadászni</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Kezdj egy igazi vadászatot, ha már ismered a játékot ({game}), vagy egyszerűen nem bírsz magaddal, és ki akarsz menni.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Kezdj egy igazi vadászatot, ha már ismered a játékot, vagy egyszerűen nem bírsz magaddal, és ki akarsz menni.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Új játék indítása</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Letöltések</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Ha még nem töltötted le a játék launcherét és kliensét, ezt meg kell tenned, mielőtt vadászni kezdhetnél.</value></data>
@@ -918,7 +918,7 @@
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Ha módosítani szeretnéd a játékosavatarodat, megteheted a beállítások oldalon.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Fiókbeállítások módosítása</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profil</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>A profiloldaladon látható a játékban ({game}) elért összes előrehaladásod; ott megtalálod az összes korábbi vadászatod részletes statisztikáit.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>A profiloldaladon látható az összes előrehaladásod; ott megtalálod az összes korábbi vadászatod részletes statisztikáit.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Saját profilom megtekintése</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Súgó</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Segítségre van szükséged az induláshoz? Nézd meg a súgó részt és a közösség által gondozott remek forrásokat.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Toborozz egy barátot</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Hogyan toborozhatsz egy barátot</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Küldj meghívót</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Kattints az alábbi gombra, hogy megkapd az ajánlói hivatkozásodat, és küldd el egy barátodnak, akit meg szeretnél hívni a játékba ({game}).</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Játsszatok együtt: {game}</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Kattints az alábbi gombra, hogy megkapd az ajánlói hivatkozásodat, és küldd el egy barátodnak, akit meg szeretnél hívni a játékba.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Játsszatok együtt</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Amikor a barátod {0}a te hivatkozásodat használva{1} regisztrál, ezt kapja: 200 em$, egy 5x30mm-es Távolságmérő, egy Jávorszarvas hívó és egy Szagelfedő!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Szerezz jutalmat</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Ha a barátod em$-vásárlást végez, jutalmat kapsz!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Felhasználó</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Csatlakozott</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Jutalom</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Ez az ajánlói hivatkozásod, másold ki, és küldd el bárkinek, akit meg szeretnél hívni a játékba ({game}):</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Ez az ajánlói hivatkozásod, másold ki, és küldd el bárkinek, akit meg szeretnél hívni a játékba:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>{0} profilja</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Helyezések</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Eredmények</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Törlés</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Trófea kép megosztása</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Másold be az URL vagy BB kódot, hogy megoszthasd a trófea képedet a barátaiddal a {game} forumon vagy a közösségi médiában.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Másold be az URL-t vagy a BB-kódot, hogy megoszthasd a trófeaképedet a barátaiddal egy fórumon vagy a közösségi médiában.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Kép URL-je</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Kép BBkódja</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Bejelentkezés...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>A bejelentkezés kész!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ez az oldal azért nyílt meg, mert a játéknak ({game}) be kell jelentkeztetnie téged.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ez az oldal azért nyílt meg, mert a launchernek be kell jelentkeztetnie téged.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Kérjük, várj...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Most már bezárhatod ezt az ablakot/lapot, ha szeretnéd.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Ez eltarthat néhány másodpercig...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>E-mail megerősítése folyamatban...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Az e-mail megerősítése kész!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Köszönjük, hogy csatlakoztál! Folytasd a launcherben, és kezdődhet a játék: {game}!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Köszönjük, hogy csatlakoztál! Folytasd a launcherben, és kezdődhet a játék!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>A kijelentkezés kész</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alpesi kőszáli kecske</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Kormos réce</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} napja</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Betöltés</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Hiba</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>{game} ügyfélszolgálat</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Ügyfélszolgálat</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Útmutatók és oktatóanyagok</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videós oktatóanyagok</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Helyi közösségi oldalak</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game}: több hivatalos támogatási csatorna áll rendelkezésedre. A játékról és a hibaelhárításról sok információ megtalálható a közösség által fenntartott Wiki oldalunkon.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Több támogatási csatorna áll rendelkezésedre. A játékról és a hibaelhárításról sok információ megtalálható a közösség által fenntartott Wiki oldalunkon.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Ha a wikiben nem találod meg a kérdéseidre a választ, nyithatsz egy jegyet a támogatási rendszerünkben, és igyekszünk a lehető leggyorsabban segíteni!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>{game} ügyfélszolgálat</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Ügyfélszolgálat</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kérdésed van a mentéseddel vagy a fiókoddal kapcsolatban? Kérdezz a Discordon</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>{game} wiki</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (további nyelvek: {1}, {2} és {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>német</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francia</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanyol</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Információ a többjátékos kapcsolatokról</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Új vagy a játékban? ({game})</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Új vagy a játékban?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Nézz meg néhány oktatóvideót &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Közösségi források és útmutatók</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game} közössége nagy, nézd meg a tagjaink által készített remek forrásokat.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>{game}: ismerd meg a játék alapjait. Mielőtt az Evergreen vadászterületen az első vadászatodra indulnál, feltétlenül játszd végig a {0}játszható oktatójátékokat{1} is!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>A játék közössége nagy, nézd meg a tagjaink által készített remek forrásokat.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Ismerd meg a játék alapjait. Mielőtt az Evergreen vadászterületen az első vadászatodra indulnál, feltétlenül játszd végig a {0}játszható oktatójátékokat{1} is!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Készítette: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Helyi közösségi oldalak</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game} közössége élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi {game}-rajongói oldalakat!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>A közösség élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi rajongói oldalakat!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>TARTALOM</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Napi küldetések szolgáltatásai</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Sorozat helyreállító</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Sorozat helyreállítása</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>A napi küldetések a játék küldetésrendszerének ({game}) vadonatúj elemei, és a launcher vagy a weboldal {0}Küldetések részében{1} találhatók.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>A napi küldetések a játék küldetésrendszerének vadonatúj elemei, és a launcher vagy a weboldal {0}Küldetések részében{1} találhatók.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Mivel egy nap alatt kell teljesíteni őket, a napi küldetések meglehetősen egyszerűek, és a legtöbbjükhöz nem kell különleges fegyver vagy felszerelés. A nehéz napi küldetések néha kivételt jelenthetnek, de ne csüggedj! A napi küldetéseket többjátékos módban is teljesítheted, ha szeretnéd.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Az új napi küldetések felülete</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Hogyan működik?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Ezt a szolgáltatást közvetlenül az NK oldalon vásárolhatod meg: amint megszakad a sorozatod, az „1. nap” NK-d bal oldalán megjelenik egy gomb, amely felszólít a megvásárlására (vagy a használatára, ha már van legalább egy).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Megvásárolhatod az {0}Áruházból{1} is.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>A megvásárlás után a szolgáltatást közvetlenül az NK oldalon használhatod:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Így játszhatsz a(z) {game} játékkal a Hunter Resurgence-en</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Így játszhatsz a Hunter Resurgence-en</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Amire szükséged van</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 vagy 11 rendszerű PC, Steam és a(z) {game} saját példánya, a Steam-könyvtáradból telepítve. A Hunter Resurgence nem tartalmaz játékfájlokat: az indítója köti a példányodat a közösségi szerverhez.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 vagy 11 rendszerű PC, Steam és a játék saját példánya, a Steam-könyvtáradból telepítve. A Hunter Resurgence nem tartalmaz játékfájlokat: az indítója köti a példányodat a közösségi szerverhez.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Már telepítetted? Indítsd el a Hunter Resurgence-t a Start menüből.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Töltsd le a Hunter Resurgence indítóját, és futtasd. Csak a te felhasználódnak települ (rendszergazdai kérdés nélkül), parancsikont hoz létre, és magától frissül.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Játszottál korábban? Szerezd vissza a profilodat</value></data>

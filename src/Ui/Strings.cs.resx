@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Neoficiální komunitní server pro {game_full}: hrajte dál, s profilem obnoveným ze zálohy.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: komunitní server pro {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Neoficiální komunitní server pro klasickou lovecką hru: hrajte dál, s profilem obnoveným ze zálohy.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: komunitní lovecký server</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Stránka nenalezena</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Tato stránka neexistuje.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Pro zobrazení této stránky se přihlaste</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>ŽEBŘÍČKY</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>MISE</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>NEJNOVĚJŠÍ NOVINKY</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME} – NOVINKY</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>NOVINKY</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>VYVINUL</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>SLEDUJTE</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Hlavní menu</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>problémy s připojením</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Potřebujete více informací o funkcích hry?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Nemůžete najít svou kořist? Nevíte, jak použít určitou část vybavení? Zajímá vás, která lovecká oblast by vám mohla vyhovovat nejlépe? Více informací najdete na stránce {0}. Wiki vytváří a spravuje komunita.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>wiki {game}</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Komunitní wiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Máte jiné technické potíže?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Nastal problém při spuštění hry? Zobrazila se vám podivná chybová hláška? Podívejte se do {0} a pokud tam odpověď na svůj problém nenajdete, napište naší {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>průvodce řešením problémů</value></data>
   <data name="Done.Support" xml:space="preserve"><value>podpoře</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Než vyrazíte na svůj první skutečný lov v první oboře, doporučujeme projít základními tutoriály. V nich se setkáte s tamním hajným, který vás provede základy a naučí vás vše, co potřebujete k úspěchu ve hře {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Než vyrazíte na svůj první skutečný lov v první oboře, doporučujeme projít základními tutoriály. V nich se setkáte s tamním hajným, který vás provede základy a naučí vás vše, co potřebujete k úspěchu ve hře.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Spustit výuku</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Lokalita: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Nastavení hry</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Poznámky k aktualizaci</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Aktualizace {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Zobrazit seznam změn</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Stahování hry {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Do vašeho počítače se stahuje kompletní instalace hry {game}. Hrát budete moci hned po dokončení. Mezitím se můžete volně rozhlížet po webu.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Stahování hry</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Do vašeho počítače se stahuje kompletní instalace hry. Hrát budete moci hned po dokončení. Mezitím se můžete volně rozhlížet po webu.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launcher se aktualizuje</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launcher je potřeba aktualizovat. Aktualizace se stáhne automaticky. Po její instalaci bude nutné launcher restartovat.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Aktualizace provedena. Launcher bude restartován.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Je nutná aktualizace hry</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Pro hru {game} je k dispozici aktualizace. Než budete moci hrát, musíte hru {game} aktualizovat na Steamu. K provedení aktualizace je třeba zavřít launcher.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Hra {game_full} je jen na Steamu</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Pro hru je k dispozici aktualizace. Než budete moci hrát, musíte hru aktualizovat na Steamu. K provedení aktualizace je třeba zavřít launcher.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Hra je jen na Steamu</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Odteď musíte hru spouštět přes platformu Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Přejít na Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>STAHOVÁNÍ</value></data>
@@ -403,12 +403,12 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Instalace</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Aktualizace: {0}/{1} souborů</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aktualizace dokončena – dokončete průvodce a můžete začít hrát.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Hra {game} je připravena ke hraní!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Hra je připravena ke hraní!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Okamžik, zkoušíme vás přihlásit...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Dobrý den. Spouštíte hru ze Steamu, ale nepodařilo se nám zjistit, zda máte účet. Vyberte prosím jednu z možností níže:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Přihlaste se níže a propojte svůj účet se Steamem.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Propojit existující účet se Steamem</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Zaregistrovat nový účet hry {game}</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Zaregistrovat nový účet</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>– nebo –</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailová adresa</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Pokračovat</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Výsledek</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Žádné výsledky k zobrazení</value></data>
   <data name="League.Title" xml:space="preserve"><value>KOMUNITNÍ LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Vítejte v Komunitní lize hry {game}, která nahradí dosavadní formát víkendových soutěží.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Vítejte v Komunitní lize, která nahradí dosavadní formát víkendových soutěží.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Každý pátek se loví jiné zvíře v určené oboře (zvířata ulovená mimo ni se nepočítají). Na zapsání výsledku máte celý týden a 7 pokusů. Soutěž se aktivuje a deaktivuje jako obvykle. Po dobu týdne, kdy se loví dané zvíře, jsou všechny běžné soutěže věnované tomuto zvířeti pozastaveny. A ano, slevy nově poběží celý týden. Odměny za každou ligovou soutěž budou odpovídat víkendovým soutěžím, které nahrazuje.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Události nejsou ligou nijak dotčeny.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Všechny soutěže budou jen pro jednoho hráče, s výjimkou soutěží na kachny a husy.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Startovací balíčky</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Získejte vše, co potřebujete k lovu kterékoli zvěře v Evergreen Hunting Reserve. Naše startovací balíčky obsahují základní členství, které vám dává licenci k lovu všech zvířat ve hře, a speciální výběr předmětů, které vás nasměrují k tomu, abyste se stali mistrem lovu.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Speciální balíčky</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vyberte si jeden z našich speciálních balíčků a získejte vše potřebné k lovu nejoblíbenějších zvířat ve hře {game}. Všechny tyto balíčky zahrnují základní členství s licencí k lovu všech druhů ve hře a výběr doporučených předmětů zaměřených na konkrétní zvířata a jejich lov.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vyberte si jeden z našich speciálních balíčků a získejte vše potřebné k lovu nejoblíbenějších zvířat ve hře. Všechny tyto balíčky zahrnují základní členství s licencí k lovu všech druhů ve hře a výběr doporučených předmětů zaměřených na konkrétní zvířata a jejich lov.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Základní členství</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Členství na {0} měs.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licence k lovu všech zvířat</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Weapons included:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Items included:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Předměty zahrnuté v členství nebo koupené zvlášť vám zůstanou, i když členství vyprší</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Ve srovnání s 3měsíčním členstvím ve hře {game}</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>Obchod {game}: otázky a odpovědi</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Ve srovnání s 3měsíčním členstvím</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Obchod: otázky a odpovědi</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Co jsou em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ je virtuální měna ve hře {game}, za kterou můžete v obchodě nakupovat zbraně, vybavení, oblečení a mnoho dalšího.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ je virtuální měna ve hře, za kterou můžete v obchodě nakupovat zbraně, vybavení, oblečení a mnoho dalšího.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Jak koupím em$ jako dárek pro přítele?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Na kartě „Koupit em$“ tohoto okna zaškrtněte políčko „Koupit jako dárek“ a poté klikněte na tlačítko „KOUPIT“ u částky, kterou chcete zakoupit. Zobrazí se souhrn nákupu na webu Steamu. Klikněte na tlačítko „Autorizovat“. Zobrazí se potvrzovací stránka (děkujeme za nákup). Klikněte na svůj zůstatek em$ nahoře na obrazovce (kde je napsáno „em$ XXXX“) a otevřete {0}Historii nákupů{1}. Nejnovější záznam v Historii nákupů by měl znít „Zakoupeno jako dárek. Kód dárku:“ a za ním následuje kód dárku. Zkopírujte kód a pošlete ho příteli, kterému chcete dárek věnovat. Přítel pak musí kód uplatnit, aby se dárek v em$ přičetl na jeho zůstatek.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Jak uplatním kód dárku?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Zásady vrácení peněz</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Stejně jako u většiny digitálních měn nevracíme peníze za nákupy em$. Hru si můžete zdarma stáhnout a vyzkoušet; před nákupem em$ si prosím ověřte, že na vašem počítači funguje a že odpovídá vašim očekáváním.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Vyloučení odpovědnosti</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Upozorňujeme, že em$ nelze prodat ani převést a nelze je vyměnit za hotovost ani za nic jiného než za samotný obsah hry {game}. Za em$ se peníze nevracejí. em$ nemají žádnou peněžní hodnotu a nepředstavují žádný druh měny ani majetku.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Upozorňujeme, že em$ nelze prodat ani převést a nelze je vyměnit za hotovost ani za nic jiného než za samotný obsah hry. Za em$ se peníze nevracejí. em$ nemají žádnou peněžní hodnotu a nepředstavují žádný druh měny ani majetku.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Další zbraně: {0}, ostatní předměty: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} měs.</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Interní chyba služby Steam, zkuste to prosím později.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Při připojování ke službě Steam došlo k chybě. Zkuste to prosím znovu.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Děkujeme, že používáte obchod {game}, váš účet byl aktualizován o zakoupenou položku.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Kliknutím na Zavřít v pravém horním rohu se vrátíte do {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Děkujeme, že používáte obchod, váš účet byl aktualizován o zakoupenou položku.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Kliknutím na Zavřít v pravém horním rohu se vrátíte do hry.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Něco se pokazilo. Zkuste to znovu. Pokud potíže přetrvávají, kontaktuje podporu</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Děkujeme za váš nákup!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Váš nákup {0} přes Steam byl dokončen a zboží bylo přidáno na váš účet.</value></data>
@@ -900,16 +900,16 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Obrázek</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Ve hře</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokud je vybrán váš obrázek, je hlava, kterou hra používá, označena „Ve hře“. Chcete-li ji změnit, vyberte avatar ze seznamu a poté znovu vyberte svůj obrázek.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Vítejte ve hře {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulujeme, {0}, váš zbrusu nový účet hry {game} byl vytvořen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Pokud už máte stažený a nainstalovaný launcher i klienta hry, můžete začít hrát! Pokud ve hře {game} začínáte, doporučujeme před prvním skutečným lovem projít výukou. Naučí vás vše, co potřebujete k samostatnému lovu v Evergreen Hunting Reserve. Začněte níže.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Vítejte v Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulujeme, {0}, váš zbrusu nový účet byl vytvořen!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Pokud už máte stažený a nainstalovaný launcher i klienta hry, můžete začít hrát! Pokud ve hře začínáte, doporučujeme před prvním skutečným lovem projít výukou. Naučí vás vše, co potřebujete k samostatnému lovu v Evergreen Hunting Reserve. Začněte níže.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Máte aktivační kód?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Pokud jste si koupili krabicovou verzi hry {game}, {0}klikněte zde{1} a aktivujte svůj kód.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Pokud jste si koupili krabicovou verzi hry, {0}klikněte zde{1} a aktivujte svůj kód.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Výuka</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Doc, místní hajný z Evergreen Hunting Reserve, vás naučí vše, co potřebujete vědět o hraní hry {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Doc, místní hajný z Evergreen Hunting Reserve, vás naučí vše, co potřebujete vědět o hraní hry.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Přejít na výuku</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Jít na lov</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Pokud už hru {game} znáte, nebo se jen nemůžete dočkat, vyrazte na skutečný lov.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Pokud už hru znáte, nebo se jen nemůžete dočkat, vyrazte na skutečný lov.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Začít novou hru</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Ke stažení</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Pokud jste si ještě nestáhli launcher a klienta hry, musíte to udělat před zahájením lovu.</value></data>
@@ -918,7 +918,7 @@
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Pokud chcete změnit svůj avatar hráče, můžete tak učinit na stránce nastavení.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Změnit nastavení účtu</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profil</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Veškerý váš postup ve hře {game} najdete na stránce profilu, kde jsou i podrobné statistiky všech vašich předchozích lovů.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Veškerý váš postup najdete na stránce profilu, kde jsou i podrobné statistiky všech vašich předchozích lovů.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Zobrazit můj profil</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Pomoc</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Potřebujete pomoc se začátky? Podívejte se do sekce nápovědy a na naše skvělé zdroje spravované komunitou.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Naverbujte přítele</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Jak naverbovat přítele</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Pošlete pozvánku</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknutím na tlačítko níže získáte svůj odkaz k doporučení a můžete ho poslat příteli, kterého chcete pozvat do hry {game}.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Hrajte {game} společně</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknutím na tlačítko níže získáte svůj odkaz k doporučení a můžete ho poslat příteli, kterého chcete pozvat do hry.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Hrajte společně</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Když si váš přítel zaregistruje účet {0}přes váš odkaz{1}, dostane 200 em$, dálkoměr 5x30mm, vábničku na losa a neutralizátor zápachu!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Získejte odměnu</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Pokud váš přítel nakoupí em$, dostanete odměnu!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Uživatel</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Připojeno</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Odměna</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Toto je váš odkaz k doporučení. Zkopírujte ho a pošlete komukoli, koho chcete pozvat do hry {game}:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Toto je váš odkaz k doporučení. Zkopírujte ho a pošlete komukoli, koho chcete pozvat do hry:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Umístění</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Achievementy</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Smazat</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Share this trophy shot</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Zkopírujte adresu URL nebo BBCode a sdílejte tento trofejní snímek s přáteli na fóru nebo na sociálních sítích.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Image URL</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Přihlašování...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Přihlášení dokončeno!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tato stránka se otevřela, protože vás hra {game} potřebuje přihlásit.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tato stránka se otevřela, protože vás launcher potřebuje přihlásit.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Čekejte prosím...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Toto okno či kartu nyní můžete zavřít.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Může to trvat několik sekund...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Probíhá potvrzení e-mailu...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Potvrzení e-mailu dokončeno!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Děkujeme, že jste se přidali! Hrát můžete začít v launcheru hry {game}!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Děkujeme, že jste se přidali! Hrát můžete začít v launcheru!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Odhlášení dokončeno</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Kozorožec horský</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Kachna tmavá</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>před {0} d.</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Načítání</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Chyba</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>Podpora hry {game}</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Podpora</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Návody a výuka</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videonávody</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Místní komunitní weby</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Hra {game} má několik oficiálních kanálů podpory. Spoustu informací o hraní i řešení potíží najdete na naší komunitně spravované wiki.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>K dispozici je několik kanálů podpory. Spoustu informací o hraní i řešení potíží najdete na naší komunitně spravované wiki.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Pokud odpověď na své otázky nenajdete na wiki, můžete založit tiket v našem systému podpory a my se vám pokusíme pomoci co nejrychleji!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora {game}</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Dotazy k záloze nebo účtu? Zeptejte se na Discordu</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki {game}</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (také {1}, {2} a {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>německy</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francouzsky</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španělsky</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informace o připojení ke hrám s ostatními</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Jste ve hře {game} noví?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Jste ve hře noví?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Podívejte se na videonávody &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Komunitní zdroje a návody</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Hra {game} má velkou komunitu. Podívejte se na tyto skvělé zdroje vytvořené našimi členy.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Naučte se základy hraní hry {game}. Než vyrazíte na svůj první lov v Evergreen Hunting Reserve, nezapomeňte projít i {0}hratelnou výuku{1}!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hra má velkou komunitu. Podívejte se na tyto skvělé zdroje vytvořené našimi členy.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Naučte se základy hraní hry. Než vyrazíte na svůj první lov v Evergreen Hunting Reserve, nezapomeňte projít i {0}hratelnou výuku{1}!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Autor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Místní komunitní weby</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Hra {game} má živou komunitu a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby hry {game}!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Komunita je živá a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>OBSAH</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Služby denních misí</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Obnovení série</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Obnovení série</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Denní mise jsou zbrusu novou součástí misního systému hry {game}. Najdete je v {0}sekci Mise{1} v launcheru nebo na webu.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Denní mise jsou zbrusu novou součástí misního systému. Najdete je v {0}sekci Mise{1} v launcheru nebo na webu.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Protože se mají splnit během jednoho dne, jsou denní mise většinou docela jednoduché a většina z nich nevyžaduje konkrétní zbraně ani vybavení. Těžké denní mise mohou být občas výjimkou, ale nenechte se odradit! Denní mise můžete plnit i ve hře s ostatními.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Nové rozhraní denních misí</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Jak to funguje?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Službu můžete koupit přímo na stránce DM: jakmile sérii přerušíte, vlevo od vaší DM „Den 1“ se objeví tlačítko, které vás vyzve k jejímu nákupu (nebo použití, pokud už alespoň jednu vlastníte).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Případně ji můžete koupit v {0}obchodě{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Po zakoupení budete moci službu použít přímo na stránce DM:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Jak hrát {game} na Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Jak hrát na Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Co potřebujete</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Počítač s Windows 10 nebo 11, Steam a vlastní kopii {game} nainstalovanou z knihovny Steamu. Hunter Resurgence neobsahuje žádné soubory hry: jeho launcher připojí vaši kopii ke komunitnímu serveru.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Počítač s Windows 10 nebo 11, Steam a vlastní kopii hry nainstalovanou z knihovny Steamu. Hunter Resurgence neobsahuje žádné soubory hry: jeho launcher připojí vaši kopii ke komunitnímu serveru.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Už je nainstalovaný? Spusťte Hunter Resurgence z nabídky Start.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Stáhněte launcher Hunter Resurgence a spusťte ho. Nainstaluje se jen pro vašeho uživatele (bez dotazu na správce), přidá zástupce a sám se aktualizuje.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Hráli jste dřív? Získejte svůj profil zpět</value></data>
