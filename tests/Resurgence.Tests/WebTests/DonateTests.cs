@@ -41,8 +41,10 @@ public sealed class DonateTests : UiContext
         var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
 
         var page = cut.Find(".donate");
-        Assert.Equal(["H2", "DIV"], page.Children.Take(2).Select(c => c.TagName));
-        var notice = page.Children[1];
+        Assert.Equal(["H2", "DIV"], page.Children.Select(c => c.TagName));
+        var column = page.Children[1];
+        Assert.Equal("column", column.ClassName);
+        var notice = column.Children[0];  // the first thing under the title
         Assert.Equal("note", notice.GetAttribute("role"));
         Assert.Equal([T("Donate.Notice1"), T("Donate.Notice2"), T("Donate.Notice3")], notice.QuerySelectorAll("p > strong").Select(s => s.TextContent));
         Assert.Equal(3, notice.QuerySelectorAll("p").Length);
@@ -58,7 +60,7 @@ public sealed class DonateTests : UiContext
         // the choice offers the coins that are set, in the page's order; the first is shown
         Assert.Equal(["Bitcoin (BTC)", "Solana (SOL)"], cut.FindAll(".choice button").Select(b => b.TextContent));
         Assert.Equal(["true", "false"], cut.FindAll(".choice button").Select(b => b.GetAttribute("aria-pressed")));
-        var btc = Assert.Single(cut.FindAll("section.coin"));
+        var btc = Assert.Single(cut.FindAll("div.coin"));
         Assert.Equal("donate-btc", btc.Id);
         Assert.Contains("Bitcoin", btc.QuerySelector(".network")!.TextContent);
         Assert.Equal(Btc, btc.QuerySelector("code.address")!.TextContent);
@@ -69,7 +71,7 @@ public sealed class DonateTests : UiContext
 
         cut.FindAll(".choice button")[1].Click();
 
-        var sol = Assert.Single(cut.FindAll("section.coin"));
+        var sol = Assert.Single(cut.FindAll("div.coin"));
         Assert.Equal(("donate-sol", Sol), (sol.Id, sol.QuerySelector("code.address")!.TextContent));
         Assert.Single(cut.FindAll(".qr svg"));
         Assert.Equal(Qr.Modules(Sol), Drawn(sol.QuerySelector(".qr svg path")!.GetAttribute("d")!));
@@ -84,7 +86,7 @@ public sealed class DonateTests : UiContext
         var cut = Page(Open(new DonateWay("ltc", Ltc), new DonateWay("kofi", "https://ko-fi.test/a")));
 
         Assert.Equal(["Litecoin (LTC)"], cut.FindAll(".choice button").Select(b => b.TextContent));
-        Assert.Equal("donate-ltc", Assert.Single(cut.FindAll("section.coin")).Id);
+        Assert.Equal("donate-ltc", Assert.Single(cut.FindAll("div.coin")).Id);
     }
 
     [Fact]
