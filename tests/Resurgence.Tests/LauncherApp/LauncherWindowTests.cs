@@ -108,13 +108,13 @@ public class LauncherWindowTests
         var f = new Fake();
         var modal = new ModalService(f.Game);
         var seen = new TaskCompletionSource<WindowState>();
-        modal.Changed += () => seen.TrySetResult(f.State);
+        // GameEnded raises Changed once before the dialog is set: only the dialog's own notification counts
+        modal.Changed += () => { if (modal.Type == typeof(GameExitDialog)) seen.TrySetResult(f.State); };
         var watch = new TaskCompletionSource<GameExit?>();
         modal.GameStarted(watch.Task);
         Assert.Equal(WindowState.Minimized, f.State);
         watch.SetResult(Early);
         Assert.Equal(WindowState.Normal, await seen.Task.WaitAsync(TimeSpan.FromSeconds(10)));
-        Assert.Equal(typeof(GameExitDialog), modal.Type);
     }
 
     [Fact]
@@ -184,6 +184,35 @@ public class LauncherWindowTests
         f.Game.Ended(start);
         Assert.Equal(WindowState.Normal, f.State);
         Assert.Equal(1, f.Activated);
+    }
+
+    // review: the question opens for the running process a moment before the start is reported
+    [Fact]
+    public void AQuestionOpenedBeforeTheStartIsReportedMinimizesOnNoAndTheExitThenRestores()
+    {
+        var f = new Fake();
+        f.Window.Asking = true;
+        f.State = f.Window.ForQuestion();
+        var start = f.Game.Started();
+        Assert.Empty(f.Sets); // the move waits for the answer
+        f.State = f.Window.Answered() ?? f.State; // No, the game runs
+        Assert.Equal(WindowState.Minimized, f.State);
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Equal(1, f.Activated);
+    }
+
+    [Fact]
+    public void AQuestionOpenedBeforeTheStartIsReportedKeepsTheWindowForAnExitThatComesBeforeNo()
+    {
+        var f = new Fake();
+        f.Window.Asking = true;
+        f.State = f.Window.ForQuestion();
+        var start = f.Game.Started();
+        f.Game.Ended(start); // an early exit while the question is open: its dialog is waiting in this window
+        Assert.Empty(f.Sets);
+        Assert.Null(f.Window.Answered()); // No: stays visible
+        Assert.Equal(WindowState.Normal, f.State);
     }
 
     [Fact]

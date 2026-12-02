@@ -18,7 +18,7 @@ public sealed class GameWindow(RunningGame game, Func<bool> enabled, Func<Window
     /// <summary>The last state that was not minimized was Maximized: what the window goes back to (and what the next start saves).</summary>
     public bool Maximized { get; private set; } = maximized;
 
-    /// <summary>The close question is open: it keeps the window minimized when answered No, and holds the restore of a game that closes meanwhile.</summary>
+    /// <summary>The close question is open: it keeps the window minimized when answered No, and holds the move to minimized of a start, and the restore of a game that closes meanwhile, until its answer.</summary>
     public bool Asking { get; set; }
 
     bool running, minimizedByUs, restorePending;
@@ -35,10 +35,11 @@ public sealed class GameWindow(RunningGame game, Func<bool> enabled, Func<Window
         running = game.Running;
         if (running)
         {
-            // a start: once. A player who restores the window by hand keeps it until the game closes
-            if (!(minimizedByUs = enabled() && !Asking)) return;
+            // a start: once. A player who restores the window by hand keeps it until the game closes. The close question can be open already (it opens for the running process, a moment before the start is reported):
+            // the move waits for its answer (No minimizes), but the exit stays ours
+            if (!(minimizedByUs = enabled())) return;
             Changed(); // the state to go back to
-            set(WindowState.Minimized);
+            if (!Asking) set(WindowState.Minimized);
         }
         else if (minimizedByUs) Restore();
     }
