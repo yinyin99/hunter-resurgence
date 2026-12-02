@@ -1787,4 +1787,14 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GM.Full" xml:space="preserve"><value>Az etetőd tele van</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Csali</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Állapot</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>ADOMÁNY</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Adományozás</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Az adományod személyesen engem támogat, aki a Hunter Resurgence-t üzemeltetem. Ajándék, nem vásárlás.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Cserébe semmit sem kapsz: sem em$-t, sem gm$-t, sem tárgyat, tagságot, rangot, jelvényt, sem semmilyen más előnyt a játékban vagy a weboldalon.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Az adományok önkéntesek, és nem téríthetők vissza. A Hunter Resurgence mindenki számára ingyenes marad, akár adományozol, akár nem.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kriptovaluta</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Hálózat</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Cím</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>A(z) {0} cím QR-kódja</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Támogass a Ko-fin</value></data>
 </root>

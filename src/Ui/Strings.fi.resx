@@ -1787,4 +1787,14 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="GM.Full" xml:space="preserve"><value>Ruokintalaitteesi on täynnä</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Syötti</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Tila</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>LAHJOITA</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Lahjoita</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Lahjoituksesi tukee minua henkilökohtaisesti, Hunter Resurgencea ylläpitävää henkilöä. Se on lahja, ei osto.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Et saa vastineeksi mitään: et em$- tai gm$-summia, esineitä, jäsenyyttä, arvoa, merkkiä etkä mitään muutakaan etua pelissä tai verkkosivustolla.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Lahjoitukset ovat vapaaehtoisia, eikä niitä palauteta. Hunter Resurgence pysyy ilmaisena kaikille, lahjoitit tai et.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kryptovaluutta</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Verkko</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Osoite</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>{0}-osoitteen QR-koodi</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Tue minua Ko-fissa</value></data>
 </root>

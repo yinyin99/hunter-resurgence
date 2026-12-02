@@ -76,6 +76,7 @@ builder.Services.AddScoped<ICompetitionsService>(sp => new MockCompetitionsServi
 builder.Services.AddScoped<IAccountService>(sp => new MockAccountService());
 builder.Services.AddScoped<ISeasonalEventsService>(sp => new MockSeasonalEventsService(sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<IDiscordInviteService, MockDiscordInviteService>();
+builder.Services.AddScoped<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>(), sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<IReferralService>(sp => new MockReferralService(sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<IRestoreOfferService, MockRestoreOfferService>();
 builder.Services.AddScoped<ISignupService>(sp => new MockSignupService(sp.GetRequiredService<HostMode>().Mock));
@@ -109,6 +110,8 @@ if (builder.Configuration["SERVER_URL"] is { Length: > 0 })
     builder.Services.Replace(ServiceDescriptor.Scoped<IRestoreOfferService>(sp => new ServerRestoreOfferService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreOfferService>>())));
     // the running event's banner on the feed and its window (docs/website.md#seasonal-events)
     builder.Services.Replace(ServiceDescriptor.Scoped<ISeasonalEventsService>(sp => new ServerSeasonalEventsService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerSeasonalEventsService>>())));
+    // the Donate page's settings and the player's time played (docs/website.md#donate)
+    builder.Services.Replace(ServiceDescriptor.Scoped<IDonateService>(sp => new ServerDonateService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDonateService>>())));
     // the player's avatar and the choices of the settings and the sign-up page are the server's (docs/website.md#avatars); the rest of the account settings is the mock's, and the live site does not offer it
     builder.Services.Replace(ServiceDescriptor.Scoped<IAccountService>(sp => new ServerAccountService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(),
         new MockAccountService(), sp.GetRequiredService<ILogger<ServerAccountService>>())));

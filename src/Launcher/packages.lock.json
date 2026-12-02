@@ -95,6 +95,11 @@
         "resolved": "1.0.4314.35",
         "contentHash": "x5MFf2W03xueU1mMNvivXfHSsQ+ODo7vJ36qw/dLtU5Gs+8d7+7N7zzmNNDoT3ffosmcvZNBtUnlzyiDUuBkSQ=="
       },
+      "QRCoder": {
+        "type": "Transitive",
+        "resolved": "1.9.0",
+        "contentHash": "5hLj/PNkFnIcSk9VOJzhBgspByhSkBtF0tAJpWyLOXqZ0c2WE2H8YTWEEOArLkjwXZh5LHfpoqjDwomrJq0mGA=="
+      },
       "System.CodeDom": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -119,6 +124,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.Localization": "[11.0.0, )",
+          "QRCoder": "[1.9.0, )",
           "Resurgence.Services": "[1.0.0, )"
         }
       }

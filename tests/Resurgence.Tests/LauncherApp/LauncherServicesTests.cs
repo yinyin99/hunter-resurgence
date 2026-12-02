@@ -47,6 +47,8 @@ public class LauncherServicesTests
         Assert.IsType<Resurgence.Services.ServerLeaderboardsService>(live.GetRequiredService<Resurgence.Services.ILeaderboardsService>());
         Assert.IsType<Resurgence.Services.ServerRestoreService>(live.GetRequiredService<Resurgence.Services.IRestoreService>());
         Assert.IsType<Resurgence.Services.ServerSeasonalEventsService>(live.GetRequiredService<Resurgence.Services.ISeasonalEventsService>());
+        Assert.IsType<Resurgence.Services.ServerDonateService>(live.GetRequiredService<Resurgence.Services.IDonateService>());
+        Assert.IsType<Resurgence.Services.Mocks.MockDonateService>(mock.GetRequiredService<Resurgence.Services.IDonateService>());
         Assert.IsType<Resurgence.Services.Mocks.MockSeasonalEventsService>(mock.GetRequiredService<Resurgence.Services.ISeasonalEventsService>());
         Assert.IsType<Resurgence.Services.ServerAccountService>(live.GetRequiredService<Resurgence.Services.IAccountService>());
         Assert.IsType<Resurgence.Services.ServerSignupService>(live.GetRequiredService<Resurgence.Services.ISignupService>());

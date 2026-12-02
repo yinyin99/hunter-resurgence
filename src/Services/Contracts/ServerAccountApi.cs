@@ -68,6 +68,8 @@ public static class ServerAccountApi
     public const string RestoreOffer = "/account/restore-offer";
     /// <summary>GET with the cookie: 200 <see cref="ServerEventPanel"/> for a player who plays the running event, else <c>{"event": null}</c> (no <c>Name</c>).</summary>
     public const string EventPanel = "/account/events/panel";
+    /// <summary>GET with the cookie: 200 <see cref="ServerDonate"/>, the Donate page's settings and the player's time played; 401 <c>signed_out</c> without a session.</summary>
+    public const string Donate = "/account/donate";
     /// <summary>GET with the cookie: 200 <see cref="ServerInventory"/>, the player's own items, one row per owned copy.</summary>
     public const string Inventory = "/account/inventory";
     /// <summary>GET with the cookie: 200 <see cref="LodgeList"/>; PUT with <c>X-Requested-With</c> and the JSON <c>{name, locked}</c> to <c>/&lt;id&gt;/settings</c> (the lodge's style stays): 200 <c>{ok}</c>, 404 for a lodge that is not theirs, 400 for a bad name.</summary>
@@ -106,6 +108,9 @@ public sealed record ServerEvents(bool Play, ServerEvent? Event);
 
 /// <summary><see cref="ServerAccountApi.Discord"/>: <c>First</c> is true the first time the account is asked.</summary>
 public sealed record ServerDiscordInvite(bool First);
+
+/// <summary><see cref="ServerAccountApi.Donate"/>: <c>MinHours</c> is the server's <c>donate_min_hours</c>, <c>Seconds</c> the hunt time of the profile's statistics, the rest each way's setting (null: unset).</summary>
+public sealed record ServerDonate(int MinHours, long Seconds, string? Btc, string? Eth, string? Sol, string? Ltc, string? Kofi);
 
 /// <summary><see cref="ServerAccountApi.RestoreOffer"/>: <c>First</c> is true the first time the account is asked and it has neither restored a backup zip nor an upload.</summary>
 public sealed record ServerRestoreOffer(bool First);

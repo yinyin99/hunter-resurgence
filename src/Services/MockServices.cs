@@ -25,6 +25,7 @@ public static class MockServices
         .AddSingleton<IAccountService, MockAccountService>()
         .AddSingleton<ISeasonalEventsService, MockSeasonalEventsService>()
         .AddSingleton<IDiscordInviteService, MockDiscordInviteService>()
+        .AddSingleton<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>()))
         .AddSingleton<IReferralService, MockReferralService>()
         .AddSingleton<IOnlineService, MockOnlineService>()
         .AddSingleton<IRestoreOfferService, MockRestoreOfferService>()

@@ -1,5 +1,7 @@
+@implements IDisposable
 @inject HostMode Mode
 @inject NavigationManager Nav
+@inject IDonateService Donations
 
 @if (Hidden)
 {
@@ -44,6 +46,7 @@ else
                 <li><a href="/download" class="@Active("download")">@L["Menu.Downloads"]</a></li>
             }
             <li><a href="/help" class="@Active("help")">@L["Menu.Help"]</a></li>
+            @if (donate) { <li><a href="/donate" class="@Active("donate")">@L["Menu.Donate"]</a></li> }
         </ul>
     </nav>
 }
@@ -55,6 +58,23 @@ else
     [Parameter] public bool InBar { get; set; }
     /// <summary>A signed-out visitor sees the news, the downloads and the help, and HUNT NOW as a link only: the store, missions and leaderboards are for signed-in players (<see cref="LauncherGuard.NeedsSession"/>).</summary>
     [Parameter] public bool SignedIn { get; set; }
+
+    bool donate;
+
+    // right of Help, for a signed-in player who has played the server's threshold: asked again on each page (the service keeps the answer a minute)
+    protected override async Task OnParametersSetAsync() => await ReadDonate();
+
+    protected override void OnInitialized() => Nav.LocationChanged += Moved;
+
+    async Task ReadDonate() => donate = SignedIn && await Donations.GetAsync() is { Open: true };
+
+    async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        await ReadDonate();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= Moved;
 
     /// <summary>The item whose route the current path contains is orange.</summary>
     string? Active(string route)

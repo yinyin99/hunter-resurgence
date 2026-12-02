@@ -1,0 +1,66 @@
+@page "/donate"
+@inject IDonateService Donations
+@inject NavigationManager Nav
+
+<PageTitle>@L["Donate.Title"]</PageTitle>
+
+@* for a signed-in player who has played the threshold (the menu entry has the same rule: Donation.Open); anyone else is sent to the feed *@
+@if (donation is not null)
+{
+    <div class="page-min donate">
+        <h2 class="page-title">@L["Donate.Title"]</h2>
+        @* first, before any address or button: the three sentences are separate strings, the whole notice is bold *@
+        <div class="notice" role="note">
+            <p><strong>@L["Donate.Notice1"]</strong></p>
+            <p><strong>@L["Donate.Notice2"]</strong></p>
+            <p><strong>@L["Donate.Notice3"]</strong></p>
+        </div>
+        @if (coins.Count > 0)
+        {
+            <h3>@L["Donate.Crypto"]</h3>
+            <div class="coins">
+                @foreach (var (coin, way) in coins)
+                {
+                    <section class="coin" id="donate-@coin.Id">
+                        <h4>@coin.Name (@coin.Id.ToUpperInvariant())</h4>
+                        <p class="network">@L["Donate.Network"]: @coin.Network</p>
+                        <div class="qr" role="img" aria-label="@L["Donate.Qr", coin.Name]">@((MarkupString)Qr.Svg(way.Address))</div>
+                        <p class="address-label">@L["Donate.Address"]</p>
+                        <code class="address">@way.Address</code>
+                        <ReferralCopy Value="@way.Address" Text="@L["Referral.Copy"].Value" />
+                    </section>
+                }
+            </div>
+        }
+        @if (kofi is not null)
+        {
+            <p class="kofi"><a class="btn btn-primary" href="@kofi" target="_blank" rel="noopener">@L["Donate.Kofi"]</a></p>
+        }
+    </div>
+}
+
+@code {
+    sealed record Coin(string Id, string Name, string Network);
+
+    static readonly Coin[] Coins =
+    [
+        new("btc", "Bitcoin", "Bitcoin"), new("eth", "Ethereum", "Ethereum (mainnet)"), new("sol", "Solana", "Solana"), new("ltc", "Litecoin", "Litecoin"),
+    ];
+
+    Donation? donation;
+    IReadOnlyList<(Coin Coin, DonateWay Way)> coins = [];
+    string? kofi;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Donations.GetAsync() is not { Open: true } open)
+        {
+            Nav.NavigateTo("/feed", replace: true);
+            return;
+        }
+        donation = open;
+        coins = [.. Coins.Select(c => (Coin: c, Way: open.Ways.FirstOrDefault(w => w.Id == c.Id))).Where(c => c.Way is not null).Select(c => (c.Coin, c.Way!))];
+        // a link only opens when it is a web address
+        kofi = open.Ways.FirstOrDefault(w => w.Id == "kofi")?.Address is { } link && link.StartsWith("https://", StringComparison.Ordinal) ? link : null;
+    }
+}

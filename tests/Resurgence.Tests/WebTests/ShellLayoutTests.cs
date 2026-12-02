@@ -100,12 +100,19 @@ public sealed class ShellLayoutTests : UiContext
         public Task AcceptLicenseAsync() => Task.CompletedTask;
     }
 
+    /// <summary>The mock's Donate settings read the session too: this test counts the shell's own reads.</summary>
+    sealed class NoDonation : IDonateService
+    {
+        public Task<Donation?> GetAsync() => Task.FromResult<Donation?>(null);
+    }
+
     // the player links in the browser, which the launcher is not told of: while the link is offered, each page reads the session once more; a read with no answer keeps the session
     [Fact]
     public void TheLauncherReadsTheSessionAgainOncePerPageWhileTheDiscordLinkIsOffered()
     {
         var sessions = new Answers(new Session("Hunter01", 7080, DiscordLinked: false), null, new Session("Hunter01", 7080, DiscordLinked: true));
         Services.AddSingleton<ISessionService>(sessions);
+        Services.AddSingleton<IDonateService>(new NoDonation());
         Services.GetRequiredService<HostMode>().Launcher = true;
         var nav = Services.GetRequiredService<NavigationManager>();
         nav.NavigateTo("/store");

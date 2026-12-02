@@ -1787,4 +1787,14 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GM.Full" xml:space="preserve"><value>Seu comedouro está cheio</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Isca</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>DOAR</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Doar</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Sua doação me apoia pessoalmente, a pessoa que administra o Hunter Resurgence. É um presente, não uma compra.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Você não recebe nada em troca: nem em$, gm$, itens, assinatura, patente, distintivo ou qualquer outra vantagem no jogo ou no site.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>As doações são voluntárias e não podem ser reembolsadas. O Hunter Resurgence continua gratuito para todos, você doando ou não.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Criptomoeda</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Rede</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Endereço</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>Código QR do endereço {0}</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Apoie-me no Ko-fi</value></data>
 </root>

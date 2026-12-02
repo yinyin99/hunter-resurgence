@@ -1,0 +1,150 @@
+using System.Text.RegularExpressions;
+using Bunit;
+using Bunit.TestDoubles;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Resurgence.Services;
+using Resurgence.Services.Mocks;
+using Resurgence.Ui;
+using Resurgence.Ui.Pages;
+using Resurgence.Ui.Shell;
+
+namespace Resurgence.Tests.WebTests;
+
+/// <summary>The Donate page and its menu entry (docs/website.md#donate).</summary>
+public sealed class DonateTests : UiContext
+{
+    // addresses built here, not typed, so no line of the test looks like a real one
+    static readonly string Btc = "bc1q" + new string('b', 30), Eth = "E" + new string('t', 40), Sol = new string('S', 43), Ltc = "ltc1q" + new string('l', 35);
+
+    sealed class Fake(Donation? donation) : IDonateService
+    {
+        public Task<Donation?> GetAsync() => Task.FromResult(donation);
+    }
+
+    static Donation Open(params DonateWay[] ways) => new Donation(12, 12 * 3600, ways);
+
+    string T(string key) => Services.GetRequiredService<IStringLocalizer<Strings>>()[key].Value;
+
+    IRenderedComponent<Donate> Page(Donation? donation)
+    {
+        Services.AddSingleton<IDonateService>(new Fake(donation));
+        return Render<Donate>();
+    }
+
+    string Landed() => "/" + Services.GetRequiredService<NavigationManager>().ToBaseRelativePath(Services.GetRequiredService<NavigationManager>().Uri);
+
+    [Fact]
+    public void TheNoticeIsTheFirstThingInBoldAsThreeSeparateStringsBeforeAnyAddress()
+    {
+        var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
+
+        var page = cut.Find(".donate");
+        Assert.Equal(["H2", "DIV"], page.Children.Take(2).Select(c => c.TagName));
+        var notice = page.Children[1];
+        Assert.Equal("note", notice.GetAttribute("role"));
+        Assert.Equal([T("Donate.Notice1"), T("Donate.Notice2"), T("Donate.Notice3")], notice.QuerySelectorAll("p > strong").Select(s => s.TextContent));
+        Assert.Equal(3, notice.QuerySelectorAll("p").Length);
+        Assert.True(cut.Markup.IndexOf("donate-btc", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
+        Assert.True(cut.Markup.IndexOf("ko-fi.test", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void EachSetAddressShowsItsNetworkTextCopyButtonAndAQrCodeOfThatAddressAndAnUnsetOneIsHidden()
+    {
+        var cut = Page(Open(new("btc", Btc), new("sol", Sol)));
+
+        Assert.Equal(["donate-btc", "donate-sol"], cut.FindAll("section.coin").Select(s => s.Id));
+        var btc = cut.Find("#donate-btc");
+        Assert.Contains("Bitcoin", btc.QuerySelector(".network")!.TextContent);
+        Assert.Equal(Btc, btc.QuerySelector("code.address")!.TextContent);
+        Assert.Equal(T("Referral.Copy"), btc.QuerySelector(".copy button")!.TextContent);
+        Assert.Empty(cut.FindAll("#donate-eth, #donate-ltc, a.btn"));  // no address, no Ko-fi link
+        // the picture is the QR code of the address: the modules it draws are the ones QRCoder makes of that text
+        Assert.Equal(Qr.Modules(Btc), Drawn(btc.QuerySelector(".qr svg path")!.GetAttribute("d")!));
+        Assert.Equal(Qr.Modules(Sol), Drawn(cut.Find("#donate-sol .qr svg path").GetAttribute("d")!));
+        Assert.NotEqual(Qr.Modules(Btc), Qr.Modules(Sol));
+    }
+
+    [Fact]
+    public void TheCopyButtonCopiesTheAddress()
+    {
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.SetupVoid("copy", _ => true).SetVoidResult();
+        var cut = Page(Open(new DonateWay("eth", Eth)));
+
+        cut.Find("#donate-eth .copy button").Click();
+
+        Assert.Equal(Eth, Assert.Single(shell.Invocations["copy"]).Arguments.Single());
+    }
+
+    [Theory]
+    [InlineData("https://ko-fi.test/a", 1)]
+    [InlineData("javascript:alert(1)", 0)]  // a link opens only when it is a web address
+    public void TheKofiButtonIsALinkOnlyWhenSetAndSecure(string link, int buttons)
+    {
+        var cut = Page(Open(new DonateWay("ltc", Ltc), new DonateWay("kofi", link)));
+
+        Assert.Equal(buttons == 1 ? [link] : [], cut.FindAll("a.btn").Select(a => a.GetAttribute("href")));
+    }
+
+    [Theory]
+    [InlineData(11 * 3600 + 59 * 60, 12, false)]  // 11 h 59 min: not yet
+    [InlineData(12 * 3600, 12, true)]
+    [InlineData(100 * 3600, 0, false)]            // 0 is off for everyone
+    public void OnlyThePlayerWhoPlayedTheThresholdSeesThePageElseItIsTheFeed(long seconds, int minHours, bool shown)
+    {
+        var cut = Page(new(minHours, seconds, [new("btc", Btc)]));
+
+        Assert.Equal(shown, cut.FindAll(".donate").Count == 1);
+        if (!shown) Assert.Equal("/feed", Landed());
+    }
+
+    [Fact]
+    public void SignedOutThePageIsTheFeed()
+    {
+        Services.AddSingleton<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>()));
+        Services.GetRequiredService<ISessionService>().SignOutAsync().GetAwaiter().GetResult();
+        var cut = Render<Donate>();
+
+        Assert.Empty(cut.FindAll(".donate"));
+        Assert.Equal("/feed", Landed());
+    }
+
+    List<string> Items(Donation? donation, bool signedIn)
+    {
+        Services.AddSingleton<IDonateService>(new Fake(donation));
+        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, signedIn));
+        return cut.FindAll("ul.items a").Select(a => a.GetAttribute("href")!).ToList();
+    }
+
+    [Theory]
+    [InlineData(11 * 3600 + 59 * 60, true, false)]
+    [InlineData(12 * 3600, true, true)]
+    [InlineData(12 * 3600, false, false)]  // signed out: no entry whatever the service says
+    public void TheMenuEntryIsRightOfHelpAtTheThresholdForASignedInPlayer(long seconds, bool signedIn, bool entry)
+    {
+        var items = Items(new(12, seconds, [new("btc", Btc)]), signedIn);
+
+        Assert.Equal(entry, items.Contains("/donate"));
+        if (entry) Assert.Equal(["/help", "/donate"], items.Skip(items.IndexOf("/help")));
+        else Assert.Equal("/help", items[^1]);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]   // the threshold is off
+    [InlineData(12, 0)]  // no way is set
+    public void TheMenuHasNoEntryWhenTheThresholdIsOffOrNoWayIsSet(int minHours, int ways) =>
+        Assert.DoesNotContain("/donate", Items(new(minHours, 100 * 3600, [.. Enumerable.Range(0, ways).Select(_ => new DonateWay("btc", Btc))]), true));
+
+    // what the page draws: the dark runs of its path, row by row, as the modules of the code (the empty border is not drawn)
+    static bool[][] Drawn(string path)
+    {
+        var runs = Regex.Matches(path, @"M(\d+) (\d+)h(\d+)v1h-\3z").Select(m => (X: int.Parse(m.Groups[1].Value) - Qr.Quiet, Y: int.Parse(m.Groups[2].Value) - Qr.Quiet, N: int.Parse(m.Groups[3].Value))).ToList();
+        var size = Qr.Modules(Btc).Length;
+        var grid = Enumerable.Range(0, size).Select(_ => new bool[size]).ToArray();
+        foreach (var (x, y, n) in runs) for (var i = 0; i < n; i++) grid[y][x + i] = true;
+        return grid;
+    }
+}
