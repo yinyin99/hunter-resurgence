@@ -59,6 +59,36 @@ public class LauncherLogTests
     }
 
     [Fact]
+    public void AFailedRebuildAfterADisplayChangeIsHandledAndLoggedAsAWarning()
+    {
+        // the real method still exists under this name in the shipped WebView2 SDK, else the filter would silently stop matching
+        Assert.NotNull(typeof(Microsoft.Web.WebView2.Wpf.WebView2CompositionControl).Assembly.GetType("Microsoft.Web.WebView2.Wpf.GraphicsItemD3DImage")
+            ?.GetMethod("RecoverAfterDisplayChange", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic));
+        using var temp = new TempDir("resurgence-test-");
+        var log = new LauncherLog(Path.Combine(temp.Path, "launcher.log"));
+        var handled = new List<bool>();
+        var ui = new Thread(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            using var watch = log.WatchUi(dispatcher);
+            dispatcher.UnhandledException += (_, e) => { handled.Add(e.Handled); e.Handled = true; };
+            dispatcher.BeginInvoke(new Action(Microsoft.Web.WebView2.Wpf.GraphicsItemD3DImage.RecoverAfterDisplayChange));
+            dispatcher.BeginInvoke(new Action(() => Boom("other failure")));
+            dispatcher.BeginInvoke(new Action(dispatcher.InvokeShutdown));
+            Dispatcher.Run();
+        });
+        ui.SetApartmentState(ApartmentState.STA);
+        ui.Start();
+        ui.Join();
+
+        Assert.Equal([true, false], handled); // only the display change's failure
+        var text = File.ReadAllText(log.FilePath);
+        Assert.Contains("Warning WebView2 could not rebuild its drawing after a display change", text);
+        Assert.Contains("Error Unhandled exception on the UI thread", text);
+        Assert.Contains("other failure", text);
+    }
+
+    [Fact]
     public void OnlyTheLaunchersOwnClassesLogAndANewFileStartsWhenOneIsFull()
     {
         using var temp = new TempDir("resurgence-test-");
