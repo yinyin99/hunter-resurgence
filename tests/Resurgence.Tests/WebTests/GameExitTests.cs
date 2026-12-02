@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Resurgence.Services;
@@ -29,23 +30,32 @@ public sealed class GameExitTests : UiContext
 
     static GameExit Early(string? cause) => new(1, 4, "steam", true, cause);
 
-    // #1171: from the start until the game has closed the page's animations stop (html.game-running, theme.css), also when the game never appeared
+    // #1171: from the start until the game has closed the page's animations stop (html.game-running, theme.css), also when the game never appeared; the launcher's root keeps the class
+    // in step, so a layout without a dialog host (the sign-in pages) between the start and the exit leaves no stale class behind
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ThePageStopsItsAnimationsWhileTheStartedGameRuns(bool appeared)
+    public void ThePageStopsItsAnimationsWhileTheStartedGameRunsWhateverTheLayout(bool appeared)
     {
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
         var modal = Services.GetRequiredService<ModalService>();
-        var host = Render<ModalHost>();
+        var nav = Services.GetRequiredService<NavigationManager>();
+        nav.NavigateTo("/help");
+        var root = Render<Resurgence.Launcher.Routes>();
         bool[] Calls() => [.. shell.Invocations["gameRunning"].Select(i => (bool)i.Arguments.Single()!)];
+        // the root renders nothing when it sets the class: wait for the call itself, not for a render
+        void Await(bool[] calls) => Assert.True(SpinWait.SpinUntil(() => Calls().SequenceEqual(calls), TimeSpan.FromSeconds(5)), string.Join(",", Calls()));
         var exit = new TaskCompletionSource<GameExit?>();
         modal.GameStarted(exit.Task, tutorial: true);
-        host.WaitForAssertion(() => Assert.Equal([true], Calls()));
-        Assert.True(modal.GameRunning);
+        Await([true]);
+        nav.NavigateTo("/signin/done");
+        root.WaitForAssertion(() => Assert.NotEmpty(root.FindAll(".si")));
         exit.SetResult(appeared ? new GameExit(0, 1800, "steam", false, null) : null);
-        host.WaitForAssertion(() => Assert.Equal([true, false], Calls()));
+        Await([true, false]);
         Assert.False(modal.GameRunning);
+        nav.NavigateTo("/help");
+        root.WaitForAssertion(() => Assert.Empty(root.FindAll(".si")));
+        Assert.Equal([true, false], Calls());
     }
 
     [Fact]

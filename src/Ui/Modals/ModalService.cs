@@ -157,7 +157,7 @@ public sealed class ModalService
     /// <param name="tutorial">A tutorial's start: watched for the direct connection's mark and the failure dialogs, but a normal exit opens nothing, as before.</param>
     public void GameStarted(ILauncherBridge bridge, bool tutorial = false) => GameStarted(bridge.WhenGameExitsAsync(), tutorial);
 
-    /// <summary>True from a start until its game has closed (the watch of the latest start has ended): the page stops its endless animations meanwhile (<see cref="ModalHost"/>, #1171). Raises <see cref="Changed"/>.</summary>
+    /// <summary>True from a start until its game has closed (the watch of the latest start has ended): the page stops its endless animations meanwhile (the launcher's <c>Routes</c>, #1171). Raises <see cref="Changed"/>.</summary>
     public bool GameRunning { get; private set; }
 
     /// <summary><see cref="GameStarted(ILauncherBridge, bool)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>
