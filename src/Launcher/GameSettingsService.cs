@@ -11,7 +11,7 @@ namespace Resurgence.Launcher;
 /// </summary>
 public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null) : IGameSettingsService
 {
-    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, false, false);
+    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, false, false, true);
 
     /// <summary>The graphics files the game may start with, the one of <c>/steam</c> first.</summary>
     IEnumerable<string> GraphicsPaths(bool withSteam) => settings.StartGraphicsFiles(withSteam ? plannedMode?.Invoke() : "nosteam").Select(f => Path.Combine(appData, f));
