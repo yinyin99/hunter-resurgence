@@ -1797,4 +1797,8 @@
   <data name="Donate.Address" xml:space="preserve"><value>Адрес</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR-код адреса {0}</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Поддержать меня на Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Как вы хотите пожертвовать?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Отсканируйте QR-код или скопируйте адрес из своего кошелька.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Пожертвуйте через мою страницу Ko-fi в браузере.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi откроется в новой вкладке, где вы сможете отправить пожертвование.</value></data>
 </root>

@@ -36,20 +36,57 @@ public sealed class DonateTests : UiContext
     string Landed() => "/" + Services.GetRequiredService<NavigationManager>().ToBaseRelativePath(Services.GetRequiredService<NavigationManager>().Uri);
 
     [Fact]
-    public void TheNoticeIsTheFirstThingInBoldAsThreeSeparateStringsBeforeAnyAddress()
+    public void TheNoticeIsTheFirstThingInBoldAsThreeSeparateStringsBeforeAnyChoiceAddressOrButton()
     {
         var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
 
         var page = cut.Find(".donate");
-        Assert.Equal(["H2", "DIV"], page.Children.Select(c => c.TagName));
-        var column = page.Children[1];
-        Assert.Equal("column", column.ClassName);
-        var notice = column.Children[0];  // the first thing under the title
-        Assert.Equal("note", notice.GetAttribute("role"));
+        var notice = page.Children[1];  // the first thing under the title
+        Assert.Equal(("H2", "note"), (page.Children[0].TagName, notice.GetAttribute("role")));
         Assert.Equal([T("Donate.Notice1"), T("Donate.Notice2"), T("Donate.Notice3")], notice.QuerySelectorAll("p > strong").Select(s => s.TextContent));
         Assert.Equal(3, notice.QuerySelectorAll("p").Length);
-        Assert.True(cut.Markup.IndexOf("donate-choose", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
-        Assert.True(cut.Markup.IndexOf("ko-fi.test", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
+        Assert.Equal("donate-way", page.Children[2].Id);  // then the choice of the way
+        cut.Find(".way").Click();
+        Assert.True(cut.Markup.IndexOf("donate-btc", StringComparison.Ordinal) > cut.Markup.IndexOf(T("Donate.Notice3"), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WithTwoWaysSetThePageAsksFirstAndShowsNothingUntilTheChoice()
+    {
+        var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
+
+        // two equal options, the crypto one first; no address, QR code or Ko-fi button yet
+        Assert.Equal([T("Donate.Crypto") + T("Donate.CryptoHint"), "Ko-fi" + T("Donate.KofiHint")], cut.FindAll(".ways .way").Select(w => w.TextContent));
+        Assert.Equal(["false", "false"], cut.FindAll(".way").Select(w => w.GetAttribute("aria-pressed")));
+        Assert.Empty(cut.FindAll(".panel, .qr, .address, a.btn"));
+
+        cut.FindAll(".way")[1].Click();  // Ko-fi: its line and its button, no coin
+        Assert.Equal(["false", "true"], cut.FindAll(".way").Select(w => w.GetAttribute("aria-pressed")));
+        Assert.Equal(T("Donate.KofiText"), cut.Find(".panel.kofi p").TextContent);
+        Assert.Equal("https://ko-fi.test/a", cut.Find(".panel.kofi a.btn").GetAttribute("href"));
+        Assert.Empty(cut.FindAll(".qr, .address, .choice"));
+
+        cut.FindAll(".way")[0].Click();  // crypto: the coins, no Ko-fi button
+        Assert.NotEmpty(cut.FindAll(".choice .seg"));
+        Assert.Empty(cut.FindAll("a.btn, .panel.kofi"));
+    }
+
+    [Fact]
+    public void OneWaySetIsShownDirectlyWithoutTheChoice()
+    {
+        var crypto = Page(Open(new DonateWay("btc", Btc)));
+        Assert.Empty(crypto.FindAll(".ways"));
+        Assert.Equal("donate-btc", Assert.Single(crypto.FindAll("div.coin")).Id);
+        Assert.Empty(crypto.FindAll("a.btn"));
+    }
+
+    [Fact]
+    public void OnlyKofiSetIsShownDirectlyToo()
+    {
+        var cut = Page(Open(new DonateWay("kofi", "https://ko-fi.test/a")));
+
+        Assert.Empty(cut.FindAll(".ways, .choice, .qr"));
+        Assert.Equal("https://ko-fi.test/a", cut.Find(".panel.kofi a.btn").GetAttribute("href"));
     }
 
     [Fact]
@@ -77,13 +114,13 @@ public sealed class DonateTests : UiContext
         Assert.Equal(Qr.Modules(Sol), Drawn(sol.QuerySelector(".qr svg path")!.GetAttribute("d")!));
         Assert.NotEqual(Qr.Modules(Btc), Qr.Modules(Sol));
         Assert.Equal(["false", "true"], cut.FindAll(".choice button").Select(b => b.GetAttribute("aria-pressed")));
-        Assert.Empty(cut.FindAll("a.btn"));  // no Ko-fi link set
     }
 
     [Fact]
     public void AWayThatIsNotSetIsNotOffered()
     {
         var cut = Page(Open(new DonateWay("ltc", Ltc), new DonateWay("kofi", "https://ko-fi.test/a")));
+        cut.FindAll(".way")[0].Click();
 
         Assert.Equal(["Litecoin (LTC)"], cut.FindAll(".choice button").Select(b => b.TextContent));
         Assert.Equal("donate-ltc", Assert.Single(cut.FindAll("div.coin")).Id);
@@ -102,13 +139,14 @@ public sealed class DonateTests : UiContext
     }
 
     [Theory]
-    [InlineData("https://ko-fi.test/a", 1)]
-    [InlineData("javascript:alert(1)", 0)]  // a link opens only when it is a web address
-    public void TheKofiButtonIsALinkOnlyWhenSetAndSecure(string link, int buttons)
+    [InlineData("https://ko-fi.test/a", true)]
+    [InlineData("javascript:alert(1)", false)]  // a link opens only when it is a web address: without one the page has the coin alone
+    public void TheKofiWayExistsOnlyForASecureLink(string link, bool offered)
     {
         var cut = Page(Open(new DonateWay("ltc", Ltc), new DonateWay("kofi", link)));
 
-        Assert.Equal(buttons == 1 ? [link] : [], cut.FindAll("a.btn").Select(a => a.GetAttribute("href")));
+        Assert.Equal(offered, cut.FindAll(".ways").Count == 1);
+        if (!offered) Assert.Empty(cut.FindAll("a.btn"));
     }
 
     [Theory]

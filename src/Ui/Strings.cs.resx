@@ -1797,4 +1797,8 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Donate.Address" xml:space="preserve"><value>Adresa</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR kód adresy {0}</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Podpořte mě na Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Jak byste chtěli přispět?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Naskenujte QR kód nebo zkopírujte adresu ze své peněženky.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Přispějte přes mou stránku na Ko-fi v prohlížeči.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se otevře na nové kartě, kde můžete poslat svůj dar.</value></data>
 </root>

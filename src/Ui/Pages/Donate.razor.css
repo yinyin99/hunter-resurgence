@@ -1,34 +1,49 @@
-/* spacing: 4px inside a heading and its caption, 8 to 16px inside a group, 40px between the notice, the coins and the Ko-fi button */
-.column { max-width: 46rem; }
-h3 { margin: 0 0 12px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
+/* spacing: 4px inside a heading and its caption, 8 to 16px inside a group, 32 to 40px between the notice, the choice and what it opens; the page uses its whole width and stacks when narrow */
+h3 { margin: 0 0 16px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
 h4 { margin: 0; color: #fff; font-size: var(--fs-h4); line-height: 24px; font-weight: 400; }
 p { margin: 0; }
+.notice + h3, .notice + .panel { margin-block-start: 40px; }
 
-/* the notice: the site's orange on the dark page with a matching leading border, so nobody misses it; the lines keep a readable measure */
-.notice { display: grid; gap: 8px; padding: 16px 20px; border-inline-start: 4px solid var(--accent); border-start-end-radius: var(--r-2); border-end-end-radius: var(--r-2); background: var(--surface-2); color: var(--accent); }
+/* the notice: the site's orange on the dark page with a matching leading border, so nobody misses it; the three sentences sit side by side, each in a readable measure, and stack when narrow */
+.notice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 32px; padding: 20px 24px; border-inline-start: 4px solid var(--accent); border-start-end-radius: var(--r-2); border-end-end-radius: var(--r-2); background: var(--surface-2); color: var(--accent); }
 /* the bundled Roboto has no bold: the browser thickens the 500, so the letters get a little room */
 .notice p { font-size: 16px; line-height: 24px; letter-spacing: .02em; }
 
-.crypto, .kofi { margin-block-start: 40px; }
+/* the first choice: two equal large options side by side, stacked when narrow; the chosen one is the lighter one, orange stays for the notice and the Ko-fi button */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.way { display: grid; align-content: center; gap: 4px; min-height: 96px; padding: 20px 24px; border: 1px solid var(--line-3); border-radius: var(--r-3); background: var(--surface-3); color: var(--text-2); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.way:hover { background: var(--surface-4); border-color: var(--text-4); }
+.way[aria-pressed="true"] { background: var(--surface-5); border-color: var(--text-1); cursor: default; }
+.way .name { color: #fff; font-size: var(--fs-h3); line-height: 32px; }
+.way .hint { color: var(--text-3); font-size: 14px; line-height: 20px; }
+.ways + .panel { margin-block-start: 24px; }
 
-/* the coin chooser: a segmented control on the site's chip surface; the chosen coin is the lighter segment, orange stays for the notice and the one button */
-.choice { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-block-end: 12px; padding: 3px; border: 1px solid var(--line-3); border-radius: var(--r-3); background: var(--surface-3); }
-.seg { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--text-3); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+.panel { box-sizing: border-box; padding: 24px; border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--surface-2); }
+
+/* the crypto panel: the coins that are set as a list on the leading side, the chosen coin's card filling the rest */
+.layout { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+.choice { display: grid; flex: 0 0 220px; gap: 4px; padding: 3px; border: 1px solid var(--line-3); border-radius: var(--r-3); background: var(--surface-3); }
+.seg { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-2); background: transparent; color: var(--text-3); font: inherit; font-size: 15px; line-height: 20px; text-align: start; cursor: pointer; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
 .seg:hover { color: #fff; background: var(--tint-2); }
 .seg[aria-pressed="true"] { background: var(--surface-7); color: #fff; cursor: default; }
+@media (max-width: 720px) {
+    .choice { flex: 1 1 100%; grid-auto-flow: column; grid-auto-columns: 1fr; }
+    .seg { text-align: center; padding: 0 8px; }
+}
 
-/* the chosen coin: its name and network over the code and the address, which sit side by side and stack when the card is narrow */
-.coin { display: grid; gap: 16px; box-sizing: border-box; padding: 20px 24px 24px; border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--surface-2); }
+.coin { display: grid; flex: 1 1 420px; min-width: 0; gap: 20px; }
 .coin header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
 .network, .address-label { color: var(--text-3); font-size: 13px; line-height: 16px; }
-.body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 24px; }
-.qr { flex: none; width: 176px; max-width: 100%; border-radius: var(--r-2); overflow: hidden; line-height: 0; }
+.body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 32px; }
+.qr { flex: none; width: 208px; max-width: 100%; border-radius: var(--r-2); overflow: hidden; line-height: 0; }
 .qr ::deep svg { display: block; width: 100%; height: auto; }
-.details { display: grid; flex: 1 1 240px; min-width: 0; gap: 16px; align-content: start; }
+.details { display: grid; flex: 1 1 260px; min-width: 0; gap: 16px; align-content: start; }
 .addr { display: grid; gap: 4px; }
 /* the Copy button is as wide as its label, under the address */
 .details ::deep .copy { justify-items: start; }
 /* an address is letters and digits read left to right whatever the page's direction; it breaks anywhere rather than overflow */
-.address { color: #fff; font: 500 16px/24px var(--font-body); letter-spacing: .02em; overflow-wrap: anywhere; unicode-bidi: isolate; user-select: all; }
+.address { color: #fff; font: 500 18px/28px var(--font-body); letter-spacing: .02em; overflow-wrap: anywhere; unicode-bidi: isolate; user-select: all; }
 
-.kofi { display: flex; }
+/* the Ko-fi panel: its line and the button, side by side while there is room */
+.kofi-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.kofi-row p { flex: 1 1 320px; max-width: 60ch; color: var(--text-2); font-size: 16px; line-height: 24px; }

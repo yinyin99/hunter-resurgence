@@ -1797,4 +1797,8 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Donate.Address" xml:space="preserve"><value>Adresse</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR-kode for {0}-adressen</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Støt mig på Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Hvordan vil du donere?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan en QR-kode eller kopiér en adresse fra din tegnebog.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Giv via min Ko-fi-side i din browser.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi åbner i en ny fane, hvor du kan sende din gave.</value></data>
 </root>

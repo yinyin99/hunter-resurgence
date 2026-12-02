@@ -1797,4 +1797,8 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Donate.Address" xml:space="preserve"><value>Address</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR code of the {0} address</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Support me on Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>How would you like to donate?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan a QR code or copy an address from your wallet.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Give through my Ko-fi page, in your browser.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi opens in a new tab, where you can send your gift.</value></data>
 </root>

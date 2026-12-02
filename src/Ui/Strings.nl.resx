@@ -1797,4 +1797,8 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Donate.Address" xml:space="preserve"><value>Adres</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR-code van het {0}-adres</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Steun mij op Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Hoe wil je doneren?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan een QR-code of kopieer een adres uit je wallet.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Geef via mijn Ko-fi-pagina, in je browser.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi opent in een nieuw tabblad, waar je je gift kunt versturen.</value></data>
 </root>

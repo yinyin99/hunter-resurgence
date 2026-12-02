@@ -1797,4 +1797,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Donate.Address" xml:space="preserve"><value>Adress</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>QR-kod för {0}-adressen</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Stöd mig på Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Hur vill du donera?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Skanna en QR-kod eller kopiera en adress från din plånbok.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Ge via min Ko-fi-sida i webbläsaren.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öppnas i en ny flik där du kan skicka din gåva.</value></data>
 </root>

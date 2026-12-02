@@ -9,20 +9,32 @@
 {
     <div class="page-min donate">
         <h2 class="page-title">@L["Donate.Title"]</h2>
-        @* one column for everything below the title, so the notice, the card and the button share their edges *@
-        <div class="column">
-            @* first, before any address or button: the three sentences are separate strings, the whole notice is bold *@
-            <div class="notice" role="note">
-                <p><strong>@L["Donate.Notice1"]</strong></p>
-                <p><strong>@L["Donate.Notice2"]</strong></p>
-                <p><strong>@L["Donate.Notice3"]</strong></p>
+        @* first, before any address or button: the three sentences are separate strings, the whole notice is bold; side by side while the page is wide, stacked when it is narrow *@
+        <div class="notice" role="note">
+            <p><strong>@L["Donate.Notice1"]</strong></p>
+            <p><strong>@L["Donate.Notice2"]</strong></p>
+            <p><strong>@L["Donate.Notice3"]</strong></p>
+        </div>
+        @* the first choice, between the ways that are set; one way is shown directly *@
+        @if (choosing)
+        {
+            <h3 id="donate-way">@L["Donate.ChooseWay"]</h3>
+            <div class="ways" role="group" aria-labelledby="donate-way">
+                <button type="button" class="way" aria-pressed="@(way == "crypto" ? "true" : "false")" @onclick='() => selectedWay = "crypto"'>
+                    <span class="name">@L["Donate.Crypto"]</span><span class="hint">@L["Donate.CryptoHint"]</span>
+                </button>
+                <button type="button" class="way" aria-pressed="@(way == "kofi" ? "true" : "false")" @onclick='() => selectedWay = "kofi"'>
+                    <span class="name">Ko-fi</span><span class="hint">@L["Donate.KofiHint"]</span>
+                </button>
             </div>
-            @if (coins.Count > 0)
-            {
-                <section class="crypto" aria-labelledby="donate-choose">
-                    <h3 id="donate-choose">@L["Donate.Crypto"]</h3>
-                    @* the player picks a coin; only that one's name, network, address and QR code show, so one code is on screen at a time *@
-                    <div class="choice" role="group" aria-labelledby="donate-choose">
+        }
+        @if (way == "crypto")
+        {
+            <section class="panel crypto" aria-label="@L["Donate.Crypto"]">
+                @if (!choosing) { <h3>@L["Donate.Crypto"]</h3> }
+                <div class="layout">
+                    @* the coins that are set: a list beside the card while the page is wide, a row above it when narrow *@
+                    <div class="choice" role="group" aria-label="@L["Donate.Crypto"]">
                         @foreach (var (coin, _) in coins)
                         {
                             <button type="button" class="seg" aria-pressed="@(coin.Id == shown.Coin.Id ? "true" : "false")" @onclick="() => selected = coin.Id">@coin.Name (@coin.Id.ToUpperInvariant())</button>
@@ -44,13 +56,19 @@
                             </div>
                         </div>
                     </div>
-                </section>
-            }
-            @if (kofi is not null)
-            {
-                <p class="kofi"><a class="btn btn-primary btn-large" href="@kofi" target="_blank" rel="noopener">@L["Donate.Kofi"]</a></p>
-            }
-        </div>
+                </div>
+            </section>
+        }
+        else if (way == "kofi")
+        {
+            <section class="panel kofi" aria-label="Ko-fi">
+                @if (!choosing) { <h3>Ko-fi</h3> }
+                <div class="kofi-row">
+                    <p>@L["Donate.KofiText"]</p>
+                    <a class="btn btn-primary btn-large" href="@kofi" target="_blank" rel="noopener">@L["Donate.Kofi"]</a>
+                </div>
+            </section>
+        }
     </div>
 }
 
@@ -65,7 +83,13 @@
     Donation? donation;
     IReadOnlyList<(Coin Coin, DonateWay Way)> coins = [];
     string? kofi;
-    string? selected;
+    string? selected, selectedWay;
+
+    /// <summary>More than one way is set: the page asks first which one the player wants.</summary>
+    bool choosing => coins.Count > 0 && kofi is not null;
+
+    /// <summary>The way that shows: the only one set, else the one chosen (none before the first choice).</summary>
+    string? way => choosing ? selectedWay : coins.Count > 0 ? "crypto" : kofi is not null ? "kofi" : null;
 
     /// <summary>The coin the player chose, the first one set until a click.</summary>
     (Coin Coin, DonateWay Way) shown => coins.FirstOrDefault(c => c.Coin.Id == selected) is { Way: not null } chosen ? chosen : coins[0];

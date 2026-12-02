@@ -1797,4 +1797,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Donate.Address" xml:space="preserve"><value>Endereço</value></data>
   <data name="Donate.Qr" xml:space="preserve"><value>Código QR do endereço {0}</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Apoie-me no Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Como quer doar?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Leia um código QR ou copie um endereço da sua carteira.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Doe através da minha página do Ko-fi, no navegador.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>O Ko-fi abre num novo separador, onde pode enviar o seu donativo.</value></data>
 </root>
