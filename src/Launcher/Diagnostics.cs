@@ -83,7 +83,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
     /// <summary>Only the user-name half of <see cref="Scrub(string)"/>, for a text that is no free text: a stack trace the runtime wrote (<see cref="LauncherLog"/>), whose frames name code (a method with a Token parameter must stay) and paths.</summary>
     internal static string ScrubNames(string text) => string.Join('\n', text.Split('\n').Select(l => Names(l, Own)));
 
-    /// <summary>Builds the zip; never throws for what it reads. ponytail: a zip over <see cref="Limit"/> is rebuilt with the next newest crash dump (it cannot be cut, only compressed), then without one, then with each file cut to a quarter, until it fits.</summary>
+    /// <summary>Builds the zip; never throws for what it reads. ponytail: a zip over <see cref="Limit"/> is rebuilt with each file cut to a quarter (the dump cannot be cut, only compressed), until it fits; when even the shortest logs do not fit with the newest crash dump, with the next one, then without one.</summary>
     public ProblemReport Build(string trigger)
     {
         var missing = new List<string>();
@@ -96,47 +96,54 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         var run = JsonSerializer.Serialize(history, RunHistory.Json);
         Func<string, string, string> left = (dump, _) => dump; // no game exe, no dumps
         var candidates = exe is null ? [] : Dumps(missing, exe, history.Count > 0 ? history[^1].Start : null, out left);
-        ProblemReport r;
-        // the newest dump that fits first; one that would push the zip over the limit (it cannot be cut) gives way to the next, then to none
+        // the dump is worth more than long log tails: the logs shrink first, and the dump gives way only when it does not fit with the shortest
+        ProblemReport Fit(string? dump)
+        {
+            for (var cap = LogBytes; ; cap /= 4)
+            {
+                var r = Zip(trigger, cap, new(missing), system, events, run, checks, link, dump);
+                if (r.Bytes <= Limit || cap < 4096 || dump is not null && !r.Files.Contains($"game/{Path.GetFileName(dump)}")) return r;
+            }
+        }
+        // the newest dump first; one that would push the zip over the limit gives way to the next, then to none
         foreach (var dump in candidates)
         {
-            r = Zip(trigger, LogBytes, new(missing), system, events, run, checks, link, dump);
-            var name = $"game/{Path.GetFileName(dump)}";
-            if (!r.Files.Contains(name)) missing.Add(name); // it could not be opened: the next one
+            var r = Fit(dump);
+            if (!r.Files.Contains($"game/{Path.GetFileName(dump)}")) missing.Add(left(dump, "it could not be read")); // the next one
             else if (r.Bytes <= Limit) return r;
             else missing.Add(left(dump, "the report would be over the size limit"));
         }
-        for (var cap = LogBytes; ; cap /= 4)
-            if ((r = Zip(trigger, cap, new(missing), system, events, run, checks, link, null)).Bytes <= Limit || cap < 4096) return r;
+        return Fit(null);
     }
 
     /// <summary>The game exe's crash dumps written after the start of the last run (an older one belongs to another crash; no run, no dump), newest first, at most <see cref="DumpTries"/>; one that is gone is listed in <c>missing</c> and skipped, and so is the dump of a
-    /// browser helper's quit cleanup (<see cref="HelperExit"/>, found by the process id in the dump's name), listed with its fault offset and process id; never throws. <paramref name="left"/> words a dump that is left out later, with the fault offset and process id when known.
-    /// A full-memory <c>.hdmp</c> gives way to a <c>.dmp</c> or <c>.mdmp</c> of the same crash (the same folder).</summary>
+    /// browser helper's quit cleanup (<see cref="HelperExit"/>), found by the process id in the dump's name and the game's Application Error event of this run with that id; never throws. The Windows log is read only when there is a dump to judge.
+    /// <paramref name="left"/> words a dump that is left out, with the fault offset and process id when known. A full-memory <c>.hdmp</c> gives way to a <c>.dmp</c> or <c>.mdmp</c> of the same crash (the same folder).</summary>
     List<string> Dumps(List<string> missing, string exe, DateTimeOffset? since, out Func<string, string, string> left)
     {
-        var fault = new Dictionary<long, string>(); // process id -> fault offset, of the faults that are not a helper's quit
-        var helper = new Dictionary<long, string>();
+        var fault = new Dictionary<int, (string Offset, bool Helper)>(); // process id -> the fault of this run's process
         left = (dump, reason) =>
         {
             var pid = DumpPid(dump);
-            var offset = pid is { } p ? fault.GetValueOrDefault(p) ?? helper.GetValueOrDefault(p) : null;
+            var offset = pid is { } p && fault.TryGetValue(p, out var f) ? f.Offset : null;
             return $"game/{Path.GetFileName(dump)} ({reason}{(offset is null ? "" : $", fault offset {offset}")}{(pid is null ? "" : $", process id {pid}")})";
         };
         if (since is null) return [];
         var self = left;
-        string[] names = [exe, .. OwnExes];
-        foreach (var e in Try(() => (faults ?? ReadFaults)(names).Where(e => e.Id == 1000 && e.Values.Count > 8).ToList(), missing, "crash events") ?? [])
-            if (long.TryParse(e.Values[8]?.TrimStart('0', 'x', 'X'), NumberStyles.HexNumber, null, out var id))
-                (HelperExit(e, names) ? helper : fault)[id] = e.Values[7] ?? "";
         return Try(() =>
         {
+            var listed = (dumps ?? FindDumps)(exe).Where(File.Exists).Where(f => File.GetLastWriteTimeUtc(f) >= since.Value.UtcDateTime).OrderByDescending(File.GetLastWriteTimeUtc).ToList();
+            if (listed.Count == 0) return new List<string>();
+            // Application Error (1000): the exe at 0, the fault offset at 7 and the process id at 8, which the reader gives as a number; newest first, so the first one of an id is the newest. Windows reuses ids: only this exe, since this run
+            string[] names = [exe, .. OwnExes];
+            foreach (var e in Try(() => (faults ?? ReadFaults)(names).Where(e => e.Id == 1000 && e.Values.Count > 8 && string.Equals(e.Values[0], exe, StringComparison.OrdinalIgnoreCase) && e.Time is { } t && t.ToUniversalTime() >= since.Value.UtcDateTime).ToList(), missing, "crash events") ?? [])
+                if (int.TryParse(e.Values[8], NumberStyles.None, CultureInfo.InvariantCulture, out var id)) fault.TryAdd(id, (e.Values[7] ?? "", HelperExit(e, names)));
             var found = new List<string>();
-            foreach (var f in (dumps ?? FindDumps)(exe).Where(File.Exists).Where(f => File.GetLastWriteTimeUtc(f) >= since.Value.UtcDateTime).ToList().OrderByDescending(File.GetLastWriteTimeUtc))
+            foreach (var f in listed)
             {
                 try { _ = new FileInfo(f).Length; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { missing.Add($"game/{Path.GetFileName(f)}"); continue; } // gone since it was listed
-                if (DumpPid(f) is { } p && helper.ContainsKey(p) && !fault.ContainsKey(p)) missing.Add(self(f, "the browser helper's quit, not the crash"));
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { missing.Add(self(f, "it is gone")); continue; } // gone since it was listed
+                if (DumpPid(f) is { } p && fault.TryGetValue(p, out var x) && x.Helper) missing.Add(self(f, "the browser helper's quit, not the crash"));
                 else found.Add(f);
             }
             static bool Heap(string f) => Path.GetExtension(f).Equals(".hdmp", StringComparison.OrdinalIgnoreCase);
@@ -145,7 +152,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
     }
 
     /// <summary>The process id in a dump's name, <c>&lt;exe&gt;.&lt;id&gt;.dmp</c> (WER's report folders name none).</summary>
-    static long? DumpPid(string dump) => Regex.Match(Path.GetFileName(dump), @"\.(\d{1,10})\.dmp$", RegexOptions.IgnoreCase) is { Success: true } m ? long.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : null;
+    static int? DumpPid(string dump) => Regex.Match(Path.GetFileName(dump), @"\.(\d{1,9})\.dmp$", RegexOptions.IgnoreCase) is { Success: true } m ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : null;
 
     /// <summary>Where Windows keeps the dumps of a crashed program: the LocalDumps folder (the default <c>%LOCALAPPDATA%\CrashDumps</c> or the one the registry names, for all programs or for the exe) as <c>&lt;exe&gt;.&lt;id&gt;.dmp</c>, and the
     /// report folders of Windows Error Reporting (<c>ReportArchive</c> and <c>ReportQueue</c>, in <c>ProgramData</c> and the user's profile) named after the exe. A folder that cannot be read is skipped, the others are still read.</summary>

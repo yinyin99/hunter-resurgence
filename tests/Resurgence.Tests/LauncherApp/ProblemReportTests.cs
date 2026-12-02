@@ -552,15 +552,17 @@ public class ProblemReportTests
 
         // no dump, no run, a run that started after the dump, or a probe that fails: no entry and no failure
         Assert.DoesNotContain(Read(Make(temp, g.Install, runs: () => ran, dumps: _ => []).Build("manual").Path).Keys, k => k.EndsWith(".dmp"));
+        // with no dump to judge the Windows log is not read for faults
+        Assert.DoesNotContain("crash events", Make(temp, g.Install, runs: () => ran, dumps: _ => [], faults: _ => throw new InvalidOperationException()).Build("manual").Missing);
         Assert.DoesNotContain(Read(Make(temp, g.Install, dumps: _ => Directory.GetFiles(dumps)).Build("manual").Path).Keys, k => k.EndsWith(".dmp"));
         IReadOnlyList<GameRun> later = [new(DateTimeOffset.UtcNow.AddMinutes(5), TimeSpan.FromSeconds(3), 3, true)];
         Assert.DoesNotContain(Read(Make(temp, g.Install, runs: () => later, dumps: _ => Directory.GetFiles(dumps)).Build("manual").Path).Keys, k => k.EndsWith(".dmp"));
         Assert.Contains("crash dump", Make(temp, g.Install, runs: () => ran, dumps: _ => throw new IOException()).Build("manual").Missing);
     }
 
-    /// <summary>Application Error (1000) as Windows gives its values: module, stamp, code, offset at 3, 5, 6, 7 and the process id in hex at 8.</summary>
-    static Diagnostics.WinEvent Fault(string offset, int pid, string stamp) =>
-        new(null, 1000, "Application Error", $"Faulting application name: client.exe, code c0000005, offset {offset}", ["client.exe", "1.0.0.1", stamp, "client.exe", "1.0.0.1", stamp, "c0000005", offset, $"{0}x{pid:x}"]);
+    /// <summary>Application Error (1000) as the event reader gives its values: the exe at 0, module, stamp, code, offset at 3, 5, 6, 7 and the process id at 8, a number (its text is decimal, the event viewer's XML shows it in hex).</summary>
+    static Diagnostics.WinEvent Fault(string offset, int pid, string stamp, DateTime? time = null, string exe = "client.exe") =>
+        new(time ?? DateTime.Now.AddMinutes(-2), 1000, "Application Error", $"Faulting application name: {exe}, code c0000005, offset {offset}", [exe, "1.0.0.1", stamp, exe, "1.0.0.1", stamp, "c0000005", offset, pid.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
 
     [Fact]
     public void ALargeGameDumpIsKeptCompressedBesideASmallerNewerHelperDumpAndTheReportFitsTheLimit()
@@ -609,11 +611,73 @@ public class ProblemReportTests
         Directory.CreateDirectory(Path.GetDirectoryName(big)!);
         File.WriteAllBytes(big, noise);
 
-        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [big], faults: _ => [Fault("0012abcd", 4444, CleanDlls.ExeStamp.ToString("x8"))]).Build("exitcode");
+        // the newest event of the list is the launcher's own fault with the same id: another exe, not this dump's
+        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [big], faults: _ => [Fault("00000001", 4444, "12345678", exe: "resurgence-launcher.exe"), Fault("0012abcd", 4444, CleanDlls.ExeStamp.ToString("x8"))]).Build("exitcode");
 
         Assert.InRange(report.Bytes, 1, Diagnostics.Limit);
         Assert.DoesNotContain(report.Files, f => f.EndsWith(".dmp"));
         Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.4444.dmp") && m.Contains("size limit") && m.Contains("fault offset 0012abcd") && m.Contains("process id 4444"));
+    }
+
+    [Fact]
+    public void AReusedProcessIdOfAnEarlierRunDoesNotHideTheHelperOrGiveTheGameAnotherOffset()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        IReadOnlyList<GameRun> ran = [new(DateTimeOffset.UtcNow.AddHours(-1), TimeSpan.FromSeconds(3), 3, true)];
+        var dir = Path.Combine(temp.Path, "dumps");
+        Directory.CreateDirectory(dir);
+        var game = Path.Combine(dir, "client.exe.100.dmp");
+        var helper = Path.Combine(dir, "client.exe.200.dmp");
+        Files.Write(game, "game dump");
+        Files.Write(helper, "helper dump");
+        File.SetLastWriteTimeUtc(game, DateTime.UtcNow.AddMinutes(-2));
+        File.SetLastWriteTimeUtc(helper, DateTime.UtcNow.AddMinutes(-2).AddSeconds(1));
+        var stamp = CleanDlls.ExeStamp.ToString("x8");
+        var yesterday = DateTime.Now.AddDays(-1);
+        // newest first: this run's helper quit, then yesterday's real crash of the game that had the same id 200, and a fault of the launcher with the game's id
+        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [helper, game], faults: _ => [Fault("00005c5a", 200, stamp), Fault("0012abcd", 100, stamp, exe: "resurgence-launcher.exe"), Fault("0099aaaa", 200, stamp, yesterday), Fault("0012abcd", 100, stamp)]).Build("exitcode");
+
+        Assert.Equal("game dump", Read(report.Path)["game/client.exe.100.dmp"]);
+        Assert.DoesNotContain("game/client.exe.200.dmp", report.Files);
+        Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.200.dmp") && m.Contains("fault offset 00005c5a") && m.Contains("process id 200"));
+    }
+
+    [Fact]
+    public void TheLogsAreCutBeforeTheCrashDumpIsGivenUp()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        IReadOnlyList<GameRun> ran = [new(DateTimeOffset.UtcNow.AddHours(-1), TimeSpan.FromSeconds(3), 3, true)];
+        // two logs of 2 MiB of text that deflates to about three quarters, and a 30 MiB dump of about 3 MiB: each fits the limit alone, not together
+        var rnd = new Random(5);
+        const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        foreach (var log in new[] { "debug.log", "console.log" })
+            File.WriteAllText(Path.Combine(g.Folder, log), string.Concat(Enumerable.Range(0, 2 * 1024 * 1024 / 64).Select(_ => new string(Enumerable.Range(0, 63).Select(_ => Alphabet[rnd.Next(Alphabet.Length)]).ToArray()) + "\n")));
+        var memory = new byte[30 << 20];
+        var data = new byte[400];
+        for (var at = 0; at < memory.Length; at += 4096) { rnd.NextBytes(data); data.CopyTo(memory, at); }
+        var dump = Path.Combine(temp.Path, "dumps", "client.exe.100.dmp");
+        Directory.CreateDirectory(Path.GetDirectoryName(dump)!);
+        File.WriteAllBytes(dump, memory);
+        long deflated;
+        using (var counted = new MemoryStream())
+        {
+            using (var d = new DeflateStream(counted, CompressionLevel.Optimal, true)) d.Write(memory);
+            deflated = counted.Length;
+        }
+        var logsOnly = Make(temp, g.Install, runs: () => ran, dumps: _ => []).Build("exitcode");
+        Assert.InRange(logsOnly.Bytes, 1, Diagnostics.Limit);
+        Assert.InRange(deflated, 1, Diagnostics.Limit);
+        Assert.True(logsOnly.Bytes + deflated > Diagnostics.Limit); // the precondition: with whole logs the dump does not fit
+
+        var report = Make(temp, g.Install, runs: () => ran, dumps: _ => [dump]).Build("exitcode");
+
+        Assert.InRange(report.Bytes, 1, Diagnostics.Limit);
+        Assert.Contains("game/client.exe.100.dmp", report.Files);
+        Assert.DoesNotContain(report.Missing, m => m.Contains(".dmp"));
+        using var zip = ZipFile.OpenRead(report.Path);
+        Assert.True(zip.GetEntry("game/debug.log")!.Length < 2 * 1024 * 1024); // the log tail is shorter than the 2 MiB of the file
     }
 
     [Fact]
@@ -665,10 +729,12 @@ public class ProblemReportTests
         IEnumerable<string> Listing(string _) { yield return gone; yield return locked; yield return Path.Combine(dir, "client.exe.1.dmp"); File.Delete(gone); }
         using (new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) // listed and measured, but cannot be read
         {
-            var report = Make(temp, g.Install, runs: () => ran, dumps: Listing).Build("exitcode");
+            var report = Make(temp, g.Install, runs: () => ran, dumps: Listing, faults: _ => [Fault("0012abcd", 2, "12345678"), Fault("0012abce", 3, "12345678")]).Build("exitcode");
             Assert.Equal("third", Read(report.Path)["game/client.exe.1.dmp"]);
-            Assert.Contains("game/client.exe.3.dmp", report.Missing);
-            Assert.Contains("game/client.exe.2.dmp", report.Missing);
+            Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.3.dmp") && m.Contains("process id 3"));
+            // a locked dump is listed with what the Windows log says of its crash, in the report as well
+            Assert.Contains(report.Missing, m => m.StartsWith("game/client.exe.2.dmp") && m.Contains("fault offset 0012abcd") && m.Contains("process id 2"));
+            Assert.Contains("client.exe.2.dmp (it could not be read, fault offset 0012abcd, process id 2)", Read(report.Path)["report.json"]);
         }
     }
 
