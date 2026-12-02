@@ -262,13 +262,15 @@ public class LauncherBridgeTests
         public readonly List<ProcessStartInfo> Started = [];
         public readonly GooseCallTests.Lines Log = new();
         public readonly string Exe;
+        /// <summary>The bridge's Steam wait: short, so a test whose Steam never signs in ends quickly; a test that waits for a sign-in sets it long (the wait is timed).</summary>
+        public TimeSpan SteamWait = TimeSpan.FromMilliseconds(50);
         public Start() { Exe = Path.Combine(dir, "client.exe"); File.WriteAllText(Exe, ""); }
         public void Dispose() => Directory.Delete(dir, true);
 
         /// <param name="exits">The exit code each start ends with (null: the client keeps running), in the order of the starts.</param>
         public LauncherBridge Bridge(SteamProbes steam, params int?[] exits) => new(() => new(dir, Exe), Rest, _ => false,
             i => { Started.Add(i); var code = exits.Length >= Started.Count ? exits[Started.Count - 1] : null; return new GameProcess(() => false, () => code); },
-            steam, "123", poll: TimeSpan.FromMilliseconds(1), steamWait: TimeSpan.FromMilliseconds(50), quitWithin: TimeSpan.FromMilliseconds(20), log: Log);
+            steam, "123", poll: TimeSpan.FromMilliseconds(1), steamWait: SteamWait, quitWithin: TimeSpan.FromMilliseconds(20), log: Log);
 
         public string[] Modes => [.. Started.Select(i => i.Arguments.EndsWith(" /steam") ? "steam" : "nosteam")];
     }
@@ -319,7 +321,7 @@ public class LauncherBridgeTests
     [Fact]
     public void SteamSignedOutIsStartedAndWaitedForAndTheGameStartsWithItWhenItSignsIn()
     {
-        using var s = new Start();
+        using var s = new Start { SteamWait = TimeSpan.FromMinutes(5) }; // ends at the 5th look, not by the wait
         var (looks, started, waiting) = (0, 0, new List<bool>());
         LauncherBridge? b = null;
         b = s.Bridge(new(() => true, () => ++looks > 4, () => { started++; return true; }));
