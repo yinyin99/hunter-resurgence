@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Bună! Porniți jocul din Steam, dar nu am putut verifica dacă aveți un cont. Alegeți una dintre variantele de mai jos:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Conectați-vă mai jos pentru a asocia contul cu Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Asociați un cont existent cu Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Înregistrați un cont nou</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Înregistrați un cont Hunter Resurgence nou</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- sau -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Adresă de e-mail</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continuați</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>În joc</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Cât timp imaginea dvs. este selectată, capul folosit de joc este marcat cu „În joc”. Pentru a-l schimba, alegeți un avatar din listă, apoi alegeți din nou imaginea dvs.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bun venit în Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Felicitări, {0}, noul dvs. cont a fost creat!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Felicitări, {0}, noul dvs. cont Hunter Resurgence a fost creat!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Dacă ați descărcat și instalat deja launcherul și clientul jocului, sunteți gata să începeți să jucați! Dacă sunteți nou în joc, vă recomandăm să parcurgeți tutorialele înainte de prima vânătoare adevărată. Tutorialele vă vor învăța tot ce trebuie să știți pentru a vă descurca singur în Rezervația de vânătoare Evergreen. Începeți mai jos.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Aveți un cod retail?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Dacă ați cumpărat o versiune retail a jocului, {0}faceți clic aici{1} pentru a vă activa codul retail.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Recrutați un prieten</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Cum recrutați un prieten</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Trimiteți o invitație</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Faceți clic pe butonul de mai jos pentru a obține linkul dvs. de recomandare și trimiteți-l unui prieten pe care doriți să-l invitați să joace.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Faceți clic pe butonul de mai jos pentru a obține linkul dvs. de recomandare și trimiteți-l unui prieten pe care doriți să-l invitați în Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Jucați împreună</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Când prietenul dvs. își înregistrează un cont {0}folosind linkul dvs.{1}, primește 200 em$, un telemetru 5x30mm, un chemător de elan și un neutralizator de miros!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Primiți recompense</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Utilizator</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>S-a alăturat</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Recompensă</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Acesta este linkul dvs. de recomandare; copiați-l și trimiteți-l oricui doriți să invitați:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Acesta este linkul dvs. de recomandare; copiați-l și trimiteți-l oricui doriți să invitați în Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profilul lui {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Ranguri</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Realizări</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Învățați elementele de bază ale jocului. Parcurgeți și {0}tutorialele jucabile{1} înainte de prima vânătoare în Rezervația de vânătoare Evergreen!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>De {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Site-uri comunitare locale</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Comunitatea este vibrantă, iar mulți dintre jucătorii noștri se întâlnesc în comunități locale, alături de jucători din regiunea lor! Descoperiți aceste site-uri locale ale fanilor!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Jocul are o comunitate vibrantă, iar mulți dintre jucătorii noștri se întâlnesc în comunități locale, alături de jucători din regiunea lor! Descoperiți aceste site-uri locale ale fanilor!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>CUPRINS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Servicii pentru misiunile zilnice</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reluare serie</value></data>

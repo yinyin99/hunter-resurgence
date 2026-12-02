@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du starter spillet fra Steam, men vi kunne ikke se, om du har en konto. Vælg en nedenfor:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log ind nedenfor for at knytte din konto til Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Tilknyt eksisterende konto til Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Opret en ny konto</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Opret en ny Hunter Resurgence-konto</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- eller -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailadresse</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Fortsæt</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>I spillet</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Når dit billede er valgt, er det hoved, spillet bruger, markeret „I spillet“. Vil du ændre det, så vælg en avatar fra listen og vælg derefter dit billede igen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Velkommen til Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Tillykke, {0}! Din splinternye konto er oprettet!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Tillykke, {0}! Din splinternye Hunter Resurgence-konto er oprettet!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Hvis du allerede har downloadet og installeret spillets launcher og klient, er du klar til at spille! Er du ny i spillet, anbefaler vi, at du gennemfører selvstudierne, før du går på din første rigtige jagt. Selvstudierne lærer dig alt, hvad du har brug for at vide for at klare dig selv i Evergreen Hunting Reserve. Kom i gang nedenfor.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Har du en detailkode?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Hvis du har købt en detailversion af spillet, skal du {0}klikke her{1} for at aktivere din detailkode.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Rekrutter en ven</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Sådan rekrutterer du en ven</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Send en invitation</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik på knappen nedenfor for at få dit henvisningslink, og send det til en ven, du vil invitere til at spille.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik på knappen nedenfor for at få dit henvisningslink, og send det til en ven, du vil invitere til Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Spil sammen</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Når din ven opretter en konto {0}via dit link{1}, får vedkommende 200 em$, en 5x30 mm afstandsmåler, et elgkald og en lugtfjerner!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Bliv belønnet</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Bruger</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Tilmeldt</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Belønning</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Dette er dit henvisningslink. Kopiér det, og send det til alle, du vil invitere:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Dette er dit henvisningslink. Kopiér det, og send det til alle, du vil invitere til Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rang</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Milepæle</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Lær det grundlæggende om at spille. Sørg også for at gennemføre de {0}spilbare selvstudier{1}, før du går på din første jagt i Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Af {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokale fællesskabssider</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Fællesskabet er livligt, og mange af vores spillere holder til i lokale fællesskaber med spillere fra deres område! Tjek disse lokale fansider!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Spillet har et livligt fællesskab, og mange af vores spillere holder til i lokale fællesskaber med spillere fra deres område! Tjek disse lokale fansider!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDEKS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Tjenester til daglige missioner</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Genoptag serie</value></data>

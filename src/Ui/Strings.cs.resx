@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Dobrý den. Spouštíte hru ze Steamu, ale nepodařilo se nám zjistit, zda máte účet. Vyberte prosím jednu z možností níže:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Přihlaste se níže a propojte svůj účet se Steamem.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Propojit existující účet se Steamem</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Zaregistrovat nový účet</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Zaregistrovat nový účet Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>– nebo –</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailová adresa</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Pokračovat</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Ve hře</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokud je vybrán váš obrázek, je hlava, kterou hra používá, označena „Ve hře“. Chcete-li ji změnit, vyberte avatar ze seznamu a poté znovu vyberte svůj obrázek.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Vítejte v Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulujeme, {0}, váš zbrusu nový účet byl vytvořen!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulujeme, {0}, váš zbrusu nový účet Hunter Resurgence byl vytvořen!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Pokud už máte stažený a nainstalovaný launcher i klienta hry, můžete začít hrát! Pokud ve hře začínáte, doporučujeme před prvním skutečným lovem projít výukou. Naučí vás vše, co potřebujete k samostatnému lovu v Evergreen Hunting Reserve. Začněte níže.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Máte aktivační kód?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Pokud jste si koupili krabicovou verzi hry, {0}klikněte zde{1} a aktivujte svůj kód.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Naverbujte přítele</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Jak naverbovat přítele</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Pošlete pozvánku</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknutím na tlačítko níže získáte svůj odkaz k doporučení a můžete ho poslat příteli, kterého chcete pozvat do hry.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknutím na tlačítko níže získáte svůj odkaz k doporučení a můžete ho poslat příteli, kterého chcete pozvat do Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Hrajte společně</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Když si váš přítel zaregistruje účet {0}přes váš odkaz{1}, dostane 200 em$, dálkoměr 5x30mm, vábničku na losa a neutralizátor zápachu!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Získejte odměnu</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Uživatel</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Připojeno</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Odměna</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Toto je váš odkaz k doporučení. Zkopírujte ho a pošlete komukoli, koho chcete pozvat do hry:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Toto je váš odkaz k doporučení. Zkopírujte ho a pošlete komukoli, koho chcete pozvat do Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Umístění</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Achievementy</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Naučte se základy hraní hry. Než vyrazíte na svůj první lov v Evergreen Hunting Reserve, nezapomeňte projít i {0}hratelnou výuku{1}!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Autor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Místní komunitní weby</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Komunita je živá a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hra má živou komunitu a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>OBSAH</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Služby denních misí</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Obnovení série</value></data>

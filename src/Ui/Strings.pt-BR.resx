@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Olá. Você está iniciando o jogo pela Steam, mas não conseguimos verificar se você tem uma conta. Escolha uma opção abaixo:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Entre abaixo para vincular sua conta à Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Vincular conta existente à Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Criar uma nova conta</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Criar uma nova conta do Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- ou -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Endereço de e-mail</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continuar</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>No jogo</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Enquanto sua imagem estiver selecionada, a cabeça usada pelo jogo fica marcada com “No jogo”. Para mudá-la, escolha um avatar da lista e depois escolha sua imagem de novo.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Boas-vindas ao Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Parabéns, {0}! Sua nova conta foi criada!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Parabéns, {0}! Sua nova conta do Hunter Resurgence foi criada!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Se você já baixou e instalou o launcher e o cliente do jogo, está tudo pronto para começar a jogar! Se você é novo no jogo, recomendamos fazer os tutoriais antes da sua primeira caçada de verdade. Os tutoriais ensinam tudo o que você precisa saber para se virar sozinho na Evergreen Hunting Reserve. Comece abaixo.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Você tem um código de varejo?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Se você comprou uma versão de varejo do jogo, {0}clique aqui{1} para ativar seu código de varejo.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Convide um Amigo</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Como convidar um amigo</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Envie um convite</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Clique no botão abaixo para obter seu link de indicação e enviá-lo a um amigo que você gostaria de convidar para jogar.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Clique no botão abaixo para obter seu link de indicação e enviá-lo a um amigo que você gostaria de convidar para o Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Joguem juntos</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Quando seu amigo registrar uma conta {0}usando seu link{1}, ele receberá 200 em$, um RangeFinder 5x30mm, um Chamariz de Alce e um Redutor de Cheiro!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Seja recompensado</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Usuário</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Inscrito</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Recompensa</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Este é seu link de indicação. Copie-o e envie a quem você quiser convidar:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Este é seu link de indicação. Copie-o e envie a quem você quiser convidar para o Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Perfil de {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Posições</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Conquistas</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Aprenda o básico de como jogar. Não deixe de fazer também os {0}tutoriais jogáveis{1} antes da sua primeira caçada na Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Por {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Sites de Comunidades Locais</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>A comunidade é vibrante, e muitos dos nossos jogadores se reúnem em comunidades locais com jogadores da sua região! Confira estes sites de fãs locais!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>O jogo tem uma comunidade vibrante, e muitos dos nossos jogadores se reúnem em comunidades locais com jogadores da sua região! Confira estes sites de fãs locais!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>ÍNDICE</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Serviços de Missões Diárias</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Retomar Sequência</value></data>

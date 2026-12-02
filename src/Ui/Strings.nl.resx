@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Bestaand account aan Steam koppelen</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw account registreren</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw Hunter Resurgence-account registreren</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- of -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailadres</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Doorgaan</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>In het spel</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Zolang je afbeelding is gekozen, is het hoofd dat het spel gebruikt gemarkeerd met “In het spel”. Kies om het te wijzigen een avatar uit de lijst en kies daarna je afbeelding opnieuw.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe account is aangemaakt!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe Hunter Resurgence-account is aangemaakt!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Als je de launcher en de client van het spel al hebt gedownload en geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw in het spel? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Heb je een retailcode?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie van het spel hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Een vriend uitnodigen</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Zo nodig je een vriend uit</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Verstuur een uitnodiging</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik op de knop hieronder om je verwijzingslink te krijgen en stuur die naar een vriend die je wilt uitnodigen om te spelen.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik op de knop hieronder om je verwijzingslink te krijgen en stuur die naar een vriend die je wilt uitnodigen voor Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Speel samen</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Wanneer je vriend een account registreert {0}via jouw link{1}, ontvangt je vriend 200 em$, een 5x30mm-afstandsmeter, een elandlokfluit en een geurneutralisator!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Word beloond</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Gebruiker</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Aangemeld</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Beloning</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Dit is je verwijzingslink. Kopieer hem en stuur hem naar iedereen die je wilt uitnodigen:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Dit is je verwijzingslink. Kopieer hem en stuur hem naar iedereen die je wilt uitnodigen voor Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profiel van {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rangen</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Prestaties</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Leer de basis van het spelen. Doorloop ook zeker de {0}speelbare lessen{1} voordat je op je eerste jacht gaat in het Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Door {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokale communitywebsites</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>De community is levendig en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale fansites!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Het spel heeft een levendige community en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale fansites!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDEX</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Diensten voor dagelijkse missies</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reeks hervatten</value></data>

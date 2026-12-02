@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Cześć. Uruchamiasz grę ze Steam, ale nie możemy sprawdzić, czy masz konto. Wybierz jedną z opcji poniżej:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Zaloguj się poniżej, aby połączyć swoje konto ze Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Połącz istniejące konto ze Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Załóż nowe konto</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Załóż nowe konto Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- lub -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Adres e-mail</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Dalej</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>W grze</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Gdy wybrany jest Twój obraz, głowa używana w grze jest oznaczona „W grze”. Aby ją zmienić, wybierz awatar z listy, a potem ponownie wybierz swój obraz.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Witamy w Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulacje, {0}! Twoje zupełnie nowe konto zostało utworzone!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulacje, {0}! Twoje zupełnie nowe konto Hunter Resurgence zostało utworzone!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Jeśli masz już pobrany i zainstalowany launcher oraz klienta gry, możesz zaczynać! Jeśli dopiero zaczynasz przygodę z grą, zalecamy przejście samouczków przed pierwszym prawdziwym polowaniem. Samouczki nauczą Cię wszystkiego, co potrzebne, by poradzić sobie samodzielnie w Rezerwacie Myśliwskim Evergreen. Zacznij poniżej.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Masz kod aktywacyjny?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Jeśli masz pudełkową wersję gry, {0}kliknij tutaj{1}, aby aktywować kod aktywacyjny.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Zaproś znajomego</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Jak zaprosić znajomego</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Wyślij zaproszenie</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknij przycisk poniżej, aby uzyskać swój link polecający i wysłać go znajomemu, którego chcesz zaprosić do gry.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Kliknij przycisk poniżej, aby uzyskać swój link polecający i wysłać go znajomemu, którego chcesz zaprosić do Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Grajcie razem</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Gdy Twój znajomy założy konto {0}za pomocą Twojego linku{1}, otrzyma 200 em$, dalmierz 5x30mm, wabik na łosie i neutralizator zapachu!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Odbierz nagrodę</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Użytkownik</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Dołączył</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Nagroda</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>To jest Twój link polecający – skopiuj go i wyślij każdemu, kogo chcesz zaprosić do gry:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>To jest Twój link polecający – skopiuj go i wyślij każdemu, kogo chcesz zaprosić do Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rankingi</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Osiągnięcia</value></data>

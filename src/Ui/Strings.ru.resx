@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Здравствуйте! Вы запускаете игру из Steam, но нам не удалось определить, есть ли у вас аккаунт. Выберите вариант ниже:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Войдите ниже, чтобы привязать аккаунт к Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Привязать существующий аккаунт к Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Зарегистрировать новый аккаунт</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Зарегистрировать новый аккаунт Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>— или —</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Адрес эл. почты</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Продолжить</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>В игре</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Пока выбрана ваша картинка, голова, которую использует игра, отмечена надписью «В игре». Чтобы изменить её, выберите аватар из списка, а затем снова выберите свою картинку.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт создан!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт Hunter Resurgence создан!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже скачали и установили лаунчер и клиент игры, можно начинать играть! Если вы впервые в игре, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>У вас есть розничный код?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию игры, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Пригласить друга</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Как пригласить друга</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Отправить приглашение</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Нажмите кнопку ниже, чтобы получить реферальную ссылку, и отправьте её другу, которого хотите пригласить поиграть.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Нажмите кнопку ниже, чтобы получить реферальную ссылку, и отправьте её другу, которого хотите пригласить в Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Играйте вместе</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Когда ваш друг зарегистрирует аккаунт {0}по вашей ссылке{1}, он получит 200 em$, дальномер 5x30 мм, манок на лося и нейтрализатор запаха!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Получайте награды</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Пользователь</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Присоединился</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Награда</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Это ваша реферальная ссылка: скопируйте её и отправьте тем, кого хотите пригласить:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Это ваша реферальная ссылка: скопируйте её и отправьте тем, кого хотите пригласить в Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Профиль: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Рейтинги</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Достижения</value></data>

@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Käynnistät pelin Steamistä, mutta emme havainneet, onko sinulla tiliä. Valitse jokin alla olevista:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Kirjaudu sisään alla yhdistääksesi tilisi Steamiin.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Yhdistä olemassa oleva tili Steamiin</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Luo uusi tili</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Luo uusi Hunter Resurgence -tili</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- tai -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Sähköpostiosoite</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Jatka</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Pelissä</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Kun kuvasi on valittuna, pelin käyttämä pää on merkitty tekstillä ”Pelissä”. Vaihda se valitsemalla luettelosta avatar ja valitse sitten kuvasi uudelleen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Tervetuloa Hunter Resurgenceen</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi tilisi on luotu!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi Hunter Resurgence -tilisi on luotu!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo ladannut ja asentanut pelin käynnistäjän ja asiakasohjelman, voit aloittaa pelaamisen! Jos peli on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Onko sinulla pelipaketin koodi?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut pelin pakettiversion, {0}napsauta tästä{1} aktivoidaksesi pelipaketin koodisi.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Kutsu kaveri</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Näin kutsut kaverin</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Lähetä kutsu</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Napsauta alla olevaa painiketta saadaksesi suosituslinkkisi ja lähetä se kaverille, jonka haluat kutsua pelaamaan.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Napsauta alla olevaa painiketta saadaksesi suosituslinkkisi ja lähetä se kaverille, jonka haluat kutsua Hunter Resurgenceen.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Pelatkaa yhdessä</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Kun kaverisi luo tilin {0}linkkisi kautta{1}, hän saa 200 em$, 5x30 mm etäisyysmittarin, hirvenkutsupillin ja hajunpoistajan!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Tule palkituksi</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Käyttäjä</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Liittynyt</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Palkinto</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Tämä on suosituslinkkisi. Kopioi se ja lähetä kenelle tahansa, jonka haluat kutsua:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Tämä on suosituslinkkisi. Kopioi se ja lähetä kenelle tahansa, jonka haluat kutsua Hunter Resurgenceen:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profiili: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Sijoitukset</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Saavutukset</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Opi pelin perusteet. Muista pelata myös {0}pelattavat harjoitukset{1} ennen ensimmäistä metsästystäsi Evergreenin metsästysalueella!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Tekijä: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Paikalliset yhteisösivustot</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Yhteisö on vilkas, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin fanisivustoihin!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Pelillä on vilkas yhteisö, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin fanisivustoihin!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>SISÄLLYS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Päivittäistehtävien palvelut</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Jatka putkea</value></data>

@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Merhaba. Oyunu Steam üzerinden başlatıyorsunuz ancak bir hesabınız olup olmadığını göremedik. Lütfen aşağıdan birini seçin:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Hesabınızı Steam'e bağlamak için aşağıdan oturum açın.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Mevcut hesabı Steam'e bağla</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Yeni bir hesap oluştur</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Yeni bir Hunter Resurgence hesabı oluştur</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- veya -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-posta adresi</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Devam</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Oyunda</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Resminiz seçiliyken oyunun kullandığı kafa “Oyunda” olarak işaretlenir. Değiştirmek için listeden bir avatar seçin, ardından resminizi yeniden seçin.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Hunter Resurgence'a hoş geldiniz</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni hesabınız oluşturuldu!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni Hunter Resurgence hesabınız oluşturuldu!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! Oyunda yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Perakende kodunuz var mı?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Oyunun perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Arkadaşınızı Çağırın</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Arkadaş nasıl davet edilir?</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Davet gönderin</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Yönlendirme bağlantınızı almak için aşağıdaki düğmeye tıklayın ve oynamaya davet etmek istediğiniz bir arkadaşınıza gönderin.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Yönlendirme bağlantınızı almak için aşağıdaki düğmeye tıklayın ve Hunter Resurgence'a davet etmek istediğiniz bir arkadaşınıza gönderin.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Birlikte oynayın</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Arkadaşınız {0}bağlantınızı kullanarak{1} bir hesap kaydettiğinde 200 em$, bir 5x30mm Telemetre, bir Sığın Geyiği çağrısı ve bir koku yok edici kazanır!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Ödüllendirilin</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Kullanıcı</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Katıldı</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Ödül</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Bu sizin yönlendirme bağlantınız; kopyalayıp davet etmek istediğiniz herkese gönderin:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Bu sizin yönlendirme bağlantınız; kopyalayıp Hunter Resurgence'a davet etmek istediğiniz herkese gönderin:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>{0} adlı kişinin profili</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Sıralamalar</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Başarılar</value></data>

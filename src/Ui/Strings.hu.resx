@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Meglévő fiók összekapcsolása a Steammel</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új fiók regisztrálása</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új Hunter Resurgence fiók regisztrálása</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- vagy -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mail cím</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Tovább</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Játékban</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Amíg a képed ki van választva, a játék által használt fej „Játékban” jelöléssel látható. A módosításhoz válassz egy avatart a listából, majd válaszd újra a képedet.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Üdvözlünk a Hunter Resurgence-ben</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új fiókod elkészült!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új Hunter Resurgence fiókod elkészült!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy a játékban, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Van dobozos változathoz tartozó kódod?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a játék dobozos változatát vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Toborozz egy barátot</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Hogyan toborozhatsz egy barátot</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Küldj meghívót</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Kattints az alábbi gombra, hogy megkapd az ajánlói hivatkozásodat, és küldd el egy barátodnak, akit meg szeretnél hívni a játékba.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Kattints az alábbi gombra, hogy megkapd az ajánlói hivatkozásodat, és küldd el egy barátodnak, akit meg szeretnél hívni a Hunter Resurgence-be.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Játsszatok együtt</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Amikor a barátod {0}a te hivatkozásodat használva{1} regisztrál, ezt kapja: 200 em$, egy 5x30mm-es Távolságmérő, egy Jávorszarvas hívó és egy Szagelfedő!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Szerezz jutalmat</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Felhasználó</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Csatlakozott</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Jutalom</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Ez az ajánlói hivatkozásod, másold ki, és küldd el bárkinek, akit meg szeretnél hívni a játékba:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Ez az ajánlói hivatkozásod, másold ki, és küldd el bárkinek, akit meg szeretnél hívni a Hunter Resurgence-be:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>{0} profilja</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Helyezések</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Eredmények</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Ismerd meg a játék alapjait. Mielőtt az Evergreen vadászterületen az első vadászatodra indulnál, feltétlenül játszd végig a {0}játszható oktatójátékokat{1} is!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Készítette: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Helyi közösségi oldalak</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>A közösség élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi rajongói oldalakat!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>A játék közössége élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi rajongói oldalakat!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>TARTALOM</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Napi küldetések szolgáltatásai</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Sorozat helyreállító</value></data>

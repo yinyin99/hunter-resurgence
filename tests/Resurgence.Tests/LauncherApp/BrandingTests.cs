@@ -34,7 +34,7 @@ public class BrandingTests
     public void ATextWithArgumentsFormatsAndAMissingKeyIsReported() => English(() =>
     {
         var loc = Resurgence.Tests.WebTests.TestLoc.Make();
-        Assert.Equal("Congratulations Rex, your brand new account has been created!", loc["Welcome.Congrats", "Rex"].Value);
+        Assert.Equal("Congratulations Rex, your brand new Hunter Resurgence account has been created!", loc["Welcome.Congrats", "Rex"].Value);
         Assert.True(loc["No.Such.Key", 1].ResourceNotFound);
     });
 

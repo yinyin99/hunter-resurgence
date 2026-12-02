@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Bonjour. Vous lancez le jeu depuis Steam, mais nous n’avons pas pu vérifier si vous avez un compte. Veuillez faire un choix ci-dessous :</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Connectez-vous ci-dessous pour relier votre compte à Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Connecter un compte existant à Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Créer un nouveau compte</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Créer un nouveau compte Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- ou -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Adresse email</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continuer</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>En jeu</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Tant que votre image est sélectionnée, la tête utilisée par le jeu est marquée « En jeu ». Pour la changer, choisissez un avatar de la liste, puis choisissez de nouveau votre image.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bienvenue dans Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Félicitations {0}, votre tout nouveau compte a bien été créé !</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Félicitations {0}, votre tout nouveau compte Hunter Resurgence a bien été créé !</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Si vous avez déjà téléchargé et installé le launcher et le client du jeu, vous pouvez commencer à jouer ! Si vous découvrez le jeu, nous vous recommandons de suivre les tutoriels avant de partir pour votre première vraie chasse. Ils vous apprendront tout ce qu’il faut savoir pour vous débrouiller par vous-même dans la réserve de chasse d’Evergreen. Commencez ci-dessous.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Vous possédez un code d’activation ?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Si vous avez acheté une version commerciale du jeu, {0}cliquez ici{1} pour utiliser votre code d’activation.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Recruter un ami</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Comment recruter un ami</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Envoyez une invitation</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Cliquez sur le bouton ci-dessous pour obtenir votre lien de parrainage et envoyez-le à un ami que vous souhaitez inviter à jouer.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Cliquez sur le bouton ci-dessous pour obtenir votre lien de parrainage et envoyez-le à un ami que vous souhaitez inviter à rejoindre Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Jouez ensemble</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Quand votre ami s’inscrit {0}via votre lien{1}, il reçoit 200 em$, un télémètre 5x30mm, un appeau à élan et un éliminateur d’odeur !</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Gagnez une récompense</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Utilisateur</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Inscription</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Récompense</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Voici votre lien de parrainage, copiez-le et envoyez-le à vos proches pour les inviter à jouer :</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Voici votre lien de parrainage, copiez-le et envoyez-le à vos proches pour les inviter à rejoindre Hunter Resurgence :</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil de {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rangs</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Succès</value></data>
@@ -1241,7 +1241,7 @@
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Apprenez les bases pour jouer. N’oubliez pas de suivre aussi les {0}tutoriels jouables{1} avant votre première chasse dans la réserve de chasse d’Evergreen !</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Par {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Sites communautaires locaux</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>La communauté est dynamique, et beaucoup de nos joueurs se retrouvent dans des communautés locales avec des joueurs de leur région ! Découvrez ces sites de fans locaux !</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Le jeu possède une communauté dynamique, et beaucoup de nos joueurs se retrouvent dans des communautés locales avec des joueurs de leur région ! Découvrez ces sites de fans locaux !</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>SOMMAIRE</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Services des missions quotidiennes</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reprendre la série</value></data>

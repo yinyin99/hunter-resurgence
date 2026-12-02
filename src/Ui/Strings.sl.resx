@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Živjo. Igro zaganjaš prek Steama, vendar nismo mogli ugotoviti, ali imaš račun. Izberi eno od možnosti spodaj:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Prijavi se spodaj, da povežeš svoj račun s Steamom.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Poveži obstoječi račun s Steamom</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Ustvari nov račun</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Ustvari nov račun za Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>– ali –</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-naslov</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Nadaljuj</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>V igri</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokler je izbrana tvoja slika, je glava, ki jo uporablja igra, označena z »V igri«. Če jo želiš spremeniti, izberi avatar s seznama in nato znova izberi svojo sliko.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun je ustvarjen!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun za Hunter Resurgence je ustvarjen!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je igra zate nova, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Imaš kodo od prodajalca?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Če imaš igro kupljeno pri prodajalcu, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Povabi prijatelja</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Kako povabiti prijatelja</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Pošlji povabilo</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klikni spodnji gumb, da dobiš svojo povezavo za povabilo, in jo pošlji prijatelju, ki ga želiš povabiti v igro.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klikni spodnji gumb, da dobiš svojo povezavo za povabilo, in jo pošlji prijatelju, ki ga želiš povabiti v Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Igrajta skupaj</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Ko tvoj prijatelj ustvari račun {0}prek tvoje povezave{1}, prejme 200 em$, merilnik razdalje 5x30mm, vabo za losa in sredstvo za odstranjevanje vonja!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Prejmi nagrado</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Uporabnik</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Pridružitev</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Nagrada</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>To je tvoja povezava za povabilo. Kopiraj jo in jo pošlji vsem, ki jih želiš povabiti v igro:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>To je tvoja povezava za povabilo. Kopiraj jo in jo pošlji vsem, ki jih želiš povabiti v Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Uvrstitve</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Dosežki</value></data>

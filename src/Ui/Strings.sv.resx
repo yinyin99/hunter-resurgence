@@ -408,7 +408,7 @@
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du startar spelet från Steam, men vi kunde inte se om du har ett konto. Välj ett alternativ nedan:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Logga in nedan för att koppla ditt konto till Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Koppla befintligt konto till Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Registrera ett nytt konto</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Registrera ett nytt Hunter Resurgence-konto</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- eller -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-postadress</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Fortsätt</value></data>
@@ -901,7 +901,7 @@
   <data name="Set.AvatarInGame" xml:space="preserve"><value>I spelet</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Så länge din bild är vald är huvudet som spelet använder markerat med ”I spelet”. Vill du ändra det, välj en avatar i listan och välj sedan din bild igen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Välkommen till Hunter Resurgence</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Grattis {0}, ditt alldeles nya konto har skapats!</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Grattis {0}, ditt alldeles nya Hunter Resurgence-konto har skapats!</value></data>
   <data name="Welcome.Intro" xml:space="preserve"><value>Om du redan har laddat ner och installerat spelets launcher och klient är du redo att börja spela! Om du är ny i spelet rekommenderar vi att du går igenom guiderna innan du ger dig ut på din första riktiga jakt. Guiderna lär dig allt du behöver veta för att klara dig på egen hand i Evergreen Hunting Reserve. Kom igång nedan.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Har du en aktiveringskod?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Om du har köpt en butiksversion av spelet, {0}klicka här{1} för att aktivera din kod.</value></data>
@@ -926,7 +926,7 @@
   <data name="Invite.Title" xml:space="preserve"><value>Rekrytera en vän</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Så rekryterar du en vän</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Skicka en inbjudan</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klicka på knappen nedan för att få din inbjudningslänk och skicka den till en vän du vill bjuda in att spela.</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klicka på knappen nedan för att få din inbjudningslänk och skicka den till en vän du vill bjuda in till Hunter Resurgence.</value></data>
   <data name="Invite.Step2" xml:space="preserve"><value>Spela tillsammans</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>När din vän registrerar ett konto {0}med din länk{1} får vännen 200 em$, en 5x30 mm avståndsmätare, ett älglock och en doftneutraliserare!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Bli belönad</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Användare</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Gick med</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Belöning</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Det här är din inbjudningslänk. Kopiera den och skicka den till den du vill bjuda in:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Det här är din inbjudningslänk. Kopiera den och skicka den till den du vill bjuda in till Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Ranker</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Prestationer</value></data>
