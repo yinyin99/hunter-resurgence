@@ -517,18 +517,18 @@ public sealed class LiveSiteTests : UiContext
         Assert.NotEmpty(cut.FindAll(".dm"));
     }
 
-    // the daily missions' tab is for signed-in players
+    // signed out the help is its support tab: the daily missions' tab is for signed-in players
     [Theory]
-    [InlineData(true, new[] { "/help" })]
-    [InlineData(false, new[] { "/help", "/help/guides", "/help/tutorials", "/help/community" })]
-    public async Task SignedOutTheHelpHasNoDailyMissionsTab(bool live, string[] tabs)
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SignedOutTheHelpHasTheSupportTabOnly(bool live)
     {
         Live(live);
         await Services.GetRequiredService<ISessionService>().SignOutAsync();
 
         var cut = Render<Help>();
 
-        Assert.Equal(tabs, cut.FindAll(".tabs a").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["/help"], cut.FindAll(".tabs a").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]
