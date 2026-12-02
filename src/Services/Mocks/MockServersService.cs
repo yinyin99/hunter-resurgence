@@ -27,7 +27,7 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
         i switch { 1 or 10 => "halloween_2026", _ => null }, i is 1 or 9, i is 4 or 8)).ToList();
 
     static readonly Tutorial[] Tutorials = Enumerable.Range(1, 5).Select(i => new Tutorial(i, new[] { "The Basics", "Using Towers", "Bow/Xbow + Tree Stands Usage", "Waterfowling + Retriever Dogs", "Pheasants + Pointer Dogs" }[i - 1],
-        new[] { "Join the warden on your very first hunting expedition and learn the basics of {game}.", "Make good use of hunting towers. Use a scent spray to bring an animal right up to the tower for a prime shot.",
+        new[] { "Join the warden on your very first hunting expedition and learn the basics of the game.", "Make good use of hunting towers. Use a scent spray to bring an animal right up to the tower for a prime shot.",
             "Bows, crossbows and tree stands, find out all about them here.", "Pick up the basics of waterfowling with some geese.", "Having trouble with your pointer or just wondering whether it is the right puppy for you? Find out right here." }[i - 1],
         new[] { 2, 4, 1, 12, 2 }[i - 1])).ToArray();
 
