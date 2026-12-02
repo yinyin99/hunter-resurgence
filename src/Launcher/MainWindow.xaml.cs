@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
 using System.Windows;
 using Resurgence.Services;
+using Resurgence.Ui.Modals;
 
 namespace Resurgence.Launcher;
 
@@ -33,12 +34,15 @@ public partial class MainWindow : Window
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
             (Left, Top, Width, Height) = (place.Left, place.Top, place.Width, place.Height);
-            if (gameWindow.Maximized) WindowState = WindowState.Maximized;
+            if (place.Maximized) WindowState = WindowState.Maximized;
         }
         else Loaded += (_, _) => { Width += 1280 - Blazor.ActualWidth; Height += 760 - Blazor.ActualHeight; };
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
-        gameWindow = new(WindowState == WindowState.Maximized);
-        StateChanged += (_, _) => gameWindow.Changed(WindowState);
+        // #1271: the window follows the one RunningGame (minimized from a start until the game has closed); the call waits for the UI thread, so the restore is done before an exit dialog opens
+        var running = services.GetRequiredService<RunningGame>();
+        gameWindow = new(running, () => env.Prefs.MinimizeWhileRunning, () => WindowState, s => WindowState = s, () => Activate(), WindowState == WindowState.Maximized);
+        StateChanged += (_, _) => gameWindow.Changed();
+        running.Changed += () => Dispatcher.Invoke(gameWindow.Sync);
         // #1171: the page control (WebView2CompositionControl) keeps drawing a minimized window's page and copying every frame; hidden, the browser stops drawing it (document.hidden) until the window is shown again.
         // A control built while minimized (the busy-start retry, the browser-process recovery) starts hidden too (NewBlazor)
         StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; };
@@ -192,7 +196,7 @@ public partial class MainWindow : Window
     }
 
     bool ending, closing;
-    GameWindow gameWindow = new(); // replaced in the constructor, once the window has its first state
+    readonly GameWindow gameWindow;
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>
     void RememberPlace()
@@ -221,7 +225,7 @@ public partial class MainWindow : Window
         {
             var d = Decide(ending, GameRunning, () =>
             {
-                WindowState = gameWindow.ForQuestion(WindowState); // a dialog centres on a visible owner; a maximized window is shown maximized again
+                WindowState = gameWindow.ForQuestion(); // a dialog centres on a visible owner; a maximized window is shown maximized again
                 return new CloseDialog { Owner = this }.ShowDialog() == true;
             });
             if (d == CloseChoice.Minimize)
@@ -243,19 +247,6 @@ public partial class MainWindow : Window
         }
         finally { gameWindow.Asking = false; }
     }
-
-    /// <summary>#1271: a start that runs minimizes the launcher (<paramref name="minimize"/>), the game's closing brings it back in the state it had before (<see cref="GameWindow"/>) and in front, so its exit dialogs show. Any thread. While the
-    /// close question is open a restore waits for its answer (<see cref="GameWindow.Restore"/>); a window the player restored by hand stays as it is until the exit, and is not minimized again before the next start.</summary>
-    public static void MoveForGame(bool minimize) => Application.Current?.Dispatcher.Invoke(() =>
-    {
-        if (Application.Current.MainWindow is not MainWindow w) return;
-        if (minimize) { if (!w.gameWindow.Asking) w.WindowState = WindowState.Minimized; }
-        else if (w.gameWindow.Restore(w.WindowState) is { } state)
-        {
-            w.WindowState = state;
-            w.Activate();
-        }
-    });
 
     /// <summary>Settings, Clear launcher cache: the launcher's own browser drops its disk cache and cache storage while it runs; cookies, local storage and settings stay.</summary>
     public static Task ClearBrowserCache() => Application.Current.Dispatcher.InvokeAsync(() =>

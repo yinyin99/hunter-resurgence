@@ -1,186 +1,200 @@
 using System.Windows;
 using Resurgence.Launcher;
-using Resurgence.Services.Mocks;
-using Microsoft.Extensions.Logging.Abstractions;
+using Resurgence.Services;
+using Resurgence.Ui.Modals;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>#1271: the launcher window while the game runs, at the bridge's seams (<c>minimizeLauncher</c>, <c>launcherWindow</c>).</summary>
-public class LauncherWindowTests : IDisposable
+/// <summary>#1271: the launcher window follows <see cref="RunningGame"/> (<see cref="GameWindow"/>), driven here through the real <see cref="ModalService"/> the pages call at a start.</summary>
+public class LauncherWindowTests
 {
-    readonly string dir = Directory.CreateTempSubdirectory().FullName;
-    readonly string exe;
-    readonly List<bool> moves = [];
-    volatile bool running, exits;
-    bool startFails;
-
-    public LauncherWindowTests()
+    /// <summary>A window that records what is done to it and reports its changes as WPF does (<c>StateChanged</c>).</summary>
+    sealed class Fake
     {
-        exe = Path.Combine(dir, "client.exe");
-        File.WriteAllText(exe, "");
+        public WindowState State;
+        public int Activated;
+        public readonly List<WindowState> Sets = [];
+        public readonly RunningGame Game = new();
+        public readonly GameWindow Window;
+        public bool Box = true;
+
+        public Fake(WindowState state = WindowState.Normal, bool maximized = false)
+        {
+            State = state;
+            Window = new(Game, () => Box, () => State, s => { Sets.Add(s); State = s; Window!.Changed(); }, () => Activated++, maximized);
+            Game.Changed += Window.Sync; // the launcher calls it on the UI thread and waits
+        }
     }
 
-    public void Dispose() => Directory.Delete(dir, true);
+    static GameExit Early => new(0, 3, "steam", true, null);
 
-    /// <summary>A bridge whose game has a window at once and exits when <c>exits</c> is set; the window moves are recorded (true: minimized, false: brought back).</summary>
-    LauncherBridge Bridge(bool setting = true) => new(() => new(dir, exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), _ => running,
-        _ => startFails ? null : Process(), LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: TimeSpan.FromMilliseconds(20), appearWithin: TimeSpan.FromMilliseconds(20),
-        minimizeLauncher: () => setting, launcherWindow: m => { lock (moves) moves.Add(m); });
-
-    GameProcess Process()
+    [Fact]
+    public void AStartMinimizesOnceAndTheGameClosingBringsTheWindowBackInFront()
     {
-        running = true;
-        exits = false;
-        return new(() => true, () => { if (exits) running = false; return exits ? 0 : null; });
+        var f = new Fake();
+        var start = f.Game.Started();
+        Assert.Equal(WindowState.Minimized, f.State);
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Equal(1, f.Activated);
+        Assert.Equal([WindowState.Minimized, WindowState.Normal], f.Sets);
     }
 
     [Fact]
-    public async Task AStartThatRunsMinimizesOnceAndTheGameClosingBringsTheWindowBackBeforeTheWatchEnds()
+    public void AMaximizedWindowComesBackMaximized()
     {
-        var b = Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal([true], moves);
-        var watch = b.WhenGameExitsAsync();
-        await Task.Delay(30); // the hunt: nothing moves the window again (a player who restored it by hand keeps it)
-        Assert.Equal([true], moves);
-        exits = true;
-        Assert.NotNull(await watch.WaitAsync(TimeSpan.FromSeconds(10)));
-        Assert.Equal([true, false], moves);
+        var f = new Fake(WindowState.Maximized, maximized: true);
+        f.Game.Ended(f.Game.Started());
+        Assert.Equal(WindowState.Maximized, f.State);
+    }
+
+    // review: a saved maximized placement is the window's state at its creation, not the default
+    [Fact]
+    public void TheWindowKeepsTheMaximizedStateItWasCreatedWith()
+    {
+        var f = new Fake(WindowState.Maximized, maximized: true);
+        Assert.True(f.Window.Maximized);
+        Assert.False(new Fake().Window.Maximized);
     }
 
     [Fact]
-    public async Task AGameThatClosesRightAwayShowsItsDialogInAVisibleWindow()
+    public void WithTheBoxUncheckedTheWindowIsNeverMoved()
     {
-        var b = Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        exits = true;
-        var exit = await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.True(exit?.Early);
-        Assert.Equal([true, false], moves); // the window was brought back before the exit dialog could open
+        var f = new Fake { Box = false };
+        f.Game.Ended(f.Game.Started());
+        Assert.Empty(f.Sets);
+        Assert.Equal(0, f.Activated);
+    }
+
+    [Fact]
+    public void AWindowRestoredByHandDuringTheHuntIsNotMinimizedAgainBeforeTheNextStart()
+    {
+        var f = new Fake();
+        var first = f.Game.Started();
+        f.State = WindowState.Normal; // the player restores it
+        f.Window.Changed();
+        var second = f.Game.Started(); // a second start while the game runs: no new edge
+        Assert.Equal([WindowState.Minimized], f.Sets);
+        f.Game.Ended(first); // the older watch ends: the game still runs for the latest start
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Equal(0, f.Activated);
+        f.Game.Ended(second);
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Equal(1, f.Activated);
+        f.Game.Started(); // the next start minimizes again
+        Assert.Equal(WindowState.Minimized, f.State);
+    }
+
+    // review: overlapping starts, whatever the order of their watches, restore once at the end of the latest
+    [Fact]
+    public void OverlappingStartsMinimizeOnceAndRestoreOnceWhenTheLatestWatchEnds()
+    {
+        var f = new Fake();
+        var first = f.Game.Started();
+        var second = f.Game.Started();
+        f.Game.Ended(first);
+        Assert.Equal(WindowState.Minimized, f.State);
+        f.Game.Ended(second);
+        Assert.Equal([WindowState.Minimized, WindowState.Normal], f.Sets);
+        Assert.Equal(1, f.Activated);
+        f.Game.Ended(second); // never twice
+        Assert.Equal(1, f.Activated);
+    }
+
+    // the exit dialog opens only after the window is back (also for an early exit), and a start that failed never minimizes
+    [Fact]
+    public async Task TheWindowIsBackBeforeTheEarlyExitDialogOpens()
+    {
+        var f = new Fake();
+        var modal = new ModalService(f.Game);
+        var seen = new TaskCompletionSource<WindowState>();
+        modal.Changed += () => seen.TrySetResult(f.State);
+        var watch = new TaskCompletionSource<GameExit?>();
+        modal.GameStarted(watch.Task);
+        Assert.Equal(WindowState.Minimized, f.State);
+        watch.SetResult(Early);
+        Assert.Equal(WindowState.Normal, await seen.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal(typeof(GameExitDialog), modal.Type);
     }
 
     [Fact]
     public void AStartThatFailsNeverMinimizes()
     {
-        startFails = true;
-        var b = Bridge();
-        Assert.False(b.StartGame("srv://x").Ok);
-        Assert.Equal("Launch.Failed", b.StartGame("srv://x y").Error);
-        Assert.Empty(moves);
+        var f = new Fake();
+        new ModalService(f.Game).StartFailed(Result.Fail("Launch.Failed")); // the pages call GameStarted only for a start that ran
+        Assert.Empty(f.Sets);
     }
 
-    [Fact]
-    public async Task WithTheBoxUncheckedTheWindowIsNeverMoved()
+    // review: a watch that ends without a result (install detection gone, the game never appeared) or fails still brings the window back
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AWatchThatEndsWithoutAnExitOrFailsStillRestoresTheWindow(bool fails)
     {
-        var b = Bridge(false);
-        Assert.True(b.StartGame("srv://x").Ok);
-        exits = true;
-        Assert.NotNull(await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)));
-        Assert.Empty(moves);
+        var f = new Fake();
+        var back = new TaskCompletionSource();
+        f.Game.Changed += () => { if (!f.Game.Running) back.TrySetResult(); };
+        var watch = new TaskCompletionSource<GameExit?>();
+        new ModalService(f.Game).GameStarted(watch.Task);
+        if (fails) watch.SetException(new InvalidOperationException("no install"));
+        else watch.SetResult(null);
+        await back.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(WindowState.Normal, f.State);
     }
 
-    [Fact]
-    public async Task AWatchOfAGameTheLauncherDidNotStartDoesNotMoveTheWindow()
-    {
-        var b = Bridge();
-        running = true; // started by something else: found by its exe, never minimized
-        var watch = b.WhenGameExitsAsync();
-        running = false;
-        await watch.WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Empty(moves);
-    }
-
-    [Fact]
-    public async Task ARefusedSecondStartBeforeTheFirstWatchBeginsStillBringsTheWindowBack()
-    {
-        var b = Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal("Launch.LeftOver", b.StartGame("srv://x").Error); // refused: no window, no move; the attempt count is now 2
-        Assert.Equal([true], moves);
-        var watch = b.WhenGameExitsAsync(); // the page's continuation of the first start runs only now
-        exits = true;
-        await watch.WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal([true, false], moves);
-    }
-
-    [Fact]
-    public async Task ASecondStartThatIsRefusedWhileTheGameRunsKeepsTheWatchOfTheFirst()
-    {
-        var b = Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        var watch = b.WhenGameExitsAsync();
-        Assert.Equal("Launch.LeftOver", b.StartGame("srv://x").Error);
-        Assert.Equal([true], moves);
-        exits = true;
-        await watch.WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal([true, false], moves);
-    }
-
-    [Fact]
-    public async Task OverlappingStartsRestoreOnceAndTheOlderWatchNeverUndoesTheNewerMinimize()
-    {
-        var b = Bridge();
-        Assert.True(b.StartGame("srv://x").Ok);
-        exits = true; // the first game ends and its process is gone before the second start...
-        running = false;
-        Assert.True(b.StartGame("srv://x").Ok); // ...which minimizes again and takes over the window
-        Assert.Equal([true, true], moves);
-        exits = true; // the second game ends too
-        // the first start's continuation takes the process held (the second's); the second finds none held
-        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal([true, true, false], moves);
-        running = false;
-        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal([true, true, false], moves); // once
-    }
-
-    [Fact]
-    public async Task TheRetryWithoutSteamMinimizesOnceAndRestoresOnce()
-    {
-        var launches = 0;
-        var b = new LauncherBridge(() => new(dir, exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), _ => running,
-            _ => launches++ == 0 ? new GameProcess(() => false, () => LauncherBridge.SteamMissing) : Process(), LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(50),
-            minimizeLauncher: () => true, launcherWindow: m => moves.Add(m));
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.Equal(2, launches);
-        Assert.Equal([true], moves); // after the retry, never for the quit game
-        exits = true;
-        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
-        Assert.Equal([true, false], moves);
-    }
-
+    // the close question: shown in the remembered state, so a maximized window that was minimized by the start is not forgotten
     [Fact]
     public void TheCloseQuestionOfAnAutoMinimizedMaximizedWindowKeepsItMaximizedForTheFinalRestore()
     {
-        var w = new GameWindow(maximized: true);
-        w.Changed(WindowState.Minimized); // the start minimized it
-        w.Asking = true;
-        var shown = w.ForQuestion(WindowState.Minimized);
-        Assert.Equal(WindowState.Maximized, shown);
-        w.Changed(shown); // the window's StateChanged
-        Assert.Equal(WindowState.Minimized, w.Answered()); // No, the game still runs
-        w.Changed(WindowState.Minimized);
-        Assert.Equal(WindowState.Maximized, w.Restore(WindowState.Minimized)); // the game closes
+        var f = new Fake(WindowState.Maximized, maximized: true);
+        var start = f.Game.Started();
+        f.Window.Asking = true;
+        f.State = f.Window.ForQuestion();
+        f.Window.Changed(); // the window's StateChanged
+        Assert.Equal(WindowState.Maximized, f.State);
+        Assert.Equal(WindowState.Minimized, f.Window.Answered()); // No, the game still runs
+        f.State = WindowState.Minimized;
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Maximized, f.State);
     }
 
     [Fact]
-    public void AGameThatClosesWhileTheQuestionIsOpenKeepsTheWindowVisibleWhateverTheAnswerIsNo()
+    public void AGameThatClosesWhileTheQuestionIsOpenKeepsTheWindowVisibleWhenTheAnswerIsNo()
     {
-        var w = new GameWindow();
-        w.Asking = true;
-        Assert.Null(w.Restore(WindowState.Normal)); // held until the answer
-        Assert.Null(w.Answered()); // No: the exit dialog is waiting in this window, it stays
-        Assert.False(w.Asking);
-        Assert.Equal(WindowState.Normal, w.Restore(WindowState.Minimized)); // nothing is held any more
+        var f = new Fake();
+        var start = f.Game.Started();
+        f.Window.Asking = true;
+        f.State = f.Window.ForQuestion();
+        f.Game.Ended(start); // held until the answer
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Null(f.Window.Answered()); // No: the exit dialog is waiting in this window, it stays
+        Assert.Equal(0, f.Activated);
+        f.Window.Asking = false;
     }
 
     [Fact]
     public void ANoBeforeTheGameClosesMinimizesAndTheExitThenRestores()
     {
-        var w = new GameWindow();
-        w.Asking = true;
-        Assert.Equal(WindowState.Minimized, w.Answered());
-        Assert.Equal(WindowState.Normal, w.Restore(WindowState.Minimized));
+        var f = new Fake();
+        var start = f.Game.Started();
+        f.Window.Asking = true;
+        f.State = f.Window.ForQuestion();
+        f.State = f.Window.Answered() ?? f.State;
+        Assert.Equal(WindowState.Minimized, f.State);
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.Equal(1, f.Activated);
+    }
+
+    [Fact]
+    public void AGameThatClosesWhileTheQuestionIsOpenDoesNotBringTheWindowBackWhenTheAnswerIsYes()
+    {
+        var f = new Fake();
+        var start = f.Game.Started();
+        f.Window.Asking = true; // Yes: the launcher closes while the game stops; Answered is never called
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Minimized, f.State);
+        Assert.Equal(0, f.Activated);
     }
 
     [Theory]
