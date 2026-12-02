@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>C'è stato un problema nell'avvio del gioco? Hai ricevuto uno strano messaggio di errore? Consulta la {0} e, se non trovi la risposta al tuo problema, invia un messaggio al nostro {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>guida alla risoluzione dei problemi</value></data>
   <data name="Done.Support" xml:space="preserve"><value>supporto</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Ti consigliamo di completare i tutorial di base prima di iniziare la tua prima vera battuta di caccia nella prima riserva. In questi tutorial incontrerai il guardiacaccia di quella riserva, che ti guiderà attraverso le basi e ti insegnerà ciò che serve per avere successo nel gioco.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Ti consigliamo di completare i tutorial di base prima di iniziare la tua prima vera battuta di caccia nella prima riserva. In questi tutorial incontrerai il guardiacaccia di quella riserva, che ti guiderà attraverso le basi e ti insegnerà ciò che serve per avere successo come cacciatore.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Inizia il tutorial</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Luogo: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Impostazioni di gioco</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Note di aggiornamento</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Aggiornamento {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Visualizza il changelog</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Download del gioco</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Sul tuo computer è in corso il download dell’installazione completa del gioco. Potrai iniziare a giocare appena sarà terminato. Nel frattempo puoi navigare liberamente.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Download dell’installazione completa</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Sul tuo computer è in corso il download dell’installazione completa. Potrai iniziare a giocare appena sarà terminato. Nel frattempo puoi navigare liberamente.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Il launcher si sta aggiornando</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Il launcher deve aggiornarsi. L’aggiornamento verrà scaricato automaticamente. Una volta aggiornato, il launcher dovrà essere riavviato.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Aggiornamento fatto. Il launcher si deve riavviare.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Aggiornamento del gioco necessario</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>È disponibile un aggiornamento per il gioco. Devi aggiornare il gioco su Steam prima di poter giocare. Per aggiornare devi chiudere il launcher.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Il gioco è solo su Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>È disponibile un aggiornamento per il gioco nella tua libreria di Steam. Devi aggiornarlo su Steam prima di poter giocare. Per aggiornare devi chiudere il launcher.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam è obbligatorio</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>D’ora in poi devi giocare tramite la piattaforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Vai su Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOAD</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Installazione</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Aggiornamento: {0}/{1} file</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aggiornamento completato: termina la procedura guidata per iniziare a giocare.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Il gioco è pronto per giocare!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Pronto per giocare!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Un attimo, stiamo cercando di farti accedere...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Ciao. Stai avviando il gioco da Steam, ma non siamo riusciti a verificare se hai un account. Scegli un’opzione qui sotto:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Accedi qui sotto per collegare il tuo account a Steam.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Risultato</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Nessun risultato da mostrare</value></data>
   <data name="League.Title" xml:space="preserve"><value>LEGA DELLA COMMUNITY</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Benvenuto nella Lega della community, che sostituirà l’attuale formato delle competizioni del fine settimana.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Benvenuto nella Lega della community di Hunter Resurgence, che sostituirà l’attuale formato delle competizioni del fine settimana.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Ogni venerdì si caccia un animale diverso nella riserva assegnata (gli animali cacciati fuori da quella riserva non contano). Hai una settimana intera e 7 tentativi per partecipare. La competizione si attiva e si disattiva come al solito. Durante la settimana in cui si caccia un determinato animale, tutte le competizioni regolari dedicate a quell’animale sono sospese. E sì, da ora le offerte durano una settimana intera. I premi di ogni competizione della Lega corrispondono a quelli delle competizioni del fine settimana che sostituiscono.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Gli eventi non sono interessati dalla Lega.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Tutte le competizioni saranno solo in single player, tranne quelle di anatre od oche.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Pacchetti iniziali</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Ottieni tutto ciò che ti serve per iniziare a cacciare qualsiasi animale nella Riserva di caccia Evergreen. I nostri pacchetti iniziali includono un abbonamento base che ti dà la licenza per cacciare ogni animale del gioco e una selezione speciale di articoli per metterti subito sulla strada per diventare un cacciatore esperto.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Pacchetti speciali</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Scegli uno dei nostri pacchetti speciali per avere tutto ciò che serve per cacciare gli animali più popolari nel gioco. Tutti questi pacchetti includono un abbonamento base che ti dà la licenza per cacciare ogni specie del gioco e una selezione di articoli consigliati per concentrarti su animali specifici e sul loro gameplay di caccia.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Scegli uno dei nostri pacchetti speciali per avere tutto ciò che serve per cacciare gli animali più popolari. Tutti questi pacchetti includono un abbonamento base che ti dà la licenza per cacciare ogni specie del gioco e una selezione di articoli consigliati per concentrarti su animali specifici e sul loro gameplay di caccia.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Abbonamenti base</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Abbonamento di {0} mesi</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licenza per cacciare tutti gli animali</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Finché la tua immagine è selezionata, la testa usata dal gioco è contrassegnata con «In gioco». Per cambiarla, scegli un avatar dall’elenco e poi scegli di nuovo la tua immagine.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Benvenuto in Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Congratulazioni {0}, il tuo nuovo account Hunter Resurgence è stato creato!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Se hai già scaricato e installato il launcher e il client del gioco, sei pronto per iniziare a giocare! Se sei nuovo nel gioco, ti consigliamo di completare i tutorial prima della tua prima vera battuta di caccia. I tutorial ti insegneranno tutto ciò che devi sapere per cavartela da solo nella Riserva di caccia Evergreen. Inizia qui sotto.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Se hai già scaricato e installato il launcher e il client del gioco, sei pronto per iniziare a giocare! Se sei nuovo su Hunter Resurgence, ti consigliamo di completare i tutorial prima della tua prima vera battuta di caccia. I tutorial ti insegneranno tutto ciò che devi sapere per cavartela da solo nella Riserva di caccia Evergreen. Inizia qui sotto.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Hai un codice retail?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Se hai acquistato una versione retail del gioco, {0}clicca qui{1} per attivare il tuo codice retail.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Se hai acquistato una versione retail, {0}clicca qui{1} per attivare il tuo codice retail.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutorial</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lascia che il Doc, il guardiacaccia della Riserva di caccia Evergreen, ti insegni tutto ciò che devi sapere per giocare.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lascia che il Doc, il guardiacaccia della Riserva di caccia Evergreen, ti insegni tutto ciò che devi sapere per iniziare a cacciare.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Vai ai tutorial</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Vai a caccia</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Inizia una vera battuta di caccia se conosci già il gioco o se non vedi l’ora di uscire.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Inizia una vera battuta di caccia se conosci già Hunter Resurgence o se non vedi l’ora di uscire.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Inizia una nuova partita</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Download</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Se non hai ancora scaricato il launcher e il client del gioco, devi farlo prima di poter iniziare a cacciare.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>Francese</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spagnolo</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informazioni sulle connessioni multiplayer</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nuovo nel gioco?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nuovo su Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Guarda alcuni video tutorial &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Risorse della community e guide</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Il gioco ha una grande community: dai un’occhiata ad alcune di queste ottime risorse create dai nostri membri.</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence ha una grande community: dai un’occhiata ad alcune di queste ottime risorse create dai nostri membri.</value></data>
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Impara le basi di come si gioca. Assicurati di completare anche i {0}tutorial giocabili{1} prima di andare alla tua prima caccia nella Riserva di caccia Evergreen!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Di {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Siti delle community locali</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Il gioco ha una community vivace e molti dei nostri giocatori si ritrovano in community locali con giocatori della loro regione! Dai un’occhiata a questi siti locali dei fan!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence ha una community vivace e molti dei nostri giocatori si ritrovano in community locali con giocatori della loro regione! Dai un’occhiata a questi siti locali dei fan!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDICE</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Servizi delle Missioni giornaliere</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Riprendi serie</value></data>

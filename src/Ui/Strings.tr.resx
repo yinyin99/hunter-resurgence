@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Oyunu başlatırken bir sorun mu oldu? Garip bir hata mesajı mı aldın? {0} sayfasına göz at; sorununun cevabını bulamazsan {1} ekibimize bir mesaj gönder.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>sorun giderme kılavuzu</value></data>
   <data name="Done.Support" xml:space="preserve"><value>destek</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>İlk rezervde ilk gerçek avınıza başlamadan önce temel eğitimleri oynamanız önerilir. Bu eğitimlerde o rezervin yerleşik bekçisiyle tanışacaksınız. Size temel bilgileri gösterecek ve oyunda başarılı olmak için bilmeniz gerekenleri öğretecek.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>İlk rezervde ilk gerçek avınıza başlamadan önce temel eğitimleri oynamanız önerilir. Bu eğitimlerde o rezervin yerleşik bekçisiyle tanışacaksınız. Size temel bilgileri gösterecek ve başarılı bir avcı olmak için bilmeniz gerekenleri öğretecek.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Eğitimi başlat</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Konum: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Oyun ayarları</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Güncelleme Notları</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Güncelleştirme {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Değişiklik günlüğünü görüntüle</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Oyun indiriliyor</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Oyunun tam kurulumu bilgisayarınıza indiriliyor. İşlem biter bitmez oynamaya başlayabileceksiniz. Bu sırada serbestçe göz atabilirsiniz.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Tam kurulum indiriliyor</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Tam kurulum bilgisayarınıza indiriliyor. İşlem biter bitmez oynamaya başlayabileceksiniz. Bu sırada serbestçe göz atabilirsiniz.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Başlatıcı güncelleniyor</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Başlatıcının güncellenmesi gerekiyor. Güncelleme otomatik olarak indirilecek. Başlatıcı güncellendikten sonra yeniden başlatılması gerekecek.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Güncelleştirme tamamlandı. Launcher tekrar başlatılacak.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Oyun güncellemesi gerekli</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Oyun için bir güncelleme mevcut. Oynayabilmek için oyunu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için başlatıcıyı kapatmanız gerekiyor.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Oyun yalnızca Steam'de</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam kütüphanenizdeki oyun için bir güncelleme mevcut. Oynayabilmek için onu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için başlatıcıyı kapatmanız gerekiyor.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam gerekli</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Bundan sonra oyunu Steam platformu üzerinden oynamanız gerekiyor!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Steam'e git</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>İNDİRİLİYOR</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Kuruluyor</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Güncelleniyor: {0}/{1} dosya</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Güncelleme tamamlandı - oynamaya başlamak için sihirbazı bitirin.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Oyun oynamaya hazır!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Oynamaya hazır!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Biraz bekleyin, oturumunuzu açmaya çalışıyoruz...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Merhaba. Oyunu Steam üzerinden başlatıyorsunuz ancak bir hesabınız olup olmadığını göremedik. Lütfen aşağıdan birini seçin:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Hesabınızı Steam'e bağlamak için aşağıdan oturum açın.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Sonuç</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Gösterilecek sonuç yok</value></data>
   <data name="League.Title" xml:space="preserve"><value>TOPLULUK LİGİ</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Topluluk Ligi'ne hoş geldiniz; bu lig, mevcut hafta sonu yarışma biçimimizin yerini alacak.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Hunter Resurgence Topluluk Ligi'ne hoş geldiniz; bu lig, mevcut hafta sonu yarışma biçimimizin yerini alacak.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Her Cuma, belirlenen rezervde farklı bir hayvanı avlayın (o rezerv dışında avlanan hayvanlar sayılmaz). Katılım için tam bir haftanız ve 7 giriş hakkınız var. Yarışma her zamanki gibi etkinleştirilir ve devre dışı bırakılır. Bir hayvanın avlandığı hafta boyunca, o hayvana ayrılmış tüm normal yarışmalar askıya alınır. Ve evet, indirimler artık tam bir hafta sürecek. Lig yarışması başına ödüller, yerini aldıkları hafta sonu yarışmalarıyla aynı olacak.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Etkinlikler Lig'den etkilenmeyecek.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Ördek veya kaz yarışmaları dışında tüm yarışmalar yalnızca tek oyunculu olacak.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Başlangıç Paketleri</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Evergreen Av Rezervi'ndeki herhangi bir hayvanı avlamaya başlamak için ihtiyacınız olan her şeyi edinin. Başlangıç paketlerimiz, oyundaki her hayvanı avlama lisansı veren bir Temel Üyelik ve sizi usta avcı olma yolunda doğru yola sokacak özel bir ürün seçkisi içerir.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Özel Paketler</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>oyundaki en popüler hayvanları avlamak için ihtiyacınız olan her şeyi edinmek üzere özel paketlerimizden birini seçin. Bu paketlerin hepsi, oyundaki her türü avlama lisansı veren bir Temel üyelik ve belirli hayvanlara ve onların av oynanışına odaklanmanız için önerilen ürünlerden oluşan bir seçki içerir.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>En popüler hayvanları avlamak için ihtiyacınız olan her şeyi edinmek üzere özel paketlerimizden birini seçin. Bu paketlerin hepsi, oyundaki her türü avlama lisansı veren bir Temel üyelik ve belirli hayvanlara ve onların av oynanışına odaklanmanız için önerilen ürünlerden oluşan bir seçki içerir.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Temel Üyelikler</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} aylık üyelik</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Tüm hayvanları avlama lisansı</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Resminiz seçiliyken oyunun kullandığı kafa “Oyunda” olarak işaretlenir. Değiştirmek için listeden bir avatar seçin, ardından resminizi yeniden seçin.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Hunter Resurgence'a hoş geldiniz</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni Hunter Resurgence hesabınız oluşturuldu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! Oyunda yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! Hunter Resurgence'ta yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Perakende kodunuz var mı?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Oyunun perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Eğitimler</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Evergreen Av Rezervi'nin yerleşik bekçisi Doc, oynamak için bilmeniz gereken her şeyi size öğretsin.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Evergreen Av Rezervi'nin yerleşik bekçisi Doc, avlanmaya başlamak için bilmeniz gereken her şeyi size öğretsin.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Eğitimlere git</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Ava Çık</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Oyuna zaten aşinaysanız veya dışarı çıkmak için sabırsızlanıyorsanız gerçek bir ava başlayın.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Hunter Resurgence'a zaten aşinaysanız veya dışarı çıkmak için sabırsızlanıyorsanız gerçek bir ava başlayın.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Yeni bir oyun başlat</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>İndirmeler</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi henüz indirmediyseniz, ava başlamadan önce bunu yapmanız gerekir.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>Fransızca</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>İspanyolca</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Çok oyunculu bağlantılar hakkında bilgi</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Oyunda yeni misiniz?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Hunter Resurgence'ta yeni misiniz?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bazı video eğitimlere göz atın &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Topluluk Kaynakları ve Rehberler</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Oyunun geniş bir topluluğu var; üyelerimizin oluşturduğu şu harika kaynaklara göz atın.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Oyunu oynamanın temellerini öğrenin. Evergreen Av Rezervi'ndeki ilk avınıza çıkmadan önce {0}oynanabilir eğitimleri{1} de mutlaka tamamlayın!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence'ın geniş bir topluluğu var; üyelerimizin oluşturduğu şu harika kaynaklara göz atın.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Oynamanın temellerini öğrenin. Evergreen Av Rezervi'ndeki ilk avınıza çıkmadan önce {0}oynanabilir eğitimleri{1} de mutlaka tamamlayın!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Yazan: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Yerel Topluluk Siteleri</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Oyunun canlı bir topluluğu var ve oyuncularımızın çoğu kendi bölgelerindeki oyuncularla yerel topluluklarda buluşuyor! Şu yerel hayran sitelerine göz atın!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence'ın canlı bir topluluğu var ve oyuncularımızın çoğu kendi bölgelerindeki oyuncularla yerel topluluklarda buluşuyor! Şu yerel hayran sitelerine göz atın!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>İÇİNDEKİLER</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Günlük Görev Hizmetleri</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Seriyi Sürdür</value></data>

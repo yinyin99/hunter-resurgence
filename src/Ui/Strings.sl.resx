@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Je prišlo do težave pri zagonu igre? Ste prejeli čudno sporočilo o napaki? Obiščite {0}, če pa ne najdete rešitve svoje težave, se obrnite na {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>vodnik za odpravljanje težav</value></data>
   <data name="Done.Support" xml:space="preserve"><value>podporo</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Priporočamo, da preden začneš prvi pravi lov v prvem rezervatu, opraviš osnovne vadnice. V njih spoznaš lovskega čuvaja tamkajšnjega rezervata, ki ti bo predstavil osnove in te naučil vsega, kar potrebuješ za uspeh v igri.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Priporočamo, da preden začneš prvi pravi lov v prvem rezervatu, opraviš osnovne vadnice. V njih spoznaš lovskega čuvaja tamkajšnjega rezervata, ki ti bo predstavil osnove in te naučil vsega, kar potrebuješ za uspeh kot lovec.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Začni vadnico</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Lokacija: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Nastavitve igre</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Opombe posodobitve</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Posodobitev {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Ogled dnevnika sprememb</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Prenos igre</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Popolna namestitev igre se prenaša v tvoj računalnik. Z igranjem lahko začneš takoj po koncu prenosa. Medtem se lahko prosto sprehajaš po strani.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Prenos popolne namestitve</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Popolna namestitev se prenaša v tvoj računalnik. Z igranjem lahko začneš takoj po koncu prenosa. Medtem se lahko prosto sprehajaš po strani.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Zaganjalnik se posodablja</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Zaganjalnik se mora posodobiti. Posodobitev se bo prenesla samodejno. Ko bo zaganjalnik posodobljen, ga bo treba znova zagnati.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Posodobitev končana. Zaganjalnik se mora ponovno zagnati.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Potrebna je posodobitev igre</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro. Igro moraš pred igranjem posodobiti v Steamu. Za posodobitev moraš zapreti zaganjalnik.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Igra je samo za Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro v tvoji knjižnici Steam. Pred igranjem jo moraš posodobiti v Steamu. Za posodobitev moraš zapreti zaganjalnik.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam je obvezen</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Od zdaj naprej moraš igro igrati prek platforme Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Odpri Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>PRENAŠANJE</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Nameščanje</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Posodabljanje datotek: {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Posodobitev je končana – zaključi čarovnika, da začneš igrati.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Igra je pripravljena za igranje!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Pripravljeno za igranje!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Trenutek, poskušamo te prijaviti ...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Živjo. Igro zaganjaš prek Steama, vendar nismo mogli ugotoviti, ali imaš račun. Izberi eno od možnosti spodaj:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Prijavi se spodaj, da povežeš svoj račun s Steamom.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Rezultat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Ni rezultatov za prikaz</value></data>
   <data name="League.Title" xml:space="preserve"><value>SKUPNOSTNA LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Dobrodošli v skupnostni ligi, ki bo nadomestila naš dosedanji format vikend tekmovanj.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Dobrodošli v skupnostni ligi Hunter Resurgence, ki bo nadomestila naš dosedanji format vikend tekmovanj.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Vsak petek lovi drugo žival v določenem rezervatu (živali, uplenjene zunaj tega rezervata, se ne štejejo). Za oddajo rezultata imaš cel teden in 7 poskusov. Tekmovanje aktiviraš in deaktiviraš kot običajno. V tednu, ko se lovi določena žival, so vsa redna tekmovanja, namenjena tej živali, ustavljena. In ja, akcije zdaj trajajo cel teden. Nagrade posameznega ligaškega tekmovanja bodo enake nagradam vikend tekmovanj, ki jih nadomeščajo.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Liga ne vpliva na dogodke.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Vsa tekmovanja bodo samo samostojna, razen tekmovanj v lovu na race ali gosi.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Začetni paketi</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Dobi vse, kar potrebuješ, da začneš loviti katerokoli žival v rezervatu Evergreen Hunting. Naši začetni paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako žival v igri, in posebno izbiro predmetov, s katerimi boš hitro na poti, da postaneš lovski mojster.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Posebni paketi</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Izberi enega od naših posebnih paketov in dobi vse, kar potrebuješ za lov na najbolj priljubljene živali v igri. Vsi ti paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako vrsto v igri, in izbor priporočenih predmetov za posamezne živali in njihov način lova.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Izberi enega od naših posebnih paketov in dobi vse, kar potrebuješ za lov na najbolj priljubljene živali. Vsi ti paketi vključujejo osnovno članstvo, ki ti da licenco za lov na vsako vrsto v igri, in izbor priporočenih predmetov za posamezne živali in njihov način lova.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Osnovna članstva</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Članstvo: {0} mes.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licenca za lov na vse živali</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokler je izbrana tvoja slika, je glava, ki jo uporablja igra, označena z »V igri«. Če jo želiš spremeniti, izberi avatar s seznama in nato znova izberi svojo sliko.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun za Hunter Resurgence je ustvarjen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je igra zate nova, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je Hunter Resurgence zate nov, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Imaš kodo od prodajalca?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Če imaš igro kupljeno pri prodajalcu, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Če si kupil škatlasto različico, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Vadnice</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Naj te Doc, lovski čuvaj rezervata Evergreen Hunting, nauči vsega, kar moraš vedeti o igranju igre.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Naj te Doc, lovski čuvaj rezervata Evergreen Hunting, nauči vsega, kar moraš vedeti za začetek lova.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Pojdi na vadnice</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Pojdi na lov</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Začni pravi lov, če igro že poznaš ali pa se preprosto ne moreš dočakati, da greš ven.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Začni pravi lov, če Hunter Resurgence že poznaš ali pa se preprosto ne moreš dočakati, da greš ven.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Zaženi novo igro</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Prenosi</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Če zaganjalnik in odjemalec igre še nista preneseni, ju moraš prenesti, preden se odpraviš na lov.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>francoščina</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španščina</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informacije o večigralskih povezavah</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Prvič v igri?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Prvič v Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Oglej si video vadnice &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Viri skupnosti in vodiči</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Igra ima veliko skupnost. Oglej si nekaj teh odličnih virov, ki so jih ustvarili naši člani.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Spoznaj osnove igranja igre. Pred prvim lovom v rezervatu Evergreen Hunting obvezno opravi tudi {0}igralne vadnice{1}!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence ima veliko skupnost. Oglej si nekaj teh odličnih virov, ki so jih ustvarili naši člani.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Spoznaj osnove igranja. Pred prvim lovom v rezervatu Evergreen Hunting obvezno opravi tudi {0}igralne vadnice{1}!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Avtor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokalne spletne strani skupnosti</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Igra ima živahno skupnost, mnogi naši igralci pa se družijo v lokalnih skupnostih z igralci iz svoje regije! Oglej si te lokalne spletne strani oboževalcev!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence ima živahno skupnost, mnogi naši igralci pa se družijo v lokalnih skupnostih z igralci iz svoje regije! Oglej si te lokalne spletne strani oboževalcev!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>KAZALO</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Storitve dnevnih misij</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Nadaljuj niz</value></data>

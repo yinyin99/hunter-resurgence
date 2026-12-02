@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Probléma volt a játék indításakor? Furcsa hibaüzenetet kaptál? Nézd meg a(z) {0} oldalt, és ha nem találod a választ a problémádra, küldj üzenetet a {1} csapatunknak.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>hibaelhárítási útmutató</value></data>
   <data name="Done.Support" xml:space="preserve"><value>támogatási</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Ajánlott végigjátszani az alapvető oktatójátékokat, mielőtt elkezded az első igazi vadászatodat az első vadászterületen. Ezekben az oktatójátékokban megismered a vadászterület helyi vadőrét. Ő végigvezet az alapokon, és megtanítja, mit kell tudnod ahhoz, hogy sikeres légy a játékban.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Ajánlott végigjátszani az alapvető oktatójátékokat, mielőtt elkezded az első igazi vadászatodat az első vadászterületen. Ezekben az oktatójátékokban megismered a vadászterület helyi vadőrét. Ő végigvezet az alapokon, és megtanítja, mit kell tudnod ahhoz, hogy sikeres vadász legyél.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Oktatójáték indítása</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Helyszín: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Játékbeállítások</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Frissítési információk</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Frissítés: {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Változásnapló megtekintése</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>A játék letöltése</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>A játék teljes telepítése letöltődik a számítógépedre. Amint végzett, elkezdhetsz játszani. Addig szabadon böngészhetsz.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>A teljes telepítés letöltése</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>A teljes telepítés letöltődik a számítógépedre. Amint végzett, elkezdhetsz játszani. Addig szabadon böngészhetsz.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>A launcher frissül</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>A launchert frissíteni kell. A frissítés automatikusan letöltődik. A frissítés után a launchert újra kell indítani.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Frissítés kész, a programindító újraindul.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Játékfrissítés szükséges</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Elérhető egy frissítés a játékhoz. Mielőtt játszhatnál, frissítened kell a játékot a Steamen. A frissítéshez be kell zárnod a launchert.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>A játék csak Steamen érhető el</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Elérhető egy frissítés a Steam-könyvtáradban lévő játékhoz. Mielőtt játszhatnál, frissítened kell a Steamen. A frissítéshez be kell zárnod a launchert.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam szükséges</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Mostantól a játékot a Steam platformon keresztül kell játszanod!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Tovább a Steamre</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LETÖLTÉS</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Telepítés</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Frissítés: {0}/{1} fájl</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>A frissítés kész – a játék megkezdéséhez fejezd be a varázslót.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>A játék készen áll!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Készen áll a játékra!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Egy pillanat, megpróbálunk bejelentkeztetni...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Eredmény</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Nincs megjeleníthető eredmény</value></data>
   <data name="League.Title" xml:space="preserve"><value>KÖZÖSSÉGI LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Üdvözlünk a Közösségi Ligában! Ez váltja fel a jelenlegi hétvégi versenyformátumot.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Üdvözlünk a Hunter Resurgence Közösségi Ligájában! Ez váltja fel a jelenlegi hétvégi versenyformátumot.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Minden pénteken más állatra vadászhatsz a kijelölt vadászterületen (a vadászterületen kívül elejtett állatok nem számítanak). Egy teljes hét és 7 próbálkozás áll rendelkezésedre a nevezéshez. A versenyt a szokásos módon kell aktiválni és deaktiválni. Azon a héten, amikor egy állatra vadásznak, az adott állatnak szentelt összes rendes verseny szünetel. És igen, a leárazások mostantól egy teljes hétig tartanak. A Liga-versenyek jutalmai megegyeznek az általuk felváltott hétvégi versenyekével.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Az Eseményeket a Liga nem érinti.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Minden verseny kizárólag egyjátékos módú lesz, kivéve a kacsa- és lúdversenyeket.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Kezdő csomagok</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Szerezz meg mindent, ami ahhoz kell, hogy bármelyik állatra vadászhass az Evergreen vadászterületen. Kezdő csomagjaink Alap tagságot tartalmaznak, amely a játék minden állatára vadászengedélyt ad, valamint különleges tárgyválogatást, amellyel egyenesen a mestervadász felé veheted az irányt.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Különleges csomagok</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Válaszd ki valamelyik különleges csomagunkat, hogy mindent megkapj, ami a legnépszerűbb állatokra való vadászathoz kell ebben a játékban. Ezek a csomagok mind Alap tagságot tartalmaznak, amely a játék minden fajára vadászengedélyt ad, valamint ajánlott tárgyakat, amelyekkel egy-egy állatra és annak vadászati játékmenetére összpontosíthatsz.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Válaszd ki valamelyik különleges csomagunkat, hogy mindent megkapj, ami a legnépszerűbb állatokra való vadászathoz kell. Ezek a csomagok mind Alap tagságot tartalmaznak, amely a játék minden fajára vadászengedélyt ad, valamint ajánlott tárgyakat, amelyekkel egy-egy állatra és annak vadászati játékmenetére összpontosíthatsz.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Alap tagságok</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} hónapos tagság</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Engedély minden állat vadászatához</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Amíg a képed ki van választva, a játék által használt fej „Játékban” jelöléssel látható. A módosításhoz válassz egy avatart a listából, majd válaszd újra a képedet.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Üdvözlünk a Hunter Resurgence-ben</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új Hunter Resurgence fiókod elkészült!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy a játékban, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy a Hunter Resurgence-ben, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Van dobozos változathoz tartozó kódod?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a játék dobozos változatát vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a dobozos változatot vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Oktatójátékok</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Hagyd, hogy Doc, az Evergreen vadászterület helyi vadőre megtanítson mindenre, amit tudnod kell a játékról.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Hagyd, hogy Doc, az Evergreen vadászterület helyi vadőre megtanítson mindenre, amit tudnod kell a vadászat megkezdéséhez.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Az oktatójátékokhoz</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Irány vadászni</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Kezdj egy igazi vadászatot, ha már ismered a játékot, vagy egyszerűen nem bírsz magaddal, és ki akarsz menni.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Kezdj egy igazi vadászatot, ha már ismered a Hunter Resurgence-t, vagy egyszerűen nem bírsz magaddal, és ki akarsz menni.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Új játék indítása</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Letöltések</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Ha még nem töltötted le a játék launcherét és kliensét, ezt meg kell tenned, mielőtt vadászni kezdhetnél.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>francia</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanyol</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Információ a többjátékos kapcsolatokról</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Új vagy a játékban?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Új vagy a Hunter Resurgence-ben?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Nézz meg néhány oktatóvideót &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Közösségi források és útmutatók</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>A játék közössége nagy, nézd meg a tagjaink által készített remek forrásokat.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Ismerd meg a játék alapjait. Mielőtt az Evergreen vadászterületen az első vadászatodra indulnál, feltétlenül játszd végig a {0}játszható oktatójátékokat{1} is!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>A Hunter Resurgence közössége nagy, nézd meg a tagjaink által készített remek forrásokat.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Ismerd meg a játékmenet alapjait. Mielőtt az Evergreen vadászterületen az első vadászatodra indulnál, feltétlenül játszd végig a {0}játszható oktatójátékokat{1} is!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Készítette: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Helyi közösségi oldalak</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>A játék közössége élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi rajongói oldalakat!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>A Hunter Resurgence közössége élénk, és sok játékosunk a saját régiója játékosaival alkotott helyi közösségekben tölti az idejét! Nézd meg ezeket a helyi rajongói oldalakat!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>TARTALOM</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Napi küldetések szolgáltatásai</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Sorozat helyreállító</value></data>

@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Uppstod det ett problem när spelet skulle starta? Fick du ett konstigt felmeddelande? Gå till {0}, och om du inte hittar svaret på ditt problem, skicka ett meddelande till vår {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>felsökningsguiden</value></data>
   <data name="Done.Support" xml:space="preserve"><value>support</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Vi rekommenderar att du går igenom de grundläggande guiderna innan du ger dig ut på din första riktiga jakt i det första jaktområdet. I guiderna träffar du områdets uppsyningsman, som går igenom grunderna och lär dig det du behöver veta för att lyckas i spelet.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Vi rekommenderar att du går igenom de grundläggande guiderna innan du ger dig ut på din första riktiga jakt i det första jaktområdet. I guiderna träffar du områdets uppsyningsman, som går igenom grunderna och lär dig det du behöver veta för att lyckas som jägare.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Starta guide</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Plats: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Spelinställningar</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Uppdateringsinfo</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Uppdatering {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Visa ändringslogg</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Laddar ner spelet</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>En fullständig installation av spelet laddas ner till din dator. Du kan börja spela så fort den är klar. Under tiden kan du fritt surfa runt.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Laddar ner den fullständiga installationen</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>En fullständig installation laddas ner till din dator. Du kan börja spela så fort den är klar. Under tiden kan du fritt surfa runt.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launchern uppdateras</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launchern behöver uppdateras. Uppdateringen laddas ner automatiskt. När launchern har uppdaterats måste den startas om.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Uppdatering klar. Launcherapplikationen behöver starta om.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Spelet måste uppdateras</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Det finns en uppdatering till spelet. Du måste uppdatera spelet på Steam innan du kan spela. Du måste stänga launchern för att kunna uppdatera.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Spelet finns bara på Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Det finns en uppdatering till spelet i ditt Steam-bibliotek. Du måste uppdatera det på Steam innan du kan spela. Du måste stänga launchern för att kunna uppdatera.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam krävs</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Från och med nu måste du spela spelet via Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Gå till Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LADDAR NER</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Installerar</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Uppdaterar: {0}/{1} filer</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Uppdateringen är klar – slutför guiden för att börja spela.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Spelet är redo att spelas!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Redo att spela!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Vänta lite, vi försöker logga in dig...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du startar spelet från Steam, men vi kunde inte se om du har ett konto. Välj ett alternativ nedan:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Logga in nedan för att koppla ditt konto till Steam.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Resultat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Inga resultat att visa</value></data>
   <data name="League.Title" xml:space="preserve"><value>COMMUNITY LEAGUE</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Välkommen till Community League, som ersätter vårt nuvarande upplägg med helgtävlingar.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Välkommen till Hunter Resurgence Community League, som ersätter vårt nuvarande upplägg med helgtävlingar.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Varje fredag jagar du ett nytt djur i det angivna jaktområdet (djur som fälls utanför området räknas inte). Du har en hel vecka och 7 försök på dig att lämna in ett bidrag. Tävlingen aktiveras och inaktiveras som vanligt. Under veckan som ett djur jagas pausas alla ordinarie tävlingar för just det djuret. Och ja, rean pågår numera i en hel vecka. Belöningarna per ligatävling motsvarar de helgtävlingar de ersätter.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Event påverkas inte av ligan.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Alla tävlingar spelas enbart i enspelarläge, utom tävlingar för anka eller gås.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Startpaket</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Få allt du behöver för att börja jaga vilket djur som helst i Evergreen Hunting Reserve. Våra startpaket innehåller ett grundmedlemskap som ger dig licens att jaga alla djur i spelet, samt ett särskilt urval av föremål som sätter dig på rätt väg mot att bli en mästarjägare.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Specialpaket</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Välj ett av våra specialpaket för att få allt du behöver för att jaga de mest populära djuren i spelet. Alla paketen innehåller ett grundmedlemskap som ger dig licens att jaga alla arter i spelet, samt ett urval av rekommenderade föremål för specifika djur och deras jaktmetoder.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Välj ett av våra specialpaket för att få allt du behöver för att jaga de mest populära djuren. Alla paketen innehåller ett grundmedlemskap som ger dig licens att jaga alla arter i spelet, samt ett urval av rekommenderade föremål för specifika djur och deras jaktmetoder.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Grundmedlemskap</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Medlemskap på {0} månader</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licens att jaga alla djur</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Så länge din bild är vald är huvudet som spelet använder markerat med ”I spelet”. Vill du ändra det, välj en avatar i listan och välj sedan din bild igen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Välkommen till Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Grattis {0}, ditt alldeles nya Hunter Resurgence-konto har skapats!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Om du redan har laddat ner och installerat spelets launcher och klient är du redo att börja spela! Om du är ny i spelet rekommenderar vi att du går igenom guiderna innan du ger dig ut på din första riktiga jakt. Guiderna lär dig allt du behöver veta för att klara dig på egen hand i Evergreen Hunting Reserve. Kom igång nedan.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Om du redan har laddat ner och installerat spelets launcher och klient är du redo att börja spela! Om du är ny i Hunter Resurgence rekommenderar vi att du går igenom guiderna innan du ger dig ut på din första riktiga jakt. Guiderna lär dig allt du behöver veta för att klara dig på egen hand i Evergreen Hunting Reserve. Kom igång nedan.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Har du en aktiveringskod?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Om du har köpt en butiksversion av spelet, {0}klicka här{1} för att aktivera din kod.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Om du har köpt en butiksversion, {0}klicka här{1} för att aktivera din kod.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Guider</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Låt Doc, uppsyningsman i Evergreen Hunting Reserve, lära dig allt du behöver veta om att spela.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Låt Doc, uppsyningsman i Evergreen Hunting Reserve, lära dig allt du behöver veta för att komma igång med jakten.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Gå till guiderna</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Jaga</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Starta en riktig jakt om du redan känner till spelet eller bara inte kan vänta på att komma ut.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Starta en riktig jakt om du redan känner till Hunter Resurgence eller bara inte kan vänta på att komma ut.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Starta ett nytt spel</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Nedladdningar</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Om du ännu inte har laddat ner spelets launcher och klient måste du göra det innan du kan börja jaga.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>franska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanska</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Information om anslutningar i flerspelarläge</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i spelet?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Kolla in några videoguider &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Communityresurser och guider</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Spelet har en stor community. Kolla in några av de här fina resurserna som våra medlemmar har skapat.</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence har en stor community. Kolla in några av de här fina resurserna som våra medlemmar har skapat.</value></data>
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Lär dig grunderna i hur man spelar. Gå också igenom de {0}spelbara guiderna{1} innan du ger dig ut på din första jakt i Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Av {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokala communitysajter</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Spelet har en livlig community och många av våra spelare umgås i lokala communityn med spelare från sin region! Kolla in de här lokala fansajterna!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence har en livlig community och många av våra spelare umgås i lokala communityn med spelare från sin region! Kolla in de här lokala fansajterna!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INNEHÅLL</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Tjänster för dagliga uppdrag</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Återuppta svit</value></data>

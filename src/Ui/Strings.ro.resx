@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>A fost o problemă la pornirea jocului? Ai primit un mesaj de eroare ciudat? Mergi la {0}, iar dacă nu găsești răspunsul la problema ta, trimite un mesaj către {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>ghidul de depanare</value></data>
   <data name="Done.Support" xml:space="preserve"><value>echipa de asistență</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Vă recomandăm să parcurgeți tutorialele de bază înainte de prima vânătoare adevărată din prima rezervație. În aceste tutoriale îl veți întâlni pe paznicul rezervației, care vă va ghida prin noțiunile de bază și vă va învăța ce trebuie să știți pentru a avea succes în joc.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Vă recomandăm să parcurgeți tutorialele de bază înainte de prima vânătoare adevărată din prima rezervație. În aceste tutoriale îl veți întâlni pe paznicul rezervației, care vă va ghida prin noțiunile de bază și vă va învăța ce trebuie să știți pentru a avea succes ca vânător.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Începeți tutorialul</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Locație: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Setările de joc</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Notele actualizării</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Actualizare {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Vezi jurnalul de modificări</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Se descarcă jocul</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Pe calculatorul dvs. se descarcă o instalare completă a jocului. Veți putea începe să jucați imediat ce se termină. Între timp, puteți naviga liber.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Se descarcă instalarea completă</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Pe calculatorul dvs. se descarcă o instalare completă. Veți putea începe să jucați imediat ce se termină. Între timp, puteți naviga liber.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launcherul se actualizează</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launcherul trebuie actualizat. Actualizarea va fi descărcată automat. După actualizare, launcherul va trebui repornit.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Actualizare execută. Launcher-ul trebuie repornit.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Este necesară actualizarea jocului</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Este disponibilă o actualizare pentru joc. Trebuie să actualizați jocul în Steam înainte de a putea juca. Pentru actualizare, trebuie să închideți launcherul.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Jocul este disponibil doar pe Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Este disponibilă o actualizare pentru jocul din biblioteca dvs. Steam. Trebuie să îl actualizați în Steam înainte de a putea juca. Pentru actualizare, trebuie să închideți launcherul.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam este obligatoriu</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>De acum înainte trebuie să jucați prin platforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Mergeți la Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DESCĂRCARE</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Se instalează</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Fișiere actualizate: {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Actualizare finalizată - încheiați expertul pentru a începe să jucați.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Jocul este gata de joc!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Gata de joc!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Un moment, încercăm să vă conectăm...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Bună! Porniți jocul din Steam, dar nu am putut verifica dacă aveți un cont. Alegeți una dintre variantele de mai jos:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Conectați-vă mai jos pentru a asocia contul cu Steam.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Rezultat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Niciun rezultat de afișat</value></data>
   <data name="League.Title" xml:space="preserve"><value>LIGA COMUNITĂȚII</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Bun venit în Liga comunității, care va înlocui actualul nostru format de competiție de weekend.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Bun venit în Liga comunității Hunter Resurgence, care va înlocui actualul nostru format de competiție de weekend.</value></data>
   <data name="League.P2" xml:space="preserve"><value>În fiecare vineri, vânați un alt animal în rezervația desemnată (animalele vânate în afara acelei rezervații nu se punctează). Aveți o săptămână întreagă și 7 încercări pentru a participa. Competiția se activează și se dezactivează ca de obicei. În săptămâna în care este vânat un anumit animal, toate competițiile obișnuite dedicate acelui animal vor fi suspendate. Și da, reducerile vor dura acum o săptămână întreagă. Recompensele pentru fiecare competiție din Ligă vor fi aceleași ca la competițiile de weekend pe care le înlocuiesc.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Evenimentele nu sunt afectate de Ligă.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Toate competițiile vor fi doar single-player, cu excepția oricărei competiții de rațe sau gâște.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Pachete de start</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Obțineți tot ce vă trebuie pentru a începe să vânați orice animal din Rezervația de vânătoare Evergreen. Pachetele noastre de start includ un Abonament de bază, care vă oferă permis de vânătoare pentru fiecare animal din joc, și o selecție specială de articole care vă pun pe drumul cel bun spre a deveni un vânător desăvârșit.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Pachete speciale</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Alegeți unul dintre pachetele noastre speciale pentru a obține tot ce vă trebuie ca să vânați cele mai populare animale din joc. Toate aceste pachete includ un Abonament de bază, care vă oferă permis de vânătoare pentru fiecare specie din joc, și o selecție de articole recomandate pentru anumite animale și modul lor de vânătoare.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Alegeți unul dintre pachetele noastre speciale pentru a obține tot ce vă trebuie ca să vânați cele mai populare animale. Toate aceste pachete includ un Abonament de bază, care vă oferă permis de vânătoare pentru fiecare specie din joc, și o selecție de articole recomandate pentru anumite animale și modul lor de vânătoare.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Abonamente de bază</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Abonament de {0} luni</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Permis de vânătoare pentru toate animalele</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Cât timp imaginea dvs. este selectată, capul folosit de joc este marcat cu „În joc”. Pentru a-l schimba, alegeți un avatar din listă, apoi alegeți din nou imaginea dvs.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bun venit în Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Felicitări, {0}, noul dvs. cont Hunter Resurgence a fost creat!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Dacă ați descărcat și instalat deja launcherul și clientul jocului, sunteți gata să începeți să jucați! Dacă sunteți nou în joc, vă recomandăm să parcurgeți tutorialele înainte de prima vânătoare adevărată. Tutorialele vă vor învăța tot ce trebuie să știți pentru a vă descurca singur în Rezervația de vânătoare Evergreen. Începeți mai jos.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Dacă ați descărcat și instalat deja launcherul și clientul jocului, sunteți gata să începeți să jucați! Dacă sunteți nou în Hunter Resurgence, vă recomandăm să parcurgeți tutorialele înainte de prima vânătoare adevărată. Tutorialele vă vor învăța tot ce trebuie să știți pentru a vă descurca singur în Rezervația de vânătoare Evergreen. Începeți mai jos.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Aveți un cod retail?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Dacă ați cumpărat o versiune retail a jocului, {0}faceți clic aici{1} pentru a vă activa codul retail.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Dacă ați cumpărat o versiune retail, {0}faceți clic aici{1} pentru a vă activa codul retail.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutoriale</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lăsați-l pe Doc, paznicul Rezervației de vânătoare Evergreen, să vă învețe tot ce trebuie să știți despre joc.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lăsați-l pe Doc, paznicul Rezervației de vânătoare Evergreen, să vă învețe tot ce trebuie să știți pentru a începe vânătoarea.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Mergeți la tutoriale</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>La vânătoare</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Porniți o vânătoare adevărată dacă cunoașteți deja jocul sau pur și simplu abia așteptați să ieșiți pe teren.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Porniți o vânătoare adevărată dacă cunoașteți deja Hunter Resurgence sau pur și simplu abia așteptați să ieșiți pe teren.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Începeți un joc nou</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Descărcări</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Dacă nu ați descărcat încă launcherul și clientul jocului, trebuie să faceți acest lucru înainte de a începe să vânați.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>franceză</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spaniolă</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informații despre conexiunile multiplayer</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nou în joc?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nou în Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Vedeți câteva tutoriale video &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Resurse și ghiduri ale comunității</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Jocul are o comunitate numeroasă; descoperiți câteva dintre aceste resurse excelente create de membrii noștri.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Învățați elementele de bază ale jocului. Parcurgeți și {0}tutorialele jucabile{1} înainte de prima vânătoare în Rezervația de vânătoare Evergreen!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence are o comunitate numeroasă; descoperiți câteva dintre aceste resurse excelente create de membrii noștri.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Învățați elementele de bază ale modului de joc. Parcurgeți și {0}tutorialele jucabile{1} înainte de prima vânătoare în Rezervația de vânătoare Evergreen!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>De {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Site-uri comunitare locale</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Jocul are o comunitate vibrantă, iar mulți dintre jucătorii noștri se întâlnesc în comunități locale, alături de jucători din regiunea lor! Descoperiți aceste site-uri locale ale fanilor!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence are o comunitate vibrantă, iar mulți dintre jucătorii noștri se întâlnesc în comunități locale, alături de jucători din regiunea lor! Descoperiți aceste site-uri locale ale fanilor!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>CUPRINS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Servicii pentru misiunile zilnice</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reluare serie</value></data>

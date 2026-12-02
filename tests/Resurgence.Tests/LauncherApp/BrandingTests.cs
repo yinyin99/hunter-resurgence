@@ -44,7 +44,7 @@ public class BrandingTests
         var loc = Resurgence.Tests.WebTests.TestLoc.Make();
         Assert.Equal("Game info &amp; Starting point", loc.Html("Launch.Info").Value);
         var tutorials = loc.Html("Help.Tut.Intro", "<a href=\"/t\">", "</a>").Value;
-        Assert.Contains("Learn the basics of how to play the game.", tutorials);
+        Assert.Contains("Learn the basics of how to play.", tutorials);
         Assert.Contains("<a href=\"/t\">playable tutorials</a>", tutorials);
         Assert.Contains("&#39;", loc.Html("Bank.A1").Value);
     });

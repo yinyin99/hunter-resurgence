@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Возникла проблема при запуске игры? Появилось странное сообщение об ошибке? Загляните в {0}, а если не найдёте решения, напишите в нашу {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>руководство по устранению неполадок</value></data>
   <data name="Done.Support" xml:space="preserve"><value>службу поддержки</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Перед первой настоящей охотой на первом охотугодье рекомендуется пройти базовое обучение. Там вы познакомитесь с местным егерем: он расскажет об основах и научит всему, что нужно для успеха в игре.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Перед первой настоящей охотой на первом охотугодье рекомендуется пройти базовое обучение. Там вы познакомитесь с местным егерем: он расскажет об основах и научит всему, что нужно для успеха в роли охотника.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Начать обучение</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Место: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Настройки игры</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Описание обновления</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Обновлено {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Показать изменения</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Загрузка игры</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Полная установка игры загружается на ваш компьютер. Вы сможете начать играть сразу после её завершения. А пока можете свободно осматриваться.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Загрузка полной установки</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Полная установка загружается на ваш компьютер. Вы сможете начать играть сразу после её завершения. А пока можете свободно осматриваться.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Лаунчер обновляется</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Лаунчеру требуется обновление. Оно будет загружено автоматически. После обновления лаунчер нужно будет перезапустить.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Обновление завершено. Лаунчер должен перезапуститься.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Требуется обновление игры</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Для игры доступно обновление. Чтобы играть, сначала обновите игру в Steam. Для обновления нужно закрыть лаунчер.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Игра доступна только в Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Для игры из вашей библиотеки Steam доступно обновление. Чтобы играть, сначала обновите её в Steam. Для обновления нужно закрыть лаунчер.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Требуется Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Теперь играть нужно через платформу Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Перейти в Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>ЗАГРУЗКА</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Результат</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Нет результатов для показа</value></data>
   <data name="League.Title" xml:space="preserve"><value>ЛИГА СООБЩЕСТВА</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Добро пожаловать в Лигу сообщества, которая заменит наш нынешний формат соревнований выходного дня.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Добро пожаловать в Лигу сообщества Hunter Resurgence, которая заменит наш нынешний формат соревнований выходного дня.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Каждую пятницу вы охотитесь на новое животное на назначенном охотугодье (животные, добытые вне этого охотугодья, не засчитываются). На участие у вас есть целая неделя и 7 попыток. Вступление в соревнование и выход из него — как обычно. На неделю, когда идёт охота на это животное, все обычные соревнования, посвящённые ему, приостанавливаются. И да, теперь скидки будут действовать целую неделю. Награды за каждое соревнование Лиги будут такими же, как за соревнования выходного дня, которые они заменяют.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Лига не влияет на события.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Все соревнования будут только для одиночной игры, кроме соревнований по уткам и гусям.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Стартовые комплекты</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Получите всё необходимое, чтобы начать охоту на любое животное в охотугодьях Эвергрин. В наши стартовые комплекты входит базовое членство, которое даёт лицензию на охоту на всех животных в игре, и специальный набор предметов, который поможет вам встать на путь мастера-охотника.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Особые комплекты</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Выберите один из наших особых комплектов, чтобы получить всё необходимое для охоты на самых популярных животных в игре. В каждый из них входит базовое членство с лицензией на охоту на все виды в игре и подборка рекомендуемых предметов для охоты на конкретных животных.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Выберите один из наших особых комплектов, чтобы получить всё необходимое для охоты на самых популярных животных. В каждый из них входит базовое членство с лицензией на охоту на все виды в игре и подборка рекомендуемых предметов для охоты на конкретных животных.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Базовое членство</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Членство: {0} мес.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Лицензия на охоту на всех животных</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Пока выбрана ваша картинка, голова, которую использует игра, отмечена надписью «В игре». Чтобы изменить её, выберите аватар из списка, а затем снова выберите свою картинку.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт Hunter Resurgence создан!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже скачали и установили лаунчер и клиент игры, можно начинать играть! Если вы впервые в игре, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже скачали и установили лаунчер и клиент игры, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>У вас есть розничный код?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию игры, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Обучение</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Пусть Док, егерь охотугодий Эвергрин, научит вас всему, что нужно знать об игре.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Пусть Док, егерь охотугодий Эвергрин, научит вас всему, что нужно знать, чтобы начать охотиться.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Перейти к обучению</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Пойти на охоту</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Начните настоящую охоту, если вы уже знакомы с игрой или вам просто не терпится отправиться в путь.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Начните настоящую охоту, если вы уже знакомы с Hunter Resurgence или вам просто не терпится отправиться в путь.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Начать новую игру</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Загрузка</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Если вы ещё не скачали лаунчер и клиент игры, сделайте это, прежде чем начинать охоту.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>французском</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>испанском</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Информация о многопользовательских подключениях</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Новичок в игре?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Новичок в Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Смотреть видеоуроки &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Ресурсы сообщества и руководства</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>У игры большое сообщество — посмотрите эти замечательные материалы, созданные нашими участниками.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Изучите основы игры. Обязательно пройдите также {0}интерактивное обучение{1}, прежде чем отправляться на первую охоту в охотугодьях Эвергрин!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>У Hunter Resurgence большое сообщество — посмотрите эти замечательные материалы, созданные нашими участниками.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Изучите основы игрового процесса. Обязательно пройдите также {0}интерактивное обучение{1}, прежде чем отправляться на первую охоту в охотугодьях Эвергрин!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Автор: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Сайты местных сообществ</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>У игры яркое сообщество, и многие наши игроки общаются в местных сообществах с игроками из своего региона! Загляните на эти местные фан-сайты!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>У Hunter Resurgence яркое сообщество, и многие наши игроки общаются в местных сообществах с игроками из своего региона! Загляните на эти местные фан-сайты!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>СОДЕРЖАНИЕ</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Услуги ежедневных миссий</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Возобновить серию</value></data>

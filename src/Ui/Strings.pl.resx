@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Wystąpił problem z uruchomieniem gry? Pojawił się dziwny komunikat o błędzie? Zajrzyj do {0}, a jeśli nie znajdziesz odpowiedzi na swój problem, napisz do naszego {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>poradnika rozwiązywania problemów</value></data>
   <data name="Done.Support" xml:space="preserve"><value>wsparcia technicznego</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Zalecamy przejście podstawowych samouczków, zanim rozpoczniesz pierwsze prawdziwe polowanie w pierwszym rezerwacie. W samouczkach poznasz miejscowego strażnika tego rezerwatu. Wprowadzi Cię w podstawy i nauczy wszystkiego, co potrzebne, by odnosić sukcesy w grze.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Zalecamy przejście podstawowych samouczków, zanim rozpoczniesz pierwsze prawdziwe polowanie w pierwszym rezerwacie. W samouczkach poznasz miejscowego strażnika tego rezerwatu. Wprowadzi Cię w podstawy i nauczy wszystkiego, co potrzebne, by odnosić sukcesy jako myśliwy.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Rozpocznij samouczek</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Lokalizacja: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Ustawienia gry</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Aktualności</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Aktualizacja {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Zobacz listę zmian</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Pobieranie gry</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Pełna instalacja gry jest pobierana na Twój komputer. Zaraz po zakończeniu pobierania możesz zacząć grać. W międzyczasie możesz swobodnie przeglądać stronę.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Pobieranie pełnej instalacji</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Pełna instalacja jest pobierana na Twój komputer. Zaraz po zakończeniu pobierania możesz zacząć grać. W międzyczasie możesz swobodnie przeglądać stronę.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launcher się aktualizuje</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launcher wymaga aktualizacji. Aktualizacja zostanie pobrana automatycznie. Po jej zakończeniu launcher trzeba będzie uruchomić ponownie.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Aktualizacja ukończona. Klient uruchomi się ponownie.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Wymagana aktualizacja gry</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Dostępna jest aktualizacja gry. Przed rozpoczęciem gry zaktualizuj ją w Steam. Aby przeprowadzić aktualizację, zamknij launcher.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Gra jest dostępna tylko na Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Dostępna jest aktualizacja gry z Twojej biblioteki Steam. Zanim zagrasz, zaktualizuj ją w Steam. Aby przeprowadzić aktualizację, zamknij launcher.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Wymagany jest Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Od teraz w grę trzeba grać przez platformę Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Przejdź do Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>POBIERANIE</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Instalowanie</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Aktualizacja: pliki {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aktualizacja zakończona – zakończ kreator, aby zacząć grać.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Gra jest gotowa!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Wszystko gotowe do gry!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Chwileczkę, próbujemy Cię zalogować...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Cześć. Uruchamiasz grę ze Steam, ale nie możemy sprawdzić, czy masz konto. Wybierz jedną z opcji poniżej:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Zaloguj się poniżej, aby połączyć swoje konto ze Steam.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Wynik</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Brak wyników do wyświetlenia</value></data>
   <data name="League.Title" xml:space="preserve"><value>LIGA SPOŁECZNOŚCI</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Witaj w Lidze Społeczności, która zastąpi obecny format weekendowych konkursów.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Witaj w Lidze Społeczności Hunter Resurgence, która zastąpi obecny format weekendowych konkursów.</value></data>
   <data name="League.P2" xml:space="preserve"><value>W każdy piątek poluj na inne zwierzę w wyznaczonym rezerwacie (zwierzęta upolowane poza tym rezerwatem się nie liczą). Masz cały tydzień i 7 prób na zgłoszenie wyniku. Konkurs aktywuje się i dezaktywuje jak zwykle. W tygodniu, w którym poluje się na dane zwierzę, wszystkie zwykłe konkursy poświęcone temu zwierzęciu są zawieszone. I tak, wyprzedaże będą teraz trwać cały tydzień. Nagrody za każdy konkurs Ligi będą takie same jak w zastępowanych weekendowych konkursach.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Liga nie wpływa na wydarzenia.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Wszystkie konkursy będą tylko dla jednego gracza, z wyjątkiem konkursów na kaczki i gęsi.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Zestawy startowe</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Zdobądź wszystko, czego potrzebujesz, by zacząć polować na dowolne zwierzę w Rezerwacie Myśliwskim Evergreen. Nasze zestawy startowe zawierają członkostwo podstawowe, które daje licencję na polowanie na każde zwierzę w grze, oraz specjalny wybór przedmiotów, które szybko wprowadzą Cię na drogę do mistrzostwa w łowiectwie.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Zestawy specjalne</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Wybierz jeden z naszych zestawów specjalnych, aby zdobyć wszystko, czego potrzebujesz do polowania na najpopularniejsze zwierzęta w grze. Każdy z tych zestawów zawiera członkostwo podstawowe z licencją na polowanie na każdy gatunek w grze oraz wybór polecanych przedmiotów dla konkretnych zwierząt i sposobu polowania na nie.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Wybierz jeden z naszych zestawów specjalnych, aby zdobyć wszystko, czego potrzebujesz do polowania na najpopularniejsze zwierzęta. Każdy z tych zestawów zawiera członkostwo podstawowe z licencją na polowanie na każdy gatunek w grze oraz wybór polecanych przedmiotów dla konkretnych zwierząt i sposobu polowania na nie.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Członkostwa podstawowe</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Członkostwo: {0} mies.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licencja na polowanie na wszystkie zwierzęta</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Gdy wybrany jest Twój obraz, głowa używana w grze jest oznaczona „W grze”. Aby ją zmienić, wybierz awatar z listy, a potem ponownie wybierz swój obraz.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Witamy w Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulacje, {0}! Twoje zupełnie nowe konto Hunter Resurgence zostało utworzone!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Jeśli masz już pobrany i zainstalowany launcher oraz klienta gry, możesz zaczynać! Jeśli dopiero zaczynasz przygodę z grą, zalecamy przejście samouczków przed pierwszym prawdziwym polowaniem. Samouczki nauczą Cię wszystkiego, co potrzebne, by poradzić sobie samodzielnie w Rezerwacie Myśliwskim Evergreen. Zacznij poniżej.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Jeśli masz już pobrany i zainstalowany launcher oraz klienta gry, możesz zaczynać! Jeśli dopiero zaczynasz przygodę z Hunter Resurgence, zalecamy przejście samouczków przed pierwszym prawdziwym polowaniem. Samouczki nauczą Cię wszystkiego, co potrzebne, by poradzić sobie samodzielnie w Rezerwacie Myśliwskim Evergreen. Zacznij poniżej.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Masz kod aktywacyjny?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Jeśli masz pudełkową wersję gry, {0}kliknij tutaj{1}, aby aktywować kod aktywacyjny.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Jeśli masz pudełkową wersję, {0}kliknij tutaj{1}, aby aktywować kod aktywacyjny.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Samouczki</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Pozwól, aby Doc, miejscowy strażnik Rezerwatu Myśliwskiego Evergreen, nauczył Cię wszystkiego, co musisz wiedzieć o grze.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Pozwól, aby Doc, miejscowy strażnik Rezerwatu Myśliwskiego Evergreen, nauczył Cię wszystkiego, co musisz wiedzieć, by zacząć polowanie.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Przejdź do samouczków</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Poluj</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Rozpocznij prawdziwe polowanie, jeśli znasz już grę albo po prostu nie możesz się doczekać wyprawy.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Rozpocznij prawdziwe polowanie, jeśli znasz już Hunter Resurgence albo po prostu nie możesz się doczekać wyprawy.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Rozpocznij nową grę</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Pobierz</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jeśli nie masz jeszcze pobranego launchera i klienta gry, musisz je pobrać przed rozpoczęciem polowania.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>francusku</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>hiszpańsku</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informacje o połączeniach w trybie wieloosobowym</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Zaczynasz przygodę z grą?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Zaczynasz przygodę z Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Zobacz samouczki wideo &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Zasoby i poradniki społeczności</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Gra ma liczną społeczność – zajrzyj do tych świetnych zasobów stworzonych przez naszych członków.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Poznaj podstawy gry. Koniecznie przejdź też {0}interaktywne samouczki{1} przed pierwszym polowaniem w Rezerwacie Myśliwskim Evergreen!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence ma liczną społeczność – zajrzyj do tych świetnych zasobów stworzonych przez naszych członków.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Poznaj podstawy rozgrywki. Koniecznie przejdź też {0}interaktywne samouczki{1} przed pierwszym polowaniem w Rezerwacie Myśliwskim Evergreen!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Autor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokalne strony społeczności</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Gra ma żywą społeczność, a wielu graczy spotyka się w lokalnych społecznościach z graczami ze swojego regionu! Zajrzyj na te lokalne strony fanów!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence ma żywą społeczność, a wielu graczy spotyka się w lokalnych społecznościach z graczami ze swojego regionu! Zajrzyj na te lokalne strony fanów!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>SPIS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Usługi Misji dziennych</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Wznów serię</value></data>

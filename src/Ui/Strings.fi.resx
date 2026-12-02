@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Oliko pelin käynnistyksessä ongelmia? Saitko oudon virheilmoituksen? Tutustu kohtaan {0}, ja jos et löydä ratkaisua ongelmaasi, lähetä viesti {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>vianmääritysopas</value></data>
   <data name="Done.Support" xml:space="preserve"><value>tukitiimillemme</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Suosittelemme, että pelaat perusharjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi ensimmäisellä alueella. Harjoituksissa tapaat kyseisen alueen vartijan. Hän opastaa sinut perusasioihin ja opettaa, mitä tarvitset menestyäksesi pelissä.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Suosittelemme, että pelaat perusharjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi ensimmäisellä alueella. Harjoituksissa tapaat kyseisen alueen vartijan. Hän opastaa sinut perusasioihin ja opettaa, mitä tarvitset menestyäksesi metsästäjänä.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Aloita harjoitus</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Sijainti: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Pelin asetukset</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Päivityksen tiedot</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Päivitys {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Näytä muutosloki</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Ladataan peliä</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Pelin täyttä asennusta ladataan tietokoneellesi. Voit aloittaa pelaamisen heti sen valmistuttua. Voit sillä välin selata sivustoa vapaasti.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Ladataan täyttä asennusta</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Täyttä asennusta ladataan tietokoneellesi. Voit aloittaa pelaamisen heti sen valmistuttua. Voit sillä välin selata sivustoa vapaasti.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Käynnistäjää päivitetään</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Käynnistäjä täytyy päivittää. Päivitys ladataan automaattisesti. Kun käynnistäjä on päivitetty, se täytyy käynnistää uudelleen.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Päivitys tehty. Käynnistäjä pitää käynnistää uudelleen.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Pelipäivitys vaaditaan</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Pelille on saatavilla päivitys. Sinun täytyy päivittää peli Steamissä ennen pelaamista. Käynnistäjä täytyy sulkea päivitystä varten.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Peli toimii vain Steamissä</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam-kirjastosi pelille on saatavilla päivitys. Sinun täytyy päivittää se Steamissä ennen pelaamista. Käynnistäjä täytyy sulkea päivitystä varten.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam vaaditaan</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Tästä lähtien peliä täytyy pelata Steam-alustan kautta!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Siirry Steamiin</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LADATAAN</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Asennetaan</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Päivitetään: {0}/{1} tiedostoa</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Päivitys valmis – suorita ohjattu asennus loppuun aloittaaksesi pelaamisen.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Peli on valmis pelattavaksi!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Valmista pelattavaksi!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hetkinen, yritämme kirjata sinut sisään...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Käynnistät pelin Steamistä, mutta emme havainneet, onko sinulla tiliä. Valitse jokin alla olevista:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Kirjaudu sisään alla yhdistääksesi tilisi Steamiin.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Tulos</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Ei näytettäviä tuloksia</value></data>
   <data name="League.Title" xml:space="preserve"><value>YHTEISÖLIIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Tervetuloa yhteisöliigaan, joka korvaa nykyisen viikonloppukilpailumme.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Tervetuloa Hunter Resurgencen yhteisöliigaan, joka korvaa nykyisen viikonloppukilpailumme.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Joka perjantai metsästät eri eläintä määrätyllä alueella (muualla metsästetyt eläimet eivät lasketa). Sinulla on kokonainen viikko ja 7 yritystä osallistua. Kilpailu aktivoidaan ja poistetaan käytöstä tavalliseen tapaan. Sinä viikkona, kun tiettyä eläintä metsästetään, kaikki kyseiselle eläimelle omistetut tavalliset kilpailut keskeytetään. Ja kyllä, alennusmyynnit kestävät nyt kokonaisen viikon. Liigakilpailujen palkinnot vastaavat korvaamiensa viikonloppukilpailujen palkintoja.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Liiga ei vaikuta tapahtumiin.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Kaikki kilpailut ovat vain yksinpelejä, lukuun ottamatta ankka- ja hanhikilpailuja.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Aloituspaketit</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Hanki kaikki tarvittava minkä tahansa eläimen metsästykseen Evergreenin metsästysalueella. Aloituspakettimme sisältävät perusjäsenyyden, joka antaa luvan metsästää kaikkia pelin eläimiä, sekä erikoisvalikoiman tuotteita, joilla pääset vauhtiin kohti mestarimetsästäjän uraa.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Erikoispaketit</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Valitse jokin erikoispaketeistamme saadaksesi kaiken tarvitsemasi pelin suosituimpien eläinten metsästykseen. Kaikkiin näihin paketteihin kuuluu perusjäsenyys, joka antaa luvan metsästää kaikkia pelin lajeja, sekä valikoima suositeltuja tuotteita, jotka keskittyvät tiettyihin eläimiin ja niiden metsästykseen.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Valitse jokin erikoispaketeistamme saadaksesi kaiken tarvitsemasi suosituimpien eläinten metsästykseen. Kaikkiin näihin paketteihin kuuluu perusjäsenyys, joka antaa luvan metsästää kaikkia pelin lajeja, sekä valikoima suositeltuja tuotteita, jotka keskittyvät tiettyihin eläimiin ja niiden metsästykseen.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Perusjäsenyydet</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} kuukauden jäsenyys</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Lupa metsästää kaikkia eläimiä</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Kun kuvasi on valittuna, pelin käyttämä pää on merkitty tekstillä ”Pelissä”. Vaihda se valitsemalla luettelosta avatar ja valitse sitten kuvasi uudelleen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Tervetuloa Hunter Resurgenceen</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi Hunter Resurgence -tilisi on luotu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo ladannut ja asentanut pelin käynnistäjän ja asiakasohjelman, voit aloittaa pelaamisen! Jos peli on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo ladannut ja asentanut pelin käynnistäjän ja asiakasohjelman, voit aloittaa pelaamisen! Jos Hunter Resurgence on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Onko sinulla pelipaketin koodi?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut pelin pakettiversion, {0}napsauta tästä{1} aktivoidaksesi pelipaketin koodisi.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut pakettiversion, {0}napsauta tästä{1} aktivoidaksesi koodisi.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Harjoitukset</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Anna Docin, Evergreenin metsästysalueen vartijan, opettaa sinulle kaikki, mitä tarvitset pelaamiseen.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Anna Docin, Evergreenin metsästysalueen vartijan, opettaa sinulle kaikki, mitä tarvitset metsästyksen aloittamiseen.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Siirry harjoituksiin</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Metsästämään</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Aloita oikea metsästys, jos peli on jo tuttu tai jos et vain malta odottaa pääsyä metsään.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Aloita oikea metsästys, jos Hunter Resurgence on jo tuttu tai jos et vain malta odottaa pääsyä metsään.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Aloita uusi peli</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Lataukset</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jos et ole vielä ladannut pelin käynnistäjää ja asiakasohjelmaa, sinun täytyy tehdä se ennen kuin voit aloittaa metsästyksen.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>ranska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espanja</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Tietoa moninpelin yhteyksistä</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Uusi pelaaja?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Uusi Hunter Resurgence -pelaaja?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Katso videoharjoituksia &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Yhteisön resurssit ja oppaat</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Pelillä on suuri yhteisö. Tutustu näihin jäsentemme tekemiin hienoihin resursseihin.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Opi pelin perusteet. Muista pelata myös {0}pelattavat harjoitukset{1} ennen ensimmäistä metsästystäsi Evergreenin metsästysalueella!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgencella on suuri yhteisö. Tutustu näihin jäsentemme tekemiin hienoihin resursseihin.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Opi pelaamisen perusteet. Muista pelata myös {0}pelattavat harjoitukset{1} ennen ensimmäistä metsästystäsi Evergreenin metsästysalueella!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Tekijä: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Paikalliset yhteisösivustot</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Pelillä on vilkas yhteisö, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin fanisivustoihin!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgencella on vilkas yhteisö, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin fanisivustoihin!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>SISÄLLYS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Päivittäistehtävien palvelut</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Jatka putkea</value></data>

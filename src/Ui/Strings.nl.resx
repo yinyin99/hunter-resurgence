@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Was er een probleem bij het starten van het spel? Kreeg je een vreemde foutmelding? Ga naar de {0} en stuur een bericht naar onze {1} als je het antwoord op je probleem niet kunt vinden.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>probleemoplossingsgids</value></data>
   <data name="Done.Support" xml:space="preserve"><value>support</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Het is aan te raden de basislessen te doorlopen voordat je je eerste echte jacht in het eerste reservaat begint. In deze lessen maak je kennis met de vaste jachtopziener van dat reservaat. Hij loodst je door de basis en leert je wat je moet weten om succesvol te zijn in het spel.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Het is aan te raden de basislessen te doorlopen voordat je je eerste echte jacht in het eerste reservaat begint. In deze lessen maak je kennis met de vaste jachtopziener van dat reservaat. Hij loodst je door de basis en leert je wat je moet weten om succesvol te zijn als jager.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Les starten</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Locatie: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Spelinstellingen</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Update Notities</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Update {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Changelog bekijken</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Het spel downloaden</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Er wordt een volledige installatie van het spel naar je computer gedownload. Zodra dat klaar is, kun je beginnen met spelen. Intussen kun je gewoon rondkijken.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>De volledige installatie downloaden</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Er wordt een volledige installatie naar je computer gedownload. Zodra dat klaar is, kun je beginnen met spelen. Intussen kun je gewoon rondkijken.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>De launcher wordt bijgewerkt</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>De launcher moet worden bijgewerkt. De update wordt automatisch gedownload. Zodra de launcher is bijgewerkt, moet hij opnieuw worden gestart.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Update voltooid. De launcher moet opnieuw worden opgestart.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Spelupdate vereist</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Er is een update voor het spel beschikbaar. Je moet het spel via Steam bijwerken voordat je kunt spelen. Je moet de launcher sluiten om bij te werken.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Het spel is alleen via Steam beschikbaar</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Er is een update beschikbaar voor het spel in je Steam-bibliotheek. Je moet het via Steam bijwerken voordat je kunt spelen. Je moet de launcher sluiten om bij te werken.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam is vereist</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Vanaf nu moet je het spel via het Steam-platform spelen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Naar Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOADEN</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Installeren</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Bijwerken: {0}/{1} bestanden</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update voltooid - rond de wizard af om te beginnen met spelen.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Het spel is klaar om te spelen!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Klaar om te spelen!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Even geduld, we proberen je in te loggen...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Resultaat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Geen resultaten om weer te geven</value></data>
   <data name="League.Title" xml:space="preserve"><value>COMMUNITY LEAGUE</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Welkom bij de Community League, die onze huidige weekendwedstrijden vervangt.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Welkom bij de Hunter Resurgence Community League, die onze huidige weekendwedstrijden vervangt.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Jaag elke vrijdag op een ander dier in het aangewezen reservaat (dieren die buiten dat reservaat worden geschoten, tellen niet mee). Je hebt een hele week en 7 pogingen om een resultaat in te leveren. De wedstrijd wordt zoals gewoonlijk geactiveerd en gedeactiveerd. Tijdens de week waarin een dier wordt bejaagd, worden alle reguliere wedstrijden voor dat dier opgeschort. En ja, de aanbiedingen lopen nu een hele week. De beloningen per Leaguewedstrijd komen overeen met die van de weekendwedstrijden die ze vervangen.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Evenementen worden niet beïnvloed door de League.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Alle wedstrijden zijn alleen singleplayer, behalve wedstrijden voor eenden of ganzen.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Starterbundels</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Krijg alles wat je nodig hebt om te beginnen met jagen op elk dier in het Evergreen Hunting Reserve. Onze starterbundels bevatten een basislidmaatschap waarmee je op elk dier in het spel mag jagen, plus een speciale selectie items waarmee je meteen op weg bent naar een meesterjager.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Speciale bundels</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Kies een van onze speciale bundels en krijg alles wat je nodig hebt om te jagen op de populairste dieren in het spel. Alle bundels bevatten een basislidmaatschap waarmee je op elke soort in het spel mag jagen, plus een selectie aanbevolen items voor specifieke dieren en hun jachtgameplay.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Kies een van onze speciale bundels en krijg alles wat je nodig hebt om te jagen op de populairste dieren. Alle bundels bevatten een basislidmaatschap waarmee je op elke soort in het spel mag jagen, plus een selectie aanbevolen items voor specifieke dieren en hun jachtgameplay.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Basislidmaatschappen</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Lidmaatschap van {0} maanden</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licentie om op alle dieren te jagen</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Zolang je afbeelding is gekozen, is het hoofd dat het spel gebruikt gemarkeerd met “In het spel”. Kies om het te wijzigen een avatar uit de lijst en kies daarna je afbeelding opnieuw.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe Hunter Resurgence-account is aangemaakt!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de launcher en de client van het spel al hebt gedownload en geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw in het spel? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de launcher en de client van het spel al hebt gedownload en geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw bij Hunter Resurgence? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Heb je een retailcode?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie van het spel hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Lessen</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Laat Doc, de vaste jachtopziener van het Evergreen Hunting Reserve, je alles leren wat je moet weten over het spel.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Laat Doc, de vaste jachtopziener van het Evergreen Hunting Reserve, je alles leren wat je moet weten om te beginnen met jagen.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Naar de lessen</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Op jacht gaan</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start een echte jacht als je al bekend bent met het spel of als je gewoon niet kunt wachten om erop uit te trekken.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start een echte jacht als je al bekend bent met Hunter Resurgence of als je gewoon niet kunt wachten om erop uit te trekken.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Nieuw spel starten</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Downloads</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Als je de launcher en de client van het spel nog niet hebt gedownload, moet je dat doen voordat je kunt gaan jagen.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>Frans</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spaans</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informatie over multiplayerverbindingen</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nieuw in het spel?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nieuw bij Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bekijk enkele videolessen &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Community-bronnen en gidsen</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Het spel heeft een grote community. Bekijk een aantal van deze geweldige bronnen die door onze leden zijn gemaakt.</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence heeft een grote community. Bekijk een aantal van deze geweldige bronnen die door onze leden zijn gemaakt.</value></data>
   <data name="Help.Tut.Intro" xml:space="preserve"><value>Leer de basis van het spelen. Doorloop ook zeker de {0}speelbare lessen{1} voordat je op je eerste jacht gaat in het Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Door {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokale communitywebsites</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Het spel heeft een levendige community en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale fansites!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence heeft een levendige community en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale fansites!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDEX</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Diensten voor dagelijkse missies</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reeks hervatten</value></data>

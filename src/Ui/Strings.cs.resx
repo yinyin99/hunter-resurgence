@@ -325,7 +325,7 @@
   <data name="Done.TechText" xml:space="preserve"><value>Nastal problém při spuštění hry? Zobrazila se vám podivná chybová hláška? Podívejte se do {0} a pokud tam odpověď na svůj problém nenajdete, napište naší {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>průvodce řešením problémů</value></data>
   <data name="Done.Support" xml:space="preserve"><value>podpoře</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Než vyrazíte na svůj první skutečný lov v první oboře, doporučujeme projít základními tutoriály. V nich se setkáte s tamním hajným, který vás provede základy a naučí vás vše, co potřebujete k úspěchu ve hře.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Než vyrazíte na svůj první skutečný lov v první oboře, doporučujeme projít základními tutoriály. V nich se setkáte s tamním hajným, který vás provede základy a naučí vás vše, co potřebujete k tomu, abyste byli úspěšným lovcem.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Spustit výuku</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Lokalita: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Nastavení hry</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Poznámky k aktualizaci</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Aktualizace {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Zobrazit seznam změn</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Stahování hry</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Do vašeho počítače se stahuje kompletní instalace hry. Hrát budete moci hned po dokončení. Mezitím se můžete volně rozhlížet po webu.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Stahování úplné instalace</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Do vašeho počítače se stahuje kompletní instalace. Hrát budete moci hned po dokončení. Mezitím se můžete volně rozhlížet po webu.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launcher se aktualizuje</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launcher je potřeba aktualizovat. Aktualizace se stáhne automaticky. Po její instalaci bude nutné launcher restartovat.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Aktualizace provedena. Launcher bude restartován.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Je nutná aktualizace hry</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Pro hru je k dispozici aktualizace. Než budete moci hrát, musíte hru aktualizovat na Steamu. K provedení aktualizace je třeba zavřít launcher.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Hra je jen na Steamu</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Pro hru ve vaší knihovně Steamu je k dispozici aktualizace. Než budete moci hrát, musíte ji aktualizovat na Steamu. K provedení aktualizace je třeba zavřít launcher.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Je vyžadován Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Odteď musíte hru spouštět přes platformu Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Přejít na Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>STAHOVÁNÍ</value></data>
@@ -403,7 +403,7 @@
   <data name="Installer.Installing" xml:space="preserve"><value>Instalace</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Aktualizace: {0}/{1} souborů</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aktualizace dokončena – dokončete průvodce a můžete začít hrát.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Hra je připravena ke hraní!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Připraveno ke hraní!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Okamžik, zkoušíme vás přihlásit...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Dobrý den. Spouštíte hru ze Steamu, ale nepodařilo se nám zjistit, zda máte účet. Vyberte prosím jednu z možností níže:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Přihlaste se níže a propojte svůj účet se Steamem.</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Výsledek</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Žádné výsledky k zobrazení</value></data>
   <data name="League.Title" xml:space="preserve"><value>KOMUNITNÍ LIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Vítejte v Komunitní lize, která nahradí dosavadní formát víkendových soutěží.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Vítejte v Komunitní lize Hunter Resurgence, která nahradí dosavadní formát víkendových soutěží.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Každý pátek se loví jiné zvíře v určené oboře (zvířata ulovená mimo ni se nepočítají). Na zapsání výsledku máte celý týden a 7 pokusů. Soutěž se aktivuje a deaktivuje jako obvykle. Po dobu týdne, kdy se loví dané zvíře, jsou všechny běžné soutěže věnované tomuto zvířeti pozastaveny. A ano, slevy nově poběží celý týden. Odměny za každou ligovou soutěž budou odpovídat víkendovým soutěžím, které nahrazuje.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Události nejsou ligou nijak dotčeny.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Všechny soutěže budou jen pro jednoho hráče, s výjimkou soutěží na kachny a husy.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Startovací balíčky</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Získejte vše, co potřebujete k lovu kterékoli zvěře v Evergreen Hunting Reserve. Naše startovací balíčky obsahují základní členství, které vám dává licenci k lovu všech zvířat ve hře, a speciální výběr předmětů, které vás nasměrují k tomu, abyste se stali mistrem lovu.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Speciální balíčky</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vyberte si jeden z našich speciálních balíčků a získejte vše potřebné k lovu nejoblíbenějších zvířat ve hře. Všechny tyto balíčky zahrnují základní členství s licencí k lovu všech druhů ve hře a výběr doporučených předmětů zaměřených na konkrétní zvířata a jejich lov.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vyberte si jeden z našich speciálních balíčků a získejte vše potřebné k lovu nejoblíbenějších zvířat. Všechny tyto balíčky zahrnují základní členství s licencí k lovu všech druhů ve hře a výběr doporučených předmětů zaměřených na konkrétní zvířata a jejich lov.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Základní členství</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Členství na {0} měs.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licence k lovu všech zvířat</value></data>
@@ -902,14 +902,14 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokud je vybrán váš obrázek, je hlava, kterou hra používá, označena „Ve hře“. Chcete-li ji změnit, vyberte avatar ze seznamu a poté znovu vyberte svůj obrázek.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Vítejte v Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulujeme, {0}, váš zbrusu nový účet Hunter Resurgence byl vytvořen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Pokud už máte stažený a nainstalovaný launcher i klienta hry, můžete začít hrát! Pokud ve hře začínáte, doporučujeme před prvním skutečným lovem projít výukou. Naučí vás vše, co potřebujete k samostatnému lovu v Evergreen Hunting Reserve. Začněte níže.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Pokud už máte stažený a nainstalovaný launcher i klienta hry, můžete začít hrát! Pokud jste v Hunter Resurgence noví, doporučujeme před prvním skutečným lovem projít výukou. Naučí vás vše, co potřebujete k samostatnému lovu v Evergreen Hunting Reserve. Začněte níže.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Máte aktivační kód?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Pokud jste si koupili krabicovou verzi hry, {0}klikněte zde{1} a aktivujte svůj kód.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Pokud jste si koupili krabicovou verzi, {0}klikněte zde{1} a aktivujte svůj kód.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Výuka</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Doc, místní hajný z Evergreen Hunting Reserve, vás naučí vše, co potřebujete vědět o hraní hry.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Doc, místní hajný z Evergreen Hunting Reserve, vás naučí vše, co potřebujete vědět, abyste mohli začít lovit.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Přejít na výuku</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Jít na lov</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Pokud už hru znáte, nebo se jen nemůžete dočkat, vyrazte na skutečný lov.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Pokud už Hunter Resurgence znáte, nebo se jen nemůžete dočkat, vyrazte na skutečný lov.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Začít novou hru</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Ke stažení</value></data>
   <data name="Welcome.DownloadsText" xml:space="preserve"><value>Pokud jste si ještě nestáhli launcher a klienta hry, musíte to udělat před zahájením lovu.</value></data>
@@ -1234,14 +1234,14 @@
   <data name="Help.Lang.French" xml:space="preserve"><value>francouzsky</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španělsky</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informace o připojení ke hrám s ostatními</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Jste ve hře noví?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Jste v Hunter Resurgence noví?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Podívejte se na videonávody &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Komunitní zdroje a návody</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>Hra má velkou komunitu. Podívejte se na tyto skvělé zdroje vytvořené našimi členy.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Naučte se základy hraní hry. Než vyrazíte na svůj první lov v Evergreen Hunting Reserve, nezapomeňte projít i {0}hratelnou výuku{1}!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence má velkou komunitu. Podívejte se na tyto skvělé zdroje vytvořené našimi členy.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Naučte se základy hraní. Než vyrazíte na svůj první lov v Evergreen Hunting Reserve, nezapomeňte projít i {0}hratelnou výuku{1}!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Autor: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Místní komunitní weby</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>Hra má živou komunitu a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence má živou komunitu a mnoho hráčů se schází v místních komunitách s hráči ze svého regionu! Podívejte se na tyto místní fanouškovské weby!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>OBSAH</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Služby denních misí</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Obnovení série</value></data>
