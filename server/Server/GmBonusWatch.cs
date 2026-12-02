@@ -1,4 +1,5 @@
-// Applies `harvest_gm_bonus`, `store_sales`, `referral`, `game_direct` and `game_direct_min_launcher` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, or turns direct mode on or off, without a restart
+// Applies `harvest_gm_bonus`, `store_sales`, `referral`, `game_direct`, `game_direct_min_launcher` and `game_compression` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, turns direct mode on or off,
+// or turns the launcher's decompression patch off, without a restart
 // (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit).
 // It polls the file's time and size instead of a FileSystemWatcher: the server's container has the folder bind-mounted, and an editor that replaces the file (a new inode)
 // or a mount that does not carry change notifications would leave a watcher blind, where a stat every few seconds cannot miss it.
@@ -15,7 +16,7 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
 
     (DateTime Time, long Length)? seen;  // none yet: the first look reads the file, so an edit made during the start is not missed
     string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false",
-        appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null;
+        appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null, appliedCompression = state.GameCompression ? "true" : "false";
     string? lastError;
 
     static (DateTime, long)? Stamp(string file) => new FileInfo(file) is { Exists: true } f ? (f.LastWriteTimeUtc, f.Length) : null;
@@ -46,6 +47,8 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
                     : $"game_direct: direct mode {((bool)n! ? "on" : "off")}, read from {file}");
             if (minRefused is not null && !wasOn && WantsDirect(root))  // already off: said all the same, the file asks for it on
                 Log($"game_direct: direct mode stays off while game_direct_min_launcher is refused, read from {file}");
+            Apply("game_compression", "direct mode settings", () => JsonValue.Create(Settings.ParseGameCompression(root)), n => state.GameCompression = (bool)n!, ref appliedCompression,
+                n => $"game_compression: the launcher's decompression patch {((bool)n! ? "on" : "off")}, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)

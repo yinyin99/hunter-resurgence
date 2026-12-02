@@ -148,7 +148,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
     internal static async Task<long?> FetchBuild(HttpClient http, ServerClock? clock = null, DirectMode? direct = null) => (await Fetch(http, clock, direct)).Build;
 
     /// <summary>The answer of <c>GET /stats/game</c>: whether it came and could be read, and the build. The answer's <c>Date</c> header is what <paramref name="clock"/> measures the PC's clock by, and its <c>direct_host</c> is the name
-    /// <paramref name="direct"/> is told (none: the direct connection is off); an answer that does not come or cannot be read tells <paramref name="direct"/> nothing, so it keeps the name it has.</summary>
+    /// <paramref name="direct"/> is told (none: the direct connection is off), with <c>compression</c> (only <c>false</c> turns the decompression patch off); an answer that does not come or cannot be read tells <paramref name="direct"/> nothing, so it keeps what it has.</summary>
     static async Task<(bool Answered, long? Build)> Fetch(HttpClient http, ServerClock? clock, DirectMode? direct)
     {
         try
@@ -159,7 +159,8 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object) return (false, null);
             long? build = root.TryGetProperty("build", out var b) && b.ValueKind == JsonValueKind.Number && b.TryGetInt64(out var v) && v > 0 ? v : null;
-            direct?.Announce(root.TryGetProperty("direct_host", out var h) && h.ValueKind == JsonValueKind.String && h.GetString() is { Length: > 0 } host ? host : null);
+            direct?.Announce(root.TryGetProperty("direct_host", out var h) && h.ValueKind == JsonValueKind.String && h.GetString() is { Length: > 0 } host ? host : null,
+                !(root.TryGetProperty("compression", out var c) && c.ValueKind == JsonValueKind.False));
             return (true, build);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException) { return (false, null); }
