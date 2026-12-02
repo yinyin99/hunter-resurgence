@@ -3,6 +3,11 @@ export function setLang(code) {
     document.documentElement.lang = code;
 }
 
+// #1171: true while a game the launcher started runs; theme.css then stops every animation.
+export function gameRunning(on) {
+    document.documentElement.classList.toggle('game-running', on);
+}
+
 // Tells the shell when the page is scrolled past a threshold (quick-nav); throttled like the old interface (25 ms).
 let handler;
 

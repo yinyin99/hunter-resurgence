@@ -12,7 +12,7 @@
     ElementReference dialog;
     IJSObjectReference? module;
     Action? changed;
-    bool shown;
+    bool shown, still;
     DotNetObjectReference<ModalHost>? self;
 
     protected override void OnInitialized() => Modal.Changed += changed = () => InvokeAsync(StateHasChanged);
@@ -20,8 +20,10 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         var open = Modal.Type is not null;
-        if (!open && module is null) return;
+        if (!open && module is null && !Modal.GameRunning) return;
         module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+        // #1171: no endless animation draws on the GPU the game needs while it runs (theme.css, .game-running)
+        if (still != Modal.GameRunning) await module.InvokeVoidAsync("gameRunning", still = Modal.GameRunning);
         await module.InvokeVoidAsync("dialog", dialog, open, Modal.Backdrop != "none", self ??= DotNetObjectReference.Create(this), Modal.ClosesOnBackdrop);
         if (open == shown) return;
         shown = open;

@@ -157,12 +157,25 @@ public sealed class ModalService
     /// <param name="tutorial">A tutorial's start: watched for the direct connection's mark and the failure dialogs, but a normal exit opens nothing, as before.</param>
     public void GameStarted(ILauncherBridge bridge, bool tutorial = false) => GameStarted(bridge.WhenGameExitsAsync(), tutorial);
 
+    /// <summary>True from a start until its game has closed (the watch of the latest start has ended): the page stops its endless animations meanwhile (<see cref="ModalHost"/>, #1171). Raises <see cref="Changed"/>.</summary>
+    public bool GameRunning { get; private set; }
+
     /// <summary><see cref="GameStarted(ILauncherBridge, bool)"/> for the given watch of the start's game; the start and the dialog of an exit are serialized, so an older start's exit never shows after a newer start.</summary>
     public void GameStarted(Task<GameExit?> exits, bool tutorial = false)
     {
         int mine;
-        lock (gate) { gameClosedByPlayer = false; mine = ++watch; }
-        _ = exits.ContinueWith(ran => { lock (gate) { if (mine == watch) GameEnded(ran.Result, tutorial); } }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        lock (gate) { gameClosedByPlayer = false; mine = ++watch; GameRunning = true; }
+        Changed?.Invoke();
+        _ = exits.ContinueWith(ran =>
+        {
+            lock (gate)
+            {
+                if (mine != watch) return;
+                GameRunning = false;
+                if (ran.IsCompletedSuccessfully && ran.Result is { } exit) GameEnded(exit, tutorial); // raises Changed
+                else Changed?.Invoke();
+            }
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
     /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),

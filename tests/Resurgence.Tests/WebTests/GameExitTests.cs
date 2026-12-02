@@ -29,6 +29,25 @@ public sealed class GameExitTests : UiContext
 
     static GameExit Early(string? cause) => new(1, 4, "steam", true, cause);
 
+    // #1171: from the start until the game has closed the page's animations stop (html.game-running, theme.css), also when the game never appeared
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ThePageStopsItsAnimationsWhileTheStartedGameRuns(bool appeared)
+    {
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        var modal = Services.GetRequiredService<ModalService>();
+        var host = Render<ModalHost>();
+        bool[] Calls() => [.. shell.Invocations["gameRunning"].Select(i => (bool)i.Arguments.Single()!)];
+        var exit = new TaskCompletionSource<GameExit?>();
+        modal.GameStarted(exit.Task, tutorial: true);
+        host.WaitForAssertion(() => Assert.Equal([true], Calls()));
+        Assert.True(modal.GameRunning);
+        exit.SetResult(appeared ? new GameExit(0, 1800, "steam", false, null) : null);
+        host.WaitForAssertion(() => Assert.Equal([true, false], Calls()));
+        Assert.False(modal.GameRunning);
+    }
+
     [Fact]
     public void ARealHuntOpensTheDoneWindowAndAGameThatNeverAppearedNone()
     {

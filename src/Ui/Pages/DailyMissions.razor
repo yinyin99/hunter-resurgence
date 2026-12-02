@@ -81,7 +81,7 @@ else { <div class="skeleton skeleton-page"></div> }
         left = d.EndsIn;
     }
 
-    // the day counts down once a second and the page is read again at 0, as the old page reloads
+    // the day counts down once a second and the page is read again at 0, as the old page reloads; while a started game runs only the day's end is drawn (#1171: the page shares the game's GPU)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -89,6 +89,7 @@ else { <div class="skeleton skeleton-page"></div> }
         while (await timer.WaitForNextTickAsync())
         {
             if (--left <= 0) await Read();
+            else if (Modal.GameRunning) continue;
             StateHasChanged();
         }
     }
