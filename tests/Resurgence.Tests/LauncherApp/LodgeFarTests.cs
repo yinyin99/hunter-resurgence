@@ -152,7 +152,7 @@ public class LodgeFarTests
             return game;
         }
         Assert.True(GameProcess.ApplyLodgePatches(All(), null));
-        foreach (var (name, check) in new[] { ("join", LodgeJoin.Known.Checks[0]), ("mark", LodgeFlag.Known.Checks[1]), ("far", LodgeFar.Known.Checks[3]) })
+        foreach (var (name, check) in new[] { ("join", LodgeJoin.Known.Checks[0]), ("mark", LodgeFlag.Known.Checks[1]), ("far", LodgeFar.Known.Checks[^1]) })
         {
             var game = All();
             var log = new GooseCallTests.Lines();

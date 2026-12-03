@@ -262,7 +262,7 @@ public sealed class Games
         lock (gate)
         {
             Prune(now);
-            if (Of(account)?.Members.Find(m => m.Account == account) is not { } m) return false;
+            if (Of(account) is not { } g || g.Members[0].Account == account || g.Members.Find(m => m.Account == account) is not { } m) return false;  // the host is the first member and needs no report
             m.LodgeJoin = true;
             Save();
             return true;
