@@ -1,6 +1,6 @@
 h4 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 400; color: #fff; }
 h5 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 400; color: #fff; }
-.ov { display: flex; align-items: center; gap: 24px; max-width: 700px; margin: 0 0 13px; }
+.ov { display: flex; align-items: center; gap: 24px; margin: 0 0 13px; }
 .ov + h5 { margin-top: 38px; }
 .ov ::deep .asset-slot { flex: none; margin-left: 12px; }
 .bar { position: relative; flex: 1; height: 26px; }
