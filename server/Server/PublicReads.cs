@@ -148,8 +148,8 @@ public sealed partial class State
     /// <summary>Whether the account joined a multiplayer game and his launcher reported that his game loads a lodge the host allows (<see cref="SetLodgeJoin"/>, #1311): the door page then shows him other players' lodges.</summary>
     public bool LodgeJoinOf(long account) => games.LodgeJoinOf(Clock(), account);
 
-    /// <summary>The launcher says the game it started for this joiner has every lodge patch applied (`POST /auth/lodge_join`); false when the account is no joiner of a game.</summary>
-    public bool SetLodgeJoin(long account) => games.SetLodgeJoin(Clock(), account);
+    /// <summary>The launcher says whether the game it started for this joiner's join `session` has every lodge patch applied (`POST /auth/lodge_join`); false when the account is no joiner of a game or `session` is not its current join's.</summary>
+    public bool SetLodgeJoin(long account, string session, bool ok) => games.SetLodgeJoin(Clock(), account, session, ok);
 
     /// <summary>User/friendslist of `user_id` for the caller's own account only (a player sees only his own friends): `{total, friends}`, one page by `offset` and `limit` (1 to 50;
     /// missing, empty or below 1: every friend). Another player's `user_id`: the empty list. No `user_id`: `{"errorCode": 400}`; an empty or non-positive one: `null`;

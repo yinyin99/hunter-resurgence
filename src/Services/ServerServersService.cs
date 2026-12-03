@@ -155,19 +155,35 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         List<(string, string)> form = [("mp", "join"), ("network_id", $"{server}"), Start(marker), ("loadout", $"{loadout}")];
         if (marker < 0) form.Add(("host_tent", "1"));
         if (password is { Length: > 0 }) form.Add(("password", password));
-        var started = await LaunchAsync([.. form]);
+        bridge.LodgePatchesChanged -= OnLodgePatches;
+        bridge.LodgePatchesChanged += OnLodgePatches;
+        joinSession = null;
+        var started = await LaunchAsync([.. form], url => joinSession = SessionOf(url));
         // the game is patched at its start, so only now is known whether it loads a lodge the host allows: the door page then shows this player the other players' lodges (#1311)
-        if (started.Ok && bridge.JoinsLodges) await ReportLodgePatchesAsync();
+        if (started.Ok && bridge.JoinsLodges && joinSession is { } session) await ReportLodgePatchesAsync(session, true);
         return started;
     }
 
-    /// <summary>Tells the server that the game just started for a join has every lodge patch; a failure only leaves the door page without the tabs.</summary>
-    async Task ReportLodgePatchesAsync()
+    string? joinSession;
+
+    static readonly System.Text.RegularExpressions.Regex SessionInUrl = new("/([0-9a-f]{40})/lang/");
+
+    static string? SessionOf(string url) => SessionInUrl.Match(url) is { Success: true } m ? m.Groups[1].Value : null;
+
+    /// <summary>The game of the last join was started again (another process): its patches decide again.</summary>
+    void OnLodgePatches(string url, bool ok)
+    {
+        if (joinSession is { } session && SessionOf(url) == session) _ = ReportLodgePatchesAsync(session, ok);
+    }
+
+    /// <summary>Tells the server whether the game started for the join of <paramref name="session"/> has every lodge patch; a failure only leaves the door page without the tabs.</summary>
+    async Task ReportLodgePatchesAsync(string session, bool ok)
     {
         try
         {
             using var request = cookie.Request(HttpMethod.Post, ServerLaunchApi.LodgeJoin);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            request.Content = new FormUrlEncodedContent([KeyValuePair.Create("session", session), KeyValuePair.Create("ok", ok ? "1" : "0")]);
             using var response = await http.SendAsync(request);
             if (!response.IsSuccessStatusCode) log.LogWarning("The server refused {Path} ({Status})", ServerLaunchApi.LodgeJoin, (int)response.StatusCode);
         }
@@ -191,7 +207,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         _ => null,
     };
 
-    async Task<Result> LaunchAsync((string, string)[] form)
+    async Task<Result> LaunchAsync((string, string)[] form, Action<string>? urlKnown = null)
     {
         if (cookie.Value is null) return Result.Fail(Failed);
         try
@@ -201,8 +217,11 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
             request.Content = new FormUrlEncodedContent(form.Append(("lang", await settings.LanguageAsync())).Select(f => KeyValuePair.Create(f.Item1, f.Item2)));  // the game's language rides on every start
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerLaunch>() is { Url.Length: > 0 } launch)
+            {
+                urlKnown?.Invoke(launch.Url);
                 // off the UI thread: the launcher may wait for Steam to sign in
                 return await Task.Run(() => bridge.StartGame(launch.Url));
+            }
             log.LogWarning("The server refused {Path} ({Status})", ServerLaunchApi.Launch, (int)response.StatusCode);
             // a refused join says why; any other refusal is the generic failure
             if (response.StatusCode == System.Net.HttpStatusCode.BadRequest && await response.Content.ReadFromJsonAsync<ServerRefusal>() is { Error: { } why } && Refusals.TryGetValue(why, out var key))

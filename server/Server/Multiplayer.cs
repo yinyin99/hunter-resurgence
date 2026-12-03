@@ -256,14 +256,14 @@ public sealed class Games
         }
     }
 
-    /// <summary>The launcher of a joiner reports that his game, started for this join, has all the lodge patches: true when the account is a joiner of a session at `now` (the flag is set), false for the host, for a player of no game and for a silent one.</summary>
-    public bool SetLodgeJoin(double now, long account)
+    /// <summary>The launcher of a joiner reports what the game it started for ONE join has (`session` is the join's session token from the launch URL, `ok` whether every lodge patch is applied): the flag of the account's current membership is set to `ok` only when that membership was made by this join, so a late report of an earlier join (or of a process that was replaced) changes nothing. True when the report was taken: the account is a joiner of a session at `now`, not its host, and the session is its current one.</summary>
+    public bool SetLodgeJoin(double now, long account, string session, bool ok)
     {
         lock (gate)
         {
             Prune(now);
-            if (Of(account) is not { } g || g.Members[0].Account == account || g.Members.Find(m => m.Account == account) is not { } m) return false;  // the host is the first member and needs no report
-            m.LodgeJoin = true;
+            if (Of(account) is not { } g || g.Members[0].Account == account || g.Members.Find(m => m.Account == account) is not { } m || m.Session != Store.Hash(session)) return false;  // the host is the first member and needs no report
+            m.LodgeJoin = ok;
             Save();
             return true;
         }

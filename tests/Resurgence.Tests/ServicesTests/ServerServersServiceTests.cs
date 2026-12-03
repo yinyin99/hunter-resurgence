@@ -23,6 +23,8 @@ public class ServerServersServiceTests
         public List<string> Started { get; } = [];
         public bool IsSteam => false;
         public bool JoinsLodges { get; set; }
+        public event Action<string, bool>? LodgePatchesChanged;
+        public void Retry(string url, bool ok) => LodgePatchesChanged?.Invoke(url, ok);
         public bool WaitingForSteam => false;
         public void StartWithoutSteam() { }
         public event Action? StartStateChanged { add { } remove { } }
@@ -61,7 +63,8 @@ public class ServerServersServiceTests
          "tutorials": [{"id": 1, "name": "Test One", "reserve": 2}, {"id": 2, "name": "Test Two", "reserve": 1}]}
         """;
 
-    const string Launched = """{"url": "game://play.test/session"}""";
+    static readonly string Session = new('a', 40);  // the join's session token: 40 hex characters
+    static readonly string Launched = $$"""{"url": "game://play.test/{{Session}}/lang/en_US/access_token/a/refresh_token/b"}""";
 
     static HttpResponseMessage Json(HttpStatusCode code, string body) => new(code) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
 
@@ -160,8 +163,10 @@ public class ServerServersServiceTests
         Assert.Equal("Launch.Failed", (await Make(new Fake(_ => Json(HttpStatusCode.NotFound, """{"status": "gone"}""")), new Bridge()).JoinMarkersAsync(game, 2, null)).Error);
     }
 
+    static string[] Posted(Fake fake) => [.. fake.Seen.Where(s => s.Path == ServerLaunchApi.LodgeJoin).Select(s => s.Body!)];
+
     [Fact]
-    public async Task AJoinReportsLodgePatchesOnlyAfterTheGameStartedWithAllOfThem()  // #1311: the report follows the start, so a refused patch never advertises lodges
+    public async Task AJoinReportsItsSessionAfterTheGameStartedAndNeverClaimsInTheForm()  // #1311: the report follows the start, so a refused patch never advertises lodges
     {
         var fake = new Fake(Answer);
         var bridge = new Bridge { JoinsLodges = true };
@@ -169,7 +174,7 @@ public class ServerServersServiceTests
         Assert.True((await service.JoinAsync(4000000002, 101, "letmein", 4)).Ok);
         Assert.Equal([ServerLaunchApi.Launch, ServerLaunchApi.LodgeJoin], fake.Seen.Select(s => s.Path));
         Assert.DoesNotContain("lodge_join", fake.Seen[0].Body);
-        Assert.Equal((HttpMethod.Post, "hr_session=secret"), (fake.Seen[1].Method, fake.Seen[1].Cookie));
+        Assert.Equal((HttpMethod.Post, "hr_session=secret", $"session={Session}&ok=1"), (fake.Seen[1].Method, fake.Seen[1].Cookie, fake.Seen[1].Body));
 
         // a game that did not get every patch: the join goes through and nothing is reported
         var refused = new Fake(Answer);
@@ -182,6 +187,24 @@ public class ServerServersServiceTests
         Assert.DoesNotContain(failed.Seen, s => s.Path == ServerLaunchApi.LodgeJoin);
         var silent = new Fake(r => r.RequestUri!.AbsolutePath == ServerLaunchApi.LodgeJoin ? throw new HttpRequestException("down") : Answer(r));
         Assert.True((await Make(silent, new Bridge { JoinsLodges = true }).JoinAsync(4000000002, 101, null, 4)).Ok);
+    }
+
+    [Fact]
+    public async Task AGameStartedAgainForTheSameJoinReportsItsOwnPatchesAndOnlyForThatJoin()
+    {
+        var fake = new Fake(Answer);
+        var bridge = new Bridge { JoinsLodges = true };
+        var service = Make(fake, bridge);
+        Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
+        var url = $"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b";
+        // the player kit's replacement refused a patch: the same join is reported again, now false
+        bridge.Retry(url, false);
+        await Task.Delay(200);
+        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0"], Posted(fake));
+        // a start for another session (a hunt of his own, another join) is not this join's
+        bridge.Retry($"game://play.test/{new string('b', 40)}/lang/en_US/access_token/a/refresh_token/b", true);
+        await Task.Delay(100);
+        Assert.Equal(2, Posted(fake).Length);
     }
 
     [Theory]
@@ -226,7 +249,7 @@ public class ServerServersServiceTests
         var fake = new Fake(Answer);
         var bridge = new Bridge();
         Assert.True((await Make(fake, bridge).StartSingleAsync(2, 101, 480, 4)).Ok);
-        Assert.Equal(["game://play.test/session"], bridge.Started);
+        Assert.Equal([$"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b"], bridge.Started);
         var post = Assert.Single(fake.Seen);
         Assert.Equal((HttpMethod.Post, ServerLaunchApi.Launch, "hr_session=secret", "reserve=2&lodge=101&time=480&loadout=4&lang=en_US"), (post.Method, post.Path, post.Cookie, post.Body));
     }
@@ -394,7 +417,7 @@ public class ServerServersServiceTests
         var fake = new Fake(Answer);
         var bridge = new Bridge();
         Assert.True((await Make(fake, bridge).CreateAsync(new("Test game", "Come & hunt", true, "letmein", 4, 100, 2000, "pt-BR"), 2, 101, 480, 4)).Ok);
-        Assert.Equal(["game://play.test/session"], bridge.Started);
+        Assert.Equal([$"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b"], bridge.Started);
         var post = Assert.Single(fake.Seen);
         Assert.Equal((HttpMethod.Post, ServerLaunchApi.Launch, "hr_session=secret",
             "mp=host&reserve=2&lodge=101&time=480&loadout=4&name=Test+game&description=Come+%26+hunt&public_game=0&free_players=1&max_players=4&language=pt-BR&hs_min=100&hs_max=2000&password=letmein&lang=en_US"),

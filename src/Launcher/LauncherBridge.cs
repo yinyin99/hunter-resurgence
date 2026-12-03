@@ -80,7 +80,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings";
 
     public bool IsSteam => rest.IsSteam;
-    public bool JoinsLodges => GameProcess.LodgePatches;
+    public bool JoinsLodges => lodges;
+    volatile bool lodges;
+    public event Action<string, bool>? LodgePatchesChanged;
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;
     public bool SteamInstalled => steam.Installed();
     public void DetectGame() => detectGame?.Invoke();
@@ -568,7 +570,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             return null;
         }
         log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
-        if (Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _) is not { } kit) return null;
+        var kit = Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _);
+        // the replacement is another process with its own patches: the join's report is made again for it
+        LodgePatchesChanged?.Invoke(failed.Url, lodges);
+        if (kit is null) return null;
         if (borderless) _ = Task.Run(() => KeepBorderless(kit.Game));
         startNote = "Launch.DirectRetry";
         StartStateChanged?.Invoke();
@@ -749,6 +754,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         GameProcess? game;
         refused = null;
         GameProcess.StartError = 0;
+        GameProcess.LodgePatches = false;  // a start that is not patched must not inherit the last one's answer
         var redirected = false;
         if (host is null) game = start(info);
         else
@@ -762,6 +768,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var reporter = !off ? "on" : redirected ? "redirected" : "off";
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
         else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection, why, patch ?? "none", reporter);
+        lodges = game is not null && GameProcess.LodgePatches;
         return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, CrashReporterOff: off, Url: url, Param: param, Preflight: preflight,
             Connect: host is null ? null : ReadConnect(game), CrashRedirected: off ? redirected : null);
     }

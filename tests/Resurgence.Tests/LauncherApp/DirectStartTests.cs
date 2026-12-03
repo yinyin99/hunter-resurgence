@@ -288,6 +288,35 @@ public class DirectStartTests
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
     }
 
+    // #1311: the join reports what the process of THIS start has; a start that is not patched (another exe) and a replacement process never inherit the last answer
+    [Fact]
+    public void AStartThatIsNotPatchedNeverInheritsTheLastStartsLodgePatches()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => { GameProcess.LodgePatches = true; return pc.Session(200); };  // the patched exe: Patch left the answer true
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(b.JoinsLodges);
+        pc.Direct = () => pc.Session(200);  // another exe: nothing calls Patch
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.False(b.JoinsLodges);
+    }
+
+    [Fact]
+    public async Task AKitRetryOfTheSameStartReportsItsOwnLodgePatches()
+    {
+        using var pc = new Pc { Direct = () => { GameProcess.LodgePatches = true; return new(Exited(DirectMode.CouldNotConnect)); } };
+        var b = pc.Bridge();
+        var told = new List<(string, bool)>();
+        b.LodgePatchesChanged += (url, ok) => told.Add((url, ok));
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(b.JoinsLodges);  // the direct process applied all of them
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal([("srv://x", false)], told);  // the kit process did not (here nothing patched it): the same join is told again
+        Assert.False(b.JoinsLodges);
+    }
+
     [Fact]
     public async Task ADirectGameThatNeverOpensAWindowIsEndedNotMarkedAndNotStartedAgainWithTheKit()
     {
