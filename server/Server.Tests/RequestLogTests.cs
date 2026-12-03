@@ -65,6 +65,15 @@ public class RequestLogTests : IDisposable
         Assert.Single(ConsoleOf(R(404, """{"status":"expired"}"""), "/auth/link/abc").Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    [Fact]
+    public void TestTheInGamePagesLineEndsWithTheGamesCbAndTheTimeTaken()
+    {
+        static Req Page(string path, string query) => new("GET", "web.test", path, query, _ => null, [], true);
+        Assert.Equal(" cb 35686359, 12 ms", RequestLog.PageTail(Page("/client", "cb=35686359"), TimeSpan.FromMilliseconds(12.4)));
+        Assert.Equal(" cb none", RequestLog.PageTail(Page("/client", ""), null));
+        Assert.Equal("", RequestLog.PageTail(Page("/client.js", "cb=1"), TimeSpan.FromMilliseconds(5)));
+    }
+
     class FailingBody : MemoryStream
     {
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => throw new IOException("cut");
