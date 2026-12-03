@@ -131,9 +131,7 @@ public sealed class Settings
         cfg["discord_veteran_at"] = Whole(root, "discord_veteran_at", LinkedRoles.RoleBot.DefaultVeteranAt, 0) is var veteranAt && veteranAt <= 10_000_000 ? veteranAt
             : throw new InvalidDataException("discord_veteran_at: a whole number from 0 to 10000000");
         // the Donate page (Donate.cs): the hours played from which a player is offered it (0: off), and the operator's addresses and Ko-fi link; each way unset is not shown
-        cfg["donate_min_hours"] = Whole(root, "donate_min_hours", Donate.DefaultMinHours, 0) is var donateHours && donateHours <= 100_000 ? donateHours
-            : throw new InvalidDataException("donate_min_hours: a whole number from 0 to 100000");
-        foreach (var way in Donate.Ways) cfg["donate_" + way] = Donate.Valid(way, Text(root, "donate_" + way));
+        Donate.Parse(root, cfg);  // read again by GmBonusWatch
         // the Steam licence check (SteamLicence.cs): the operator's Steam Web API key and the game's Steam app id, both or neither; the key is never committed. Unset: /auth/me says unknown and Steam is never called
         string? steamKey = Text(root, "steam_web_api_key"), steamApp = Text(root, "steam_app_id");
         if ((steamKey is null) != (steamApp is null))
@@ -309,14 +307,14 @@ public sealed class Settings
         : Uri.TryCreate(s, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.UserInfo.Length == 0 && u.Query.Length == 0 && u.Fragment.Length == 0 ? s.TrimEnd('/')
         : throw new InvalidDataException("avatar_uploads: an https URL (no credentials, query or fragment)");
 
-    static long Whole(JsonObject o, string key, long fallback, long min) => o[key] switch
+    internal static long Whole(JsonObject o, string key, long fallback, long min) => o[key] switch
     {
         null => fallback,
         JsonValue n when n.TryGetValue<long>(out var v) && v >= min => v,
         _ => throw new InvalidDataException($"{key}: a whole number, at least {min}"),
     };
 
-    static string? Text(JsonObject o, string key) =>
+    internal static string? Text(JsonObject o, string key) =>
         o[key] is JsonValue v && v.TryGetValue<string>(out var s) && s.Length > 0 ? s : null;
 
     /// <summary>`picture_link_hosts`: a list of host names (lower-cased; no scheme, port, path or address); absent: none.</summary>

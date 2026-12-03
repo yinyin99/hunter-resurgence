@@ -166,6 +166,24 @@ public class GmBonusWatchTests : StateTestBase
     }
 
     [Fact]
+    public void TheDonateSettingsAreReadAgainAsOneSetAndAWrongAddressKeepsTheOnesInForce()
+    {
+        var watch = Start(0);
+        string old = new('a', 30), now = new('b', 30);
+        Write($$"""{"donate_btc": "{{old}}"}""");
+        watch.Check();
+        Assert.Equal(old, (string?)state.Donation["donate_btc"]);
+        Write($$"""{"donate_btc": "{{now}}", "donate_min_hours": 0}""");
+        watch.Check();
+        Assert.Equal((now, 0L), ((string?)state.Donation["donate_btc"], (long)state.Donation["donate_min_hours"]!));
+        Assert.Contains($"donate_btc: \"{old}\" -> \"{now}\"", log[^1]);
+        Write($$"""{"donate_btc": "{{now}}", "donate_min_hours": 5, "donate_eth": "short"}""");  // the good threshold beside the wrong address is not applied either
+        watch.Check();
+        Assert.Equal((now, 0L), ((string?)state.Donation["donate_btc"], (long)state.Donation["donate_min_hours"]!));
+        Assert.StartsWith("donate_*: not applied", log[^1]);
+    }
+
+    [Fact]
     public void TheCompressionSwitchIsReadAgainAndAWrongValueKeepsTheOneInForce()
     {
         var watch = Start(0);
