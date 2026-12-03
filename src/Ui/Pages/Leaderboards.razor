@@ -239,7 +239,7 @@ else
     // season 1 and 2 say where their harvests come from
     string SeasonLabel(int n) => n switch { 0 => L["Board.SeasonAll"], 1 => L["Board.Season1"], 2 => L["Board.Season2"], _ => L["Board.SeasonN", n] };
 
-    RenderFragment SeasonSelect(IReadOnlyList<int> nos) => @<select class="field-light" id="leaderboard-season-selector" aria-label="@L["Board.Season"]" @onchange="PickSeason">
+    RenderFragment SeasonSelect(IReadOnlyList<int> nos) => @<select class="field-light" id="leaderboard-season-selector" data-keep-scroll aria-label="@L["Board.Season"]" @onchange="PickSeason">
         @foreach (var n in nos) { <option value="@n" selected="@(n == season)">@SeasonLabel(n)</option> }
     </select>;
 

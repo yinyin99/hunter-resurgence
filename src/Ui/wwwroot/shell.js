@@ -8,6 +8,41 @@ export function gameRunning(on) {
     document.documentElement.classList.toggle('game-running', on);
 }
 
+// #1289: a tab or pill link, or a season select, marked [data-keep-scroll] keeps the scroll position of the navigation it starts.
+// Blazor's router scrolls to the top (window.scrollTo(0, 0)) after the render of every navigation to another path. The click or change saves scrollY
+// and the path it leads to (a link's own; a select does not know it: the first navigation after it, within the same first path segment, names it); that
+// navigation's reset then goes to the saved position, and while its page loads taller (data arriving after the first render) the position is put back. The claim has no timer: it ends
+// when the history gets another path (any other navigation, or a redirect), on back/forward and on the wheel, a key, a touch or a press, so a link to
+// another page and the store's own reset to the top work as before.
+let keep = null, to = '';
+const scrollTo = window.scrollTo.bind(window);
+window.scrollTo = (...args) => scrollTo(...(keep != null && args.length === 2 && args[0] === 0 && args[1] === 0 ? [0, keep] : args));
+for (const m of ['pushState', 'replaceState']) {
+    const set = history[m].bind(history);
+    history[m] = (...args) => {
+        if (keep != null && args[2] != null) {
+            const path = new URL(args[2], location.href).pathname;
+            if (to ? path !== to : path.split('/')[1] !== location.pathname.split('/')[1]) keep = null;
+            else to ||= path;
+        }
+        return set(...args);
+    };
+}
+new ResizeObserver(() => { if (keep != null && window.scrollY < keep) scrollTo(0, keep); }).observe(document.documentElement);
+const drop = () => { keep = null; };
+addEventListener('popstate', drop);
+for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) document.addEventListener(type, drop, { capture: true, passive: true });
+// a link claims on its click, a select when its value changes (opening it or picking the same value navigates nowhere, and the click on a select
+// itself neither claims nor drops: Chromium sends one after the change); anything else drops the claim
+const claim = (e) => {
+    if (e.type === 'click' && e.target.closest?.('select')) return; // the click that follows a pick (Chromium: change, then click) must not undo it
+    const el = e.target.closest?.(e.type === 'click' ? 'a[data-keep-scroll]' : 'select[data-keep-scroll]');
+    keep = el ? window.scrollY : null;
+    to = el?.pathname ?? '';
+};
+document.addEventListener('click', claim, true);
+document.addEventListener('change', claim, true);
+
 // Tells the shell when the page is scrolled past a threshold (quick-nav); throttled like the old interface (25 ms).
 let handler;
 
