@@ -1,6 +1,6 @@
-// Applies `harvest_gm_bonus`, `store_sales`, `referral`, `game_direct`, `game_direct_min_launcher` and `game_compression` of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, turns direct mode on or off,
-// or turns the launcher's decompression patch off, without a restart
-// (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit).
+// Applies `harvest_gm_bonus`, `store_sales`, `referral`, `game_direct`, `game_direct_min_launcher`, `game_compression` and the `donate_` settings (as one set) of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, turns direct mode on or off,
+// turns the launcher's decompression patch off, or changes a donation address or the Donate page's threshold, without a restart
+// (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit, docs/server.md#donate).
 // It polls the file's time and size instead of a FileSystemWatcher: the server's container has the folder bind-mounted, and an editor that replaces the file (a new inode)
 // or a mount that does not carry change notifications would leave a watcher blind, where a stat every few seconds cannot miss it.
 using System.Text.Json;
