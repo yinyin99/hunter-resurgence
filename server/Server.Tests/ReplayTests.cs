@@ -251,6 +251,21 @@ public class ReplayTests : IAsyncLifetime
         Assert.Contains("client.js?t=page9", page);
     }
 
+    // #1320: the in-game page took its texts' language from its own storage and the browser, never from the game: its head now writes the game's language (getLocale) into that storage, and the loader waits for it
+    [Fact]
+    public async Task TestTheInGamePageStoresTheGamesLanguageBeforeItsScriptsLoad()
+    {
+        var f = Path.Combine(mirror, "game_web.test", "client/index.html");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        File.WriteAllText(f, "<html><head><title>x</title></head><body><script src=\"/static/app/9.9.9/client.js?t=v1\"></script></body></html>");
+        var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
+        Assert.Contains("window.hunter.getLocale()", page);
+        Assert.Contains("localStorage.setItem(\"jStorage\"", page);
+        Assert.True(page.IndexOf("window.hrReady=", StringComparison.Ordinal) < page.IndexOf("</head>", StringComparison.Ordinal));
+        Assert.Contains("Promise.resolve(window.hrReady)", page);  // the scripts wait for it (FirstLoad)
+        Assert.Contains("data-hr-src=\"/static/app/9.9.9/client.js", page);
+    }
+
     [Fact]
     public async Task TestTheMissionPanelWritesCarryThePlayersToken()
     {
