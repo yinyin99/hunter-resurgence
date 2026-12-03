@@ -1224,16 +1224,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guides &amp; Tutorials</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video Tutorials</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Local community websites</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>There are several support channels. A lot of information on how to play the game as well as troubleshooting can be found on our community maintained Wiki page.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>If you are unable to find an answer to your questions in the wiki, you may open a ticket in our support system and we'll try to help you as quickly as possible!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>The community server is run by volunteers. There is no official support and no ticket system: players and the people who run the server answer when they can.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Where to get help</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: ask in #🆘-help, or report a bug as a post in the #bug-reports forum.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>In the launcher, open {0}, then {1}. It makes a zip of the game's logs and settings and a few facts about your PC. Passwords and tokens are removed from the logs; a crash dump, if Windows made one, is added as it is. You see the list first, then save the zip to Downloads or send it to the community server, which gives you a reference to quote.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: you can also file a bug or an idea on the project's issue tracker. It is not a support desk.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Questions about your backup or account? Ask on Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (also in {1}, {2} and {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Community wiki, partly out of date: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>also in {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>German</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>French</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spanish</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Information about multiplayer connections</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>New to Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Check out some video tutorials &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Community resources &amp; Guides</value></data>
@@ -1715,6 +1717,14 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>I can't find the game on Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>In Steam, open Account → Licences and product key activations and look for the game there. If it is there, use the launcher's “Install with Steam” button or your Steam library. If it is not, Steam can no longer give it to you.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Open your Steam licences</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows says “Windows protected your PC” when I install the launcher</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>I played before: how do I get my old profile back?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Sign in with the Steam account you play the game with. On your first sign-in choose “{0}”; later open {2}, then {1}, and choose “{3}”. Type your old hunter name and look it up. A claim brings back items, skills, achievements, trophies, lodges, loadouts, missions and statistics, but not your wallet. One claim per account.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Players with over 500 HunterScore are the most likely to be found. A profile under 500 is probably not in the archive, and then you start as a new hunter. If you still have a backup zip made with the backup tool, upload it in the same place: an operator checks it by hand.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Pictures stay empty, or the game does not connect</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>With some internet providers the server's larger replies do not arrive: the launcher shows empty labelled boxes instead of pictures, or the game stays on a black screen. Restart the launcher first. If it stays, a VPN such as Cloudflare WARP has helped players. Then tell us on Discord which country and provider you are with, so we can look into it.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Where are the logs?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>The launcher's log is %APPDATA%\hunter-resurgence\launcher.log (paste it into the address bar of Windows Explorer; the older part is launcher.1.log). The game's logs are in the game's folder: open {1}, then {0}. Both go into the problem report.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Recruit friends</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Your referral code</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Copy</value></data>

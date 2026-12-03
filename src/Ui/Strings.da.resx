@@ -1224,16 +1224,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guides og selvstudier</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoselvstudier</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale fællesskabssider</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Der er flere supportkanaler. Du kan finde en masse oplysninger om, hvordan du spiller spillet, samt fejlfinding på vores wikiside, som fællesskabet selv vedligeholder.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Hvis du ikke kan finde svar på dine spørgsmål i wikien, kan du oprette en sag i vores supportsystem, og så prøver vi at hjælpe dig så hurtigt som muligt!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Fællesskabsserveren drives af frivillige. Der er ingen officiel support og intet ticketsystem: spillere og dem, der driver serveren, svarer, når de kan.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Hvor du får hjælp</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: spørg i #🆘-help, eller meld en fejl med et opslag i forummet #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Åbn {0} i launcheren og derefter {1}. Det laver en zip med spillets logfiler og indstillinger og nogle oplysninger om din pc. Adgangskoder og tokens fjernes fra logfilerne; et nedbrudsdump, hvis Windows lavede et, tilføjes uændret. Du ser først listen og gemmer så zip-filen i Downloads eller sender den til fællesskabsserveren, som giver dig en reference at henvise til.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: du kan også indberette en fejl eller en idé i projektets issue-tracker. Det er ikke en supportskranke.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Spørgsmål om din backup eller konto? Spørg på Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (også på {1}, {2} og {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Fællesskabets wiki, delvist forældet: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>også på {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tysk</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>fransk</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spansk</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Oplysninger om multiplayer-forbindelser</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Se nogle videoselvstudier &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Fællesskabsressourcer og guides</value></data>
@@ -1715,6 +1717,14 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Jeg kan ikke finde spillet på Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Åbn Konto → Licenser og aktivering af produktnøgler i Steam, og se efter spillet dér. Hvis det er der, så brug launcherens knap »Installer med Steam« eller dit Steam-bibliotek. Hvis ikke, kan Steam ikke længere give dig det.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Åbn dine Steam-licenser</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows siger »Windows har beskyttet din pc«, når jeg installerer launcheren</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Jeg har spillet før: hvordan får jeg min gamle profil tilbage?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Log ind med den Steam-konto, du spiller med. Vælg »{0}« ved første login; senere åbner du {2}, derefter {1}, og vælger »{3}«. Skriv dit gamle jægernavn og slå det op. Et krav bringer genstande, færdigheder, præstationer, trofæer, hytter, udstyr, missioner og statistik tilbage, men ikke din tegnebog. Ét krav pr. konto.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spillere med over 500 HunterScore bliver oftest fundet. En profil under 500 er sandsynligvis ikke i arkivet, og så starter du som ny jæger. Har du stadig en backup-zip lavet med backupværktøjet, så upload den samme sted: en operatør tjekker den manuelt.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Billeder forbliver tomme, eller spillet får ikke forbindelse</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Hos nogle internetudbydere når serverens større svar ikke frem: launcheren viser tomme felter med tekst i stedet for billeder, eller spillet bliver stående på en sort skærm. Genstart først launcheren. Hjælper det ikke, har en VPN som Cloudflare WARP hjulpet spillere. Fortæl os så på Discord, hvilket land og hvilken udbyder du har, så vi kan undersøge det.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Hvor er logfilerne?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Launcherens log er %APPDATA%\hunter-resurgence\launcher.log (indsæt den i adresselinjen i Windows Stifinder; den ældre del er launcher.1.log). Spillets logfiler ligger i spillets mappe: åbn {1} og derefter {0}. Begge er med i problemrapporten.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Rekrutter venner</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Din henvisningskode</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopiér</value></data>

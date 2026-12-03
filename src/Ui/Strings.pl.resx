@@ -1224,16 +1224,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Poradniki i samouczki</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Samouczki wideo</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokalne strony społeczności</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Dostępnych jest kilka kanałów wsparcia. Wiele informacji o tym, jak grać, oraz o rozwiązywaniu problemów znajdziesz na naszej wiki prowadzonej przez społeczność.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Jeśli nie możesz znaleźć odpowiedzi na swoje pytania w wiki, możesz otworzyć zgłoszenie w naszym systemie wsparcia, a postaramy się pomóc Ci jak najszybciej!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Wsparcie</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Serwer społeczności prowadzą wolontariusze. Nie ma oficjalnego wsparcia ani systemu zgłoszeń: gracze i osoby prowadzące serwer odpowiadają, gdy mogą.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Gdzie uzyskać pomoc</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: zapytaj na #🆘-help albo zgłoś błąd wpisem na forum #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>W launcherze otwórz {0}, a potem {1}. Powstaje zip z logami i ustawieniami gry oraz kilkoma informacjami o Twoim komputerze. Z logów usuwane są hasła i tokeny; zrzut awarii, jeśli Windows go utworzył, jest dodawany bez zmian. Najpierw widzisz listę, potem zapisujesz zip w Pobranych albo wysyłasz go na serwer społeczności, który daje Ci numer referencyjny do podania.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: błąd lub pomysł możesz też zgłosić w trackerze issue projektu. To nie jest punkt wsparcia.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Pytania o kopię zapasową lub konto? Zapytaj na Discordzie</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (także po {1}, {2} i {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki społeczności, częściowo nieaktualna: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>także po {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>niemiecku</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francusku</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>hiszpańsku</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informacje o połączeniach w trybie wieloosobowym</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Zaczynasz przygodę z Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Zobacz samouczki wideo &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Zasoby i poradniki społeczności</value></data>
@@ -1715,6 +1717,14 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Nie mogę znaleźć gry na Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>W Steam otwórz Konto → Licencje i aktywacje kluczy produktu i poszukaj tam gry. Jeśli jest, użyj przycisku „Zainstaluj przez Steam” w launcherze albo swojej biblioteki Steam. Jeśli jej nie ma, Steam nie może już jej Tobie dać.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Otwórz swoje licencje Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows pokazuje „System Windows ochronił Twój komputer” przy instalacji launchera</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Grałem już wcześniej: jak odzyskać stary profil?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Zaloguj się kontem Steam, na którym grasz. Przy pierwszym logowaniu wybierz „{0}”; później otwórz {2}, potem {1} i wybierz „{3}”. Wpisz swoją starą nazwę łowcy i wyszukaj ją. Roszczenie przywraca przedmioty, umiejętności, osiągnięcia, trofea, chaty, zestawy, misje i statystyki, ale nie portfel. Jedno roszczenie na konto.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Gracze z ponad 500 HunterScore są znajdowani najczęściej. Profilu poniżej 500 prawdopodobnie nie ma w archiwum i wtedy zaczynasz jako nowy łowca. Jeśli masz jeszcze zip kopii zapasowej zrobiony narzędziem do kopii, wgraj go w tym samym miejscu: operator sprawdza go ręcznie.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Obrazki pozostają puste albo gra się nie łączy</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>U niektórych dostawców internetu większe odpowiedzi serwera nie docierają: launcher zamiast obrazków pokazuje puste opisane ramki albo gra zostaje na czarnym ekranie. Najpierw uruchom launcher ponownie. Jeśli to nie pomaga, graczom pomogło VPN, np. Cloudflare WARP. Potem napisz nam na Discordzie, z jakiego kraju jesteś i kto jest Twoim dostawcą, żebyśmy mogli to zbadać.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Gdzie są logi?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Log launchera to %APPDATA%\hunter-resurgence\launcher.log (wklej go w pasek adresu Eksploratora plików; starsza część to launcher.1.log). Logi gry są w folderze gry: otwórz {1}, a potem {0}. Oba trafiają do zgłoszenia problemu.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Zaproś znajomych</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Twój kod polecający</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopiuj</value></data>
