@@ -198,17 +198,18 @@ public sealed class MapPlaceholderTests : UiContext
         finally { CultureInfo.CurrentUICulture = old; }
     }
 
-    // below the middle of the map the box opens above the marker, above it below the marker, so that it stays inside; the zoom moves it with the marker
+    // the box opens toward the side with more room: above a marker in the lower half, below one in the upper half; the room it gets is that side's, so a long text is never clipped; the zoom moves it with the marker
     [Fact]
     public void TheTooltipOpensAboveALowMarkerBelowAHighOneAndFollowsTheZoom()
     {
         MapMarker[] markers = [new(7001, MarkerKind.Lodge, "Low", 10, 80, Description: "a"), new(7002, MarkerKind.Lodge, "High", 90, 20, Description: "b")];
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 7001));
-        Assert.DoesNotContain("below", cut.Find(".tip").ClassList);
-        Assert.Contains("top:80%", cut.Find(".tip").GetAttribute("style"));
+        Assert.DoesNotContain("below", cut.Find(".tipwrap").ClassList);
+        Assert.Contains("height:calc(80% - 18px)", cut.Find(".tipwrap").GetAttribute("style"));
         cut.Render(p => p.Add(m => m.Hover, 7002));
-        Assert.Contains("below", cut.Find(".tip").ClassList);
+        Assert.Contains("below", cut.Find(".tipwrap").ClassList);
+        Assert.Contains("top:calc(20% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
         cut.FindAll(".zoom button")[0].Click();  // x1.5 around the middle: 50 + 1.5 * (20 - 50) = 5
-        Assert.Contains("top:5%", cut.Find(".tip").GetAttribute("style"));
+        Assert.Contains("top:calc(5% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
     }
 }

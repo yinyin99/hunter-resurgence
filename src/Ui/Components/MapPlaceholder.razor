@@ -30,14 +30,15 @@
     </div>
     @if (HoverTip is { } lodge)
     {
-        @* over the map, not on the plane: the text keeps its size when the map is zoomed, and the style keeps the box inside the map's edges *@
+        @* over the map, not on the plane: the text keeps its size when the map is zoomed; the wrapper is the room on the side the box opens toward, see the css *@
         var sx = Math.Clamp(50 + scale * (lodge.X - 50 + panX), 0, 100);
         var sy = Math.Clamp(50 + scale * (lodge.Y - 50 + panY), 0, 100);
-        <div class="tip @(sy < 50 ? "below" : "")" role="tooltip" style="left:clamp(var(--half), @(Pc(sx))%, calc(100% - var(--half)));top:@Pc(sy)%">
-            <b class="head">@lodge.Name</b>
-            <p>@LocHtml.LineBreaksAndBold(L.Term("lodge", lodge.Id, lodge.Description!))</p>
-        </div>
-    }
+<div class="tipwrap @(sy < 50 ? "below" : "")" style="@(sy < 50 ? $"top:calc({Pc(sy)}% + 18px);bottom:0" : $"top:0;height:calc({Pc(sy)}% - 18px)")">
+            <div class="tip" role="tooltip" style="margin-left:clamp(0px, calc(@(Pc(sx))% - var(--half)), calc(100% - 2 * var(--half)))">
+                <b class="head">@lodge.Name</b>
+                <p>@LocHtml.LineBreaksAndBold(L.Term("lodge", lodge.Id, lodge.Description!))</p>
+            </div>
+        </div>    }
     @if (Bg is null) { <span class="slot">@BgKey</span> }
     @if (Zoom)
     {
