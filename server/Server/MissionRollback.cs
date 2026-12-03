@@ -230,7 +230,7 @@ public sealed partial class State
                     met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id))];
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
                     if (read is not null)
                     {
                         read.Met[id] = met;

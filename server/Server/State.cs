@@ -881,6 +881,7 @@ public sealed partial class State
         Weapons = WeaponFamilies.Build(items.Values.Concat(installItems.Values), itemDefs);  // before the missions: an objective that names a weapon accepts its family
         if (!offline)
         {
+            MissionTexts.FixTitles(application);
             LoadMissions();
             OverrideMissionRules(missionRules);
             placesNamedAnimals = spawnNamedAnimals;
