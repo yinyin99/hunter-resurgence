@@ -222,7 +222,7 @@ public class ReplayTests : IAsyncLifetime
         Same(("a({timer:e[4]});b({timer:e[4]});b({timer:e[2]});"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.7/client.js"));
         Same(("unrelated script"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.8/client.js"));
         var page = await R("GET", "game_web.test", "/client");
-        Assert.Contains("client.js?t=page8", Encoding.UTF8.GetString(page.Body));
+        Assert.Contains("client.js?t=page9", Encoding.UTF8.GetString(page.Body));
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public class ReplayTests : IAsyncLifetime
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
         Assert.Contains("\"google_tag_manager_id\": \"\"", page);
         Assert.Contains("\"google_analytics_id\": \"\"", page);
-        Assert.Contains("client.js?t=page8", page);
+        Assert.Contains("client.js?t=page9", page);
     }
 
     [Fact]
@@ -287,6 +287,35 @@ public class ReplayTests : IAsyncLifetime
         {
             File.WriteAllText(f, script);
             Same((Encoding.UTF8.GetBytes(script), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.8/client.js"));
+        }
+    }
+
+    [Fact]
+    public async Task TestTheLodgeDoorPageGetsPlayersAndFriendsTabsOnlyWhenAllItsPlacesAreFound()  // #1311
+    {
+        const string loaded = "this.$(\".lodge-select__loading\").remove(),e.n=6;break;", render = "renderLodge:function(e){return this.itemTemplate(",
+            open = $"e.n=1,{ProtocolLiterals.PageBridge}.getLocalPlayerGuid();case 1:return i=e.v,console.log(\"lodge=\"";
+        var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.8/client.js");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        async Task<string> Served(string script)
+        {
+            File.WriteAllText(f, script);
+            return Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body);
+        }
+        var text = await Served("a;" + loaded + "b;" + render + "c;" + open + "d;");
+        Assert.Contains("remove(),this.hrOthers(i),e.n=6;break;", text);  // the list's load calls the tabs
+        Assert.Contains("hrOthers:function(tok){", text);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "renderLodge:function"));  // the method sits before the page's own, which stays
+        Assert.Contains("return i=o(t.currentTarget).closest(\"[data-owner]\").data(\"owner\")||e.v,console.log(\"lodge=\"", text);  // a click names its list's owner, else the player's own
+        Assert.Contains("/game/user/\"+u.id+\"/lodges", text);
+        Assert.Contains(ProtocolLiterals.PageBridge + ".isHost()", text);  // a joining player's game does not load a lodge: no tabs for him
+        // a script the rewrite already changed, and one missing any one of its three places, are served as they are (all or none)
+        Assert.Equal(text, await Served(text));
+        foreach (var missing in new[] { loaded, render, open })
+        {
+            var script = "a;" + loaded + "b;" + render + "c;" + open + "d;";
+            script = script.Replace(missing, "x;");
+            Assert.Equal(script, await Served(script));
         }
     }
 
@@ -407,14 +436,14 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex(@"<link\b[^>]*rel=[""']?stylesheet|<script\b[^>]*\ssrc=", System.Text.RegularExpressions.RegexOptions.IgnoreCase), page);  // nothing the page's own load waits for
         Assert.Contains("<link rel=\"icon\" href=\"/favicon.ico\">", page);
         // every file is still named, in its place and order, so the window-fitting style after the sheets still wins and the scripts run as before
-        string[] order = ["href='https://fonts.example.test/css' rel='hr-defer'", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/libs.css?t=page8\">", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page8\">",
-            "<style>html body#lodge_edit", Inline, "<script data-hr-src=\"/static/app/9.9.9/libs.js?t=v1\"></script>", "<script data-hr-src=\"/static/app/9.9.9/client.js?t=page8\"></script>"];
+        string[] order = ["href='https://fonts.example.test/css' rel='hr-defer'", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/libs.css?t=page9\">", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page9\">",
+            "<style>html body#lodge_edit", Inline, "<script data-hr-src=\"/static/app/9.9.9/libs.js?t=v1\"></script>", "<script data-hr-src=\"/static/app/9.9.9/client.js?t=page9\"></script>"];
         var at = order.Select(s => page.IndexOf(s, StringComparison.Ordinal)).ToArray();
         Assert.DoesNotContain(-1, at);
         Assert.Equal(at.Order().ToArray(), at);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, "addEventListener\\(\"load\""));  // the loader that puts them back after the load event, once (run in a browser: PR #1233)
         File.WriteAllText(f, "<html><body><script src=\"/static/app/9.9.9/client.js\"></script></body></html>");  // a page without a head has no place for the loader: served as it is
-        Assert.Contains("<script src=\"/static/app/9.9.9/client.js?t=page8\">", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
+        Assert.Contains("<script src=\"/static/app/9.9.9/client.js?t=page9\">", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
     }
 
     [Fact]
@@ -423,7 +452,7 @@ public class ReplayTests : IAsyncLifetime
         var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.9/client.js");
         Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         File.WriteAllText(f, "a({timer:e[4]});b({timer:e[2]});");
-        const string Script = "/static/app/9.9.9/client.js?t=page8";
+        const string Script = "/static/app/9.9.9/client.js?t=page9";
         var full = await R("GET", "game_web.test", Script);
         Assert.Contains(("Cache-Control", "no-cache"), full.Headers);
         var tag = full.Headers.Single(h => h.Name == "ETag").Value;
@@ -464,7 +493,7 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotContain("googleapis", page);
         Assert.DoesNotContain("gstatic", page);
         Assert.DoesNotContain("dns-prefetch", page);
-        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page8\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page9\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
         Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
         Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
         Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
@@ -536,9 +565,9 @@ public class ReplayTests : IAsyncLifetime
         // #465: the game's browser kept the sheet it fetched before the pictures moved (Cloudflare gives every .css file max-age=14400), so the page names the sheet under the token that changed with it
         PutMirror("game_web.test", "client/index.html", "<head><link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css?t=old\"><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=old\"><script src=\"/static/app/9.9.9/client.js\"></script></head>");
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
-        Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page8\"", page);
-        Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page8\"", page);
-        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page8\"", page);  // libs.css is rewritten the same way
+        Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page9\"", page);
+        Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page9\"", page);
+        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page9\"", page);  // libs.css is rewritten the same way
     }
 
     [Fact]

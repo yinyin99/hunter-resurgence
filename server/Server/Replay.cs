@@ -433,7 +433,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page8";
+        public const string Version = "page9";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -473,7 +473,40 @@ public static class Replay
         /// The game's second push (see <see cref="TaxidermyClick"/>) would send that text, and the page would show it as a score with a reward. The page's `setConfirmKillScore` therefore ignores a push whose score is exactly that text, which keeps its spinner and, in 3.0.81, its 45 s timer as before. An ordinary harvest with no score (a doe: the text "No score. CSS: 0.0") is a different text and is shown as before.
         /// Matched by pattern; not found exactly once: skipped, one warning.</summary>
         static readonly Regex ScoreFromGame = new(@"([\w$]+\.setConfirmKillScore=function\((\w)\)\{\2=JSON\.parse\(\2\);)", RegexOptions.ECMAScript);
-        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars;
+        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars, warnedLodgeTabs;
+        static readonly string OthersTabs = """
+            hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0;self.$(".hr-others").remove();
+            function type(l){var k=l.lodge_engine_id;return types[k]||(types[k]=r.v1("GET","/gameengine/trophylodge/lodge/"+k,null,hd).then(function(a){return r.contentPath+"/lodge/lodges/"+a.image_url}))}
+            Promise.resolve(§.isHost()).then(function(host){if(!host)return;
+            return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
+            var me=String(x[0]),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
+            [d("hun_webgui_trophy_lodge_gameplay_lodges"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
+            [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
+            if(tabs.length<2)return;
+            var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
+            people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
+            function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
+            return Promise.all(ls.map(function(l){return type(l)})).then(function(imgs){if(mine!==seq)return;theirs.empty();
+            if(!ls.length)return theirs.text(d("hun_webgui_trophy_lodge_selector_no_lodges"));
+            var box=o("<div>").attr("data-owner",u.id).appendTo(theirs);
+            ls.forEach(function(l,k){o("<div>").addClass("lodge-select__item").append(o("<img>").addClass("lodge-select__image").attr({src:imgs[k],alt:""}),
+            o("<button>").addClass("btn btn-ui lodge-select__open").attr({"data-lodge-id":l.id,"data-lodge-name":l.name,"data-locked":"false"}).text(l.name)).appendTo(box)})})
+            }).catch(function(){if(mine===seq)theirs.text(d("hun_web_gui_error"))})}
+            function pick(i){seq++;own.toggle(!i);people.toggle(!!i).empty();theirs.toggle(!!i).empty();
+            bar.children().each(function(j,b){o(b).css("border-color",j===i?"#f9560d":"#666")});
+            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){show(u)}).appendTo(people)})}
+            tabs.forEach(function(t,i){o("<button>").addClass("btn btn-ui").css("margin-right","8px").text(t[0]).on("click",function(){pick(i)}).appendTo(bar)});
+            own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
+            """.Replace("§", ProtocolLiterals.PageBridge);
+        /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
+        /// (and in single player), a bar of tabs is added above the list: My lodges, the other players of the game (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
+        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
+        /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
+        /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
+        public static readonly (string From, string To)[] LodgeTabs =
+            [("this.$(\".lodge-select__loading\").remove(),e.n=6;break;", "this.$(\".lodge-select__loading\").remove(),this.hrOthers(i),e.n=6;break;"),
+             ("renderLodge:function(e){return this.itemTemplate(", OthersTabs + "renderLodge:function(e){return this.itemTemplate("),
+             ($"e.n=1,{ProtocolLiterals.PageBridge}.getLocalPlayerGuid();case 1:return i=e.v,console.log(\"lodge=\"", $"e.n=1,{ProtocolLiterals.PageBridge}.getLocalPlayerGuid();case 1:return i=o(t.currentTarget).closest(\"[data-owner]\").data(\"owner\")||e.v,console.log(\"lodge=\"")];
 
         /// <summary>The trophy lodge editor builds its server addresses from the game's built-in domain (`api.`, `apiv2.` and `static.` names the player's PC does not send here); rewritten, each is this host's own origin, where `/v1/...` and `/static/...` are answered. Its frame page replaces the script tag by <see cref="FrameScript"/>, which loads the script under a new `?t=` token once the game's bridge is ready for it.</summary>
         static readonly Regex AppScript = new(@"\A/dist/main\.js\z", RegexOptions.ECMAScript), AppFrame = new(@"\A/static/app/[^/]+/webgui/index\.html\z", RegexOptions.ECMAScript);
@@ -597,6 +630,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var src = Encoding.Latin1.GetString(reply.Body);
             var t = ReplaceOnce(src, Trackers, ref warnedTrackers, "the in-game page's picture preload or error reporting") ?? src;
             var rows = ReplaceOnce(t, Rows, ref warnedRows, "the in-game missions panel's pack and mission rows") ?? t;
+            rows = ReplaceOnce(rows, LodgeTabs, ref warnedLodgeTabs, "the lodge door page's tabs") ?? rows;
             var script = MissionWrite.Replace(ReplaceOnce(rows, Reads, ref warned, "the in-game page's round timer read") ?? rows, "r.v1(\"POST\",\"/v1/mission/$1\",$2,{authMode:\"required\"})");
             script = LoadoutSave.Replace(script, "$1.v1(\"PUT\",\"/game/user/loadout/\"+$2,$3,{authMode:\"required\"})");
             if (Taxidermy.Matches(script).Count == 1)

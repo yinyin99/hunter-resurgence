@@ -299,6 +299,22 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheDoorPagesFriendsTabReadsAFriendsUnlockedLodgesOutsideAnyGame()  // #1311: Me/friends names the friend, his lodges answer the friend alone (no game, no board)
+    {
+        Pair();
+        var (host, stranger) = (state.Store.CreateToken(HOSTP), state.Store.CreateToken(STRANGER));
+        async Task<string> Friends(string token) => string.Join(",", JsonNode.Parse((await Call("POST", Web, "/v1/Me/friends", token, "{}", "application/json")).Body)!["friends"]!.AsArray().Select(f => (long)f!["id"]!));
+        Assert.Equal("", await Friends(stranger));
+        Assert.Equal("", string.Join(",", (await Read(V2, $"/game/user/{HOSTP}/lodges", stranger)).AsArray()));  // not yet a friend: the empty reply
+        state.Store.AddFriend(HOSTP, STRANGER);
+        state.Store.AddFriend(STRANGER, HOSTP);
+        Assert.Equal(HOSTP.ToString(), await Friends(stranger));
+        Assert.Equal("3101 lodge 1", string.Join(",", (await Read(V2, $"/game/user/{HOSTP}/lodges", stranger)).AsArray().Select(l => (string)l!["name"]!)));  // the locked one is left out
+        Assert.Equal(404, (await Call("GET", V2, $"/game/user/{HOSTP}/lodges/2", stranger)).Status);
+        Assert.Equal("3101 lodge 1,3101 lodge 2", string.Join(",", (await Read(V2, $"/game/user/{HOSTP}/lodges", host)).AsArray().Select(l => (string)l!["name"]!)));  // the owner keeps both
+    }
+
+    [Fact]
     public async Task TestALodgeLockedInOneOfItsTwoRowsIsNotSentToAnotherPlayerAndTheOwnerKeepsIt()  // a restore or a backfill can leave the list row and the contents row apart
     {
         using (var con = state.Store.Open(OWNER))
