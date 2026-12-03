@@ -324,8 +324,8 @@ public static class Replay
     /// install and the facts file give (Install, Facts): the connect reply, the application catalogue, the locale
     /// labels, the texture names and the populations of every reserve. The avatar list and the player's skill list come from
     /// recordings only (without them: fresh skills). The recorded Application/discounts is not read: the store's sales are the operator's (`store_sales`). Null when there is neither a recorded connect nor a
-    /// connect sample in the install. `upkeep` false (an admin command): the start's writing passes are left out (<see cref="State"/>), so the command never holds the write lock the running server's players wait for (#1199).</summary>
-    public static State? LoadState(JsonObject cfg, HarTable table, string workDir, TextWriter? log = null, bool readOnly = false, bool upkeep = true)
+    /// connect sample in the install. `upkeep` false (an admin command): the start's writing passes are left out (<see cref="State"/>), so the command never holds the write lock the running server's players wait for (#1199). `recount` false: only the hunterscore recount is left out (the serving start runs it itself, <see cref="StartPasses"/>).</summary>
+    public static State? LoadState(JsonObject cfg, HarTable table, string workDir, TextWriter? log = null, bool readOnly = false, bool upkeep = true, bool recount = true)
     {
         NewBuild.Alias(table, cfg);
         var e = table.Entries;
@@ -387,14 +387,14 @@ public static class Replay
             avatars: avatars is not null ? JsonNode.Parse(avatars.Body) as JsonArray : null,
             challenges: challenges is not null ? JsonNode.Parse(challenges.Body) as JsonArray : null,
             seasonal: SeasonalEvent.Parse(cfg["event"]), missionRules: File.Exists(missionRules) ? State.ReadMissionRules(missionRules) : null,
-            spawnNamedAnimals: (bool?)cfg["spawn_named_animals"] ?? false, writeNamedAnimals: !readOnly, upkeep: upkeep)
+            spawnNamedAnimals: (bool?)cfg["spawn_named_animals"] ?? false, writeNamedAnimals: !readOnly, upkeep: upkeep, recount: recount)
         {
             Texts = cfg["mission_texts_dir"] is JsonValue texts ? MissionTexts.Load((string)texts!, log) : MissionTexts.None,
             CommunityDivisor = cfg["event_community_divisor"] is { } divisor ? (int)Py.L(divisor) : 20, AllLicenses = (bool?)cfg["all_licenses"] ?? false,
             UnlimitedAmmo = (bool?)cfg["unlimited_ammo"] ?? false, UnlimitedFuel = (bool?)cfg["unlimited_fuel"] ?? false, InventoryCapacity = cfg["default_inventory_capacity"] is { } capacity ? Py.L(capacity) : State.DefaultInventoryCapacity,
             Collectables = Install.CollectableDefinitions(S(cfg, "install_dir")), AvatarUploads = (string?)cfg["avatar_uploads"], AvatarSite = offline ? null : $"https://{S(cfg, "web_host")}",
             PlaytimeSince = cfg["playtime_since"] is { } since ? Py.L(since) : State.DefaultPlaytimeSince, GameDirect = (bool?)cfg["game_direct"] ?? false,
-            GameDirectMinLauncher = (string?)cfg["game_direct_min_launcher"] is { } min ? Version.Parse(min) : null, GameCompression = (bool?)cfg["game_compression"] ?? true
+            GameDirectMinLauncher = (string?)cfg["game_direct_min_launcher"] is { } min ? Version.Parse(min) : null, GameCompression = (bool?)cfg["game_compression"] ?? true, Donation = Donate.Of(cfg)
         };
         state.LoadHarvestGmBonuses(cfg["harvest_gm_bonus"]);
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);

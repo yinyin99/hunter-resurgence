@@ -806,6 +806,9 @@ public sealed partial class State
     /// <summary>settings.json `game_direct_min_launcher`: GET /stats/game announces `game_direct_host` only to a launcher of at least this version; null: to every requester. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
     public volatile Version? GameDirectMinLauncher;
 
+    /// <summary>settings.json `donate_*` (<see cref="Donate"/>): what GET /account/donate answers from. Replaced whole, never changed in place; set at the start and again by <see cref="GmBonusWatch"/>.</summary>
+    public volatile JsonObject Donation = Donate.Of([]);
+
     /// <summary>settings.json `game_compression`: false makes GET /stats/game answer `"compression": false`, which turns the launcher's decompression patch off. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
     public volatile bool GameCompression = true;
 
@@ -851,7 +854,8 @@ public sealed partial class State
     public State(string dbPath, byte[] connectBody, string baseUrl, string iconUrl, JsonObject application, JsonObject locale,
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
                  Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
-                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true)
+                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
+                 bool recount = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
@@ -953,7 +957,6 @@ public sealed partial class State
         // its first start after the ban is lifted)
         // `upkeep` false (an admin command, #1199): the passes of the server's start that write (this one, the expired rows above, the hunterscores below, the store's data passes) are left to `serve`, which
         // holds the write lock a player's request waits for only in short transactions; the command opens the database and writes only what it was asked to
-        List<long> ids;
         var kit = this.facts.StartVersion();  // the field: the parameter may be null
         using (var all = Store.Open())
         {
@@ -968,14 +971,18 @@ public sealed partial class State
                     con.Exec("UPDATE accounts SET start_kit = ? WHERE id = ?", kit, id);
                     con.Commit();
                 }
-            ids = all.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList();
         }
-        // every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also
-        // after a server update
-        if (upkeep)
-            foreach (var id in ids)
-                using (var con = Store.Open(id))
-                    UpdateHunterscore(con, id);
+        // `recount` false (the serving start, which runs it after it listens, or not at all while nothing it reads changed: <see cref="StartPasses"/>): the hunterscores are left as stored
+        if (upkeep && recount)
+            RecountHunterscores();
+    }
+
+    /// <summary>Every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also after a server update: each account in a transaction of its own (a start pass, <see cref="StartPasses"/>).</summary>
+    public void RecountHunterscores()
+    {
+        foreach (var id in Store.AccountIds())
+            using (var con = Store.Open(id))
+                UpdateHunterscore(con, id);
     }
 
     /// <summary>The start's `account`: the template of every new account. Never the recorded one when there is a start.</summary>
@@ -2106,16 +2113,23 @@ public sealed partial class State
                 return null;
             (price, ids) = (currency == "gm" ? offer.GmPrice : offer.Price, offer.Give);
         }
+        if (ids.Contains(MissionResetItem) && ids.Length != 1)  // one reset per purchase, never inside a bundle
+            return null;
         if (ids.GroupBy(i => i).Any(g => OverOwnLimit(con, g.Key, g.Count())))
             return null;
         var balance = AddCurrency(con, currency, -price, PAYMENT, ids);
         if (balance is null)
             return null;
-        var guids = Give(con, ids);
-        if (bundle is null)  // each copy of an item bought alone is tied to what it cost (SellBack.cs); a bundle's price has no share per item, so its copies are not
-            for (var k = 0; k < guids.Length; k++)
-                con.Exec("INSERT OR REPLACE INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, ?, ?, ?, ?, ?, 0)",
-                         guids[k], ids[k], currency, price / ids.Length, (long)Py.Now());
+        if (ids is [MissionResetItem])  // a service done at once: no copy is delivered (nothing to use, nothing to sell back)
+            ResetMissions(con);
+        else
+        {
+            var guids = Give(con, ids);
+            if (bundle is null)  // each copy of an item bought alone is tied to what it cost (SellBack.cs); a bundle's price has no share per item, so its copies are not
+                for (var k = 0; k < guids.Length; k++)
+                    con.Exec("INSERT OR REPLACE INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, ?, ?, ?, ?, ?, 0)",
+                             guids[k], ids[k], currency, price / ids.Length, (long)Py.Now());
+        }
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = C(balance), ["type"] = currency, ["update"] = 15 }));
         con.Commit();
         return balance;
@@ -2385,7 +2399,7 @@ public sealed partial class State
     static double Percent(double world, double from, double to) => Math.Round((world - from) / (to - from) * 100, 2);
 
     /// <summary>`GET /catalog/reserves`: the catalogue's reserves, each with its starts of <see cref="StartKinds"/> by id, and its tutorials. A start's `x` and `y` are percent
-    /// (two decimals) of the reserve's map picture, world x to the right and z down (<see cref="MapBox"/>).</summary>
+    /// (two decimals) of the reserve's map picture, world x to the right and z down (<see cref="MapBox"/>). A lodge's start also has its `description`, the catalogue's text with its `&lt;br/&gt;` and `&lt;b&gt;` markup (none when the catalogue has none).</summary>
     public JsonObject LaunchCatalogue()
     {
         var starts = StartLocations();
@@ -2398,11 +2412,14 @@ public sealed partial class State
             {
                 var (kind, word) = StartKinds[(string)l["type"]!];
                 seen[kind] = seen.GetValueOrDefault(kind) + 1;
-                return (JsonNode?)new JsonObject
+                var start = new JsonObject
                 {
                     ["id"] = Py.L(l["id"]), ["kind"] = kind, ["name"] = PlaceName(l) ?? $"{word} {seen[kind]}",
                     ["x"] = Percent(Py.D(l["pos"]!["x"]), left, right), ["y"] = Percent(Py.D(l["pos"]!["z"]), top, bottom),
                 };
+                if (kind == "lodge" && Py.IsStr(l["description"]) && ((string)l["description"]!).Length > 0)
+                    start["description"] = (string)l["description"]!;
+                return (JsonNode?)start;
             }).ToArray());
         }
         return new JsonObject

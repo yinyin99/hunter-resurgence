@@ -43,6 +43,13 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directory: /server/natpt # the punch-through image is rebuilt by a deploy only when this folder changes, so the dated-tag bump of its base image is what refreshes it
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule:

@@ -16,7 +16,7 @@ public class DonateTests : StateTestBase
         cfg["donate_min_hours"] = 12L;  // the settings file stores a long
         cfg["donate_btc"] = new string('b', 30);
         cfg["donate_kofi"] = "https://ko-fi.test/hunter";
-        var s = new State(Path.Combine(tmp, "donate.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
+        var s = new State(Path.Combine(tmp, "donate.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 11 * 3600 + 59 * 60, null, null);
         await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
@@ -73,7 +73,7 @@ public class DonateTests : StateTestBase
         var cfg = WebCfg();
         cfg["donate_min_hours"] = (long)minHours;
         if (btc is not null) cfg["donate_btc"] = btc;
-        var s = new State(Path.Combine(tmp, "off.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
+        var s = new State(Path.Combine(tmp, "off.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);
         await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");

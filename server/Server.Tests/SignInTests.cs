@@ -386,9 +386,9 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var page = JsonNode.Parse(reply.Body)!;
         var w = page["weapons"]!.AsArray().Single()!;
         Assert.Equal(("Test Rifle", "Test Bullet", 4L, 75.0, 1L, 33.3, 123.0), ((string)w["weapon"]!, (string)w["ammo"]!, (long)w["shots"]!, (double)w["accuracy"]!, (long)w["kills"]!, (double)w["killsPerHit"]!, (double)w["longest"]!));
-        // by name, species the catalogue does not know are named by their id
+        // species the catalogue does not know are named by their id; the page sorts the rows, the reply has no set order
         Assert.Equal([("#99", 0L, 0L, 4L), ("Test Deer (Typical)", 3L, 2L, 1L)],
-            page["animals"]!.AsArray().Select(a => ((string)a!["name"]!, (long)a["spotted"]!, (long)a["tracked"]!, (long)a["harvested"]!)));
+            page["animals"]!.AsArray().Select(a => ((string)a!["name"]!, (long)a["spotted"]!, (long)a["tracked"]!, (long)a["harvested"]!)).OrderBy(a => a.Item1, StringComparer.Ordinal));
         Assert.Equal((5.0, 7200L, 0), ((double)page["distanceKm"]!, (long)page["huntSeconds"]!, page["collectables"]!.AsArray().Count));
         Assert.Equal(404, (await Get("web.test", "/hunters/nobody/statistics")).Status);
         Assert.Equal(404, (await Get("web.test", "/hunters/banned/statistics")).Status);
@@ -408,7 +408,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var page = JsonNode.Parse(reply.Body)!;
         Assert.Equal(int.MaxValue, (int)page["huntSeconds"]!);
         Assert.Equal([("#2", 0, 0, int.MaxValue), ("Test Deer (Typical)", 0, 0, 0)],  // a negative counter is 0, a member that is no object counts nothing
-                     page["animals"]!.AsArray().Select(a => ((string)a!["name"]!, (int)a["spotted"]!, (int)a["tracked"]!, (int)a["harvested"]!)));
+                     page["animals"]!.AsArray().Select(a => ((string)a!["name"]!, (int)a["spotted"]!, (int)a["tracked"]!, (int)a["harvested"]!)).OrderBy(a => a.Item1, StringComparer.Ordinal));
         Assert.Equal(int.MaxValue, (int)page["weapons"]!.AsArray().Single()!["shots"]!);
     }
 
