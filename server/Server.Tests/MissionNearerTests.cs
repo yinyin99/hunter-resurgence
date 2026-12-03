@@ -24,7 +24,9 @@ public class MissionNearerTests : MissionTestBase
         ActivateAll();
         Hb(Shot(1, species: 17, animalState: 9, texture: 57, distance: 450));  // 4.5 m: not 26 (16 asks 5 m and finishes)
         Assert.Equal("16", Done());
-        Hb(Shot(2, species: 17, animalState: 9, texture: 57, distance: 350));
+        Hb(Shot(2, species: 17, animalState: 9, texture: 57, distance: 450));  // 16 is done: 26 alone judges this one, and refuses it
+        Assert.Equal("16", Done());
+        Hb(Shot(6, species: 17, animalState: 9, texture: 57, distance: 350));
         Assert.Equal("16,26", Done());
         Hb(Shot(3, species: 1, animalState: 9, texture: 57, distance: 450));
         Assert.Equal("16,26", Done());
@@ -44,7 +46,8 @@ public class MissionNearerTests : MissionTestBase
         state = New("earlier.db", before);
         ActivateAll();
         Hb(Shot(1, species: 1, animalState: 9, texture: 57, distance: 350));  // 3.5 m, at the old judging nothing met it
-        Hb(Shot(2, species: 17, animalState: 9, texture: 57, distance: 150));  // 1.5 m
+        Hb(Shot(2, species: 17, animalState: 9, texture: 57, distance: 150));  // 1.5 m: finishes 16
+        Hb(Shot(3, species: 17, animalState: 9, texture: 57, distance: 350));  // 3.5 m, standing: 16 is done, so only 26 could take it
         var later = New("earlier.db", Event());
         Assert.Equal(0, later.ConfirmMissions());
         Assert.Equal("16", string.Join(",", Reply(later.MissionsReply(ME)!)["states"]!["1201"]!["objectives"]!.AsArray().Select(i => (long)i!)));  // 16 was met then and is still
