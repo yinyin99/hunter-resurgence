@@ -713,12 +713,13 @@ public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assig
 
 /// <summary>
 /// After a harvest the game shows its confirm kill page, and the page shows the kill's score once the game has pushed it to the page. The game pushes it once: when the score arrives before the page has loaded
-/// (a slow page, or a score that came in the same second as the page's request), the push reaches no page and is gone, and the page shows "Calculating score" and after 45 seconds "You can continue to play".
+/// (a slow page, or a score that came in the same second as the page's request), the push reaches no page and is gone, and the page shows "Calculating score" and, in the page script of the current build (3.0.81; the older script has no timer), after 45 seconds "You can continue to play".
 /// Every page of the game tells the game when it has finished loading, and for the game that message is queued as a command no code handles. At each start of the known exe (the one of <see cref="LogLock.Known"/>),
 /// while the game is suspended, the launcher changes the one byte that names this command to the number of the game's own command that arms the push of the confirm kill score (it sets one flag, and nothing else queues that command).
 /// So every page's end of load arms the push: on the confirm kill page, once the score is there, the game pushes it to the loaded page; a page that already showed the score gets the same score a second time, which the page draws the same way;
 /// on any other page the flag stays set until the game next opens the confirm kill page or one of two others, which clear it, and the only code that reads it is the push of the confirm kill score. The byte is not part of any relocated address.
 /// A pre-placed carcass, which has no score, gets its own text in place of one; the server's page patch ignores that push, so that page keeps today's behaviour for it. The server's page patch also unbinds the Taxidermize button's click before it binds it, so the second push does not open a second dialog per click.
+/// After a lost connection and a resume during a confirm kill the game opens the same kill's page again; the page now gets the score again, and the game's payload does not say that the mount was bought, so the server's answer to the page's question (<c>GET /v1/harvest/screen</c>) keeps the button disabled when the latest harvest is already taxidermized.
 /// Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>

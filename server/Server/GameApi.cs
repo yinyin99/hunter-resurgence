@@ -497,7 +497,7 @@ public static class GameApi
             api.MapGet("/v1/harvest/screen", Handle(game, r =>
                 r.Method != "GET" ? null : Own(game, r, a => new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["taxidermy"] = s.HarvestScreenOwn(a) }), "state"))))
                .WithName("HarvestScreen").WithSummary("Whether the harvest on the confirm-kill screen is the player's to taxidermize")
-               .WithDescription("`{taxidermy}`: false when the player's latest harvest counts for the session member who shot the animal, else true (also after a restart: the answer is kept in memory). "
+               .WithDescription("`{taxidermy}`: false when the player's latest harvest counts for the session member who shot the animal or is already taxidermized, else true (also after a restart: the answer is kept in memory). "
                                 + "The served in-game page asks it to enable its Taxidermize button. Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply "
                                 + "(HTTP 200 `{\"errorCode\": 5}`), which the page takes as yes.")
                .Produces(200, contentType: "application/json");

@@ -28,6 +28,14 @@ public sealed partial class State
     /// <summary>What a harvest page has become: <see cref="SKULL"/> or <see cref="TAXIDERMY"/> once done (also a harvest the game marked before the price existed), else null.</summary>
     static string? TaxidermyDone(JsonObject page) => !Py.Truthy(page["taxidermized"]) ? null : Py.Truthy(page["is_skull"]) ? SKULL : TAXIDERMY;
 
+    /// <summary>Whether the account's latest harvest (the last row stored) is already taxidermized or mounted as a skull.</summary>
+    bool LatestHarvestDone(long account)
+    {
+        using var con = Con(account);
+        return con.Rows("SELECT body FROM harvests WHERE account_id = $a ORDER BY rowid DESC LIMIT 1").FirstOrDefault() is { } row
+            && JsonNode.Parse((string)row[0]) is JsonObject page && TaxidermyDone(page) is not null;
+    }
+
     /// <summary>Buy the taxidermy or the skull mount (<paramref name="product"/>) of a harvest made here with `em` or `gm`: the price is taken, the wallet row is written (the store item's) and the
     /// new balance reaches the game with its next heartbeat, all in one transaction. 200; 404 for a harvest that is unknown, a restored one or another player's; 409 `already` (once only);
     /// 403 `disqualified` (today's ammunition rule judges the kill unethical, <see cref="Disqualified"/>: no mount, as the original's harvest window offered none);

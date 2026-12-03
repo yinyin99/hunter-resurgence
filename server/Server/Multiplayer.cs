@@ -635,8 +635,9 @@ public sealed partial class State
     readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> creditedAway = new();
 
     /// <summary>`GET /v1/harvest/screen`: whether the harvest on the account's confirm-kill screen (its latest) is its own to taxidermize: false when it counts for the member who shot the animal (#1042). The in-game page asks
-    /// when the screen gets its score and keeps the Taxidermize button disabled until a true answer (<c>TimerFix</c>).</summary>
-    public bool HarvestScreenOwn(long account) => !creditedAway.ContainsKey(account);
+    /// when the screen gets its score and keeps the Taxidermize button disabled until a true answer (<c>TimerFix</c>). Also false when that latest harvest is already taxidermized: the game reopens the same kill's page after
+    /// a lost connection and the launcher's confirm kill score patch (#1287) shows its score again, and the game's payload does not say the mount was bought, so the button would offer a second purchase the server refuses.</summary>
+    public bool HarvestScreenOwn(long account) => !creditedAway.ContainsKey(account) && !LatestHarvestDone(account);
 
     /// <summary>The account's latest harvest, once its heartbeat is committed: `away`, it counts for the member who shot the animal (<see cref="TryCredit"/>).</summary>
     void NoteHarvestScreen(long account, bool away)
