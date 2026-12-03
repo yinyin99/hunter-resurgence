@@ -159,7 +159,7 @@ The server takes about 10 s from its start to answering on the live data (it loa
 If the checks fail, or `up -d` or the Caddy reload does, the script prints what failed (the containers and the addresses) and the last 30 log lines of the failed containers, and fails the `deploy` run in one of these ways:
 
 - **The server is healthy** and something beside it fails (Caddy, `web`, `natpt`, an address through Caddy): nothing is rolled back and the server is not stopped, since it may already have migrated the database. The `::error::` names what fails and the commands to look and to start again.
-- **The server fails**: the script stops it and starts the previous server image once, alone, on the database (`dotnet server.dll admin news list` in a one-off `server-backup` container named `rollout-probe`, at most 120 s; the previous `SERVER_TAG` only in that command's environment, `.env` keeps the new tags meanwhile). On a database that is not migrated this runs the previous server's start-up passes, which change nothing its own next start would not (they run at every start). Then:
+- **The server fails**: the script stops it and starts the previous server image once, alone, on the database (`dotnet server.dll admin news list` in a one-off `server-backup` container named `rollout-probe`, at most 120 s; the previous `SERVER_TAG` only in that command's environment, `.env` keeps the new tags meanwhile). On a database that is not migrated this runs the previous server's start-up passes, which change nothing its own next start would not. Then:
   - it exits 0: the database is not migrated. The script writes the tags it noted back into `.env` and runs `docker compose up -d` again: the previous images run again (the log names the containers). It puts back images only, not the `Caddyfile` or `compose.yml`.
   - it prints `the database is from a newer server`: the new server already migrated the database and the previous one could only restart in a loop.
   - anything else (a timeout, a container that cannot start, a locked database, a settings error): the script cannot tell, so it does not roll back either and prints what the check printed.
@@ -201,6 +201,8 @@ ssh deploy@<vps> "cd web && sed -i -e 's/^WEB_TAG=.*/WEB_TAG=<older sha>/' -e 's
 ```
 
 The next deploy sets the tag again.
+
+After running a server image from before #1308 on the data (a rollback past it), delete the start passes' marker before the next deploy: `docker compose exec -T server rm -f /data/passes.stamp` (the server must be up; or `docker compose run --rm --no-deps --entrypoint rm server /data/passes.stamp`). That image runs its own passes and never writes the marker, so it would still name the build that ran before the rollback, and the same build rolled out again would skip passes it needs ([server.md](server.md#the-start-passes)). A rollback between two images from after #1308 needs nothing: their builds differ, so each runs the passes.
 
 Only the newest 20 deploy images of each package stay in GHCR (`ghcr-retention`, weekly, plus `latest` and `buildcache`): a rollback past that is rebuilt by tagging the old commit as above.
 

@@ -28,6 +28,16 @@ public class StartPassesTests : MissionTestBase
     }
 
     [Fact]
+    public void TestTheStampChangesWithTheBuildOfTheServerAndNotWithTheSameBuildAgain()
+    {
+        state = New("stamp-build.db", Catalogue(["Harvest a Test Deer"]));
+        var stamp = Stamp(state);
+
+        Assert.Equal(stamp, StartPasses.Stamp(state, null, Settings, StartPasses.Build));  // this assembly's own id, as a start reads it
+        Assert.NotEqual(stamp, StartPasses.Stamp(state, null, Settings, "another-build"));  // a release that changed the code
+    }
+
+    [Fact]
     public void TestTheStampChangesWhenAnObjectiveIsReadDifferentlyAndTheCatalogueAndTheFileAreTheSame()
     {
         var catalogue = Catalogue(["Harvest a Test Deer"]);

@@ -14,12 +14,7 @@ public sealed partial class State
 
 public static class StartPasses
 {
-    /// <summary>Bump it in a pull request that changes any of these (the one list; the same in AGENTS.md and docs/server.md, "The start passes"): how an event meets a mission objective (`MissionConditions.cs`, `MissionRollback.cs`,
-    /// `Missions.cs`), the weapon families (`WeaponFamilies.cs`), the ammunition rule (`State.Ethical`, `AmmoCheck`), the hunterscore and the achievements it awards (`Hunterscore.cs`, `HuntingStats.cs`).
-    /// The stamp already holds the schema, `mission_rules.json`, `facts.json`, the catalogue, the achievement definitions, two settings and how every objective is read (`coverage --rules`): none of those needs a bump.</summary>
-    public const int Version = 1;
-
-    /// <summary>The file in the data folder that holds the stamp of the last start whose passes ran to the end. A database copy put back by hand (docs/deploy.md, "Backups") needs it deleted.</summary>
+    /// <summary>The file in the data folder that holds the stamp of the last start whose passes ran to the end. A database copy put back by hand, or a server image from before #1308 run on the data, (docs/deploy.md, "Backups") needs it deleted.</summary>
     public const string StampFile = "passes.stamp";
 
     static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
@@ -29,10 +24,13 @@ public static class StartPasses
     /// <summary>The settings that change what the passes judge: named animals placed (a harvest meets a named animal's objective by its place), and whether the server is a community one.</summary>
     public static string Settings(JsonObject cfg) => $"{(bool?)cfg["spawn_named_animals"] ?? false}|{(bool?)cfg["offline_mode"] ?? true}";
 
-    /// <summary>Everything the passes read that can change without a bump of <see cref="Version"/>: the schema, the operator's rules file, the facts file, the catalogue and the achievement definitions, the settings, and how
-    /// every objective of the catalogue is read in words (the `coverage --rules` report: the reader, the weapons an objective accepts, the overrides). It takes a second or two: call it after the server listens.</summary>
-    public static string Stamp(State state, string? rulesFile, string settings) =>
-        $"{Store.Version}|{HashFile(rulesFile)}|{HashFile(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json"))}|{Hash(state.CatalogueText())}|{Hash(string.Join('\n', state.MissionCoverage(rules: true)))}|{Hash(settings)}|{Version}";
+    /// <summary>The build id of the server's assembly: any change of the server's code changes it (a deterministic build keeps it for the same source), so a release that touches the code that judges runs the passes again and nobody has to remember to say so.</summary>
+    public static string Build => typeof(StartPasses).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
+    /// <summary>Everything the passes read: the build of the server, the schema, the operator's rules file, the facts file, the catalogue and the achievement definitions, the settings, and how
+    /// every objective of the catalogue is read in words (the `coverage --rules` report: the reader, the weapons an objective accepts, the overrides). `build`: another build id (a test's). It takes a second or two: call it after the server listens.</summary>
+    public static string Stamp(State state, string? rulesFile, string settings, string? build = null) =>
+        $"{Store.Version}|{HashFile(rulesFile)}|{HashFile(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json"))}|{Hash(state.CatalogueText())}|{Hash(string.Join('\n', state.MissionCoverage(rules: true)))}|{Hash(settings)}|{build ?? Build}";
 
     /// <summary>Did the last start's passes run to the end with this stamp?</summary>
     public static bool Done(string dataDir, string stamp) =>
