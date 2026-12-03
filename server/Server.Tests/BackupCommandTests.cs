@@ -45,6 +45,17 @@ public class BackupCommandTests : IDisposable
     }
 
     [Fact]
+    public void AKilledRunsHalfWrittenCopyIsRemovedAndTheDaysCopyIsReplacedWhole()
+    {
+        Directory.CreateDirectory(bak);
+        File.WriteAllText(Path.Combine(bak, $"state-{Today}.db"), "old");
+        File.WriteAllText(Path.Combine(bak, $"state-{Today}.db.part"), "half");
+        DbBackup.Run(data, bak, 7);
+        Assert.Equal([$"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName));
+        Assert.True(new Store(Path.Combine(bak, $"state-{Today}.db")).AccountExists(1));
+    }
+
+    [Fact]
     public void AnOperatorsSafetyCopyBesideTheStateIsNotCopied()
     {
         File.Copy(Path.Combine(data, "state.db"), Path.Combine(data, "state-before-x.db"));

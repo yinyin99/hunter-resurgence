@@ -134,7 +134,10 @@ jobs:
       - name: Check the workflows
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -shellcheck=
       - name: Check the compose file
-        run: docker compose -f deploy/compose.yml --env-file deploy/.env.example config -q
+        run: |
+          docker compose -f deploy/compose.yml --env-file deploy/.env.example config -q
+          # a deploy waits 10 s for each container that ignores SIGTERM (#1308): these two are shell loops and a plain server, so docker's init is PID 1 and passes it on
+          docker compose -f deploy/compose.yml --env-file deploy/.env.example config --format json | jq -e '.services.natpt.init and .services["server-backup"].init' > /dev/null
       - name: Check the shell scripts
         run: shellcheck deploy/firewall.sh deploy/rollout.sh tools/hooks/*
       - name: Workflow scripts
@@ -198,7 +201,7 @@ jobs:
             : > "$FAIL"
             echo 0 > "$NOW"
             s=0
-            PS=$1 CODE=$2 PLAY=${3:-} sh "$script" 0123abc > out 2>&1 &
+            PS=$1 CODE=$2 PLAY=${3:-} sh "$script" 0123abc $NATPT > out 2>&1 &
             echo $! > "$PIDF"
             wait $! || s=$?
             cat out
@@ -214,6 +217,9 @@ jobs:
           START=150 run "$healthy" 200
           new && [ "$(cat "$NOW")" -ge 150 ]
           if grep -q 'compose logs' "$LOG"; then exit 1; fi
+          # the punch-through image has its own tag, so a deploy that did not change it leaves that container alone
+          NATPT=0456def run "$healthy" 200
+          grep -qx WEB_TAG=0123abc .env && grep -qx SERVER_TAG=0123abc .env && grep -qx NATPT_TAG=0456def .env
           # the server fails and the previous one opens the database: rollback
           if run "$restarting" 200; then exit 1; fi
           grep -qx WEB_TAG=old1 .env && grep -qx SERVER_TAG=old2 .env && grep -qx NATPT_TAG=latest .env
@@ -373,6 +379,13 @@ jobs:
           for _ in $(seq 1 30); do docker logs natpt 2>&1 | grep -q '^NatPunchthroughServer on UDP 10000' && exit 0; sleep 1; done
           docker logs natpt
           exit 1
+      - name: Stops within 3 s on SIGTERM (with init, as compose runs it)
+        run: |
+          docker run -d --init --name natptstop natpt:ci
+          sleep 2
+          start=$(date +%s%N); docker stop natptstop > /dev/null; ms=$((($(date +%s%N) - start) / 1000000))
+          echo "stopped in $ms ms"
+          [ "$ms" -lt 3000 ]
   # the community server's container image (deploy/): builds, starts on plain HTTP with an empty install, answers, may write /data, and the backup command runs
   docker-server:
     needs: changes
@@ -397,5 +410,13 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" != 000 ]
           docker exec server sh -c 'touch /data/probe && rm /data/probe' # the app user owns the volume
           docker exec server dotnet server.dll backup /backups 7
+      - name: The backup loop stops within 3 s on SIGTERM (with init, as compose runs it)
+        run: |
+          entry=$(docker compose -f deploy/compose.yml --env-file deploy/.env.example config --format json | jq -r '.services["server-backup"].entrypoint[2]')
+          docker run -d --init --name bkstop --entrypoint sh -v serverdata:/data server:ci -c "$entry"
+          sleep 3
+          start=$(date +%s%N); docker stop bkstop > /dev/null; ms=$((($(date +%s%N) - start) / 1000000))
+          echo "stopped in $ms ms"
+          [ "$ms" -lt 3000 ]
       - if: failure()
         run: docker logs server

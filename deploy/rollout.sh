@@ -1,16 +1,17 @@
 #!/bin/sh
-# Rolls the stack in the current folder (~/web: compose.yml, .env) out to the images of commit $1 and checks it: every container running, the website and the server answering through Caddy
+# Rolls the stack in the current folder (~/web: compose.yml, .env) out to the images of commit $1 (the punch-through image of commit $2, default $1: the last commit that changed server/natpt, so an unchanged natpt is not recreated) and checks it: every container running, the website and the server answering through Caddy
 # within $bound seconds of the start. Otherwise, when the server is what fails and the previous server image opens the database, puts the WEB_TAG, SERVER_TAG and NATPT_TAG that ran before
 # back, starts those and exits 1; in every other case it keeps the new images and exits 1 saying what failed and whether the release is in place (docs/deploy.md, "Deploys").
 set -u
 bound=300 # seconds the server may take from its start to answering, start_period in compose.yml (ci checks they match): 80 to 100 s on the live data, more on the first start after a schema change
 sha=${1:-}
-case $sha in ''|*[!0-9a-f]*) echo "usage: rollout.sh <commit sha>" >&2; exit 2;; esac
+natpt=${2:-$sha}
+case $sha$natpt in ''|*[!0-9a-f]*) echo "usage: rollout.sh <commit sha> [<natpt commit sha>]" >&2; exit 2;; esac
 domain=$(sed -n 's/^SITE_DOMAIN=//p' .env)
 [ -n "$domain" ] || { echo "SITE_DOMAIN is not set in .env" >&2; exit 2; }
 prev=$(grep -E '^(WEB|SERVER|NATPT)_TAG=' .env)
 prev_server=$(printf '%s\n' "$prev" | sed -n 's/^SERVER_TAG=//p')
-new=$(printf '%s\n' "WEB_TAG=$sha" "SERVER_TAG=$sha" "NATPT_TAG=$sha")
+new=$(printf '%s\n' "WEB_TAG=$sha" "SERVER_TAG=$sha" "NATPT_TAG=$natpt")
 # set while the server is stopped for the probe: whatever ends the script then (an error, a cancelled job, a dropped ssh session) removes the probe and starts the server it stopped
 stopped=
 trap '[ -z "$stopped" ] || { docker rm -f rollout-probe; docker compose start server; } > /dev/null 2>&1' EXIT
