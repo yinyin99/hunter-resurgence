@@ -25,7 +25,7 @@ public sealed partial class State
     }
 
     /// <summary>What the missions page shows under an objective that names a weapon (`named weapon`, `named weapon + class`, `named finish`; none for any other): one line per weapon name, `Name`, or `Name (Finish, Finish)`
-    /// when only some finishes of that name count; by the weapon's id (the page sorts them by the name it shows).</summary>
+    /// when only some finishes of that name count; in no set order (the page sorts them by the name it shows).</summary>
     string[] WeaponsOnPage(Rule r)
     {
         if (WeaponsOf(r) is not { } w || w.Basis is not (WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish))

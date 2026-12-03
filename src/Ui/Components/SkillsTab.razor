@@ -21,7 +21,7 @@ else
     {
         <h4 class="group">@L.Term(g.Key ?? "")</h4>
         <div class="weapons">
-            @foreach (var s in g.Alphabetical(x => x.Name))
+            @foreach (var s in g.Alphabetical(x => x.Name).ThenAlphabetical(x => x.Variation ?? ""))
             {
                 <div class="weapon">
                     <div class="name">@s.Name</div>

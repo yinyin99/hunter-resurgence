@@ -1159,7 +1159,7 @@ Other readings of the mission fixes (the invented examples are in `server/Server
 
 Like `admin weapon-families` they list the catalogue's names, which are the operator's data ([Starting data](#starting-data)): the repository does not commit them. `MissionWeaponTests` pins their shape and stability on an invented catalogue, and each kind of family with it.
 
-**On the missions page** `GET /account/missions` (the website's and the launcher's) has beside `objectives` the list `objective_weapons`: one list per objective, one name per weapon (`Name`, or `Name (Finish, Finish)` when only some finishes of that name count), by the weapons' ids (the page sorts them by the name it shows), empty for an objective that names no weapon (a class, any weapon, none). The page shows it under the objective as a collapsed "Weapons that count:" disclosure that opens one line per weapon. The in-game missions panel is the game's own and gets nothing new: its reply is the game's strict format, and the client has no place to draw a list.
+**On the missions page** `GET /account/missions` (the website's and the launcher's) has beside `objectives` the list `objective_weapons`: one list per objective, one name per weapon (`Name`, or `Name (Finish, Finish)` when only some finishes of that name count), in no set order (the page sorts them by the name it shows), empty for an objective that names no weapon (a class, any weapon, none). The page shows it under the objective as a collapsed "Weapons that count:" disclosure that opens one line per weapon. The in-game missions panel is the game's own and gets nothing new: its reply is the game's strict format, and the client has no place to draw a list.
 
 ## The launch map
 
