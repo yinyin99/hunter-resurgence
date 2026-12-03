@@ -2385,7 +2385,7 @@ public sealed partial class State
     static double Percent(double world, double from, double to) => Math.Round((world - from) / (to - from) * 100, 2);
 
     /// <summary>`GET /catalog/reserves`: the catalogue's reserves, each with its starts of <see cref="StartKinds"/> by id, and its tutorials. A start's `x` and `y` are percent
-    /// (two decimals) of the reserve's map picture, world x to the right and z down (<see cref="MapBox"/>).</summary>
+    /// (two decimals) of the reserve's map picture, world x to the right and z down (<see cref="MapBox"/>). A lodge's start also has its `description`, the catalogue's text with its `&lt;br/&gt;` and `&lt;b&gt;` markup (none when the catalogue has none).</summary>
     public JsonObject LaunchCatalogue()
     {
         var starts = StartLocations();
@@ -2398,11 +2398,14 @@ public sealed partial class State
             {
                 var (kind, word) = StartKinds[(string)l["type"]!];
                 seen[kind] = seen.GetValueOrDefault(kind) + 1;
-                return (JsonNode?)new JsonObject
+                var start = new JsonObject
                 {
                     ["id"] = Py.L(l["id"]), ["kind"] = kind, ["name"] = PlaceName(l) ?? $"{word} {seen[kind]}",
                     ["x"] = Percent(Py.D(l["pos"]!["x"]), left, right), ["y"] = Percent(Py.D(l["pos"]!["z"]), top, bottom),
                 };
+                if (kind == "lodge" && Py.IsStr(l["description"]) && ((string)l["description"]!).Length > 0)
+                    start["description"] = (string)l["description"]!;
+                return (JsonNode?)start;
             }).ToArray());
         }
         return new JsonObject
