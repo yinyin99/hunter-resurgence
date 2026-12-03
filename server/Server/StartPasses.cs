@@ -14,7 +14,7 @@ public sealed partial class State
 
 public static class StartPasses
 {
-    /// <summary>The file in the data folder that holds the stamp of the last start whose passes ran to the end. A database copy put back by hand, or a server image from before #1308 run on the data, (docs/deploy.md, "Backups") needs it deleted.</summary>
+    /// <summary>The file in the data folder that holds the stamp of the last start whose passes ran to the end. A database copy put back by hand (docs/deploy.md, "Backups") or a server image from before #1308 run on the data (docs/deploy.md, "Rollback") needs it deleted.</summary>
     public const string StampFile = "passes.stamp";
 
     static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
