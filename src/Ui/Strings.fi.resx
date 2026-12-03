@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Vahvista osto</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>OSTA em$:llä</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>OSTA gm$:llä</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Kaikki tehtäväsi nollataan. Jo ansaitsemasi palkkiot säilyvät. Päivittäiset tehtävät, haasteet ja tapahtumatehtävät eivät muutu.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Ei tarpeeksi gm$:ää</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Ei tarpeeksi em$:ää: sinulla on {0}, tämä maksaa {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Ei tarpeeksi gm$:ää: sinulla on {0}, tämä maksaa {1}.</value></data>

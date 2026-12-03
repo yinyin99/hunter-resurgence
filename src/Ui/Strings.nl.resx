@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Aankoop bevestigen</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>KOPEN met em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KOPEN met gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Al je missies worden gereset. Beloningen die je al hebt verdiend, blijven behouden. Dagelijkse missies, uitdagingen en evenementmissies veranderen niet.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Onvoldoende gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Onvoldoende em$: je hebt er {0}, dit kost {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Onvoldoende gm$: je hebt er {0}, dit kost {1}.</value></data>

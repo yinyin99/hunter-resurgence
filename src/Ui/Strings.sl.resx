@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Potrdi nakup</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>KUPI z em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KUPI z gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Vse vaše misije bodo ponastavljene. Že prislužene nagrade ostanejo. Dnevne misije, izzivi in dogodkovne misije se ne spremenijo.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Premalo gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Premalo em$: imaš jih {0}, stane {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Premalo gm$: imaš jih {0}, stane {1}.</value></data>

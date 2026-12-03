@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Satın almayı onayla</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>em$ ile SATIN AL</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>gm$ ile SATIN AL</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Tüm görevleriniz sıfırlanacak. Önceden kazandığınız ödüller korunur. Günlük görevler, meydan okumalar ve etkinlik görevleri değişmez.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Yeterli gm$ yok</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Yeterli em$ yok: {0} em$'ünüz var, bunun fiyatı {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Yeterli gm$ yok: {0} gm$'ünüz var, bunun fiyatı {1}.</value></data>

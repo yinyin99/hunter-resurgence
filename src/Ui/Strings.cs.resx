@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Potvrdit nákup</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>KOUPIT za em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KOUPIT za gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Všechny vaše mise budou resetovány. Již získané odměny zůstanou. Denní mise, výzvy a mise událostí se nemění.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Nemáte dostatek gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Nemáte dostatek em$: máte {0}, stojí {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Nemáte dostatek gm$: máte {0}, stojí {1}.</value></data>

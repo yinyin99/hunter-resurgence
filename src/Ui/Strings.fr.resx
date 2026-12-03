@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmer l’achat</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>ACHETER avec des em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>ACHETER avec des gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Toutes vos missions seront réinitialisées. Les récompenses déjà gagnées sont conservées. Les missions quotidiennes, les défis et les missions d’événement ne changent pas.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Pas assez de gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Pas assez d'em$ : vous en avez {0}, cela coûte {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Pas assez de gm$ : vous en avez {0}, cela coûte {1}.</value></data>

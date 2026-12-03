@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Подтвердите покупку</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>Купить за em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>Купить за gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Все ваши задания будут сброшены. Уже полученные награды сохранятся. Ежедневные задания, испытания и задания события не изменятся.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Недостаточно gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Недостаточно em$: у вас {0}, это стоит {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Недостаточно gm$: у вас {0}, это стоит {1}.</value></data>

@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmați achiziția</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>CUMPĂRAȚI cu em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>CUMPĂRAȚI cu gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Toate misiunile tale vor fi resetate. Recompensele deja câștigate se păstrează. Misiunile zilnice, provocările și misiunile evenimentului nu se schimbă.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Gm$ insuficienți</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Em$ insuficienți: aveți {0}, costă {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Gm$ insuficienți: aveți {0}, costă {1}.</value></data>

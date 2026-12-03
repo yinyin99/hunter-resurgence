@@ -779,6 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Bekreft kjøp</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>KJØP med em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KJØP med gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Alle oppdragene dine tilbakestilles. Belønninger du allerede har tjent, beholdes. Daglige oppdrag, utfordringer og arrangementsoppdrag endres ikke.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Ikke nok gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Ikke nok em$: du har {0}, dette koster {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Ikke nok gm$: du har {0}, dette koster {1}.</value></data>
