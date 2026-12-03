@@ -480,7 +480,7 @@ public static class Replay
             Promise.resolve(§.isHost()).then(function(host){if(!host)return;
             return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
             var me=String(x[0]),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
-            [d("hun_webgui_trophy_lodge_gameplay_lodges"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
+            [d("cli_players"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
             [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
             if(tabs.length<2)return;
             var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
@@ -499,7 +499,7 @@ public static class Replay
             own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
             """.Replace("§", ProtocolLiterals.PageBridge);
         /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
-        /// (and in single player), a bar of tabs is added above the list: My lodges, the other players of the game (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
+        /// (and in single player), a bar of tabs is added above the list: My lodges, Players (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
         /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
         /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
         /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
