@@ -24,6 +24,9 @@ public static class Donate
         _ => throw new InvalidDataException(way == "kofi" ? "donate_kofi: an https link" : $"donate_{way}: the address, 20 to 120 letters and digits"),
     };
 
+    /// <summary>The page can show: the threshold is on (above 0) and at least one way is set. Without it the reply skips the player's statistics (a cache miss rebuilds them), as the page and its menu entry are off.</summary>
+    public static bool Offered(JsonObject cfg) => MinHoursOf(cfg) > 0 && Ways.Any(way => cfg["donate_" + way] is not null);
+
     /// <summary>`GET /account/donate`: <c>{minHours, seconds, btc, eth, sol, ltc, kofi}</c>, the threshold, the time the player has played (as the profile's statistics show it) and each way's setting, null when unset.</summary>
     public static JsonObject Reply(JsonObject cfg, long seconds)
     {

@@ -1798,7 +1798,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Donate.Qr" xml:space="preserve"><value>QR-Code der {0}-Adresse</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Unterstützen Sie mich auf Ko-fi</value></data>
   <data name="Donate.ChooseWay" xml:space="preserve"><value>Wie möchten Sie spenden?</value></data>
-  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannen Sie einen QR-Code oder kopieren Sie eine Adresse aus Ihrer Wallet.</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannen Sie den QR-Code mit Ihrer Wallet oder kopieren Sie die Adresse hinein.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Spenden Sie über meine Ko-fi-Seite im Browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öffnet sich in einem neuen Tab, wo Sie Ihre Spende senden können.</value></data>
 </root>

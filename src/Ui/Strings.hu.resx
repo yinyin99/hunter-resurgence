@@ -1798,7 +1798,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Donate.Qr" xml:space="preserve"><value>A(z) {0} cím QR-kódja</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Támogass a Ko-fin</value></data>
   <data name="Donate.ChooseWay" xml:space="preserve"><value>Hogyan szeretnél adományozni?</value></data>
-  <data name="Donate.CryptoHint" xml:space="preserve"><value>Olvass be egy QR-kódot, vagy másolj ki egy címet a pénztárcádból.</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Olvasd be a QR-kódot a pénztárcáddal, vagy másold bele a címet.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Adományozz a Ko-fi oldalamon keresztül, a böngészőben.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>A Ko-fi új lapon nyílik meg, ahol elküldheted az adományodat.</value></data>
 </root>

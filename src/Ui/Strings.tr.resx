@@ -1798,7 +1798,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Donate.Qr" xml:space="preserve"><value>{0} adresinin QR kodu</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Beni Ko-fi'de destekleyin</value></data>
   <data name="Donate.ChooseWay" xml:space="preserve"><value>Nasıl bağış yapmak istersiniz?</value></data>
-  <data name="Donate.CryptoHint" xml:space="preserve"><value>Bir QR kodu tarayın veya cüzdanınızdan bir adres kopyalayın.</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>QR kodunu cüzdanınızla tarayın veya adresi cüzdanınıza kopyalayın.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Tarayıcınızda Ko-fi sayfam üzerinden bağış yapın.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi yeni bir sekmede açılır; bağışınızı oradan gönderebilirsiniz.</value></data>
 </root>

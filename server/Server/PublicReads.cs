@@ -318,11 +318,15 @@ public sealed partial class State
         return page;
     }
 
-    /// <summary>The hunt time the account's statistics tab shows (`huntSeconds`: the restored statistics plus the server hunts, the open one so far), in whole seconds.</summary>
+    /// <summary>The hunt time the account's statistics tab shows (`huntSeconds`: the restored duration plus the `duration` of every stored hunt, the open one so far), in whole seconds, as two sums: the Donate
+    /// page asks on every page, so it does not build the whole statistics (<see cref="StatisticsPage"/>) for one number. A hunt whose stored stats are no JSON object, or whose `duration` is no number, counts 0, as there.</summary>
     public long HuntSecondsTotal(long account)
     {
         using var con = Con(account);
-        return RestoredReads.StatisticsTotal(con)["duration"] is { } d && Py.IsNum(d) ? (long)Math.Clamp(Py.D(d), 0, int.MaxValue) : 0;
+        var restored = con.Scalar("SELECT duration FROM statistics WHERE account_id = $a") is { } d ? Convert.ToDouble(d) : 0;
+        var hunts = Convert.ToDouble(con.Scalar("SELECT COALESCE(SUM(CASE WHEN typeof(json_extract(stats, '$.duration')) IN ('integer', 'real') THEN json_extract(stats, '$.duration') ELSE 0 END), 0)"
+                                                + " FROM expeditions WHERE account_id = $a AND stats IS NOT NULL AND json_valid(stats)"));
+        return (long)Math.Clamp(restored + hunts, 0, int.MaxValue);
     }
 
     /// <summary>The metres the account walked on this server since <see cref="PlaytimeSince"/>, the closed hunts <see cref="HuntSecondsHere"/> counts: each one's `distance` (the game's own, or the measured one set at its close).

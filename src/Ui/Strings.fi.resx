@@ -1798,7 +1798,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Donate.Qr" xml:space="preserve"><value>{0}-osoitteen QR-koodi</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Tue minua Ko-fissa</value></data>
   <data name="Donate.ChooseWay" xml:space="preserve"><value>Miten haluat lahjoittaa?</value></data>
-  <data name="Donate.CryptoHint" xml:space="preserve"><value>Skannaa QR-koodi tai kopioi osoite lompakostasi.</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Skannaa QR-koodi lompakollasi tai kopioi osoite sinne.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Lahjoita Ko-fi-sivuni kautta selaimessa.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi aukeaa uuteen välilehteen, jossa voit lähettää lahjasi.</value></data>
 </root>

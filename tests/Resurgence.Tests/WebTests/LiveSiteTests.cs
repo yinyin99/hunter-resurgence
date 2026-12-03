@@ -517,18 +517,27 @@ public sealed class LiveSiteTests : UiContext
         Assert.NotEmpty(cut.FindAll(".dm"));
     }
 
-    // signed out the help is its support tab: the daily missions' tab is for signed-in players
+    // signed out the help is its support tab: the strip, the panel and the banner; the other tabs' addresses go to it
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task SignedOutTheHelpHasTheSupportTabOnly(bool live)
+    [InlineData(true, null, null)]
+    [InlineData(false, null, null)]
+    [InlineData(false, "tutorials", null)]
+    [InlineData(false, "guides", null)]
+    [InlineData(false, "community", null)]
+    [InlineData(false, "day-mission", null)]
+    [InlineData(false, null, 2)]
+    public async Task SignedOutTheHelpIsTheSupportTabOnly(bool live, string? tab, int? section)
     {
         Live(live);
         await Services.GetRequiredService<ISessionService>().SignOutAsync();
+        var nav = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
 
-        var cut = Render<Help>();
+        var cut = Render<Help>(p => p.Add(h => h.Tab, tab).Add(h => h.Section, section));
 
         Assert.Equal(["/help"], cut.FindAll(".tabs a").Select(a => a.GetAttribute("href")));
+        Assert.Empty(cut.FindAll("a.banner, .videos, .where, .dm"));  // no tutorials banner, videos, community sites or daily missions
+        Assert.NotEmpty(cut.FindAll("ul.links"));                        // the support panel
+        if (tab is not null || section is not null) Assert.Equal("/help", "/" + nav.ToBaseRelativePath(nav.Uri));
     }
 
     [Fact]

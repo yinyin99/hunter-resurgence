@@ -103,7 +103,7 @@
         }
         donation = open;
         coins = [.. Coins.Select(c => (Coin: c, Way: open.Ways.FirstOrDefault(w => w.Id == c.Id))).Where(c => c.Way is not null).Select(c => (c.Coin, c.Way!))];
-        // a link only opens when it is a web address
-        kofi = open.Ways.FirstOrDefault(w => w.Id == "kofi")?.Address is { } link && link.StartsWith("https://", StringComparison.Ordinal) ? link : null;
+        // a link only opens when it is a web address (DonateWay.Shows: the same rule that lets the page open)
+        kofi = open.Ways.FirstOrDefault(w => w.Id == "kofi") is { Shows: true } link ? link.Address : null;
     }
 }

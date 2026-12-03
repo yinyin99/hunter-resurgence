@@ -19,12 +19,15 @@
     /// <summary>The launcher tells why it cannot go on as "code: message" (a missing game, no Steam); the splash then stays.</summary>
     [SupplyParameterFromQuery] public string? Error { get; set; }
 
+    /// <summary>The page the sign-in prompt came from: carried through the start and the sign-in, so the same address shows after it (<see cref="LauncherGuard.Destination"/>).</summary>
+    [SupplyParameterFromQuery] public string? Next { get; set; }
+
     // the old launcher shows a local splash before the signup page loads; here it is the first paint of the start (mock start:hold keeps it for the comparison)
     // On the way the player kit starts: its setup dialog opens over the next page when this PC still needs setup, and after it the one for Steam's Play button. After an install an "older setup found" dialog comes first.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || Error is not null) return;
         await Modal.OfferCleanupAsync(Cleanup, Kit, SteamOption);
-        if (Mode.Mock != "start:hold") Nav.NavigateTo("/signup/start", replace: true);
+        if (Mode.Mock != "start:hold") Nav.NavigateTo(LauncherGuard.WithNext("/signup/start", Next), replace: true);
     }
 }

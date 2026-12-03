@@ -1798,7 +1798,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Donate.Qr" xml:space="preserve"><value>Koda QR naslova {0}</value></data>
   <data name="Donate.Kofi" xml:space="preserve"><value>Podpri me na Ko-fi</value></data>
   <data name="Donate.ChooseWay" xml:space="preserve"><value>Kako želiš donirati?</value></data>
-  <data name="Donate.CryptoHint" xml:space="preserve"><value>Skeniraj kodo QR ali kopiraj naslov iz svoje denarnice.</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Skeniraj kodo QR z denarnico ali v njo kopiraj naslov.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Doniraj prek moje strani Ko-fi v brskalniku.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se odpre v novem zavihku, kjer lahko pošlješ svojo donacijo.</value></data>
 </root>

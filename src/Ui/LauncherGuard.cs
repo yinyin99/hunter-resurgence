@@ -22,6 +22,13 @@ public static class LauncherGuard
 
     public static bool MockOnly(string path) => Starts(path, MockData);
 
+    /// <summary>Where the launcher's sign-in returns to (<c>?next=</c> of its pages): a local path of the app, never another site and never a sign-in page itself; null otherwise (the start's own choice).</summary>
+    public static string? Destination(string? next) =>
+        next is { Length: > 0 } && next[0] == '/' && (next.Length == 1 || next[1] is not ('/' or '\\')) && !Starts(next, ["splash", "signup"]) ? next : null;
+
+    /// <summary><paramref name="path"/> with the sign-in's destination <paramref name="next"/> carried along, when it is one (<see cref="Destination"/>).</summary>
+    public static string WithNext(string path, string? next) => Destination(next) is { } d ? path + "?next=" + Uri.EscapeDataString(d) : path;
+
     static bool Starts(string path, string[] prefixes)
     {
         path = path.Split('?', '#')[0].Trim('/');

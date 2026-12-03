@@ -140,6 +140,7 @@ public sealed class DonateTests : UiContext
 
     [Theory]
     [InlineData("https://ko-fi.test/a", true)]
+    [InlineData("HTTPS://ko-fi.test/a", true)]  // the scheme in any case, as the server's setting check accepts it
     [InlineData("javascript:alert(1)", false)]  // a link opens only when it is a web address: without one the page has the coin alone
     public void TheKofiWayExistsOnlyForASecureLink(string link, bool offered)
     {
@@ -148,6 +149,26 @@ public sealed class DonateTests : UiContext
         Assert.Equal(offered, cut.FindAll(".ways").Count == 1);
         if (!offered) Assert.Empty(cut.FindAll("a.btn"));
     }
+
+    [Theory]
+    [InlineData("HTTPS://ko-fi.test/a", true)]
+    [InlineData("http://ko-fi.test/a", false)]
+    [InlineData("not a link", false)]
+    public void KofiAloneOpensThePageAndItsEntryOnlyWithALinkThatOpens(string link, bool open)
+    {
+        var donation = Open(new DonateWay("kofi", link));
+        Assert.Equal(open, donation.Open);
+
+        var cut = Page(donation);
+        Assert.Equal(open, cut.FindAll("a.btn").Count == 1);  // never an open page with nothing on it
+        if (!open) Assert.Equal("/feed", Landed());
+    }
+
+    [Theory]
+    [InlineData("HTTPS://ko-fi.test/a", true)]
+    [InlineData("http://ko-fi.test/a", false)]
+    public void TheMenuEntryForKofiAloneFollowsTheSameRule(string link, bool entry) =>
+        Assert.Equal(entry, Items(Open(new DonateWay("kofi", link)), true).Contains("/donate"));
 
     [Theory]
     [InlineData(11 * 3600 + 59 * 60, 12, false)]  // 11 h 59 min: not yet
