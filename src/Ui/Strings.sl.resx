@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokler je izbrana tvoja slika, je glava, ki jo uporablja igra, označena z »V igri«. Če jo želiš spremeniti, izberi avatar s seznama in nato znova izberi svojo sliko.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun za Hunter Resurgence je ustvarjen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Če imaš launcher Hunter Resurgence že nameščen in igro v knjižnici Steam, lahko začneš igrati! Če je Hunter Resurgence zate nov, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Če imaš launcher Hunter Resurgence in igro iz knjižnice Steam že nameščena, lahko začneš igrati! Če je Hunter Resurgence zate nov, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Imaš kodo od prodajalca?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Če si kupil škatlasto različico, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Vadnice</value></data>

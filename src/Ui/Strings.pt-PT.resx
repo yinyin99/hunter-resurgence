@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Enquanto a tua imagem estiver selecionada, a cabeça usada pelo jogo fica marcada com “No jogo”. Para a mudares, escolhe um avatar da lista e depois escolhe outra vez a tua imagem.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bem-vindo ao Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Parabéns, {0}! A tua nova conta do Hunter Resurgence foi criada!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Se já instalaste o launcher do Hunter Resurgence e tens o jogo na tua biblioteca Steam, estás pronto para começar a jogar! Se és novo no Hunter Resurgence, recomendamos que faças os tutoriais antes da tua primeira caçada a sério. Os tutoriais ensinam tudo o que precisas de saber para te desenrascares sozinho na Evergreen Hunting Reserve. Começa abaixo.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Se já instalaste o launcher do Hunter Resurgence e o jogo a partir da tua biblioteca Steam, estás pronto para começar a jogar! Se és novo no Hunter Resurgence, recomendamos que faças os tutoriais antes da tua primeira caçada a sério. Os tutoriais ensinam tudo o que precisas de saber para te desenrascares sozinho na Evergreen Hunting Reserve. Começa abaixo.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Tens um código de revenda?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Se compraste uma versão de revenda, {0}clica aqui{1} para ativares o teu código de revenda.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutoriais</value></data>

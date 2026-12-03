@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Пока выбрана ваша картинка, голова, которую использует игра, отмечена надписью «В игре». Чтобы изменить её, выберите аватар из списка, а затем снова выберите свою картинку.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт Hunter Resurgence создан!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже установили лаунчер Hunter Resurgence и игра есть в вашей библиотеке Steam, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже установили лаунчер Hunter Resurgence и игру из своей библиотеки Steam, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>У вас есть розничный код?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Обучение</value></data>

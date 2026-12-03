@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Zolang je afbeelding is gekozen, is het hoofd dat het spel gebruikt gemarkeerd met “In het spel”. Kies om het te wijzigen een avatar uit de lijst en kies daarna je afbeelding opnieuw.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe Hunter Resurgence-account is aangemaakt!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de Hunter Resurgence-launcher al hebt geïnstalleerd en het spel in je Steam-bibliotheek hebt, kun je meteen beginnen met spelen! Ben je nieuw bij Hunter Resurgence? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de Hunter Resurgence-launcher en het spel uit je Steam-bibliotheek al hebt geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw bij Hunter Resurgence? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Heb je een retailcode?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Lessen</value></data>
