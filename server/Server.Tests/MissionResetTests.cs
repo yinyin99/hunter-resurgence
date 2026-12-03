@@ -116,6 +116,8 @@ public class MissionResetTests : StateTestBase
     [Fact]
     public void TestAResetAlsoClearsWhatARestoreSavedAndHasNotBeenReadYet()
     {
+        state.MissionCall(ME, "activate", Q("mission_id=11"));
+        state.HeartbeatReply(ME, Events(Kill(71)));
         state.CreateAccount(8, "second");
         using (var con = state.Store.Open(8))
         {
@@ -126,5 +128,6 @@ public class MissionResetTests : StateTestBase
         Assert.NotNull(state.Give(8, "em", 20));
         Eq("""{"price": 10.0, "success": true}""", Reply(state.BuyReply(8, Q(Buy))));
         Assert.Equal("", Ids(Missions(8)["completed"]));  // the page's first read does not bring the saved states back
+        Assert.Equal("11", Ids(Missions()["completed"]));  // the delete touched the buyer's rows only
     }
 }
