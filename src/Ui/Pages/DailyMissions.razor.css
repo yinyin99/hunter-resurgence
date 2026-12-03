@@ -34,6 +34,9 @@
 .ribbon { position: absolute; right: -52px; top: 28px; z-index: 1; width: 220px; padding: 4px 0; transform: rotate(45deg); background: #aaa; font-size: 24px; line-height: 40px; text-align: center; color: #fff; } /* above the species picture, which comes later and is also positioned */
 .actions { display: flex; gap: 10px; }
 .protection { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
-.shielded .gms { color: var(--text-3); }
+/* a protected day is frozen: a frosty near-white header and a pale cold body, dark text on both (about 14:1 and 10:1) */
+.card.shielded { background: linear-gradient(#c4e5f4, #93c4de); box-shadow: inset 0 0 14px rgba(255, 255, 255, .55); }
+.card.shielded h6 { background: linear-gradient(#f4fcff, #bfe8f7); color: #0c2433; }
+.card.shielded .gms { color: #0c2433; }
 .timer { margin: 20px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
 .timer b { font-weight: 400; color: var(--text-1); }
