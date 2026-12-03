@@ -712,6 +712,65 @@ public sealed record HelpHint(string ExeSha256, uint Site, uint Back, uint Assig
 }
 
 /// <summary>
+/// After a harvest the game shows its confirm kill page, and the page shows the kill's score once the game has pushed it to the page. The game pushes it once: when the score arrives before the page has loaded
+/// (a slow page, or a score that came in the same second as the page's request), the push reaches no page and is gone, and the page shows "Calculating score" and, in the page script of the current build (3.0.81; the older script has no timer), after 45 seconds "You can continue to play".
+/// Every page of the game tells the game when it has finished loading, and for the game that message is queued as a command no code handles. At each start of the known exe (the one of <see cref="LogLock.Known"/>),
+/// while the game is suspended, the launcher changes the one byte that names this command to the number of the game's own command that arms the push of the confirm kill score (it sets one flag, and nothing else queues that command).
+/// So every page's end of load arms the push: on the confirm kill page, once the score is there, the game pushes it to the loaded page; a page that already showed the score gets the same score a second time, which the page draws the same way;
+/// on any other page the flag stays set until the game next opens the confirm kill page or one of two others, which clear it, and the only code that reads it is the push of the confirm kill score. The byte is not part of any relocated address.
+/// A pre-placed carcass, which has no score, gets its own text in place of one; the server's page patch ignores that push, so that page keeps today's behaviour for it. The server's page patch also unbinds the Taxidermize button's click before it binds it, so the second push does not open a second dialog per click.
+/// After a lost connection and a resume during a confirm kill the game opens the same kill's page again; the page now gets the score again, and the game's payload does not say that the mount was bought, so the server's answer to the page's question (<c>GET /v1/harvest/screen</c>) keeps the button disabled when the latest harvest is already taxidermized.
+/// Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the byte to change: the number of the command the game queues at the end of a page's load.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex, where <c>@N</c> stands for the 4 bytes of the image base plus <c>N</c>.
+/// The first holds the site (the push of the command's number, the queue's address and the call that queues it); then the game's dispatch of queued commands (its range check and jump through the table), the table's entries of the command to
+/// switch to and of the command that is replaced (to the game's default, which does nothing), the command's code (it sets the flag), and the push's code, which tests the flag.</param>
+public sealed record ConfirmScore(string ExeSha256, uint Site, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly ConfirmScore Known = new(LogLock.Known.ExeSha256, Site: 388897, Checks: [
+        // the last pushes of the end-of-load function: the command's number (the byte to change), the queue's address and the call that queues it, then its return
+        (388893, "56 56 56 6A 21 BE @16399780 E8 74 CA FF FF B0 01 5E C3"),
+        // the dispatch: range check of the command's number against 39, then the jump through the table of 40 entries
+        (378406, "83 F8 27 0F 87 33 03 00 00 FF 24 85 @379392"),
+        // the table's entry of command 26 (the command's code) and of command 33 (the game's default, which only goes on to the next command)
+        (379496, "@378839"),
+        (379524, "@379234"),
+        // the command's code: it takes the game's browser object (a null test) and sets the flag
+        (378839, "A1 @16310280 3B C3 75 0D"),
+        (378861, "C6 80 D6 00 00 00 01"),
+        // the push of the score: it tests the same flag
+        (1475455, "33 DB 38 9E D6 00 00 00 0F 84"),
+    ]);
+
+    /// <summary>The number of the command the end of a page's load queued before, and the number of the one it queues now.</summary>
+    public const string Was = "21", Now = "1A";
+
+    /// <summary>Checks every place, then writes the byte; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = RabbitSound.Expect(Checks[i].Expected, image);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        return game.Write(image + Site, H(Now)) ? null : "the command's number could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's confirm kill score patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's confirm kill score patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:

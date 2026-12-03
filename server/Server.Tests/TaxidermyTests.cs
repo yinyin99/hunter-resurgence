@@ -80,6 +80,13 @@ public class TaxidermyTests : StateTestBase, IAsyncLifetime
     {
         var mine = await server.SendAsync("GET", Current, "/v1/harvest/screen", [("Authorization", "Bearer " + tokenMe)]);
         Assert.Equal((200, "{\"taxidermy\": true}"), (mine.Status, Text(mine)));  // a harvest of his own (no harvest credited to another member); MpHarvestTests has the false answer
+        // the game reopens the same kill's page after a lost connection: an older harvest (kill 20) bought leaves the latest one (kill 23) on offer, and once the latest is bought the page keeps the button disabled
+        Assert.Equal(200, await Status(20, tokenMe, Gold));
+        var older = await server.SendAsync("GET", Current, "/v1/harvest/screen", [("Authorization", "Bearer " + tokenMe)]);
+        Assert.Equal((200, "{\"taxidermy\": true}"), (older.Status, Text(older)));
+        Assert.Equal(200, await Status(23, tokenMe, Gold));
+        var bought = await server.SendAsync("GET", Current, "/v1/harvest/screen", [("Authorization", "Bearer " + tokenMe)]);
+        Assert.Equal((200, "{\"taxidermy\": false}"), (bought.Status, Text(bought)));
         var none = await server.SendAsync("GET", Current, "/v1/harvest/screen");  // no token: the expired-token reply, which has no `taxidermy`, so the page enables the button
         Assert.Equal((200, """{"errorCode": 5, "message": "token expired"}"""), (none.Status, Text(none)));
     }

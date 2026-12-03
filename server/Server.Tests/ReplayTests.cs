@@ -327,6 +327,30 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheConfirmKillPageBindsTheTaxidermizeClickOnceAndIgnoresTheScenerysNoScorePush()
+    {
+        var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.8/client.js");
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        const string click = "function g(e,t){e?s(\"#onClickTaxidermize\").click(function(){new b({model:new a.Model(t)})}).removeClass(\"disabled\"):s(\"#onClickTaxidermize\").unbind(\"click\").addClass(\"disabled\")}";
+        const string push = "r.setConfirmKillScore=function(e){e=JSON.parse(e);s(\"#confirm-kill-score\").length?u(e):p=e}";
+        File.WriteAllText(f, click + ";" + push);
+        var text = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body);
+        // the enabling branch unbinds before it binds (a second push binds no second handler); the disabling branch is as it was
+        Assert.Contains("e?s(\"#onClickTaxidermize\").unbind(\"click\").click(function(){new b(", text);
+        Assert.Contains(":s(\"#onClickTaxidermize\").unbind(\"click\").addClass(\"disabled\")}", text);
+        // a push whose score is exactly the game's text for a scenery carcass returns before it renders or keeps anything; any other push (an ordinary unscored harvest sends "No score. CSS: 0.0") goes on as before
+        Assert.Contains("r.setConfirmKillScore=function(e){e=JSON.parse(e);if(e.score===\"No score: 0.0. CSS: 0.0\")return;s(\"#confirm-kill-score\").length?u(e):p=e}", text);
+        // the guard names the whole scenery text: no prefix test, so the ordinary unscored harvest's "No score. CSS: 0.0" is not caught by it
+        Assert.DoesNotContain("/^No score", text);
+        Assert.DoesNotContain(".test(e.score)", text);
+        // a text that is doubled: left as it is
+        File.WriteAllText(f, click + ";" + click + ";" + push + ";" + push);
+        text = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body);
+        Assert.DoesNotContain("unbind(\"click\").click(", text);
+        Assert.DoesNotContain("No score", text);
+    }
+
+    [Fact]
     public async Task TestThePageKeepsAnAvatarAddressAsTheServerSentItInsteadOfSendingItToTheOriginalsHost()
     {
         var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.8/client.js");
