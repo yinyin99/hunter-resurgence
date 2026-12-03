@@ -779,6 +779,9 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Confirm purchase</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>BUY with em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>BUY with gm$</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>This resets all your regular missions. Active missions lose their progress, completed ones can be done again (a mission that follows another waits for it), and completing a mission again pays its reward again.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>What you keep: the rewards you already earned, your favourite packs and your automatic activation settings. Your daily missions, challenges and community missions are not changed. This cannot be undone.</value></data>
+  <data name="Store.ResetWait" xml:space="preserve"><value>You can confirm in {0} s.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Not enough gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Not enough em$: you have {0}, this costs {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Not enough gm$: you have {0}, this costs {1}.</value></data>

@@ -395,6 +395,18 @@ public sealed partial class State
         con.Rows("SELECT mission_id, since, seen, kept, earlier FROM missions WHERE account_id = $a")
             .ToDictionary(r => (long)r[0], r => new Mark(r[1] as long?, (long)r[2], (string)r[3], (string)r[4]));
 
+    /// <summary>The store item "Reset All Missions" (#1317): buying it resets the account's missions (<see cref="ResetMissions"/>) and delivers nothing.</summary>
+    internal const long MissionResetItem = 221;
+
+    /// <summary>Every regular mission of the account goes back to not started, active ones with their progress too: the rows are deleted, so a mission is available again when its dependencies are, and its reward is paid
+    /// again when it is completed again (a reward is paid at completion and remembered nowhere). Rewards paid stay, and so do the switches, the favourites, the daily missions, the challenges and the event's community missions.
+    /// A restore's saved states are read first, else the first mission call would bring them back. Call inside a transaction.</summary>
+    static void ResetMissions(Db con)
+    {
+        EnsureMissions(con);
+        con.Exec("DELETE FROM missions WHERE account_id = $a");
+    }
+
     /// <summary>The mission becomes active; its progress counts the events after `at` (default: the last one stored).</summary>
     static void Activate(Db con, long id, long? at = null)
     {

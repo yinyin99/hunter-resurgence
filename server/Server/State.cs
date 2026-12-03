@@ -2106,16 +2106,23 @@ public sealed partial class State
                 return null;
             (price, ids) = (currency == "gm" ? offer.GmPrice : offer.Price, offer.Give);
         }
+        if (ids.Contains(MissionResetItem) && ids.Length != 1)  // one reset per purchase, never inside a bundle
+            return null;
         if (ids.GroupBy(i => i).Any(g => OverOwnLimit(con, g.Key, g.Count())))
             return null;
         var balance = AddCurrency(con, currency, -price, PAYMENT, ids);
         if (balance is null)
             return null;
-        var guids = Give(con, ids);
-        if (bundle is null)  // each copy of an item bought alone is tied to what it cost (SellBack.cs); a bundle's price has no share per item, so its copies are not
-            for (var k = 0; k < guids.Length; k++)
-                con.Exec("INSERT OR REPLACE INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, ?, ?, ?, ?, ?, 0)",
-                         guids[k], ids[k], currency, price / ids.Length, (long)Py.Now());
+        if (ids is [MissionResetItem])  // a service done at once: no copy is delivered (nothing to use, nothing to sell back)
+            ResetMissions(con);
+        else
+        {
+            var guids = Give(con, ids);
+            if (bundle is null)  // each copy of an item bought alone is tied to what it cost (SellBack.cs); a bundle's price has no share per item, so its copies are not
+                for (var k = 0; k < guids.Length; k++)
+                    con.Exec("INSERT OR REPLACE INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, ?, ?, ?, ?, ?, 0)",
+                             guids[k], ids[k], currency, price / ids.Length, (long)Py.Now());
+        }
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = C(balance), ["type"] = currency, ["update"] = 15 }));
         con.Commit();
         return balance;

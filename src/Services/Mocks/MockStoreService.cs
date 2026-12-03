@@ -55,6 +55,9 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
 
     static EthicalMatrix EventTable(IReadOnlyList<StoreFit> columns, bool silver) => new(columns, EventSpecies.Select(s => new EthicalRow(s.Id, s.Name, columns.Select(_ => silver).ToList())).ToList());
 
+    // the service that resets the missions: a page and a purchase of its own, outside the generated pages
+    static readonly StoreItem ResetAll = new(221, "Reset All Missions", "", "46", 20, null, 340, 0, true, 0, "Resets all missions so that you can complete them again.\n\nAny gm$ earned through completed missions before the reset are yours to keep and you can earn additional gm$ by completing these missions again after the reset.");
+
     // the event's own ammunition (the event window's item), whose page shows the event table whenever, like the server's for an item the event owns
     static readonly StoreItem SilverSlug = new(962, "Silver 12 GA Slug", "", "10", 12, null, 480, 0, true, 0.85, "A box of silver slug shells, the ammunition permitted on the event's animals.", MultiBuy: true, Contents: new(5, "shotshells"),
         Ethics: new([new(962, "Silver 12 GA Slug")], Species.Select(s => new EthicalRow(s.Id, s.Name, [false])).ToList()), EventEthics: EventTable([new(962, "Silver 12 GA Slug")], true));
@@ -121,7 +124,7 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
 
     public Task<bool> HasSalesAsync() => Task.FromResult(mock != "store:nosales");
 
-    public Task<StoreItem?> ItemAsync(int id) => Task.FromResult(id == SilverSlug.Id ? SilverSlug : Items.Where(i => i.Id == id).Select(Live).FirstOrDefault());
+    public Task<StoreItem?> ItemAsync(int id) => Task.FromResult(id == SilverSlug.Id ? SilverSlug : id == ResetAll.Id ? ResetAll : Items.Where(i => i.Id == id).Select(Live).FirstOrDefault());
 
     public Task<StoreBundle?> BundleAsync(int id) => Task.FromResult(Bundles.Where(b => b.Id == id).Select(Live).FirstOrDefault());
 
@@ -138,7 +141,7 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
             foreach (var l in b.Lines) state.Add(l.ItemId, l.Count);
             return Result.Success;
         }
-        if (Items.Where(i => i.Id == id).Select(Live).FirstOrDefault() is not { Buyable: true, DisabledByServices: false, LimitReached: false } item || (count > 1 && !item.MultiBuy)) return Result.Fail("Store.Oops");
+        if (Items.Append(ResetAll).Where(i => i.Id == id).Select(Live).FirstOrDefault() is not { Buyable: true, DisabledByServices: false, LimitReached: false } item || (count > 1 && !item.MultiBuy)) return Result.Fail("Store.Oops");
         if (!state.Spend(gms, (gms ? item.Gms : item.Ems) * count, count > 1 ? $"{count}x {item.Name}" : item.Name)) return Result.Fail("Store.Oops");
         state.Add(id, count);
         return Result.Success;

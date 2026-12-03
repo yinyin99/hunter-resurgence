@@ -779,6 +779,9 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Kauf bestätigen</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>Mit em$ kaufen</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>Mit gm$ kaufen</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Dadurch werden alle Ihre regulären Missionen zurückgesetzt. Aktive Missionen verlieren ihren Fortschritt, abgeschlossene können erneut erfüllt werden (eine Mission, die auf eine andere folgt, wartet auf diese), und beim erneuten Abschluss einer Mission wird ihre Belohnung erneut ausgezahlt.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Das bleibt erhalten: die bereits verdienten Belohnungen, Ihre Lieblingspakete und Ihre Einstellungen zur automatischen Aktivierung. Ihre täglichen Missionen, Herausforderungen und Community-Missionen bleiben unverändert. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="Store.ResetWait" xml:space="preserve"><value>Sie können in {0} s bestätigen.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Nicht genügend gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Nicht genügend em$: Sie haben {0}, das kostet {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Nicht genügend gm$: Sie haben {0}, das kostet {1}.</value></data>

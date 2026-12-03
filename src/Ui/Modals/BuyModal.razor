@@ -4,7 +4,7 @@
 @inject IStoreService Store
 @inject IWalletService Wallet
 
-<div class="buy dialog-card" role="dialog" aria-modal="true">
+<div class="buy dialog-card @(Id == ResetItem ? "reset" : null)" role="dialog" aria-modal="true">
     <button class="close" aria-label="@L["Store.Close"]" @onclick="Modal.Close">&times;</button>
     @if (state == 0)
     {
@@ -21,20 +21,27 @@
                 }
             </ul>
         }
-        else { <OwnedLine Owned="Owned" Counted="Counted" Expires="Expires" DaysLeft="DaysLeft" /> }
+        else if (Id != ResetItem) { <OwnedLine Owned="Owned" Counted="Counted" Expires="Expires" DaysLeft="DaysLeft" /> }
+        @if (Id == ResetItem)
+        {
+            @* a reset cannot be undone and costs 13,600 gm$: the buttons stay off for a countdown, so it is read first (#1317) *@
+            <p class="note">@L["Store.ResetWarn"]</p>
+            <p class="note">@L["Store.ResetKept"]</p>
+            @if (wait > 0) { <p class="line wait" role="timer">@L["Store.ResetWait", wait]</p> }
+        }
         @if (read)
         {
             <div class="buttons">
                 @* an item the community server sells for gm$ alone has no em$ button *@
                 @if (Ems > 0 || Gms <= 0)
                 {
-                    @if (EnoughEms) { <button class="btn btn-primary" disabled="@pending" @onclick="() => Pay(false)">@L["Store.BuyEms"]</button> }
+                    @if (EnoughEms) { <button class="btn btn-primary" disabled="@(pending || wait > 0)" @onclick="() => Pay(false)">@L["Store.BuyEms"]</button> }
                     else if (Mode.Live) { @* no bank on the live site: the button stays off and the line below says why *@<button class="btn btn-primary" disabled>@L["Store.BuyEms"]</button> }
                     else { <a class="btn btn-primary" href="/bank/ems" @onclick="Modal.Close">@L["Store.GetMoreEms"]</a> }
                 }
                 @if (Gms > 0)
                 {
-                    <button class="btn btn-primary" disabled="@(pending || !EnoughGms)" @onclick="() => Pay(true)">@(EnoughGms || Mode.Live ? L["Store.BuyGms"] + " (" + Gms * count + " gm$)" : L["Store.NotEnoughGms"])</button>
+                    <button class="btn btn-primary" disabled="@(pending || wait > 0 || !EnoughGms)" @onclick="() => Pay(true)">@(EnoughGms || Mode.Live ? L["Store.BuyGms"] + " (" + Gms * count + " gm$)" : L["Store.NotEnoughGms"])</button>
                 }
             </div>
             @* an unread balance is not an empty one: the buttons stay on and the server checks the price *@
@@ -76,12 +83,39 @@
     /// <summary>Raised after a purchase went through, so the page can show the new amounts.</summary>
     [Parameter] public EventCallback Bought { get; set; }
 
-    protected override async Task OnInitializedAsync() => (balances, read) = (await Wallet.BalancesAsync(), true);
+    /// <summary>The store item "Reset All Missions": it resets every regular mission at once, so its buy buttons stay off for <see cref="ResetSeconds"/> while the notice is read.</summary>
+    const int ResetItem = 221, ResetSeconds = 15;
+
+    int wait;
+
+    /// <summary>The length of one second of the countdown (a test shortens it).</summary>
+    [Parameter] public TimeSpan Tick { get; set; } = TimeSpan.FromSeconds(1);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id == ResetItem)
+        {
+            wait = ResetSeconds;
+            _ = Countdown();
+        }
+        (balances, read) = (await Wallet.BalancesAsync(), true);
+    }
+
+    async Task Countdown()
+    {
+        using var timer = new PeriodicTimer(Tick);
+        try
+        {
+            while (wait > 0 && await timer.WaitForNextTickAsync(gone.Token))
+                await InvokeAsync(() => { wait--; StateHasChanged(); });
+        }
+        catch (OperationCanceledException) { }
+    }
 
     // the buttons stay disabled while the request runs; the dialog closes by itself after the thanks (2 s) or the error (5 s)
     async Task Pay(bool gms)
     {
-        if (pending) return;
+        if (pending || wait > 0) return;
         pending = true;
         var ok = (await Store.BuyAsync(Id, Bundle, gms, count)).Ok;
         (state, pending) = (ok ? 1 : 2, false);
