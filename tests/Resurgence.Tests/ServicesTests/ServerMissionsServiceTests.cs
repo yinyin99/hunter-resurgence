@@ -155,6 +155,16 @@ public class ServerMissionsServiceTests
         Assert.Equal("Test Daily", d.TodayMission!.Title);
     }
 
+    [Fact]
+    public async Task AProtectedDayAndTheDateTheProtectionIsReadyAgainAreTheServers()
+    {
+        var protectedDay = Daily.Replace("\"number\": 1, \"stars\": 1, \"gms\": 100", "\"number\": 1, \"stars\": 1, \"gms\": 100, \"protected\": true").Replace("\"frozen\"", "\"protection_from\": \"2031-03-25\", \"frozen\"");
+        var d = await Make(new Fake(_ => Json(HttpStatusCode.OK, protectedDay))).DailyAsync();
+        Assert.Equal([true, false, false], d.Days.Select(x => x.Protected));
+        Assert.Equal(new DateOnly(2031, 3, 25), d.ProtectionFrom);
+        Assert.Null((await Make(new Fake(_ => Json(HttpStatusCode.OK, Daily))).DailyAsync()).ProtectionFrom);  // ready
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Unauthorized, """{"status":"signed_out"}""")]
     [InlineData(HttpStatusCode.NotFound, """{"status":"invalid"}""")]

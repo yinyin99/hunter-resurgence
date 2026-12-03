@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Нет доступных миссий</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Чтобы открыть {0}, нужно выполнить следующие миссии:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Что-то пошло не так, и вы не получили предмет. Приносим извинения. Попробуйте ещё раз!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Защищено</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Защита серии готова: один пропущенный день не прервёт вашу серию.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Защита серии использована. Она снова будет готова с {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Скидки</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Все товары</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Комплекты</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Выполнение ЕМ увеличивает вашу серию ЕМ на 1. {0}Серия{1} — это ряд выполненных подряд ЕМ.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Пропуск или невыполнение ЕМ «прервёт вашу серию» и вернёт вас к первому дню.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Если вы прервали серию, ежедневные миссии станут неактивными, пока вы не активируете их, чтобы начать новую серию, или не возобновите последнюю. Прерванную серию можно восстановить с помощью услуги «{0}Возобновить серию{1}» из магазина и продолжить с последней выполненной ежедневной миссии.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Защита серии</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Раз в 14 дней один пропущенный день не прерывает вашу серию: он считается защищённым, не приносит награды и не засчитывается как выполненный, а серия продолжается со следующего дня. Два пропущенных дня подряд или второй пропущенный день в течение 14 дней после защищённого прерывают серию, как описано выше. Страница «Ежедневные миссии» показывает, готова ли ваша защита, а если нет — с какой даты.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Уровни сложности</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>ЕМ бывают трёх уровней сложности:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Лёгкая</value></data>

@@ -33,5 +33,7 @@
 #activate-dm { padding: 6px 12px; font-size: 14px; line-height: 20px; }
 .ribbon { position: absolute; right: -52px; top: 28px; z-index: 1; width: 220px; padding: 4px 0; transform: rotate(45deg); background: #aaa; font-size: 24px; line-height: 40px; text-align: center; color: #fff; } /* above the species picture, which comes later and is also positioned */
 .actions { display: flex; gap: 10px; }
+.protection { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
+.shielded .gms { color: var(--text-3); }
 .timer { margin: 20px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
 .timer b { font-weight: 400; color: var(--text-1); }

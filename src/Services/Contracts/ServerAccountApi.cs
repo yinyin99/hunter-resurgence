@@ -164,8 +164,9 @@ public sealed record ServerMission(int Id, string Title, string Desc, string Sta
 /// <summary>A pack of <see cref="ServerAccountApi.Missions"/>: <c>Missions</c> are mission ids in display order.</summary>
 public sealed record ServerMissionGroup(int Id, string Title, string Desc, bool Favourite, int[] Missions);
 
-/// <summary>A day of the daily calendar: its number (the streak day: 8 to 14 for the second block), the difficulty id (1 easy, 2 medium, 3 hard) as <c>Stars</c> and its reward in gm$.</summary>
-public sealed record ServerDailyDay(int Number, int Stars, int Gms);
+/// <summary>A day of the daily calendar: its number (the streak day: 8 to 14 for the second block), the difficulty id (1 easy, 2 medium, 3 hard) as <c>Stars</c>, its reward in gm$ and whether it
+/// was a day the streak's protection carried over: missed, unpaid and not counted.</summary>
+public sealed record ServerDailyDay(int Number, int Stars, int Gms, bool Protected = false);
 
 /// <summary>The mission of a day of <see cref="ServerDaily"/>: empty (no <c>Title</c>) for a day that has none; <c>Done</c> once every objective is finished; <c>Species</c> the species define (null when the mission names none), <c>Gender</c> 0 male or 1 female, <c>Giver</c> the giver's alias in lower case (null when it has none).</summary>
 public sealed record ServerDailyMission(string Title, string Desc, string[] Objectives, string Reserve, string[] Rewards, bool Done, string? Species = null, int Gender = 0, string? Giver = null);
@@ -174,8 +175,10 @@ public sealed record ServerDailyMission(string Title, string Desc, string[] Obje
 public sealed record ServerResume(int Id, string Name, int Owned);
 
 /// <summary>The daily missions page: <c>Today</c> is the number of today's day, <c>EndsIn</c> the seconds until the day ends, <c>Frozen</c> true until the player activates the streak;
-/// <c>Missions</c> are in the order of <c>Days</c>; <c>Broken</c> is true when the frozen streak was broken; <c>Resume</c> the Resume Streak card (null when the server's catalogue has none).</summary>
-public sealed record ServerDaily(int Today, [property: System.Text.Json.Serialization.JsonPropertyName("ends_in")] int EndsIn, bool Frozen, bool Broken, ServerDailyDay[] Days, ServerDailyMission[] Missions, ServerResume? Resume = null);
+/// <c>Missions</c> are in the order of <c>Days</c>; <c>Broken</c> is true when the frozen streak was broken; <c>Resume</c> the Resume Streak card (null when the server's catalogue has none);
+/// <c>ProtectionFrom</c> the date (yyyy-MM-dd) the streak's protection is ready again, null while it is ready.</summary>
+public sealed record ServerDaily(int Today, [property: System.Text.Json.Serialization.JsonPropertyName("ends_in")] int EndsIn, bool Frozen, bool Broken, ServerDailyDay[] Days, ServerDailyMission[] Missions, ServerResume? Resume = null,
+                                 [property: System.Text.Json.Serialization.JsonPropertyName("protection_from")] string? ProtectionFrom = null);
 
 public sealed record ServerMissions(ServerMission[] Missions, ServerMissionGroup[] Groups, int Completed,
     [property: System.Text.Json.Serialization.JsonPropertyName("auto_mission_activate")] bool Auto,

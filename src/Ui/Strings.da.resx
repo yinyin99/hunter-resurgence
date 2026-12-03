@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Ingen tilgængelige missioner</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Du skal gennemføre følgende missioner for at låse {0} op:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Noget gik galt, og du fik ikke din genstand. Beklager. Prøv igen!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Beskyttet</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Seriebeskyttelsen er klar: én mistet dag bryder ikke din serie.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Seriebeskyttelsen er brugt. Den er klar igen fra {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Tilbud</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Alle varer</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pakker</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Når du gennemfører en DM, øges din DM-serie med 1. En {0}serie{1} er defineret som en række gennemførte DM'er i træk.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Hvis du springer en DM over eller ikke gennemfører den, »brydes din serie«, og du starter igen fra dag 1.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Hvis du bryder din serie, bliver daglige missioner inaktive, indtil du enten aktiverer dem for at starte en ny serie eller genoptager din seneste serie. En brudt serie kan genoprettes med tjenesten {0}Genoptag serie{1} fra butikken, så du kan fortsætte fra din senest gennemførte daglige mission.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Seriebeskyttelse</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Én gang hver 14. dag bryder en sprunget DM ikke din serie: dagen tæller som beskyttet, giver ingen belønning og tæller ikke som gennemført, og din serie fortsætter med næste dag. To mistede dage i træk, eller en ny mistet dag inden for 14 dage efter en beskyttet, bryder din serie som beskrevet ovenfor. Siden Daglige missioner viser, om din beskyttelse er klar, og hvis ikke, fra hvilken dato.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Sværhedsgrader</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>DM'er findes i tre sværhedsgrader:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Let</value></data>

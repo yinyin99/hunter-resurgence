@@ -168,12 +168,43 @@ public sealed class DailyMissionsPageTests : UiContext
         """.Replace("BROKEN", broken ? "true" : "false").Replace("GENDER", $"{gender}").Replace("FIRST", $"{first}").Replace("NEXT", $"{first + 1}")
            .Replace("RESUME", cards is { } n ? $$"""{"id": 1051, "name": "Test Resume", "owned": {{n}}}""" : "null");
 
-    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1, int? cards = null, int first = 1)
+    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1, int? cards = null, int first = 1) => OpenJson(live, Server(broken, gender, cards, first));
+
+    IRenderedComponent<DailyMissions> OpenJson(bool live, string json)
     {
         Services.AddSingleton(new HostMode { Live = live });
-        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(Server(broken, gender, cards, first))) { BaseAddress = new Uri("http://server.test") },
+        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(json)) { BaseAddress = new Uri("http://server.test") },
             new ServerCookie { Value = "abc" }, NullLogger<ServerMissionsService>.Instance));
         return Render<DailyMissions>();
+    }
+
+    // made-up: an active streak on its 9th day; the 8th went by protected
+    static string Active(string protectionFrom) => """
+        {"today": 9, "ends_in": 4000, "frozen": false, "broken": false, "protection_from": FROM,
+         "days": [{"number": 8, "stars": 1, "gms": 100, "protected": true}, {"number": 9, "stars": 1, "gms": 100, "protected": false}],
+         "missions": [{"title": "", "desc": "", "objectives": [], "reserve": "", "rewards": [], "done": false},
+                      {"title": "Test Daily", "desc": "Do it.", "objectives": ["Spot a Test Deer"], "reserve": "Test Reserve", "rewards": ["100 gm$"], "species": "TEST_DEER", "gender": 0, "giver": "test_giver", "done": false}]}
+        """.Replace("FROM", protectionFrom);
+
+    [Fact]
+    public void AProtectedDayShowsItsLabelInsteadOfARewardAndTheLineSaysWhenTheProtectionIsReadyAgain()
+    {
+        var cut = OpenJson(live: true, Active("\"2031-03-25\""));
+
+        var cards = cut.FindAll(".calendar button.card");
+        Assert.Equal(["Day 8", "Day 9 (today)"], cards.Select(c => c.QuerySelector("h6")!.TextContent.Trim()));
+        Assert.Equal([true, false], cards.Select(c => c.ClassList.Contains("shielded")));
+        Assert.Equal(["Protected", "100 gm$"], cards.Select(c => c.QuerySelector(".gms")!.TextContent));  // the protected day pays nothing
+        Assert.Single(cut.FindAll("[aria-label='dm-protection']"));
+        Assert.Equal("Streak protection is used. It is ready again from 2031-03-25.", cut.Find("p.protection").TextContent);
+    }
+
+    [Fact]
+    public void TheLineSaysTheProtectionIsReadyWhileItIs()
+    {
+        var cut = OpenJson(live: true, Active("null"));
+
+        Assert.StartsWith("Streak protection is ready", cut.Find("p.protection").TextContent);
     }
 
     [Fact]

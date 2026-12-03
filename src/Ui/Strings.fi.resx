@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Ei saatavilla olevia tehtäviä</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Avataksesi tehtävän ”{0}” suorita seuraavat tehtävät:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Jokin meni pieleen, etkä saanut tuotettasi. Pahoittelut. Yritä uudelleen!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Suojattu</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Putken suoja on valmis: yksi väliin jäänyt päivä ei katkaise putkeasi.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Putken suoja on käytetty. Se on taas valmis {0} alkaen.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Alennukset</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Kaikki tuotteet</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Paketit</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Päivittäistehtävän suorittaminen kasvattaa päivittäistehtäväputkeasi yhdellä. {0}Putki{1} tarkoittaa peräkkäin suoritettujen päivittäistehtävien sarjaa.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Päivittäistehtävän ohittaminen tai suorittamatta jättäminen ”katkaisee putkesi” ja palauttaa sinut päivään yksi.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Jos katkaiset putkesi, päivittäistehtävät muuttuvat passiivisiksi, kunnes joko aktivoit ne aloittaaksesi uuden putken tai jatkat edellistä putkeasi. Katkenneen putken voi palauttaa kaupan {0}Jatka putkea{1} -palvelulla, jolloin jatkat viimeksi suorittamastasi päivittäistehtävästä.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Putken suoja</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Kerran 14 päivässä yksi väliin jäänyt päivittäistehtävä ei katkaise putkeasi: päivä lasketaan suojatuksi, siitä ei makseta palkkiota eikä sitä lasketa suoritetuksi, ja putkesi jatkuu seuraavalla päivällä. Kaksi väliin jäänyttä päivää peräkkäin tai toinen väliin jäänyt päivä 14 päivän sisällä suojatusta päivästä katkaisee putkesi edellä kuvatulla tavalla. Päivittäistehtävät-sivu näyttää, onko suojasi valmis, ja jos ei, mistä päivästä alkaen.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Vaikeustasot</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>Päivittäistehtäviä on kolmea vaikeustasoa:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Helppo</value></data>

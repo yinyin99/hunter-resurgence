@@ -365,6 +365,162 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal([false, true, false, false, false, false, false], missions.Select(m => (string)m!["title"]! != ""));  // today's mission is the 2nd entry, found by the number and not by "number - 1"
     }
 
+    /// <summary>Do the day's mission on the date D0 plus the offset, whichever it is (an easy or the medium one).</summary>
+    void Finish(int offset)
+    {
+        On(D0.AddDays(offset));
+        Hb(Easy());
+        Hb(FemaleKill());
+    }
+
+    static string Flags(JsonNode calendar) => string.Join(", ", calendar["calendar"]!.AsArray().Select(d => (bool)d!["protected"]! ? "P" : "-"));
+
+    [Fact]
+    public void TestOneMissedDayKeepsTheStreakAndIsProtectedUnpaidAndNotCounted()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Finish(1);
+        On(D0.AddDays(3));  // nobody read the third day's date: one date missed after a day that was done
+        var calendar = Calendar();
+        Eq("""[0, false, 4, "MEDIUM", 500]""", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"], TodayOf(calendar)["difficulty"]!["alias"],
+                                                 TodayOf(calendar)["rewards"]![0]!["amount"]));  // the next day of the streak, its reward and cycle as if the gap was not there
+        Assert.Equal(13, MissionOf(calendar));
+        Assert.Equal("-, -, P, -, -, -, -", Flags(calendar));  // the third day went by, protected
+        Eq("""[2, 233.0]""", T(Days("1"), Gm()));  // the protected day pays nothing and is not counted: two easy days, 100 gm$ each
+        Assert.Equal(2, state.WalletPage(ME, "gm", 0).Count(r => (string)r!["summary"]! == "Reward for Daily Mission"));
+        Hb(FemaleKill());
+        Eq("""[733.0, 2, 1]""", T(Gm(), Days("1"), Days("2")));
+        Finish(4);
+        Assert.Equal(5, (long)TodayOf(Calendar())["day_number"]!);
+        Assert.Equal("-, -, P, -, -, -, -", Flags(Calendar()));  // still shown in its block
+    }
+
+    [Fact]
+    public void TestADayLeftUndoneIsTheSameMissAsADateNobodyRead()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        On(D0.AddDays(1));
+        Assert.Equal(0, (long)Calendar()["is_frozen"]!);  // read, and left undone
+        On(D0.AddDays(2));
+        var calendar = Calendar();
+        Eq("[0, false, 3]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"]));
+        Assert.Equal("-, P, -, -, -, -, -", Flags(calendar));
+        Eq("[1, 133.0]", T(Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestASecondMissWithinFourteenDaysOfTheProtectedDayBreaksTheStreak()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        for (var day = 2; day <= 13; day++)  // the second day was missed: protected; the 3rd to the 14th done
+            Finish(day);
+        On(D0.AddDays(15));  // the 15th date was missed: 13 days after the protected one
+        var calendar = Calendar();
+        Eq("[1, true, 14]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"]));
+    }
+
+    [Fact]
+    public void TestAMissFourteenDaysAfterTheProtectedDayIsProtectedAgain()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        for (var day = 2; day <= 14; day++)  // the second day was missed: protected; the 3rd to the 15th done
+            Finish(day);
+        On(D0.AddDays(16));  // the 16th date was missed: 14 days after the protected one
+        var calendar = Calendar();
+        Eq("[0, false, 17]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"]));
+        Assert.Equal("-, P, -, -, -, -, -", Flags(calendar));  // days 15 to 21 of the streak, the protected 16th is the second
+        Assert.Equal("15, 16, 17, 18, 19, 20, 21", Numbers(calendar));
+    }
+
+    [Fact]
+    public void TestTwoMissedDatesInARowBreakTheStreakWhateverTheirShape()
+    {
+        state.CreateAccount(8, "second");
+        state.DailyActivate(ME);
+        state.DailyActivate(8);
+        Hb(Easy());
+        state.HeartbeatReply(8, Events(Easy()));
+        On(D0.AddDays(1));
+        Hb(Easy());  // the second day done by one; the other leaves it undone
+        Assert.Equal(0, (long)Calendar(8)["is_frozen"]!);
+        On(D0.AddDays(3));  // one: the 3rd date was missed; the other: its 2nd was undone and the 3rd missed
+        var (one, other) = (Calendar(), Calendar(8));
+        Eq("[0, false, 4]", T(one["is_frozen"], one["broken_streak_info"]!["has_broken_streak"], TodayOf(one)["day_number"]));  // a single miss
+        Eq("[1, true, 1]", T(other["is_frozen"], other["broken_streak_info"]!["has_broken_streak"], other["broken_streak_info"]!["streak_larger"]));
+        On(D0.AddDays(5));
+        var broken = Calendar();  // the first one then left the 4th undone and missed the 5th: its streak had 3 days, the third protected
+        Eq("[1, true, 3]", T(broken["is_frozen"], broken["broken_streak_info"]!["has_broken_streak"], broken["broken_streak_info"]!["streak_larger"]));
+        Assert.Null(state.WebDaily(8)!["protection_from"]);  // the break used no protection
+    }
+
+    [Fact]
+    public void TestAFrozenAccountGainsNoProtection()
+    {
+        On(D0.AddDays(5));  // a new account is frozen: nothing to protect
+        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Flags(Calendar())));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);
+        state.DailyActivate(ME);
+        Finish(5);
+        On(D0.AddDays(8));  // two dates missed: broken
+        Assert.Equal(1, (long)Calendar()["is_frozen"]!);
+        On(D0.AddDays(10));  // a frozen account stays so, and no date after it is protected
+        Eq("""[1, true, 1, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"], Flags(Calendar())));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);
+    }
+
+    [Fact]
+    public void TestTheWebsiteShowsTheProtectedDayAndWhenTheProtectionIsReadyAgain()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);  // ready
+        Finish(2);  // the second date was missed
+        var web = state.WebDaily(ME)!;
+        Eq("""["2031-03-25", 3]""", T(web["protection_from"], web["today"]));  // 14 days after the protected 11th
+        Eq("[false, true, false, false, false, false, false]", new JsonArray(web["days"]!.AsArray().Select(d => d!["protected"]!.DeepClone()).ToArray()));
+        On(D0.AddDays(15));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);  // ready again from the 25th
+    }
+
+    [Fact]
+    public void TestAResumedStreakKeepsTheProtectionRules()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Finish(2);  // the second day was missed and protected
+        On(D0.AddDays(5));  // the 4th and 5th dates were missed: broken at the streak's 3rd day
+        Eq("[1, true, 3]", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"]));
+        Assert.True(state.GrantItems(ME, 1051, 2));
+        Assert.True(state.DailyResume(ME));
+        Assert.Equal("2031-03-25", (string)state.WebDaily(ME)!["protection_from"]!);  // the protection of the 11th is still spent
+        Hb(FemaleKill());
+        On(D0.AddDays(7));  // the 6th date was missed, 5 days after the protected one: no second protection
+        Eq("[1, true, 4]", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"]));
+        Assert.Equal(1, Cards());
+        Assert.True(state.DailyResume(ME));  // the second card: the streak goes on at its 5th day
+        Assert.Equal(0, Cards());
+    }
+
+    [Fact]
+    public void TestARestoreDropsTheProtectionWithTheStreak()
+    {
+        var result = Restorer.Import(state, TestZip.Own().Write(tmp, "a.zip"), null, tmp);
+        var account = result.Account;
+        state.DailyActivate(account);
+        state.HeartbeatReply(account, Events(Easy()));
+        On(D0.AddDays(2));
+        state.HeartbeatReply(account, Events(Easy()));  // the second date was missed
+        Assert.Equal("-, P, -, -, -, -, -", Flags(Calendar(account)));
+        Assert.NotNull(state.WebDaily(account)!["protection_from"]);
+        Restorer.Import(state, TestZip.Own().Write(tmp, "b.zip"), account, tmp);  // the streak is made again: no protected day, the protection is ready
+        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar(account)["is_frozen"], Flags(Calendar(account))));
+        Assert.Null(state.WebDaily(account)!["protection_from"]);
+    }
+
     [Fact]
     public void TestASkippedDayBreaksTheStreakAndFreezesTheCalendarUntilItIsActivated()
     {

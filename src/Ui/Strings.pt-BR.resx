@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Nenhuma missão disponível</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Você precisa concluir as seguintes missões para desbloquear {0}:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Algo deu errado e você não recebeu seu item. Desculpe. Tente novamente!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Protegido</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>A proteção de sequência está pronta: um dia perdido não quebra sua sequência.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>A proteção de sequência foi usada. Ela estará pronta de novo a partir de {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Promoções</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Todos os itens</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pacotes</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Concluir uma MD aumenta sua sequência de MDs em 1. Uma {0}sequência{1} é uma série de MDs concluídas em dias consecutivos.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Pular ou deixar de concluir uma MD “quebra sua sequência” e faz você voltar ao primeiro dia.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Se você quebrar sua sequência, as Missões Diárias ficarão inativas até que você as ative para começar uma nova sequência ou retome a última. Uma sequência quebrada pode ser recuperada com o serviço {0}Retomar Sequência{1} da Loja, para continuar a partir da sua última Missão Diária concluída.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Proteção de Sequência</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Uma vez a cada 14 dias, uma MD não concluída não quebra sua sequência: esse dia conta como protegido, não dá recompensa nem é contado como concluído, e sua sequência continua no dia seguinte. Dois dias perdidos seguidos, ou um segundo dia perdido dentro de 14 dias após um protegido, quebram sua sequência como descrito acima. A página de Missões Diárias mostra se sua proteção está pronta e, se não estiver, a partir de qual data.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Níveis de dificuldade</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>As MDs têm três níveis de dificuldade:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Fácil</value></data>

@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Keine Missionen verfügbar</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Sie müssen die folgenden Missionen abschließen, um {0} freizuschalten:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Etwas ist schiefgelaufen, und Sie haben Ihren Gegenstand nicht erhalten. Das tut uns leid. Bitte versuchen Sie es erneut!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Geschützt</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Der Serienschutz ist bereit: Ein verpasster Tag unterbricht Ihre Serie nicht.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Der Serienschutz ist verbraucht. Er ist ab dem {0} wieder bereit.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Angebote</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Alle Artikel</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pakete</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Das Abschließen einer TM erhöht Ihre TM-Serie um 1. Eine {0}Serie{1} ist eine ununterbrochene Folge abgeschlossener TMs.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Wenn Sie eine TM auslassen oder nicht abschließen, „unterbrechen Sie Ihre Serie“ und beginnen wieder bei Tag eins.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Wenn Ihre Serie unterbrochen ist, werden Tägliche Missionen inaktiv, bis Sie sie aktivieren, um eine neue Serie zu starten, oder Ihre letzte Serie fortsetzen. Eine unterbrochene Serie lässt sich mit dem Service {0}Serien-Wiederaufnahme{1} aus dem Shop wiederherstellen, sodass Sie ab Ihrer letzten abgeschlossenen Täglichen Mission weitermachen können.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Serienschutz</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Alle 14 Tage unterbricht eine verpasste TM Ihre Serie nicht: Dieser Tag gilt als geschützt, bringt keine Belohnung und zählt nicht als abgeschlossen, und Ihre Serie geht mit dem nächsten Tag weiter. Zwei verpasste Tage hintereinander oder ein zweiter verpasster Tag innerhalb von 14 Tagen nach einem geschützten unterbrechen Ihre Serie wie oben beschrieben. Die Seite „Tägliche Missionen“ zeigt, ob Ihr Schutz bereit ist und, falls nicht, ab welchem Datum.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Schwierigkeitsgrade</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>TMs gibt es in drei Schwierigkeitsgraden:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Leicht</value></data>

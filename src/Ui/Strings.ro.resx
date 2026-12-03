@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Nicio misiune disponibilă</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Trebuie să finalizați următoarele misiuni pentru a debloca {0}:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Ceva nu a funcționat și nu ați primit articolul. Ne cerem scuze. Încercați din nou!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Protejat</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Protecția seriei este pregătită: o zi ratată nu vă întrerupe seria.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Protecția seriei a fost folosită. Va fi din nou pregătită de la {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Oferte</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Toate articolele</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pachete</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Finalizarea unei MZ crește seria dvs. de MZ cu 1. O {0}serie{1} este definită ca un șir de MZ consecutive finalizate.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Sărirea peste o MZ sau nefinalizarea ei va „întrerupe seria” și vă va readuce la ziua unu.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Dacă întrerupeți seria, misiunile zilnice vor deveni inactive până când le activați pentru a începe o serie nouă sau reluați ultima serie. O serie întreruptă poate fi recuperată cu ajutorul serviciului {0}Reluare serie{1} din magazin, pentru a continua de la ultima misiune zilnică finalizată.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Protecția seriei</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>O dată la 14 zile, o MZ ratată nu vă întrerupe seria: ziua respectivă contează ca protejată, nu aduce nicio recompensă și nu este numărată ca finalizată, iar seria dvs. continuă cu ziua următoare. Două zile ratate la rând sau o a doua zi ratată în 14 zile de la una protejată vă întrerup seria, așa cum este descris mai sus. Pagina Misiuni zilnice arată dacă protecția este pregătită și, dacă nu, de la ce dată.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Niveluri de dificultate</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>MZ au trei niveluri de dificultate:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Ușor</value></data>

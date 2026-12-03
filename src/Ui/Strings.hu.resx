@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Nincs elérhető küldetés</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Feloldás: {0} – teljesítened kell az alábbi küldetéseket:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Valami hiba történt, és nem kaptad meg a tárgyat. Elnézést! Kérjük, próbáld újra!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Védett</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>A sorozatvédelem kész: egy kihagyott nap nem szakítja meg a sorozatodat.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>A sorozatvédelem fel van használva. Újra használható ettől a naptól: {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Akciók</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Összes tárgy</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Csomagok</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Egy NK teljesítése eggyel növeli az NK-sorozatodat. A {0}sorozat{1} egymást követő teljesített NK-k sora.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Ha kihagysz vagy nem teljesítesz egy NK-t, „megszakad a sorozatod”, és visszakerülsz az első napra.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Ha megszakad a sorozatod, a napi küldetések inaktívvá válnak, amíg vagy aktiválod őket egy új sorozat kezdéséhez, vagy folytatod az utolsó sorozatodat. A megszakadt sorozat az Áruházban kapható {0}Sorozat helyreállító{1} szolgáltatással állítható helyre, hogy az utolsó teljesített napi küldetésedtől folytathasd.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Sorozatvédelem</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>14 naponta egyszer egy kihagyott NK nem szakítja meg a sorozatodat: az a nap védettnek számít, nem jár érte jutalom, és nem számít teljesítettnek, a sorozatod pedig a következő nappal folytatódik. Két egymást követő kihagyott nap, vagy egy védett napot követő 14 napon belüli második kihagyott nap a fentiek szerint megszakítja a sorozatodat. A Napi küldetések oldal mutatja, hogy a védelmed kész-e, és ha nem, mikortól.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Nehézségi szintek</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>Az NK-knak három nehézségi szintje van:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Könnyű</value></data>

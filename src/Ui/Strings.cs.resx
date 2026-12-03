@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Žádné dostupné mise</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Odemknout: {0}. Nejdřív splňte tyto mise:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Něco se pokazilo a předmět se nepodařilo získat. Omlouváme se. Zkuste to prosím znovu!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Chráněno</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Ochrana série je připravena: jeden zmeškaný den vaši sérii nepřeruší.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Ochrana série je využita. Znovu bude připravena od {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Slevy</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Všechny předměty</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Balíčky</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Splněním DM se vaše série DM zvýší o 1. {0}Série{1} je řada po sobě splněných DM.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Přeskočení nebo nesplnění DM „přeruší vaši sérii“ a vrátí vás zpět na den jedna.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Pokud sérii přerušíte, denní mise se deaktivují, dokud je neaktivujete a nezačnete tak novou sérii, nebo dokud neobnovíte tu poslední. Přerušenou sérii lze zachránit službou {0}Obnovení série{1} z obchodu a pokračovat od poslední splněné denní mise.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Ochrana série</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Jednou za 14 dní jeden zmeškaný DM vaši sérii nepřeruší: ten den se počítá jako chráněný, nevyplácí žádnou odměnu a nepočítá se jako splněný a vaše série pokračuje dalším dnem. Dva zmeškané dny po sobě, nebo druhý zmeškaný den do 14 dnů od chráněného, sérii přeruší, jak je popsáno výše. Stránka Denní mise ukazuje, zda je vaše ochrana připravena, a pokud ne, od kterého data.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Úrovně obtížnosti</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>DM mají tři úrovně obtížnosti:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Lehká</value></data>

@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Ingen tilgjengelige oppdrag</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Du må fullføre følgende oppdrag for å låse opp {0}:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Noe gikk galt, og du fikk ikke gjenstanden din. Beklager. Prøv igjen!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Beskyttet</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Rekkebeskyttelsen er klar: én tapt dag bryter ikke rekken din.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Rekkebeskyttelsen er brukt. Den er klar igjen fra {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Tilbud</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Alle varer</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pakker</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Når du fullfører et DO, øker DO-rekken din med 1. En {0}rekke{1} er en serie fullførte DO-er på rad.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Hvis du hopper over eller ikke fullfører et DO, «bryter du rekken din», og du er tilbake på dag én.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Hvis du bryter rekken din, blir daglige oppdrag inaktive til du enten aktiverer dem for å starte en ny rekke eller gjenopptar den forrige. En brutt rekke kan gjenopprettes med tjenesten {0}Gjenoppta rekke{1} i butikken, slik at du fortsetter fra det siste fullførte daglige oppdraget ditt.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Rekkebeskyttelse</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Én gang hver 14. dag bryter ikke ett hoppet over DO rekken din: dagen regnes som beskyttet, gir ingen belønning og telles ikke som fullført, og rekken din fortsetter med neste dag. To tapte dager på rad, eller en ny tapt dag innen 14 dager etter en beskyttet, bryter rekken din som beskrevet ovenfor. Siden Daglige oppdrag viser om beskyttelsen din er klar, og hvis ikke, fra hvilken dato.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Vanskelighetsgrader</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>DO-er finnes i tre vanskelighetsgrader:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Lett</value></data>

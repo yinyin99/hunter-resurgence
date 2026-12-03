@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Nessuna missione disponibile</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Per sbloccare {0} devi completare le seguenti missioni:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Qualcosa è andato storto e non hai ricevuto il tuo oggetto. Ci dispiace. Riprova!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Protetto</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>La protezione della serie è pronta: un giorno perso non interrompe la tua serie.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>La protezione della serie è stata usata. Sarà di nuovo pronta dal {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Offerte</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Tutti gli articoli</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Pacchetti</value></data>
@@ -1254,6 +1257,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Completare una MG aumenta di 1 la tua serie di MG. Una {0}serie{1} è una sequenza di MG consecutive completate.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Saltare o non completare una MG «interrompe la tua serie» e ti riporta al giorno uno.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Se interrompi la tua serie, le Missioni giornaliere diventeranno inattive finché non le attiverai per iniziare una nuova serie o non riprenderai l’ultima. Una serie interrotta può essere recuperata con il servizio {0}Riprendi serie{1} del Negozio, per continuare dall’ultima Missione giornaliera completata.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Protezione della serie</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Una volta ogni 14 giorni, una MG saltata non interrompe la tua serie: quel giorno conta come protetto, non dà ricompensa e non viene contato come completato, e la tua serie prosegue con il giorno successivo. Due giorni persi di fila, o un secondo giorno perso entro 14 giorni da uno protetto, interrompono la tua serie come descritto sopra. La pagina Missioni giornaliere mostra se la tua protezione è pronta e, in caso contrario, da quale data.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Livelli di difficoltà</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>Le MG hanno tre livelli di difficoltà:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Facile</value></data>

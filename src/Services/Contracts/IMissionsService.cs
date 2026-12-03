@@ -12,7 +12,8 @@ public sealed record MissionPack(int Id, string Name, int Done, int Total, bool 
 public sealed record RegularMissions(IReadOnlyList<Mission> Missions, IReadOnlyList<MissionPack> Packs, int Completed, int Total, int PacksDone, int PacksTotal, bool Auto, bool OnlyFavourite, bool HideCompletedFavourite);
 
 /// <param name="Number">The streak day (Day 9), not the place in the seven-day calendar.</param>
-public sealed record DailyDay(int Number, int Stars, int Gms);
+/// <param name="Protected">The streak's protection carried this day over: it was missed, pays nothing and is not counted.</param>
+public sealed record DailyDay(int Number, int Stars, int Gms, bool Protected = false);
 
 /// <param name="Frozen">The streak is broken: the mission is inactive until the player activates it.</param>
 /// <param name="Done">Every objective of the day is finished.</param>
@@ -29,7 +30,8 @@ public sealed record ResumeItem(int Id, string Name, int Owned);
 /// <param name="EndsIn">Seconds until the day ends; the page is read again at 0.</param>
 /// <param name="Resume">Null when the player has no resume item to offer (the frozen streak then shows only ACTIVATE).</param>
 /// <param name="Broken">The frozen streak was broken (a new player's was never started): the page says so.</param>
-public sealed record DailyCalendar(int Today, IReadOnlyList<DailyDay> Days, IReadOnlyList<DailyMission> Missions, int EndsIn, ResumeItem? Resume, bool Broken = true)
+/// <param name="ProtectionFrom">The date the streak's protection is ready again; null while it is ready.</param>
+public sealed record DailyCalendar(int Today, IReadOnlyList<DailyDay> Days, IReadOnlyList<DailyMission> Missions, int EndsIn, ResumeItem? Resume, bool Broken = true, DateOnly? ProtectionFrom = null)
 {
     /// <summary>The mission of the day numbered <see cref="Today"/>; null when the calendar has none.</summary>
     public DailyMission? TodayMission
