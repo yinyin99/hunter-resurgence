@@ -692,7 +692,7 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestLocaleScriptGetsTheHideLabelOnlyWhenItLacksIt()
+    public async Task TestLocaleScriptGetsTheHideAndPlayersLodgesLabelsOnlyWhenItLacksThem()  // the players label is the door page's tab (#1311), in the script's language
     {
         void Put(string name, string text)
         {
@@ -700,14 +700,31 @@ public class ReplayTests : IAsyncLifetime
             Directory.CreateDirectory(Path.GetDirectoryName(f)!);
             File.WriteAllText(f, text);
         }
+        async Task<(string Source, string Text)> Get(string name)
+        {
+            var reply = await R("GET", "game_web.test", $"/static/app/9.9.9/locale/{name}.js");
+            return (reply.Source, Encoding.UTF8.GetString(reply.Body));
+        }
         Put("en_us.js", "hunterSetLocale({\n\"a\": \"A\"\n});\n");
         Put("ru_ru.js", "hunterSetLocale({\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n");
-        Put("xx_xx.js", "something else");
-        var en = await R("GET", "game_web.test", "/static/app/9.9.9/locale/en_us.js");
-        Assert.Equal("patch", en.Source);
-        Assert.Equal("hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\n\"a\": \"A\"\n});\n", Encoding.UTF8.GetString(en.Body));
-        Assert.Equal("mirror", (await R("GET", "game_web.test", "/static/app/9.9.9/locale/ru_ru.js")).Source);
-        Assert.Equal("mirror", (await R("GET", "game_web.test", "/static/app/9.9.9/locale/xx_xx.js")).Source);
+        Put("de_de.js", "hunterSetLocale({\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n");
+        Put("fr_fr.js", "hunterSetLocale({\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n");
+        Put("xx_xx.js", "hunterSetLocale({\n\"a\": \"A\"\n});\n");
+        Put("yy_yy.js", "something else");
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hr_players_lodges\": \"Players Lodges\",\n\"a\": \"A\"\n});\n"), await Get("en_us"));
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hr_players_lodges\": \"\\u0417\\u0430\\u043b\\u044b \\u0438\\u0433\\u0440\\u043e\\u043a\\u043e\\u0432\",\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n"), await Get("ru_ru"));  // the language's own words, as escapes
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n"), await Get("de_de"));  // an existing label stays
+        Assert.Equal("mirror", (await Get("fr_fr")).Source);
+        Assert.Contains("\"hr_players_lodges\": \"Players Lodges\"", (await Get("xx_xx")).Text);  // an unknown language: English
+        Assert.Equal("mirror", (await Get("yy_yy")).Source);
+        // every page language has its own text
+        foreach (var lang in new[] { "cs_cz", "da_dk", "de_de", "es_es", "fi_fi", "fr_fr", "hu_hu", "it_it", "nb_no", "nl_nl", "pl_pl", "pt_br", "pt_pt", "ro_ro", "ru_ru", "sl_si", "sv_se", "tr_tr" })
+        {
+            Put(lang + ".js", "hunterSetLocale({\n});\n");
+            var label = System.Text.RegularExpressions.Regex.Match((await Get(lang)).Text, "\"hr_players_lodges\": \"([^\"]+)\"").Groups[1].Value;
+            Assert.NotEqual("", label);
+            Assert.NotEqual("Players Lodges", label);
+        }
     }
 
     [Fact]

@@ -480,7 +480,7 @@ public static class Replay
             Promise.resolve(§.isHost()).then(function(host){if(!host)return;
             return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
             var me=String(x[0]),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
-            [d("cli_players"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
+            [d("hr_players_lodges"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
             [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
             if(tabs.length<2)return;
             var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
@@ -499,7 +499,7 @@ public static class Replay
             own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
             """.Replace("§", ProtocolLiterals.PageBridge);
         /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
-        /// (and in single player), a bar of tabs is added above the list: My lodges, Players (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
+        /// (and in single player), a bar of tabs is added above the list: My lodges, Players Lodges (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
         /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
         /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
         /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
@@ -613,7 +613,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 if (ReplaceOnce(page, ClientFontsSrc, ref warnedClientFonts, "the in-game page's Google Fonts links") is { } fonted) page = fonted;
                 return page == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(page));
             }
-            if (Locale.IsMatch(r.Path)) return AddHide(reply);  // no-cache too, so a copy cached before is not used
+            if (Locale.IsMatch(r.Path)) return AddLabels(r.Path, reply);  // no-cache too, so a copy cached before is not used
             if (Sheet.IsMatch(r.Path)) return MovePictures(reply);
             // Latin1 keeps every byte of the rest of a file as it was
             if (AppScript.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppUrls, ref warnedApp, "the lodge editor's server addresses") is { } app)
@@ -652,15 +652,30 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return script == src ? reply : NoCache(reply, Encoding.Latin1.GetBytes(script));
         }
 
-        static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/[a-z_]+\.js\z", RegexOptions.ECMAScript);
-        const string HideKey = "\"hun_web_gui_hide\"", Opening = "hunterSetLocale({";
+        static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/([a-z_]+)\.js\z", RegexOptions.ECMAScript);
+        const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", Opening = "hunterSetLocale({";
 
-        /// <summary>The lodge selection page labels its hide button with a key some locale scripts lack (it then shows the key itself): add it, in English, to a script that wraps its labels the usual way and does not have it; else serve the script unchanged.</summary>
-        static Reply AddHide(Reply reply)
+        /// <summary>The door page's Players tab label (#1311), "Players Lodges" beside the game's "Friends Lodges": the game's locale scripts have no such text, so each is served with it, by the script's language (the file name); an unknown language gets the English.
+        /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label.</summary>
+        static readonly Dictionary<string, string> PlayersLodges = new()
+        {
+            ["cs_cz"] = "Chaty hr\u00e1\u010d\u016f", ["da_dk"] = "Spillernes lodges", ["de_de"] = "Lodges von Spielern", ["en_us"] = "Players Lodges", ["es_es"] = "Salones de Trofeos de Jugadores",
+            ["fi_fi"] = "Pelaajien majat", ["fr_fr"] = "Les loges des joueurs", ["hu_hu"] = "J\u00e1t\u00e9kosok Tr\u00f3feacsarnokai", ["it_it"] = "Logge dei Giocatori", ["nb_no"] = "Spilleres Trof\u00e9hytter",
+            ["nl_nl"] = "Lodges van spelers", ["pl_pl"] = "Sale Trofeum graczy", ["pt_br"] = "Sal\u00e3o de Trof\u00e9us de Jogadores", ["pt_pt"] = "Cabana de jogadores", ["ro_ro"] = "Cabanele juc\u0103torilor",
+            ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sl_si"] = "Ko\u010de igralcev", ["sv_se"] = "Spelares stugor", ["tr_tr"] = "Oyuncular\u0131n kul\u00fcbeleri",
+        };
+
+        /// <summary>The lodge selection page labels its hide button, and its Players tab, with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
+        /// (the hide label in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
+        static Reply AddLabels(string path, Reply reply)
         {
             var text = Encoding.Latin1.GetString(reply.Body);
-            return text.StartsWith(Opening, StringComparison.Ordinal) && !text.Contains(HideKey, StringComparison.Ordinal)
-                ? NoCache(reply, Encoding.Latin1.GetBytes(Opening + "\n" + HideKey + ": \"Hide\"," + text[Opening.Length..])) : reply;
+            if (!text.StartsWith(Opening, StringComparison.Ordinal)) return reply;
+            var add = new StringBuilder();
+            if (!text.Contains(HideKey, StringComparison.Ordinal)) add.Append(HideKey).Append(": \"Hide\",");
+            if (!text.Contains(PlayersKey, StringComparison.Ordinal))
+                add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(Locale.Match(path).Groups[1].Value, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
+            return add.Length == 0 ? reply : NoCache(reply, Encoding.Latin1.GetBytes(Opening + "\n" + add + text[Opening.Length..]));
         }
 
         static Reply NoCache(Reply reply, byte[] body) =>
