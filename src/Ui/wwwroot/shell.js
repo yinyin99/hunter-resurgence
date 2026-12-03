@@ -8,6 +8,29 @@ export function gameRunning(on) {
     document.documentElement.classList.toggle('game-running', on);
 }
 
+// #1289: a tab, a pill or a selector of the page you are on ([data-keep-scroll], on the control or its list) keeps the scroll position.
+// Blazor's router scrolls to the top (window.scrollTo(0, 0)) after the render of every navigation to another path; within 5 s of the click or change
+// that call goes to the saved position instead, and while the new page loads taller (data arriving after the first render) the position is put
+// back. Any other click, the wheel, a key, a touch or a press drops the claim: a link to another page, the store's own reset to the top and
+// back/forward (which the router does not scroll) work as before.
+let keep, keepEnd;
+const scrollTo = window.scrollTo.bind(window);
+window.scrollTo = (x, y, ...rest) => {
+    if (keep != null && !x && !y && !rest.length) y = keep;
+    scrollTo(x, y, ...rest);
+};
+new ResizeObserver(() => { if (keep != null && window.scrollY < keep) scrollTo(0, keep); }).observe(document.documentElement);
+const drop = () => { keep = null; };
+addEventListener('popstate', drop);
+for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) document.addEventListener(type, drop, { capture: true, passive: true });
+const claim = (e) => {
+    keep = e.target.closest?.('[data-keep-scroll]') ? window.scrollY : null;
+    clearTimeout(keepEnd);
+    keepEnd = setTimeout(drop, 5000);
+};
+document.addEventListener('click', claim, true);
+document.addEventListener('change', claim, true);
+
 // Tells the shell when the page is scrolled past a threshold (quick-nav); throttled like the old interface (25 ms).
 let handler;
 

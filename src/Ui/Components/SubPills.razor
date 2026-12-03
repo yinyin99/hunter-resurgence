@@ -1,4 +1,4 @@
-<ul class="pills">
+<ul class="pills" data-keep-scroll>
     @foreach (var (key, label) in Items)
     {
         <li class="@(key == Active ? "on" : "")"><a href="@(Base + (key == "" ? "" : "/" + key))">@L[label]</a></li>

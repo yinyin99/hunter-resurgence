@@ -37,7 +37,7 @@
     @if (tab is not null)
     {
     <div class="body">
-        <ul class="tabs">
+        <ul class="tabs" data-keep-scroll>
             @foreach (var (key, label, icon) in tabs.Where(t => Shown(t.Key)))
             {
                 <li class="@(key == marked ? "on" : "")"><a href="/profile/@profile.Handle/@key"><Icon Name="@icon" /> @L[label]</a></li>
