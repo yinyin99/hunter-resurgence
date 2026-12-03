@@ -16,7 +16,7 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
 
     (DateTime Time, long Length)? seen;  // none yet: the first look reads the file, so an edit made during the start is not missed
     string? applied = loaded?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false",
-        appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null, appliedCompression = state.GameCompression ? "true" : "false";
+        appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null, appliedCompression = state.GameCompression ? "true" : "false", appliedDonation = state.Donation.ToJsonString();
     string? lastError;
 
     static (DateTime, long)? Stamp(string file) => new FileInfo(file) is { Exists: true } f ? (f.LastWriteTimeUtc, f.Length) : null;
@@ -49,6 +49,9 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
                 Log($"game_direct: direct mode stays off while game_direct_min_launcher is refused, read from {file}");
             Apply("game_compression", "direct mode settings", () => JsonValue.Create(Settings.ParseGameCompression(root)), n => state.GameCompression = (bool)n!, ref appliedCompression,
                 n => $"game_compression: the launcher's decompression patch {((bool)n! ? "on" : "off")}, read from {file}");
+            var wasDonation = state.Donation;
+            Apply("donate_*", "donate settings", () => Donate.Parse(root, new JsonObject()), n => state.Donation = (JsonObject)n!, ref appliedDonation,
+                n => $"donate: {Donate.Changes(wasDonation, (JsonObject)n!)}, read from {file}");
             lastError = null;
         }
         catch (InvalidDataException e) when (e.InnerException is null or JsonException)

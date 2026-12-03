@@ -412,7 +412,7 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/donate", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, Donate.Reply(game.Cfg, Donate.Offered(game.Cfg) ? state.HuntSecondsTotal(account) : 0))
+                ? Json(200, Donate.Reply(state.Donation, Donate.Offered(state.Donation) ? state.HuntSecondsTotal(account) : 0))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountDonate").WithSummary("What the Donate page needs: the threshold, the player's time played and the ways to donate")
             .WithDescription("`{minHours, seconds, btc, eth, sol, ltc, kofi}`: `minHours` is the setting `donate_min_hours` (12 unless set; 0 hides the page for everyone), `seconds` the player's hunt time as the profile's statistics tab shows it "
