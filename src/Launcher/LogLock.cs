@@ -841,6 +841,56 @@ public sealed record ConfirmScore(string ExeSha256, uint Site, (uint At, string 
 }
 
 /// <summary>
+/// The door of a trophy lodge runs an action when a player enters or leaves, and the host's answer to it sets the player's "in a lodge" mark: the game computes the new value as the opposite of the player's current mark (a toggle)
+/// instead of taking the direction the action already knows (enter or leave) (#1311). With one door action per entry the toggle is right. A second player who is let into the same lodge lands at its door with the mark already set, and the
+/// action he then runs at the door toggles it off while he stands inside: his mark is then the opposite of the other player's, and the game hides each of the two bodies from the other (a leave sets it again, and it stays inverted until the
+/// game restarts). At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher overwrites 13 bytes of that code in place so that the new value is the action's direction: set for enter, clear for leave.
+/// Where the old code gave the same value (every entry and leave in order) nothing changes. Every value is checked before anything is written; on any other exe or any other value nothing is written. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the first of the 13 bytes.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The last one is the code that is replaced (and the instructions after it); the others are the start of the
+/// function, where it keeps its callback's object, and where it reads the player's current mark.</param>
+public sealed record LodgeFlag(string ExeSha256, uint Site, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeFlag Known = new(LogLock.Known.ExeSha256, Site: 3429097, Checks: [
+        // the start of the function that handles the host's answer to the door action
+        (3428784, "55 8B EC 83 E4 F8 6A FF 68"),
+        // the callback's object is kept in esi (the action's own object is 196 bytes before it)
+        (3428850, "8B F1 89 74 24 14 38 5D"),
+        // the player's current mark is read (shifted down 8, one bit) and kept
+        (3429032, "C1 EA 08 80 E2 01 88 54 24 13"),
+        // the code that is replaced, then the mark's bit and the call that sets or clears it
+        (3429097, "38 5C 24 13 8B 00 0F 94 C2 0F B6 CA 51 B9 00 01 00 00 E8 80 3B E8 FF"),
+    ]);
+
+    /// <summary>The 13 bytes of the game (set = the current mark is clear) and what they become (set = the action's direction byte, at 44 bytes after the callback's object, is not zero; the player is loaded first, and one nop fills the end).</summary>
+    public const string Was = "38 5C 24 13 8B 00 0F 94 C2 0F B6 CA 51", Now = "8B 00 38 5E 2C 0F 95 C2 0F B6 CA 51 90";
+
+    /// <summary>Checks every place, then writes the bytes; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        return game.Write(image + Site, H(Now)) ? null : "the bytes could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's lodge mark patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's lodge mark patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. A direct start without the player kit's hosts block turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
