@@ -1227,16 +1227,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Vodiči in vadnice</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video vadnice</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokalne skupnosti</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Na voljo je več kanalov za podporo. Veliko informacij o igranju igre in odpravljanju težav najdeš na wiki strani, ki jo ureja skupnost.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Če odgovora na svoja vprašanja ne najdeš na wikiju, lahko v našem sistemu za podporo odpreš zahtevek in poskusili ti bomo pomagati čim prej!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Strežnik skupnosti vzdržujejo prostovoljci. Uradne podpore in sistema za prijave ni: igralci in tisti, ki strežnik vodijo, odgovorijo, ko lahko.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Kje dobite pomoč</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: vprašajte v #🆘-help ali prijavite napako z objavo v forumu #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>V zaganjalniku odprite {0}, nato {1}. Ustvari se zip z dnevniki in nastavitvami igre ter nekaj podatki o vašem računalniku. Iz dnevnikov se odstranijo gesla in žetoni; izpis zrušitve, če ga je Windows naredil, se doda nespremenjen. Najprej vidite seznam, nato zip shranite v Prenose ali ga pošljete strežniku skupnosti, ki vam da referenco za navedbo.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: napako ali idejo lahko prijavite tudi v sledilniku težav (issues) projekta. To ni okence za podporo.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vprašanja o varnostni kopiji ali računu? Vprašajte na Discordu</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (tudi v jezikih: {1}, {2} in {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki skupnosti, deloma zastarel: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>tudi v jezikih: {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>nemščina</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francoščina</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španščina</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informacije o večigralskih povezavah</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Prvič v Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Oglej si video vadnice &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Viri skupnosti in vodiči</value></data>
@@ -1720,6 +1722,14 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Igre ne najdem v Steamu</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>V Steamu odprite Račun → Licence in aktivacije ključev izdelkov ter tam poiščite igro. Če je tam, uporabite gumb „Namesti prek Steama“ v zaganjalniku ali svojo knjižnico Steam. Če je ni, vam je Steam ne more več dati.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Odpri vaše licence Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows pokaže »Windows je zaščitil vaš računalnik«, ko namestim zaganjalnik</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Že prej sem igral: kako dobim nazaj star profil?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Prijavite se z računom Steam, s katerim igrate. Ob prvi prijavi izberite »{0}«; pozneje odprite {2}, nato {1} in izberite »{3}«. Vnesite svoje staro ime lovca in ga poiščite. Zahtevek vrne predmete, spretnosti, dosežke, trofeje, koče, opreme, misije in statistiko, ne pa denarnice. En zahtevek na račun.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Igralce z več kot 500 HunterScore najpogosteje najdemo. Profila pod 500 verjetno ni v arhivu, in takrat začnete kot nov lovec. Če imate še zip varnostne kopije, narejen z orodjem za varnostno kopiranje, ga naložite na istem mestu: operater ga preveri ročno.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Slike ostanejo prazne ali pa se igra ne poveže</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Pri nekaterih ponudnikih interneta večji odgovori strežnika ne pridejo do vas: zaganjalnik namesto slik pokaže prazna označena polja ali pa igra obstane na črnem zaslonu. Najprej znova zaženite zaganjalnik. Če ne pomaga, je igralcem pomagal VPN, kot je Cloudflare WARP. Nato nam na Discordu povejte, iz katere države ste in kdo je vaš ponudnik, da lahko stvar raziščemo.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Kje so dnevniki?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Dnevnik zaganjalnika je %APPDATA%\hunter-resurgence\launcher.log (prilepite ga v naslovno vrstico Raziskovalca; starejši del je launcher.1.log). Dnevniki igre so v mapi igre: odprite {1}, nato {0}. Oba sta v poročilu o težavi.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Povabi prijatelje</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Tvoja koda za priporočilo</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopiraj</value></data>

@@ -1227,16 +1227,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Руководства и обучение</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Видеоуроки</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Сайты местных сообществ</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Есть несколько каналов поддержки. Много информации о том, как играть и как решать проблемы, можно найти на странице вики, которую ведёт сообщество.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Если вы не нашли ответ на свои вопросы в вики, можете создать обращение в нашей системе поддержки, и мы постараемся помочь вам как можно быстрее!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Поддержка</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Сервером сообщества занимаются добровольцы. Официальной поддержки и системы тикетов нет: игроки и те, кто ведёт сервер, отвечают, когда могут.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Где получить помощь</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: спросите в #🆘-help или сообщите об ошибке записью на форуме #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>В лаунчере откройте {0}, затем {1}. Будет создан zip с журналами и настройками игры и несколькими сведениями о вашем ПК. Из журналов удаляются пароли и токены; дамп сбоя, если Windows его создала, добавляется как есть. Сначала вы видите список, затем сохраняете zip в «Загрузки» или отправляете его серверу сообщества, который даёт вам номер, чтобы на него сослаться.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: об ошибке или идее можно сообщить и в трекере задач проекта. Это не служба поддержки.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Вопросы о резервной копии или аккаунте? Спросите в Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Вики</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (также на {1}, {2} и {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Вики сообщества, частично устарела: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>также на {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>немецком</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>французском</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>испанском</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Информация о многопользовательских подключениях</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Новичок в Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Смотреть видеоуроки &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Ресурсы сообщества и руководства</value></data>
@@ -1720,6 +1722,14 @@
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Я не нахожу игру в Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>В Steam откройте «Аккаунт» → «Лицензии и активация ключей» и поищите там игру. Если она там есть, нажмите кнопку «Установить через Steam» в лаунчере или используйте библиотеку Steam. Если её там нет, Steam больше не может её выдать.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Открыть ваши лицензии Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows пишет «Система Windows защитила ваш компьютер» при установке лаунчера</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Я играл раньше: как вернуть старый профиль?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Войдите через аккаунт Steam, с которого вы играете. При первом входе выберите «{0}»; позже откройте {2}, затем {1} и выберите «{3}». Введите своё старое имя охотника и найдите его. Заявка возвращает предметы, навыки, достижения, трофеи, домики, комплекты, миссии и статистику, но не кошелёк. Одна заявка на аккаунт.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Игроков с HunterScore больше 500 находят чаще всего. Профиля ниже 500, вероятно, нет в архиве, и тогда вы начинаете как новый охотник. Если у вас остался zip резервной копии, сделанный инструментом резервного копирования, загрузите его там же: оператор проверит его вручную.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Картинки остаются пустыми или игра не подключается</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>У некоторых интернет-провайдеров большие ответы сервера не доходят: лаунчер показывает пустые подписанные рамки вместо картинок или игра зависает на чёрном экране. Сначала перезапустите лаунчер. Если не помогло, игрокам помогал VPN, например Cloudflare WARP. Потом напишите нам в Discord, из какой вы страны и у какого провайдера, чтобы мы разобрались.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Где журналы?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Журнал лаунчера: %APPDATA%\hunter-resurgence\launcher.log (вставьте путь в адресную строку Проводника; более старая часть — launcher.1.log). Журналы игры лежат в папке игры: откройте {1}, затем {0}. Оба попадают в отчёт о проблеме.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Пригласить друзей</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Ваш реферальный код</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Копировать</value></data>
