@@ -389,19 +389,19 @@ public sealed partial class State
     /// <summary>One lodge as `/game/user/<id>/lodges/<lodge>` sends it; null when the account has none with this id. The game draws the lodge's `weapon_slots` only when `weapon_slots_unlocked` is true. Every recorded original lodge
     /// that holds weapons has it true, and every flagged lodge on this server belongs to an account owning the gun rack item of its layout (the layout's `weapon_slots_item_define`), so the flag is taken to be that ownership (inferred)
     /// and set from the inventory here: a rack bought later, or a restored lodge that lacked the flag, shows its weapons, and a sold rack hides them. A lodge whose layout or rack item is unknown keeps what is stored.
-    /// <paramref name="shared"/>: another player reads it; <paramref name="hidden"/> is then true, and the reply null, when either row of the lodge is locked (as <see cref="LodgesReply"/>). The lock is read with the contents returned, in one statement.</summary>
+    /// <paramref name="shared"/>: another player reads it; <paramref name="hidden"/> is then true, and the reply null, when either row of the lodge is locked (as <see cref="LodgesReply"/>), whether or not it has contents. The lock is read with the contents returned, in one statement, and the rows are matched by the id's number, as the list does (a restored `"03"` and `"3"` are one lodge).</summary>
     public byte[]? LodgeReply(long account, long id, bool shared, out bool hidden)
     {
         hidden = false;
         List<(string Source, JsonNode? Node)> rows;
         using (var con = Con(account))
-            rows = [.. con.Rows("SELECT source, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND id = ? ORDER BY n", LodgeList, LodgeOne, id.ToString()).Select(r => ((string)r[0], JsonNode.Parse((string)r[1])))];
-        if (rows.Find(r => r.Source == LodgeOne).Node is not { } contents) return null;
+            rows = [.. con.Rows("SELECT source, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) = ? ORDER BY n", LodgeList, LodgeOne, id).Select(r => ((string)r[0], JsonNode.Parse((string)r[1])))];
         if (shared && rows.Any(r => Py.Truthy(r.Node?["locked"])))
         {
             hidden = true;
             return null;
         }
+        if (rows.Find(r => r.Source == LodgeOne).Node is not { } contents) return null;
         if (WithTrophies(account, [contents], id).FirstOrDefault() is not { } node) return null;
         if (node is JsonObject lodge && RackOwned(account, lodge["lodge_engine_id"]) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
         return Py.DumpBytes(node);

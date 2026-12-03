@@ -308,17 +308,21 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
             PlayerRows.AddLodge(con, "/game/user/lodge", "8", O("""{"id": 8, "name": "locked in the list", "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
             PlayerRows.AddLodge(con, "/game/user/lodges", "9", O("""{"id": 9, "name": "locked in its contents", "locked": false, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));
             PlayerRows.AddLodge(con, "/game/user/lodge", "9", O("""{"id": 9, "name": "locked in its contents", "locked": true, "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodges", "010", O("""{"id": 10, "name": "locked as 010", "locked": true, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));  // a restored id spelled with a zero: the same lodge as 10
+            PlayerRows.AddLodge(con, "/game/user/lodge", "10", O("""{"id": 10, "name": "locked as 010", "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodges", "11", O("""{"id": 11, "name": "locked, no contents", "locked": true, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));  // a list row with no contents row
             con.Commit();
         }
         foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
         {
             Eq("[3, 4]", new JsonArray((await Read(host, $"{prefix}/game/user/{OWNER}/lodges", viewer)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
-            foreach (var id in new[] { 8, 9 })
+            foreach (var id in new[] { 8, 9, 10 })
             {
                 Assert.Equal(404, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/lodges/{id}", viewer)).Status);
                 Assert.Equal(1, (await Read(host, $"{prefix}/game/user/{OWNER}/lodges/{id}", owner))["animal_slots"]!.AsArray().Count);  // the owner gets the contents
             }
-            Eq("[3, 4, 8, 9]", new JsonArray((await Read(host, $"{prefix}/game/user/{OWNER}/lodges", owner)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
+            Assert.Equal(404, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/lodges/11", viewer)).Status);  // locked, and no contents to find: still not found, not the replay's `null` of /v1
+            Eq("[3, 4, 8, 9, 10, 11]", new JsonArray((await Read(host, $"{prefix}/game/user/{OWNER}/lodges", owner)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
         }
     }
 
