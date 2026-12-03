@@ -1,0 +1,109 @@
+@page "/donate"
+@inject IDonateService Donations
+@inject NavigationManager Nav
+
+<PageTitle>@L["Donate.Title"]</PageTitle>
+
+@* for a signed-in player who has played the threshold (the menu entry has the same rule: Donation.Open); anyone else is sent to the feed *@
+@if (donation is not null)
+{
+    <div class="page-min donate">
+        <h2 class="page-title">@L["Donate.Title"]</h2>
+        @* first, before any address or button: the three sentences are separate strings, the whole notice is bold; side by side while the page is wide, stacked when it is narrow *@
+        <div class="notice" role="note">
+            <p><strong>@L["Donate.Notice1"]</strong></p>
+            <p><strong>@L["Donate.Notice2"]</strong></p>
+            <p><strong>@L["Donate.Notice3"]</strong></p>
+        </div>
+        @* the first choice, between the ways that are set; one way is shown directly *@
+        @if (choosing)
+        {
+            <h3 id="donate-way">@L["Donate.ChooseWay"]</h3>
+            <div class="ways" role="group" aria-labelledby="donate-way">
+                <button type="button" class="way" aria-pressed="@(way == "crypto" ? "true" : "false")" @onclick='() => selectedWay = "crypto"'>
+                    <span class="name">@L["Donate.Crypto"]</span><span class="hint">@L["Donate.CryptoHint"]</span>
+                </button>
+                <button type="button" class="way" aria-pressed="@(way == "kofi" ? "true" : "false")" @onclick='() => selectedWay = "kofi"'>
+                    <span class="name">Ko-fi</span><span class="hint">@L["Donate.KofiHint"]</span>
+                </button>
+            </div>
+        }
+        @if (way == "crypto")
+        {
+            <section class="panel crypto" aria-label="@L["Donate.Crypto"]">
+                @if (!choosing) { <h3>@L["Donate.Crypto"]</h3> }
+                <div class="layout">
+                    @* the coins that are set: a list beside the card while the page is wide, a row above it when narrow *@
+                    <div class="choice" role="group" aria-label="@L["Donate.Crypto"]">
+                        @foreach (var (coin, _) in coins)
+                        {
+                            <button type="button" class="seg" aria-pressed="@(coin.Id == shown.Coin.Id ? "true" : "false")" @onclick="() => selected = coin.Id">@coin.Name (@coin.Id.ToUpperInvariant())</button>
+                        }
+                    </div>
+                    <div class="coin" id="donate-@shown.Coin.Id">
+                        <header>
+                            <h4>@shown.Coin.Name (@shown.Coin.Id.ToUpperInvariant())</h4>
+                            <p class="network">@L["Donate.Network"]: @shown.Coin.Network</p>
+                        </header>
+                        <div class="body">
+                            <div class="qr" role="img" aria-label="@L["Donate.Qr", shown.Coin.Name]">@((MarkupString)Qr.Svg(shown.Way.Address))</div>
+                            <div class="details">
+                                <div class="addr">
+                                    <p class="address-label">@L["Donate.Address"]</p>
+                                    <code class="address">@shown.Way.Address</code>
+                                </div>
+                                <ReferralCopy @key="shown.Coin.Id" Value="@shown.Way.Address" Text="@L["Referral.Copy"].Value" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
+        else if (way == "kofi")
+        {
+            <section class="panel kofi" aria-label="Ko-fi">
+                @if (!choosing) { <h3>Ko-fi</h3> }
+                <div class="kofi-row">
+                    <p>@L["Donate.KofiText"]</p>
+                    <a class="btn btn-primary btn-large" href="@kofi" target="_blank" rel="noopener">@L["Donate.Kofi"]</a>
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    sealed record Coin(string Id, string Name, string Network);
+
+    static readonly Coin[] Coins =
+    [
+        new("btc", "Bitcoin", "Bitcoin"), new("eth", "Ethereum", "Ethereum (mainnet)"), new("sol", "Solana", "Solana"), new("ltc", "Litecoin", "Litecoin"),
+    ];
+
+    Donation? donation;
+    IReadOnlyList<(Coin Coin, DonateWay Way)> coins = [];
+    string? kofi;
+    string? selected, selectedWay;
+
+    /// <summary>More than one way is set: the page asks first which one the player wants.</summary>
+    bool choosing => coins.Count > 0 && kofi is not null;
+
+    /// <summary>The way that shows: the only one set, else the one chosen (none before the first choice).</summary>
+    string? way => choosing ? selectedWay : coins.Count > 0 ? "crypto" : kofi is not null ? "kofi" : null;
+
+    /// <summary>The coin the player chose, the first one set until a click.</summary>
+    (Coin Coin, DonateWay Way) shown => coins.FirstOrDefault(c => c.Coin.Id == selected) is { Way: not null } chosen ? chosen : coins[0];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Donations.GetAsync() is not { Open: true } open)
+        {
+            Nav.NavigateTo("/feed", replace: true);
+            return;
+        }
+        donation = open;
+        coins = [.. Coins.Select(c => (Coin: c, Way: open.Ways.FirstOrDefault(w => w.Id == c.Id))).Where(c => c.Way is not null).Select(c => (c.Coin, c.Way!))];
+        // a link only opens when it is a web address (DonateWay.Shows: the same rule that lets the page open)
+        kofi = open.Ways.FirstOrDefault(w => w.Id == "kofi") is { Shows: true } link ? link.Address : null;
+    }
+}

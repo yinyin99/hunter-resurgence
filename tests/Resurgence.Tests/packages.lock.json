@@ -615,6 +615,11 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "QRCoder": {
+        "type": "Transitive",
+        "resolved": "1.9.0",
+        "contentHash": "5hLj/PNkFnIcSk9VOJzhBgspByhSkBtF0tAJpWyLOXqZ0c2WE2H8YTWEEOArLkjwXZh5LHfpoqjDwomrJq0mGA=="
+      },
       "System.CodeDom": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -755,6 +760,7 @@
         "dependencies": {
           "Microsoft.AspNetCore.Components.Web": "[10.0.15, )",
           "Microsoft.Extensions.Localization": "[11.0.0, )",
+          "QRCoder": "[1.9.0, )",
           "Resurgence.Services": "[1.0.0, )"
         }
       },

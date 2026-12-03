@@ -27,8 +27,9 @@
     }
     <div class="page @(isPublic ? "public" : "")">
         @* the running event's banner: under the top bar, above the menu, on every page (docs/launcher.md#seasonal-events) *@
-        @if (!eula) { <EventPanel /> }
-        @if (!eula) { <MenuBar Hidden="quick && Mode.Launcher" /> }
+        @* the event, like the store and the missions, is for signed-in players *@
+        @if (!eula && session is not null) { <EventPanel /> }
+        @if (!eula) { <MenuBar Hidden="quick && Mode.Launcher" SignedIn="session is not null" /> }
         <div class="body">
             @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
             <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else if (loaded) { <SignInRequired /> }</main>

@@ -11,10 +11,11 @@
 }
 else
 {
-    <a class="btn btn-primary" href="/splash">@L["Public.SignIn"]</a>
+    @* the start screen signs in and then comes back to this page *@
+    <a class="btn btn-primary" href="@LauncherGuard.WithNext("/splash", "/" + Nav.ToBaseRelativePath(Nav.Uri))">@L["Public.SignIn"]</a>
 }
 
 @code {
-    /// <summary>Where the community server signs in and comes back to this page; null (the launcher, the mock site): the start screen signs in.</summary>
+    /// <summary>Where the community server signs in and comes back to this page; null (the launcher, the mock site): the start screen signs in and returns here.</summary>
     string? SignInUrl => Sessions.SignInUrl("/" + Nav.ToBaseRelativePath(Nav.Uri));
 }

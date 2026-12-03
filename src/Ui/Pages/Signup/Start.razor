@@ -13,15 +13,18 @@
 </div>
 
 @code {
+    /// <summary>Where the sign-in prompt of a page sent the player from; signed in, the player goes back there (<see cref="LauncherGuard.Destination"/>).</summary>
+    [SupplyParameterFromQuery] public string? Next { get; set; }
+
     /// <summary>Signed in: on to the game, to the single player map until the player has a few expeditions. An account without a username goes to its username; no session to the sign-in.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || Mode.Mock == "start:hold") return;
         var next = await Sessions.StartAsync() switch
         {
-            StartOutcome.LoggedIn => await Profile.ExpeditionCountAsync() <= 10 ? "/launch-map/1" : "/feed",
+            StartOutcome.LoggedIn => LauncherGuard.Destination(Next) ?? (await Profile.ExpeditionCountAsync() <= 10 ? "/launch-map/1" : "/feed"),
             StartOutcome.NeedsSignup => "/signup/page1",
-            _ => Bridge.IsSteam ? "/signup/page0/steam" : "/signup/page0/register",
+            _ => LauncherGuard.WithNext(Bridge.IsSteam ? "/signup/page0/steam" : "/signup/page0/register", Next),
         };
         Nav.NavigateTo(next, replace: true);
     }

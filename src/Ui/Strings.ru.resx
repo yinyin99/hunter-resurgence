@@ -1787,4 +1787,18 @@
   <data name="GM.Full" xml:space="preserve"><value>Ваша кормушка полна</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Приманка</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Статус</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>ПОЖЕРТВОВАНИЯ</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Пожертвовать</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Ваше пожертвование лично поддерживает меня, человека, который ведёт Hunter Resurgence. Это подарок, а не покупка.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Вы ничего не получаете взамен: ни em$, ни gm$, ни предметов, ни членства, ни ранга, ни значка, ни любых других преимуществ в игре или на сайте.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Пожертвования добровольны и возврату не подлежат. Hunter Resurgence остаётся бесплатным для всех, жертвуете вы или нет.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Криптовалюта</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Сеть</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Адрес</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>QR-код адреса {0}</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Поддержать меня на Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Как вы хотите пожертвовать?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Отсканируйте QR-код кошельком или скопируйте адрес и вставьте его в кошелёк.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Пожертвуйте через мою страницу Ko-fi в браузере.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi откроется в новой вкладке, где вы сможете отправить пожертвование.</value></data>
 </root>

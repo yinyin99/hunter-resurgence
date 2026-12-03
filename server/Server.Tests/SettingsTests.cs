@@ -96,6 +96,23 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void TheDonateSettingsStartAt12HoursWithNoWayAndAnOddAddressOrLinkStopsTheStart()
+    {
+        var none = Load(Minimal()).Cfg;
+        Assert.Equal((12L, null, null, null, null, null), ((long)none["donate_min_hours"]!, (string?)none["donate_btc"], (string?)none["donate_eth"], (string?)none["donate_sol"], (string?)none["donate_ltc"], (string?)none["donate_kofi"]));
+        var ok = Minimal();
+        (ok["donate_min_hours"], ok["donate_ltc"], ok["donate_kofi"]) = (0, new string('l', 34), "https://ko-fi.test/hunter");
+        var cfg = Load(ok).Cfg;
+        Assert.Equal((0L, new string('l', 34), "https://ko-fi.test/hunter"), ((long)cfg["donate_min_hours"]!, (string?)cfg["donate_ltc"], (string?)cfg["donate_kofi"]));
+        foreach (var (key, value) in new (string, JsonNode)[] { ("donate_min_hours", -1), ("donate_min_hours", 100_001), ("donate_btc", "short"), ("donate_eth", new string('e', 19)), ("donate_sol", new string('s', 30) + " "), ("donate_ltc", new string('l', 30) + "<"), ("donate_kofi", "http://ko-fi.test/hunter"), ("donate_kofi", "not a link") })
+        {
+            var o = Minimal();
+            o[key] = value;
+            Assert.Throws<InvalidDataException>(() => Load(o));
+        }
+    }
+
+    [Fact]
     public void TheGameBuildIsOptionalAndAPositiveWholeNumber()
     {
         Assert.Null(Load(Minimal()).Cfg["game_build"]);

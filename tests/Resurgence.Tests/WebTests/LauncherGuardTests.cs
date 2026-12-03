@@ -32,6 +32,16 @@ public class LauncherGuardTests
     [InlineData("inventoryx", false)]
     [InlineData("referral", true)]                   // the player's own page; /join/<code> is the page's to send to the sign-in, with the code kept
     [InlineData("join/K7M2QX9P", false)]
+    [InlineData("competitions", true)]               // hidden from a signed-out visitor with its menu entry
+    [InlineData("/Competitions/upcoming?x=1", true)]
+    [InlineData("competitionsx", false)]
+    [InlineData("leaderboards", true)]               // the menu hides them from a signed-out visitor, so a direct address shows the sign-in prompt
+    [InlineData("/Leaderboards/hunterscore?page=2", true)]
+    [InlineData("help/day-mission", true)]
+    [InlineData("leaderboardsx", false)]
+    [InlineData("help", false)]                      // the help's other tabs stay public
+    [InlineData("help/guides", false)]
+    [InlineData("help/day-missions", false)]
     [InlineData("feed", false)]
     [InlineData("download", false)]
     [InlineData("help/support", false)]
@@ -59,5 +69,6 @@ public class LauncherGuardTests
     [InlineData("store", false)]
     [InlineData("profile/x", false)]
     [InlineData("leaderboards", false)]
+    [InlineData("help/day-mission", false)]          // the server's, as the daily missions
     public void TheMockOnlyRoutesAreTheSignedInOnesExceptTheServersAndTheCompetitions(string path, bool mock) => Assert.Equal(mock, LauncherGuard.MockOnly(path));
 }

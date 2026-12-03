@@ -21,6 +21,12 @@ Bundled in the launcher (`src/Launcher`):
 |---|---|---|
 | [Velopack](https://github.com/velopack/velopack) (NuGet `Velopack`; the Setup and Update programs inside the release packages are Velopack's too) | 1.2.161 | MIT, copyright 2021 Caelan Sayler, 2024 Velopack Ltd. |
 
+Bundled in the website and the launcher (`src/Ui`, the Donate page's QR codes):
+
+| What | Version | Licence |
+|---|---|---|
+| [QRCoder](https://github.com/codebude/QRCoder) (NuGet `QRCoder`; only its encoder is used) with its `System.Drawing.Common` and `Microsoft.Win32.SystemEvents` dependencies (not used) | 1.9.0, 6.0.0, 6.0.0 | MIT, copyright 2013-2025 Raffael Herrmann and 2024-2025 Shane Krueger (QRCoder); Microsoft (the others) |
+
 Bundled with the server (`server/Server`; NuGet packages, direct and transitive; checked against the package metadata, and all are permissive licences that the GNU AGPL-3.0 can include):
 
 | What | Version | Licence |

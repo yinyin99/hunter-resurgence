@@ -1787,4 +1787,18 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="GM.Full" xml:space="preserve"><value>Twój paśnik jest pełny</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Przynęta</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>WESPRZYJ</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Wesprzyj</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Twoja darowizna wspiera mnie osobiście, osobę, która prowadzi Hunter Resurgence. To dar, a nie zakup.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Nie otrzymujesz niczego w zamian: żadnych em$, gm$, przedmiotów, członkostwa, rangi, odznaki ani innej korzyści w grze czy na stronie.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Darowizny są dobrowolne i nie podlegają zwrotowi. Hunter Resurgence pozostaje darmowy dla wszystkich, niezależnie od tego, czy wpłacisz darowiznę.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kryptowaluta</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Sieć</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adres</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>Kod QR adresu {0}</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Wesprzyj mnie na Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Jak chcesz wesprzeć?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Zeskanuj kod QR portfelem lub skopiuj do niego adres.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Wesprzyj przez moją stronę Ko-fi w przeglądarce.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi otworzy się w nowej karcie, gdzie możesz wysłać darowiznę.</value></data>
 </root>

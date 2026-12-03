@@ -1787,4 +1787,18 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="GM.Full" xml:space="preserve"><value>Din foderautomat er fuld</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Foder</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>DONER</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Doner</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Din donation støtter mig personligt, personen der driver Hunter Resurgence. Det er en gave, ikke et køb.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Du får intet til gengæld: ingen em$, gm$, genstande, medlemskab, rang, badge eller anden fordel i spillet eller på hjemmesiden.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Donationer er frivillige og kan ikke refunderes. Hunter Resurgence forbliver gratis for alle, uanset om du donerer eller ej.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kryptovaluta</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Netværk</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>QR-kode for {0}-adressen</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Støt mig på Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Hvordan vil du donere?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan QR-koden med din tegnebog, eller kopiér adressen ind i den.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Giv via min Ko-fi-side i din browser.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi åbner i en ny fane, hvor du kan sende din gave.</value></data>
 </root>

@@ -17,7 +17,7 @@
     {
         @if (steam && mode == "login") { <Paper X="415" Y="136" Width="363" Height="87">@L["Signup.SteamLink"]</Paper> }
         @* signing in goes through the start, which finds out whether the account still needs its username *@
-        <EmailCode Register="@(mode == "register")" Done='() => Nav.NavigateTo("/signup/start")' />
+        <EmailCode Register="@(mode == "register")" Done='() => Nav.NavigateTo(LauncherGuard.WithNext("/signup/start", Next))' />
     }
 </SignupCard>
 
@@ -28,6 +28,9 @@
 
     /// <summary>steam: the game was started from Steam and does not know the account yet (choose, then sign in or register); login and register show the e-mail and code form.</summary>
     [Parameter] public string? View { get; set; }
+
+    /// <summary>The page the sign-in prompt came from, handed back to the start once signed in (<see cref="LauncherGuard.Destination"/>).</summary>
+    [SupplyParameterFromQuery] public string? Next { get; set; }
 
     protected override void OnParametersSet()
     {

@@ -1,7 +1,9 @@
 @page "/help"
 @page "/help/{Tab}"
 @page "/help/tutorials/{Section:int}"
+@implements IDisposable
 @inject IHelpService Service
+@inject ISessionService Sessions
 @inject Branding Brand
 @inject HostMode Mode
 @inject ModalService Modal
@@ -29,8 +31,8 @@
                     <li>@L.Frag("Help.Support.Wiki", Ext("wiki", L["Help.Support.LinkWiki"]), Ext("wiki_de", L["Help.Lang.German"]), Ext("wiki_fr", L["Help.Lang.French"]), Ext("wiki_es", L["Help.Lang.Spanish"]))</li>
                     <li><ExternalLink Key="support_connections">@L["Help.Support.Connections"]</ExternalLink></li>
                 </ul>
-                @* the video tutorials are the mock's on the live site (#225) *@
-                @if (!Mode.Live) { <a class="banner" href="/help/tutorials"><AssetSlot Name="help-banner" Width="940" Height="250" /><b>@L["Help.Support.NewTo"]</b><span>@L["Help.Support.Videos"]</span></a> }
+                @* the video tutorials are the mock's on the live site (#225), and for signed-in players *@
+                @if (!Mode.Live && signedIn) { <a class="banner" href="/help/tutorials"><AssetSlot Name="help-banner" Width="940" Height="250" /><b>@L["Help.Support.NewTo"]</b><span>@L["Help.Support.Videos"]</span></a> }
                 break;
             case "guides":
                 <h3>@L["Help.Guides.Title"]</h3>
@@ -81,24 +83,41 @@
     [Parameter] public string? Tab { get; set; }
     [Parameter] public int? Section { get; set; }
     string requested => Section is not null ? "tutorials" : Tab is "guides" or "day-mission" or "tutorials" or "community" ? Tab! : "support";
-    string tab => Mode.Live && requested != "day-mission" ? "support" : requested;
+    /// <summary>The tab that shows: a signed-out visitor has the support tab only, the live site the support tab and the daily missions'.</summary>
+    string tab => !signedIn || Mode.Live && requested != "day-mission" ? "support" : requested;
     int section => Section ?? 1;
 
     RenderFragment Ext(string key, string text) => @<ExternalLink Key="@key">@text</ExternalLink>;
     RenderFragment Author(string name) => @<b>@name</b>;
 
+    Action? changed;
+    bool signedIn;
+
     protected override async Task OnInitializedAsync()
     {
-        tabs = [(L["Help.Tabs.Support"], "/help"), (L["Mis.Daily"], "/help/day-mission"), (L["Help.Tabs.Guides"], "/help/guides"), (L["Help.Tabs.Video"], "/help/tutorials"), (L["Help.Tabs.Community"], "/help/community")];
+        await ReadAsync();
+        // the launcher stays on this page while the player signs in: the other tabs appear then
+        Sessions.Changed += changed = async () => await InvokeAsync(async () => { await ReadAsync(); StateHasChanged(); });
+    }
+
+    /// <summary>A signed-out visitor has the support tab only, its panel and its banner too (the guides, tutorials, community and daily missions are for signed-in players, like the missions themselves: <see cref="LauncherGuard.NeedsSession"/>).</summary>
+    async Task ReadAsync()
+    {
+        signedIn = await Sessions.CurrentAsync() is not null;
+        var all = new[] { (L["Help.Tabs.Support"].Value, "/help"), (L["Mis.Daily"].Value, "/help/day-mission"), (L["Help.Tabs.Guides"].Value, "/help/guides"), (L["Help.Tabs.Video"].Value, "/help/tutorials"), (L["Help.Tabs.Community"].Value, "/help/community") };
         // the live site keeps the support tab and the daily missions': the guides, tutorials and community sites are the mock's (#225)
-        if (Mode.Live) { tabs = tabs.Take(2).ToList(); return; }
+        tabs = !signedIn ? all[..1] : Mode.Live ? all[..2] : all;
+        if (!signedIn || Mode.Live || guides.Count > 0) return;
         (guides, sections, communities) = (await Service.GuidesAsync(), await Service.TutorialsAsync(), await Service.CommunitiesAsync());
         pills = sections.Select(s => (s.Title, "/help/tutorials/" + s.Id)).ToList();
+        current = sections.FirstOrDefault(s => s.Id == section);
     }
+
+    public void Dispose() => Sessions.Changed -= changed;
 
     protected override void OnParametersSet()
     {
-        if (Mode.Live && requested is not ("support" or "day-mission")) Nav.NavigateTo("/help", replace: true);
+        if (!signedIn && requested != "support" || Mode.Live && requested is not ("support" or "day-mission")) Nav.NavigateTo("/help", replace: true);
         current = sections.FirstOrDefault(s => s.Id == section);
     }
 }

@@ -13,7 +13,7 @@
         @if (Quick && !Mode.Launcher)
         {
             @* the website: after scrolling a small strip opens the menu, which hangs under the bar while the pointer is on it *@
-            <div class="qn"><span class="quick-nav" aria-hidden="true"><Icon Name="bars" /></span><MenuBar InBar="true" /></div>
+            <div class="qn"><span class="quick-nav" aria-hidden="true"><Icon Name="bars" /></span><MenuBar InBar="true" SignedIn="session is not null" /></div>
         }
         <a class="logo" href="/"><AssetSlot Name="logo-bar" Width="173" Height="44" />@if (Mode.Launcher) { <span class="launcher-label">Launcher</span> }</a>
         @if (!Minimal)
@@ -67,7 +67,7 @@
         @* the list is built the first time the button is pressed and again at every press (so it is current); the browser opens, closes and light-dismisses it *@
         <div id="friends" class="friends-pos" popover>@if (friendsKey > 0) { <FriendsDropdown @key="friendsKey" Changed="Refresh" /> }</div>
     }
-    @if (Quick && Mode.Launcher && !Minimal) { <MenuBar InBar="true" /> }
+    @if (Quick && Mode.Launcher && !Minimal) { <MenuBar InBar="true" SignedIn="session is not null" /> }
 </header>
 
 @code {

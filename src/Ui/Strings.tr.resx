@@ -1787,4 +1787,18 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="GM.Full" xml:space="preserve"><value>Yemliğiniz dolu</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Yem</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>BAĞIŞ</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Bağış yap</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Bağışınız Hunter Resurgence'ı yöneten kişi olarak doğrudan beni destekler. Bu bir hediyedir, satın alma değildir.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Karşılığında hiçbir şey almazsınız: oyunda veya web sitesinde em$, gm$, eşya, üyelik, rütbe, rozet ya da başka hiçbir avantaj yoktur.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Bağışlar gönüllüdür ve iade edilemez. Hunter Resurgence, bağış yapsanız da yapmasanız da herkes için ücretsiz kalır.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kripto para</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Ağ</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adres</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>{0} adresinin QR kodu</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Beni Ko-fi'de destekleyin</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Nasıl bağış yapmak istersiniz?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>QR kodunu cüzdanınızla tarayın veya adresi cüzdanınıza kopyalayın.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Tarayıcınızda Ko-fi sayfam üzerinden bağış yapın.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi yeni bir sekmede açılır; bağışınızı oradan gönderebilirsiniz.</value></data>
 </root>

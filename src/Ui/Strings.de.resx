@@ -1787,4 +1787,18 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="GM.Full" xml:space="preserve"><value>Deine Futterstelle ist voll</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Köder</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>SPENDEN</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Spenden</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Ihre Spende unterstützt mich persönlich, die Person, die Hunter Resurgence betreibt. Sie ist ein Geschenk, kein Kauf.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Sie erhalten nichts dafür: keine em$, gm$, Gegenstände, Mitgliedschaft, keinen Rang, kein Abzeichen und keinen sonstigen Vorteil im Spiel oder auf der Website.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Spenden sind freiwillig und werden nicht erstattet. Hunter Resurgence bleibt für alle kostenlos, ob Sie spenden oder nicht.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kryptowährung</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>QR-Code der {0}-Adresse</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Unterstützen Sie mich auf Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Wie möchten Sie spenden?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannen Sie den QR-Code mit Ihrer Wallet oder kopieren Sie die Adresse hinein.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Spenden Sie über meine Ko-fi-Seite im Browser.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öffnet sich in einem neuen Tab, wo Sie Ihre Spende senden können.</value></data>
 </root>

@@ -1787,4 +1787,18 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="GM.Full" xml:space="preserve"><value>Votre agrainoir est plein</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Appât</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>DON</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Faire un don</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Votre don me soutient personnellement, moi, la personne qui fait tourner Hunter Resurgence. C'est un cadeau, pas un achat.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Vous ne recevez rien en échange : ni em$, ni gm$, ni objets, ni abonnement, ni rang, ni badge, ni aucun autre avantage dans le jeu ou sur le site.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Les dons sont volontaires et ne sont pas remboursables. Hunter Resurgence reste gratuit pour tous, que vous fassiez un don ou non.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Cryptomonnaie</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Réseau</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>QR code de l'adresse {0}</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Me soutenir sur Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Comment souhaitez-vous donner ?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannez le QR code avec votre portefeuille ou copiez-y l'adresse.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Donnez via ma page Ko-fi, dans votre navigateur.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi s'ouvre dans un nouvel onglet, où vous pouvez envoyer votre don.</value></data>
 </root>

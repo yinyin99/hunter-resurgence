@@ -1787,4 +1787,18 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="GM.Full" xml:space="preserve"><value>Vaše krmítko je plné</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Návnada</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stav</value></data>
+  <data name="Menu.Donate" xml:space="preserve"><value>PODPOŘIT</value></data>
+  <data name="Donate.Title" xml:space="preserve"><value>Podpořit</value></data>
+  <data name="Donate.Notice1" xml:space="preserve"><value>Váš dar podporuje osobně mě, člověka, který provozuje Hunter Resurgence. Je to dar, nikoli nákup.</value></data>
+  <data name="Donate.Notice2" xml:space="preserve"><value>Na oplátku nedostanete nic: žádné em$, gm$, předměty, členství, hodnost, odznak ani jinou výhodu ve hře či na webu.</value></data>
+  <data name="Donate.Notice3" xml:space="preserve"><value>Dary jsou dobrovolné a nelze je vrátit. Hunter Resurgence zůstává zdarma pro všechny, ať přispějete, nebo ne.</value></data>
+  <data name="Donate.Crypto" xml:space="preserve"><value>Kryptoměny</value></data>
+  <data name="Donate.Network" xml:space="preserve"><value>Síť</value></data>
+  <data name="Donate.Address" xml:space="preserve"><value>Adresa</value></data>
+  <data name="Donate.Qr" xml:space="preserve"><value>QR kód adresy {0}</value></data>
+  <data name="Donate.Kofi" xml:space="preserve"><value>Podpořte mě na Ko-fi</value></data>
+  <data name="Donate.ChooseWay" xml:space="preserve"><value>Jak byste chtěli přispět?</value></data>
+  <data name="Donate.CryptoHint" xml:space="preserve"><value>Naskenujte QR kód peněženkou nebo do ní zkopírujte adresu.</value></data>
+  <data name="Donate.KofiHint" xml:space="preserve"><value>Přispějte přes mou stránku na Ko-fi v prohlížeči.</value></data>
+  <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se otevře na nové kartě, kde můžete poslat svůj dar.</value></data>
 </root>

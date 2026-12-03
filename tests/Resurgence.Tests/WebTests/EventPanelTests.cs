@@ -87,6 +87,20 @@ public sealed class EventPanelTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(shown, cut.FindAll(".banner").Count == 1));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TheShellShowsNoBannerWhileSignedOut(bool launcher)
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        await Services.GetRequiredService<ISessionService>().SignOutAsync();
+
+        var cut = Shell(launcher);
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".page")));
+        Assert.Empty(cut.FindAll(".banner"));
+    }
+
     [Fact]
     public void ThePanelIsNotReadAheadForAPlayerWhoOptedOut()
     {
