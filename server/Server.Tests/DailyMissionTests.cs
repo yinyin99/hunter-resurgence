@@ -555,21 +555,28 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
-    public void TestOnlyACardInTheLodgeIsUsedAndNotWhileAHuntRuns()
+    public void TestOnlyACardInTheLodgeIsUsed()
     {
         BreakAfterThreeDays(1);
         using (var con = state.Store.Open(ME))
             con.Exec("UPDATE items SET slot = 1 WHERE account_id = $a AND item_id = 1051");
-        Assert.False(state.DailyResume(ME));  // a copy anywhere but the lodge is not used: the running game holds its guid
+        Assert.False(state.DailyResume(ME));  // a copy anywhere but the lodge is not used
+        Assert.Equal(1, Cards());
         using (var con = state.Store.Open(ME))
             con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND item_id = 1051");
-        state.ConnectReply(ME);  // a hunt starts, and its heartbeat comes
-        Hb(Easy());
-        Assert.False(state.DailyResume(ME));
-        Assert.Equal(1, Cards());
-        On(D0.AddDays(6));  // the hunt is over
         Assert.True(state.DailyResume(ME));
         Assert.Equal(0, Cards());
+    }
+
+    [Fact]
+    public void TestTheGamesUseButtonWorksWhileTheGameIsConnectedToAHunt()
+    {
+        BreakAfterThreeDays(2);
+        state.ConnectReply(ME);  // the in-game page exists only while the game is connected: a hunt is open
+        Hb(Easy());  // and its heartbeat keeps it alive (a frozen streak counts nothing)
+        Eq("""{"success": true}""", Reply(state.ActivateItemReply(ME, "item_id=1051&oauth_access_token=x"u8.ToArray())));
+        Assert.Equal(1, Cards());  // exactly one card is used
+        Assert.Equal(4, (long)TodayOf(Calendar())["day_number"]!);
     }
 
     [Fact]

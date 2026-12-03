@@ -226,8 +226,8 @@ public sealed partial class State
         con.Begin();
         var now = Clock();
         var s = DailyState(con, now);
-        // a copy in the lodge only (slot 0: the game holds no other), and not while a hunt runs: its game keeps the inventory it connected with, as the sale of an item (WebSell) also waits for the end of the hunt
-        var card = Py.Truthy(s["frozen"]) && Py.Truthy(s["has_broken"]) && !HuntAlive(con) ? con.Scalar("SELECT MIN(guid) FROM items WHERE account_id = $a AND item_id = ? AND slot = 0", ResumeItem) : null;
+        // a copy in the lodge only (slot 0): the game's page runs while a hunt is connected, so a running hunt does not refuse it
+        var card = Py.Truthy(s["frozen"]) && Py.Truthy(s["has_broken"]) ? con.Scalar("SELECT MIN(guid) FROM items WHERE account_id = $a AND item_id = ? AND slot = 0", ResumeItem) : null;
         if (card is long guid)
         {
             con.Exec("DELETE FROM items WHERE account_id = $a AND guid = ?", guid);
