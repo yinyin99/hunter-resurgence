@@ -186,21 +186,31 @@ public sealed class ModalService(RunningGame? game = null)
         SteamNoteGone = true; // the game is gone: the start panel (the router hint, the Steam note) must not stay over the dialog or on the page
         Changed?.Invoke();
         if (gameClosedByPlayer) return;
-        ShowExit(exit, tutorial);
+        ShowExit(new(exit, tutorial));
     }
 
-    void ShowExit(GameExit exit, bool tutorial)
+    void ShowExit(PendingExit pending)
     {
+        var (exit, tutorial) = (pending.Exit, pending.Tutorial);
         if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else if (!tutorial) Show<GameStartedModal>();
         else return;
-        game.PendingExit = (exit, tutorial); // after Show, which clears it: a page built again shows the dialog that was not answered
+        game.PendingExit = pending; // after Show, which clears it: a page built again shows the dialog that was not answered
     }
 
     /// <summary>A page built again while the exit dialog of the last game was open (<see cref="RunningGame.PendingExit"/>) shows it again; the launcher's root component calls it once.</summary>
     public void Reshow()
     {
-        if (game.PendingExit is var (exit, tutorial)) ShowExit(exit, tutorial);
+        if (game.PendingExit is { } pending) ShowExit(pending);
+    }
+
+    /// <summary>The exit dialog asks before it sends the problem report by itself: true once per game end, however often the page is built again and the dialog shown again. A dialog that is not the pending exit may always send.</summary>
+    public bool ClaimReportSend()
+    {
+        if (game.PendingExit is not { } pending) return true;
+        if (pending.ReportSent) return false;
+        pending.ReportSent = true;
+        return true;
     }
 
     /// <summary>Yes/No dialog; true for Yes.</summary>

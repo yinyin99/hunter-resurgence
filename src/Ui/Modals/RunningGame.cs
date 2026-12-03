@@ -14,7 +14,7 @@ public sealed class RunningGame
     public bool Running { get; private set; }
 
     /// <summary>The exit dialog a game's end opened and nobody has answered (<see cref="ModalService.GameEnded"/>). A page built again (#1325: the launcher replaces its page control when it lost its drawing; also a language switch or a recovered renderer) has a new <see cref="ModalService"/> and shows it again (<see cref="ModalService.Reshow"/>). A new start, or any other dialog or closing it, clears it.</summary>
-    public (GameExit Exit, bool Tutorial)? PendingExit { get; set; }
+    public PendingExit? PendingExit { get; set; }
 
     /// <summary>Raised when <see cref="Running"/> changes (any thread).</summary>
     public event Action? Changed;
@@ -38,4 +38,10 @@ public sealed class RunningGame
         }
         Changed?.Invoke();
     }
+}
+
+/// <summary>The exit dialog of the game's last end (<see cref="RunningGame.PendingExit"/>). <see cref="ReportSent"/>: the dialog already sent the problem report by itself (the player agreed to that), so a page that shows it again does not send it a second time.</summary>
+public sealed record PendingExit(GameExit Exit, bool Tutorial)
+{
+    public bool ReportSent { get; set; }
 }

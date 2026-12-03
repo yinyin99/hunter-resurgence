@@ -48,6 +48,7 @@
         handle = (await Sessions.CurrentAsync())?.Handle ?? "";
         if (Bridge.LastRun?.Trigger is not { } trigger) return;
         if (Bridge.ReportConsent != "auto") { offer = trigger; return; }
+        if (!Modal.ClaimReportSend()) return; // the window shown again on a page built again: the report went out already
         sendLine = L["Report.Sending"];
         _ = SendAsync(trigger);
     }
