@@ -170,7 +170,7 @@ public sealed partial class State
 
     /// <summary>Store the statistics of the account's hunts that need them (<see cref="StoreHuntStats"/>: the newly closed ones and the open one), then recompute its
     /// hunterscore and store it in its connect `account` and, for a restored account, its Me/me profile, and, when <paramref name="closing"/>, award the
-    /// achievements its closed hunts reach (<see cref="AwardAchievements"/>; the open hunt's counts so far earn none). Every close path, a restore and every start call it with `closing`, outside a transaction; a heartbeat that brings
+    /// achievements its closed hunts reach (<see cref="AwardAchievements"/>; the open hunt's counts so far earn none). Every close path, a restore and the start passes (the recount of a start whose stamp differs, `StartPasses`) call it with `closing`, outside a transaction; a heartbeat that brings
     /// events of the open hunt calls it without, so the hunterscore counts the hunt so far but an achievement is earned, and its time set, only when the hunt closes (the hunt's page lists the ones earned at its close).
     /// The hunterscore and achievements are computed on a community server only; the recorded account
     /// (LocalAccount) keeps the recorded player's values. Always the computed value: what cannot be read counts 0, so a close, a

@@ -155,14 +155,14 @@ public sealed partial class State
         public long From = long.MaxValue;
     }
 
-    /// <summary>The mission's row as the judging reads it: state, finished objectives, `seen`, `earlier` and `kept`, from the rows a pass has already read (<see cref="MissionRows"/>, <see cref="Marks"/>). A result judged on one row is
-    /// written only while the row is still the same (<see cref="RowBasis"/>).</summary>
-    static string BasisOf(long state, List<long> done, Mark mark) => $"{state}|{string.Join(',', done)}|{mark.Seen}|{mark.Earlier}|{mark.Kept}";
+    /// <summary>The mission's row as the judging reads it: state, finished objectives, `seen`, `earlier` and `kept`, from the rows a pass has already read (<see cref="MissionRows"/>, <see cref="Marks"/>), and, for a single-hunt mission,
+    /// the latest hunt (`hunt`, else 0): the events it is judged against start there. A result judged on one row is written only while the row is still the same (<see cref="RowBasis"/>).</summary>
+    static string BasisOf(long state, List<long> done, Mark mark, long hunt) => $"{state}|{string.Join(',', done)}|{mark.Seen}|{mark.Earlier}|{mark.Kept}|{hunt}";
 
     /// <summary>The same, read from the database (the one query a write pass makes, under the lock, for a mission it is about to write); null when the account has no row of it.</summary>
-    static string? RowBasis(Db con, long id) =>
+    static string? RowBasis(Db con, long id, long hunt) =>
         con.Rows("SELECT state, objectives, seen, earlier, kept FROM missions WHERE account_id = $a AND mission_id = ?", id).FirstOrDefault() is { } r
-            ? BasisOf((long)r[0], Ids(JsonNode.Parse((string)r[1])).ToList(), new Mark(null, (long)r[2], (string)r[4], (string)r[3])) : null;
+            ? BasisOf((long)r[0], Ids(JsonNode.Parse((string)r[1])).ToList(), new Mark(null, (long)r[2], (string)r[4], (string)r[3]), hunt) : null;
 
     /// <summary>The check of one account in the caller's transaction, judging and writing as it goes, in as many rounds as the missions it finishes activate (<see cref="MoveMpHarvests"/>; the tests compare the start's passes with it).</summary>
     internal int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null) => ConfirmAccountPass(con, report);
@@ -186,10 +186,14 @@ public sealed partial class State
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
             // is the result `read` holds of the mission judged on the row it has now? The judging passes compare with the rows they have just read; the start's write pass reads the row again, under the lock.
-            // It compares the mission's row only: not the latest hunt (a single-hunt mission's `after`) and not the events stored after the read snapshot. That is safe in the start, which runs before the server listens: no
-            // heartbeat or launch can store one, and only another process (an admin command) writes meanwhile, which the row check sees; a dry run judges what it saw.
-            bool Current(long id, bool fresh = false) => read is not null && read.Met.ContainsKey(id) && read.Basis.TryGetValue(id, out var basis)
-                && basis == (fresh ? RowBasis(con, id) : rows.TryGetValue(id, out var row) ? BasisOf(row.State, row.Done, marks[id]) : null);
+            // It compares the mission's row and, for a single-hunt mission, the latest hunt (its `after`), so a hunt a player starts while the start's passes run on a listening server (#1308) never finishes an objective on the
+            // events of the hunt before. It does not compare the events stored after the read snapshot: a heartbeat judges them as it stores them, and what it finishes changes the row, which the check sees; a dry run judges what it saw.
+            bool Current(long id, bool fresh = false)
+            {
+                var single = missions[id].SingleExpedition;
+                return read is not null && read.Met.ContainsKey(id) && read.Basis.TryGetValue(id, out var basis)
+                    && basis == (fresh ? RowBasis(con, id, single ? LatestHunt(con) : 0) : rows.TryGetValue(id, out var row) ? BasisOf(row.State, row.Done, marks[id], single ? hunt : 0) : null);
+            }
             var todo = read is null ? work : oneRound ? [] : work.Where(r => !Current(r.Key)).ToList();  // what must be judged now: nothing in the start's write pass
             var judgeIds = todo.Select(t => t.Key).ToHashSet();
             List<Recorded> events = [];
@@ -234,7 +238,7 @@ public sealed partial class State
                     if (read is not null)
                     {
                         read.Met[id] = met;
-                        read.Basis[id] = BasisOf(rows[id].State, rows[id].Done, mark);
+                        read.Basis[id] = BasisOf(rows[id].State, rows[id].Done, mark, m.SingleExpedition ? hunt : 0);
                     }
                 }
                 if (met.Count == 0)

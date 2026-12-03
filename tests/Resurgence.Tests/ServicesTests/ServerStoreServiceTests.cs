@@ -83,7 +83,7 @@ public class ServerStoreServiceTests
     }
 
     [Theory]
-    [InlineData("all", "", new[] { 1, 2, 3 })]
+    [InlineData("all", "", new[] { 2, 1, 3 })]  // A to Z by name
     [InlineData("sales", "", new[] { 1 })]
     [InlineData("0", "", new[] { 1 })]         // a top-level category opens its first sub-category: that one's items only
     [InlineData("1", "", new[] { 2 })]
@@ -92,6 +92,17 @@ public class ServerStoreServiceTests
     [InlineData("1", "pistol rifle", new int[0])]
     public async Task ItemsAreFilteredByViewAndSearch(string view, string search, int[] ids) =>
         Assert.Equal(ids, (await Ok().ItemsAsync(view, search, 1)).Rows.Select(i => i.Id));
+
+    [Fact]
+    public async Task ItemsAreSortedByNameBeforeThePageIsCut()
+    {
+        // 13 items in id order, named backwards: the first page holds the 12 first names, not the 12 first ids
+        var items = string.Join(",", Enumerable.Range(1, 13).Select(i => $$"""{"id": {{i}}, "name": "Test Item {{(char)('A' + 13 - i)}}", "variant": "", "description": "", "category": "0", "ems": 1, "was": null, "gms": 0, "buyable": true}"""));
+        var service = Make(new Fake(_ => Json(HttpStatusCode.OK, $$"""{"categories": [], "items": [{{items}}], "bundles": []}""")));
+        var (first, second) = (await service.ItemsAsync("all", "", 1), await service.ItemsAsync("all", "", 2));
+        Assert.Equal(Enumerable.Range(2, 12).Reverse(), first.Rows.Select(i => i.Id));
+        Assert.Equal([1], second.Rows.Select(i => i.Id));
+    }
 
     [Fact]
     public async Task AnItemHasTodaysPriceTheOldOneAndNoOwnershipOrCapacity()
@@ -124,7 +135,7 @@ public class ServerStoreServiceTests
         Assert.Equal((200, (int?)null, 0, (int?)null), (scope.Ems, scope.WasEms, scope.Gms, scope.WasGms));
         Assert.Null(scope.Sale);
         Assert.False(scope.OnSale);
-        Assert.Equal([1, 2], (await service.ItemsAsync("sales", "", 1)).Rows.Select(i => i.Id));
+        Assert.Equal([2, 1], (await service.ItemsAsync("sales", "", 1)).Rows.Select(i => i.Id));
         Assert.True(await service.HasSalesAsync());
         Assert.Contains("sales", (await service.CategoriesAsync()).Select(c => c.Key));
     }
@@ -202,7 +213,7 @@ public class ServerStoreServiceTests
             new(2, "Test Pistol", "", "1", "Handguns", 3, false), new(2, "Test Pistol", "", "1", "Handguns", 4, false),
             new(3, "Test Scope", "Silver", "5", "Rifle Sights", null, false, 1800000000)));
         var rows = (await service.ItemsAsync("all", "", 1)).Rows;
-        Assert.Equal([(2, false, null), (7, true, null), (1, false, 1800000000)], rows.Select(r => (r.Owned, r.Counted, r.Expires)));
+        Assert.Equal([(7, true, null), (2, false, null), (1, false, 1800000000)], rows.Select(r => (r.Owned, r.Counted, r.Expires)));  // Pistol, Rifle, Scope
         Assert.Equal(0, (await Make(new Fake(_ => Json(HttpStatusCode.OK, Store))).ItemAsync(1))!.Owned);
         Assert.Equal(2, (await service.ItemAsync(1))!.Owned);
     }
@@ -220,8 +231,8 @@ public class ServerStoreServiceTests
     {
         var service = Make(new Fake(_ => Json(HttpStatusCode.OK, LimitedStore)), items: new Items(new InventoryItem(1, "Test Rifle", "", "0", "Rifles", null, false)));
         var rows = (await service.ItemsAsync("all", "", 1)).Rows;
-        Assert.Equal([(1, true), (0, false)], rows.Select(r => (r.OwnLimit, r.LimitReached)));
-        Assert.Equal([false, true], rows.Select(r => r.Fuel));
+        Assert.Equal([(0, false), (1, true)], rows.Select(r => (r.OwnLimit, r.LimitReached)));  // Fuel, then Rifle
+        Assert.Equal([true, false], rows.Select(r => r.Fuel));
     }
 
     // what a bundle costs is the server's own offer for the player (the list is the same for everyone); asked with the cookie, kept until a page opens or a purchase goes through
@@ -382,7 +393,7 @@ public class ServerStoreServiceTests
         Assert.Empty((await service.ItemsAsync("all", "", 1)).Rows);
 
         Assert.Equal(StoreProblem.None, await service.ProblemAsync(again: true));
-        Assert.Equal([1, 2, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+        Assert.Equal([2, 1, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
     }
 
     // the website has one cache for every visitor and a cookie each: one visitor's refused session is that visitor's alone
@@ -397,7 +408,7 @@ public class ServerStoreServiceTests
         Assert.Equal(StoreProblem.SignedOut, await refused.ProblemAsync());
         Assert.False(cache.Paused(DateTime.UtcNow));
         Assert.Equal(StoreProblem.None, await fine.ProblemAsync());
-        Assert.Equal([1, 2, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+        Assert.Equal([2, 1, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
     }
 
     [Fact]

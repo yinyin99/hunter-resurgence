@@ -10,7 +10,7 @@ public class LaunchCatalogueTests : StateTestBase
 {
     static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
 
-    // fictional values: reserve 1 has three lodges and a tower, its map the 2000 x 2000 square from (-500, -500); reserve 2 a lodge and a named point of interest, its map empty
+    // fictional values: reserve 1 has three lodges (one with a description, one with an empty one) and a tower that has one too, its map the 2000 x 2000 square from (-500, -500); reserve 2 a lodge and a named point of interest, its map empty
     // (so the square around the starts); reserve 3 no start; a start of another type (a stash) is not offered; item 811 is the loadout slot of the store
     static readonly Facts MapFacts = Facts.Parse("""{"format": 1, "reserves": [{"id": 1, "name": "First Reserve", "map": [-500, -500, 1500, 1500]}, {"id": 2, "name": "Test Reserve", "map": [5, 5, 5, 9]}]}""");
     static JsonObject Catalogue()
@@ -19,9 +19,9 @@ public class LaunchCatalogueTests : StateTestBase
         app["reserves"] = JsonNode.Parse("""[{"id": 2, "name": "Test Reserve"}, {"id": 1, "name": "First Reserve"}, {"id": 3, "name": "Empty Reserve"}]""");
         app["locations"] = JsonNode.Parse("""
             [{"id": 13, "pos": {"x": 333, "y": 1, "z": -77}, "type": "LODGE", "reserve": 1},
-             {"id": 12, "pos": {"x": 500, "y": 1, "z": 1000}, "type": "HUNTING_TOWER", "reserve": 1},
-             {"id": 11, "pos": {"x": 1000, "y": 1, "z": 500}, "type": "LODGE", "reserve": 1},
-             {"id": 10, "pos": {"x": 0, "y": 1, "z": 0}, "type": "LODGE", "reserve": 1},
+             {"id": 12, "pos": {"x": 500, "y": 1, "z": 1000}, "type": "HUNTING_TOWER", "reserve": 1, "description": "Not shown for a tower."},
+             {"id": 11, "pos": {"x": 1000, "y": 1, "z": 500}, "type": "LODGE", "reserve": 1, "description": ""},
+             {"id": 10, "pos": {"x": 0, "y": 1, "z": 0}, "type": "LODGE", "reserve": 1, "description": "A lodge by the lake.<br/><br/><b>Common Prey</b><br/>Test Deer, Test Duck"},
              {"id": 101, "pos": {"x": -6420, "y": 150, "z": 3310}, "type": "LODGE", "reserve": 2},
              {"id": 102, "pos": {"x": -6000, "y": 150, "z": 3000}, "type": "INTEREST", "reserve": 2, "name": "Old Mill"},
              {"id": 103, "pos": {"x": -6000, "y": 150, "z": 3000}, "type": "STASH", "reserve": 2}]
@@ -67,6 +67,10 @@ public class LaunchCatalogueTests : StateTestBase
         var catalogue = JsonNode.Parse(reply.Body)!;
         var reserves = catalogue["reserves"]!.AsArray();
         Assert.Equal(["2:Test Reserve", "1:First Reserve", "3:Empty Reserve"], reserves.Select(r => $"{r!["id"]}:{r["name"]}"));  // the catalogue's order
+        // a lodge sends its description as the catalogue has it (the launcher renders the markup); an empty one, a tower's and a lodge without one are not sent
+        var firstStarts = reserves[1]!["starts"]!.AsArray();
+        Assert.Equal(["A lodge by the lake.<br/><br/><b>Common Prey</b><br/>Test Deer, Test Duck", null, null, null], firstStarts.Select(s => (string?)s!["description"]));
+        firstStarts[0]!.AsObject().Remove("description");
         // a start is at its percent of the facts file's map square, world x to the right and z down, two decimals; a start without a name is its kind and its number
         Assert.Equal("""[{"id":10,"kind":"lodge","name":"Lodge 1","x":25.0,"y":25.0},{"id":11,"kind":"lodge","name":"Lodge 2","x":75.0,"y":50.0},{"id":12,"kind":"tower","name":"Tower 1","x":50.0,"y":75.0},{"id":13,"kind":"lodge","name":"Lodge 3","x":41.65,"y":21.15}]""",
             reserves[1]!["starts"]!.ToJsonString());

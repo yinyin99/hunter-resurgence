@@ -28,6 +28,7 @@ public sealed partial class State
         if (IsLicense(item) || metadata.Contains("\"expires\"", StringComparison.Ordinal)) return (null, "license");
         if (facts.LodgeOfItem(itemId) is not null) return (null, "lodge");
         if (itemId == LoadoutItem) return (null, "service");  // delivering it made a loadout row the player may have filled: selling the item would leave that unlockable state behind
+        if (itemId == MissionResetItem) return (null, "service");  // it is not delivered any more; a copy from before, or a restore's, is inert and sells for nothing
         if (con.Rows("SELECT currency, paid, restored FROM purchases WHERE account_id = $a AND guid = ? AND item_id = ?", guid, itemId).FirstOrDefault() is not { } p) return (null, "no_proof");
         var (currency, paid) = ((string)p[0], (long)p[1]);
         if ((long)p[2] == 1)

@@ -84,7 +84,12 @@ else
     {
         if (sub == "") summary = await Service.AchievementSummaryAsync(Handle);
         else if (sub == "challenges") challenges = await Service.ChallengesAsync(Handle);
-        else milestones = await Service.MilestonesAsync(Handle, sub);
+        else
+        {
+            // the animals' and weapons' rows A to Z by the name shown; the other categories keep the game's order
+            var found = await Service.MilestonesAsync(Handle, sub);
+            milestones = sub is "animals" or "weapons" ? [.. found.Alphabetical(m => L.Term(m.Title))] : found;
+        }
     }
 
     // the catalogue's format string with "%d" as the step's threshold

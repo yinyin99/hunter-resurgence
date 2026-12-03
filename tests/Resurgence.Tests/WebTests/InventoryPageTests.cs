@@ -77,8 +77,9 @@ public sealed class InventoryPageTests : UiContext
         var cut = Render<Inventory>();
 
         Assert.Equal(2, cut.FindAll("button.sell").Count);
-        Assert.Contains("40 gm$", cut.FindAll("button.sell")[0].TextContent);
-        cut.FindAll("button.sell")[1].Click();
+        Assert.Contains("7 em$", cut.FindAll("button.sell")[0].TextContent);  // A to Z: Boots, then Rifle
+        Assert.Contains("40 gm$", cut.FindAll("button.sell")[1].TextContent);
+        cut.FindAll("button.sell")[0].Click();
 
         var text = (string)modal.Parameters!["Text"]!;
         Assert.Contains("Made-up Boots", text);
