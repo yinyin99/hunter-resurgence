@@ -893,10 +893,10 @@ public sealed record LodgeFlag(string ExeSha256, uint Site, (uint At, string Exp
 /// <summary>
 /// A player who enters a lodge in a multiplayer game more than 1 km from the lodge's shared position (the door of the player who entered first) is handled apart by the game, on the way in and on the way out (#1311). On the way in, the host's answer to the
 /// door's action first moves him to that door; the move into the room comes when the screen is black, from the teleport points of the door he stands at, which right after the first move are the first player's, not loaded yet (the ones he used stay
-/// behind): the move reaches nothing and he stays outside at that door. On the way out, when the door he came from is more than 1 km away, the leave unloads the whole loaded world at once from the action's own thread while the game draws it, and the
-/// game crashed doing so. At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher turns the two jumps over those steps into jumps that always skip them (2 and 6 bytes in place): such a player then goes
-/// into the room from his own door and back to it like a near one, the world loading around him as after any long move. Every value is checked before anything is written, the way out first (alone it changes only a leave that crashed); on any other
-/// exe or any other value nothing is written. Nothing on disk changes.
+/// behind): the move reaches nothing and he stays outside at that door. On the way out, when the door he came from is more than 1 km from the shared position, the leave unloads the whole loaded world at once, from the action's own thread while the game draws it,
+/// and the game crashed doing so. At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher turns the two jumps over those steps into jumps that always skip them (2 and 6 bytes in place): such a player then goes
+/// into the room from his own door and back to it like a near one, the world loading around him as after any long move. The game tests only the distance, so the skipped unloading is also skipped for any leave that tests far (the world's own update unloads locations one at a time).
+/// Every value is checked before anything is written, the way out first (alone it skips only that unloading); on any other exe or any other value nothing is written. Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
 /// <param name="Writes">The bytes written, in order: the offset from the image base and the new bytes as hex (each one is the start of a check).</param>
