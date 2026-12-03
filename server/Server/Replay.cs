@@ -426,14 +426,14 @@ public static class Replay
 
     /// <summary>The in-game page's Teams tab reads the round timer as a number, but the game answers a record
     /// `{time, running}`; the page then recurses until it fails. Served here, the page's script accepts both forms
-    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddHide"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
+    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddLabels"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
     /// asks for it, and for `client.css` and `libs.css` (whose pictures <see cref="MovePictures"/> moves, #465), under a new `?t=` token (<see cref="Version"/>, changed whenever the served text of one of the three changes), so a copy the game cached before is not used:
     /// Cloudflare answers every `.css` and `.js` file with `Cache-Control: max-age=14400` whatever the server sent (`no-cache` included; `no-store` it keeps), and the game's browser keeps its disk cache between starts. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
     static class TimerFix
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page8";
+        public const string Version = "page9";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -473,7 +473,40 @@ public static class Replay
         /// The game's second push (see <see cref="TaxidermyClick"/>) would send that text, and the page would show it as a score with a reward. The page's `setConfirmKillScore` therefore ignores a push whose score is exactly that text, which keeps its spinner and, in 3.0.81, its 45 s timer as before. An ordinary harvest with no score (a doe: the text "No score. CSS: 0.0") is a different text and is shown as before.
         /// Matched by pattern; not found exactly once: skipped, one warning.</summary>
         static readonly Regex ScoreFromGame = new(@"([\w$]+\.setConfirmKillScore=function\((\w)\)\{\2=JSON\.parse\(\2\);)", RegexOptions.ECMAScript);
-        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars;
+        static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars, warnedLodgeTabs;
+        static readonly string OthersTabs = """
+            hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0,run=self.hrRun=(self.hrRun||0)+1;
+            function type(l){var k=l.lodge_engine_id;return types[k]||(types[k]=r.v1("GET","/gameengine/trophylodge/lodge/"+k,null,hd).then(function(a){return r.contentPath+"/lodge/lodges/"+a.image_url}))}
+            Promise.resolve(§.isHost()).then(function(host){if(!host)return;
+            return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
+            var me=String(x[0]),pl=d("hr_players_lodges"),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
+            [/^\[/.test(pl)?"Players Lodges":pl,(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
+            [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
+            if(run!==self.hrRun)return;self.$(".hr-others").remove();self.$(".lodge-select__list").css("max-height","").show();if(tabs.length<2)return;
+            var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
+            people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
+            function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
+            return Promise.all(ls.map(function(l){return type(l)})).then(function(imgs){if(mine!==seq)return;theirs.empty();
+            if(!ls.length)return theirs.text(d("hun_webgui_trophy_lodge_selector_no_lodges"));
+            var box=o("<div>").attr("data-owner",u.id).appendTo(theirs);
+            ls.forEach(function(l,k){o("<div>").addClass("lodge-select__item").append(o("<img>").addClass("lodge-select__image").attr({src:imgs[k],alt:""}),
+            o("<button>").addClass("btn btn-ui lodge-select__open").attr({"data-lodge-id":l.id,"data-lodge-name":l.name,"data-locked":"false"}).text(l.name)).appendTo(box)})})
+            }).catch(function(){if(mine===seq)theirs.text(d("hun_web_gui_error"))})}
+            function pick(i){seq++;own.toggle(!i);people.toggle(!!i).empty();theirs.toggle(!!i).empty();
+            bar.children().each(function(j,b){o(b).toggleClass("active",j===i)});
+            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){show(u)}).appendTo(people)})}
+            tabs.forEach(function(t,i){o("<button>").addClass("btn btn-ui").css("margin-right","8px").text(t[0]).on("click",function(){pick(i)}).appendTo(bar)});
+            own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
+            """.Replace("§", ProtocolLiterals.PageBridge);
+        /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
+        /// (and in single player), a bar of tabs is added above the list: My lodges, Players Lodges (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
+        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
+        /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
+        /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
+        public static readonly (string From, string To)[] LodgeTabs =
+            [("this.$(\".lodge-select__loading\").remove(),e.n=6;break;", "this.$(\".lodge-select__loading\").remove(),this.hrOthers(i),e.n=6;break;"),
+             ("renderLodge:function(e){return this.itemTemplate(", OthersTabs + "renderLodge:function(e){return this.itemTemplate("),
+             ($"e.n=1,{ProtocolLiterals.PageBridge}.getLocalPlayerGuid();case 1:return i=e.v,console.log(\"lodge=\"", $"e.n=1,{ProtocolLiterals.PageBridge}.getLocalPlayerGuid();case 1:return i=o(t.currentTarget).closest(\"[data-owner]\").data(\"owner\")||e.v,console.log(\"lodge=\"")];
 
         /// <summary>The trophy lodge editor builds its server addresses from the game's built-in domain (`api.`, `apiv2.` and `static.` names the player's PC does not send here); rewritten, each is this host's own origin, where `/v1/...` and `/static/...` are answered. Its frame page replaces the script tag by <see cref="FrameScript"/>, which loads the script under a new `?t=` token once the game's bridge is ready for it.</summary>
         static readonly Regex AppScript = new(@"\A/dist/main\.js\z", RegexOptions.ECMAScript), AppFrame = new(@"\A/static/app/[^/]+/webgui/index\.html\z", RegexOptions.ECMAScript);
@@ -580,7 +613,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 if (ReplaceOnce(page, ClientFontsSrc, ref warnedClientFonts, "the in-game page's Google Fonts links") is { } fonted) page = fonted;
                 return page == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(page));
             }
-            if (Locale.IsMatch(r.Path)) return AddHide(reply);  // no-cache too, so a copy cached before is not used
+            if (Locale.IsMatch(r.Path)) return AddLabels(r.Path, reply);  // no-cache too, so a copy cached before is not used
             if (Sheet.IsMatch(r.Path)) return MovePictures(reply);
             // Latin1 keeps every byte of the rest of a file as it was
             if (AppScript.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppUrls, ref warnedApp, "the lodge editor's server addresses") is { } app)
@@ -597,6 +630,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var src = Encoding.Latin1.GetString(reply.Body);
             var t = ReplaceOnce(src, Trackers, ref warnedTrackers, "the in-game page's picture preload or error reporting") ?? src;
             var rows = ReplaceOnce(t, Rows, ref warnedRows, "the in-game missions panel's pack and mission rows") ?? t;
+            rows = ReplaceOnce(rows, LodgeTabs, ref warnedLodgeTabs, "the lodge door page's tabs") ?? rows;
             var script = MissionWrite.Replace(ReplaceOnce(rows, Reads, ref warned, "the in-game page's round timer read") ?? rows, "r.v1(\"POST\",\"/v1/mission/$1\",$2,{authMode:\"required\"})");
             script = LoadoutSave.Replace(script, "$1.v1(\"PUT\",\"/game/user/loadout/\"+$2,$3,{authMode:\"required\"})");
             if (Taxidermy.Matches(script).Count == 1)
@@ -618,15 +652,30 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return script == src ? reply : NoCache(reply, Encoding.Latin1.GetBytes(script));
         }
 
-        static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/[a-z_]+\.js\z", RegexOptions.ECMAScript);
-        const string HideKey = "\"hun_web_gui_hide\"", Opening = "hunterSetLocale({";
+        static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/([a-z_]+)\.js\z", RegexOptions.ECMAScript);
+        const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", Opening = "hunterSetLocale({";
 
-        /// <summary>The lodge selection page labels its hide button with a key some locale scripts lack (it then shows the key itself): add it, in English, to a script that wraps its labels the usual way and does not have it; else serve the script unchanged.</summary>
-        static Reply AddHide(Reply reply)
+        /// <summary>The door page's Players tab label (#1311), "Players Lodges" beside the game's "Friends Lodges": the game's locale scripts have no such text, so each is served with it, by the script's language (the file name); an unknown language gets the English.
+        /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label. A language whose game texts for "My Lodges" and "Friends Lodges" are English (Czech, Danish, Dutch, Romanian, Slovenian, Turkish) has none here, so its bar is not mixed: it gets the English. The page falls back to the English too when the label comes back as the bracketed key (a locale script cached before it was served).</summary>
+        static readonly Dictionary<string, string> PlayersLodges = new()
+        {
+            ["de_de"] = "Lodges von Spielern", ["en_us"] = "Players Lodges", ["es_es"] = "Salones de Trofeos de Jugadores",
+            ["fi_fi"] = "Pelaajien majat", ["fr_fr"] = "Les loges des joueurs", ["hu_hu"] = "J\u00e1t\u00e9kosok Tr\u00f3feacsarnokai", ["it_it"] = "Logge dei Giocatori", ["nb_no"] = "Spilleres Trof\u00e9hytter",
+            ["pl_pl"] = "Sale Trofeum graczy", ["pt_br"] = "Sal\u00e3o de Trof\u00e9us de Jogadores", ["pt_pt"] = "Cabana de jogadores",
+            ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sv_se"] = "Spelares stugor",
+        };
+
+        /// <summary>The lodge selection page labels its hide button, and its Players tab, with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
+        /// (the hide label in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
+        static Reply AddLabels(string path, Reply reply)
         {
             var text = Encoding.Latin1.GetString(reply.Body);
-            return text.StartsWith(Opening, StringComparison.Ordinal) && !text.Contains(HideKey, StringComparison.Ordinal)
-                ? NoCache(reply, Encoding.Latin1.GetBytes(Opening + "\n" + HideKey + ": \"Hide\"," + text[Opening.Length..])) : reply;
+            if (!text.StartsWith(Opening, StringComparison.Ordinal)) return reply;
+            var add = new StringBuilder();
+            if (!text.Contains(HideKey, StringComparison.Ordinal)) add.Append(HideKey).Append(": \"Hide\",");
+            if (!text.Contains(PlayersKey, StringComparison.Ordinal))
+                add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(Locale.Match(path).Groups[1].Value, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
+            return add.Length == 0 ? reply : NoCache(reply, Encoding.Latin1.GetBytes(Opening + "\n" + add + text[Opening.Length..]));
         }
 
         static Reply NoCache(Reply reply, byte[] body) =>
