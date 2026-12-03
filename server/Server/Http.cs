@@ -183,9 +183,11 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
     string Line(Req r, Reply reply, string tail = "", string after = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
         + (r.DirectHost is { } direct ? " via " + direct : "") + after + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
 
-    /// <summary>The in-game page's request (`/client`, #1324): the game's `cb` (a new value for every page it opens, so a line can be matched to the page in the player's game log) and the time the server took to build the reply; empty for any other path.</summary>
+    /// <summary>The in-game page's request (`/client`, #1324): the game's `cb` (a new value for every page it opens, so a line can be matched to the page in the player's game log) and the time the server took to build the reply; empty for any other path.
+    /// The `cb` is printed only as 1 to 20 digits (the game's own form), anything else as `other`, so a crafted query cannot write into the log.</summary>
     public static string PageTail(Req r, TimeSpan? elapsed) => r.Path != "/client" ? ""
-        : (Py.ParseQs(r.Query).TryGetValue("cb", out var cb) ? " cb " + cb[0] : " cb none") + (elapsed is { } t ? $", {t.TotalMilliseconds:0} ms" : "");
+        : (Py.ParseQs(r.Query).TryGetValue("cb", out var cb) ? cb[0] is { Length: <= 20 } v && Py.IsDigit(v) ? " cb " + v : " cb other" : " cb none")
+          + (elapsed is { } t ? $", {t.TotalMilliseconds:0} ms" : "");
 
     /// <summary>What a body looks like, never what it says (the connect reply opens with the account's own data): `empty`, or its first byte (printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte as <c>\xNN</c>),
     /// whether the whole body parses as JSON and, for a JSON object, its numeric `err` (the game ends its start with 16002 on an `err` other than 0 and 3).</summary>
