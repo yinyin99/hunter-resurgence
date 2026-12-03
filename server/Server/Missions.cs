@@ -653,7 +653,7 @@ public sealed partial class State
             {
                 con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(done)), m.Id);
                 foreach (var o in finished)
-                    Toast(con, $"Mission \"{m.Title}\", objective \"{o.Title}\" completed.");
+                    Toast(con, m, o);
             }
             else
                 Complete(con, m, now);
@@ -681,7 +681,7 @@ public sealed partial class State
         foreach (var (currency, amount) in new[] { ("gm", m.Gm), ("em", m.Em) })
             if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ reward") is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
-        Toast(con, $"Mission {m.Title} completed.");
+        Toast(con, m);
         var prefs = PrefsOf(con);
         var (auto, onlyFavourite) = (Py.Truthy(prefs["auto_mission_activate"]), Py.Truthy(prefs["activate_only_favourite"]));
         if (!auto && !onlyFavourite)
@@ -690,6 +690,32 @@ public sealed partial class State
         foreach (var next in Available(MissionRows(con)).Where(n => n.Dependencies.Contains(m.Id)).ToList())
             if (!onlyFavourite || missionGroups.Any(g => favourites.Contains(g.Key) && g.Value.Contains(next.Id)))
                 Activate(con, next.Id, at);
+    }
+
+    /// <summary>The language of each account's latest launch (`POST /auth/launch`'s `lang`, <see cref="NoteLanguage"/>), as <see cref="MissionTexts.Code"/> reads it; English has no entry.</summary>
+    // ponytail: in memory, a restart forgets it (the toasts are English until the next launch, and an admin command run in its own process has none); a column of the hunt if that matters
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> launchLanguage = new();
+
+    /// <summary>The game's language of a launch (#1320): the toasts of the hunt that follows, and of the account's later ones until the next launch, speak it.</summary>
+    public void NoteLanguage(long account, string? lang)
+    {
+        if (MissionTexts.Code(lang) is { } code)
+            launchLanguage[account] = code;
+        else
+            launchLanguage.TryRemove(account, out _);
+    }
+
+    /// <summary>The language of the account's latest launch (a code of <see cref="MissionTexts.Languages"/>); null: English, or none noted.</summary>
+    public string? LaunchLanguageOf(long account) => launchLanguage.GetValueOrDefault(account);
+
+    string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
+
+    /// <summary>The toast of a mission, or of one of its objectives, in the account's launch language, the titles translated like the pages' (<see cref="MissionTexts.Text"/>).</summary>
+    void Toast(Db con, MissionDef m, Objective? o = null)
+    {
+        var lang = LanguageOf(con);
+        var title = Texts.Text(lang, $"m{m.Id}.title", m.Title);
+        Toast(con, o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title)));
     }
 
     void Toast(Db con, string text) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject

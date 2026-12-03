@@ -67,7 +67,8 @@ public sealed partial class State
                         same["amount"] = balance.DeepClone();
                     else
                         updates.Add(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
-            Toast(con, $"Community mission \"{c.Title}\" completed.");
+            var lang = LanguageOf(con);
+            Toast(con, MissionTexts.CommunityDone(lang, Texts.Text(lang, $"c{e.Name}.{c.Id}.title", c.Title)));
         }
         con.Commit();
     }

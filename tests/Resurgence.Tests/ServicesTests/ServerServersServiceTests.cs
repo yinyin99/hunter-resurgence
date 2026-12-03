@@ -4,6 +4,7 @@ using Resurgence.Services;
 
 namespace Resurgence.Tests.ServicesTests;
 
+[Collection("ProcessState")]
 public class ServerServersServiceTests
 {
     sealed class Fake(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
@@ -241,6 +242,33 @@ public class ServerServersServiceTests
         Assert.True((await servers.StartSingleAsync(2, 101, 480, 4)).Ok);
         Assert.True((await servers.StartTutorialAsync(3)).Ok);
         Assert.Equal(["reserve=2&lodge=101&time=480&loadout=4&lang=fr_FR", "tutorial=3&lang=fr_FR"], fake.Seen.Select(s => s.Body));
+    }
+
+    // #1320: with the launcher in French and no game language ever picked (a launcher.json from before #947 has none), every start sends lang=fr_FR: a hunt from a lodge and from a tent, a tutorial, hosting and joining
+    [Theory]
+    [InlineData("fr", "fr_FR")]
+    [InlineData("pt-BR", "pt_BR")]
+    [InlineData("", "fr_FR")]  // no launcher language chosen either: the Windows display language, which the test sets to French
+    public async Task EveryStartSendsTheLaunchersLanguageWhenNoGameLanguageWasPicked(string launcher, string code)
+    {
+        var (culture, ui) = (System.Globalization.CultureInfo.DefaultThreadCurrentCulture, System.Globalization.CultureInfo.DefaultThreadCurrentUICulture);
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+        try
+        {
+            var prefs = new Resurgence.Launcher.Prefs { Language = launcher };
+            Assert.Null(prefs.GameLanguage);
+            var settings = new Resurgence.Launcher.GameSettingsService(new Resurgence.Launcher.Settings("1", "no-such-client.exe", "g.cfg", "o.bin", "fake_"), prefs, Path.GetTempPath(), () => { });
+            var fake = new Fake(Answer);
+            var servers = Make(fake, new Bridge(), settings: settings);
+            Assert.True((await servers.StartSingleAsync(2, 101, 480, 4)).Ok);
+            Assert.True((await servers.StartSingleAsync(2, -501, 480, 4)).Ok);
+            Assert.True((await servers.StartTutorialAsync(3)).Ok);
+            Assert.True((await servers.CreateAsync(new("Test game", "", false, null, 4, null, null), 2, 101, 480, 0)).Ok);
+            Assert.True((await servers.JoinAsync(4000000001, 101, null, 0)).Ok);
+            Assert.Equal(5, fake.Seen.Count);
+            Assert.All(fake.Seen, s => Assert.EndsWith("&lang=" + code, s.Body));
+        }
+        finally { (System.Globalization.CultureInfo.DefaultThreadCurrentCulture, System.Globalization.CultureInfo.DefaultThreadCurrentUICulture) = (culture, ui); }
     }
 
     [Theory]

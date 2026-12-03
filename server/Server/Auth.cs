@@ -58,6 +58,18 @@ public sealed class GameTokens(Store store, string webHost)
         "en_US", "de_DE", "es_ES", "et_EE", "fr_FR", "hr_HR", "hu_HU", "nl_NL", "pl_PL", "pt_BR", "pt_PT", "ru_RU", "sv_SE", "da_DK", "cs_CZ", "nb_NO", "it_IT", "fi_FI", "tr_TR", "sl_SI", "ka_KA", "ro_RO",
     ];
 
+    /// <summary>The game's language of a language tag ("fr", "pt-BR", "de_AT"): its own code, else the first code of its language ("pt" is Brazilian, "no" and "nn" Norwegian bokmål); null when the game lacks it. As the launcher's `GameLanguages.Match`.</summary>
+    public static string? GameLanguageOf(string? tag)
+    {
+        var code = (tag ?? "").Trim().Replace('-', '_');
+        var language = code.Split('_')[0].ToLowerInvariant() is "no" or "nn" ? "nb" : code.Split('_')[0].ToLowerInvariant();
+        return GameLanguages.FirstOrDefault(c => c.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? GameLanguages.FirstOrDefault(c => c.StartsWith(language + "_", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The first language of an Accept-Language header that the game has (q values are not read: browsers list them best first), else en_US.</summary>
+    public static string FromAcceptLanguage(string? header) =>
+        (header ?? "").Split(',').Select(part => GameLanguageOf(part.Split(';')[0])).FirstOrDefault(code => code is not null) ?? "en_US";
+
     /// <summary>The `scp` claim: 4 for the game client, 1 for the launcher page and the website.</summary>
     public const int GameScope = 4, WebScope = 1;
 
@@ -580,7 +592,11 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
         var form = Py.ParseQs(Encoding.UTF8.GetString(r.Body));
         string F(string key) => form.TryGetValue(key, out var v) ? v[0] : "";
-        Reply Url(string? session = null) => Json(200, new JsonObject { ["url"] = tokens.LaunchUrl(account, session, F("lang")) });
+        Reply Url(string? session = null)
+        {
+            state.NoteLanguage(account, F("lang"));  // the toasts of this launch speak it
+            return Json(200, new JsonObject { ["url"] = tokens.LaunchUrl(account, session, F("lang")) });
+        }
         if (F("tutorial") is { Length: > 0 } tutorial)
         {
             var id = Py.IsDigit(tutorial) && long.TryParse(tutorial, out var n) ? (n == 0 ? 1 : n) : 0;  // 0 is the first tutorial, as at start_tutorial
@@ -618,7 +634,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         return error is null ? Url(joined) : Json(400, new JsonObject { ["error"] = error });
     }
 
-    /// <summary>GET / on the signup host and /launcher on the game's web host: the launcher's start page.</summary>
+    /// <summary>GET / on the signup host and /launcher on the game's web host: the launcher's start page. Its Play sends the language of the browser (<see cref="GameTokens.FromAcceptLanguage"/>) as `lang`: the page has no setting of its own.</summary>
     public Reply StartPage(Req r) =>
-        Html(200, AuthPages.Start(Account(r) is { } account ? Store.HandleOf(account) : null, discord));
+        Html(200, AuthPages.Start(Account(r) is { } account ? Store.HandleOf(account) : null, discord, GameTokens.FromAcceptLanguage(r.Header("Accept-Language"))));
 }

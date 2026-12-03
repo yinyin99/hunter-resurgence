@@ -1717,6 +1717,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikot ja sivut. Tulee voimaan pelin seuraavalla käynnistyskerralla.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Kieli seuraavalla käynnistyksellä: {0}. Joitakin pelin omia tekstejä ei ole käännetty kaikille kielille, ja ne pysyvät englanniksi.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Yksiköt</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrinen (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiaalinen (yd, lbs)</value></data>
