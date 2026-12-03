@@ -25,6 +25,7 @@ public sealed class ModalService(RunningGame? game = null)
     public void Show<T>(IDictionary<string, object?>? parameters = null, string backdrop = "page") where T : IComponent
     {
         Release();
+        game.PendingExit = null;
         (Type, Parameters, Backdrop) = (typeof(T), parameters, backdrop);
         Changed?.Invoke();
     }
@@ -32,6 +33,7 @@ public sealed class ModalService(RunningGame? game = null)
     public void Close()
     {
         Release();
+        game.PendingExit = null;
         Type = null;
         Changed?.Invoke();
     }
@@ -184,8 +186,21 @@ public sealed class ModalService(RunningGame? game = null)
         SteamNoteGone = true; // the game is gone: the start panel (the router hint, the Steam note) must not stay over the dialog or on the page
         Changed?.Invoke();
         if (gameClosedByPlayer) return;
+        ShowExit(exit, tutorial);
+    }
+
+    void ShowExit(GameExit exit, bool tutorial)
+    {
         if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else if (!tutorial) Show<GameStartedModal>();
+        else return;
+        game.PendingExit = (exit, tutorial); // after Show, which clears it: a page built again shows the dialog that was not answered
+    }
+
+    /// <summary>A page built again while the exit dialog of the last game was open (<see cref="RunningGame.PendingExit"/>) shows it again; the launcher's root component calls it once.</summary>
+    public void Reshow()
+    {
+        if (game.PendingExit is var (exit, tutorial)) ShowExit(exit, tutorial);
     }
 
     /// <summary>Yes/No dialog; true for Yes.</summary>
