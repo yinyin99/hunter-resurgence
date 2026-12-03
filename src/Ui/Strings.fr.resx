@@ -1224,16 +1224,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guides et tutoriels</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Tutoriels vidéo</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Sites communautaires locaux</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Il existe plusieurs canaux de support. Vous trouverez de nombreuses informations sur la façon de jouer, ainsi que des conseils de dépannage, sur notre wiki géré par la communauté.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Si vous ne trouvez pas de réponse à vos questions sur le wiki, vous pouvez ouvrir un ticket dans notre système de support et nous essaierons de vous aider le plus rapidement possible !</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Le serveur communautaire est tenu par des bénévoles. Il n'y a ni support officiel ni système de tickets : les joueurs et les personnes qui gèrent le serveur répondent quand ils le peuvent.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Où obtenir de l'aide</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0} : posez votre question dans #🆘-help, ou signalez un bogue par un message dans le forum #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Dans le launcher, ouvrez {0}, puis {1}. Cela crée un zip des journaux et des réglages du jeu et de quelques informations sur votre PC. Les mots de passe et les jetons sont retirés des journaux ; un fichier de plantage, si Windows en a créé un, est ajouté tel quel. Vous voyez d'abord la liste, puis vous enregistrez le zip dans Téléchargements ou vous l'envoyez au serveur communautaire, qui vous donne une référence à citer.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0} : vous pouvez aussi signaler un bogue ou une idée dans le suivi d'issues du projet. Ce n'est pas un guichet de support.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Des questions sur votre sauvegarde ou votre compte ? Demandez sur Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (aussi en {1}, {2} et {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki communautaire, en partie obsolète : {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>aussi en {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>allemand</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>français</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espagnol</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informations concernant les connexions aux parties multijoueurs</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Nouveau sur Hunter Resurgence ?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Découvrez quelques tutoriels vidéo &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Ressources communautaires et guides</value></data>
@@ -1715,6 +1717,14 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Je ne trouve pas le jeu sur Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Dans Steam, ouvrez Compte → Licences et activations de clés de produit et cherchez-y le jeu. S'il y figure, utilisez le bouton « Installer avec Steam » du launcher ou votre bibliothèque Steam. Sinon, Steam ne peut plus vous le donner.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Ouvrir vos licences Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows affiche « Windows a protégé votre ordinateur » quand j'installe le launcher</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>J'ai déjà joué : comment retrouver mon ancien profil ?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Connectez-vous avec le compte Steam avec lequel vous jouez. À la première connexion, choisissez « {0} » ; plus tard, ouvrez {2}, puis {1}, et choisissez « {3} ». Saisissez votre ancien nom de chasseur et lancez la recherche. Une réclamation rend les objets, compétences, succès, trophées, pavillons, équipements, missions et statistiques, mais pas votre portefeuille. Une réclamation par compte.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Les joueurs de plus de 500 HunterScore ont le plus de chances d'être retrouvés. Un profil sous 500 n'est probablement pas dans l'archive : vous repartez alors comme nouveau chasseur. Si vous avez encore un zip de sauvegarde fait avec l'outil de sauvegarde, envoyez-le au même endroit : un opérateur le vérifie à la main.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Les images restent vides, ou le jeu ne se connecte pas</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Chez certains fournisseurs d'accès, les réponses les plus volumineuses du serveur n'arrivent pas : le launcher affiche des cadres vides avec leur légende au lieu des images, ou le jeu reste sur un écran noir. Redémarrez d'abord le launcher. Si cela persiste, un VPN comme Cloudflare WARP a aidé des joueurs. Dites-nous ensuite sur Discord votre pays et votre fournisseur, pour que nous cherchions.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Où sont les journaux ?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Le journal du launcher est %APPDATA%\hunter-resurgence\launcher.log (collez-le dans la barre d'adresse de l'Explorateur Windows ; la partie plus ancienne est launcher.1.log). Les journaux du jeu sont dans le dossier du jeu : ouvrez {1}, puis {0}. Les deux sont dans le rapport de problème.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Recruter des amis</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Votre code de parrainage</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Copier</value></data>
