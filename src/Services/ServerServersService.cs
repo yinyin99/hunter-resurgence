@@ -154,6 +154,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
     {
         List<(string, string)> form = [("mp", "join"), ("network_id", $"{server}"), Start(marker), ("loadout", $"{loadout}")];
         if (marker < 0) form.Add(("host_tent", "1"));
+        if (bridge.JoinsLodges) form.Add(("lodge_join", "1"));  // this PC's game loads a lodge the host allows: the door page then shows this player the other players' lodges
         if (password is { Length: > 0 }) form.Add(("password", password));
         return LaunchAsync([.. form]);
     }

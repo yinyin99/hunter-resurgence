@@ -22,6 +22,7 @@ public class ServerServersServiceTests
     {
         public List<string> Started { get; } = [];
         public bool IsSteam => false;
+        public bool JoinsLodges { get; set; }
         public bool WaitingForSteam => false;
         public void StartWithoutSteam() { }
         public event Action? StartStateChanged { add { } remove { } }
@@ -155,6 +156,18 @@ public class ServerServersServiceTests
         Assert.Empty(signedOut.Seen);
         Assert.Equal("Launch.Failed", (await Make(new Fake(_ => Json(HttpStatusCode.InternalServerError, "{}")), new Bridge()).JoinMarkersAsync(game, 2, null)).Error);
         Assert.Equal("Launch.Failed", (await Make(new Fake(_ => Json(HttpStatusCode.NotFound, """{"status": "gone"}""")), new Bridge()).JoinMarkersAsync(game, 2, null)).Error);
+    }
+
+    [Fact]
+    public async Task AJoinSaysItsLauncherLoadsLodgesOnlyWhenItDoes()  // #1311
+    {
+        var fake = new Fake(Answer);
+        var bridge = new Bridge { JoinsLodges = true };
+        var service = Make(fake, bridge);
+        Assert.True((await service.JoinAsync(4000000002, 101, "letmein", 4)).Ok);
+        bridge.JoinsLodges = false;
+        Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
+        Assert.Equal(["mp=join&network_id=4000000002&lodge=101&loadout=4&lodge_join=1&password=letmein&lang=en_US", "mp=join&network_id=4000000002&lodge=101&loadout=4&lang=en_US"], fake.Seen.Select(s => s.Body));
     }
 
     [Theory]

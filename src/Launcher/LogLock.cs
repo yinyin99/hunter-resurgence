@@ -376,6 +376,76 @@ public sealed record DogAnswer(string ExeSha256, uint Site, uint Target, (uint A
 }
 
 /// <summary>
+/// In a multiplayer game a joining player who clicks a lodge on the lodge door's page sends the host a request, and the host answers with whether the lodge has room, the place in it and the shared base position (#1311). The game's handler
+/// of that answer sets the base position and stops: the step that tells the page's side to load the lodge is missing, so the guest's click does nothing (the game before the update of late October had it), and each click leaves the host
+/// counting one more player in that lodge who never enters or leaves. At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the one jump that ends the handler's body at a 33-byte
+/// routine in a page of the game's memory: it queues the lodge load with the answer's owner, lodge, place and permission, through the game's own queue routine as the host's own click does, then jumps to where the handler ended. A refusal
+/// (permission 0) queues the load with "no", which the game answers with the page's "overcrowded" text. The host's game never runs the handler's body, so it is unchanged. Every value is checked before anything is written; on any other exe or any other value
+/// nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the jump that ends the handler's body: only its 4-byte displacement is changed.</param>
+/// <param name="Back">Offset where that jump goes (the end of the handler), where the routine jumps back to.</param>
+/// <param name="Instance">Offset of the game's function that returns its page command queue (no arguments, the queue in <c>eax</c>).</param>
+/// <param name="Push">Offset of the game's function that queues a lodge load (the queue in <c>esi</c>, the owner, the lodge, the place and the permission on the stack, which it removes).</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first ends with the jump after the instructions around it, the others are the starts of the two functions,
+/// the place where the permission is read as one byte, and the end of the queue routine with the stack bytes it removes.</param>
+public sealed record LodgeJoin(string ExeSha256, uint Site, uint Back, uint Instance, uint Push, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeJoin Known = new(LogLock.Known.ExeSha256, Site: 1345943, Back: 1347657, Instance: 375120, Push: 376848, Checks: [
+        // the call of the lodge manager's getter, the base position's address into edx, the manager into ecx, the call that sets the base position, and the jump that ends the handler's body (the site)
+        (1345928, "E8 93 52 F3 FF 8D 55 20 8B C8 E8 B9 C1 F0 FF E9 AD 06 00 00"),
+        // the function that returns the queue
+        (375120, "B8 01 00 00 00 84 05"),
+        // the queue routine: its frame start, and (after one address that is relocated) the exception frame setup and 256 bytes of locals
+        (376848, "6A FF 68"),
+        (376855, "64 A1 00 00 00 00 50 81 EC 00 01 00 00"),
+        // the routine reads its fourth argument, the permission, as one byte
+        (376917, "80 BC 24 24 01 00 00 00"),
+        // and returns removing its four arguments
+        (377164, "C2 10 00"),
+    ]);
+
+    /// <summary>The routine's size.</summary>
+    public const int Size = 33;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>: push esi; push the answer's permission (a byte), place, lodge and owner; call the function that returns the queue;
+    /// mov esi, eax; call the queue routine; pop esi; jmp the end of the handler.</summary>
+    public byte[] Code(uint image, uint page) =>
+    [
+        .. H("56 0FB6451C 50 FF7518 FF7514 FF7510 E8"), .. D(unchecked(image + Instance - (page + 20))),
+        .. H("8BF0 E8"), .. D(unchecked(image + Push - (page + 27))),
+        .. H("5E E9"), .. D(unchecked(image + Back - (page + 33))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the jump at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // only the jump's 4-byte displacement changes, after the opcode: until this write lands no code points at the routine
+        return game.Write(image + Site + 1, D(unchecked(page - (image + Site + 5)))) ? null : "the jump could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's lodge join patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's lodge join patch is applied");
+    }
+}
+
+/// <summary>
 /// In a multiplayer game only the host decides that an animal dies, and each animal is simulated by one game, its owner: a guest owns an animal it shot, or one the host hands it because the host is far away.
 /// When the host's game killed an animal a guest's game owned, the guest's game ignored the host's death message (it handles that message only for animals it does not own): the animal stayed alive on the guest's screen,
 /// and the guest's updates of it turned the host's dead copy back to alive. At each start of the known exe (the one of <see cref="LogLock.Known"/>) with the Game settings' box ticked (<see cref="Prefs.RemoteKill"/>, off by default

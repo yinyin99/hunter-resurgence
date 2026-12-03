@@ -26,6 +26,7 @@ public sealed class Games
         public bool Positioned;  // the host's heartbeat has given X, Y and Z
         public double? Seen;  // the last heartbeat
         public long? HostTent;  // a joiner who starts at a tent of the host: its guid (in the host's items)
+        public bool LodgeJoin;  // a joiner whose launcher says (`lodge_join` 1) that his game loads a lodge the host allows (#1311), so the door page offers him other players' lodges
         public Member Copy() => (Member)MemberwiseClone();
     }
 
@@ -170,7 +171,7 @@ public sealed class Games
         ["public"] = g.Public, ["free"] = g.Free, ["hs_min"] = g.HsMin, ["hs_max"] = g.HsMax, ["max"] = g.Max, ["start"] = g.Start,
         ["members"] = new JsonArray([.. g.Members.Select(m => (JsonNode?)new JsonObject
         {
-            ["account"] = m.Account, ["session"] = m.Session, ["joined"] = m.Joined, ["ip"] = m.Ip, ["port"] = m.Port, ["guid"] = m.Guid, ["color"] = m.Color, ["host_tent"] = m.HostTent,
+            ["account"] = m.Account, ["session"] = m.Session, ["joined"] = m.Joined, ["ip"] = m.Ip, ["port"] = m.Port, ["guid"] = m.Guid, ["color"] = m.Color, ["host_tent"] = m.HostTent, ["lodge_join"] = m.LodgeJoin,
         })]),
     };
 
@@ -181,7 +182,7 @@ public sealed class Games
         Time = (string)j["time"]!, Language = (string)j["language"]!, Public = (bool)j["public"]!, Free = (bool)j["free"]!, HsMin = (long?)j["hs_min"], HsMax = (long?)j["hs_max"],
         Max = (int)j["max"]!, Start = (double)j["start"]!,
         Members = [.. j["members"]!.AsArray().Select(m => new Member((long)m!["account"]!, (string)m["session"]!, (double)m["joined"]!)
-            { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"] })],
+            { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"], LodgeJoin = (bool?)m["lodge_join"] ?? false })],
     };
 
     /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
@@ -245,6 +246,16 @@ public sealed class Games
         }
     }
 
+    /// <summary>Whether the account is a joiner of a session at `now` whose launcher said at the join that his game loads a lodge the host allows (`lodge_join` 1, #1311): silent members and sessions are dropped first.</summary>
+    public bool LodgeJoinOf(double now, long account)
+    {
+        lock (gate)
+        {
+            Prune(now);
+            return Of(account)?.Members.Find(m => m.Account == account)?.LodgeJoin == true;
+        }
+    }
+
     void LeaveLocked(double now, long account)
     {
         if (Of(account) is not { } g) return;
@@ -304,10 +315,10 @@ public sealed class Games
     }
 
     /// <summary>Add the player to session `id`, or say why not: `gone` (no such session), `own_game`, `banned`, `not_allowed` (`friends` or `hunterscore` of <see cref="Why"/>), `host_not_ready` (`starting` or `punch`), `host_network` (`network`), `password`, `full`, `bad_start`
-    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, kept with the player for its connect.
+    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, `lodgeJoin` that his launcher loads a lodge the host allows (#1311), both kept with the player for its connect.
     /// `session` makes the player's session token once it is let in.</summary>
     public (Game? Game, string? Error, string? Session) Join(double now, long id, long account, string password, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, Func<string> session,
-                                                             long? hostTent = null, bool startOk = true)
+                                                             long? hostTent = null, bool startOk = true, bool lodgeJoin = false)
     {
         lock (gate)
         {
@@ -318,7 +329,7 @@ public sealed class Games
             if (!startOk) return (null, "bad_start", null);
             LeaveLocked(now, account);
             var token = session();
-            g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent });
+            g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent, LodgeJoin = lodgeJoin });
             Save();
             return (g.Copy(), null, token);
         }
@@ -429,7 +440,7 @@ public sealed partial class State
             startOk = TentAt(con, guid, peek.Reserve);
         }
         var (joined, error, session) = games.Join(Clock(), id, account, Form1(form, "password"), score,
-            friends.Contains, bannedBy.Contains, () => Store.CreateToken(account, Lifetimes.Session), hostTent, startOk);  // ponytail: the token is written under the lock; make it after the checks if joins ever queue
+            friends.Contains, bannedBy.Contains, () => Store.CreateToken(account, Lifetimes.Session), hostTent, startOk, Form1(form, "lodge_join") == "1");  // ponytail: the token is written under the lock; make it after the checks if joins ever queue
         if (joined is null) return (error, null);
         form["reserve"] = [joined.Reserve.ToString()];
         if (Form1(form, "time") == "") form["time"] = [joined.Time];

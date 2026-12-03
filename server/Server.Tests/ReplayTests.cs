@@ -308,7 +308,8 @@ public class ReplayTests : IAsyncLifetime
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "renderLodge:function"));  // the method sits before the page's own, which stays
         Assert.Contains("return i=o(t.currentTarget).closest(\"[data-owner]\").data(\"owner\")||e.v,console.log(\"lodge=\"", text);  // a click names its list's owner, else the player's own
         Assert.Contains("/game/user/\"+u.id+\"/lodges", text);
-        Assert.Contains(ProtocolLiterals.PageBridge + ".isHost()", text);  // a joining player's game does not load a lodge: no tabs for him
+        Assert.Contains(ProtocolLiterals.PageBridge + ".isHost()", text);  // the host and single player get the tabs at once
+        Assert.Contains("\"/game/user/lodge_join\"", text);  // a joining player only when the server says his launcher patches his game
         // a script the rewrite already changed, and one missing any one of its three places, are served as they are (all or none)
         Assert.Equal(text, await Served(text));
         foreach (var missing in new[] { loaded, render, open })

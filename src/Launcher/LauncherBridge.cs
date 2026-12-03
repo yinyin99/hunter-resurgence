@@ -80,6 +80,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings";
 
     public bool IsSteam => rest.IsSteam;
+    public bool JoinsLodges => install() is { } g && LogLock.Sha256(g.ClientExe) == LodgeJoin.Known.ExeSha256;
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;
     public bool SteamInstalled => steam.Installed();
     public void DetectGame() => detectGame?.Invoke();

@@ -477,7 +477,7 @@ public static class Replay
         static readonly string OthersTabs = """
             hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0;self.$(".hr-others").remove();
             function type(l){var k=l.lodge_engine_id;return types[k]||(types[k]=r.v1("GET","/gameengine/trophylodge/lodge/"+k,null,hd).then(function(a){return r.contentPath+"/lodge/lodges/"+a.image_url}))}
-            Promise.resolve(§.isHost()).then(function(host){if(!host)return;
+            Promise.resolve(§.isHost()).then(function(host){return host||r.v1("GET","/game/user/lodge_join",null,hd).then(function(a){return!!a&&a.lodge_join===!0},function(){return!1})}).then(function(ok){if(!ok)return;
             return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
             var me=String(x[0]),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
             [d("hr_players_lodges"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
@@ -501,7 +501,7 @@ public static class Replay
         /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
         /// (and in single player), a bar of tabs is added above the list: My lodges, Players Lodges (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
         /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
-        /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
+        /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game loads a lodge only with the launcher's patch (`lodge_join` of his join, answered by `GET /v1/game/user/lodge_join`), so he gets the tabs only when the server says so. Three exact replacements,
         /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
         public static readonly (string From, string To)[] LodgeTabs =
             [("this.$(\".lodge-select__loading\").remove(),e.n=6;break;", "this.$(\".lodge-select__loading\").remove(),this.hrOthers(i),e.n=6;break;"),

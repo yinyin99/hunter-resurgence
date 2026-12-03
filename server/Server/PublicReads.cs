@@ -145,6 +145,9 @@ public sealed partial class State
     /// <summary>Are the two accounts in the same open multiplayer session (a player met in a hunt can be asked to be friends).</summary>
     bool InSessionWith(long a, long b) => games.Together(Clock(), a, b);
 
+    /// <summary>Whether the account joined a multiplayer game with a launcher that loads a lodge the host allows (`lodge_join` of the join, #1311): the door page then shows him other players' lodges.</summary>
+    public bool LodgeJoinOf(long account) => games.LodgeJoinOf(Clock(), account);
+
     /// <summary>User/friendslist of `user_id` for the caller's own account only (a player sees only his own friends): `{total, friends}`, one page by `offset` and `limit` (1 to 50;
     /// missing, empty or below 1: every friend). Another player's `user_id`: the empty list. No `user_id`: `{"errorCode": 400}`; an empty or non-positive one: `null`;
     /// a non-numeric value: the handler error.</summary>

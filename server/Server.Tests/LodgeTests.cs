@@ -299,6 +299,39 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestOnlyAJoinerWhoseLauncherSaysSoIsToldHisGameLoadsALodge()  // #1311: the door page shows a joining player the tabs only then
+    {
+        Pair();
+        var (host, guest, stranger) = (state.Store.CreateToken(HOSTP), state.Store.CreateToken(GUESTP), state.Store.CreateToken(STRANGER));
+        async Task<bool> Told(string token) => (bool)JsonNode.Parse((await Call("GET", Web, "/v1/game/user/lodge_join", token)).Body)!["lodge_join"]!;
+        void Join(string extra)
+        {
+            var id = (long)Reply(state.NetworkListReply())[0]!["id"]!;
+            Assert.Null(state.JoinGame(GUESTP, Encoding.UTF8.GetBytes($"{Camp}&network_id={id}&loadout_id=0{extra}")).Error);
+        }
+        state.HostGame(HOSTP, "host-session", Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));
+        state.HeartbeatReply(HOSTP, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        Assert.False(await Told(guest));  // in no game yet
+
+        Join("");  // a launcher that did not say so (the older launcher, another game build)
+        Assert.False(await Told(guest));
+        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));  // out again
+        Join("&lodge_join=0");
+        Assert.False(await Told(guest));  // only 1 counts
+        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));
+        Join("&lodge_join=1");
+        Assert.True(await Told(guest));
+        Assert.False(await Told(host));  // the host's game loads lodges on its own
+        Assert.False(await Told(stranger));  // a player of no game
+        Assert.Equal(JsonNode.Parse("""{"errorCode": 5}""")!["errorCode"]!.GetValue<int>(), (int)JsonNode.Parse((await Call("GET", Web, "/v1/game/user/lodge_join", null)).Body)!["errorCode"]!);  // no token: the expired-token reply
+
+        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));  // a hunt of his own: no longer in the game
+        Assert.False(await Told(guest));
+        Join("");  // a new join starts from what its launcher says, never from the last one
+        Assert.False(await Told(guest));
+    }
+
+    [Fact]
     public async Task TestTheDoorPagesFriendsTabReadsAFriendsUnlockedLodgesOutsideAnyGame()  // #1311: Me/friends names the friend, his lodges answer the friend alone (no game, no board)
     {
         Pair();

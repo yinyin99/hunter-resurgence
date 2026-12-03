@@ -506,6 +506,13 @@ public static class GameApi
                                 + "The served in-game page asks it to enable its Taxidermize button. Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply "
                                 + "(HTTP 200 `{\"errorCode\": 5}`), which the page takes as yes.")
                .Produces(200, contentType: "application/json");
+            // whether the player's game loads a lodge of another player's (#1311): the door page shows a joining player the tabs only when his launcher said so at the join (the served client.js, Replay.TimerFix)
+            api.MapGet("/v1/game/user/lodge_join", Handle(game, r =>
+                r.Method != "GET" ? null : Own(game, r, a => new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["lodge_join"] = s.LodgeJoinOf(a) }), "state"))))
+               .WithName("LodgeJoin").WithSummary("Whether the player's game loads a lodge of another player")
+               .WithDescription("`{lodge_join}`: true for a player who joined a multiplayer game with a launcher that patches his game to load the lodge the host allows (the join's `lodge_join` 1), while he is in it; false for everyone else (the host included). "
+                                + "Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply (HTTP 200 `{\"errorCode\": 5}`).")
+               .Produces(200, contentType: "application/json");
             // CORS preflights and any other method: the same handler (OPTIONS answers for a stored harvest)
             foreach (var pattern in new[] { "/game/user/harvest/{id}", "/game/user/harvest/{id}/taxidermize" })
                 apiv2.Map(pattern, harvest).WithOrder(1).ExcludeFromDescription();
