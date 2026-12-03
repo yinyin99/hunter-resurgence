@@ -67,4 +67,35 @@ public class BackupCommandTests : IDisposable
         DbBackup.Run(data, bak, 2);
         Assert.Equal([$"state-20200102.db", $"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName).Order());
     }
+
+    [Fact]
+    public void AnOperatorsCopyWithAnEightCharacterTagIsNeitherCountedNorDeleted()
+    {
+        Directory.CreateDirectory(bak);
+        foreach (var f in new[] { "state-20200101.db", "state-20200102.db", "state-abcdefgh.db" })
+            File.WriteAllText(Path.Combine(bak, f), "old");
+        DbBackup.Run(data, bak, 2);
+        Assert.Equal(["state-20200102.db", $"state-{Today}.db", "state-abcdefgh.db"], Directory.GetFiles(bak).Select(Path.GetFileName).Order());
+    }
+
+    [Fact]
+    public void ASecondRunWhileOneIsRunningFailsAndLeavesTheFolderAlone()
+    {
+        Directory.CreateDirectory(bak);
+        using (new FileStream(Path.Combine(bak, "backup.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.ThrowsAny<IOException>(() => DbBackup.Run(data, bak, 7));
+            Assert.Equal(["backup.lock"], Directory.GetFiles(bak).Select(Path.GetFileName));
+        }
+        DbBackup.Run(data, bak, 7);  // the lock is free again
+        Assert.Equal([$"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public void AFailedRunRemovesItsOwnPart()
+    {
+        Directory.CreateDirectory(Path.Combine(bak, $"state-{Today}.db"));  // the rename onto the day's copy fails
+        Assert.ThrowsAny<Exception>(() => DbBackup.Run(data, bak, 7));
+        Assert.Empty(Directory.GetFiles(bak));
+    }
 }
