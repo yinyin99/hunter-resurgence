@@ -504,7 +504,7 @@ public static class GameApi
             // CORS preflights and any other method: the same handler (OPTIONS answers for a stored harvest)
             foreach (var pattern in new[] { "/game/user/harvest/{id}", "/game/user/harvest/{id}/taxidermize" })
                 apiv2.Map(pattern, harvest).WithOrder(1).ExcludeFromDescription();
-            // the account's trophies and the lodges of a player the caller may see (community server only); a locked lodge is sent too: the game hides it
+            // the account's trophies and the lodges of a player the caller may see or plays with (community server only); a lodge of another player is sent unless it is locked
             var restored = Handle(game, r =>
             {
                 var (lodges, own, trophies) = (Lodges.Match(r.Path), OwnLodges.IsMatch(r.Path), TrophyList.IsMatch(r.Path));
@@ -513,11 +513,14 @@ public static class GameApi
                 if (s.Authenticate(r.Tokens()) is not { } a)
                     return Denied(game, r);
                 long? owner = own ? a : !lodges.Success ? null : s.IsUser(a, lodges.Groups[1].Value) ? a
-                    : long.TryParse(lodges.Groups[1].Value, out var userId) ? s.SeenAccount(a, userId) : null;  // the player's own lodges, else those of a player he may see
+                    : long.TryParse(lodges.Groups[1].Value, out var userId) ? s.LodgeOwner(a, userId) : null;  // the player's own lodges, else those of a player he may see or is in a game with
+                var hidden = false;  // another player's locked lodge
                 var (body, type) = trophies ? (s.TrophiesReply(a), "application/json")  // ponytail: the trophy list's own media type is not known
                     : owner is not { } o ? (null, "")
-                    : own || !lodges.Groups[2].Success ? (s.LodgesReply(o), "application/vnd.game.user.trophy_lodge.lodge+json; type=collection")
-                    : (long.TryParse(lodges.Groups[2].Value, out var lodge) ? s.LodgeReply(o, lodge) : null, "application/vnd.game.user.trophy_lodge.lodge+json");
+                    : own || !lodges.Groups[2].Success ? (s.LodgesReply(o, o != a), "application/vnd.game.user.trophy_lodge.lodge+json; type=collection")
+                    : (long.TryParse(lodges.Groups[2].Value, out var lodge) ? s.LodgeReply(o, lodge, o != a, out hidden) : null, "application/vnd.game.user.trophy_lodge.lodge+json");
+                if (hidden)  // not found, on both routes (the replay's reply to a null is a 200 `null` under /v1)
+                    return new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
                 return Has(body) ? new(200, [("Content-Type", type), .. Cors(r.Header)], body!, "state") : null;
             });
             // the lodge pages' catalogue (the same for everyone, so no token and no player state needed): from the facts file
@@ -539,11 +542,11 @@ public static class GameApi
             api.MapGet("/v1/game/user/trophies", restored).ExcludeFromDescription();
             apiv2.MapGet("/game/user/{id}/lodges", restored).WithName("Lodges").WithSummary("The lodges of a player, with their slots' trophies")
                  .WithDescription("The lodge rows of a restore, as edited since; each animal slot with a `trophy_id` also has its `trophy_details` (the trophy's row of "
-                                  + "`/game/user/trophies`). A `trophy_id` the game cannot read (not an integer up to 4294967295) is sent as `null`, an empty slot. `locked` is kept: the game hides those lodges from other players. Needs a player's token: his own, or a player he may see (his friends, whoever a board shows him); "
-                                  + "anyone else, an unknown or banned user id gets the empty reply. Also at `/v1/game/user/<id>/lodges` (the current build).")
+                                  + "`/game/user/trophies`). A `trophy_id` the game cannot read (not an integer up to 4294967295) is sent as `null`, an empty slot. Needs a player's token: his own, or a player he may see (his friends, whoever a board shows him) "
+                                  + "or is in a multiplayer game with while both are in it; the lodges of another player are sent without his locked ones. Anyone else, an unknown or banned user id gets the empty reply. Also at `/v1/game/user/<id>/lodges` (the current build).")
                  .PathParams(("id", "user id")).Produces(200, contentType: "application/vnd.game.user.trophy_lodge.lodge+json; type=collection");
             apiv2.MapGet("/game/user/{id}/lodges/{lodge}", restored).WithName("Lodge").WithSummary("One lodge of a player")
-                 .WithDescription("As Lodges; 404 for a lodge the account has not. Also at `/v1/game/user/<id>/lodges/<lodge>` (the current build).")
+                 .WithDescription("As Lodges; 404 for a lodge the account has not, and for a locked lodge of another player. Also at `/v1/game/user/<id>/lodges/<lodge>` (the current build).")
                  .PathParams(("id", "user id"), ("lodge", "lodge id")).Produces(200, contentType: "application/vnd.game.user.trophy_lodge.lodge+json");
             api.MapGet("/v1/game/user/{id}/lodges", restored).ExcludeFromDescription();  // the current build's paths of the same pages
             api.MapGet("/v1/game/user/{id}/lodges/{lodge}", restored).ExcludeFromDescription();

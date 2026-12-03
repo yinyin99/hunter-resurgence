@@ -38,6 +38,11 @@ public sealed partial class State
         return ReadAllowed(caller) && other is { } o && CanSee(caller, o) ? o : null;
     }
 
+    /// <summary>The account whose lodges <paramref name="caller"/> reads (`/game/user/&lt;id&gt;/lodges[/&lt;lodge&gt;]`, #1299): a player of his own multiplayer session (the selection page's second list: the game's player list
+    /// names the players of the game, and the page asks each one's lodges), while both are in it, else <see cref="SeenAccount"/>. Only the lodge reads take it: every other per-player read keeps <see cref="SeenAccount"/>.</summary>
+    public long? LodgeOwner(long caller, long userId) =>
+        PublicAccount(userId) is { } other && other != caller && InSessionWith(caller, other) ? other : SeenAccount(caller, userId);
+
     /// <summary>Public_user/getByHostname of an account: who it is (`membership` as its connect `account` has it, the type and
     /// title as its Me/me does), its hunterscore and rank, `online` while a hunt of it is open and alive (shown to the account itself and its friends only:
     /// <paramref name="viewer"/>; false for anyone else), and the distance and duration of its statistics (restored base plus the server hunts, the open one so far).</summary>
@@ -138,7 +143,7 @@ public sealed partial class State
     }
 
     /// <summary>Are the two accounts in the same open multiplayer session (a player met in a hunt can be asked to be friends).</summary>
-    bool InSessionWith(long a, long b) => games.SnapshotOf(a) is { } g && g.Members.Any(m => m.Account == b);
+    bool InSessionWith(long a, long b) => games.Together(Clock(), a, b);
 
     /// <summary>User/friendslist of `user_id` for the caller's own account only (a player sees only his own friends): `{total, friends}`, one page by `offset` and `limit` (1 to 50;
     /// missing, empty or below 1: every friend). Another player's `user_id`: the empty list. No `user_id`: `{"errorCode": 400}`; an empty or non-positive one: `null`;
