@@ -195,12 +195,22 @@ public class LaunchCatalogueTests : StateTestBase
     {
         string Me() => (string)state.MeReply(ME, new JsonObject())!["locale"]!;
         string Info() => (string)JsonNode.Parse(state.ConnectReply(ME))!["account_info"]!["locale"]!;
-        Assert.Equal(200, (await Launch(null, prepare: () => Assert.Null(state.LaunchLanguageOf(ME)))).Status);  // none noted: the profile's own, as before
-        Assert.NotEqual("fr_FR", Me());
+        Assert.Equal(200, (await Launch(null, prepare: () => Assert.Null(state.LaunchLanguageOf(ME)))).Status);  // none noted before it: the profile's own, which an account of this test has empty
+        var own = ("", "");
         Assert.Equal(200, (await Launch("reserve=1&lodge=11&lang=fr_FR")).Status);
         Assert.Equal(("fr_FR", "fr_FR"), (Me(), Info()));
         Assert.Equal(200, (await Launch("reserve=1&lodge=11")).Status);  // a start with no language is an English game
         Assert.Equal(("en_US", "en_US"), (Me(), Info()));
+        // a language the game has but the in-game page has no text file for keeps the profile's own (and the toasts, English)
+        foreach (var form in new[] { "lang=et_EE", "lang=hr_HR", "lang=ka_KA" })
+        {
+            Assert.Equal(200, (await Launch("reserve=1&lodge=11&" + form)).Status);
+            Assert.Equal(form[5..], state.LaunchLanguageOf(ME));
+            Assert.Null(state.PageLanguageOf(ME));
+            Assert.Equal(own, (Me(), Info()));
+        }
+        Assert.Equal(["en_US", "cs_CZ", "pt_PT"], new[] { "en_US", "cs_CZ", "pt_PT" }.Where(GameTokens.PageLanguages.Contains));
+        Assert.Equal(19, GameTokens.PageLanguages.Length);
     }
 
     [Fact]

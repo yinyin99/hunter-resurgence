@@ -58,6 +58,9 @@ public sealed class GameTokens(Store store, string webHost)
         "en_US", "de_DE", "es_ES", "et_EE", "fr_FR", "hr_HR", "hu_HU", "nl_NL", "pl_PL", "pt_BR", "pt_PT", "ru_RU", "sv_SE", "da_DK", "cs_CZ", "nb_NO", "it_IT", "fi_FI", "tr_TR", "sl_SI", "ka_KA", "ro_RO",
     ];
 
+    /// <summary>The languages the in-game page has text files for (the mirror's `locale/<code>.js`: the launcher's 19), a subset of <see cref="GameLanguages"/>: Estonian, Croatian and Georgian have none. `Me/me` and the connect only name one of these as the player's language (#1320).</summary>
+    public static readonly string[] PageLanguages = [.. GameLanguages.Where(c => c is not ("et_EE" or "hr_HR" or "ka_KA"))];
+
     /// <summary>The game's language of a language tag ("fr", "pt-BR", "de_AT"): its own code, else the first code of its language ("pt" is Brazilian, "no" and "nn" Norwegian bokmål); null when the game lacks it. As the launcher's `GameLanguages.Match`.</summary>
     public static string? GameLanguageOf(string? tag)
     {

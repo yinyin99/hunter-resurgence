@@ -702,6 +702,9 @@ public sealed partial class State
     /// <summary>The game's language of the account's latest launch; null: none noted since the server started.</summary>
     public string? LaunchLanguageOf(long account) => launchLanguage.GetValueOrDefault(account);
 
+    /// <summary>The game's language of the latest launch when the in-game page has texts for it (<see cref="GameTokens.PageLanguages"/>), else null: the profile's own stays (a page asked for a language it has no file for keeps the texts it has).</summary>
+    public string? PageLanguageOf(long account) => LaunchLanguageOf(account) is { } code && GameTokens.PageLanguages.Contains(code) ? code : null;
+
     string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
 
     /// <summary>The toast of a mission, or of one of its objectives, in the account's launch language, the titles translated like the pages' (<see cref="MissionTexts.Text"/>).</summary>

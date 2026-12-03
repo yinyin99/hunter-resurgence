@@ -251,19 +251,92 @@ public class ReplayTests : IAsyncLifetime
         Assert.Contains("client.js?t=page9", page);
     }
 
-    // #1320: the in-game page took its texts' language from its own storage and the browser, never from the game: its head now writes the game's language (getLocale) into that storage, and the loader waits for it
+    // #1320: the in-game page's texts follow its local storage's `locale` (its configuration is replaced by the page's own script), never the game's language: the served head writes the game's language there, and the loader holds the page's scripts for it
     [Fact]
     public async Task TestTheInGamePageStoresTheGamesLanguageBeforeItsScriptsLoad()
+    {
+        var page = await ServedInGamePage();
+        Assert.True(page.IndexOf("window.hrReady=", StringComparison.Ordinal) < page.IndexOf("</head>", StringComparison.Ordinal));
+        Assert.Contains("Promise.resolve(window.hrReady)", page);  // the scripts wait for it (FirstLoad)
+        Assert.Contains("data-hr-src=\"/static/app/9.9.9/client.js", page);
+    }
+
+    async Task<string> ServedInGamePage()
     {
         var f = Path.Combine(mirror, "game_web.test", "client/index.html");
         Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         File.WriteAllText(f, "<html><head><title>x</title></head><body><script src=\"/static/app/9.9.9/client.js?t=v1\"></script></body></html>");
-        var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
-        Assert.Contains("window.hunter.getLocale()", page);
-        Assert.Contains("localStorage.setItem(\"jStorage\"", page);
-        Assert.True(page.IndexOf("window.hrReady=", StringComparison.Ordinal) < page.IndexOf("</head>", StringComparison.Ordinal));
-        Assert.Contains("Promise.resolve(window.hrReady)", page);  // the scripts wait for it (FirstLoad)
-        Assert.Contains("data-hr-src=\"/static/app/9.9.9/client.js", page);
+        return Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
+    }
+
+    /// <summary>Runs the served head script in node with a stub `window`, `localStorage` and the game's `getLocale` (<paramref name="getLocale"/>: JS source of its body, null: no `window.hunter`), and returns what it left: `{stored, ready, ms}`.</summary>
+    async Task<System.Text.Json.Nodes.JsonObject> RunSeed(string? getLocale, string stored = "{\"token\":\"t\"}", bool storageThrows = false)
+    {
+        var page = await ServedInGamePage();
+        var head = page[..page.IndexOf("</head>", StringComparison.Ordinal)];
+        var from = head.LastIndexOf("<script>", head.IndexOf("window.hrReady=", StringComparison.Ordinal), StringComparison.Ordinal) + "<script>".Length;
+        var script = head[from..head.IndexOf("</script>", from, StringComparison.Ordinal)];
+        var js = "var store={jStorage:" + System.Text.Json.JsonSerializer.Serialize(stored) + "};var window=globalThis;"
+            + "var localStorage={getItem:function(k){return store[k]===undefined?null:store[k]},setItem:function(k,v){if(" + (storageThrows ? "true" : "false") + ")throw new Error('full');store[k]=v}};"
+            + (getLocale is null ? "" : "window.hunter={getLocale:function(){" + getLocale + "}};")
+            + script + ";var t0=Date.now();window.hrReady.then(function(){var o=JSON.parse(store.jStorage);console.log(JSON.stringify({stored:o,ready:true,ms:Date.now()-t0}))});"
+            + "setTimeout(function(){console.log(JSON.stringify({late:store.jStorage}))},2600);";
+        var tmp = Path.Combine(Path.GetTempPath(), "seed-" + Guid.NewGuid().ToString("N") + ".js");
+        File.WriteAllText(tmp, js);
+        try
+        {
+            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("node", $"\"{tmp}\"") { RedirectStandardOutput = true, RedirectStandardError = true })!;
+            var lines = (await p.StandardOutput.ReadToEndAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            await p.WaitForExitAsync();
+            Assert.Equal(0, p.ExitCode);
+            var result = System.Text.Json.Nodes.JsonNode.Parse(lines[0])!.AsObject();
+            result["late"] = System.Text.Json.Nodes.JsonNode.Parse(lines[1])!["late"]!.GetValue<string>();
+            return result;
+        }
+        finally { File.Delete(tmp); }
+    }
+
+    static bool HasNode()
+    {
+        try { using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("node", "-v") { RedirectStandardOutput = true })!; p.WaitForExit(); return p.ExitCode == 0; }
+        catch (System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    [Theory]
+    [InlineData("return 'fr_FR'", "fr_FR")]                                  // at once
+    [InlineData("return Promise.resolve('pt_BR')", "pt_BR")]                 // a promise, as the current build answers
+    [InlineData("return 'et_EE'", null)]                                     // the game has it, the page has no text file for it
+    [InlineData("return 'fr_fr/../x'", null)]                                // never a path into the page's script address
+    [InlineData("return 42", null)]
+    [InlineData("return ''", null)]
+    [InlineData("throw new Error('no')", null)]
+    [InlineData("return Promise.reject(new Error('no'))", null)]
+    public async Task TestTheHeadScriptStoresOnlyALanguageThePageHasAndKeepsTheRestOfTheStorage(string getLocale, string? stored)
+    {
+        Assert.SkipUnless(HasNode(), "node is not installed");
+        var r = await RunSeed(getLocale);
+        Assert.True(r["ms"]!.GetValue<double>() < 1500, "the scripts are not held for a failing or answered getLocale");
+        Assert.Equal(stored, (string?)r["stored"]!["locale"]);
+        Assert.Equal("t", (string)r["stored"]!["token"]!);  // what the page stored stays
+    }
+
+    [Fact]
+    public async Task TestTheHeadScriptSurvivesNoGameObjectACorruptStorageAndAStorageThatThrows()
+    {
+        Assert.SkipUnless(HasNode(), "node is not installed");
+        Assert.Null((string?)(await RunSeed(null))["stored"]!["locale"]);
+        Assert.Equal("de_DE", (string)(await RunSeed("return 'de_DE'", stored: "{not json"))["stored"]!["locale"]!);  // a corrupt storage is replaced
+        Assert.True((await RunSeed("return 'de_DE'", storageThrows: true))["ready"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task TestAGetLocaleThatNeverAnswersHoldsTheScriptsForTwoSecondsAndAnAnswerAfterThatWritesNothing()
+    {
+        Assert.SkipUnless(HasNode(), "node is not installed");
+        var r = await RunSeed("return new Promise(function(ok){setTimeout(function(){ok('fr_FR')},2300)})");
+        Assert.InRange(r["ms"]!.GetValue<double>(), 1800, 2600);
+        Assert.Null((string?)r["stored"]!["locale"]);
+        Assert.DoesNotContain("locale", r["late"]!.GetValue<string>());  // the late answer must not rewrite the storage the page has filled meanwhile
     }
 
     [Fact]
