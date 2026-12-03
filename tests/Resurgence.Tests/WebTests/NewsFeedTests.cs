@@ -39,14 +39,13 @@ public sealed class NewsFeedTests : UiContext
     [Fact]
     public void ThePostsAreAskedInTheLanguageOfTheReaderAndTheirTextsAreDrawnWithoutHtml()
     {
-        var service = new Fixed(Post(7, "Event {game}", "First **bold** and *italic* with [a link](https://example.test/x).\n\n- one\n- two\n\n<script>alert(1)</script>", "https://example.test/event", "Join in"));
+        var service = new Fixed(Post(7, "Event", "First **bold** and *italic* with [a link](https://example.test/x).\n\n- one\n- two\n\n<script>alert(1)</script>", "https://example.test/event", "Join in"));
         Services.AddSingleton<INewsFeedService>(service);
-        Services.AddSingleton(new Branding(new() { ["game_name"] = "Testgame" }));
         var cut = Render<Feed>();
 
         Assert.Equal(System.Globalization.CultureInfo.CurrentUICulture.Name, service.Asked);
         var article = cut.Find("#news-7");
-        Assert.Equal("Event Testgame", article.QuerySelector("h4")!.TextContent);
+        Assert.Equal("Event", article.QuerySelector("h4")!.TextContent);
         Assert.Equal("bold", article.QuerySelector("strong")!.TextContent);
         Assert.Equal(["one", "two"], article.QuerySelectorAll("li").Select(li => li.TextContent));
         Assert.Equal(["https://example.test/x", "https://example.test/event"], article.QuerySelectorAll("a").Select(a => a.GetAttribute("href")));

@@ -3,36 +3,23 @@ using System.Globalization;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>{game} tokens: expanded from settings.json values, "the game" and no link without them, placeholders ignored.</summary>
+/// <summary>Links: read from settings.json values, none without them, placeholders ignored, the variables win when set. The localizer's argument and markup holes.</summary>
 public class BrandingTests
 {
-    // the UI culture is set for the thread of one test and put back: other tests read languages by name, never the current one
     [Fact]
-    public void GameTokensAndLinksAreExpandedByTheBrandingAndTheLocalizer()
+    public void LinksAreReadFromTheSettingsAndPlaceholdersAndMissingKeysGiveNone()
     {
-        var b = new Resurgence.Ui.Branding(new() { ["game_name"] = "Foo", ["link_support"] = "https://example.test/n", ["link_forum"] = "<forum>" });
-        Assert.True(b.Expand("{GAME} NEWS, {game}, {game_full}") == "FOO NEWS, Foo, Foo", "tokens expand to the configured name");
+        var b = new Resurgence.Ui.Branding(new() { ["link_support"] = "https://example.test/n", ["link_forum"] = "<forum>" });
         Assert.True(b.Link("support") == "https://example.test/n" && b.Link("forum") is null && b.Link("wiki") is null, "links: configured, placeholder and missing");
-        Assert.True(new Resurgence.Ui.Branding().Expand("FOLLOW {GAME} / {game}") == "FOLLOW THE GAME / the game", "no settings: the game");
-        var old = CultureInfo.CurrentUICulture;
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
-        try
-        {
-            var loc = new Resurgence.Ui.Loc(new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
-                Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Localization.LocalizationOptions()), Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance), b);
-            Assert.True(loc["Feed.News"].Value == "FOO NEWS" && loc["Menu.News"].Value == "NEWS" && loc["No.Such.Key"].ResourceNotFound, "localizer expands the tokens and reports missing keys");
-        }
-        finally { CultureInfo.CurrentUICulture = old; }
     }
 
     [Fact]
     public void VariableWinsOnlyWhenSet()
     {
-        var b = new Resurgence.Ui.Branding(new() { ["game_name"] = "Foo", ["link_backup"] = "https://example.test/old" });
-        var set = b.With("link_backup", "https://example.test/new").With("game_full", "Foo Bar");
-        Assert.True(set.Link("backup") == "https://example.test/new" && set.GameName == "Foo" && set.GameFull == "Foo Bar", "the variables win, other keys kept");
-        Assert.True(b.With("link_backup", "").Link("backup") == "https://example.test/old" && b.With("game_name", null).GameName == "Foo", "unset keeps settings.json");
-        Assert.True(new Resurgence.Ui.Branding().With("game_name", "Baz").Expand("{game_full}") == "Baz", "without settings.json");
+        var b = new Resurgence.Ui.Branding(new() { ["link_source"] = "https://example.test/repo", ["link_backup"] = "https://example.test/old" });
+        var set = b.With("link_backup", "https://example.test/new").With("link_discord", "https://example.test/d");
+        Assert.True(set.Link("backup") == "https://example.test/new" && set.Link("source") == "https://example.test/repo" && set.Link("discord") == "https://example.test/d", "the variables win, other keys kept");
+        Assert.True(b.With("link_backup", "").Link("backup") == "https://example.test/old" && b.With("link_source", null).Link("source") == "https://example.test/repo", "unset keeps settings.json");
     }
 
     static void English(Action a)
@@ -44,22 +31,22 @@ public class BrandingTests
     }
 
     [Fact]
-    public void ATextWithTokensAndArgumentsFormats() => English(() =>
+    public void ATextWithArgumentsFormatsAndAMissingKeyIsReported() => English(() =>
     {
-        var loc = Resurgence.Tests.WebTests.TestLoc.Make(new Resurgence.Ui.Branding(new() { ["game_name"] = "Foo" }));
-        Assert.Equal("Congratulations Rex, your brand new Foo account has been created!", loc["Welcome.Congrats", "Rex"].Value);
+        var loc = Resurgence.Tests.WebTests.TestLoc.Make();
+        Assert.Equal("Congratulations Rex, your brand new Hunter Resurgence account has been created!", loc["Welcome.Congrats", "Rex"].Value);
         Assert.True(loc["No.Such.Key", 1].ResourceNotFound);
     });
 
     [Fact]
     public void HtmlEncodesTheTextAndKeepsTheGivenTags() => English(() =>
     {
-        var loc = Resurgence.Tests.WebTests.TestLoc.Make(new Resurgence.Ui.Branding(new() { ["game_name"] = "Foo" }));
+        var loc = Resurgence.Tests.WebTests.TestLoc.Make();
         Assert.Equal("Game info &amp; Starting point", loc.Html("Launch.Info").Value);
         var tutorials = loc.Html("Help.Tut.Intro", "<a href=\"/t\">", "</a>").Value;
-        Assert.Contains("Learn the basics of how to play Foo.", tutorials);
+        Assert.Contains("Learn the basics of how to play.", tutorials);
         Assert.Contains("<a href=\"/t\">playable tutorials</a>", tutorials);
-        Assert.Contains("&#39;", loc.Html("DayHelp.Intro.1", "<b>", "</b>").Value);
+        Assert.Contains("&#39;", loc.Html("Bank.A1").Value);
     });
 
     [Fact]

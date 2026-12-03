@@ -1,7 +1,7 @@
 name: deploy
 # On a server-X.Y.Z tag of a commit of main whose ci passed: build the website and server images, push them to GHCR as <sha> and latest, roll them out on the VPS (docs/deploy.md).
 # The launcher's vX.Y.Z tags are release.yml's and never deploy. A merge to main deploys nothing by itself.
-# Without the three DEPLOY_* secrets (a fork, or no VPS yet) the job ends with a notice. The repository secrets LINK_BACKUP, LINK_SOURCE, LINK_DISCORD, GAME_NAME and GAME_FULL (the ones the release uses too) become the website's links and game name.
+# Without the three DEPLOY_* secrets (a fork, or no VPS yet) the job ends with a notice. The repository secrets LINK_BACKUP, LINK_SOURCE and LINK_DISCORD (the ones the release uses too) become the website's links.
 on:
   push:
     tags: ["server-*"]
@@ -66,12 +66,10 @@ jobs:
           LINK_DISCORD: ${{ secrets.LINK_DISCORD }}
           # the project's repository, for the feed's development note and the download page; a LINK_SOURCE secret wins
           LINK_SOURCE: ${{ secrets.LINK_SOURCE || format('{0}/{1}', github.server_url, github.repository) }}
-          GAME_NAME: ${{ secrets.GAME_NAME }}
-          GAME_FULL: ${{ secrets.GAME_FULL }}
         run: |
-          # the secrets go into .env and into a single-quoted remote command: the links URL characters only, no ' $ # or spaces; the names letters, digits, spaces and . : - only
+          # the secrets go into .env and into a single-quoted remote command: URL characters only, no ' $ # or spaces
           # trimmed like the release does, so a pasted trailing newline or space is not part of the value
-          for v in LINK_BACKUP LINK_SOURCE LINK_DISCORD GAME_NAME GAME_FULL; do x=${!v}; x=${x#"${x%%[![:space:]]*}"}; printf -v "$v" '%s' "${x%"${x##*[![:space:]]}"}"; done
+          for v in LINK_BACKUP LINK_SOURCE LINK_DISCORD; do x=${!v}; x=${x#"${x%%[![:space:]]*}"}; printf -v "$v" '%s' "${x%"${x##*[![:space:]]}"}"; done
           extra=""
           url='^https://[A-Za-z0-9._~:/?@!&+,;=%-]+$'
           for v in LINK_BACKUP LINK_SOURCE LINK_DISCORD; do
@@ -79,16 +77,10 @@ jobs:
             [[ ${!v} =~ $url ]] || { echo "::error::$v is not an https URL"; exit 1; }
             extra+=" && echo '$v=${!v}' >> .env"
           done
-          name='^[A-Za-z0-9 .:-]+$'
-          for v in GAME_NAME GAME_FULL; do
-            [ -n "${!v}" ] || continue
-            [[ ${!v} =~ $name ]] || { echo "::error::$v may hold only letters, digits, spaces and . : -"; exit 1; }
-            extra+=" && echo '$v=\"${!v}\"' >> .env"
-          done
           install -m 700 -d ~/.ssh
           (umask 077; printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy)
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2> /dev/null
           scp -i ~/.ssh/deploy deploy/compose.yml deploy/Caddyfile deploy/rollout.sh "$DEPLOY_USER@$DEPLOY_HOST:web/"
-          ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd web && sed -i -e '/^\(LINK_BACKUP\|LINK_DISCORD\|LINK_SOURCE\|GAME_NAME\|GAME_FULL\)=/d' -e '\$a\\' .env$extra && sh rollout.sh $SHA"
+          ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd web && sed -i -e '/^\(LINK_BACKUP\|LINK_DISCORD\|LINK_SOURCE\)=/d' -e '\$a\\' .env$extra && sh rollout.sh $SHA"
       - if: always()
         run: rm -f ~/.ssh/deploy

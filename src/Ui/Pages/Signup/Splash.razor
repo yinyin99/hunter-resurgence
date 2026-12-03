@@ -6,13 +6,12 @@
 @inject IKitService Kit
 @inject ICleanupService Cleanup
 @inject ISteamOptionService SteamOption
-@inject Branding Brand
 
 <PageTitle>@L["Splash.Loading"]</PageTitle>
 
 <div class="su-splash">
     <div class="logo @(Error is null ? "" : "error")"><AssetSlot Name="logo-splash" Width="483" Height="65" /></div>
-    @if (Error is not null) { <div class="message"><h1>@L["Splash.Error"]</h1><div>@Brand.Expand(Error)</div></div> }
+    @if (Error is not null) { <div class="message"><h1>@L["Splash.Error"]</h1><div>@Error</div></div> }
 </div>
 
 @code {

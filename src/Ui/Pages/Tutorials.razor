@@ -3,7 +3,6 @@
 @inject ILauncherBridge Bridge
 @inject ModalService Modal
 @inject IGameSettingsService GameSettings
-@inject Branding Brand
 @inject ISeasonalEventsService Events
 
 <PageTitle>@L["Menu.Tutorials"]</PageTitle>
@@ -17,7 +16,7 @@
     {
         <section>
             <h4>@t.Title</h4>
-            <p>@Brand.Expand(t.Description)</p>
+            <p>@t.Description</p>
             <p class="where">@L["Tut.Location", reserves.GetValueOrDefault(t.Reserve, "")]</p>
             <button class="btn btn-primary btn-large btn-block" disabled="@starting" @onclick="() => Start(t)">@L["Tut.Start"]</button>
         </section>

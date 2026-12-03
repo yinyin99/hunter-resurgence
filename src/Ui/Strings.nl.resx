@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Onofficiële communityserver voor {game_full}: blijf spelen, met je profiel hersteld uit een back-up.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: communityserver voor {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Onofficiële communityserver voor het klassieke jachtspel: blijf spelen, met je profiel hersteld uit een back-up.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: de jachtserver van de community</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Pagina niet gevonden</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Deze pagina bestaat niet.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Log in om deze pagina te zien</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>RANGLIJSTEN</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>MISSIES</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>LAATSTE NIEUWS</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME}-NIEUWS</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>NIEUWS</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>ONTWIKKELD DOOR</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>VOLG</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Hoofdmenu</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>verbindingsproblemen</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Meer info nodig over de spelfuncties?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Kun je je prooi niet vinden? Weet je niet hoe je een bepaald stuk uitrusting gebruikt? Vraag je je af welk jachtgebied het best bij je past? Bekijk de {0} voor meer informatie. De wiki wordt gemaakt en beheerd door de community.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>{game}-wiki</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Communitywiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Andere technische problemen?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Was er een probleem bij het starten van het spel? Kreeg je een vreemde foutmelding? Ga naar de {0} en stuur een bericht naar onze {1} als je het antwoord op je probleem niet kunt vinden.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>probleemoplossingsgids</value></data>
   <data name="Done.Support" xml:space="preserve"><value>support</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Het is aan te raden de basislessen te doorlopen voordat je je eerste echte jacht in het eerste reservaat begint. In deze lessen maak je kennis met de vaste jachtopziener van dat reservaat. Hij loodst je door de basis en leert je wat je moet weten om succesvol te zijn in {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Het is aan te raden de basislessen te doorlopen voordat je je eerste echte jacht in het eerste reservaat begint. In deze lessen maak je kennis met de vaste jachtopziener van dat reservaat. Hij loodst je door de basis en leert je wat je moet weten om succesvol te zijn als jager.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Les starten</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Locatie: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Spelinstellingen</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Update Notities</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Update {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Changelog bekijken</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>{game} downloaden</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Er wordt een volledige installatie van {game} naar je computer gedownload. Zodra dat klaar is, kun je beginnen met spelen. Intussen kun je gewoon rondkijken.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>De volledige installatie downloaden</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Er wordt een volledige installatie naar je computer gedownload. Zodra dat klaar is, kun je beginnen met spelen. Intussen kun je gewoon rondkijken.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>De launcher wordt bijgewerkt</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>De launcher moet worden bijgewerkt. De update wordt automatisch gedownload. Zodra de launcher is bijgewerkt, moet hij opnieuw worden gestart.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Update voltooid. De launcher moet opnieuw worden opgestart.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Spelupdate vereist</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Er is een update voor {game} beschikbaar. Je moet {game} via Steam bijwerken voordat je kunt spelen. Je moet de launcher sluiten om bij te werken.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} is alleen via Steam beschikbaar</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Er is een update beschikbaar voor het spel in je Steam-bibliotheek. Je moet het via Steam bijwerken voordat je kunt spelen. Je moet de launcher sluiten om bij te werken.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam is vereist</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Vanaf nu moet je het spel via het Steam-platform spelen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Naar Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>DOWNLOADEN</value></data>
@@ -397,18 +397,18 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Afronden...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Fout!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Je kunt het spel nu starten.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Spel downloaden...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Downloaden...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Update downloaden...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Controleren</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Installeren</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Bijwerken: {0}/{1} bestanden</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update voltooid - rond de wizard af om te beginnen met spelen.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game} is klaar om te spelen!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Klaar om te spelen!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Even geduld, we proberen je in te loggen...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Bestaand account aan Steam koppelen</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw {game}-account registreren</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw Hunter Resurgence-account registreren</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- of -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailadres</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Doorgaan</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Resultaat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Geen resultaten om weer te geven</value></data>
   <data name="League.Title" xml:space="preserve"><value>COMMUNITY LEAGUE</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Welkom bij de {game} Community League, die onze huidige weekendwedstrijden vervangt.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Welkom bij de Hunter Resurgence Community League, die onze huidige weekendwedstrijden vervangt.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Jaag elke vrijdag op een ander dier in het aangewezen reservaat (dieren die buiten dat reservaat worden geschoten, tellen niet mee). Je hebt een hele week en 7 pogingen om een resultaat in te leveren. De wedstrijd wordt zoals gewoonlijk geactiveerd en gedeactiveerd. Tijdens de week waarin een dier wordt bejaagd, worden alle reguliere wedstrijden voor dat dier opgeschort. En ja, de aanbiedingen lopen nu een hele week. De beloningen per Leaguewedstrijd komen overeen met die van de weekendwedstrijden die ze vervangen.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Evenementen worden niet beïnvloed door de League.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Alle wedstrijden zijn alleen singleplayer, behalve wedstrijden voor eenden of ganzen.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Starterbundels</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Krijg alles wat je nodig hebt om te beginnen met jagen op elk dier in het Evergreen Hunting Reserve. Onze starterbundels bevatten een basislidmaatschap waarmee je op elk dier in het spel mag jagen, plus een speciale selectie items waarmee je meteen op weg bent naar een meesterjager.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Speciale bundels</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Kies een van onze speciale bundels en krijg alles wat je nodig hebt om te jagen op de populairste dieren in {game}. Alle bundels bevatten een basislidmaatschap waarmee je op elke soort in het spel mag jagen, plus een selectie aanbevolen items voor specifieke dieren en hun jachtgameplay.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Kies een van onze speciale bundels en krijg alles wat je nodig hebt om te jagen op de populairste dieren. Alle bundels bevatten een basislidmaatschap waarmee je op elke soort in het spel mag jagen, plus een selectie aanbevolen items voor specifieke dieren en hun jachtgameplay.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Basislidmaatschappen</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Lidmaatschap van {0} maanden</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Licentie om op alle dieren te jagen</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Weapons included:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Items included:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Items die bij een lidmaatschap zijn inbegrepen of apart zijn gekocht, behoud je ook als je lidmaatschap verloopt</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Vergeleken met 3 maanden {game}-lidmaatschap</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>Vragen en antwoorden over de {game}-winkel</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Vergeleken met 3 maanden lidmaatschap</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Vragen en antwoorden over de winkel</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Wat zijn em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ is de virtuele valuta van {game} waarmee je in de winkel items kunt kopen, zoals wapens, uitrusting, kleding en nog veel meer.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ is de virtuele valuta van het spel waarmee je in de winkel items kunt kopen, zoals wapens, uitrusting, kleding en nog veel meer.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Hoe koop ik em$ als cadeau voor een vriend?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Vink op het tabblad "em$ kopen" van dit venster het vakje "Als cadeau kopen" aan en klik daarna op de knop "KOPEN" bij het bedrag dat je wilt kopen. Je wordt doorgestuurd naar een aankoopoverzicht op de Steam-website. Klik op de knop "Autoriseren". Je komt op een bevestigingspagina (bedankt voor je aankoop). Klik bovenaan het scherm op je em$-saldo (waar "em$ XXXX" staat) en bekijk je {0}Aankoopgeschiedenis{1}. De meest recente regel in je aankoopgeschiedenis moet "Gekocht als cadeau. Cadeaucode:" zijn, gevolgd door de cadeaucode. Kopieer de code en stuur hem naar de vriend aan wie je hem cadeau wilt geven. Je vriend moet de code vervolgens inwisselen om het em$-cadeau aan zijn saldo toe te voegen.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Hoe wissel ik een cadeaucode in?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Restitutiebeleid</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Zoals bij de meeste digitale valuta's bieden we geen restitutie voor aankopen van em$. Het spel is gratis te downloaden en uit te proberen. Controleer of het op je computer werkt en of het is wat je ervan verwacht, voordat je em$ koopt.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Disclaimer</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Let op: em$ kan niet worden verkocht of overgedragen en kan niet worden ingewisseld voor contant geld of iets anders dan de eigenlijke inhoud van {game}. Voor em$ geldt geen restitutie. em$ heeft geen geldwaarde en vormt geen valuta of eigendom van welke aard dan ook.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Let op: em$ kan niet worden verkocht of overgedragen en kan niet worden ingewisseld voor contant geld of iets anders dan de eigenlijke inhoud van het spel. Voor em$ geldt geen restitutie. em$ heeft geen geldwaarde en vormt geen valuta of eigendom van welke aard dan ook.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Extra wapens: {0}, overige items: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} maanden</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Interne Steam-fout, probeer het later opnieuw.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Er is een fout opgetreden bij het verbinden met Steam. Probeer het opnieuw.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Bedankt voor het gebruik van de {game}-winkel, je account is bijgewerkt met het gekochte item.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik rechtsboven op sluiten om terug te keren naar {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Bedankt voor het gebruik van de winkel, je account is bijgewerkt met het gekochte item.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik rechtsboven op sluiten om terug te keren naar het spel.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Er ging iets mis. Probeer het opnieuw. En als het nog niet werkt neem dan contact op met ondersteuning</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Bedankt voor je aankoop!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Je aankoop van {0} via Steam is voltooid en je goederen zijn aan je account toegevoegd.</value></data>
@@ -900,25 +900,25 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Afbeelding</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>In het spel</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Zolang je afbeelding is gekozen, is het hoofd dat het spel gebruikt gemarkeerd met “In het spel”. Kies om het te wijzigen een avatar uit de lijst en kies daarna je afbeelding opnieuw.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe {game}-account is aangemaakt!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de launcher en de client van het spel al hebt gedownload en geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw bij {game}? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Gefeliciteerd {0}, je gloednieuwe Hunter Resurgence-account is aangemaakt!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Als je de Hunter Resurgence-launcher en het spel uit je Steam-bibliotheek al hebt geïnstalleerd, kun je meteen beginnen met spelen! Ben je nieuw bij Hunter Resurgence? Dan raden we je aan eerst de lessen te doorlopen voordat je op je eerste echte jacht gaat. In de lessen leer je alles wat je moet weten om het zelf te redden in het Evergreen Hunting Reserve. Begin hieronder.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Heb je een retailcode?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie van {game} hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Als je een retailversie hebt gekocht, {0}klik dan hier{1} om je retailcode te activeren.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Lessen</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Laat Doc, de vaste jachtopziener van het Evergreen Hunting Reserve, je alles leren wat je moet weten over het spelen van {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Laat Doc, de vaste jachtopziener van het Evergreen Hunting Reserve, je alles leren wat je moet weten om te beginnen met jagen.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Naar de lessen</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Op jacht gaan</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start een echte jacht als je al bekend bent met {game} of als je gewoon niet kunt wachten om erop uit te trekken.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start een echte jacht als je al bekend bent met Hunter Resurgence of als je gewoon niet kunt wachten om erop uit te trekken.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Nieuw spel starten</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Downloads</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Als je de launcher en de client van het spel nog niet hebt gedownload, moet je dat doen voordat je kunt gaan jagen.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Als je de Hunter Resurgence-launcher nog niet hebt gedownload, moet je dat doen voordat je kunt gaan jagen. Het spel zelf komt uit je eigen Steam-bibliotheek.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Naar downloads</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Instellingen</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Als je je spelersavatar wilt wijzigen, kun je dat doen op de instellingenpagina.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Accountinstellingen wijzigen</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profiel</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Al je voortgang in {game} staat op je profielpagina, waar je ook gedetailleerde statistieken van al je eerdere jachten vindt.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Al je voortgang staat op je profielpagina, waar je ook gedetailleerde statistieken van al je eerdere jachten vindt.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Mijn profiel bekijken</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Help</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Hulp nodig om te beginnen? Bekijk het helpgedeelte en onze geweldige door de community beheerde bronnen.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Een vriend uitnodigen</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Zo nodig je een vriend uit</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Verstuur een uitnodiging</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik op de knop hieronder om je verwijzingslink te krijgen en stuur die naar een vriend die je voor {game} wilt uitnodigen.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Speel {game} samen</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik op de knop hieronder om je verwijzingslink te krijgen en stuur die naar een vriend die je wilt uitnodigen voor Hunter Resurgence.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Speel samen</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Wanneer je vriend een account registreert {0}via jouw link{1}, ontvangt je vriend 200 em$, een 5x30mm-afstandsmeter, een elandlokfluit en een geurneutralisator!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Word beloond</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Als je vriend em$ koopt, word je beloond!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Gebruiker</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Aangemeld</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Beloning</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Dit is je verwijzingslink. Kopieer hem en stuur hem naar iedereen die je voor {game} wilt uitnodigen:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Dit is je verwijzingslink. Kopieer hem en stuur hem naar iedereen die je wilt uitnodigen voor Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profiel van {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rangen</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Prestaties</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Share this trophy shot</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Kopieer de URL of de BBCode om deze trofeefoto te delen met je vrienden op een forum of op sociale media.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Image URL</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Inloggen...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Inloggen voltooid!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Deze pagina is geopend omdat {game} je moet inloggen.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Deze pagina is geopend omdat de launcher je moet inloggen.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Even geduld...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Je kunt dit venster of tabblad nu sluiten als je wilt.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Dit kan een paar seconden duren...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>E-mailbevestiging bezig...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>E-mailbevestiging voltooid!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Bedankt voor je aanmelding! Ga verder in de {game}-launcher om te beginnen met spelen!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Bedankt voor je aanmelding! Ga verder in de launcher om te beginnen met spelen!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Uitloggen voltooid</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alpensteenbok</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Amerikaanse zwarte eend</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} dagen geleden</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Laden</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Fout</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>{game}-support</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Support</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Gidsen en lessen</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videolessen</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale communitywebsites</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game} heeft verschillende officiële supportkanalen. Veel informatie over het spelen van het spel en het oplossen van problemen vind je op onze door de community onderhouden wikipagina.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Er zijn verschillende supportkanalen. Veel informatie over het spelen van het spel en het oplossen van problemen vind je op onze door de community onderhouden wikipagina.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Als je in de wiki geen antwoord op je vragen vindt, kun je een ticket openen in ons supportsysteem. Dan proberen we je zo snel mogelijk te helpen!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>{game}-support</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vragen over je back-up of account? Vraag het op Discord</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>{game}-wiki</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (ook in het {1}, {2} en {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Duits</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Frans</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spaans</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Informatie over multiplayerverbindingen</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nieuw bij {game}?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Nieuw bij Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bekijk enkele videolessen &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Community-bronnen en gidsen</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game} heeft een grote community. Bekijk een aantal van deze geweldige bronnen die door onze leden zijn gemaakt.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Leer de basis van het spelen van {game}. Doorloop ook zeker de {0}speelbare lessen{1} voordat je op je eerste jacht gaat in het Evergreen Hunting Reserve!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence heeft een grote community. Bekijk een aantal van deze geweldige bronnen die door onze leden zijn gemaakt.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Leer de basis van het spelen. Doorloop ook zeker de {0}speelbare lessen{1} voordat je op je eerste jacht gaat in het Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Door {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokale communitywebsites</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game} heeft een levendige community en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale {game}-fansites!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence heeft een levendige community en veel van onze spelers komen samen in lokale communities met spelers uit hun regio! Bekijk deze lokale fansites!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDEX</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Diensten voor dagelijkse missies</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reeks hervatten</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Een reeks hervatten</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dagelijkse missies zijn een gloednieuwe toevoeging aan het missiesysteem van {game}. Je vindt ze in het {0}gedeelte Missies{1} in de launcher of op de website.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dagelijkse missies zijn een gloednieuwe toevoeging aan het missiesysteem. Je vindt ze in het {0}gedeelte Missies{1} in de launcher of op de website.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Omdat ze in één dag moeten worden voltooid, zijn dagelijkse missies vrij eenvoudig en vereisen de meeste geen specifieke wapens of uitrusting. Moeilijke dagelijkse missies kunnen soms een uitzondering zijn, maar laat je niet ontmoedigen! Je kunt dagelijkse missies ook in multiplayer voltooien.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>De nieuwe interface voor dagelijkse missies</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Hoe werkt het?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Je kunt deze dienst rechtstreeks op de DM-pagina kopen: zodra je je reeks verbreekt, verschijnt links van je DM van "Dag 1" een knop waarmee je de dienst kunt kopen (of gebruiken, als je er al minstens één bezit).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Je kunt hem ook kopen in de {0}winkel{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Eenmaal gekocht kun je deze dienst rechtstreeks op de DM-pagina gebruiken:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Zo speel je {game} op Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Zo speel je op Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Wat je nodig hebt</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Een pc met Windows 10 of 11, Steam en je eigen exemplaar van {game}, geïnstalleerd vanuit je Steam-bibliotheek. Hunter Resurgence bevat geen spelbestanden: de launcher verbindt jouw exemplaar met de communityserver.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Een pc met Windows 10 of 11, Steam en je eigen exemplaar van het spel, geïnstalleerd vanuit je Steam-bibliotheek. Hunter Resurgence bevat geen spelbestanden: de launcher verbindt jouw exemplaar met de communityserver.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Al geïnstalleerd? Start Hunter Resurgence via het Startmenu.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Download de Hunter Resurgence-launcher en start hem. Hij installeert alleen voor jouw gebruiker (zonder beheerdersvraag), maakt een snelkoppeling en werkt zichzelf bij.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Al eerder gespeeld? Haal je profiel terug</value></data>
