@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Aucune mission disponible</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Vous devez accomplir les missions suivantes afin de débloquer {0} :</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Une erreur est survenue et vous n’avez pas reçu votre article. Désolé. Veuillez réessayer !</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Protégé</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>La protection de série est prête : un jour manqué ne brise pas votre série.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>La protection de série est utilisée. Elle sera de nouveau prête le {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Promotions</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Tous les articles</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Packs</value></data>
@@ -1256,6 +1259,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Accomplir une MQ augmente votre série de MQ de 1. Une {0}série{1} est une suite de MQ accomplies consécutivement.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Manquer ou échouer une MQ « brise votre série » et vous ramène au premier jour.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Si vous brisez votre série, les missions quotidiennes deviennent inactives jusqu’à ce que vous les activiez pour commencer une nouvelle série ou que vous repreniez votre dernière série. Une série brisée peut être récupérée grâce au service {0}Reprendre la série{1} de la boutique, pour continuer à partir de votre dernière mission quotidienne accomplie.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Protection de série</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Une fois tous les 14 jours, une MQ manquée ne brise pas votre série : ce jour compte comme protégé, ne rapporte aucune récompense et n’est pas compté comme terminé, et votre série continue avec le jour suivant. Deux jours manqués de suite, ou un deuxième jour manqué dans les 14 jours suivant un jour protégé, brisent votre série comme décrit plus haut. La page Missions quotidiennes indique si votre protection est prête et, sinon, à partir de quelle date.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Niveaux de difficulté</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>Les MQ existent en trois niveaux de difficulté :</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Facile</value></data>

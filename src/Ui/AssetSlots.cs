@@ -47,6 +47,7 @@ public static class AssetSlots
         L("help-dm-achievements", "help", "800x190", "DayMissionHelp"), L("help-dm-rewards", "help", "700x200", "DayMissionHelp"),
         L("help-dm-resume-buy", "help", "700x200", "DayMissionHelp"), L("help-dm-resume-use", "help", "700x200", "DayMissionHelp"),
         .. new[] { 5, 6, 10, 11, 12, 15, 20, 21, 23, 29, 30 }.Select(d => L($"reward-{d}", "rewards", "60x60", "DayMissionHelp")),
+        L("dm-resume-streak", "missions", "117x117", "DailyMissions"), L("dm-protection", "missions", "100x111", "DailyMissions"),
         L("em-pack", "bank", "100x80", "BankModal", mockOnly: true),
         L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-medal", "score sheet", "84x84", "SheetTab"), L("sheet-sponsor", "score sheet", "116x82", "SheetTab"),
         L("map-bg", "reserves and maps", "", "SheetTab"),

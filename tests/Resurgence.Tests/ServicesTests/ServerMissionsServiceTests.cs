@@ -137,23 +137,62 @@ public class ServerMissionsServiceTests
         var fake = new Fake(_ => Json(HttpStatusCode.OK, Daily));
         var d = await Make(fake).DailyAsync();
         Assert.Equal(("GET", "/account/missions/daily"), (fake.Seen[0].Method.Method, fake.Seen[0].Path));
-        Assert.Equal((2, 4000, null), (d.Today, d.EndsIn, d.Resume));  // the server has no item to resume a streak
+        Assert.Equal((2, 4000, null), (d.Today, d.EndsIn, d.Resume));  // no card in this server's catalogue: none is offered
         Assert.Equal([(1, 1, 100), (2, 1, 100), (3, 2, 500)], d.Days.Select(x => (x.Number, x.Stars, x.Gms)));
         Assert.Equal([("", false, false), ("Test Daily", true, true), ("", false, false)], d.Missions.Select(m => (m.Title, m.Frozen, m.Done)));
         Assert.Equal([(null, false, null), ("TEST_DEER", true, "test_giver"), (null, false, null)], d.Missions.Select(m => (m.Species, m.Female, m.Giver)));
         Assert.Equal(("Do it.", "Test Reserve", "Spot a Test Deer", "100 gm$"), (d.Missions[1].Description, d.Missions[1].Reserve, d.Missions[1].Objectives.Single(), d.Missions[1].Rewards.Single()));
     }
 
+    [Fact]
+    public async Task TheStreakDaysAreTheServersNumbersAndTodaysMissionIsFoundByThem()
+    {
+        var day9 = Daily.Replace("\"today\": 2", "\"today\": 9").Replace("\"number\": 1", "\"number\": 8").Replace("\"number\": 2", "\"number\": 9").Replace("\"number\": 3", "\"number\": 10");
+        var d = await Make(new Fake(_ => Json(HttpStatusCode.OK, day9))).DailyAsync();
+        Assert.Equal(9, d.Today);
+        Assert.Equal([8, 9, 10], d.Days.Select(x => x.Number));
+        Assert.Equal([false, true, false], d.Missions.Select(m => m.Frozen));
+        Assert.Equal("Test Daily", d.TodayMission!.Title);
+    }
+
+    [Fact]
+    public async Task AProtectedDayAndTheDateTheProtectionIsReadyAgainAreTheServers()
+    {
+        var protectedDay = Daily.Replace("\"number\": 1, \"stars\": 1, \"gms\": 100", "\"number\": 1, \"stars\": 1, \"gms\": 100, \"protected\": true").Replace("\"frozen\"", "\"protection_from\": \"2031-03-25\", \"frozen\"");
+        var d = await Make(new Fake(_ => Json(HttpStatusCode.OK, protectedDay))).DailyAsync();
+        Assert.Equal([true, false, false], d.Days.Select(x => x.Protected));
+        Assert.Equal(new DateOnly(2031, 3, 25), d.ProtectionFrom);
+        Assert.Null((await Make(new Fake(_ => Json(HttpStatusCode.OK, Daily))).DailyAsync()).ProtectionFrom);  // ready
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Unauthorized, """{"status":"signed_out"}""")]
     [InlineData(HttpStatusCode.NotFound, """{"status":"invalid"}""")]
     [InlineData(HttpStatusCode.OK, "<html>")]
-    public async Task NoDailyAnswerIsAnEmptyCalendarThatAsksAgainInAMinuteAndResumingFails(HttpStatusCode code, string body)
+    public async Task NoDailyAnswerIsAnEmptyCalendarThatAsksAgainInAMinute(HttpStatusCode code, string body)
     {
-        var missions = Make(new Fake(_ => Json(code, body)));
-        var d = await missions.DailyAsync();
+        var d = await Make(new Fake(_ => Json(code, body))).DailyAsync();
         Assert.Equal((0, 0, 60), (d.Days.Count, d.Missions.Count, d.EndsIn));
-        Assert.False((await missions.ResumeStreakAsync()).Ok);
+    }
+
+    [Fact]
+    public async Task TheResumeCardIsTheServersAndResumingPostsFromOurPage()
+    {
+        var fake = new Fake(r => Json(HttpStatusCode.OK, r.Method == HttpMethod.Get ? Daily.Replace("\"missions\"", "\"resume\": {\"id\": 1051, \"name\": \"Test Resume\", \"owned\": 2}, \"missions\"") : """{"status":"ok"}"""));
+        var missions = Make(fake);
+        Assert.Equal(new ResumeItem(1051, "Test Resume", 2), (await missions.DailyAsync()).Resume);
+        Assert.True((await missions.ResumeStreakAsync()).Ok);
+        Assert.Equal(("POST", "/account/missions/daily/resume", "", true), (fake.Seen[1].Method.Method, fake.Seen[1].Path, fake.Seen[1].Body, fake.Seen[1].Ajax));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Conflict)]  // no broken streak or no card: nothing used
+    [InlineData(HttpStatusCode.Unauthorized)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task AResumeTheServerRefusesFailsWithTheGamesMessage(HttpStatusCode code)
+    {
+        var result = await Make(new Fake(_ => Json(code, """{"status":"refused"}"""))).ResumeStreakAsync();
+        Assert.Equal((false, "Mis.Failed"), (result.Ok, result.Error));
     }
 
     [Fact]

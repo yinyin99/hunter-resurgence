@@ -38,12 +38,20 @@ public class DailyMissionTests : StateTestBase
     State New(string name, bool offline = false, JsonObject? connect = null, Facts? facts = null) =>
         new(Path.Combine(tmp, name), Py.DumpBytes(connect ?? CONNECT), BASE, ICON, Application(), LOCALE, TEXTURES, offline: offline, facts: facts ?? DailyFacts);
 
-    static JsonObject Application()
+    internal static JsonObject Application()
     {
         var app = APP;
         app["species"]!.AsArray().Add(O("""{"id": 2, "name": "Test Goose", "define": "TEST_GOOSE"}"""));
+        // the original's Resume Streak service: a store item of the services category, 200 em$ or 3400 gm$, any number of copies
+        app["items"]!.AsArray().Add(O("""
+            {"id": 1051, "name": "Test Resume", "cat": 10, "type": 46, "client_type": 46, "price": 200, "silver_price": 3400, "notbuyable": 0, "hidden": 0, "ownMultiple": true, "ownLimit": null,
+             "inventory": {"slots": [], "inbackpack": true, "weight": 0, "capacity": 0, "slotUnlock": null}, "fit": {}}
+            """));
         return app;
     }
+
+    /// <summary>Set the clock at the second of the UTC day (0 is 00:00:00, 86399 is 23:59:59).</summary>
+    void At(DateOnly date, int second, State? s = null) => (s ?? state).Clock = () => (date.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0 + second;
 
     /// <summary>Set the clock at noon (UTC) of the date.</summary>
     void On(DateOnly date, State? s = null) => (s ?? state).Clock = () => (date.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0 + 43200;
@@ -238,13 +246,14 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal(5, (long)TodayOf(Calendar())["day_number"]!);
     }
 
-    /// <summary>Put the account on the day of its streak (0 is the first) of the date, not frozen and not done.</summary>
-    void SetDay(long day)
+    /// <summary>Put the account on the day of its streak (0 is the first) of the date (D0 unless said), not frozen, done or not.</summary>
+    void SetDay(long day, bool done = false, DateOnly? date = null)
     {
         using var con = state.Store.Open(ME);
         con.Begin();
         con.Exec("INSERT INTO daily_missions (account_id, body) VALUES ($a, ?1) ON CONFLICT (account_id) DO UPDATE SET body = ?1",
-                 """{"frozen": false, "day": DAY, "date": "2031-03-10", "done": false, "objectives": [], "has_broken": false, "larger": 0, "days": {}}""".Replace("DAY", day.ToString()));
+                 """{"frozen": false, "day": DAY, "date": "DATE", "done": DONE, "objectives": [], "has_broken": false, "larger": 0, "days": {}}"""
+                     .Replace("DAY", day.ToString()).Replace("DATE", (date ?? D0).ToString("yyyy-MM-dd")).Replace("DONE", done ? "true" : "false"));
         con.Commit();
     }
 
@@ -253,7 +262,7 @@ public class DailyMissionTests : StateTestBase
     {
         SetDay(15);
         var today = TodayOf(Calendar());
-        Eq("""[2, "HARD", 14, 1000]""", T(today["day_number"], today["difficulty"]!["alias"], today["mission"]!["id"], today["rewards"]![0]!["amount"]));
+        Eq("""[16, "HARD", 14, 1000]""", T(today["day_number"], today["difficulty"]!["alias"], today["mission"]!["id"], today["rewards"]![0]!["amount"]));
         var before = Gm();
         Hb(Spawn(1, 0), SpotOf());  // ordered: not before the tracks
         Assert.Equal(before, Gm());
@@ -312,9 +321,280 @@ public class DailyMissionTests : StateTestBase
         var calendar = Calendar();
         Eq("""["EASY", "EASY", "EASY", "HARD", "EASY", "EASY", "EASY"]""", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["difficulty"]!["alias"]!.DeepClone()).ToArray()));
         Eq("[110, 110, 110, 1100, 120, 120, 120]", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));
-        Assert.Equal(4, (long)TodayOf(calendar)["day_number"]!);
+        Eq("[29, 30, 31, 32, 33, 34, 35]", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["day_number"]!.DeepClone()).ToArray()));
+        Assert.Equal(32, (long)TodayOf(calendar)["day_number"]!);
         SetDay(16 * 12);  // 12 cycles done: the bonus stops at 10
         Eq("[200, 200, 2000, 200, 200, 200, 1000]", new JsonArray(Calendar()["calendar"]!.AsArray().Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));
+    }
+
+    static string Numbers(JsonNode calendar) => string.Join(", ", calendar["calendar"]!.AsArray().Select(d => (long)d!["day_number"]!));
+
+    [Fact]
+    public void TestTheCalendarNumbersTheDaysByTheStreakAndABrokenStreakStartsAtDayOneAgain()
+    {
+        SetDay(8);  // the 9th day of the streak: its block is the days 8 to 14, today the second of them
+        var calendar = Calendar();
+        Assert.Equal("8, 9, 10, 11, 12, 13, 14", Numbers(calendar));
+        Eq("""[9, "EASY"]""", T(TodayOf(calendar)["day_number"], TodayOf(calendar)["difficulty"]!["alias"]));
+        Assert.Equal([false, true, false, false, false, false, false], calendar["calendar"]!.AsArray().Select(d => (bool)d!["today"]!));
+        Eq("""["MEDIUM", "EASY", "EASY", "EASY", "MEDIUM", "EASY", "EASY"]""", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["difficulty"]!["alias"]!.DeepClone()).ToArray()));
+        On(D0.AddDays(3));  // the 9th day was left undone and the 10th and 11th missed: the streak of 8 broke
+        calendar = Calendar();
+        Eq("[1, true, 8, 1]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"], TodayOf(calendar)["day_number"]));
+        state.DailyActivate(ME);
+        Assert.Equal("1, 2, 3, 4, 5, 6, 7", Numbers(Calendar()));
+        Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);
+    }
+
+    [Fact]
+    public void TestTheDayAfterTheSeventhIsTheEighthOfTheSameStreakAndTheWebsiteReadsTheSameNumbers()
+    {
+        state.DailyActivate(ME);
+        for (var day = 0; day < 8; day++)
+        {
+            On(D0.AddDays(day));
+            Hb(Easy());
+            Hb(FemaleKill());  // the medium day's mission, whichever the day is
+        }
+        On(D0.AddDays(8));  // the 9th day: the days 8 to 14 with the 9th, tomorrow the 10th
+        Assert.Equal("8, 9, 10, 11, 12, 13, 14", Numbers(Calendar()));
+        Assert.Equal(9, (long)TodayOf(Calendar())["day_number"]!);
+        var web = state.WebDaily(ME)!;
+        Eq("[9, [8, 9, 10, 11, 12, 13, 14]]", T(web["today"], new JsonArray(web["days"]!.AsArray().Select(d => d!["number"]!.DeepClone()).ToArray())));
+        var missions = web["missions"]!.AsArray();
+        Assert.Equal([false, true, false, false, false, false, false], missions.Select(m => (string)m!["title"]! != ""));  // today's mission is the 2nd entry, found by the number and not by "number - 1"
+    }
+
+    /// <summary>Do the day's mission on the date D0 plus the offset, whichever it is (an easy or the medium one).</summary>
+    void Finish(int offset)
+    {
+        On(D0.AddDays(offset));
+        Hb(Easy());
+        Hb(FemaleKill());
+    }
+
+    static string Flags(JsonNode calendar) => string.Join(", ", calendar["calendar"]!.AsArray().Select(d => (bool)d!["protected"]! ? "P" : "-"));
+
+    [Fact]
+    public void TestOneMissedDayKeepsTheStreakAndIsProtectedUnpaidAndNotCounted()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Finish(1);
+        On(D0.AddDays(3));  // nobody read the third day's date: one date missed after a day that was done
+        var calendar = Calendar();
+        Eq("""[0, false, 4, "MEDIUM", 500]""", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"], TodayOf(calendar)["difficulty"]!["alias"],
+                                                 TodayOf(calendar)["rewards"]![0]!["amount"]));  // the next day of the streak, its reward and cycle as if the gap was not there
+        Assert.Equal(13, MissionOf(calendar));
+        Assert.Equal("-, -, P, -, -, -, -", Flags(calendar));  // the third day went by, protected
+        Eq("""[2, 233.0]""", T(Days("1"), Gm()));  // the protected day pays nothing and is not counted: two easy days, 100 gm$ each
+        Assert.Equal(2, state.WalletPage(ME, "gm", 0).Count(r => (string)r!["summary"]! == "Reward for Daily Mission"));
+        Hb(FemaleKill());
+        Eq("""[733.0, 2, 1]""", T(Gm(), Days("1"), Days("2")));
+        Finish(4);
+        Assert.Equal(5, (long)TodayOf(Calendar())["day_number"]!);
+        Assert.Equal("-, -, P, -, -, -, -", Flags(Calendar()));  // still shown in its block
+    }
+
+    [Fact]
+    public void TestADayLeftUndoneIsTheSameMissAsADateNobodyRead()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        On(D0.AddDays(1));
+        Assert.Equal(0, (long)Calendar()["is_frozen"]!);  // read, and left undone
+        On(D0.AddDays(2));
+        var calendar = Calendar();
+        Eq("[0, false, 3]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"]));
+        Assert.Equal("-, P, -, -, -, -, -", Flags(calendar));
+        Eq("[1, 133.0]", T(Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestASecondMissWithinFourteenDaysOfTheProtectedDayBreaksTheStreak()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        for (var day = 2; day <= 13; day++)  // the second day was missed: protected; the 3rd to the 14th done
+            Finish(day);
+        On(D0.AddDays(15));  // the 15th date was missed: 13 days after the protected one
+        var calendar = Calendar();
+        Eq("[1, true, 14]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"]));
+    }
+
+    [Fact]
+    public void TestAMissFourteenDaysAfterTheProtectedDayIsProtectedAgain()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        for (var day = 2; day <= 14; day++)  // the second day was missed: protected; the 3rd to the 15th done
+            Finish(day);
+        On(D0.AddDays(16));  // the 16th date was missed: 14 days after the protected one
+        var calendar = Calendar();
+        Eq("[0, false, 17]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], TodayOf(calendar)["day_number"]));
+        Assert.Equal("-, P, -, -, -, -, -", Flags(calendar));  // days 15 to 21 of the streak, the protected 16th is the second
+        Assert.Equal("15, 16, 17, 18, 19, 20, 21", Numbers(calendar));
+    }
+
+    [Fact]
+    public void TestTwoMissedDatesInARowBreakTheStreakWhateverTheirShape()
+    {
+        state.CreateAccount(8, "second");
+        state.DailyActivate(ME);
+        state.DailyActivate(8);
+        Hb(Easy());
+        state.HeartbeatReply(8, Events(Easy()));
+        On(D0.AddDays(1));
+        Hb(Easy());  // the second day done by one; the other leaves it undone
+        Assert.Equal(0, (long)Calendar(8)["is_frozen"]!);
+        On(D0.AddDays(3));  // one: the 3rd date was missed; the other: its 2nd was undone and the 3rd missed
+        var (one, other) = (Calendar(), Calendar(8));
+        Eq("[0, false, 4]", T(one["is_frozen"], one["broken_streak_info"]!["has_broken_streak"], TodayOf(one)["day_number"]));  // a single miss
+        Eq("[1, true, 1]", T(other["is_frozen"], other["broken_streak_info"]!["has_broken_streak"], other["broken_streak_info"]!["streak_larger"]));
+        On(D0.AddDays(5));
+        var broken = Calendar();  // the first one then left the 4th undone and missed the 5th: its streak had 3 days, the third protected
+        Eq("[1, true, 3]", T(broken["is_frozen"], broken["broken_streak_info"]!["has_broken_streak"], broken["broken_streak_info"]!["streak_larger"]));
+        Assert.Null(state.WebDaily(8)!["protection_from"]);  // the break used no protection
+    }
+
+    [Fact]
+    public void TestAFrozenAccountGainsNoProtection()
+    {
+        On(D0.AddDays(5));  // a new account is frozen: nothing to protect
+        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Flags(Calendar())));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);
+        state.DailyActivate(ME);
+        Finish(5);
+        On(D0.AddDays(8));  // two dates missed: broken
+        Assert.Equal(1, (long)Calendar()["is_frozen"]!);
+        On(D0.AddDays(10));  // a frozen account stays so, and no date after it is protected
+        Eq("""[1, true, 1, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"], Flags(Calendar())));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);
+    }
+
+    [Fact]
+    public void TestTheWebsiteShowsTheProtectedDayAndWhenTheProtectionIsReadyAgain()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);  // ready
+        Finish(2);  // the second date was missed
+        var web = state.WebDaily(ME)!;
+        Eq("""["2031-03-25", 3]""", T(web["protection_from"], web["today"]));  // 14 days after the protected 11th
+        Eq("[false, true, false, false, false, false, false]", new JsonArray(web["days"]!.AsArray().Select(d => d!["protected"]!.DeepClone()).ToArray()));
+        On(D0.AddDays(15));
+        Assert.Null(state.WebDaily(ME)!["protection_from"]);  // ready again from the 25th
+    }
+
+    [Fact]
+    public void TestAResumedStreakKeepsTheProtectionRules()
+    {
+        state.DailyActivate(ME);
+        Finish(0);
+        Finish(2);  // the second day was missed and protected
+        On(D0.AddDays(5));  // the 4th and 5th dates were missed: broken at the streak's 3rd day
+        Eq("[1, true, 3]", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"]));
+        Assert.True(state.GrantItems(ME, 1051, 2));
+        Assert.True(state.DailyResume(ME));
+        Assert.Equal("2031-03-25", (string)state.WebDaily(ME)!["protection_from"]!);  // the protection of the 11th is still spent
+        Hb(FemaleKill());
+        On(D0.AddDays(7));  // the 6th date was missed, 5 days after the protected one: no second protection
+        Eq("[1, true, 4]", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"]));
+        Assert.Equal(1, Cards());
+        Assert.True(state.DailyResume(ME));  // the second card: the streak goes on at its 5th day
+        Assert.Equal(0, Cards());
+    }
+
+    [Fact]
+    public void TestARestoreDropsTheProtectionWithTheStreak()
+    {
+        var result = Restorer.Import(state, TestZip.Own().Write(tmp, "a.zip"), null, tmp);
+        var account = result.Account;
+        state.DailyActivate(account);
+        state.HeartbeatReply(account, Events(Easy()));
+        On(D0.AddDays(2));
+        state.HeartbeatReply(account, Events(Easy()));  // the second date was missed
+        Assert.Equal("-, P, -, -, -, -, -", Flags(Calendar(account)));
+        Assert.NotNull(state.WebDaily(account)!["protection_from"]);
+        Restorer.Import(state, TestZip.Own().Write(tmp, "b.zip"), account, tmp);  // the streak is made again: no protected day, the protection is ready
+        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar(account)["is_frozen"], Flags(Calendar(account))));
+        Assert.Null(state.WebDaily(account)!["protection_from"]);
+    }
+
+    [Fact]
+    public void TestARestoredStreakLengthIsBoundedAndAResumeOnItStillPaysAndRenders()
+    {
+        foreach (var claimed in new[] { "160", "9999999999", "1e300" })
+        {
+            var saved = TestZip.Own().Reply("Daily_Mission_get_daily_missions_calendar.json", "/v1/Daily_Mission/get_daily_missions_calendar", $$"""
+                {"is_frozen": 1, "broken_streak_info": {"has_broken_streak": true, "streak_larger": {{claimed}}}, "calendar": [{"day_number": 1, "today": true, "date": "2031-02-01"}]}
+                """);
+            var account = Restorer.Import(state, saved.Write(tmp, $"s{claimed}.zip"), null, tmp).Account;
+            var larger = (long)Calendar(account)["broken_streak_info"]!["streak_larger"]!;
+            Assert.Equal(claimed == "160" ? 160 : 3650, larger);  // a sane claim is kept, a crafted one is bounded
+            Assert.True(state.GrantItems(account, 1051, 1));
+            Assert.True(state.DailyResume(account));
+            var calendar = Calendar(account);
+            Assert.Equal(larger + 1, (long)TodayOf(calendar)["day_number"]!);
+            Assert.InRange((long)TodayOf(calendar)["rewards"]![0]!["amount"]!, 100, 2000);  // at most the double of the base reward
+            Assert.Equal(larger + 1, (long)state.WebDaily(account)!["today"]!);  // within the website's int
+        }
+    }
+
+    [Fact]
+    public void TestARestoredBrokenStreakOfNoDaysIsNotOneToResumeAndOnlyLodgeCardsAreCounted()
+    {
+        var saved = TestZip.Own().Reply("Daily_Mission_get_daily_missions_calendar.json", "/v1/Daily_Mission/get_daily_missions_calendar", """
+            {"is_frozen": 1, "broken_streak_info": {"has_broken_streak": true, "streak_larger": 0}, "calendar": [{"day_number": 1, "today": true, "date": "2031-02-01"}]}
+            """);
+        var account = Restorer.Import(state, saved.Write(tmp, "zero.zip"), null, tmp).Account;
+        Assert.True(state.GrantItems(account, 1051, 2));
+        var web = state.WebDaily(account)!;
+        Eq("[true, false, 2]", T(web["frozen"], web["broken"], web["resume"]!["owned"]));  // no BUY or USE: the page offers them only while broken
+        Assert.False(state.DailyResume(account));  // a card is never spent to restart at day 1
+        Assert.Equal(2, state.MeReply(account, new JsonObject())!["items"]!["1051"]![0]!.GetValue<long>());
+        using (var con = state.Store.Open(account))
+            con.Exec("UPDATE items SET slot = 1 WHERE account_id = $a AND item_id = 1051");
+        Eq("0", state.WebDaily(account)!["resume"]!["owned"]);  // copies outside the lodge are not usable, so not counted: the page offers BUY
+        Assert.Null(state.MeReply(account, new JsonObject())!["items"]!["1051"]);
+    }
+
+    [Fact]
+    public void TestAReadAcrossMidnightIsOneDays()
+    {
+        state.DailyActivate(ME);
+        var first = (D0.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0 + 86398.5;
+        var calls = 0;
+        state.Clock = () => calls++ == 0 ? first : first + 3;  // the first reading is before midnight, any later one after it
+        var web = state.WebDaily(ME)!;
+        Eq("[1, 1]", T(web["today"], web["ends_in"]));  // the first day, with its own second left, not a new day's countdown
+        calls = 0;
+        Assert.Equal((long)first / 86400 * 86400 + 86399, (long)Reply(state.DailyCalendarReply(ME)!)["mission_end"]!);
+    }
+
+    [Fact]
+    public void TestOnlyACardInTheLodgeIsUsed()
+    {
+        BreakAfterThreeDays(1);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET slot = 1 WHERE account_id = $a AND item_id = 1051");
+        Assert.False(state.DailyResume(ME));  // a copy anywhere but the lodge is not used
+        Assert.Equal(1, Cards());
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND item_id = 1051");
+        Assert.True(state.DailyResume(ME));
+        Assert.Equal(0, Cards());
+    }
+
+    [Fact]
+    public void TestTheGamesUseButtonWorksWhileTheGameIsConnectedToAHunt()
+    {
+        BreakAfterThreeDays(2);
+        state.ConnectReply(ME);  // the in-game page exists only while the game is connected: a hunt is open
+        Hb(Easy());  // and its heartbeat keeps it alive (a frozen streak counts nothing)
+        Eq("""{"success": true}""", Reply(state.ActivateItemReply(ME, "item_id=1051&oauth_access_token=x"u8.ToArray())));
+        Assert.Equal(1, Cards());  // exactly one card is used
+        Assert.Equal(4, (long)TodayOf(Calendar())["day_number"]!);
     }
 
     [Fact]
@@ -506,6 +786,195 @@ public class DailyMissionTests : StateTestBase
         state.HeartbeatReply(result.Account, Events(Easy()));
         Assert.Equal(2, Days("1", result.Account));
     }
+
+    [Fact]
+    public void TestTheDayChangesAtExactlyMidnightUtc()
+    {
+        state.DailyActivate(ME);
+        At(D0, 86399);  // 23:59:59: still the first day, whose mission this event finishes
+        Assert.Equal("2031-03-10", (string)TodayOf(Calendar())["date"]!);
+        Hb(Easy());
+        Assert.Equal(1, Days("1"));
+        At(D0.AddDays(1), 0);  // 00:00:00: the second day
+        Assert.Equal("2031-03-11", (string)TodayOf(Calendar())["date"]!);
+        Assert.Equal(0, (long)Calendar()["is_frozen"]!);
+        Hb(Easy());  // an event at 00:00:00 is the new day's
+        Assert.Equal(2, Days("1"));
+    }
+
+    [Fact]
+    public void TestAHuntThatRunsAcrossMidnightCountsItsLaterEventsOnlyForTheNewDay()
+    {
+        SetDay(14, done: true);  // the 15th day is done; the next date is the 16th, the hard mission: two tracks of a deer, then a spot
+        At(D0, 86398);
+        Hb(Spawn(1, 0), Track(), Track());  // two seconds before midnight, in the same hunt: the day is over, they are no part of the new one
+        At(D0.AddDays(1), 2);
+        Hb(Track());
+        Assert.Equal([false, false], Completed());  // one of the new day's
+        At(D0.AddDays(1), 3);
+        Hb(Track());
+        Assert.Equal([true, false], Completed());
+    }
+
+    [Fact]
+    public void TestADayDoneAt2359ContinuesTheStreakAtMidnightAndADayLeftUndoneBreaksIt()
+    {
+        state.CreateAccount(8, "second");
+        state.DailyActivate(ME);
+        state.DailyActivate(8);
+        Hb(Easy());
+        state.HeartbeatReply(8, Events(Easy()));  // day 1 done by both
+        At(D0.AddDays(1), 86399);
+        Hb(Easy());  // day 2: 23:59:59, done by one
+        At(D0.AddDays(2), 0);
+        var kept = Calendar();
+        Eq("[0, false, 3]", T(kept["is_frozen"], kept["broken_streak_info"]!["has_broken_streak"], TodayOf(kept)["day_number"]));  // the streak went on at its third day
+        At(D0.AddDays(3), 0);  // the other account is read a day later: its second day was left undone, and then the third was missed
+        var broken = Calendar(8);
+        Eq("[1, true, 1]", T(broken["is_frozen"], broken["broken_streak_info"]!["has_broken_streak"], broken["broken_streak_info"]!["streak_larger"]));
+    }
+
+    [Fact]
+    public void TestTheDaysEndIsTheLastSecondOfTheUtcDayAndTheWebsiteCountsDownToIt()
+    {
+        var firstSecond = (D0.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400L;
+        At(D0, 0);
+        Eq($"[{firstSecond + 86399}, 86400]", T(Calendar()["mission_end"], state.WebDaily(ME)!["ends_in"]));
+        At(D0, 86399);
+        Eq($"[{firstSecond + 86399}, 1]", T(Calendar()["mission_end"], state.WebDaily(ME)!["ends_in"]));
+        At(D0.AddDays(1), 0);
+        Eq($"[{firstSecond + 86400 + 86399}, 86400]", T(Calendar()["mission_end"], state.WebDaily(ME)!["ends_in"]));
+    }
+
+    [Fact]
+    public void TestSeveralMissedDaysInARowBreakTheStreakOnceWithItsLength()
+    {
+        state.DailyActivate(ME);
+        for (var day = 0; day < 3; day++)
+        {
+            On(D0.AddDays(day));
+            Hb(Easy());
+        }
+        foreach (var late in new[] { 6, 7, 40 })  // the 4th day and the ones after it were all missed
+        {
+            On(D0.AddDays(late));
+            var calendar = Calendar();
+            Eq("[1, true, 3, 1]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"], TodayOf(calendar)["day_number"]));
+        }
+    }
+
+    long Cards()
+    {
+        using var con = state.Store.Open(ME);
+        return (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = 1051")!;
+    }
+
+    /// <summary>A streak of three days done on D0..D2 and left on the 4th: broken when read on D5.</summary>
+    void BreakAfterThreeDays(int cards)
+    {
+        state.DailyActivate(ME);
+        for (var day = 0; day < 3; day++)
+        {
+            On(D0.AddDays(day));
+            Hb(Easy());
+        }
+        On(D0.AddDays(5));
+        Assert.Equal(1, (long)Calendar()["is_frozen"]!);
+        if (cards > 0)
+            Assert.True(state.GrantItems(ME, 1051, cards));
+    }
+
+    [Fact]
+    public void TestTheResumeCardIsBoughtWithGmAndResumingContinuesTheStreakAtItsNextDayWithOneCardUsed()
+    {
+        BreakAfterThreeDays(0);
+        using (var con = state.Store.Open(ME))
+            State.AddCurrency(con, "gm", 8000, "test");  // 33 + 8000
+        var bought = Reply(state.BuyReply(ME, "item_id=1051&amount=2&wallet=SILVER"u8.ToArray()));
+        Eq("[6800.0, true]", T(bought["price"], bought["success"]));
+        Assert.Equal(2, Cards());
+        Assert.True(state.DailyResume(ME));
+        Assert.Equal(1, Cards());  // exactly one is used
+        var calendar = Calendar();
+        Eq("[0, false, 0, \"2031-03-15\", 4, \"MEDIUM\", 500]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"], TodayOf(calendar)["date"],
+                                                                  TodayOf(calendar)["day_number"], TodayOf(calendar)["difficulty"]!["alias"], TodayOf(calendar)["rewards"]![0]!["amount"]));  // the 4th day, the medium one, from today
+        Assert.Equal(13, MissionOf(calendar));
+        var before = Gm();
+        var updates = Hb(FemaleKill());
+        Assert.True(Gm() >= before + 500);  // the reward of the day it went on at
+        Assert.Equal(2, (long)Update(updates, 17)!["difficulty_id"]!);
+        Eq("[3, 1]", T(Days("1"), Days("2")));
+    }
+
+    [Fact]
+    public void TestAResumedStreakAdvancesAndBreaksLikeAnyOther()
+    {
+        BreakAfterThreeDays(2);
+        Assert.True(state.DailyResume(ME));
+        Hb(FemaleKill());  // the 4th day
+        On(D0.AddDays(6));
+        Assert.Equal(5, (long)TodayOf(Calendar())["day_number"]!);  // the next date continues
+        Assert.Equal(0, (long)Calendar()["is_frozen"]!);
+        On(D0.AddDays(9));  // the 5th day was missed
+        var calendar = Calendar();
+        Eq("[1, true, 4]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"]));
+        Assert.True(state.DailyResume(ME));  // the second card: the streak goes on at its 5th day
+        Assert.Equal(5, (long)TodayOf(Calendar())["day_number"]!);
+        Assert.Equal(0, Cards());
+    }
+
+    [Fact]
+    public void TestResumingIsRefusedWithoutACardOrWithoutABrokenStreakAndNothingIsUsed()
+    {
+        Assert.False(state.DailyResume(ME));  // a new account: frozen, nothing broken
+        state.DailyActivate(ME);
+        Assert.True(state.GrantItems(ME, 1051, 1));
+        Assert.False(state.DailyResume(ME));  // an active streak
+        Assert.Equal(1, Cards());
+        Hb(Easy());
+        On(D0.AddDays(3));  // broken: one day done
+        Assert.Equal(1, (long)Calendar()["broken_streak_info"]!["streak_larger"]!);
+        using (var con = state.Store.Open(ME))
+            con.Exec("DELETE FROM items WHERE account_id = $a AND item_id = 1051");
+        Assert.False(state.DailyResume(ME));  // no card
+        Eq("[1, true, 1]", T(Calendar()["is_frozen"], Calendar()["broken_streak_info"]!["has_broken_streak"], Calendar()["broken_streak_info"]!["streak_larger"]));
+        Assert.Null(New("none-resume.db", facts: Facts.Parse("""{"format": 1}""")).DailyResume(ME));
+    }
+
+    [Fact]
+    public void TestAStreakBrokenLongAgoCanStillBeResumedAndTheGamesPageCountsTheCardsFromMeMe()
+    {
+        BreakAfterThreeDays(1);
+        On(D0.AddDays(400));
+        Eq("""{"1051": [1]}""", state.MeReply(ME, new JsonObject())!["items"]);  // the in-game page's USE
+        Eq("""{"success": true}""", Reply(state.ActivateItemReply(ME, "item_id=1051&oauth_access_token=x"u8.ToArray())));
+        Eq("""{"success": false}""", Reply(state.ActivateItemReply(ME, "item_id=1051&oauth_access_token=x"u8.ToArray())));  // the streak is not broken any more
+        Eq("{}", state.MeReply(ME, new JsonObject())!["items"]);
+        var calendar = Calendar();
+        Eq($"[0, \"{D0.AddDays(400):yyyy-MM-dd}\", 4]", T(calendar["is_frozen"], TodayOf(calendar)["date"], TodayOf(calendar)["day_number"]));
+        Eq("""{"success": false}""", Reply(state.ActivateItemReply(ME, "item_id=5&oauth_access_token=x"u8.ToArray())));  // no other item is one to use
+    }
+
+    [Fact]
+    public async Task TestTheWebsiteOffersTheCardAndResumesWithIt()
+    {
+        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        BreakAfterThreeDays(0);
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        var ours = new[] { cookie, ("X-Requested-With", "x") };
+        Assert.Equal(401, (await server.SendAsync("POST", "web.test", "/account/missions/daily/resume", [("X-Requested-With", "x")])).Status);
+        Assert.Equal(400, (await server.SendAsync("POST", "web.test", "/account/missions/daily/resume", [cookie])).Status);
+        async Task<JsonNode> Page() => JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/missions/daily", [cookie])).Body)!;
+        Eq("""[true, true, {"id": 1051, "name": "Test Resume", "owned": 0}]""", T((await Page())["frozen"], (await Page())["broken"], (await Page())["resume"]));
+        Assert.Equal(409, (await server.SendAsync("POST", "web.test", "/account/missions/daily/resume", ours)).Status);  // no card
+        state.GrantItems(ME, 1051, 2);
+        Assert.Equal(2, (long)(await Page())["resume"]!["owned"]!);
+        Assert.Equal(200, (await server.SendAsync("POST", "web.test", "/account/missions/daily/resume", ours)).Status);
+        var page = await Page();
+        Eq("[false, false, 1, 4]", T(page["frozen"], page["broken"], page["resume"]!["owned"], page["today"]));
+        Assert.Equal(409, (await server.SendAsync("POST", "web.test", "/account/missions/daily/resume", ours)).Status);  // not broken any more: the second card stays
+        Assert.Equal(1, Cards());
+    }
 }
 
 /// <summary>The Daily_Mission/* calls over HTTP on a community server.</summary>
@@ -517,16 +986,16 @@ public class DailyMissionApiTests : StateTestBase, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: DailyMissionTests.DailyFacts);
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, DailyMissionTests.Application(), LOCALE, TEXTURES, offline: false, facts: DailyMissionTests.DailyFacts);
         token = state.Store.CreateToken(ME);
         server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    async Task<JsonNode> Post(string path, string? oauth = null)
+    async Task<JsonNode> Post(string path, string? oauth = null, string form = "")
     {
-        var reply = await server.SendAsync("POST", "api.test", path, [("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes("oauth_access_token=" + (oauth ?? token)));
+        var reply = await server.SendAsync("POST", "api.test", path, [("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes(form + "oauth_access_token=" + (oauth ?? token)));
         return JsonNode.Parse(reply.Body)!;
     }
 
@@ -538,5 +1007,24 @@ public class DailyMissionApiTests : StateTestBase, IAsyncLifetime
         Assert.Equal(7, calendar["calendar"]!.AsArray().Count);
         Eq("""{"success": true}""", await Post(Replay.DAILY_ACTIVATE));
         Assert.Equal(0, (long)(await Post(Replay.DAILY_CALENDAR))["is_frozen"]!);
+    }
+
+    [Fact]
+    public async Task TestTheGamesPageUsesTheResumeCardThroughInventoryActivate()
+    {
+        Eq("""{"success": false}""", await Post(Replay.ACTIVATE_ITEM, form: "item_id=1051&"));  // a new account: no broken streak, no card
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            con.Exec("INSERT INTO daily_missions (account_id, body) VALUES ($a, ?1) ON CONFLICT (account_id) DO UPDATE SET body = ?1", """{"frozen": true, "day": 0, "date": "2031-03-10", "done": false, "objectives": [], "has_broken": true, "larger": 5, "days": {}}""");
+            con.Commit();
+        }
+        Eq("""{"success": false}""", await Post(Replay.ACTIVATE_ITEM, form: "item_id=1051&"));  // broken, but no card
+        Assert.True(state.GrantItems(ME, 1051, 1));
+        Eq("""{"success": false}""", await Post(Replay.ACTIVATE_ITEM, form: "item_id=5&"));  // another item
+        Eq("""{"success": true}""", await Post(Replay.ACTIVATE_ITEM, form: "item_id=1051&"));
+        var calendar = await Post(Replay.DAILY_CALENDAR);
+        Eq("[0, false, 6]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["calendar"]!.AsArray().Single(e => (bool)e!["today"]!)!["day_number"]));
+        Eq("""{"success": false}""", await Post(Replay.ACTIVATE_ITEM, form: "item_id=1051&"));
     }
 }

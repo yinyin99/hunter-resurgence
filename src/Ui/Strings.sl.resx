@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Na voljo ni nobene misije</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Odklep: {0}. Dokončati moraš naslednje misije:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Nekaj je šlo narobe in predmet ni prispel do tebe. Žal nam je. Poskusi znova!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Zaščiteno</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Zaščita niza je pripravljena: en zamujen dan ne prekine tvojega niza.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Zaščita niza je porabljena. Spet bo pripravljena od {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Akcije</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Vsi predmeti</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Paketi</value></data>
@@ -1256,6 +1259,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Z dokončanjem vsake DM se tvoj niz DM poveča za 1. {0}Niz{1} je serija zaporedno dokončanih DM.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Če DM preskočiš ali je ne opraviš, „prekineš niz“ in se vrneš na prvi dan.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Če prekineš niz, dnevne misije postanejo neaktivne, dokler jih ne aktiviraš, da začneš nov niz, ali ne nadaljuješ zadnjega niza. Prekinjen niz lahko obnoviš s storitvijo {0}Nadaljuj niz{1} iz trgovine, da nadaljuješ od zadnje dokončane dnevne misije.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Zaščita niza</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Enkrat na 14 dni ena zamujena DM ne prekine tvojega niza: ta dan se šteje kot zaščiten, ne prinese nagrade in se ne šteje kot opravljen, tvoj niz pa se nadaljuje z naslednjim dnem. Dva zamujena dneva zapored ali drugi zamujeni dan v 14 dneh po zaščitenem prekineta niz, kot je opisano zgoraj. Stran Dnevne misije pokaže, ali je tvoja zaščita pripravljena, in če ni, od katerega datuma.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Stopnje težavnosti</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>DM so na voljo v treh stopnjah težavnosti:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Lahka</value></data>

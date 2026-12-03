@@ -311,7 +311,13 @@ _Avoid_: daily challenge
 The character who gives a daily mission, shown with their portrait.
 
 **Streak**:
-The days in a row a player finished their daily mission; a missed day breaks it, and the next activation starts again at day 1.
+The days in a row a player finished their daily mission, numbered Day 1, 2, 3 and on (not again from 1 every 7 days); a missed day breaks it, unless it is protected, and the next activation starts again at day 1.
+
+**Streak protection**:
+One free protected day in any 14 days: a single missed day goes by unpaid and uncounted, and the streak goes on.
+
+**Resume Streak**:
+The store card that continues a broken streak at the day after its last one, however long ago it broke.
 
 **Difficulty**:
 Easy, Medium or Hard: the level of a day's daily mission, set by the day of the streak; a harder one pays more.

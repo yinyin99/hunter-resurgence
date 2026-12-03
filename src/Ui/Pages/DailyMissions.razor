@@ -9,25 +9,42 @@
 <Tabs Items="tabs" Active="/missions/daily" HelpHref="/help/day-mission" />
 @if (d is not null)
 {
+    var frozen = d.Missions.Any(m => m.Frozen);
     <div class="calendar">
+        @* while the streak is broken the Resume Streak card is the first of the row: BUY with none owned (the store item), USE with one *@
+        @if (frozen && d.Broken && d.Resume is { } item)
+        {
+            <div class="resume">
+                <AssetSlot Name="dm-resume-streak" Width="117" Height="117" />
+                @if (item.Owned > 0) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
+                else { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
+            </div>
+        }
         @foreach (var day in d.Days)
         {
             var n = day.Number;
             @* only today's mission is opened: the server gives no other day's, and the other cards are not buttons *@
-            <button type="button" class="card @(n == d.Today ? "active hover-tint" : "") @(day.Stars > 1 ? "big" : "")" disabled="@(n != d.Today)" aria-disabled="@(n != d.Today ? "true" : null)" aria-pressed="@(n == d.Today ? "true" : null)">
+            <button type="button" class="card @(n == d.Today ? "active hover-tint" : "") @(day.Stars > 1 ? "big" : "") @(day.Protected ? "shielded" : "")" disabled="@(n != d.Today)" aria-disabled="@(n != d.Today ? "true" : null)" aria-pressed="@(n == d.Today ? "true" : null)">
                 <h6>@Label(n)</h6>
                 <div class="body">
-                    <AssetSlot Name="@($"paw-badge-{(day.Stars switch { 1 => "easy", 2 => "medium", _ => "hard" })}")" Width="100" Height="111" Class="badge" />
-                    <div class="stars">@day.Stars</div>
-                    <div class="gms">@day.Gms gm$</div>
+                    @if (day.Protected)
+                    {
+                        @* a day the streak's protection carried over: missed, unpaid and not counted *@
+                        <AssetSlot Name="dm-protection" Width="100" Height="111" Class="badge" />
+                        <div class="gms">@L["Mis.Protected"]</div>
+                    }
+                    else
+                    {
+                        <AssetSlot Name="@($"paw-badge-{(day.Stars switch { 1 => "easy", 2 => "medium", _ => "hard" })}")" Width="100" Height="111" Class="badge" />
+                        <div class="stars">@day.Stars</div>
+                        <div class="gms">@day.Gms gm$</div>
+                    }
                 </div>
             </button>
         }
     </div>
-    if (d.Today >= 1 && d.Today <= d.Missions.Count && d.Missions[d.Today - 1].Title.Length > 0)  // a day without a mission shows only its card
+    if (d.TodayMission is { Title.Length: > 0 } m)  // a day without a mission shows only its card
     {
-    var m = d.Missions[d.Today - 1];
-    var frozen = m.Frozen;
     <section class="detail">
         @if (frozen) { <span class="ribbon">@L["Mis.Inactive"]</span> }
         else if (m.Done) { <span class="ribbon">@L["Mis.Completed"]</span> }
@@ -46,16 +63,12 @@
             <p class="broken">@L["Mis.BrokenNote"]</p>
             <div class="actions">
                 <button type="button" class="btn btn-primary" id="activate-dm" @onclick="Activate">@L["Mis.Activate"]</button>
-                @if (d.Resume is { } item)
-                {
-                    @if (item.Owned > 0) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
-                    else { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
-                }
             </div>
         }
         else
         {
             <p class="timer">@L[left > 0 ? "Mis.EndsIn" : "Mis.Ended"] <b>@Fmt.Elapsed(L, Math.Max(left, 0))</b></p>
+            <p class="protection">@(d.ProtectionFrom is { } again ? L["Mis.ProtectionUsed", again.ToString("yyyy-MM-dd")] : L["Mis.ProtectionReady"])</p>
         }
     </section>
     }

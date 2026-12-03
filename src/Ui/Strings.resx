@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>No available missions</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>You need to complete the following missions to unlock {0}:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Something went wrong and you didn't get your item. Sorry. Please try again!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Protected</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Streak protection is ready: one missed day does not break your streak.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Streak protection is used. It is ready again from {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Sales</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>All Items</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Bundles</value></data>
@@ -1256,6 +1259,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Completing a DM increases your DM streak by 1. A {0}streak{1} is defined as a series of completed consecutive DMs.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Skipping or failing to complete a DM will "break your streak" and will bring you back to day one.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>If you break your streak, Daily Missions will become inactive until you either Activate them to start a new streak or resume your last streak. A broken streak can be recovered using a {0}Resume Streak{1} service from the Store to continue from your last completed Daily Mission.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Streak protection</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Once every 14 days, one missed DM does not break your streak: that day counts as protected, pays no reward and is not counted as completed, and your streak goes on with the next day. Two missed days in a row, or a second missed day within 14 days of a protected one, break your streak as described above. The Daily Missions page shows whether your protection is ready and, if not, from which date.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Difficulty Levels</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>DMs come in three difficulty levels:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Easy</value></data>

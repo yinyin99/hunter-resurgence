@@ -640,6 +640,9 @@
   <data name="Mis.NoAvailable" xml:space="preserve"><value>Inga tillgängliga uppdrag</value></data>
   <data name="Mis.Unlock" xml:space="preserve"><value>Du måste slutföra följande uppdrag för att låsa upp {0}:</value></data>
   <data name="Mis.Failed" xml:space="preserve"><value>Något gick fel och du fick inte ditt föremål. Ledsen! Försök igen!</value></data>
+  <data name="Mis.Protected" xml:space="preserve"><value>Skyddad</value></data>
+  <data name="Mis.ProtectionReady" xml:space="preserve"><value>Svitskyddet är redo: en missad dag bryter inte din svit.</value></data>
+  <data name="Mis.ProtectionUsed" xml:space="preserve"><value>Svitskyddet är använt. Det är redo igen från {0}.</value></data>
   <data name="Store.Cat.sales" xml:space="preserve"><value>Rea</value></data>
   <data name="Store.Cat.all" xml:space="preserve"><value>Alla föremål</value></data>
   <data name="Store.Cat.bundles" xml:space="preserve"><value>Paket</value></data>
@@ -1256,6 +1259,8 @@
   <data name="DayHelp.How.2" xml:space="preserve"><value>Varje avklarat dagligt uppdrag ökar din svit med 1. En {0}svit{1} är en serie avklarade dagliga uppdrag i följd.</value></data>
   <data name="DayHelp.How.3" xml:space="preserve"><value>Om du hoppar över ett dagligt uppdrag eller misslyckas med det ”bryts din svit” och du är tillbaka på dag ett.</value></data>
   <data name="DayHelp.How.4" xml:space="preserve"><value>Om du bryter din svit blir de dagliga uppdragen inaktiva tills du antingen aktiverar dem för att starta en ny svit eller återupptar din senaste svit. En bruten svit kan räddas med tjänsten {0}Återuppta svit{1} i butiken, så att du fortsätter från ditt senast avklarade dagliga uppdrag.</value></data>
+  <data name="DayHelp.Protect.Title" xml:space="preserve"><value>Svitskydd</value></data>
+  <data name="DayHelp.Protect.1" xml:space="preserve"><value>Var 14:e dag bryter ett missat dagligt uppdrag inte din svit: dagen räknas som skyddad, ger ingen belöning och räknas inte som slutförd, och din svit fortsätter med nästa dag. Två missade dagar i rad, eller en andra missad dag inom 14 dagar efter en skyddad, bryter sviten som beskrivits ovan. Sidan Dagliga uppdrag visar om ditt skydd är redo och, om inte, från vilket datum.</value></data>
   <data name="DayHelp.Diff.Title" xml:space="preserve"><value>Svårighetsgrader</value></data>
   <data name="DayHelp.Diff.Intro" xml:space="preserve"><value>Dagliga uppdrag finns i tre svårighetsgrader:</value></data>
   <data name="DayHelp.Easy" xml:space="preserve"><value>Lätt</value></data>

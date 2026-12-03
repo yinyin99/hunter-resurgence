@@ -657,6 +657,14 @@ public static class AccountApi
             .WithName("AccountDailyActivate").WithSummary("Start the daily mission streak, as Daily_Mission/activate_user_progress")
             .WithDescription("`{status: ok}`: a frozen streak becomes active at day 1 today; 404 `invalid` when the server has no daily missions.")
             .Produces(200, contentType: "application/json");
+
+        group.MapPost("/missions/daily/resume", (HttpContext ctx) => !OwnPost(ctx) ? Refuse(400, "invalid", "This request is not from a page of this server.")
+                : Account(ctx) is not { } account ? Refuse(401, "signed_out", "Sign in first.")
+                : state.DailyResume(account) is not { } resumed ? Refuse(404, "invalid", "This server has no daily missions.")
+                : resumed ? Json(200, new JsonObject { ["status"] = "ok" }) : Refuse(409, "refused", "The streak is not broken, or you own no Resume Streak card."))
+            .WithName("AccountDailyResume").WithSummary("Resume the broken daily mission streak with a Resume Streak card (the game's Inventory/activate of item 1051)")
+            .WithDescription("`{status: ok}`: one card is used up and the streak goes on at the day after the last one it reached, today; 409 `refused` (nothing used) when the streak is not broken or no card is owned; 404 `invalid` when the server has no daily missions.")
+            .Produces(200, contentType: "application/json");
     }
 
     static readonly string[] MissionCalls = ["activate", "activate_all_available", "update_automatic_activation", "update_activate_only_favourite", "update_hide_completed_favourite", "update_favourite"];

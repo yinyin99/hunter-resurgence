@@ -110,6 +110,11 @@ public static class GameApi
                                 + "still the balance. `{\"success\": false}` for an unknown item, a missing price, a service or "
                                 + "too little currency.")
                .Body<BuyForm>(Form).Produces<BuyReply>();
+            api.MapExactPost(game, ACTIVATE_ITEM, r => !s.Online ? null : Own(game, r, a => new(200, JsonAnyOrigin(), s.ActivateItemReply(a, r.Body), "state")))
+               .WithName("ActivateItem").WithSummary("Use a service item: the Resume Streak card of the daily missions")
+               .WithDescription("Form `item_id`: item 1051 uses up one Resume Streak card of a player whose daily streak is broken and continues the streak (docs/server.md, \"Daily missions\"); "
+                                + "`{\"success\": true}`, else `{\"success\": false}` (another item, no card, no broken streak) with nothing used.")
+               .Body<ActivateForm>(Form).Produces<BuyReply>();
             api.MapMethods(DISCOUNTS, ["GET", "POST"], Handle(game, r => r.Path == DISCOUNTS && r.Method is "GET" or "POST" ? new(200, JsonAnyOrigin(), s.DiscountsReply(), "state") : null))
                .WithName("Discounts").WithSummary("The store's em$ discounts of today")
                .WithDescription("`[{item_id, percentage, start_ts, end_ts}]`: the items on sale in em$ now under the operator's `store_sales` (docs/server.md#store-sales), which the game's store takes off today's prices; `[]` without a sale. The recorded reply of the original is never used. "
@@ -846,6 +851,8 @@ public static class GameApi
         [property: Description("Count (usually 1)")] long amount,
         [property: Description("`GOLD` (em, the store's price) or `SILVER` (gm, catalogue `silver_price`, else 17 × `price`); a `store_sales` sale lowers the price of the currencies it names")] string wallet,
         string? oauth_access_token);
+
+    public sealed record ActivateForm(long item_id, string? oauth_access_token);
 
     public sealed record RefillBarrelReply([property: Description("Price charged: 0 for a refill pack, absent on failure")] double? price, bool success,
         [property: Description("The feeder's `start_attr_ts`, `bait_attractiveness`, `feeder_status`, `bait_amount`, `start_bait_ts` and `bait_amount_org`; absent on failure")] JsonObject? metadata);
