@@ -5,7 +5,7 @@ namespace Resurgence.Services;
 
 /// <summary>The missions page of the signed-in player from the community server (<see cref="ServerAccountApi.Missions"/>): the active and available missions, the packs with their
 /// progress and the three switches, the daily missions page (<see cref="ServerAccountApi.DailyMissions"/>) and every write of the page. A server that does not answer is an empty page, never
-/// the mock's. The server has no item to resume a broken streak: it offers none, and resuming fails.</summary>
+/// the mock's. Resuming a broken streak uses one Resume Streak card (<c>daily/resume</c>).</summary>
 public sealed class ServerMissionsService(HttpClient http, ServerCookie cookie, ILogger<ServerMissionsService> log) : IMissionsService
 {
     public async Task<IReadOnlyList<Mission>> ActiveAsync() => [.. (await RegularAsync()).Missions.Where(m => m.State == "active")];
@@ -50,10 +50,11 @@ public sealed class ServerMissionsService(HttpClient http, ServerCookie cookie, 
     {
         if (await GetAsync<ServerDaily>(ServerAccountApi.DailyMissions) is not { Days: not null, Missions: not null } s) return new(1, [], [], 60, null);
         return new(s.Today, [.. s.Days.Select(d => new DailyDay(d.Number, d.Stars, d.Gms))],
-            [.. s.Missions.Select((m, i) => new DailyMission(m.Title, m.Desc, m.Objectives, m.Reserve, m.Rewards, s.Frozen && i == s.Today - 1, m.Done, m.Species, m.Gender == 1, m.Giver))], s.EndsIn, null, s.Broken);
+            [.. s.Missions.Select((m, i) => new DailyMission(m.Title, m.Desc, m.Objectives, m.Reserve, m.Rewards, s.Frozen && i == s.Today - 1, m.Done, m.Species, m.Gender == 1, m.Giver))], s.EndsIn,
+            s.Resume is { } r ? new ResumeItem(r.Id, r.Name, r.Owned) : null, s.Broken);
     }
 
-    public Task<Result> ResumeStreakAsync() => Task.FromResult(Result.Fail("Mis.Failed"));
+    public Task<Result> ResumeStreakAsync() => PostAsync("daily/resume");
 
     static string Flag(bool on) => on ? "true" : "false";
 

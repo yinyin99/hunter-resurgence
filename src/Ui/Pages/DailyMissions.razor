@@ -9,7 +9,17 @@
 <Tabs Items="tabs" Active="/missions/daily" HelpHref="/help/day-mission" />
 @if (d is not null)
 {
+    var frozen = d.Missions.Any(m => m.Frozen);
     <div class="calendar">
+        @* while the streak is broken the Resume Streak card is the first of the row: BUY with none owned (the store item), USE with one *@
+        @if (frozen && d.Broken && d.Resume is { } item)
+        {
+            <div class="resume">
+                <AssetSlot Name="dm-resume-streak" Width="117" Height="117" />
+                @if (item.Owned > 0) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
+                else { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
+            </div>
+        }
         @foreach (var day in d.Days)
         {
             var n = day.Number;
@@ -27,7 +37,6 @@
     if (d.Today >= 1 && d.Today <= d.Missions.Count && d.Missions[d.Today - 1].Title.Length > 0)  // a day without a mission shows only its card
     {
     var m = d.Missions[d.Today - 1];
-    var frozen = m.Frozen;
     <section class="detail">
         @if (frozen) { <span class="ribbon">@L["Mis.Inactive"]</span> }
         else if (m.Done) { <span class="ribbon">@L["Mis.Completed"]</span> }
@@ -46,11 +55,6 @@
             <p class="broken">@L["Mis.BrokenNote"]</p>
             <div class="actions">
                 <button type="button" class="btn btn-primary" id="activate-dm" @onclick="Activate">@L["Mis.Activate"]</button>
-                @if (d.Resume is { } item)
-                {
-                    @if (item.Owned > 0) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
-                    else { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
-                }
             </div>
         }
         else

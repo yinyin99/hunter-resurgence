@@ -1492,7 +1492,10 @@ public sealed partial class State
         if (me is null)
             return null;
         if (Online)
+        {
             me["rank"] = Store.Rank(account, LocalAccount);  // the rank among this server's players, never a backup's
+            OwnedResumeCards(con, me);
+        }
         return RestoredReads.FillMissing(me, recorded);
     }
 

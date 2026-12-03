@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Resurgence.Services;
 using Resurgence.Services.Mocks;
 using Resurgence.Ui;
+using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 
 namespace Resurgence.Tests.WebTests;
@@ -158,17 +159,19 @@ public sealed class DailyMissionsPageTests : UiContext
     }
 
     // made-up: day 1 is today and frozen with the only mission; the other days have none
-    static string Server(bool broken, int gender = 1) => """
+    static string Server(bool broken, int gender = 1, int? cards = null) => """
         {"today": 1, "ends_in": 4000, "frozen": true, "broken": BROKEN,
          "days": [{"number": 1, "stars": 1, "gms": 100}, {"number": 2, "stars": 1, "gms": 100}],
          "missions": [{"title": "Test Daily", "desc": "Do it.", "objectives": ["Spot a Test Deer"], "reserve": "Test Reserve", "rewards": ["100 gm$"], "species": "TEST_DEER", "gender": GENDER, "giver": "test_giver", "done": false},
-                      {"title": "", "desc": "", "objectives": [], "reserve": "", "rewards": [], "done": false}]}
-        """.Replace("BROKEN", broken ? "true" : "false").Replace("GENDER", $"{gender}");
+                      {"title": "", "desc": "", "objectives": [], "reserve": "", "rewards": [], "done": false}],
+         "resume": RESUME}
+        """.Replace("BROKEN", broken ? "true" : "false").Replace("GENDER", $"{gender}")
+           .Replace("RESUME", cards is { } n ? $$"""{"id": 1051, "name": "Test Resume", "owned": {{n}}}""" : "null");
 
-    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1)
+    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1, int? cards = null)
     {
         Services.AddSingleton(new HostMode { Live = live });
-        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(Server(broken, gender))) { BaseAddress = new Uri("http://server.test") },
+        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(Server(broken, gender, cards))) { BaseAddress = new Uri("http://server.test") },
             new ServerCookie { Value = "abc" }, NullLogger<ServerMissionsService>.Instance));
         return Render<DailyMissions>();
     }
@@ -183,7 +186,7 @@ public sealed class DailyMissionsPageTests : UiContext
         Assert.Single(cut.FindAll("[aria-label='mission-species-test-deer-f']"));  // the server's gender 1: the female picture
         Assert.Empty(cut.FindAll("p.broken").Where(p => p.TextContent.StartsWith("Your streak is broken")));
         Assert.NotEmpty(cut.FindAll("#activate-dm"));
-        Assert.Empty(cut.FindAll("#buy-resume-streak, #bottom-block-resume-streak"));  // the server has no resume item
+        Assert.Empty(cut.FindAll("#buy-resume-streak, #bottom-block-resume-streak"));  // a catalogue without the card offers none
     }
 
     [Fact]
@@ -193,6 +196,50 @@ public sealed class DailyMissionsPageTests : UiContext
 
         Assert.Equal(2, cut.FindAll("p.broken").Count);  // the broken note and the notice
         Assert.Equal(2, cut.FindAll(".calendar button.card").Count);
+    }
+
+    [Fact]
+    public void ABrokenStreakWithNoCardOwnedOffersBuyBeforeTheFirstDay()
+    {
+        var cut = Open(live: true, broken: true, cards: 0);
+
+        Assert.Equal("resume", cut.Find(".calendar").FirstElementChild!.ClassName);  // top left, before the "Day 1" card
+        var buy = cut.Find("#buy-resume-streak");
+        Assert.Equal(("BUY", "/store/item/1051"), (buy.TextContent, buy.GetAttribute("href")));
+        Assert.Empty(cut.FindAll("#bottom-block-resume-streak"));
+    }
+
+    [Fact]
+    public void ABrokenStreakWithACardOwnedOffersUseAndItOpensTheConfirmation()
+    {
+        var cut = Open(live: true, broken: true, cards: 2);
+
+        Assert.Empty(cut.FindAll("#buy-resume-streak"));
+        var use = cut.Find("#bottom-block-resume-streak");
+        Assert.Equal("USE", use.TextContent);
+        use.Click();
+        var modal = Services.GetRequiredService<ModalService>();
+        Assert.Equal(typeof(ConfirmActivateModal), modal.Type);
+        Assert.Equal(("Test Resume", 2), (((ResumeItem)modal.Parameters!["Item"]!).Name, ((ResumeItem)modal.Parameters["Item"]!).Owned));
+    }
+
+    [Fact]
+    public void TheCardIsOfferedOnlyWhileTheStreakIsBroken()
+    {
+        Assert.Empty(Open(live: true, broken: false, cards: 1).FindAll(".resume"));  // frozen, but never broken: ACTIVATE only
+    }
+
+    [Fact]
+    public async Task AResumeThatTheServerRefusesSaysSoAndReadsNothingAgain()
+    {
+        var read = false;
+        var cut = Render<ConfirmActivateModal>(p => p.Add(m => m.Item, new ResumeItem(1051, "Test Resume", 1))
+            .Add(m => m.Activate, () => Task.FromResult(Result.Fail("Mis.Failed"))).Add(m => m.Done, () => { read = true; return Task.CompletedTask; }));
+
+        await cut.Find("#activate-item").ClickAsync(new());
+
+        Assert.Contains("Something went wrong", cut.Markup);
+        Assert.False(read);
     }
 
     [Fact]

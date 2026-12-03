@@ -2,6 +2,7 @@
 // everyone; the account's streak is one JSON row of `daily_missions`; the objectives are the missions' (Missions.cs), and a completed day pays, tells the game
 // (update 17) and adds a day to the statistics.
 using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
@@ -13,6 +14,9 @@ public sealed partial class State
     const string DailyPath = "Daily_Mission_get_daily_missions_calendar.json";
     const string DateFormat = "yyyy-MM-dd";
     const int CalendarDays = 7, MaxBonusCycles = 10;
+
+    /// <summary>The catalogue's Resume Streak card (store item 1051): a copy is one row of `items`, used up by <see cref="DailyResume"/>.</summary>
+    internal const long ResumeItem = 1051;
 
     readonly List<Daily> dailies = [];
 
@@ -173,6 +177,57 @@ public sealed partial class State
         return true;
     }
 
+    /// <summary>The Resume Streak cards the account owns (rows of `items`); inside a transaction.</summary>
+    long ResumeCards(Db con) => (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ?", ResumeItem)!;
+
+    /// <summary>The in-game page counts the Resume Streak cards from Me/me's `items` (`{<item id>: [count]}`) to show USE or BUY: the account's own rows, whatever a restored profile held.</summary>
+    void OwnedResumeCards(Db con, JsonObject me)
+    {
+        if (dailies.Count == 0)
+            return;
+        if (me["items"] is not JsonObject held)
+            me["items"] = held = new JsonObject();
+        var owned = ResumeCards(con);
+        held.Remove(ResumeItem.ToString(CultureInfo.InvariantCulture));
+        if (owned > 0)
+            held[ResumeItem.ToString(CultureInfo.InvariantCulture)] = new JsonArray(owned);
+    }
+
+    /// <summary>Resume Streak (the game's `Inventory/activate` of item 1051, the website's `POST /account/missions/daily/resume`): a frozen account whose streak was broken uses up one card and
+    /// goes on at the streak day after the last one it reached (`larger`), today; its reward and cycle follow that day, `has_broken` and `larger` are cleared, the days counted and the protection
+    /// stay. However long ago the streak broke. False, with nothing used, for an account that is not frozen with a broken streak or owns no card; null when the server has no daily missions.</summary>
+    public bool? DailyResume(long account)
+    {
+        if (dailies.Count == 0)
+            return null;
+        using var con = Con(account);
+        con.Begin();
+        var s = DailyState(con);
+        var card = Py.Truthy(s["frozen"]) && Py.Truthy(s["has_broken"]) ? con.Scalar("SELECT MIN(guid) FROM items WHERE account_id = $a AND item_id = ?", ResumeItem) : null;
+        if (card is long guid)
+        {
+            con.Exec("DELETE FROM items WHERE account_id = $a AND guid = ?", guid);
+            con.Exec("DELETE FROM purchases WHERE account_id = $a AND guid = ?", guid);
+            var day = Py.L(s["larger"]);
+            s["frozen"] = false;
+            s["day"] = day;
+            s["date"] = Today().ToString(DateFormat);
+            s["mission"] = DailyOf(Today(), DifficultyAt(day).Id)?.Template.Id;
+            s["done"] = false;
+            s["objectives"] = new JsonArray();
+            s["has_broken"] = false;
+            s["larger"] = 0;
+            SaveDaily(con, s);
+        }
+        con.Commit();
+        return card is long;
+    }
+
+    /// <summary>Inventory/activate `item_id`: the game's page uses a service item; only the Resume Streak card is one here. `{"success": true}` when it was used, else `{"success": false}`.</summary>
+    public byte[] ActivateItemReply(long account, byte[] formBody) =>
+        Form1(Py.ParseQs(Encoding.UTF8.GetString(formBody)), "item_id") == ResumeItem.ToString(CultureInfo.InvariantCulture) && DailyResume(account) is true
+            ? Py.DumpBytes(new JsonObject { ["success"] = true }) : BUY_FAILED;
+
     static string EventType(Kind kind) => kind switch { Kind.Harvest => "CONFIRMKILL", Kind.Spot => "SPOT", Kind.Track => "CLUE", _ => "" };
 
     /// <summary>The page's objective entry: its title (<paramref name="title"/>, in the player's language) and the condition the rule stands for. The rule checks the clue's kind as a catalogue mission does; the page's condition names
@@ -271,8 +326,15 @@ public sealed partial class State
         var days = c["calendar"]!.AsArray().OfType<JsonObject>().ToList();
         var today = days.Single(d => (bool)d["today"]!);
         var objectives = today["objectives"] is { } text ? JsonNode.Parse((string)text!)!.AsArray().OfType<JsonObject>().ToList() : [];
+        JsonNode? resume = null;  // the card is offered when the catalogue has it: the page shows BUY or USE while the streak is broken
+        if (items.GetValueOrDefault(ResumeItem) is { } card && !Py.Truthy(G(card, "hidden", null)))
+        {
+            using var con = Con(account);
+            resume = new JsonObject { ["id"] = ResumeItem, ["name"] = Py.Str(card["name"]), ["owned"] = ResumeCards(con) };
+        }
         return new JsonObject
         {
+            ["resume"] = resume,
             ["today"] = today["day_number"]!.DeepClone(), ["ends_in"] = Math.Max(0, (long)(Py.D(c["mission_end"]) + 1 - Clock())), ["frozen"] = Py.Truthy(c["is_frozen"]), ["broken"] = Py.Truthy(c["broken_streak_info"]!["has_broken_streak"]),
             ["days"] = new JsonArray([.. days.Select(d => (JsonNode?)new JsonObject
             {
