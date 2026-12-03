@@ -426,7 +426,7 @@ public static class Replay
 
     /// <summary>The in-game page's Teams tab reads the round timer as a number, but the game answers a record
     /// `{time, running}`; the page then recurses until it fails. Served here, the page's script accepts both forms
-    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddHide"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
+    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddLabels"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
     /// asks for it, and for `client.css` and `libs.css` (whose pictures <see cref="MovePictures"/> moves, #465), under a new `?t=` token (<see cref="Version"/>, changed whenever the served text of one of the three changes), so a copy the game cached before is not used:
     /// Cloudflare answers every `.css` and `.js` file with `Cache-Control: max-age=14400` whatever the server sent (`no-cache` included; `no-store` it keeps), and the game's browser keeps its disk cache between starts. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
     static class TimerFix
@@ -475,14 +475,14 @@ public static class Replay
         static readonly Regex ScoreFromGame = new(@"([\w$]+\.setConfirmKillScore=function\((\w)\)\{\2=JSON\.parse\(\2\);)", RegexOptions.ECMAScript);
         static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars, warnedLodgeTabs;
         static readonly string OthersTabs = """
-            hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0;self.$(".hr-others").remove();
+            hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0,run=self.hrRun=(self.hrRun||0)+1;
             function type(l){var k=l.lodge_engine_id;return types[k]||(types[k]=r.v1("GET","/gameengine/trophylodge/lodge/"+k,null,hd).then(function(a){return r.contentPath+"/lodge/lodges/"+a.image_url}))}
             Promise.resolve(§.isHost()).then(function(host){return host||r.v1("GET","/game/user/lodge_join",null,hd).then(function(a){return!!a&&a.lodge_join===!0},function(){return!1})}).then(function(ok){if(!ok)return;
             return Promise.all([§.getLocalPlayerGuid(),§.getPlayerList(),r.v1("POST","/Me/friends",{oauth_access_token:tok},hd).catch(function(){return null})]).then(function(x){
-            var me=String(x[0]),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
-            [d("hr_players_lodges"),(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
+            var me=String(x[0]),pl=d("hr_players_lodges"),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
+            [/^\[/.test(pl)?"Players Lodges":pl,(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
             [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
-            if(tabs.length<2)return;
+            if(tabs.length<2||run!==self.hrRun)return;self.$(".hr-others").remove();
             var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
             people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
             function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
@@ -656,13 +656,13 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", Opening = "hunterSetLocale({";
 
         /// <summary>The door page's Players tab label (#1311), "Players Lodges" beside the game's "Friends Lodges": the game's locale scripts have no such text, so each is served with it, by the script's language (the file name); an unknown language gets the English.
-        /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label.</summary>
+        /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label. A language whose game texts for "My Lodges" and "Friends Lodges" are English (Czech, Danish, Dutch, Romanian, Slovenian, Turkish) has none here, so its bar is not mixed: it gets the English. The page falls back to the English too when the label comes back as the bracketed key (a locale script cached before it was served).</summary>
         static readonly Dictionary<string, string> PlayersLodges = new()
         {
-            ["cs_cz"] = "Chaty hr\u00e1\u010d\u016f", ["da_dk"] = "Spillernes lodges", ["de_de"] = "Lodges von Spielern", ["en_us"] = "Players Lodges", ["es_es"] = "Salones de Trofeos de Jugadores",
+            ["de_de"] = "Lodges von Spielern", ["en_us"] = "Players Lodges", ["es_es"] = "Salones de Trofeos de Jugadores",
             ["fi_fi"] = "Pelaajien majat", ["fr_fr"] = "Les loges des joueurs", ["hu_hu"] = "J\u00e1t\u00e9kosok Tr\u00f3feacsarnokai", ["it_it"] = "Logge dei Giocatori", ["nb_no"] = "Spilleres Trof\u00e9hytter",
-            ["nl_nl"] = "Lodges van spelers", ["pl_pl"] = "Sale Trofeum graczy", ["pt_br"] = "Sal\u00e3o de Trof\u00e9us de Jogadores", ["pt_pt"] = "Cabana de jogadores", ["ro_ro"] = "Cabanele juc\u0103torilor",
-            ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sl_si"] = "Ko\u010de igralcev", ["sv_se"] = "Spelares stugor", ["tr_tr"] = "Oyuncular\u0131n kul\u00fcbeleri",
+            ["pl_pl"] = "Sale Trofeum graczy", ["pt_br"] = "Sal\u00e3o de Trof\u00e9us de Jogadores", ["pt_pt"] = "Cabana de jogadores",
+            ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sv_se"] = "Spelares stugor",
         };
 
         /// <summary>The lodge selection page labels its hide button, and its Players tab, with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them

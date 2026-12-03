@@ -724,7 +724,9 @@ public class ReplayTests : IAsyncLifetime
             Put(lang + ".js", "hunterSetLocale({\n});\n");
             var label = System.Text.RegularExpressions.Regex.Match((await Get(lang)).Text, "\"hr_players_lodges\": \"([^\"]+)\"").Groups[1].Value;
             Assert.NotEqual("", label);
-            Assert.NotEqual("Players Lodges", label);
+            // the six languages whose game texts of the other two labels are English get the English too, so the bar is not mixed
+            if (lang is "cs_cz" or "da_dk" or "nl_nl" or "ro_ro" or "sl_si" or "tr_tr") Assert.Equal("Players Lodges", label);
+            else Assert.NotEqual("Players Lodges", label);
         }
     }
 
