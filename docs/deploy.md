@@ -213,7 +213,7 @@ docker compose ps && docker compose logs --tail 100 server
 docker compose up -d && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
-Going back to the previous images instead means putting the previous tags back in `.env` first (the command above without its `&& docker compose up -d`), then restoring the pre-deploy copy ([Backups](#backups), "The copy before a deploy"), whose last step starts the stack on those tags; never the previous tags alone, which leave the old server restarting in a loop.
+Going back to the previous images instead means putting the previous tags back in `.env` first (the `sed` command of [Rollback](#rollback) without its `&& docker compose up -d`), then restoring the pre-deploy copy ([Backups](#backups), "The copy before a deploy"), whose last step starts the stack on those tags; never the previous tags alone, which leave the old server restarting in a loop.
 
 ## The community server
 
@@ -346,7 +346,7 @@ Nothing else in `/data` is copied: an operator's safety copy made before a manua
 cd ~/web && docker compose exec -T server-backup dotnet server.dll backup /backups/pre-$(sed -n 's/^SERVER_TAG=//p' .env | tr -d '\r') 1
 ```
 
-It prints `backup: /backups/pre-<sha>/state-<yyyymmdd>.db`; deploy after that. To go back, put the `<sha>` tags back in `.env` first (the [Rollback](#rollback) command without its `&& docker compose up -d`, so nothing starts yet), then restore that file ("Restore for real" below, with `/backups/pre-<sha>/state-<yyyymmdd>.db` as the copy): its `docker compose up -d` then starts the old server on the old database. Restoring first would start the new server on the copy, which migrates it again. Delete the folder once the new version has run well for a few days, or at the next schema change, whichever comes first: `docker compose exec -T server-backup rm -r /backups/pre-<sha>`. Take it once, before the deploy: a second run on the same day in the same folder replaces the first.
+It prints `backup: /backups/pre-<sha>/state-<yyyymmdd>.db`; deploy after that. To go back, put the `<sha>` tags back in `.env` first (the [Rollback](#rollback) command without its `&& docker compose up -d`, so nothing starts yet), then keep what was played on the new version: `docker compose stop server server-backup`, then `docker compose run --rm --no-deps --entrypoint sh server-backup -c 'mkdir -p /backups/post-<new sha> && cp /data/state.db* /backups/post-<new sha>/'` (`<new sha>` is the `SERVER_TAG` before the `sed`; the copy is what a roll-forward starts from, delete it with the pre-deploy folder). Then restore that file ("Restore for real" below, with `/backups/pre-<sha>/state-<yyyymmdd>.db` as the copy): its `docker compose up -d` then starts the old server on the old database. Restoring first would start the new server on the copy, which migrates it again. Delete the folder once the new version has run well for a few days, or at the next schema change, whichever comes first: `docker compose exec -T server-backup rm -r /backups/pre-<sha>`. Take it once, before the deploy: a second run on the same day in the same folder replaces the first.
 
 A backup run takes a lock file (`backup.lock`) in its folder: a second run there at the same moment (a manual one during the daily one) fails with an error instead of racing it, and is run again after the first ends. A run that fails (a full disk) removes its own `.part` file. Only files named `<name>-<8 digits>.db` count for the seven kept: another file in `/backups` is left alone.
 
