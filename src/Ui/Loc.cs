@@ -20,6 +20,10 @@ public static class LocHtml
     public static MarkupString Html(this IStringLocalizer l, string key, params string[] tags) =>
         new(string.Format(CultureInfo.CurrentCulture, System.Net.WebUtility.HtmlEncode(l[key].Value), tags));
 
+    /// <summary>A catalogue text drawn by hand: everything is HTML-encoded, then only its line breaks (<c>&lt;br/&gt;</c>) and bold (<c>&lt;b&gt;</c>, <c>&lt;/b&gt;</c>) are put back, so no other tag or attribute of the text is ever markup.</summary>
+    public static MarkupString LineBreaksAndBold(string text) =>
+        new(System.Net.WebUtility.HtmlEncode(text).Replace("&lt;br/&gt;", "<br/>").Replace("&lt;b&gt;", "<b>").Replace("&lt;/b&gt;", "</b>"));
+
     /// <summary>A plain text whose {0}, {1}, ... holes are strings or components (a link that falls back to plain text, a handle); the holes may move in a translation.</summary>
     public static RenderFragment Frag(this IStringLocalizer l, string key, params object[] holes) => b =>
     {

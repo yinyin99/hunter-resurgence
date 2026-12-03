@@ -34,11 +34,24 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
     public Task<IReadOnlyList<Reserve>> ReservesAsync() =>
         Task.FromResult<IReadOnlyList<Reserve>>(Enumerable.Range(1, 12).Select(i => new Reserve(i, $"Reserve {i:00}")).ToList());
 
-    /// <summary>Two lodges (ids 1 and 2), a tent-capable campsite, towers, feeders, one of each placed kind (stand, blind, tripod, tower, rope, caller) and points of interest at fixed spots; with mock "tents" two tents of the player.</summary>
+    /// <summary>The mock's two lodges: ids of the catalogue's lodges, so that the launcher's texts for them show (<c>Term.lodge.&lt;id&gt;</c>; the description here is only what an id without a text shows). Reserve 2's have ranges, the others' have none.</summary>
+    static MapMarker[] Lodges(int reserve) => reserve == 2
+        ?
+        [
+            new(100, MarkerKind.Lodge, "Field Lodge", 60, 62, Description: "The mock's first lodge.<br/><br/><b>Common Prey</b><br/>Mule Deer, Pheasant<br/><br/><b>Ranges</b><br/>Rifle."),
+            new(101, MarkerKind.Lodge, "Border Lodge", 26, 30, Description: "The mock's second lodge.<br/><br/><b>Common Prey</b><br/>Mule Deer, Coyote<br/><br/><b>Ranges</b><br/>Bow."),
+        ]
+        :
+        [
+            new(200, MarkerKind.Lodge, "Highland Lodge", 60, 62, Description: "The mock's first lodge.<br/><br/><b>Common Prey</b><br/>Whitetail, Turkey"),
+            new(201, MarkerKind.Lodge, "Homestead Lodge", 26, 30, Description: "The mock's second lodge.<br/><br/><b>Common Prey</b><br/>Feral Hog, Bobcat"),
+        ];
+
+    /// <summary>Two lodges (<see cref="Lodges"/>), a tent-capable campsite, towers, feeders, one of each placed kind (stand, blind, tripod, tower, rope, caller) and points of interest at fixed spots; with mock "tents" two tents of the player.</summary>
     public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) =>
         Task.FromResult<IReadOnlyList<MapMarker>>(
         [
-            new(1, MarkerKind.Lodge, reserve == 2 ? "Field Lodge" : "Lodge One", 60, 62), new(2, MarkerKind.Lodge, reserve == 2 ? "Border Lodge" : "Lodge Two", 26, 30),
+            .. Lodges(reserve),
             new(3, MarkerKind.Tower, "Tower", 44, 20), new(4, MarkerKind.Tower, "Tower", 70, 34), new(5, MarkerKind.Tower, "Tower", 36, 55), new(6, MarkerKind.Tower, "Tower", 78, 72),
             new(7, MarkerKind.Campsite, "Campsite", 52, 44), new(8, MarkerKind.Interest, "Point of interest", 18, 66), new(9, MarkerKind.Bait, "Bait barrel", 66, 82),
             new(10, MarkerKind.Interest, "Point of interest", 84, 24),

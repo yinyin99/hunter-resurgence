@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
@@ -65,6 +66,25 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
         cut.Find("button.go").Click();
         cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
+    }
+
+    // the tooltip follows the hover of the list as well as of the map, and goes when the pointer leaves; a click only chooses the start
+    [Fact]
+    public void HoveringALodgeInTheListShowsItsTooltipAndAClickOnlyChoosesTheStart()
+    {
+        Services.AddSingleton<IServersService>(new Recording { Markers = [new(7001, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "One.<br/><b>Common Prey</b><br/>Deer"), new(7002, MarkerKind.Lodge, "Lodge 2", 90, 20, Description: "Two.")] });
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
+
+        IElement Second() => cut.FindAll("a").Single(a => a.TextContent == "Lodge 2");  // found again after each redraw
+        Second().Click();
+        Assert.Contains("Lodge 2", cut.Find(".start-label").TextContent);
+        Assert.Empty(cut.FindAll(".tip"));
+        Second().MouseEnter();
+        Assert.Equal("Lodge 2", cut.Find(".tip .head").TextContent);
+        Assert.Equal("Two.", cut.Find(".tip p").TextContent);
+        Second().MouseLeave();
+        Assert.Empty(cut.FindAll(".tip"));
     }
 
     // the player's placed items are markers of the reserve: a tent is listed and can be picked as the start, a stand or a caller is only shown
