@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Návody a výuka</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videonávody</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Místní komunitní weby</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>K dispozici je několik kanálů podpory. Spoustu informací o hraní i řešení potíží najdete na naší komunitně spravované wiki.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Pokud odpověď na své otázky nenajdete na wiki, můžete založit tiket v našem systému podpory a my se vám pokusíme pomoci co nejrychleji!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Podpora</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Komunitní server provozují dobrovolníci. Neexistuje oficiální podpora ani systém tiketů: hráči a lidé, kteří server provozují, odpovídají, když mohou.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Kde získat pomoc</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: zeptejte se v #🆘-help nebo nahlaste chybu příspěvkem ve fóru #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>V launcheru otevřete {0} a potom {1}. Vytvoří se zip s protokoly a nastavením hry a několika údaji o vašem počítači. Z protokolů se odstraní hesla a tokeny; výpis pádu, pokud ho Windows vytvořil, se přidá beze změny. Nejdřív uvidíte seznam, pak zip uložíte do Stažených souborů nebo ho pošlete komunitnímu serveru, který vám dá referenci k uvedení.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: chybu nebo nápad můžete také nahlásit v issue trackeru projektu. Není to přepážka podpory.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Dotazy k záloze nebo účtu? Zeptejte se na Discordu</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (také {1}, {2} a {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Komunitní wiki, částečně zastaralá: {0} (také {1}, {2} a {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>německy</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francouzsky</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španělsky</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informace o připojení ke hrám s ostatními</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Jste v Hunter Resurgence noví?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Podívejte se na videonávody &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Komunitní zdroje a návody</value></data>
@@ -1715,6 +1716,14 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Nemohu najít hru ve Steamu</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Ve Steamu otevřete Účet → Licence a aktivace produktových klíčů a hru tam vyhledejte. Pokud tam je, použijte tlačítko „Nainstalovat přes Steam“ v launcheru nebo svou knihovnu Steamu. Pokud tam není, Steam vám ji už dát nemůže.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Otevřít vaše licence ve Steamu</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows hlásí „Windows ochránil váš počítač“, když instaluji launcher</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Už jsem hrál(a): jak získám zpět svůj starý profil?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Přihlaste se účtem Steam, se kterým hru hrajete. Při prvním přihlášení zvolte „{0}“; později otevřete {2}, potom {1} a zvolte „{3}“. Zadejte své staré jméno lovce a vyhledejte ho. Nárok vrátí předměty, dovednosti, úspěchy, trofeje, chaty, výbavy, mise a statistiky, ale ne vaši peněženku. Jeden nárok na účet.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Hráči s více než 500 HunterScore mají největší šanci, že se najdou. Profil pod 500 pravděpodobně v archivu není a pak začínáte jako nový lovec. Pokud ještě máte zip zálohy vytvořený zálohovacím nástrojem, nahrajte ho na stejném místě: operátor ho zkontroluje ručně.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Obrázky zůstávají prázdné, nebo se hra nepřipojí</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>U některých poskytovatelů internetu se větší odpovědi serveru nedostanou k vám: launcher místo obrázků ukazuje prázdná popsaná pole, nebo hra zůstane na černé obrazovce. Nejdřív launcher restartujte. Pokud to nepomůže, hráčům pomohla VPN jako Cloudflare WARP. Pak nám na Discordu napište, z jaké jste země a u jakého poskytovatele, abychom se na to mohli podívat.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Kde jsou protokoly?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Protokol launcheru je %APPDATA%\hunter-resurgence\launcher.log (vložte ho do adresního řádku Průzkumníka Windows; starší část je launcher.1.log). Protokoly hry jsou ve složce hry: otevřete {1} a potom {0}. Oba jsou součástí hlášení o problému.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Naverbujte přátele</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Váš kód pro pozvání</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopírovat</value></data>

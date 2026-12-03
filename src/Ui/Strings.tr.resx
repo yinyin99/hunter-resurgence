@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Rehberler ve Eğitimler</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video Eğitimler</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Yerel topluluk siteleri</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Birkaç destek kanalı vardır. Oyunun nasıl oynanacağı ve sorun giderme hakkında pek çok bilgiyi topluluk tarafından yönetilen Wiki sayfamızda bulabilirsiniz.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Sorularınızın cevabını wikide bulamazsanız destek sistemimizde bir talep oluşturabilirsiniz; size olabildiğince çabuk yardımcı olmaya çalışacağız!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Destek</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Topluluk sunucusunu gönüllüler işletiyor. Resmî destek ve bilet sistemi yok: oyuncular ve sunucuyu işletenler, imkânları olduğunda yanıt verir.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Nereden yardım alabilirsiniz</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: #🆘-help kanalında sorun veya #bug-reports forumunda bir gönderiyle hatayı bildirin.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Başlatıcıda {0} bölümünü, ardından {1} seçeneğini açın. Oyunun günlüklerinden ve ayarlarından, ayrıca bilgisayarınız hakkındaki birkaç bilgiden bir zip oluşturur. Günlüklerden parolalar ve belirteçler çıkarılır; Windows bir çökme dökümü oluşturduysa olduğu gibi eklenir. Önce listeyi görürsünüz, sonra zip'i İndirilenler'e kaydeder veya alıntılayabileceğiniz bir referans veren topluluk sunucusuna gönderirsiniz.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: bir hatayı veya fikri projenin issue takipçisinde de bildirebilirsiniz. Bir destek masası değildir.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Yedeğin veya hesabın hakkında sorun mu var? Discord'da sor</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (ayrıca {1}, {2} ve {3} dillerinde)</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Topluluk wiki'si, kısmen eski: {0} (ayrıca {1}, {2} ve {3} dillerinde)</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Almanca</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Fransızca</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>İspanyolca</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Çok oyunculu bağlantılar hakkında bilgi</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Hunter Resurgence'ta yeni misiniz?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bazı video eğitimlere göz atın &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Topluluk Kaynakları ve Rehberler</value></data>
@@ -1715,6 +1716,14 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Oyunu Steam'de bulamıyorum</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Steam'de Hesap → Lisanslar ve ürün anahtarı etkinleştirmeleri sayfasını açın ve oyunu orada arayın. Oradaysa başlatıcının “Steam ile yükle” düğmesini ya da Steam kütüphanenizi kullanın. Orada değilse Steam artık size veremez.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Steam lisanslarınızı açın</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Başlatıcıyı kurarken Windows “Windows bilgisayarınızı korudu” diyor</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Daha önce oynadım: eski profilimi nasıl geri alırım?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Oyunu oynadığınız Steam hesabıyla giriş yapın. İlk girişte “{0}” seçeneğini seçin; sonra {2}, ardından {1} bölümünü açıp “{3}” seçeneğini seçin. Eski avcı adınızı yazın ve arayın. Bir talep eşyaları, becerileri, başarımları, kupaları, kulübeleri, donanımları, görevleri ve istatistikleri geri getirir, ama cüzdanınızı getirmez. Hesap başına bir talep.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>500'ün üzerinde HunterScore'u olan oyuncular en çok bulunanlardır. 500'ün altındaki bir profil büyük olasılıkla arşivde yoktur ve o zaman yeni bir avcı olarak başlarsınız. Yedekleme aracıyla alınmış bir yedek zip'iniz hâlâ varsa aynı yerden yükleyin: bir operatör elle kontrol eder.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Resimler boş kalıyor ya da oyun bağlanmıyor</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Bazı internet sağlayıcılarında sunucunun büyük yanıtları ulaşmıyor: başlatıcı resimler yerine boş etiketli kutular gösteriyor ya da oyun siyah ekranda kalıyor. Önce başlatıcıyı yeniden başlatın. Olmazsa Cloudflare WARP gibi bir VPN oyunculara yardımcı oldu. Sonra Discord'da hangi ülkede ve hangi sağlayıcıda olduğunuzu yazın, biz de inceleyelim.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Günlükler nerede?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Başlatıcının günlüğü %APPDATA%\hunter-resurgence\launcher.log dosyasıdır (Windows Gezgini'nin adres çubuğuna yapıştırın; eski kısmı launcher.1.log). Oyunun günlükleri oyunun klasöründedir: {1}, ardından {0} seçeneğini açın. İkisi de sorun raporuna girer.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Arkadaşlarını davet et</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Davet kodunuz</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopyala</value></data>

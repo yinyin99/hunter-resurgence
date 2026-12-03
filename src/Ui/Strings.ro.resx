@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Ghiduri și tutoriale</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Tutoriale video</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Site-uri comunitare locale</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Există mai multe canale de asistență. O mulțime de informații despre cum se joacă, precum și soluții pentru probleme se găsesc pe pagina noastră Wiki, întreținută de comunitate.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Dacă nu găsiți răspunsul la întrebările dvs. în wiki, puteți deschide un tichet în sistemul nostru de asistență și vom încerca să vă ajutăm cât mai repede!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Asistență</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Serverul comunității este administrat de voluntari. Nu există suport oficial și nici sistem de tichete: jucătorii și cei care administrează serverul răspund când pot.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Unde primești ajutor</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: întreabă pe #🆘-help sau raportează o eroare printr-o postare pe forumul #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>În launcher deschide {0}, apoi {1}. Se creează un zip cu jurnalele și setările jocului și câteva date despre PC-ul tău. Parolele și token-urile sunt scoase din jurnale; un dump de blocare, dacă Windows a făcut unul, este adăugat așa cum este. Vezi întâi lista, apoi salvezi zip-ul în Descărcări sau îl trimiți serverului comunității, care îți dă o referință de menționat.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: poți raporta o eroare sau o idee și în trackerul de issue-uri al proiectului. Nu este un ghișeu de suport.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Întrebări despre backup sau cont? Întreabă pe Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (și în {1}, {2} și {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki-ul comunității, parțial depășit: {0} (și în {1}, {2} și {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>germană</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>franceză</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spaniolă</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informații despre conexiunile multiplayer</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Nou în Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Vedeți câteva tutoriale video &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Resurse și ghiduri ale comunității</value></data>
@@ -1715,6 +1716,14 @@ Numele:</value></data>
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Nu găsesc jocul pe Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>În Steam deschide Cont → Licențe și activări de chei de produs și caută acolo jocul. Dacă este acolo, folosește butonul „Instalează prin Steam” al launcherului sau biblioteca ta Steam. Dacă nu este, Steam nu ți-l mai poate da.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Deschide licențele tale Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows afișează „Windows ți-a protejat computerul” când instalez launcherul</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Am mai jucat: cum îmi recuperez vechiul profil?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Autentifică-te cu contul Steam cu care joci. La prima autentificare alege „{0}”; mai târziu deschide {2}, apoi {1}, și alege „{3}”. Scrie vechiul tău nume de vânător și caută-l. O revendicare readuce obiectele, abilitățile, realizările, trofeele, cabanele, echipamentele, misiunile și statisticile, dar nu portofelul. O revendicare pe cont.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Jucătorii cu peste 500 HunterScore sunt cel mai des găsiți. Un profil sub 500 probabil nu e în arhivă, iar atunci începi ca vânător nou. Dacă ai încă un zip de backup făcut cu instrumentul de backup, încarcă-l în același loc: un operator îl verifică manual.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Imaginile rămân goale sau jocul nu se conectează</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>La unii furnizori de internet răspunsurile mai mari ale serverului nu ajung: launcherul arată casete goale cu etichetă în loc de imagini sau jocul rămâne pe un ecran negru. Repornește întâi launcherul. Dacă nu ajută, un VPN precum Cloudflare WARP a ajutat jucători. Apoi spune-ne pe Discord din ce țară ești și cine îți e furnizorul, ca să putem investiga.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Unde sunt jurnalele?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Jurnalul launcherului este %APPDATA%\hunter-resurgence\launcher.log (lipește-l în bara de adrese a Windows Explorer; partea mai veche este launcher.1.log). Jurnalele jocului sunt în folderul jocului: deschide {1}, apoi {0}. Ambele intră în raportul de problemă.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Recrutați prieteni</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Codul dumneavoastră de recomandare</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Copiază</value></data>

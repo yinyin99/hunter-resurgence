@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guide e tutorial</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video tutorial</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Siti delle community locali</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Ci sono diversi canali di assistenza. Molte informazioni su come giocare e sulla risoluzione dei problemi si trovano nella nostra pagina Wiki gestita dalla community.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Se non riesci a trovare una risposta alle tue domande nella wiki, puoi aprire un ticket nel nostro sistema di assistenza e cercheremo di aiutarti il più in fretta possibile!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Assistenza</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Il server della community è gestito da volontari. Non c'è un supporto ufficiale né un sistema di ticket: i giocatori e chi gestisce il server rispondono quando possono.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Dove trovare aiuto</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: chiedi in #🆘-help, oppure segnala un bug con un post nel forum #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Nel launcher apri {0}, poi {1}. Crea uno zip con i log e le impostazioni del gioco e alcuni dati sul tuo PC. Dai log vengono tolti password e token; il dump di arresto anomalo, se Windows ne ha creato uno, viene aggiunto così com'è. Prima vedi l'elenco, poi salvi lo zip in Download oppure lo invii al server della community, che ti dà un riferimento da citare.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: puoi anche segnalare un bug o un'idea nel tracker delle issue del progetto. Non è uno sportello di supporto.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Domande sul tuo backup o sul tuo account? Chiedi su Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (anche in {1}, {2} e {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki della community, in parte obsoleta: {0} (anche in {1}, {2} e {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Tedesco</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Francese</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spagnolo</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informazioni sulle connessioni multiplayer</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Nuovo su Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Guarda alcuni video tutorial &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Risorse della community e guide</value></data>
@@ -1715,6 +1716,14 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Non trovo il gioco su Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>In Steam apri Account → Licenze e attivazioni dei codici prodotto e cerca lì il gioco. Se c'è, usa il pulsante «Installa con Steam» del launcher o la tua libreria Steam. Se non c'è, Steam non può più dartelo.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Apri le tue licenze Steam</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows mostra «Windows ha protetto il PC» quando installo il launcher</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Ho già giocato: come recupero il mio vecchio profilo?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Accedi con l'account Steam con cui giochi. Al primo accesso scegli «{0}»; più tardi apri {2}, poi {1}, e scegli «{3}». Scrivi il tuo vecchio nome da cacciatore e cercalo. Una richiesta ripristina oggetti, abilità, obiettivi, trofei, capanne, equipaggiamenti, missioni e statistiche, ma non il portafoglio. Una richiesta per account.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>I giocatori con oltre 500 di HunterScore hanno più probabilità di essere trovati. Un profilo sotto 500 probabilmente non è nell'archivio, e allora ricominci come nuovo cacciatore. Se hai ancora uno zip di backup fatto con lo strumento di backup, caricalo nello stesso posto: un operatore lo controlla a mano.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Le immagini restano vuote, oppure il gioco non si connette</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Con alcuni provider internet le risposte più grandi del server non arrivano: il launcher mostra riquadri vuoti con l'etichetta al posto delle immagini, oppure il gioco resta su una schermata nera. Riavvia prima il launcher. Se non cambia, una VPN come Cloudflare WARP ha aiutato dei giocatori. Poi dicci su Discord il tuo paese e il tuo provider, così possiamo indagare.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Dove sono i log?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Il log del launcher è %APPDATA%\hunter-resurgence\launcher.log (incollalo nella barra degli indirizzi di Esplora file; la parte più vecchia è launcher.1.log). I log del gioco sono nella cartella del gioco: apri {1}, poi {0}. Entrambi vanno nel rapporto del problema.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Recluta amici</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Il tuo codice di invito</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Copia</value></data>

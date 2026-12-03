@@ -20,17 +20,27 @@
             case "support":
                 <h3>@L["Help.Tabs.Support"]</h3>
                 <p>@L["Help.Support.Intro"]</p>
-                <p>@L["Help.Support.Ticket"]</p>
+                <h4>@L["Help.Support.Where.Title"]</h4>
+                <ul class="links">
+                    @if (Brand.Link("discord") is not null) { <li>@L.Frag("Help.Support.Discord", Ext("discord", "Discord"))</li> }
+                    <li>@L["Help.Support.Report", L["Statusbar.Settings"].Value, L["Report.Menu"].Value]</li>
+                    @if (Brand.Link("source") is { } source) { <li>@L.Frag("Help.Support.Github", Out(source + "/issues", "GitHub"))</li> }
+                    <li>@L.Frag("Help.Support.Wiki", Ext("wiki", L["Help.Support.LinkWiki"]), Ext("wiki_de", L["Help.Lang.German"]), Ext("wiki_fr", L["Help.Lang.French"]), Ext("wiki_es", L["Help.Lang.Spanish"]))</li>
+                </ul>
+                @* the short answers to what players ask most on Discord *@
+                <h4>@L["Help.Faq.Install.Title"]</h4>
+                <p>@L["Backup.SmartScreen"]</p>
                 @* "I can't find the game on Steam": the manual check of the launcher's licence line (docs/launcher.md#install-with-steam) *@
                 <h4 id="steam-licence">@L["Help.Faq.Steam.Title"]</h4>
                 <p>@L["Help.Faq.Steam.Text"]</p>
                 <ul class="links"><li><a href="https://store.steampowered.com/account/licenses/" target="_blank" rel="noopener">@L["Help.Faq.Steam.Link"]</a></li></ul>
-                <ul class="links">
-                    <li><ExternalLink Key="support">@L["Help.Support.LinkSupport"]</ExternalLink></li>
-                    @if (Brand.Link("discord") is not null) { <li><ExternalLink Key="discord">@L["Help.Support.LinkDiscord"]</ExternalLink></li> }
-                    <li>@L.Frag("Help.Support.Wiki", Ext("wiki", L["Help.Support.LinkWiki"]), Ext("wiki_de", L["Help.Lang.German"]), Ext("wiki_fr", L["Help.Lang.French"]), Ext("wiki_es", L["Help.Lang.Spanish"]))</li>
-                    <li><ExternalLink Key="support_connections">@L["Help.Support.Connections"]</ExternalLink></li>
-                </ul>
+                <h4>@L["Help.Faq.Old.Title"]</h4>
+                <p>@L.Frag("Help.Faq.Old.Text", L["SignInPage.Handle.Old"].Value, Page("/restore", L["Settings.Restore"]), L["Statusbar.Settings"].Value, L["Restore.Pick.None"].Value)</p>
+                <p>@L["Help.Faq.Old.Low"]</p>
+                <h4>@L["Help.Faq.Net.Title"]</h4>
+                <p>@L["Help.Faq.Net.Text"]</p>
+                <h4>@L["Help.Faq.Logs.Title"]</h4>
+                <p>@L.Frag("Help.Faq.Logs.Text", L["Settings.Logfiles"].Value, L["Statusbar.Settings"].Value)</p>
                 @* the video tutorials are the mock's on the live site (#225), and for signed-in players *@
                 @if (!Mode.Live && signedIn) { <a class="banner" href="/help/tutorials"><AssetSlot Name="help-banner" Width="940" Height="250" /><b>@L["Help.Support.NewTo"]</b><span>@L["Help.Support.Videos"]</span></a> }
                 break;
@@ -88,6 +98,8 @@
     int section => Section ?? 1;
 
     RenderFragment Ext(string key, string text) => @<ExternalLink Key="@key">@text</ExternalLink>;
+    RenderFragment Out(string href, string text) => @<a href="@href" target="_blank" rel="noopener">@text</a>;
+    RenderFragment Page(string href, string text) => @<a href="@href">@text</a>;
     RenderFragment Author(string name) => @<b>@name</b>;
 
     Action? changed;

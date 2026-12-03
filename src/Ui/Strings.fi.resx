@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Oppaat ja harjoitukset</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoharjoitukset</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Paikalliset yhteisösivustot</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Tukikanavia on useita. Paljon tietoa pelaamisesta ja vianmäärityksestä löytyy yhteisön ylläpitämältä Wiki-sivulta.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Jos et löydä vastausta kysymyksiisi wikistä, voit avata tukipyynnön tukijärjestelmässämme, niin yritämme auttaa sinua mahdollisimman pian!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Tuki</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Yhteisön palvelinta ylläpitävät vapaaehtoiset. Virallista tukea tai tikettijärjestelmää ei ole: pelaajat ja palvelimen ylläpitäjät vastaavat, kun ehtivät.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Mistä saat apua</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: kysy kanavalla #🆘-help tai ilmoita virheestä viestillä #bug-reports-foorumilla.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Avaa käynnistimessä {0} ja sitten {1}. Se tekee zip-paketin pelin lokeista ja asetuksista sekä muutamasta tiedosta tietokoneestasi. Salasanat ja tunnisteet poistetaan lokeista; kaatumisvedos, jos Windows teki sellaisen, lisätään sellaisenaan. Näet ensin luettelon ja tallennat sitten zipin Lataukset-kansioon tai lähetät sen yhteisön palvelimelle, joka antaa sinulle viitenumeron mainittavaksi.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: voit ilmoittaa virheen tai idean myös projektin issue-seurannassa. Se ei ole tukipiste.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kysyttävää varmuuskopiosta tai tilistä? Kysy Discordissa</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (myös kielillä: {1}, {2} ja {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Yhteisön wiki, osin vanhentunut: {0} (myös kielillä: {1}, {2} ja {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>saksa</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>ranska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espanja</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Tietoa moninpelin yhteyksistä</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Uusi Hunter Resurgence -pelaaja?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Katso videoharjoituksia &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Yhteisön resurssit ja oppaat</value></data>
@@ -1715,6 +1716,14 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>En löydä peliä Steamista</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Avaa Steamissa Tili → Lisenssit ja tuoteavainten aktivoinnit ja etsi peli sieltä. Jos se on siellä, käytä käynnistimen painiketta ”Asenna Steamillä” tai Steam-kirjastoasi. Jos ei ole, Steam ei enää voi antaa sitä sinulle.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Avaa Steam-lisenssisi</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows näyttää ”Windows suojasi tietokoneesi”, kun asennan käynnistimen</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Olen pelannut aiemmin: miten saan vanhan profiilini takaisin?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Kirjaudu sisään Steam-tilillä, jolla pelaat. Valitse ensimmäisellä kirjautumisella ”{0}”; myöhemmin avaa {2}, sitten {1}, ja valitse ”{3}”. Kirjoita vanha metsästäjänimesi ja hae se. Vaatimus palauttaa esineet, taidot, saavutukset, pokaalit, mökit, varusteet, tehtävät ja tilastot, mutta ei lompakkoasi. Yksi vaatimus tiliä kohti.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Yli 500 HunterScoren pelaajat löytyvät todennäköisimmin. Alle 500 profiili ei todennäköisesti ole arkistossa, ja silloin aloitat uutena metsästäjänä. Jos sinulla on vielä varmuuskopiotyökalulla tehty varmuuskopion zip, lähetä se samassa paikassa: ylläpitäjä tarkistaa sen käsin.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Kuvat pysyvät tyhjinä tai peli ei yhdistä</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Joillakin internetoperaattoreilla palvelimen suuremmat vastaukset eivät tule perille: käynnistin näyttää kuvien tilalla tyhjiä nimettyjä laatikoita, tai peli jää mustalle ruudulle. Käynnistä ensin käynnistin uudelleen. Jos se ei auta, VPN kuten Cloudflare WARP on auttanut pelaajia. Kerro sitten Discordissa, missä maassa olet ja mikä operaattori sinulla on, niin voimme tutkia asiaa.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Missä lokit ovat?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Käynnistimen loki on %APPDATA%\hunter-resurgence\launcher.log (liitä se Resurssienhallinnan osoiteriville; vanhempi osa on launcher.1.log). Pelin lokit ovat pelin kansiossa: avaa {1} ja sitten {0}. Molemmat kuuluvat ongelmailmoitukseen.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Kutsu kavereita</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Kutsukoodisi</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopioi</value></data>

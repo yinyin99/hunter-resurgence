@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Anleitungen &amp; Tutorials</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Video-Tutorials</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale Community-Websites</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Es gibt mehrere Support-Kanäle. Viele Informationen zum Spielen sowie zur Fehlerbehebung finden Sie in unserem von der Community gepflegten Wiki.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Wenn Sie im Wiki keine Antwort auf Ihre Fragen finden, können Sie in unserem Support-System ein Ticket eröffnen. Wir helfen Ihnen so schnell wie möglich!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Der Community-Server wird von Freiwilligen betrieben. Es gibt keinen offiziellen Support und kein Ticketsystem: Spieler und die Betreiber des Servers antworten, wenn sie können.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Wo Sie Hilfe bekommen</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: Fragen Sie in #🆘-help, oder melden Sie einen Fehler als Beitrag im Forum #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Öffnen Sie im Launcher {0} und dann {1}. Das erstellt eine Zip-Datei mit den Logs und Einstellungen des Spiels und ein paar Angaben zu Ihrem PC. Passwörter und Tokens werden aus den Logs entfernt; ein Absturzabbild, falls Windows eines erstellt hat, wird unverändert beigefügt. Sie sehen zuerst die Liste und speichern die Zip-Datei dann in Downloads oder senden sie an den Community-Server, der Ihnen eine Referenz zum Nennen gibt.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: Einen Fehler oder eine Idee können Sie auch im Issue-Tracker des Projekts melden. Das ist kein Support-Schalter.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Fragen zu deinem Backup oder Konto? Frag auf Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (auch auf {1}, {2} und {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Community-Wiki, teils veraltet: {0} (auch auf {1}, {2} und {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Französisch</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spanisch</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informationen zu Multiplayer-Verbindungen</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Neu bei Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Sehen Sie sich einige Video-Tutorials an &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Community-Ressourcen &amp; Anleitungen</value></data>
@@ -1715,6 +1716,14 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Ich finde das Spiel in Steam nicht</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Öffnen Sie in Steam Konto → Lizenzen und Produktschlüsselaktivierungen und suchen Sie dort das Spiel. Steht es dort, nutzen Sie den Button „Über Steam installieren“ des Launchers oder Ihre Steam-Bibliothek. Steht es nicht dort, kann Steam es Ihnen nicht mehr geben.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Ihre Steam-Lizenzen öffnen</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows meldet „Der Computer wurde durch Windows geschützt“, wenn ich den Launcher installiere</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Ich habe früher gespielt: Wie bekomme ich mein altes Profil zurück?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Melden Sie sich mit dem Steam-Konto an, mit dem Sie das Spiel spielen. Wählen Sie bei der ersten Anmeldung „{0}“; später öffnen Sie {2}, dann {1}, und wählen „{3}“. Geben Sie Ihren alten Jägernamen ein und suchen Sie ihn. Ein Anspruch bringt Gegenstände, Fähigkeiten, Erfolge, Trophäen, Hütten, Ausrüstungen, Missionen und Statistiken zurück, aber nicht Ihr Guthaben. Ein Anspruch pro Konto.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spieler mit über 500 HunterScore werden am ehesten gefunden. Ein Profil unter 500 ist wahrscheinlich nicht im Archiv; dann beginnen Sie als neuer Jäger. Haben Sie noch eine mit dem Backup-Tool erstellte Backup-Zip, laden Sie sie an derselben Stelle hoch: Ein Operator prüft sie von Hand.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Bilder bleiben leer, oder das Spiel verbindet sich nicht</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Bei manchen Internetanbietern kommen die größeren Antworten des Servers nicht an: Der Launcher zeigt leere beschriftete Kästen statt Bilder, oder das Spiel bleibt auf einem schwarzen Bildschirm. Starten Sie zuerst den Launcher neu. Hilft das nicht, hat Spielern ein VPN wie Cloudflare WARP geholfen. Sagen Sie uns dann auf Discord, in welchem Land und bei welchem Anbieter Sie sind, damit wir der Sache nachgehen können.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Wo sind die Logs?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Das Log des Launchers ist %APPDATA%\hunter-resurgence\launcher.log (in die Adressleiste des Windows-Explorers einfügen; der ältere Teil ist launcher.1.log). Die Logs des Spiels liegen im Ordner des Spiels: Öffnen Sie {1} und dann {0}. Beide gehören zum Problembericht.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Freunde werben</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Ihr Empfehlungscode</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopieren</value></data>

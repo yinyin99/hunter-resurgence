@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Gidsen en lessen</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videolessen</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale communitywebsites</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Er zijn verschillende supportkanalen. Veel informatie over het spelen van het spel en het oplossen van problemen vind je op onze door de community onderhouden wikipagina.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Als je in de wiki geen antwoord op je vragen vindt, kun je een ticket openen in ons supportsysteem. Dan proberen we je zo snel mogelijk te helpen!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>De communityserver wordt door vrijwilligers gerund. Er is geen officiële support en geen ticketsysteem: spelers en de mensen die de server beheren antwoorden als ze kunnen.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Waar je hulp krijgt</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: stel je vraag in #🆘-help, of meld een bug met een bericht in het forum #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Open in de launcher {0} en dan {1}. Dit maakt een zip met de logs en instellingen van het spel en een paar gegevens over je pc. Wachtwoorden en tokens worden uit de logs gehaald; een crashdump, als Windows er een maakte, wordt ongewijzigd toegevoegd. Je ziet eerst de lijst en slaat de zip daarna op in Downloads of stuurt hem naar de communityserver, die je een referentie geeft om te noemen.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: je kunt een bug of idee ook melden in de issuetracker van het project. Het is geen supportloket.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vragen over je back-up of account? Vraag het op Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (ook in het {1}, {2} en {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communitywiki, deels verouderd: {0} (ook in het {1}, {2} en {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Duits</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Frans</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spaans</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informatie over multiplayerverbindingen</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Nieuw bij Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Bekijk enkele videolessen &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Community-bronnen en gidsen</value></data>
@@ -1715,6 +1716,14 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Ik kan het spel niet vinden op Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Open in Steam Account → Licenties en activeringen van productsleutels en zoek daar het spel. Staat het er, gebruik dan de knop “Installeren met Steam” van de launcher of je Steam-bibliotheek. Staat het er niet, dan kan Steam het je niet meer geven.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Je Steam-licenties openen</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows toont “Windows heeft je pc beschermd” als ik de launcher installeer</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Ik heb eerder gespeeld: hoe krijg ik mijn oude profiel terug?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Log in met het Steam-account waarmee je het spel speelt. Kies bij je eerste aanmelding “{0}”; open later {2}, dan {1}, en kies “{3}”. Typ je oude jagersnaam en zoek hem op. Een claim brengt voorwerpen, vaardigheden, prestaties, trofeeën, hutten, uitrustingen, missies en statistieken terug, maar niet je portemonnee. Eén claim per account.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spelers met meer dan 500 HunterScore worden het vaakst gevonden. Een profiel onder de 500 staat waarschijnlijk niet in het archief; dan begin je als nieuwe jager. Heb je nog een back-up-zip gemaakt met de back-uptool, upload die dan op dezelfde plek: een operator controleert hem met de hand.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Afbeeldingen blijven leeg, of het spel maakt geen verbinding</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Bij sommige internetproviders komen de grotere antwoorden van de server niet aan: de launcher toont lege vakken met een label in plaats van afbeeldingen, of het spel blijft op een zwart scherm staan. Start eerst de launcher opnieuw. Helpt dat niet, dan heeft een vpn zoals Cloudflare WARP spelers geholpen. Vertel ons daarna op Discord in welk land je zit en bij welke provider, zodat we het kunnen onderzoeken.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Waar staan de logs?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Het log van de launcher is %APPDATA%\hunter-resurgence\launcher.log (plak het in de adresbalk van Windows Verkenner; het oudere deel is launcher.1.log). De logs van het spel staan in de map van het spel: open {1}, dan {0}. Beide zitten in het probleemrapport.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Vrienden uitnodigen</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Jouw uitnodigingscode</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopiëren</value></data>

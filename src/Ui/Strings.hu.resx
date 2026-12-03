@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Útmutatók és oktatóanyagok</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videós oktatóanyagok</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Helyi közösségi oldalak</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Több támogatási csatorna áll rendelkezésedre. A játékról és a hibaelhárításról sok információ megtalálható a közösség által fenntartott Wiki oldalunkon.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Ha a wikiben nem találod meg a kérdéseidre a választ, nyithatsz egy jegyet a támogatási rendszerünkben, és igyekszünk a lehető leggyorsabban segíteni!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Ügyfélszolgálat</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>A közösségi szervert önkéntesek üzemeltetik. Nincs hivatalos támogatás és jegykezelő rendszer: a játékosok és a szerver üzemeltetői válaszolnak, amikor tudnak.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Hol kaphatsz segítséget</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: kérdezz a #🆘-help csatornán, vagy jelentsd a hibát egy bejegyzéssel a #bug-reports fórumban.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Az indítóban: {0}, majd {1}. Ez egy zipet készít a játék naplóiból és beállításaiból, meg néhány adatból a gépedről. A jelszavakat és tokeneket eltávolítja a naplókból; az összeomlási képet, ha a Windows készített ilyet, változtatás nélkül hozzáteszi. Előbb látod a listát, aztán a zipet a Letöltések mappába mented, vagy elküldöd a közösségi szervernek, amely ad egy hivatkozási azonosítót.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: hibát vagy ötletet a projekt hibakövetőjében (issue tracker) is jelezhetsz. Nem ügyfélszolgálat.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kérdésed van a mentéseddel vagy a fiókoddal kapcsolatban? Kérdezz a Discordon</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (további nyelvek: {1}, {2} és {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Közösségi wiki, részben elavult: {0} (további nyelvek: {1}, {2} és {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>német</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francia</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanyol</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Információ a többjátékos kapcsolatokról</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Új vagy a Hunter Resurgence-ben?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Nézz meg néhány oktatóvideót &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Közösségi források és útmutatók</value></data>
@@ -1715,6 +1716,14 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Nem találom a játékot a Steamen</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>A Steamben nyisd meg a Fiók → Licencek és termékkulcs-aktiválások oldalt, és keresd ott a játékot. Ha ott van, használd az indító „Telepítés Steammel” gombját vagy a Steam-könyvtáradat. Ha nincs ott, a Steam már nem tudja megadni neked.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Steam-licenceid megnyitása</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>A Windows „A Windows megvédte a számítógépét” üzenetet jelenít meg, amikor telepítem az indítót</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Játszottam már korábban: hogyan kapom vissza a régi profilomat?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Jelentkezz be azzal a Steam-fiókkal, amellyel játszol. Az első bejelentkezéskor válaszd ezt: „{0}”; később: {2}, majd {1}, és válaszd ezt: „{3}”. Írd be a régi vadásznevedet, és keresd meg. Az igénylés visszahozza a tárgyakat, készségeket, eredményeket, trófeákat, házakat, felszereléseket, küldetéseket és statisztikákat, de a pénztárcádat nem. Fiókonként egy igénylés.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Az 500-nál nagyobb HunterScore-ú játékosokat találják meg a leggyakrabban. Az 500 alatti profil valószínűleg nincs az archívumban, ilyenkor új vadászként kezdesz. Ha még megvan a mentőeszközzel készített mentés zipje, töltsd fel ugyanott: egy operátor kézzel ellenőrzi.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>A képek üresek maradnak, vagy a játék nem kapcsolódik</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Egyes internetszolgáltatóknál a szerver nagyobb válaszai nem érkeznek meg: az indító képek helyett üres, feliratos dobozokat mutat, vagy a játék fekete képernyőn ragad. Először indítsd újra az indítót. Ha ez nem segít, egy VPN, például a Cloudflare WARP, segített játékosoknak. Utána írd meg Discordon, melyik országban vagy és melyik szolgáltatónál, hogy utánajárhassunk.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Hol vannak a naplók?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Az indító naplója: %APPDATA%\hunter-resurgence\launcher.log (illeszd be a Windows Fájlkezelő címsorába; a régebbi rész a launcher.1.log). A játék naplói a játék mappájában vannak: nyisd meg: {1}, majd {0}. Mindkettő bekerül a hibajelentésbe.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Barátok toborzása</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>A te meghívókódod</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Másolás</value></data>

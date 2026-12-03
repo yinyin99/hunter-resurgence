@@ -1224,16 +1224,17 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guider og opplæring</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoopplæring</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale nettsamfunn</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Det finnes flere støttekanaler. Mye informasjon om hvordan du spiller, og om feilsøking, finner du på wikisiden vår, som drives av fellesskapet.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Hvis du ikke finner svar på spørsmålene dine i wikien, kan du opprette en sak i støttesystemet vårt, så prøver vi å hjelpe deg så raskt som mulig!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Støtte</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Fellesskapsserveren drives av frivillige. Det finnes ingen offisiell support og intet billettsystem: spillere og de som driver serveren svarer når de kan.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Hvor du får hjelp</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: spør i #🆘-help, eller meld fra om en feil med et innlegg i forumet #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Åpne {0} i starteren og deretter {1}. Det lager en zip med spillets logger og innstillinger og noen opplysninger om PC-en din. Passord og tokens fjernes fra loggene; en krasjdump, hvis Windows lagde en, legges ved uendret. Du ser listen først og lagrer så zip-filen i Nedlastinger eller sender den til fellesskapsserveren, som gir deg en referanse du kan oppgi.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: du kan også melde fra om en feil eller en idé i prosjektets issue-tracker. Det er ikke en supportskranke.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Spørsmål om sikkerhetskopien eller kontoen din? Spør på Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (også på {1}, {2} og {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Fellesskapets wiki, delvis utdatert: {0} (også på {1}, {2} og {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tysk</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>fransk</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spansk</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Informasjon om flerspillertilkoblinger</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Se noen videoopplæringer &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Ressurser og guider fra fellesskapet</value></data>
@@ -1715,6 +1716,14 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Jeg finner ikke spillet på Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Åpne Konto → Lisenser og aktivering av produktnøkler i Steam og se etter spillet der. Hvis det står der, bruk knappen «Installer med Steam» i starteren eller Steam-biblioteket ditt. Hvis ikke, kan Steam ikke lenger gi deg det.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Åpne Steam-lisensene dine</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows sier «Windows beskyttet PC-en din» når jeg installerer starteren</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Jeg har spilt før: hvordan får jeg tilbake den gamle profilen min?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Logg inn med Steam-kontoen du spiller med. Velg «{0}» ved første innlogging; senere åpner du {2}, deretter {1}, og velger «{3}». Skriv inn det gamle jegernavnet ditt og slå det opp. Et krav gir tilbake gjenstander, ferdigheter, prestasjoner, trofeer, hytter, utstyr, oppdrag og statistikk, men ikke lommeboken din. Ett krav per konto.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spillere med over 500 HunterScore blir oftest funnet. En profil under 500 finnes sannsynligvis ikke i arkivet, og da starter du som ny jeger. Har du fortsatt en backup-zip laget med sikkerhetskopiverktøyet, last den opp samme sted: en operatør sjekker den for hånd.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Bilder forblir tomme, eller spillet får ikke kontakt</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Hos noen internettleverandører kommer ikke de større svarene fra serveren frem: starteren viser tomme bokser med tekst i stedet for bilder, eller spillet blir stående på en svart skjerm. Start starteren på nytt først. Hjelper ikke det, har en VPN som Cloudflare WARP hjulpet spillere. Fortell oss så på Discord hvilket land og hvilken leverandør du har, så vi kan undersøke det.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Hvor er loggene?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Starterens logg er %APPDATA%\hunter-resurgence\launcher.log (lim den inn i adressefeltet i Windows Utforsker; den eldre delen er launcher.1.log). Spillets logger ligger i spillets mappe: åpne {1} og deretter {0}. Begge er med i problemrapporten.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Rekrutter venner</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Din henvisningskode</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopier</value></data>
