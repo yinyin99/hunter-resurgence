@@ -106,19 +106,25 @@ public static class GameFiles
     internal static IEnumerable<int> ErrorReportingOf(IReadOnlyCollection<int> clients, IEnumerable<(int Id, string? CommandLine)> werFaults) =>
         werFaults.Where(w => w.CommandLine is { } c && clients.Any(id => Regex.IsMatch(c, $@"(?<=\s)-p\s+{id}(?!\d)"))).Select(w => w.Id);
 
-    static void EndErrorReporting(int[] clients, ILogger? log)
+    /// <summary>The ids of the <c>WerFault.exe</c> processes that hold one of <paramref name="clients"/> (a WMI query: never on the window's thread). Empty when none, or when Windows does not let them be listed.</summary>
+    public static IReadOnlyList<int> ErrorReportingHolding(IReadOnlyCollection<int> clients, ILogger? log = null)
     {
-        if (clients.Length == 0) return;
+        if (clients.Count == 0) return [];
         try
         {
             using var s = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'WerFault.exe'") { Options = { Timeout = TimeSpan.FromSeconds(5) } };
             var found = new List<(int, string?)>();
             foreach (var o in s.Get()) using (o) found.Add((Convert.ToInt32(o["ProcessId"]), o["CommandLine"] as string));
-            foreach (var id in ErrorReportingOf(clients, found))
-                try { using var p = Process.GetProcessById(id); p.Kill(); log?.LogInformation("Close the game: ended the error-reporting window {Id}", id); }
-                catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: the error-reporting window {Id} could not be ended: {Error}", id, e.Message); } // gone already, or not ours to end
+            return [.. ErrorReportingOf(clients, found)];
         }
-        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("Close the game: the error-reporting windows could not be listed: {Error}", e.Message); } // the client is still stopped by its own id
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("Close the game: the error-reporting windows could not be listed: {Error}", e.Message); return []; } // the client is still stopped by its own id
+    }
+
+    static void EndErrorReporting(int[] clients, ILogger? log)
+    {
+        foreach (var id in ErrorReportingHolding(clients, log))
+            try { using var p = Process.GetProcessById(id); p.Kill(); log?.LogInformation("Close the game: ended the error-reporting window {Id}", id); }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: the error-reporting window {Id} could not be ended: {Error}", id, e.Message); } // gone already, or not ours to end
     }
 
     /// <summary>Close, wait up to <paramref name="grace"/>, then kill what is left; disposes <paramref name="processes"/>. True when a kill was refused with access denied.</summary>

@@ -90,7 +90,7 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
-    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null)
+    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null, bool held = false)
     {
         var dir = Directory.CreateTempSubdirectory().FullName;
         var exe = Path.Combine(dir, "client.exe");
@@ -102,8 +102,39 @@ public class LauncherBridgeTests
         IReadOnlyList<ClientProcess> processes = [];
         var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
             processes: _ => processes, bringToFront: shown.Add, stopClient: (e, _) => { stopped.Add(e); running &= !stopWorks; return Task.FromResult(denied); },
-            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100));
+            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100), heldByErrorReporting: _ => held);
         return (b, started, shown, stopped, r => running = r, p => processes = p, dir);
+    }
+
+    // #1325: a crashed game stays alive behind Windows' error-reporting window; nobody sees it after a hunt, and the next start was refused for ever
+    [Fact]
+    public async Task ACrashedGameHeldByErrorReportingIsEndedAndTheStartGoesOn()
+    {
+        var log = new GooseCallTests.Lines();
+        var (b, started, _, stopped, _, processes, dir) = Running(log: log, held: true);
+        try
+        {
+            processes([new(41, 0)]);
+            Assert.True(b.StartGame("srv://x").Ok);
+            Assert.Equal([Path.Combine(dir, "client.exe")], stopped);
+            Assert.Single(started);
+            Assert.Contains(log.Seen, l => l.StartsWith("The client without a window is held by Windows' error reporting after "));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task AHeldGameThatCannotBeEndedIsStillALeftOver()
+    {
+        var (b, started, _, stopped, _, processes, dir) = Running(stopWorks: false, held: true);
+        try
+        {
+            processes([new(41, 0)]);
+            Assert.Equal("Launch.LeftOver", b.StartGame("srv://x").Error);
+            Assert.Single(stopped);
+            Assert.Empty(started);
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [Fact]
