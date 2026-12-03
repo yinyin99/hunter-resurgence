@@ -138,20 +138,20 @@ public sealed class MapPlaceholderTests : UiContext
     {
         MapMarker[] markers =
         [
-            new(1, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "About the area.<br/><br/><b>Common Prey</b><br/>Deer<script>alert(1)</script><a href=\"x\" onclick=\"y\">link</a>"),
-            new(2, MarkerKind.Lodge, "Lodge 2", 30, 30), new(3, MarkerKind.Tower, "Tower 1", 50, 20),
+            new(7001, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "About the area.<br/><br/><b>Common Prey</b><br/>Deer<script>alert(1)</script><a href=\"x\" onclick=\"y\">link</a>"),
+            new(7002, MarkerKind.Lodge, "Lodge 2", 30, 30), new(7003, MarkerKind.Tower, "Tower 1", 50, 20),
         ];
-        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 1));
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 7001));
 
         Assert.Equal("Lodge 1", cut.Find(".tip .head").TextContent);
         Assert.Equal("About the area.<br><br><b>Common Prey</b><br>Deer&lt;script&gt;alert(1)&lt;/script&gt;&lt;a href=\"x\" onclick=\"y\"&gt;link&lt;/a&gt;", cut.Find(".tip p").InnerHtml);
         Assert.Empty(cut.FindAll(".popup"));  // the tooltip replaces the name label
         Assert.Empty(cut.FindAll("script, .tip a"));
         // no text, or not a lodge: the name label only; nothing hovered: nothing
-        cut.Render(p => p.Add(m => m.Hover, 2));
+        cut.Render(p => p.Add(m => m.Hover, 7002));
         Assert.Empty(cut.FindAll(".tip"));
         Assert.Equal("Lodge 2", cut.Find(".popup").TextContent);
-        cut.Render(p => p.Add(m => m.Hover, 3));
+        cut.Render(p => p.Add(m => m.Hover, 7003));
         Assert.Empty(cut.FindAll(".tip"));
         cut.Render(p => p.Add(m => m.Hover, null));
         Assert.Empty(cut.FindAll(".tip, .popup"));
@@ -161,7 +161,7 @@ public sealed class MapPlaceholderTests : UiContext
     [Fact]
     public void ThePointerOverALodgeMarkerOpensItsTooltipAndAClickStillPicksIt()
     {
-        MapMarker[] markers = [new(1, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "Text."), new(2, MarkerKind.Lodge, "Lodge 2", 30, 30), new(3, MarkerKind.Tower, "Tower 1", 50, 20)];
+        MapMarker[] markers = [new(7001, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "Text."), new(7002, MarkerKind.Lodge, "Lodge 2", 30, 30), new(7003, MarkerKind.Tower, "Tower 1", 50, 20)];
         var picked = new List<int>();
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.OnPick, (MapMarker m) => picked.Add(m.Id)));
         Assert.Empty(cut.FindAll(".tip"));
@@ -169,7 +169,7 @@ public sealed class MapPlaceholderTests : UiContext
         cut.FindAll("button.k-lodge")[0].MouseEnter();
         Assert.Equal("Lodge 1", cut.Find(".tip .head").TextContent);
         cut.FindAll("button.k-lodge")[0].Click();
-        Assert.Equal([1], picked);
+        Assert.Equal([7001], picked);
         Assert.Single(cut.FindAll(".tip"));
         cut.FindAll("button.k-lodge")[0].MouseLeave();
         Assert.Empty(cut.FindAll(".tip"));
@@ -202,11 +202,11 @@ public sealed class MapPlaceholderTests : UiContext
     [Fact]
     public void TheTooltipOpensAboveALowMarkerBelowAHighOneAndFollowsTheZoom()
     {
-        MapMarker[] markers = [new(1, MarkerKind.Lodge, "Low", 10, 80, Description: "a"), new(2, MarkerKind.Lodge, "High", 90, 20, Description: "b")];
-        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 1));
+        MapMarker[] markers = [new(7001, MarkerKind.Lodge, "Low", 10, 80, Description: "a"), new(7002, MarkerKind.Lodge, "High", 90, 20, Description: "b")];
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 7001));
         Assert.DoesNotContain("below", cut.Find(".tip").ClassList);
         Assert.Contains("top:80%", cut.Find(".tip").GetAttribute("style"));
-        cut.Render(p => p.Add(m => m.Hover, 2));
+        cut.Render(p => p.Add(m => m.Hover, 7002));
         Assert.Contains("below", cut.Find(".tip").ClassList);
         cut.FindAll(".zoom button")[0].Click();  // x1.5 around the middle: 50 + 1.5 * (20 - 50) = 5
         Assert.Contains("top:5%", cut.Find(".tip").GetAttribute("style"));

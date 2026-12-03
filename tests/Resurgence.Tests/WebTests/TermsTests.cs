@@ -31,7 +31,7 @@ public class TermsTests
         var rm = new ResourceManager("Resurgence.Ui.Strings", typeof(Strings).Assembly);
         Dictionary<string, string> Lodges(CultureInfo c) => rm.GetResourceSet(c, true, false)!.Cast<DictionaryEntry>()
             .Where(e => ((string)e.Key).StartsWith("Term.lodge.")).ToDictionary(e => (string)e.Key, e => (string)e.Value!);
-        static string Tags(string text) => string.Join("", Regex.Matches(text, "[<>]|<[^>]*>").Select(m => m.Value));
+        static string Tags(string text) => string.Join("", Regex.Matches(text, "<[^>]*>|[<>]").Select(m => m.Value));
         var english = Lodges(CultureInfo.InvariantCulture);
         Assert.Equal(24, english.Count);  // 2 lodges on each of the 12 reserves
         Assert.All(english.Values, v => Assert.Matches("^(<b>|</b>|<br/>)*$", Tags(v)));
