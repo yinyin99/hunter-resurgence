@@ -482,7 +482,7 @@ public static class Replay
             var me=String(x[0]),pl=d("hr_players_lodges"),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
             [/^\[/.test(pl)?"Players Lodges":pl,(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
             [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
-            if(tabs.length<2||run!==self.hrRun)return;self.$(".hr-others").remove();
+            if(run!==self.hrRun)return;self.$(".hr-others").remove();if(tabs.length<2)return;
             var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
             people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
             function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
