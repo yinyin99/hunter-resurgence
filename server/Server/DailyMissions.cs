@@ -73,10 +73,11 @@ public sealed partial class State
         var frozen = saved is null || Py.Truthy(saved["is_frozen"]);
         var shown = (saved?["calendar"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(e => Py.Truthy(e["today"]))?["date"];
         var date = frozen && Py.IsStr(shown) && DateOnly.TryParseExact((string)shown!, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : today;
+        var larger = Py.IsNum(info?["streak_larger"]) ? (long)Math.Clamp(Py.D(info!["streak_larger"]), 0, MaxStreakDays) : 0;
         return new JsonObject
         {
             ["frozen"] = frozen, ["day"] = 0, ["date"] = date.ToString(DateFormat), ["done"] = false, ["objectives"] = new JsonArray(),
-            ["has_broken"] = Py.Truthy(info?["has_broken_streak"]), ["larger"] = Py.IsNum(info?["streak_larger"]) ? (long)Math.Clamp(Py.D(info!["streak_larger"]), 0, MaxStreakDays) : 0,
+            ["has_broken"] = Py.Truthy(info?["has_broken_streak"]) && larger > 0, ["larger"] = larger,  // a streak of no days is not one to resume
             ["days"] = days?.DeepClone() ?? new JsonObject(),
         };
     }
@@ -199,8 +200,8 @@ public sealed partial class State
         return true;
     }
 
-    /// <summary>The Resume Streak cards the account owns (rows of `items`); inside a transaction.</summary>
-    long ResumeCards(Db con) => (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ?", ResumeItem)!;
+    /// <summary>The Resume Streak cards the account can use (rows of `items` in the lodge, slot 0, as <see cref="DailyResume"/> takes them); inside a transaction.</summary>
+    long ResumeCards(Db con) => (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ? AND slot = 0", ResumeItem)!;
 
     /// <summary>The in-game page counts the Resume Streak cards from Me/me's `items` (`{<item id>: [count]}`) to show USE or BUY: the account's own rows, whatever a restored profile held.</summary>
     void OwnedResumeCards(Db con, JsonObject me)

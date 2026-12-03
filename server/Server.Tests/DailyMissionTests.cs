@@ -542,6 +542,24 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestARestoredBrokenStreakOfNoDaysIsNotOneToResumeAndOnlyLodgeCardsAreCounted()
+    {
+        var saved = TestZip.Own().Reply("Daily_Mission_get_daily_missions_calendar.json", "/v1/Daily_Mission/get_daily_missions_calendar", """
+            {"is_frozen": 1, "broken_streak_info": {"has_broken_streak": true, "streak_larger": 0}, "calendar": [{"day_number": 1, "today": true, "date": "2031-02-01"}]}
+            """);
+        var account = Restorer.Import(state, saved.Write(tmp, "zero.zip"), null, tmp).Account;
+        Assert.True(state.GrantItems(account, 1051, 2));
+        var web = state.WebDaily(account)!;
+        Eq("[true, false, 2]", T(web["frozen"], web["broken"], web["resume"]!["owned"]));  // no BUY or USE: the page offers them only while broken
+        Assert.False(state.DailyResume(account));  // a card is never spent to restart at day 1
+        Assert.Equal(2, state.MeReply(account, new JsonObject())!["items"]!["1051"]![0]!.GetValue<long>());
+        using (var con = state.Store.Open(account))
+            con.Exec("UPDATE items SET slot = 1 WHERE account_id = $a AND item_id = 1051");
+        Eq("0", state.WebDaily(account)!["resume"]!["owned"]);  // copies outside the lodge are not usable, so not counted: the page offers BUY
+        Assert.Null(state.MeReply(account, new JsonObject())!["items"]!["1051"]);
+    }
+
+    [Fact]
     public void TestAReadAcrossMidnightIsOneDays()
     {
         state.DailyActivate(ME);
