@@ -1,7 +1,7 @@
-<ul class="pills" data-keep-scroll>
+<ul class="pills">
     @foreach (var (key, label) in Items)
     {
-        <li class="@(key == Active ? "on" : "")"><a href="@(Base + (key == "" ? "" : "/" + key))">@L[label]</a></li>
+        <li class="@(key == Active ? "on" : "")"><a data-keep-scroll href="@(Base + (key == "" ? "" : "/" + key))">@L[label]</a></li>
     }
 </ul>
 
