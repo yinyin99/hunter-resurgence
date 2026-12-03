@@ -438,10 +438,12 @@ public sealed record LodgeJoin(string ExeSha256, uint Site, uint Back, uint Inst
     }
 
     /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
-    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
     {
-        if (Apply(game) is { } why) log?.LogWarning("The game's lodge join patch is not applied, the game starts without it: {Why}", why);
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's lodge join patch is not applied, the game starts without it: {Why}", why);
         else log?.LogInformation("The game's lodge join patch is applied");
+        return why is null;
     }
 }
 
@@ -883,10 +885,12 @@ public sealed record LodgeFlag(string ExeSha256, uint Site, (uint At, string Exp
     }
 
     /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
-    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
     {
-        if (Apply(game) is { } why) log?.LogWarning("The game's lodge mark patch is not applied, the game starts without it: {Why}", why);
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's lodge mark patch is not applied, the game starts without it: {Why}", why);
         else log?.LogInformation("The game's lodge mark patch is applied");
+        return why is null;
     }
 }
 
@@ -939,16 +943,19 @@ public sealed record LodgeFar(string ExeSha256, (uint Site, string Now)[] Writes
             if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
             if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
         }
-        foreach (var (site, now) in Writes)
-            if (!game.Write(image + site, H(now))) return "the bytes could not be written";
+        for (var i = 0; i < Writes.Length; i++)
+            if (!game.Write(image + Writes[i].Site, H(Writes[i].Now)))
+                return i == 0 ? "the bytes could not be written, nothing was changed" : $"the bytes of write {i + 1} could not be written; the {i} before it (the way out) {(i == 1 ? "is" : "are")} in place";
         return null;
     }
 
     /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
-    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
     {
-        if (Apply(game) is { } why) log?.LogWarning("The game's far lodge patch is not applied, the game starts without it: {Why}", why);
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's far lodge patch is not applied: {Why}", why);
         else log?.LogInformation("The game's far lodge patch is applied");
+        return why is null;
     }
 }
 

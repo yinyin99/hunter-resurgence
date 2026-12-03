@@ -38,9 +38,11 @@ public class LodgeFarTests
             Assert.Equal(wasEnd, bytes.Length);
             Assert.All(bytes[nowEnd..], b => Assert.Equal(144, b));
         }
-        // the leave's jump lands 13 bytes after it on the unloading call's next instruction, the entry's 189 bytes after the old jump where both ways meet (checked)
-        Assert.Equal(3428422 + 2 + 13, 3428430 + 7);
-        Assert.Contains(known.Checks, c => c.At == 3429635 + 6 + 189);
+        // each new jump lands where the record's checks expect the code to go on: the leave's on the instruction after the unloading call (the check there is 7 bytes of load and call, then the next instruction), the entry's where both ways meet
+        var leave = known.Writes[0];
+        Assert.Equal(known.Checks.Single(c => c.At == 3428430).At + 7, leave.Site + 2 + (sbyte)H(leave.Now)[1]);
+        var entry = known.Writes[1];
+        Assert.Equal(known.Checks.Single(c => c.At == 3429830).At, entry.Site + 5 + BitConverter.ToInt32(H(entry.Now), 1));
     }
 
     [Fact]
@@ -100,12 +102,15 @@ public class LodgeFarTests
         // a refused first write leaves both jumps; a refused second one leaves the entry's (the leave's alone only skips the unloading)
         var refused = Game();
         refused.WritesAllowed = 0;
-        Assert.Equal("the bytes could not be written", LodgeFar.Known.Apply(refused));
+        Assert.Equal("the bytes could not be written, nothing was changed", LodgeFar.Known.Apply(refused));
         Assert.Equal(H("0F 86 BD 00 00 00"), refused.Memory[3429635..3429641]);
         Assert.Equal(H("76 0D"), refused.Memory[3428422..3428424]);
         var half = Game();
         half.WritesAllowed = 1;
-        Assert.Equal("the bytes could not be written", LodgeFar.Known.Apply(half));
+        // the log names what is in place: the way out is applied while the way in is not
+        var log = new GooseCallTests.Lines();
+        Assert.False(LodgeFar.Known.ApplyAndLog(half, log));
+        Assert.Equal("The game's far lodge patch is not applied: the bytes of write 2 could not be written; the 1 before it (the way out) is in place", log.Seen[0]);
         Assert.Equal(H("EB 0D"), half.Memory[3428422..3428424]);
         Assert.Equal(H("0F 86 BD 00 00 00"), half.Memory[3429635..3429641]);
     }
@@ -132,7 +137,29 @@ public class LodgeFarTests
         LodgeFar.Known.ApplyAndLog(refused, log);
         Assert.True(Synthetic.ApplyAndResume(refused, log));
         Assert.Empty(refused.Writes.Where(w => LodgeFar.Known.Writes.Any(x => w.Address == Image + x.Site)));
-        Assert.Equal("The game's far lodge patch is not applied, the game starts without it: check 6 holds other values", log.Seen[0]);
+        Assert.Equal("The game's far lodge patch is not applied: check 6 holds other values", log.Seen[0]);
         Assert.True(refused.Resumed);
+    }
+
+    // the join may say the game loads lodges only when every lodge patch applied: one refused patch leaves the other two applied and the answer false
+    [Fact]
+    public void TheLodgePatchesTogetherAreTrueOnlyWhenAllThreeApplied()
+    {
+        static FakeGame All()
+        {
+            var game = new FakeGame(Image, new byte[3_600_000]);
+            foreach (var (at, expected) in LodgeJoin.Known.Checks.Concat(LodgeFlag.Known.Checks).Concat(LodgeFar.Known.Checks)) H(expected).CopyTo(game.Memory, (int)at);
+            return game;
+        }
+        Assert.True(GameProcess.ApplyLodgePatches(All(), null));
+        foreach (var (name, check) in new[] { ("join", LodgeJoin.Known.Checks[0]), ("mark", LodgeFlag.Known.Checks[1]), ("far", LodgeFar.Known.Checks[3]) })
+        {
+            var game = All();
+            var log = new GooseCallTests.Lines();
+            game.Memory[check.At]++;
+            Assert.False(GameProcess.ApplyLodgePatches(game, log));
+            Assert.Equal(2, log.Seen.Count(l => l.Contains("is applied")));  // the others still apply, each logged
+            Assert.Single(log.Seen, l => l.Contains("is not applied") && l.Contains(name));
+        }
     }
 }

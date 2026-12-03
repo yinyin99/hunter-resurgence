@@ -605,7 +605,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             state.NoteLaunch(account, Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={f.Item2}"))));
             return Url();
         }
-        foreach (var key in join ? new[] { "network_id", "password", "host_tent", "lodge_join" } : ["reserve", "name", "description", "language", "public_game", "free_players", "hs_min", "hs_max", "password", "max_players"])
+        foreach (var key in join ? new[] { "network_id", "password", "host_tent" } : ["reserve", "name", "description", "language", "public_game", "free_players", "hs_min", "hs_max", "password", "max_players"])
             fields.Add((key, F(key)));
         var body = Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}")));
         if (!join)
@@ -616,6 +616,14 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         }
         var (error, joined) = state.JoinGame(account, body);
         return error is null ? Url(joined) : Json(400, new JsonObject { ["error"] = error });
+    }
+
+    /// <summary>POST /auth/lodge_join: the launcher of a joiner says that the game it started for the join has every lodge patch applied (<see cref="State.SetLodgeJoin"/>): `{lodge_join: true}` for a joiner of a game, false otherwise; 400 from outside this server's pages, 401 signed out.</summary>
+    public Reply LodgeJoin(Req r)
+    {
+        if (!OwnPost(r)) return Json(400, new JsonObject { ["error"] = "not from a page of this server" });
+        if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
+        return Json(200, new JsonObject { ["lodge_join"] = state.SetLodgeJoin(account) });
     }
 
     /// <summary>GET / on the signup host and /launcher on the game's web host: the launcher's start page.</summary>

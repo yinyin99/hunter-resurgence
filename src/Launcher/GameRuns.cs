@@ -97,9 +97,22 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// Only the host patch's refusal ends the game on purpose; every other patch that does not apply is logged and the game starts as it is, or with a harmless part of it (the joint guard's remove jump alone changes nothing that works today).
     /// A game that is not resumed, whatever the reason (a refusal, a failed resume, an exception), is ended: it is never left suspended. Redirected: whether the crash reporter's call was retargeted (written and read back); null when the redirect was not tried.
     /// </summary>
+    /// <summary>Whether the last <see cref="Patch"/> applied all three lodge patches (the join, the mark and the far one): the game then loads a lodge another player's host allows, so a join may say so to the server (<see cref="ILauncherBridge.JoinsLodges"/>). ponytail: one value for the last start; per-game state if two starts ever overlap.</summary>
+    public static volatile bool LodgePatches;
+
+    /// <summary>The three lodge patches, each on its own (a refused one is logged and the others still apply); true when all three applied.</summary>
+    internal static bool ApplyLodgePatches(ISuspendedGame game, ILogger? log)
+    {
+        var join = LodgeJoin.Known.ApplyAndLog(game, log);
+        var mark = LodgeFlag.Known.ApplyAndLog(game, log);
+        var far = LodgeFar.Known.ApplyAndLog(game, log);
+        return join && mark && far;
+    }
+
     internal static (bool Resumed, string? Refused, bool? Redirected) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, bool remoteKill, ILogger? log, bool reporterOff = false, bool dllsClean = false, bool compression = true)
     {
         var resumed = false;
+        LodgePatches = false;
         try
         {
             if (direct is { } d && HostPatch.Known.Apply(game, d.Canonical, d.Host) is { } why) return (false, why, null);
@@ -110,9 +123,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
             JointGuard.Known.ApplyAndLog(game, log);
             HelpHint.Known.ApplyAndLog(game, log);
             ConfirmScore.Known.ApplyAndLog(game, log);
-            LodgeJoin.Known.ApplyAndLog(game, log);
-            LodgeFlag.Known.ApplyAndLog(game, log);
-            LodgeFar.Known.ApplyAndLog(game, log);
+            LodgePatches = ApplyLodgePatches(game, log);
             if (remoteKill) RemoteKill.Known.ApplyAndLog(game, log);
             else log?.LogInformation("The game's remote kill patch is off (Game settings)");
             if (direct is not null)

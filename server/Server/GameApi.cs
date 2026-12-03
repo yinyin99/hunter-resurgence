@@ -510,7 +510,7 @@ public static class GameApi
             api.MapGet("/v1/game/user/lodge_join", Handle(game, r =>
                 r.Method != "GET" ? null : Own(game, r, a => new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["lodge_join"] = s.LodgeJoinOf(a) }), "state"))))
                .WithName("LodgeJoin").WithSummary("Whether the player's game loads a lodge of another player")
-               .WithDescription("`{lodge_join}`: true for a player who joined a multiplayer game with a launcher that patches his game to load the lodge the host allows (the join's `lodge_join` 1), while he is in it; false for everyone else (the host included). "
+               .WithDescription("`{lodge_join}`: true for a player who joined a multiplayer game whose launcher reported (`POST /auth/lodge_join`) that the game it started has every lodge patch applied, while he is in it; false for everyone else (the host included). "
                                 + "Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply (HTTP 200 `{\"errorCode\": 5}`).")
                .Produces(200, contentType: "application/json");
             // CORS preflights and any other method: the same handler (OPTIONS answers for a stored harvest)

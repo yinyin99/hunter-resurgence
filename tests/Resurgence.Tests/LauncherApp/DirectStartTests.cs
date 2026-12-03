@@ -271,13 +271,6 @@ public class DirectStartTests
     }
 
     [Fact]
-    public void AnExeThatIsNotTheKnownOneJoinsNoLodges()  // #1311: a join says lodge_join only when the launcher patches this game
-    {
-        using var pc = new Pc();
-        Assert.False(pc.Bridge().JoinsLodges);
-    }
-
-    [Fact]
     public async Task NoNetlogAndTheCouldNotConnectCodeMarkTheFailureAndStartAgainWithTheKit()
     {
         using var pc = new Pc { Direct = () => new(Exited(DirectMode.CouldNotConnect)) };

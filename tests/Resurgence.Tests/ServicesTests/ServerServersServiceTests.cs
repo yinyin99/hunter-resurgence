@@ -70,6 +70,7 @@ public class ServerServersServiceTests
         ServerCatalogApi.Reserves => Json(HttpStatusCode.OK, Reserves),
         ServerAccountApi.Loadouts => Json(HttpStatusCode.OK, """[{"id": 4, "name": "My hunt", "color": 3, "items": []}, {"id": 9, "name": "Second", "color": 0, "items": []}]"""),
         ServerLaunchApi.Launch => Json(HttpStatusCode.OK, Launched),
+        ServerLaunchApi.LodgeJoin => Json(HttpStatusCode.OK, """{"lodge_join": true}"""),
         _ => Json(HttpStatusCode.NotFound, "{}"),
     };
 
@@ -160,15 +161,27 @@ public class ServerServersServiceTests
     }
 
     [Fact]
-    public async Task AJoinSaysItsLauncherLoadsLodgesOnlyWhenItDoes()  // #1311
+    public async Task AJoinReportsLodgePatchesOnlyAfterTheGameStartedWithAllOfThem()  // #1311: the report follows the start, so a refused patch never advertises lodges
     {
         var fake = new Fake(Answer);
         var bridge = new Bridge { JoinsLodges = true };
         var service = Make(fake, bridge);
         Assert.True((await service.JoinAsync(4000000002, 101, "letmein", 4)).Ok);
-        bridge.JoinsLodges = false;
-        Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
-        Assert.Equal(["mp=join&network_id=4000000002&lodge=101&loadout=4&lodge_join=1&password=letmein&lang=en_US", "mp=join&network_id=4000000002&lodge=101&loadout=4&lang=en_US"], fake.Seen.Select(s => s.Body));
+        Assert.Equal([ServerLaunchApi.Launch, ServerLaunchApi.LodgeJoin], fake.Seen.Select(s => s.Path));
+        Assert.DoesNotContain("lodge_join", fake.Seen[0].Body);
+        Assert.Equal((HttpMethod.Post, "hr_session=secret"), (fake.Seen[1].Method, fake.Seen[1].Cookie));
+
+        // a game that did not get every patch: the join goes through and nothing is reported
+        var refused = new Fake(Answer);
+        Assert.True((await Make(refused, new Bridge { JoinsLodges = false }).JoinAsync(4000000002, 101, null, 4)).Ok);
+        Assert.Equal([ServerLaunchApi.Launch], refused.Seen.Select(s => s.Path));
+
+        // a join the server refuses starts no game and reports nothing; a report the server does not answer does not fail the join
+        var failed = new Fake(r => r.RequestUri!.AbsolutePath == ServerLaunchApi.Launch ? Json(HttpStatusCode.BadRequest, """{"error": "full"}""") : Answer(r));
+        Assert.False((await Make(failed, new Bridge { JoinsLodges = true }).JoinAsync(4000000002, 101, null, 4)).Ok);
+        Assert.DoesNotContain(failed.Seen, s => s.Path == ServerLaunchApi.LodgeJoin);
+        var silent = new Fake(r => r.RequestUri!.AbsolutePath == ServerLaunchApi.LodgeJoin ? throw new HttpRequestException("down") : Answer(r));
+        Assert.True((await Make(silent, new Bridge { JoinsLodges = true }).JoinAsync(4000000002, 101, null, 4)).Ok);
     }
 
     [Theory]

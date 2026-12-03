@@ -299,12 +299,12 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestOnlyAJoinerWhoseLauncherSaysSoIsToldHisGameLoadsALodge()  // #1311: the door page shows a joining player the tabs only then
+    public async Task TestOnlyAJoinerWhoseLauncherReportedItsPatchesIsToldHisGameLoadsALodge()  // #1311: the door page shows a joining player the tabs only then
     {
         Pair();
         var (host, guest, stranger) = (state.Store.CreateToken(HOSTP), state.Store.CreateToken(GUESTP), state.Store.CreateToken(STRANGER));
         async Task<bool> Told(string token) => (bool)JsonNode.Parse((await Call("GET", Web, "/v1/game/user/lodge_join", token)).Body)!["lodge_join"]!;
-        void Join(string extra)
+        void Join(string extra = "")
         {
             var id = (long)Reply(state.NetworkListReply())[0]!["id"]!;
             Assert.Null(state.JoinGame(GUESTP, Encoding.UTF8.GetBytes($"{Camp}&network_id={id}&loadout_id=0{extra}")).Error);
@@ -312,23 +312,43 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         state.HostGame(HOSTP, "host-session", Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));
         state.HeartbeatReply(HOSTP, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
         Assert.False(await Told(guest));  // in no game yet
+        Assert.False(state.SetLodgeJoin(GUESTP));  // a report from a player of no game changes nothing
 
-        Join("");  // a launcher that did not say so (the older launcher, another game build)
+        Join();  // the launcher has not reported (the game started with a refused patch, an older launcher, another game build)
         Assert.False(await Told(guest));
-        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));  // out again
-        Join("&lodge_join=0");
-        Assert.False(await Told(guest));  // only 1 counts
-        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));
-        Join("&lodge_join=1");
+        Join("&lodge_join=1");  // a claim in the join form is not read any more
+        Assert.False(await Told(guest));
+        Assert.True(state.SetLodgeJoin(GUESTP));  // the launcher's report after the start
         Assert.True(await Told(guest));
         Assert.False(await Told(host));  // the host's game loads lodges on its own
+        Assert.False(state.SetLodgeJoin(HOSTP));
         Assert.False(await Told(stranger));  // a player of no game
         Assert.Equal(JsonNode.Parse("""{"errorCode": 5}""")!["errorCode"]!.GetValue<int>(), (int)JsonNode.Parse((await Call("GET", Web, "/v1/game/user/lodge_join", null)).Body)!["errorCode"]!);  // no token: the expired-token reply
 
         state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));  // a hunt of his own: no longer in the game
         Assert.False(await Told(guest));
-        Join("");  // a new join starts from what its launcher says, never from the last one
+        Join();  // a new join starts without a report, never from the last one
         Assert.False(await Told(guest));
+    }
+
+    [Fact]
+    public async Task TestTheLauncherReportsItsLodgePatchesWithItsOwnPostAndOnlyThatWay()
+    {
+        Pair();
+        string Cookie(long who) => $"{SignIn.SessionCookie}={state.Store.CreateWebSession(who, TimeSpan.FromHours(1))}";
+        async Task<Reply> Report(long who, bool own = true) => await server.SendAsync("POST", "web.test", "/auth/lodge_join", own ? [("X-Requested-With", "XMLHttpRequest"), ("Cookie", Cookie(who))] : [("Cookie", Cookie(who))], []);
+        state.HostGame(HOSTP, "host-session", Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));
+        state.HeartbeatReply(HOSTP, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        var id = (long)Reply(state.NetworkListReply())[0]!["id"]!;
+        Assert.Null(state.JoinGame(GUESTP, Encoding.UTF8.GetBytes($"{Camp}&network_id={id}&loadout_id=0")).Error);
+        Assert.Equal(400, (await Report(GUESTP, own: false)).Status);  // not from a page of this server
+        Assert.False(state.LodgeJoinOf(GUESTP));
+        Assert.Equal(401, (await server.SendAsync("POST", "web.test", "/auth/lodge_join", [("X-Requested-With", "XMLHttpRequest")], [])).Status);
+        var told = await Report(GUESTP);
+        Assert.Equal(200, told.Status);
+        Assert.True((bool)JsonNode.Parse(told.Body)!["lodge_join"]!);
+        Assert.True(state.LodgeJoinOf(GUESTP));
+        Assert.False((bool)JsonNode.Parse((await Report(HOSTP)).Body)!["lodge_join"]!);  // the host needs none
     }
 
     [Fact]

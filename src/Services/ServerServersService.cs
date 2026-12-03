@@ -150,13 +150,31 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
     }
 
     /// <summary>The game has its reserve and start time, so a join sends neither. A tent marker of a join map (a negative id, the negated guid) is a tent of the game's host: <c>host_tent</c> says so, and the server checks it.</summary>
-    public Task<Result> JoinAsync(long server, int marker, string? password, int loadout)
+    public async Task<Result> JoinAsync(long server, int marker, string? password, int loadout)
     {
         List<(string, string)> form = [("mp", "join"), ("network_id", $"{server}"), Start(marker), ("loadout", $"{loadout}")];
         if (marker < 0) form.Add(("host_tent", "1"));
-        if (bridge.JoinsLodges) form.Add(("lodge_join", "1"));  // this PC's game loads a lodge the host allows: the door page then shows this player the other players' lodges
         if (password is { Length: > 0 }) form.Add(("password", password));
-        return LaunchAsync([.. form]);
+        var started = await LaunchAsync([.. form]);
+        // the game is patched at its start, so only now is known whether it loads a lodge the host allows: the door page then shows this player the other players' lodges (#1311)
+        if (started.Ok && bridge.JoinsLodges) await ReportLodgePatchesAsync();
+        return started;
+    }
+
+    /// <summary>Tells the server that the game just started for a join has every lodge patch; a failure only leaves the door page without the tabs.</summary>
+    async Task ReportLodgePatchesAsync()
+    {
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Post, ServerLaunchApi.LodgeJoin);
+            request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            using var response = await http.SendAsync(request);
+            if (!response.IsSuccessStatusCode) log.LogWarning("The server refused {Path} ({Status})", ServerLaunchApi.LodgeJoin, (int)response.StatusCode);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason})", ServerLaunchApi.LodgeJoin, e.Message);
+        }
     }
 
     static readonly Dictionary<string, string> Refusals = new() { ["password"] = "Join.WrongPassword", ["full"] = "Join.Full", ["not_allowed"] = "Join.NotAllowed", ["host_not_ready"] = "Join.HostNotReady", ["host_network"] = "Join.HostNetwork", ["banned"] = "Join.Banned" };

@@ -4,7 +4,7 @@ namespace Resurgence.Services;
 public interface ILauncherBridge
 {
     bool IsSteam { get; }
-    /// <summary>The launcher applies the lodge join patch to this PC's game (its exe is the known one): a join says so to the server (<c>lodge_join</c>), which then lets the door page show this player the other players' lodges (#1311). The website never does.</summary>
+    /// <summary>The game the launcher started last has every lodge patch applied (the join, the mark and the far one): after a join the launcher says so to the server (<c>POST /auth/lodge_join</c>), which then lets the door page show this player the other players' lodges (#1311). The website never does.</summary>
     bool JoinsLodges => false;
     /// <summary>Opens a folder in Explorer; a failure is a <see cref="Result"/> whose Error is a text key (<c>Settings.NoFolder</c>).</summary>
     /// <param name="kind">game, screenshots or logs</param>

@@ -26,7 +26,7 @@ public sealed class Games
         public bool Positioned;  // the host's heartbeat has given X, Y and Z
         public double? Seen;  // the last heartbeat
         public long? HostTent;  // a joiner who starts at a tent of the host: its guid (in the host's items)
-        public bool LodgeJoin;  // a joiner whose launcher says (`lodge_join` 1) that his game loads a lodge the host allows (#1311), so the door page offers him other players' lodges
+        public bool LodgeJoin;  // a joiner whose launcher reported, after starting his game, that all its lodge patches are applied (`POST /auth/lodge_join`, #1311), so the door page offers him other players' lodges
         public Member Copy() => (Member)MemberwiseClone();
     }
 
@@ -246,13 +246,26 @@ public sealed class Games
         }
     }
 
-    /// <summary>Whether the account is a joiner of a session at `now` whose launcher said at the join that his game loads a lodge the host allows (`lodge_join` 1, #1311): silent members and sessions are dropped first.</summary>
+    /// <summary>Whether the account is a joiner of a session at `now` whose launcher reported that his game loads a lodge the host allows (<see cref="SetLodgeJoin"/>, #1311): silent members and sessions are dropped first.</summary>
     public bool LodgeJoinOf(double now, long account)
     {
         lock (gate)
         {
             Prune(now);
             return Of(account)?.Members.Find(m => m.Account == account)?.LodgeJoin == true;
+        }
+    }
+
+    /// <summary>The launcher of a joiner reports that his game, started for this join, has all the lodge patches: true when the account is a joiner of a session at `now` (the flag is set), false for the host, for a player of no game and for a silent one.</summary>
+    public bool SetLodgeJoin(double now, long account)
+    {
+        lock (gate)
+        {
+            Prune(now);
+            if (Of(account)?.Members.Find(m => m.Account == account) is not { } m) return false;
+            m.LodgeJoin = true;
+            Save();
+            return true;
         }
     }
 
@@ -318,7 +331,7 @@ public sealed class Games
     /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, `lodgeJoin` that his launcher loads a lodge the host allows (#1311), both kept with the player for its connect.
     /// `session` makes the player's session token once it is let in.</summary>
     public (Game? Game, string? Error, string? Session) Join(double now, long id, long account, string password, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, Func<string> session,
-                                                             long? hostTent = null, bool startOk = true, bool lodgeJoin = false)
+                                                             long? hostTent = null, bool startOk = true)
     {
         lock (gate)
         {
@@ -329,7 +342,7 @@ public sealed class Games
             if (!startOk) return (null, "bad_start", null);
             LeaveLocked(now, account);
             var token = session();
-            g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent, LodgeJoin = lodgeJoin });
+            g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent });
             Save();
             return (g.Copy(), null, token);
         }
@@ -440,7 +453,7 @@ public sealed partial class State
             startOk = TentAt(con, guid, peek.Reserve);
         }
         var (joined, error, session) = games.Join(Clock(), id, account, Form1(form, "password"), score,
-            friends.Contains, bannedBy.Contains, () => Store.CreateToken(account, Lifetimes.Session), hostTent, startOk, Form1(form, "lodge_join") == "1");  // ponytail: the token is written under the lock; make it after the checks if joins ever queue
+            friends.Contains, bannedBy.Contains, () => Store.CreateToken(account, Lifetimes.Session), hostTent, startOk);  // ponytail: the token is written under the lock; make it after the checks if joins ever queue
         if (joined is null) return (error, null);
         form["reserve"] = [joined.Reserve.ToString()];
         if (Form1(form, "time") == "") form["time"] = [joined.Time];

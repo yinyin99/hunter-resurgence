@@ -52,6 +52,8 @@ public static class AuthApi
         group.MapPost("/signout", Do(game, auth.SignOut)).WithName("AuthSignOut").WithSummary("End the session (needs `X-Requested-With` or a same-origin `Origin`)");
         group.MapPost("/launch", Do(game, r => auth.Launch(r, game.Tokens!))).WithName("AuthLaunch").WithSummary("A launch URL with fresh tokens, for the start page")
              .WithDescription("Optional form `lang`: the game's language, one of its 22 codes (`en_US`, `fr_FR`, …) for the launch URL's `lang` segment; `en_US` when missing or unknown.");
+        group.MapPost("/lodge_join", Do(game, auth.LodgeJoin)).WithName("AuthLodgeJoin").WithSummary("The launcher reports that the game it started for a join has every lodge patch applied")
+             .WithDescription("Needs the cookie and `X-Requested-With` (or a same-origin `Origin`). `{lodge_join}`: true when the player is a joiner of a game (the door page then shows him the other players' lodges, `GET /v1/game/user/lodge_join`), false for the host and for a player of no game.");
 
         // the current build's credentials, on the game's web host: on in both modes (a local server's player is the local account)
         var gameWeb = app.MapGroup("/auth").RequireHost(game.GameWeb).WithGroupName("game").WithTags("Game credentials (game_web_host)");
