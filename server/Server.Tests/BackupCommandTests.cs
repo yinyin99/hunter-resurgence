@@ -50,6 +50,7 @@ public class BackupCommandTests : IDisposable
         Directory.CreateDirectory(bak);
         File.WriteAllText(Path.Combine(bak, $"state-{Today}.db"), "old");
         File.WriteAllText(Path.Combine(bak, $"state-{Today}.db.part"), "half");
+        File.WriteAllText(Path.Combine(bak, $"state-{Today}.db.part-journal"), "journal");
         DbBackup.Run(data, bak, 7);
         Assert.Equal([$"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName));
         Assert.True(new Store(Path.Combine(bak, $"state-{Today}.db")).AccountExists(1));
