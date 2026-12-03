@@ -1,29 +1,58 @@
+using System.Text.Json.Nodes;
 using Resurgence.Server;
 using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The start's recount and missions check run again only when something they read changed (#1308), and the marker is written only after they ran to the end.</summary>
+/// <summary>The start's recount and missions check run only when something they read changed (#1308), and the marker is written only after they ran to the end.</summary>
 public class StartPassesTests : MissionTestBase
 {
+    const string Settings = "False|False";
+
+    string Stamp(State of, string? rulesFile = null, string settings = Settings) => StartPasses.Stamp(of, rulesFile, settings);
+
     [Fact]
-    public void TestThePassesRunAgainWhenTheRulesFileOrTheReadingOfTheCatalogueChangedAndNotOtherwise()
+    public void TestTheStampChangesWithEveryInputItHoldsAndNotWithAnotherStart()
     {
         var rules = Path.Combine(tmp, "mission_rules.json");
         File.WriteAllText(rules, "{}");
         state = New("stamp.db", Catalogue(["Harvest a Test Deer"]));
-        var stamp = StartPasses.Stamp(state, rules);
-        Assert.False(StartPasses.Done(tmp, stamp));  // no start has run them yet
+        var stamp = Stamp(state, rules);
 
-        StartPasses.Run(state, tmp, stamp);
-
-        Assert.True(StartPasses.Done(tmp, stamp));
-        Assert.Equal(stamp, StartPasses.Stamp(New("stamp-again.db", Catalogue(["Harvest a Test Deer"])), rules));  // the same inputs on another start
+        Assert.Equal(stamp, Stamp(New("stamp-again.db", Catalogue(["Harvest a Test Deer"])), rules));  // the same inputs on another start
         File.WriteAllText(rules, "{ }");
-        Assert.NotEqual(stamp, StartPasses.Stamp(state, rules));  // the operator's file changed
-        Assert.False(StartPasses.Done(tmp, StartPasses.Stamp(state, rules)));
+        Assert.NotEqual(stamp, Stamp(state, rules));  // the operator's file
         File.WriteAllText(rules, "{}");
-        Assert.NotEqual(stamp, StartPasses.Stamp(New("stamp-read.db", Catalogue(["Zork a Test Deer"])), rules));  // an objective is read differently
+        Assert.NotEqual(stamp, Stamp(state, rules, "True|False"));  // a setting
+        Assert.NotEqual(stamp, Stamp(New("stamp-text.db", Catalogue(["Harvest a Test Fox"])), rules));  // the catalogue's text
+    }
+
+    [Fact]
+    public void TestTheStampChangesWhenAnObjectiveIsReadDifferentlyAndTheCatalogueAndTheFileAreTheSame()
+    {
+        var catalogue = Catalogue(["Harvest a Test Deer"]);
+        var rules = Path.Combine(tmp, "mission_rules.json");
+        File.WriteAllText(rules, "{}");
+        var plain = Stamp(New("read-plain.db", catalogue), rules);
+
+        // the reader's output differs (the objective now asks for a carbine), nothing the stamp holds as text does: the file's bytes are the ones above, the objects are what the reader got
+        var other = Stamp(New("read-other.db", catalogue, rules: Rules(("1/0", "harvest; species: Test Deer; weapon: Test Carbine"))), rules);
+
+        Assert.NotEqual(plain, other);
+    }
+
+    [Fact]
+    public void TestThePassesRunOnceAndAgainOnlyWhenTheStampChanged()
+    {
+        state = New("stamp-run.db", Catalogue(["Harvest a Test Deer"]));
+        var cfg = new JsonObject { ["recordings_dir"] = tmp };
+
+        Assert.True(StartPasses.RunIfChanged(state, tmp, cfg));  // no marker yet
+        Assert.False(StartPasses.RunIfChanged(state, tmp, cfg));  // nothing changed
+        cfg["spawn_named_animals"] = true;
+        Assert.True(StartPasses.RunIfChanged(state, tmp, cfg));  // a setting did
+        File.WriteAllText(Path.Combine(tmp, "mission_rules.json"), "{}");
+        Assert.True(StartPasses.RunIfChanged(state, tmp, cfg));  // the rules file appeared
     }
 
     [Fact]
@@ -44,7 +73,7 @@ public class StartPassesTests : MissionTestBase
             return Convert.ToDouble(con.Scalar("SELECT json_extract(account, '$.hunterscore') FROM accounts WHERE id = ?", other));
         }
         Assert.Equal(12345, Score());
-        var stamp = StartPasses.Stamp(state, null);
+        var stamp = Stamp(state);
 
         StartPasses.Run(state, tmp, stamp);
 

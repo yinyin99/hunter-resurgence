@@ -205,4 +205,25 @@ public class ConfirmMissionsLockTests : MissionTestBase
 
         Assert.Equal(row, Row(later, 21));
     }
+
+    /// <summary>A start whose check throws (a failing disk, a bug) leaves the old marker: the next start runs the passes again, however far this one got.</summary>
+    [Fact]
+    public void TestTheStampIsNotWrittenWhenAPassThrows()
+    {
+        state = New("one-hunt-throws.db", OneHunt("Zork a Test Deer"));
+        ActivateAll();
+        Launch(2);
+        Hb(Shot(1));
+        var later = New("one-hunt-throws.db", OneHunt("Harvest a Test Deer"), upkeep: false);
+        later.AfterConfirmJudged = _ => throw new IOException("disk");  // the account has an objective to finish, so the write pass is reached
+
+        Assert.Throws<IOException>(() => StartPasses.Run(later, tmp, "stamp"));
+
+        Assert.False(StartPasses.Done(tmp, "stamp"));
+        Assert.False(File.Exists(Path.Combine(tmp, StartPasses.StampFile)));
+        later.AfterConfirmJudged = null;
+        StartPasses.Run(later, tmp, "stamp");  // the next start finishes the objective and then writes it
+        Assert.True(StartPasses.Done(tmp, "stamp"));
+        Assert.Equal("2|[0]", Row(later, 21));
+    }
 }

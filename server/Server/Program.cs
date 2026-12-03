@@ -999,14 +999,6 @@ async Task Serve()
     }
     if (state?.OverriddenObjectives is > 0 and var overrides)
         Console.WriteLine($"missions: {overrides} objective rules from {State.MissionRulesFile}");
-    string? stamp = null;
-    var passesDone = true;
-    if (state is not null)
-    {
-        stamp = StartPasses.Stamp(state, settings.Cfg["recordings_dir"] is JsonValue dir ? Path.Combine((string)dir!, State.MissionRulesFile) : null);
-        passesDone = StartPasses.Done(settings.DataDir, stamp);
-        Console.WriteLine(passesDone ? "start passes: nothing they read changed since the last start, skipped" : "start passes: the hunterscore recount and the missions check run after the server listens");
-    }
     if (state is not null && (bool?)settings.Cfg["offline_mode"] == false)  // a community server
     {
         state.BackfillLodges();  // the lodges its accounts' lodge items lack
@@ -1039,17 +1031,17 @@ async Task Serve()
             Console.WriteLine($"leaderboards: {state.UnsureRestored} restored trophies could be non-typical racks (their score fits both) and rank on the typical boards");
         if (state is not null)
         {
-            state.LiveReferrals = passesDone;  // the settings are loaded: a recruit's progress now settles his recruiter's rewards (Referrals.cs); not while the passes still run (they end it), so they never pay a reward themselves
+            // LiveReferrals stays off until the start passes have decided and run
             var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
         await app.StartAsync();
-        if (state is not null && stamp is not null && !passesDone)  // the server answers while they run: each account in transactions of its own (docs/server.md, "The start passes")
+        if (state is not null)  // the server answers while the stamp is decided and the passes run: each account in transactions of its own (docs/server.md, "The start passes")
             _ = Task.Run(() =>
             {
-                try { StartPasses.Run(state, settings.DataDir, stamp); }
-                catch (Exception e) { Console.WriteLine($"start passes: stopped, they run again at the next start: {e}"); }
-                finally { state.LiveReferrals = true; }
+                try { StartPasses.RunIfChanged(state, settings.DataDir, settings.Cfg); }
+                catch (Exception e) { Console.WriteLine($"start passes: stopped, they run again at the next start: {e}"); }  // the log review looks for this line
+                finally { state.LiveReferrals = true; }  // the passes never pay a referral reward themselves (Referrals.cs); a recruit's change meanwhile settles at his next one
             });
         try { await app.WaitForShutdownAsync(); }
         finally { await app.DisposeAsync(); }
