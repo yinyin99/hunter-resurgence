@@ -22,7 +22,8 @@
                 <select class="field-sel" id="game_language" @bind="language">
                     @foreach (var l in GameLanguages.All) { <option value="@l.Code">@l.Name</option> }
                 </select>
-                <small>@L["GameSettings.LanguageHelp"] <span id="game_language_note">@L["GameSettings.LanguageNote", GameLanguages.All.FirstOrDefault(l => l.Code == language).Name ?? ""]</span></small></label>
+                <small>@L["GameSettings.LanguageHelp"]</small>
+                <small id="game_language_note">@L["GameSettings.LanguageNote", GameLanguages.All.FirstOrDefault(l => l.Code == language).Name ?? ""]</small></label>
             @* the units are the account's, kept on the server: only a signed-in player has them *@
             @if (signedIn)
             {
