@@ -985,7 +985,7 @@ async Task Serve()
     var table = Table(out var hars);
     Console.WriteLine($"table: {table.Entries.Keys.Count(k => k.Params is null)} keys from {hars.Count} recordings in {Py.Fixed((DateTime.UtcNow - t0).TotalSeconds, 1)}s");
     Console.WriteLine($"archives: {ArcList.ArchiveIndex((string)settings.Cfg["install_dir"]!).Count} entries");
-    var state = Replay.LoadState(settings.Cfg, table, settings.DataDir, Console.Out);
+    var state = Replay.LoadState(settings.Cfg, table, settings.DataDir, Console.Out, recount: false);  // the recount is one of the start passes (StartPasses)
     Console.WriteLine("player state: " + (state != null ? Path.Combine(settings.DataDir, "state.db") : "off (no recorded connect and no connect sample in the install)"));
     if (state is { Online: true })
     {
@@ -999,8 +999,6 @@ async Task Serve()
     }
     if (state?.OverriddenObjectives is > 0 and var overrides)
         Console.WriteLine($"missions: {overrides} objective rules from {State.MissionRulesFile}");
-    if (state is not null && state.ConfirmMissions() is > 0 and var confirmed)
-        Console.WriteLine($"missions: {confirmed} objectives confirmed against the harvests and clues made before this start");
     if (state is not null && (bool?)settings.Cfg["offline_mode"] == false)  // a community server
     {
         state.BackfillLodges();  // the lodges its accounts' lodge items lack
@@ -1033,11 +1031,20 @@ async Task Serve()
             Console.WriteLine($"leaderboards: {state.UnsureRestored} restored trophies could be non-typical racks (their score fits both) and rank on the typical boards");
         if (state is not null)
         {
-            state.LiveReferrals = true;  // the settings are loaded and the start pass is over: a recruit's progress now settles his recruiter's rewards (Referrals.cs)
+            // LiveReferrals stays off until the start passes have decided and run
             var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
-        await app.RunAsync();
+        await app.StartAsync();
+        if (state is not null)  // the server answers while the stamp is decided and the passes run: each account in transactions of its own (docs/server.md, "The start passes")
+            _ = Task.Run(() =>
+            {
+                try { StartPasses.RunIfChanged(state, settings.DataDir, settings.Cfg); }
+                catch (Exception e) { Console.WriteLine($"start passes: stopped, they run again at the next start: {e}"); }  // the log review looks for this line
+                finally { state.LiveReferrals = true; }  // the passes never pay a referral reward themselves (Referrals.cs); a recruit's change meanwhile settles at his next one
+            });
+        try { await app.WaitForShutdownAsync(); }
+        finally { await app.DisposeAsync(); }
     }
     finally
     {
