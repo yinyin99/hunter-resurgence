@@ -27,6 +27,7 @@ namespace Resurgence.Launcher;
 /// <param name="display">Before a start (<c>/steam</c> or not): writes the graphics file for the display mode (<see cref="GameSettingsService.PrepareStart"/>); true when the game's window is to be made borderless.</param>
 /// <param name="direct">Decides at each start whether it is direct or uses the player kit (docs/launcher.md#direct-connection); null: every start uses the kit, as <paramref name="start"/>.</param>
 /// <param name="startDirect">Starts the known exe directly, pointed at the given name (<see cref="GameProcess.StartDirect"/>); null: no direct start.</param>
+/// <param name="lodgeClearWithin">How long the start of the player kit's replacement waits for the server to take the clearing of the join's lodge flag (<see cref="LodgePatchesChanged"/>); 5 seconds.</param>
 /// <param name="retryWithin">A direct run that did not connect is started again with the kit only when it ended within this long of its start (<see cref="DirectMode.Lasting"/>, 5 minutes: the launch token lasts 15).</param>
 /// <param name="leftOverWithin">How long a start waits for a client without a window to exit before it is a left-over copy (20 s; <see cref="WaitForPrevious"/>).</param>
 /// <param name="noWindowWithin">A game started without Steam that shows no window this long after its start is ended by the watch (<see cref="NoWindowWithin"/>, 60 s); the game's window is normally there within seconds.</param>
@@ -41,7 +42,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, TimeSpan? lodgeClearWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -82,7 +83,15 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public bool IsSteam => rest.IsSteam;
     public bool JoinsLodges => lodges;
     volatile bool lodges;
-    public event Action<string, bool>? LodgePatchesChanged;
+    public event Func<string, bool, Task>? LodgePatchesChanged;
+
+    /// <summary>Tells the join's lodge flag to whoever listens and waits for it, up to <c>lodgeClearWithin</c>. ponytail: a server that does not answer in time does not stop the start (it is logged); a server that is down cannot be connected to by the game either.</summary>
+    async Task TellLodgePatchesAsync(string url, bool ok)
+    {
+        if (LodgePatchesChanged is not { } told) return;
+        try { await told(url, ok).WaitAsync(lodgeClearWithin ?? TimeSpan.FromSeconds(5)); }
+        catch (TimeoutException) { log?.LogWarning("The server did not take the lodge flag ({Ok}) in time, the game is started anyway", ok); }
+    }
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;
     public bool SteamInstalled => steam.Installed();
     public void DetectGame() => detectGame?.Invoke();
@@ -571,9 +580,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
         log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
         // the replacement is another process with its own patches: the join's flag is cleared before it starts and set again only once it is known to have them, so a report that is lost leaves it false
-        LodgePatchesChanged?.Invoke(failed.Url, false);
+        await TellLodgePatchesAsync(failed.Url, false);
         var kit = Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _);
-        if (lodges) LodgePatchesChanged?.Invoke(failed.Url, true);
+        if (lodges) await TellLodgePatchesAsync(failed.Url, true);
         if (kit is null) return null;
         if (borderless) _ = Task.Run(() => KeepBorderless(kit.Game));
         startNote = "Launch.DirectRetry";

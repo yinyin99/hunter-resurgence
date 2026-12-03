@@ -160,7 +160,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         joinSession = null;
         var started = await LaunchAsync([.. form], url => joinSession = SessionOf(url));
         // the game is patched at its start, so only now is known whether it loads a lodge the host allows: the door page then shows this player the other players' lodges (#1311)
-        if (started.Ok && bridge.JoinsLodges && joinSession is { } session) await ReportLodgePatchesAsync(session, true);
+        if (started.Ok && bridge.JoinsLodges && joinSession is { } session) await QueueReport(session, true);
         return started;
     }
 
@@ -170,15 +170,17 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
 
     static string? SessionOf(string url) => SessionInUrl.Match(url) is { Success: true } m ? m.Groups[1].Value : null;
 
-    /// <summary>The game of the last join was started again (another process): its patches decide again.</summary>
-    void OnLodgePatches(string url, bool ok)
-    {
-        if (joinSession is not { } session || SessionOf(url) != session) return;
-        // one after the other, in the order the launcher made them: the clearing before a replacement starts must not land after its own report
-        lock (reports) reports = reports.ContinueWith(_ => ReportLodgePatchesAsync(session, ok), TaskScheduler.Default).Unwrap();
-    }
+    /// <summary>The game of the last join was started again (another process): its patches decide again. The task ends when the server has taken the report or refused or not answered it.</summary>
+    Task OnLodgePatches(string url, bool ok) => joinSession is { } session && SessionOf(url) == session ? QueueReport(session, ok) : Task.CompletedTask;
 
+    // one after the other, in the order the launcher made them: the clearing before a replacement starts must not land after its own report
+    readonly object reportsGate = new();
     Task reports = Task.CompletedTask;
+
+    Task QueueReport(string session, bool ok)
+    {
+        lock (reportsGate) return reports = reports.ContinueWith(_ => ReportLodgePatchesAsync(session, ok), TaskScheduler.Default).Unwrap();
+    }
 
     /// <summary>Tells the server whether the game started for the join of <paramref name="session"/> has every lodge patch; a failure only leaves the door page without the tabs.</summary>
     async Task ReportLodgePatchesAsync(string session, bool ok)

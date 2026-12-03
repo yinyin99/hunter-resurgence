@@ -6,8 +6,8 @@ public interface ILauncherBridge
     bool IsSteam { get; }
     /// <summary>The game the launcher started last has every lodge patch applied (the join, the mark and the far one): after a join the launcher says so to the server (<c>POST /auth/lodge_join</c>), which then lets the door page show this player the other players' lodges (#1311). The website never does.</summary>
     bool JoinsLodges => false;
-    /// <summary>The game of a start the launcher made again for the same launch URL (the player kit after a direct start that did not connect) is another process: its URL and whether it has every lodge patch (<see cref="JoinsLodges"/>): false before it starts (the first process's answer no longer holds), true afterwards only when it has them.</summary>
-    event Action<string, bool>? LodgePatchesChanged { add { } remove { } }
+    /// <summary>The game of a start the launcher made again for the same launch URL (the player kit after a direct start that did not connect) is another process: its URL and whether it has every lodge patch (<see cref="JoinsLodges"/>): false before it starts (the first process's answer no longer holds), true afterwards only when it has them. The start of the replacement waits for the returned task (a short time at most).</summary>
+    event Func<string, bool, Task>? LodgePatchesChanged { add { } remove { } }
     /// <summary>Opens a folder in Explorer; a failure is a <see cref="Result"/> whose Error is a text key (<c>Settings.NoFolder</c>).</summary>
     /// <param name="kind">game, screenshots or logs</param>
     Result OpenFolder(string kind);
