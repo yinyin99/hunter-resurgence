@@ -223,12 +223,123 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestSettingsKeepLockedAndAreSentToOtherPlayers()
+    public async Task TestSettingsKeepLockedAndAreNotSentToOtherPlayers()
     {
         Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/4/settings", owner, """{"name": "mine", "locked": true, "style_id": 7}"""));
-        var list = await Read(V2, $"/game/user/{OWNER}/lodges", viewer);
+        var list = await Read(V2, $"/game/user/{OWNER}/lodges", owner);  // the owner's own list keeps it
         Eq("""[[3, "lodge 3", false, 1], [4, "mine", true, 7]]""", new JsonArray(list.AsArray().Select(l => (JsonNode?)T(l!["id"], l["name"], l["locked"], l["style_id"])).ToArray()));
-        Eq(list[1], await Read(Web, $"/v1/game/user/{OWNER}/lodges/4", viewer));
+        Eq(list[1], await Read(Web, $"/v1/game/user/{OWNER}/lodges/4", owner));
+        Eq("[3]", new JsonArray((await Read(V2, $"/game/user/{OWNER}/lodges", viewer)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));  // another player is not offered it (#1299)
+        foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
+            Assert.Equal(404, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/lodges/4", viewer)).Status);  // on both routes, not the replay's 200 `null` of /v1
+        Assert.Equal(200, (await Call("GET", V2, $"/game/user/{OWNER}/lodges/3", viewer)).Status);
+    }
+
+    const long HOSTP = 3101, GUESTP = 3200, STRANGER = 3190;  // by account id on the hunterscore board, places 103, 202 and 192: the host is past the top 100 and more than 50 places from each of the others, so they do not see him by rank
+    const string Camp = "start=101&loctype=LODGE&reserve=2&time=540&loadout_id=0";
+
+    /// <summary>The accounts 3001 to 3200 and, for the host and the guest, one unlocked and one locked lodge each, named "&lt;id&gt; lodge &lt;n&gt;".</summary>
+    void Pair()
+    {
+        for (var id = 3001; id <= 3200; id++) state.CreateAccount(id, $"p{id}");
+        foreach (var id in new[] { HOSTP, GUESTP })
+        {
+            using var con = state.Store.Open(id);
+            con.Begin();
+            foreach (var (lodge, locked) in new[] { (1, "false"), (2, "true") })
+            {
+                var row = O($$"""{"id": {{lodge}}, "name": "{{id}} lodge {{lodge}}", "locked": {{locked}}, "style_id": 0, "animal_slots": [], "weapon_slots": []}""");
+                PlayerRows.AddLodge(con, "/game/user/lodges", lodge.ToString(), row);
+                PlayerRows.AddLodge(con, "/game/user/lodge", lodge.ToString(), row.DeepClone());
+            }
+            con.Commit();
+        }
+    }
+
+    [Fact]
+    public async Task TestPlayersOfOneMultiplayerGameReadEachOthersUnlockedLodgesWhileBothAreInIt()  // #1299
+    {
+        Pair();
+        var (host, guest, stranger) = (state.Store.CreateToken(HOSTP), state.Store.CreateToken(GUESTP), state.Store.CreateToken(STRANGER));
+        async Task<string> Names(string token, long of) => string.Join(",", (await Read(V2, $"/game/user/{of}/lodges", token)).AsArray().Select(l => (string)l!["name"]!));
+        async Task Join()
+        {
+            var id = (long)Reply(state.NetworkListReply())[0]!["id"]!;
+            Assert.Null(state.JoinGame(GUESTP, Encoding.UTF8.GetBytes($"{Camp}&network_id={id}&loadout_id=0")).Error);
+        }
+
+        state.HostGame(HOSTP, "host-session", Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));
+        state.HeartbeatReply(HOSTP, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        Assert.Equal("", await Names(guest, HOSTP));  // not in a game together, not friends, not on a board for each other: the empty reply
+        await Join();
+
+        Assert.Equal("3101 lodge 1", await Names(guest, HOSTP));  // in it: the unlocked lodge, both ways
+        Assert.Equal("3200 lodge 1", await Names(host, GUESTP));
+        Assert.Equal("3101 lodge 1,3101 lodge 2", await Names(host, HOSTP));  // his own list keeps the locked one
+        Assert.Equal("", await Names(stranger, HOSTP));  // a player of no game is still out
+        foreach (var (apiHost, prefix) in new[] { (V2, ""), (Web, "/v1") })
+        {
+            Assert.Equal("3101 lodge 1", (string)(await Read(apiHost, $"{prefix}/game/user/{HOSTP}/lodges/1", guest))["name"]!);
+            Assert.Equal(404, (await Call("GET", apiHost, $"{prefix}/game/user/{HOSTP}/lodges/2", guest)).Status);  // the locked one: not found on both routes
+        }
+        Assert.Equal(404, (await Call("GET", V2, $"/game/user/{HOSTP}/profile", guest)).Status);  // every other read keeps its rule
+
+        state.NoteLaunch(GUESTP, Encoding.UTF8.GetBytes(Camp));  // he leaves for a hunt of his own
+        Assert.Equal("", await Names(guest, HOSTP));
+        Assert.Equal("", await Names(host, GUESTP));
+
+        await Join();
+        Assert.Equal("3101 lodge 1", await Names(guest, HOSTP));
+        state.NoteLaunch(HOSTP, Encoding.UTF8.GetBytes(Camp));  // the host's own hunt ends the game for everyone
+        Assert.Equal("", await Names(guest, HOSTP));
+
+        state.Store.AddFriend(HOSTP, STRANGER);  // friends are as before, in a game or not
+        state.Store.AddFriend(STRANGER, HOSTP);
+        Assert.Equal("3101 lodge 1", await Names(stranger, HOSTP));
+    }
+
+    [Fact]
+    public async Task TestALodgeLockedInOneOfItsTwoRowsIsNotSentToAnotherPlayerAndTheOwnerKeepsIt()  // a restore or a backfill can leave the list row and the contents row apart
+    {
+        using (var con = state.Store.Open(OWNER))
+        {
+            con.Begin();
+            PlayerRows.AddLodge(con, "/game/user/lodges", "8", O("""{"id": 8, "name": "locked in the list", "locked": true, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodge", "8", O("""{"id": 8, "name": "locked in the list", "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodges", "9", O("""{"id": 9, "name": "locked in its contents", "locked": false, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodge", "9", O("""{"id": 9, "name": "locked in its contents", "locked": true, "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodges", "010", O("""{"id": 10, "name": "locked as 010", "locked": true, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));  // a restored id spelled with a zero: the same lodge as 10
+            PlayerRows.AddLodge(con, "/game/user/lodge", "10", O("""{"id": 10, "name": "locked as 010", "style_id": 1, "animal_slots": [{"slot_id": 0, "trophy_id": 21, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}], "weapon_slots": []}"""));
+            PlayerRows.AddLodge(con, "/game/user/lodges", "11", O("""{"id": 11, "name": "locked, no contents", "locked": true, "style_id": 1, "animal_slots": [], "weapon_slots": []}"""));  // a list row with no contents row
+            con.Commit();
+        }
+        foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
+        {
+            Eq("[3, 4]", new JsonArray((await Read(host, $"{prefix}/game/user/{OWNER}/lodges", viewer)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
+            foreach (var id in new[] { 8, 9, 10 })
+            {
+                Assert.Equal(404, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/lodges/{id}", viewer)).Status);
+                Assert.Equal(1, (await Read(host, $"{prefix}/game/user/{OWNER}/lodges/{id}", owner))["animal_slots"]!.AsArray().Count);  // the owner gets the contents
+            }
+            Assert.Equal(404, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/lodges/11", viewer)).Status);  // locked, and no contents to find: still not found, not the replay's `null` of /v1
+            Eq("[3, 4, 8, 9, 10, 11]", new JsonArray((await Read(host, $"{prefix}/game/user/{OWNER}/lodges", owner)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
+        }
+    }
+
+    [Fact]
+    public async Task TestAGameThatExpiredWithoutADisconnectGivesNoRightEvenToTheFirstRequestAfterIt()  // nothing else prunes the session before the lodge read
+    {
+        Pair();
+        var now = Py.Now();
+        state.Clock = () => now;
+        var guest = state.Store.CreateToken(GUESTP);
+        state.HostGame(HOSTP, "host-session", Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));
+        state.HeartbeatReply(HOSTP, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        var id = (long)Reply(state.NetworkListReply())[0]!["id"]!;
+        Assert.Null(state.JoinGame(GUESTP, Encoding.UTF8.GetBytes($"{Camp}&network_id={id}&loadout_id=0")).Error);
+        Assert.Single((await Read(V2, $"/game/user/{HOSTP}/lodges", guest)).AsArray());
+        now += Games.Grace + 1;  // neither player has sent anything since: the host's grace is over
+        Assert.Empty((await Read(V2, $"/game/user/{HOSTP}/lodges", guest)).AsArray());
     }
 
     [Fact]
@@ -624,7 +735,7 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     {
         Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/3/settings", owner, """{"name": "json", "locked": true, "style_id": null}""", "application/json; charset=UTF-8"));
         Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/trophies/21", owner, """{"hidden": true}""", "application/json"));
-        var lodge = await Read(Web, $"/v1/game/user/{OWNER}/lodges/3", viewer);
+        var lodge = await Read(Web, $"/v1/game/user/{OWNER}/lodges/3", owner);
         Eq("""["json", true, null]""", T(lodge["name"], lodge["locked"], lodge["style_id"]));
         Assert.Equal(0, (int)state.PublicTrophies(OWNER, 1)["total"]!);
     }
