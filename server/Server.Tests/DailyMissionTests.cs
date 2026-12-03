@@ -522,6 +522,57 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestARestoredStreakLengthIsBoundedAndAResumeOnItStillPaysAndRenders()
+    {
+        foreach (var claimed in new[] { "160", "9999999999", "1e300" })
+        {
+            var saved = TestZip.Own().Reply("Daily_Mission_get_daily_missions_calendar.json", "/v1/Daily_Mission/get_daily_missions_calendar", $$"""
+                {"is_frozen": 1, "broken_streak_info": {"has_broken_streak": true, "streak_larger": {{claimed}}}, "calendar": [{"day_number": 1, "today": true, "date": "2031-02-01"}]}
+                """);
+            var account = Restorer.Import(state, saved.Write(tmp, $"s{claimed}.zip"), null, tmp).Account;
+            var larger = (long)Calendar(account)["broken_streak_info"]!["streak_larger"]!;
+            Assert.Equal(claimed == "160" ? 160 : 3650, larger);  // a sane claim is kept, a crafted one is bounded
+            Assert.True(state.GrantItems(account, 1051, 1));
+            Assert.True(state.DailyResume(account));
+            var calendar = Calendar(account);
+            Assert.Equal(larger + 1, (long)TodayOf(calendar)["day_number"]!);
+            Assert.InRange((long)TodayOf(calendar)["rewards"]![0]!["amount"]!, 100, 2000);  // at most the double of the base reward
+            Assert.Equal(larger + 1, (long)state.WebDaily(account)!["today"]!);  // within the website's int
+        }
+    }
+
+    [Fact]
+    public void TestAReadAcrossMidnightIsOneDays()
+    {
+        state.DailyActivate(ME);
+        var first = (D0.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0 + 86398.5;
+        var calls = 0;
+        state.Clock = () => calls++ == 0 ? first : first + 3;  // the first reading is before midnight, any later one after it
+        var web = state.WebDaily(ME)!;
+        Eq("[1, 1]", T(web["today"], web["ends_in"]));  // the first day, with its own second left, not a new day's countdown
+        calls = 0;
+        Assert.Equal((long)first / 86400 * 86400 + 86399, (long)Reply(state.DailyCalendarReply(ME)!)["mission_end"]!);
+    }
+
+    [Fact]
+    public void TestOnlyACardInTheLodgeIsUsedAndNotWhileAHuntRuns()
+    {
+        BreakAfterThreeDays(1);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET slot = 1 WHERE account_id = $a AND item_id = 1051");
+        Assert.False(state.DailyResume(ME));  // a copy anywhere but the lodge is not used: the running game holds its guid
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND item_id = 1051");
+        state.ConnectReply(ME);  // a hunt starts, and its heartbeat comes
+        Hb(Easy());
+        Assert.False(state.DailyResume(ME));
+        Assert.Equal(1, Cards());
+        On(D0.AddDays(6));  // the hunt is over
+        Assert.True(state.DailyResume(ME));
+        Assert.Equal(0, Cards());
+    }
+
+    [Fact]
     public void TestASkippedDayBreaksTheStreakAndFreezesTheCalendarUntilItIsActivated()
     {
         state.DailyActivate(ME);
