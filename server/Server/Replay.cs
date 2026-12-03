@@ -433,7 +433,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page9";
+        public const string Version = "page10";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -494,13 +494,13 @@ public static class Replay
             }).catch(function(){if(mine===seq)theirs.text(d("hun_web_gui_error"))})}
             function pick(i){seq++;own.toggle(!i);people.toggle(!!i).empty();theirs.toggle(!!i).empty();
             bar.children().each(function(j,b){o(b).toggleClass("active",j===i)});
-            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){show(u)}).appendTo(people)})}
+            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){o(this).addClass("active").siblings().removeClass("active");show(u)}).appendTo(people)})}
             tabs.forEach(function(t,i){o("<button>").addClass("btn btn-ui").css("margin-right","8px").text(t[0]).on("click",function(){pick(i)}).appendTo(bar)});
             own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
             """.Replace("§", ProtocolLiterals.PageBridge);
         /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
         /// (and in single player), a bar of tabs is added above the list: My lodges, Players Lodges (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
-        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
+        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit; the chosen tab and the chosen person are marked with the page's `active` class. A click on such a lodge
         /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
         /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
         public static readonly (string From, string To)[] LodgeTabs =
