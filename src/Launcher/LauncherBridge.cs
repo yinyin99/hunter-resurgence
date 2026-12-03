@@ -569,6 +569,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             log?.LogWarning("The direct start could not connect and the old connection setup is not ready: {Problem}", setup.Text);
             return null;
         }
+        // the replacement is another process with its own patches: the join's flag is cleared first and set again only once it is known to have them, so a report that is lost leaves it false. The clear waits up to lodgeClearWithin,
+        // so it comes before the guard below, which must be the last look before the start; when the guard stops the retry the flag stays false, which is right (the direct process has exited)
+        await TellLodgePatchesAsync(failed.Url, false);
         // another copy: Windows still lists the game that has just ended while the launcher holds its handle, and its browser's helpers (the same exe name) may outlive it by a moment; all of them started before it
         // ended, so only a process started since is one (one whose start Windows does not tell is not)
         var why = closedByPlayer ? "the player closed it" : Volatile.Read(ref starts) != generation ? "a newer start was made"
@@ -579,8 +582,6 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             return null;
         }
         log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
-        // the replacement is another process with its own patches: the join's flag is cleared before it starts and set again only once it is known to have them, so a report that is lost leaves it false
-        await TellLodgePatchesAsync(failed.Url, false);
         var kit = Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _);
         if (lodges) await TellLodgePatchesAsync(failed.Url, true);
         if (kit is null) return null;

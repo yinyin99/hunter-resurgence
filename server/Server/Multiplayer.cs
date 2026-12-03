@@ -185,7 +185,7 @@ public sealed class Games
             { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"], LodgeJoin = (bool?)m["lodge_join"] ?? false })],
     };
 
-    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
+    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port, network id or lodge flag changes) and take back those a restart left in it. A missing or unreadable
     /// file gives no sessions (logged, never a failed start). Returns the number taken back.</summary>
     public int Keep(string path, double now)
     {
@@ -328,7 +328,7 @@ public sealed class Games
     }
 
     /// <summary>Add the player to session `id`, or say why not: `gone` (no such session), `own_game`, `banned`, `not_allowed` (`friends` or `hunterscore` of <see cref="Why"/>), `host_not_ready` (`starting` or `punch`), `host_network` (`network`), `password`, `full`, `bad_start`
-    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, `lodgeJoin` that his launcher loads a lodge the host allows (#1311), both kept with the player for its connect.
+    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, kept with the player for its connect (the lodge flag starts false: <see cref="SetLodgeJoin"/>).
     /// `session` makes the player's session token once it is let in.</summary>
     public (Game? Game, string? Error, string? Session) Join(double now, long id, long account, string password, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, Func<string> session,
                                                              long? hostTent = null, bool startOk = true)

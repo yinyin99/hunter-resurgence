@@ -326,6 +326,26 @@ public class DirectStartTests
         Assert.Equal(kitPatched, b.JoinsLodges);
     }
 
+    // the clear can take seconds: a copy of the game or a newer start made meanwhile must still stop the kit retry (the guard is the last look before the start)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AGameStartedWhileTheLodgeFlagIsClearedHoldsTheKitRetry(bool newerStart)
+    {
+        using var pc = new Pc();
+        var fails = true;
+        pc.Direct = () => { var first = fails; fails = false; return first ? new(Exited(DirectMode.CouldNotConnect)) : pc.Session(200); };
+        var b = pc.Bridge();
+        b.LodgePatchesChanged += async (_, _) =>
+        {
+            await Task.Delay(30);
+            if (newerStart) Assert.True(b.StartGame("srv://x").Ok); else pc.Running = true;
+        };
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(newerStart ? 2 : 1, pc.Starts.Count);  // the direct start (and the player's own newer one), no kit retry on top
+    }
+
     [Fact]
     public async Task AClearThatTheServerDoesNotTakeInTimeDoesNotStopTheKitRetry()
     {
