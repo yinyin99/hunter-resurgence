@@ -482,7 +482,7 @@ public static class Replay
             var me=String(x[0]),pl=d("hr_players_lodges"),tabs=[[d("hun_webgui_trophy_lodge_my_lodges"),null],
             [/^\[/.test(pl)?"Players Lodges":pl,(x[1]||[]).filter(function(p){return p.user_id&&String(p.user_id)!==me}).map(function(p){return{id:p.user_id,name:p.name}})],
             [d("hun_webgui_trophy_lodge_friends_lodges"),((x[2]||{}).friends||[]).map(function(f){return{id:f.id,name:f.handle}})]].filter(function(t,i){return!i||t[1].length});
-            if(run!==self.hrRun)return;self.$(".hr-others").remove();if(tabs.length<2)return;
+            if(run!==self.hrRun)return;self.$(".hr-others").remove();self.$(".lodge-select__list").css("max-height","").show();if(tabs.length<2)return;
             var own=self.$(".lodge-select__list").css("max-height","calc(100% - 130px)"),bar=o("<div>").addClass("hr-others").css("margin-bottom","15px"),
             people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
             function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
@@ -493,7 +493,7 @@ public static class Replay
             o("<button>").addClass("btn btn-ui lodge-select__open").attr({"data-lodge-id":l.id,"data-lodge-name":l.name,"data-locked":"false"}).text(l.name)).appendTo(box)})})
             }).catch(function(){if(mine===seq)theirs.text(d("hun_web_gui_error"))})}
             function pick(i){seq++;own.toggle(!i);people.toggle(!!i).empty();theirs.toggle(!!i).empty();
-            bar.children().each(function(j,b){o(b).css("border-color",j===i?"#f9560d":"#666")});
+            bar.children().each(function(j,b){o(b).toggleClass("active",j===i)});
             if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){show(u)}).appendTo(people)})}
             tabs.forEach(function(t,i){o("<button>").addClass("btn btn-ui").css("margin-right","8px").text(t[0]).on("click",function(){pick(i)}).appendTo(bar)});
             own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
