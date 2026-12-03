@@ -369,16 +369,30 @@ public sealed partial class State
                     row[key] = C(at?[key]);
     }
 
+    /// <summary>The ids of the account's lodges that are locked: either of a lodge's two rows (the list's and the contents') says so, since a restore or <see cref="BackfillLodgeContents"/> can leave them apart.</summary>
+    HashSet<long> LockedLodges(long account)
+    {
+        using var con = Con(account);
+        return [.. con.Rows("SELECT CAST(id AS INTEGER), node FROM lodges WHERE account_id = $a AND source IN (?, ?)", LodgeList, LodgeOne)
+            .Where(r => JsonNode.Parse((string)r[1]) is { } node && Py.Truthy(node["locked"])).Select(r => (long)r[0])];
+    }
+
+    /// <summary>Whether the lodge is locked (<see cref="LockedLodges"/>): another player's read of it is a 404.</summary>
+    public bool IsLocked(long account, long id) => LockedLodges(account).Contains(id);
+
     /// <summary>`/game/user/<id>/lodges` of an account: its lodges, each animal slot with its `trophy_details`. <paramref name="shared"/>: another player reads them, so a locked lodge is left out (the selection page hides it too).</summary>
-    public byte[] LodgesReply(long account, bool shared = false) =>
-        Py.DumpBytes(new JsonArray(WithTrophies(account, Restored(account, "lodges", LodgeList)).Where(l => !(shared && Py.Truthy(l?["locked"]))).ToArray()));
+    public byte[] LodgesReply(long account, bool shared = false)
+    {
+        var locked = shared ? LockedLodges(account) : [];
+        return Py.DumpBytes(new JsonArray(WithTrophies(account, Restored(account, "lodges", LodgeList)).Where(l => !(shared && (Py.Truthy(l?["locked"]) || TryKey(l?["id"], out var id) && locked.Contains(id)))).ToArray()));
+    }
 
     /// <summary>One lodge as `/game/user/<id>/lodges/<lodge>` sends it; null when the account has none with this id. The game draws the lodge's `weapon_slots` only when `weapon_slots_unlocked` is true. Every recorded original lodge
     /// that holds weapons has it true, and every flagged lodge on this server belongs to an account owning the gun rack item of its layout (the layout's `weapon_slots_item_define`), so the flag is taken to be that ownership (inferred)
     /// and set from the inventory here: a rack bought later, or a restored lodge that lacked the flag, shows its weapons, and a sold rack hides them. A lodge whose layout or rack item is unknown keeps what is stored.</summary>
-    public byte[]? LodgeReply(long account, long id, bool shared = false)
+    public byte[]? LodgeReply(long account, long id)
     {
-        if (WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString()), id).FirstOrDefault() is not { } node || shared && Py.Truthy(node["locked"])) return null;
+        if (WithTrophies(account, Restored(account, "lodges", LodgeOne, id.ToString()), id).FirstOrDefault() is not { } node) return null;
         if (node is JsonObject lodge && RackOwned(account, lodge["lodge_engine_id"]) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
         return Py.DumpBytes(node);
     }

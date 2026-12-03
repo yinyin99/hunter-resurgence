@@ -235,6 +235,16 @@ public sealed class Games
         lock (gate) return Of(account)?.Copy();
     }
 
+    /// <summary>Whether both accounts are members of one session at `now`: the silent members and sessions are dropped first (<see cref="Prune"/>), so a session that expired without a disconnect gives nobody a right before another request prunes it.</summary>
+    public bool Together(double now, long a, long b)
+    {
+        lock (gate)
+        {
+            Prune(now);
+            return Of(a) is { } g && g.Members.Any(m => m.Account == b);
+        }
+    }
+
     void LeaveLocked(double now, long account)
     {
         if (Of(account) is not { } g) return;
