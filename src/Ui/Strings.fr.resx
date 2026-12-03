@@ -779,9 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Confirmer l’achat</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>ACHETER avec des em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>ACHETER avec des gm$</value></data>
-  <data name="Store.ResetWarn" xml:space="preserve"><value>Cela réinitialise toutes vos missions régulières. Les missions actives perdent leur progression, les missions terminées peuvent être refaites (une mission qui suit une autre l’attend) et terminer de nouveau une mission verse de nouveau sa récompense.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Ce que vous gardez : les récompenses déjà gagnées, vos packs favoris et vos réglages d’activation automatique. Vos missions quotidiennes, défis et missions d’événement ne changent pas. Cette action est irréversible.</value></data>
-  <data name="Store.ResetWait" xml:space="preserve"><value>Vous pourrez confirmer dans {0} s.</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Toutes vos missions seront réinitialisées. Les récompenses déjà gagnées sont conservées. Les missions quotidiennes, les défis et les missions d’événement ne changent pas.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Pas assez de gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Pas assez d'em$ : vous en avez {0}, cela coûte {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Pas assez de gm$ : vous en avez {0}, cela coûte {1}.</value></data>

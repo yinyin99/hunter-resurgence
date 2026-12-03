@@ -146,21 +146,21 @@ public sealed class ItemDetailTests : UiContext
         var cut = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 221).Add(m => m.Name, "Reset All Missions").Add(m => m.Ems, 20).Add(m => m.Gms, 340).Add(m => m.Tick, TimeSpan.FromMilliseconds(200)));
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".buttons")));
-        Assert.Equal(strings["Store.ResetWarn"].Value, cut.FindAll(".note")[0].TextContent);
-        Assert.Equal(strings["Store.ResetKept"].Value, cut.FindAll(".note")[1].TextContent);
-        Assert.All(cut.FindAll(".buttons button"), b => Assert.True(b.HasAttribute("disabled")));
-        cut.WaitForState(() => cut.FindAll(".wait").Count == 0, TimeSpan.FromSeconds(10));
-        Assert.All(cut.FindAll(".buttons button"), b => Assert.False(b.HasAttribute("disabled")));
+        Assert.Equal(strings["Store.ResetWarn"].Value, cut.Find(".note").TextContent);
+        Assert.All(cut.FindAll(".buttons button"), b => Assert.True(b.HasAttribute("disabled")));  // each shows the seconds left, as "BUY with em$ (15)"
+        Assert.All(cut.FindAll(".buttons button"), b => Assert.Matches(@"\(\d+\)$", b.TextContent));
+        cut.WaitForState(() => cut.FindAll(".buttons button").All(b => !b.HasAttribute("disabled")), TimeSpan.FromSeconds(10));
+        Assert.All(cut.FindAll(".buttons button"), b => Assert.DoesNotMatch(@"\(\d+\)$", b.TextContent));
 
         var other = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 1227).Add(m => m.Name, "Hat").Add(m => m.Ems, 20));
         other.WaitForAssertion(() => Assert.NotEmpty(other.FindAll(".buttons")));
-        Assert.Empty(other.FindAll(".note, .wait"));
+        Assert.Empty(other.FindAll(".note"));
         Assert.False(other.Find(".buttons button").HasAttribute("disabled"));
 
-        // a bundle of the same number is no item: its dialog has no notice and no wait
+        // a bundle of the same number is no item: its dialog has no notice and no countdown
         var bundle = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 221).Add(m => m.Bundle, true).Add(m => m.Name, "Decoys").Add(m => m.Ems, 20));
         bundle.WaitForAssertion(() => Assert.NotEmpty(bundle.FindAll(".buttons")));
-        Assert.Empty(bundle.FindAll(".note, .wait"));
+        Assert.Empty(bundle.FindAll(".note"));
         Assert.False(bundle.Find(".buttons button").HasAttribute("disabled"));
     }
 

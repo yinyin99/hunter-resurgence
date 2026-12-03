@@ -779,9 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Подтвердите покупку</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>Купить за em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>Купить за gm$</value></data>
-  <data name="Store.ResetWarn" xml:space="preserve"><value>Это сбросит все ваши обычные задания. Активные задания потеряют прогресс, выполненные можно будет пройти снова (задание, следующее за другим, ждёт его), а повторное выполнение задания снова выплатит награду.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Что сохранится: уже полученные награды, ваши избранные наборы и настройки автоматической активации. Ваши ежедневные задания, испытания и задания события не изменятся. Отменить это нельзя.</value></data>
-  <data name="Store.ResetWait" xml:space="preserve"><value>Подтвердить можно будет через {0} с.</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Все ваши задания будут сброшены. Уже полученные награды сохранятся. Ежедневные задания, испытания и задания события не изменятся.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Недостаточно gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Недостаточно em$: у вас {0}, это стоит {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Недостаточно gm$: у вас {0}, это стоит {1}.</value></data>

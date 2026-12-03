@@ -779,9 +779,7 @@
   <data name="Store.Confirm" xml:space="preserve"><value>Potwierdź zakup</value></data>
   <data name="Store.BuyEms" xml:space="preserve"><value>KUP za em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KUP za gm$</value></data>
-  <data name="Store.ResetWarn" xml:space="preserve"><value>To zresetuje wszystkie Twoje zwykłe misje. Aktywne misje tracą postęp, ukończone można wykonać ponownie (misja następująca po innej na nią czeka), a ponowne ukończenie misji ponownie wypłaca jej nagrodę.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Co zachowujesz: zdobyte już nagrody, ulubione pakiety i ustawienia automatycznej aktywacji. Twoje misje dzienne, wyzwania i misje wydarzeń się nie zmieniają. Tego nie można cofnąć.</value></data>
-  <data name="Store.ResetWait" xml:space="preserve"><value>Potwierdzić możesz za {0} s.</value></data>
+  <data name="Store.ResetWarn" xml:space="preserve"><value>Wszystkie Twoje misje zostaną zresetowane. Zdobyte już nagrody zostają. Misje dzienne, wyzwania i misje wydarzeń się nie zmieniają.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Za mało gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Za mało em$: masz {0}, to kosztuje {1}.</value></data>
   <data name="Store.NotEnoughGmsHave" xml:space="preserve"><value>Za mało gm$: masz {0}, to kosztuje {1}.</value></data>
