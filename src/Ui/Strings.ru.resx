@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: об ошибке или идее можно сообщить и в трекере задач проекта. Это не служба поддержки.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Вопросы о резервной копии или аккаунте? Спросите в Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Вики</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Вики сообщества, частично устарела: {0} (также на {1}, {2} и {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Вики сообщества, частично устарела: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>также на {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>немецком</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>французском</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>испанском</value></data>

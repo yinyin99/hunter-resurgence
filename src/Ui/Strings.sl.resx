@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: napako ali idejo lahko prijavite tudi v sledilniku težav (issues) projekta. To ni okence za podporo.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vprašanja o varnostni kopiji ali računu? Vprašajte na Discordu</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki skupnosti, deloma zastarel: {0} (tudi v jezikih: {1}, {2} in {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki skupnosti, deloma zastarel: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>tudi v jezikih: {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>nemščina</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francoščina</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španščina</value></data>

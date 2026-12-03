@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: błąd lub pomysł możesz też zgłosić w trackerze issue projektu. To nie jest punkt wsparcia.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Pytania o kopię zapasową lub konto? Zapytaj na Discordzie</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki społeczności, częściowo nieaktualna: {0} (także po {1}, {2} i {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki społeczności, częściowo nieaktualna: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>także po {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>niemiecku</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francusku</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>hiszpańsku</value></data>

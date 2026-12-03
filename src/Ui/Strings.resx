@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: you can also file a bug or an idea on the project's issue tracker. It is not a support desk.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Questions about your backup or account? Ask on Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Community wiki, partly out of date: {0} (also in {1}, {2} and {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Community wiki, partly out of date: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>also in {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>German</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>French</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spanish</value></data>

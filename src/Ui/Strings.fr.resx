@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0} : vous pouvez aussi signaler un bogue ou une idée dans le suivi d'issues du projet. Ce n'est pas un guichet de support.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Des questions sur votre sauvegarde ou votre compte ? Demandez sur Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki communautaire, en partie obsolète : {0} (aussi en {1}, {2} et {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki communautaire, en partie obsolète : {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>aussi en {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>allemand</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>français</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espagnol</value></data>

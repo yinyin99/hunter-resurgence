@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: du kan också anmäla ett fel eller en idé i projektets ärendehanterare. Det är ingen supportdisk.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Frågor om din säkerhetskopia eller ditt konto? Fråga på Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communityns wiki, delvis föråldrad: {0} (finns även på {1}, {2} och {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communityns wiki, delvis föråldrad: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>finns även på {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tyska</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>franska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanska</value></data>

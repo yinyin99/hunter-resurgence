@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: también puedes abrir una incidencia con un fallo o una idea en el gestor de incidencias del proyecto. No es una ventanilla de soporte.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>¿Preguntas sobre tu copia de seguridad o tu cuenta? Pregunta en Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki de la comunidad, en parte desactualizada: {0} (también en {1}, {2} y {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki de la comunidad, en parte desactualizada: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>también en {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>alemán</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francés</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>español</value></data>

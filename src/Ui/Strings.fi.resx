@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: voit ilmoittaa virheen tai idean myös projektin issue-seurannassa. Se ei ole tukipiste.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kysyttävää varmuuskopiosta tai tilistä? Kysy Discordissa</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Yhteisön wiki, osin vanhentunut: {0} (myös kielillä: {1}, {2} ja {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Yhteisön wiki, osin vanhentunut: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>myös kielillä: {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>saksa</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>ranska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espanja</value></data>

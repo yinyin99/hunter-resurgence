@@ -3,7 +3,7 @@ h3 { margin: 0 0 20px; font-size: 28px; line-height: 36px; font-weight: 400; col
 h4 { margin: 40px 0 8px; font-size: 17.5px; line-height: 24px; font-weight: 400; color: #fff; }
 .panel p { margin: 0 0 14px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 .links, .where { margin: 0 0 14px; padding: 0; list-style: none; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.links li + li { margin-top: 10px; }
+.ways li + li { margin-top: 10px; }
 .panel ::deep a, .panel ::deep .vt, .links ::deep span, .where ::deep span { color: var(--primary); }
 /* the two 940 x 250 pictures scale with the panel; the words on them are placed and sized in --u (one design pixel = 1/940 of the picture's width) */
 .banner { --u: calc(100cqw / 940); container-type: inline-size; position: relative; display: block; margin: 0 0 8px; }

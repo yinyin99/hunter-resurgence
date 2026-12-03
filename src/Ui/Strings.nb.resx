@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: du kan også melde fra om en feil eller en idé i prosjektets issue-tracker. Det er ikke en supportskranke.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Spørsmål om sikkerhetskopien eller kontoen din? Spør på Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Fellesskapets wiki, delvis utdatert: {0} (også på {1}, {2} og {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Fellesskapets wiki, delvis utdatert: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>også på {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tysk</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>fransk</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spansk</value></data>

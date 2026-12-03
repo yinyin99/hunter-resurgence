@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: hibát vagy ötletet a projekt hibakövetőjében (issue tracker) is jelezhetsz. Nem ügyfélszolgálat.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kérdésed van a mentéseddel vagy a fiókoddal kapcsolatban? Kérdezz a Discordon</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Közösségi wiki, részben elavult: {0} (további nyelvek: {1}, {2} és {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Közösségi wiki, részben elavult: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>további nyelvek: {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>német</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francia</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanyol</value></data>

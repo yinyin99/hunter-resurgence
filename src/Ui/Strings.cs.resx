@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: chybu nebo nápad můžete také nahlásit v issue trackeru projektu. Není to přepážka podpory.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Dotazy k záloze nebo účtu? Zeptejte se na Discordu</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Komunitní wiki, částečně zastaralá: {0} (také {1}, {2} a {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Komunitní wiki, částečně zastaralá: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>také {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>německy</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>francouzsky</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>španělsky</value></data>

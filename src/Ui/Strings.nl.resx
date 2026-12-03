@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: je kunt een bug of idee ook melden in de issuetracker van het project. Het is geen supportloket.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vragen over je back-up of account? Vraag het op Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communitywiki, deels verouderd: {0} (ook in het {1}, {2} en {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communitywiki, deels verouderd: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>ook in het {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Duits</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Frans</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spaans</value></data>

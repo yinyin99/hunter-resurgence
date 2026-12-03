@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: puoi anche segnalare un bug o un'idea nel tracker delle issue del progetto. Non è uno sportello di supporto.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Domande sul tuo backup o sul tuo account? Chiedi su Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki della community, in parte obsoleta: {0} (anche in {1}, {2} e {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki della community, in parte obsoleta: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>anche in {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Tedesco</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Francese</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Spagnolo</value></data>

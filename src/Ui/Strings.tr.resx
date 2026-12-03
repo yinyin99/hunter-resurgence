@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: bir hatayı veya fikri projenin issue takipçisinde de bildirebilirsiniz. Bir destek masası değildir.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Yedeğin veya hesabın hakkında sorun mu var? Discord'da sor</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Topluluk wiki'si, kısmen eski: {0} (ayrıca {1}, {2} ve {3} dillerinde)</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Topluluk wiki'si, kısmen eski: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>ayrıca {0} dillerinde</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Almanca</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Fransızca</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>İspanyolca</value></data>

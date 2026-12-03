@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: poți raporta o eroare sau o idee și în trackerul de issue-uri al proiectului. Nu este un ghișeu de suport.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Întrebări despre backup sau cont? Întreabă pe Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki-ul comunității, parțial depășit: {0} (și în {1}, {2} și {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki-ul comunității, parțial depășit: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>și în {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>germană</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>franceză</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spaniolă</value></data>

@@ -1231,7 +1231,8 @@
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: também pode registar um erro ou uma ideia no gestor de issues do projeto. Não é um balcão de suporte.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Dúvidas sobre a sua cópia de segurança ou conta? Pergunte no Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki da comunidade, em parte desatualizada: {0} (também em {1}, {2} e {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Wiki da comunidade, em parte desatualizada: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>também em {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>Alemão</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>Francês</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>Espanhol</value></data>
