@@ -131,4 +131,84 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.False(string.IsNullOrWhiteSpace(cut.Find(".map").GetAttribute("aria-label")));
         Assert.Single(cut.FindAll(".plane .label"));
     }
+
+    // a lodge with a text shows it above its marker while it is hovered; the text is drawn by hand: its line breaks and bold stay, any other markup is shown as text
+    [Fact]
+    public void AHoveredLodgeShowsItsNameAndItsTextWithOnlyLineBreaksAndBold()
+    {
+        MapMarker[] markers =
+        [
+            new(1, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "About the area.<br/><br/><b>Common Prey</b><br/>Deer<script>alert(1)</script><a href=\"x\" onclick=\"y\">link</a>"),
+            new(2, MarkerKind.Lodge, "Lodge 2", 30, 30), new(3, MarkerKind.Tower, "Tower 1", 50, 20),
+        ];
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 1));
+
+        Assert.Equal("Lodge 1", cut.Find(".tip .head").TextContent);
+        Assert.Equal("About the area.<br><br><b>Common Prey</b><br>Deer&lt;script&gt;alert(1)&lt;/script&gt;&lt;a href=\"x\" onclick=\"y\"&gt;link&lt;/a&gt;", cut.Find(".tip p").InnerHtml);
+        Assert.Empty(cut.FindAll(".popup"));  // the tooltip replaces the name label
+        Assert.Empty(cut.FindAll("script, .tip a"));
+        // no text, or not a lodge: the name label only; nothing hovered: nothing
+        cut.Render(p => p.Add(m => m.Hover, 2));
+        Assert.Empty(cut.FindAll(".tip"));
+        Assert.Equal("Lodge 2", cut.Find(".popup").TextContent);
+        cut.Render(p => p.Add(m => m.Hover, 3));
+        Assert.Empty(cut.FindAll(".tip"));
+        cut.Render(p => p.Add(m => m.Hover, null));
+        Assert.Empty(cut.FindAll(".tip, .popup"));
+    }
+
+    // the pointer over a lodge marker opens its tooltip, leaving closes it; a click still picks the start and the other markers have no tooltip
+    [Fact]
+    public void ThePointerOverALodgeMarkerOpensItsTooltipAndAClickStillPicksIt()
+    {
+        MapMarker[] markers = [new(1, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "Text."), new(2, MarkerKind.Lodge, "Lodge 2", 30, 30), new(3, MarkerKind.Tower, "Tower 1", 50, 20)];
+        var picked = new List<int>();
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.OnPick, (MapMarker m) => picked.Add(m.Id)));
+        Assert.Empty(cut.FindAll(".tip"));
+
+        cut.FindAll("button.k-lodge")[0].MouseEnter();
+        Assert.Equal("Lodge 1", cut.Find(".tip .head").TextContent);
+        cut.FindAll("button.k-lodge")[0].Click();
+        Assert.Equal([1], picked);
+        Assert.Single(cut.FindAll(".tip"));
+        cut.FindAll("button.k-lodge")[0].MouseLeave();
+        Assert.Empty(cut.FindAll(".tip"));
+
+        cut.FindAll("button.k-lodge")[1].MouseEnter();  // no text: the name as before
+        Assert.Empty(cut.FindAll(".tip"));
+        Assert.Equal("Lodge 2", cut.FindAll("button.k-lodge")[1].GetAttribute("data-tip"));
+        Assert.Null(cut.FindAll("button.k-lodge")[0].GetAttribute("data-tip"));  // the tooltip has the name
+    }
+
+    // the text of a lodge the catalogue knows is the launcher's own in its language (Term.lodge.<id>); the server's text stays for a lodge without one
+    [Fact]
+    public void ALodgeTextIsShownInTheLaunchersLanguageAndAnUnknownLodgeKeepsTheServersText()
+    {
+        var old = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+        try
+        {
+            MapMarker[] markers = [new(100, MarkerKind.Lodge, "Field Lodge", 10, 80, Description: "English text"), new(9999, MarkerKind.Lodge, "Other Lodge", 30, 30, Description: "The server's text")];
+            var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 100));
+            Assert.Contains("<b>Proies courantes</b>", cut.Find(".tip p").InnerHtml);
+            Assert.DoesNotContain("English text", cut.Find(".tip p").InnerHtml);
+            cut.Render(p => p.Add(m => m.Hover, 9999));
+            Assert.Equal("The server's text", cut.Find(".tip p").InnerHtml);
+        }
+        finally { CultureInfo.CurrentUICulture = old; }
+    }
+
+    // below the middle of the map the box opens above the marker, above it below the marker, so that it stays inside; the zoom moves it with the marker
+    [Fact]
+    public void TheTooltipOpensAboveALowMarkerBelowAHighOneAndFollowsTheZoom()
+    {
+        MapMarker[] markers = [new(1, MarkerKind.Lodge, "Low", 10, 80, Description: "a"), new(2, MarkerKind.Lodge, "High", 90, 20, Description: "b")];
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.Hover, 1));
+        Assert.DoesNotContain("below", cut.Find(".tip").ClassList);
+        Assert.Contains("top:80%", cut.Find(".tip").GetAttribute("style"));
+        cut.Render(p => p.Add(m => m.Hover, 2));
+        Assert.Contains("below", cut.Find(".tip").ClassList);
+        cut.FindAll(".zoom button")[0].Click();  // x1.5 around the middle: 50 + 1.5 * (20 - 50) = 5
+        Assert.Contains("top:5%", cut.Find(".tip").GetAttribute("style"));
+    }
 }

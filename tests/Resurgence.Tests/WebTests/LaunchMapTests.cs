@@ -67,6 +67,25 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
     }
 
+    // the tooltip follows the hover of the list as well as of the map, and goes when the pointer leaves; a click only chooses the start
+    [Fact]
+    public void HoveringALodgeInTheListShowsItsTooltipAndAClickOnlyChoosesTheStart()
+    {
+        Services.AddSingleton<IServersService>(new Recording { Markers = [new(101, MarkerKind.Lodge, "Lodge 1", 10, 80, Description: "One.<br/><b>Common Prey</b><br/>Deer"), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20, Description: "Two.")] });
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
+
+        var second = cut.FindAll("a").Single(a => a.TextContent == "Lodge 2");
+        second.Click();
+        Assert.Contains("Lodge 2", cut.Find(".start-label").TextContent);
+        Assert.Empty(cut.FindAll(".tip"));
+        second.MouseEnter();
+        Assert.Equal("Lodge 2", cut.Find(".tip .head").TextContent);
+        Assert.Equal("Two.", cut.Find(".tip p").TextContent);
+        second.MouseLeave();
+        Assert.Empty(cut.FindAll(".tip"));
+    }
+
     // the player's placed items are markers of the reserve: a tent is listed and can be picked as the start, a stand or a caller is only shown
     [Fact]
     public void APlacedTentIsPickedAsTheStartAndTheOtherPlacedItemsAreOnlyShown()

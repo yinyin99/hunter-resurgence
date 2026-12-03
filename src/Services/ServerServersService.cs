@@ -165,7 +165,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
 
     static MapMarker? Marker(ServerStart s) => s.Kind switch
     {
-        "lodge" => new MapMarker(s.Id, MarkerKind.Lodge, s.Name, s.X, s.Y),
+        "lodge" => new MapMarker(s.Id, MarkerKind.Lodge, s.Name, s.X, s.Y, Description: s.Description),
         "campsite" => new MapMarker(s.Id, MarkerKind.Campsite, s.Name, s.X, s.Y),
         "tower" => new MapMarker(s.Id, MarkerKind.Tower, s.Name, s.X, s.Y),
         "interest" => new MapMarker(s.Id, MarkerKind.Interest, s.Name, s.X, s.Y),

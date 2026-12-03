@@ -9,7 +9,7 @@
         {
             var pickable = !m.Only && m.Kind is MarkerKind.Lodge or MarkerKind.Tent;
             var slot = SlotOf(m);
-            <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(m.Id == Selected ? "selected" : "") @(m.Id == Hover ? "hover" : "")" style="left:@Pc(m.X)%;top:@Pc(m.Y)%" data-tip="@m.Name" disabled="@(!pickable)" aria-label="@m.Name" @onclick="() => OnPick.InvokeAsync(m)">
+            <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(m.Id == Selected ? "selected" : "") @(m.Id == Hover ? "hover" : "")" style="left:@Pc(m.X)%;top:@Pc(m.Y)%" data-tip="@(HasTip(m) ? null : m.Name)" disabled="@(!pickable)" aria-label="@m.Name" @onmouseenter="() => over = m.Id" @onmouseleave="() => over = null" @onclick="() => OnPick.InvokeAsync(m)">
                 @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
                 else { <Icon Name="@IconOf(m.Kind)" /> }
             </button>
@@ -22,12 +22,22 @@
                 <span class="hunter-label c@(i % 2)" style="left:@Pc(p.X!.Value)%;top:@Pc(p.Y!.Value)%"><AssetSlot Name="@p.Avatar" Width="24" Height="24" /> @p.Handle</span>
             }
         }
-        @if (Markers.FirstOrDefault(m => m.Id == Hover) is { } at)
+        @if (Markers.FirstOrDefault(m => m.Id == Hover) is { } at && at != HoverTip)
         {
             <span class="popup" style="left:@Pc(at.X)%;top:@Pc(at.Y)%">@at.Name</span>
         }
         @ChildContent
     </div>
+    @if (HoverTip is { } lodge)
+    {
+        @* over the map, not on the plane: the text keeps its size when the map is zoomed, and the style keeps the box inside the map's edges *@
+        var sx = Math.Clamp(50 + scale * (lodge.X - 50 + panX), 0, 100);
+        var sy = Math.Clamp(50 + scale * (lodge.Y - 50 + panY), 0, 100);
+        <div class="tip @(sy < 50 ? "below" : "")" role="tooltip" style="left:clamp(var(--half), @(Pc(sx))%, calc(100% - var(--half)));top:@Pc(sy)%">
+            <b class="head">@lodge.Name</b>
+            <p>@LocHtml.LineBreaksAndBold(L.Term("lodge", lodge.Id, lodge.Description!))</p>
+        </div>
+    }
     @if (Bg is null) { <span class="slot">@BgKey</span> }
     @if (Zoom)
     {
@@ -50,7 +60,7 @@
     [Parameter, EditorRequired] public IReadOnlyList<MapMarker> Markers { get; set; } = [];
     [Parameter] public int Height { get; set; } = 750;
     [Parameter] public int? Selected { get; set; }
-    /// <summary>Marker whose label is shown (the hover of the old marker lists).</summary>
+    /// <summary>Marker whose label is shown (the hover of the old marker lists); for a lodge with a description, its tooltip.</summary>
     [Parameter] public int? Hover { get; set; }
     /// <summary>Hunters of a game, drawn as dots (the join map).</summary>
     [Parameter] public IReadOnlyList<GamePlayer> Players { get; set; } = [];
@@ -64,6 +74,14 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
     /// <summary>The reserve whose map picture is drawn (<c>map-&lt;NN&gt;</c>); none: <c>map-bg</c>.</summary>
     [Parameter] public int? Reserve { get; set; }
+
+    int? over;  // the marker under the pointer
+
+    /// <summary>Only a lodge that has a description has a tooltip (the other markers show their name).</summary>
+    static bool HasTip(MapMarker m) => m.Kind == MarkerKind.Lodge && !string.IsNullOrEmpty(m.Description);
+
+    /// <summary>The lodge whose tooltip shows, in place of its name label: the one under the pointer, else the one <see cref="Hover"/> names (the list beside the map).</summary>
+    MapMarker? HoverTip => Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
 
     string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
     string BgKey => Reserve is { } r ? $"map-{r:00}" : "map-bg";
