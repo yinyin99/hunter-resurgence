@@ -2,7 +2,8 @@ namespace Resurgence.Services.Mocks;
 
 /// <summary>
 /// One active and 19 available missions and 71 packs; activating, favouriting, the two automatic settings and the broken daily streak are kept for as long as the
-/// service lives. Mock "missions:resume" offers the resume item (one owned), "missions:noresume" offers it with none owned, "missions:soon" ends the day in a few seconds.
+/// service lives. Mock "missions:resume" offers the resume item (one owned), "missions:noresume" offers it with none owned, "missions:streak" an active streak on its 9th day whose 8th was protected,
+/// "missions:soon" ends the day in a few seconds.
 /// </summary>
 public sealed class MockMissionsService(string? mock = null) : IMissionsService
 {
@@ -30,7 +31,7 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     readonly List<MissionPack> packs = Names.Species.Select(s => (Name: s.Name + " Missions", Species: (string?)s.Name)).Concat(Enumerable.Range(1, 20).Select(n => (Name: $"Special Pack {n:00}", Species: (string?)null))).OrderBy(n => n.Name)
         .Select((n, i) => Pack(i + 1, n.Name, i % 7 == 0 ? 5 : 10, n.Species)).ToList();
 
-    bool auto, onlyFavourite, hideCompletedFavourite, frozen = true;
+    bool auto, onlyFavourite, hideCompletedFavourite, frozen = mock != "missions:streak";
     int resumeOwned = mock == "missions:resume" ? 1 : 0;
     readonly bool offerResume = mock is "missions:resume" or "missions:noresume";
     DateTime dayEnd = DateTime.UtcNow.AddSeconds(mock == "missions:soon" ? 8 : 17407);
@@ -45,8 +46,10 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     {
         // the day rolls over when the clock runs out
         if (dayEnd <= DateTime.UtcNow) dayEnd = dayEnd.AddDays(1);
-        return Task.FromResult(new DailyCalendar(1, Enumerable.Range(1, 7).Select(d => new DailyDay(d, d == 4 ? 2 : 1, d == 4 ? 500 : 100)).ToList(),
-            Enumerable.Range(0, 7).Select(i => i == 0 ? Today with { Frozen = frozen } : None).ToList(), (int)(dayEnd - DateTime.UtcNow).TotalSeconds, offerResume ? new(1051, "Resume Streak", resumeOwned) : null));
+        var (first, today) = mock == "missions:streak" ? (8, 9) : (1, 1);  // the block of 7 streak days that holds today
+        return Task.FromResult(new DailyCalendar(today, Enumerable.Range(first, 7).Select(d => new DailyDay(d, d % 4 == 0 ? 2 : 1, d % 4 == 0 ? 500 : 100, mock == "missions:streak" && d == 8)).ToList(),
+            Enumerable.Range(first, 7).Select(d => d == today ? Today with { Frozen = frozen } : None).ToList(), (int)(dayEnd - DateTime.UtcNow).TotalSeconds, offerResume ? new(1051, "Resume Streak", resumeOwned) : null,
+            ProtectionFrom: mock == "missions:streak" ? DateOnly.FromDateTime(DateTime.UtcNow).AddDays(13) : null));
     }
 
     public Task<RegularMissions> RegularAsync()
