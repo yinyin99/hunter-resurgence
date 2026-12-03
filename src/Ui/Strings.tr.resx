@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>em$ ile SATIN AL</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>gm$ ile SATIN AL</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>Bu, tüm normal görevlerinizi sıfırlar. Etkin görevler ilerlemesini kaybeder, tamamlananlar yeniden yapılabilir (bir göreve bağlı olan görev onu bekler) ve bir görevi yeniden tamamlamak ödülünü yeniden verir.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Neler kalır: önceden kazandığınız ödüller, favori paketleriniz ve otomatik etkinleştirme ayarlarınız. Günlük görevleriniz, meydan okumalarınız ve topluluk görevleriniz değişmez. Bu geri alınamaz.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Neler kalır: önceden kazandığınız ödüller, favori paketleriniz ve otomatik etkinleştirme ayarlarınız. Günlük görevleriniz, meydan okumalarınız ve etkinlik görevleriniz değişmez. Bu geri alınamaz.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>{0} sn sonra onaylayabilirsiniz.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Yeterli gm$ yok</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Yeterli em$ yok: {0} em$'ünüz var, bunun fiyatı {1}.</value></data>

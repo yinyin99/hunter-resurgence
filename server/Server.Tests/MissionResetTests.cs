@@ -6,10 +6,10 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>#1317: buying the store item "Reset All Missions" (221) sends every regular mission of the account back to not started, once, and delivers no item; what is not a regular mission stays.
-/// ME has 182 em$; the test item costs 10 em$.</summary>
+/// The personal missions of an event of the facts file are not reset. ME has 182 em$; the test item costs 10 em$.</summary>
 public class MissionResetTests : StateTestBase
 {
-    // 11 a harvest (100 gm$); 12 a harvest (50 gm$, needs 11); 13 a harvest; 14 two ordered objectives (a harvest, then a spot); group 10 holds 12
+    // 11 a harvest (100 gm$); 12 a harvest (50 gm$, needs 11); 13 a harvest, the event's personal mission; 14 two ordered objectives (a harvest, then a spot); group 10 holds 12
     const string Definitions = """
         {"missions": [
           {"id": 11, "title": "Harvest a Test Deer", "dependencies": [], "rewards": [{"text": "100 gm$"}], "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]},
@@ -21,12 +21,14 @@ public class MissionResetTests : StateTestBase
          "items": [{"id": 221, "name": "Reset All Missions", "define": "MISSION_RESET", "cat": 10, "type": 23, "price": 10, "silver_price": 170, "hidden": 0, "ownMultiple": true, "inventory": {}, "fit": {}}]}
         """;
 
+    static readonly Facts EventFacts = Facts.Parse("""{"format": 1, "events": {"season": {"title": "Season", "missions": [13], "items": [], "community": []}}}""");
+
     public MissionResetTests()
     {
         var app = APP;
         foreach (var (key, value) in O(Definitions))
             app[key] = value!.DeepClone();
-        state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
+        state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: EventFacts);
     }
 
     const string Buy = "item_id=221&amount=1&wallet=GOLD";
@@ -66,9 +68,10 @@ public class MissionResetTests : StateTestBase
         state.MissionCall(ME, "update_favourite", Q("group_id=10&is_favourite=true"));
         state.MissionCall(ME, "activate", Q("mission_id=11"));
         state.MissionCall(ME, "activate", Q("mission_id=14"));
-        state.HeartbeatReply(ME, Events(Kill(71)));  // 11 completes and activates 12; 14 has its first objective
+        state.MissionCall(ME, "activate", Q("mission_id=13"));
+        state.HeartbeatReply(ME, Events(Kill(71)));  // 11 and the event's 13 complete, 11 activates 12; 14 has its first objective
         var reply = Missions();
-        Assert.Equal(("12,14", "11"), (Ids(reply["active"]), Ids(reply["completed"])));
+        Assert.Equal(("12,14", "11,13"), (Ids(reply["active"]), Ids(reply["completed"])));
         Assert.Equal("0", Ids(reply["states"]!["14"]!["objectives"]));
         var paid = Balance("gm");
         using (var con = state.Store.Open(ME))
@@ -87,14 +90,14 @@ public class MissionResetTests : StateTestBase
         Eq(paid, Balance("gm"));  // the rewards paid before stay
         Assert.Empty(state.Inventory(ME).Where(i => (long)i!["item_id"]! == 221));  // nothing is delivered
         reply = Missions();
-        Assert.Equal(("", "", "11,13,14"), (Ids(reply["active"]), Ids(reply["completed"]), Ids(reply["available"])));  // 12 waits for 11 again
+        Assert.Equal(("", "13", "11,14"), (Ids(reply["active"]), Ids(reply["completed"]), Ids(reply["available"])));  // 12 waits for 11 again; the event's 13 keeps its completion
         Assert.Equal(kept, Kept());
         Eq("[1, [10]]", T(reply["auto_mission_activate"], reply["favourites"]));
 
         state.MissionCall(ME, "activate", Q("mission_id=11"));
         state.HeartbeatReply(ME, Events(Kill(72)));
-        Assert.Equal("11", Ids(Missions()["completed"]));
-        Assert.Equal(2, state.WalletPage(ME, "gm", 0).Count(r => (string)r!["summary"]! == "gm$ reward"));  // the reward of 11 is paid a second time
+        Assert.Equal("11,13", Ids(Missions()["completed"]));
+        Assert.Equal(3, state.WalletPage(ME, "gm", 0).Count(r => (string)r!["summary"]! == "gm$ reward"));  // 11 and 13 were paid, and the reward of 11 is paid a second time (13 was not reset)
     }
 
     [Fact]

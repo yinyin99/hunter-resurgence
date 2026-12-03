@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>KØB med em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KØB med gm$</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>Dette nulstiller alle dine almindelige missioner. Aktive missioner mister deres fremskridt, gennemførte kan gennemføres igen (en mission, der følger efter en anden, venter på den), og når du gennemfører en mission igen, udbetales dens belønning igen.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Det beholder du: de belønninger, du allerede har optjent, dine foretrukne pakker og dine indstillinger for automatisk aktivering. Dine daglige missioner, udfordringer og fællesskabsmissioner ændres ikke. Det kan ikke fortrydes.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Det beholder du: de belønninger, du allerede har optjent, dine foretrukne pakker og dine indstillinger for automatisk aktivering. Dine daglige missioner, udfordringer og begivenhedsmissioner ændres ikke. Det kan ikke fortrydes.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>Du kan bekræfte om {0} s.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Ikke nok gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Ikke nok em$: du har {0}, det koster {1}.</value></data>

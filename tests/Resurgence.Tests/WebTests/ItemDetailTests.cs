@@ -143,7 +143,7 @@ public sealed class ItemDetailTests : UiContext
     public void TheMissionResetDialogWaitsFifteenSecondsBeforeItCanBeConfirmed()
     {
         var strings = Services.GetRequiredService<IStringLocalizer<Strings>>();
-        var cut = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 221).Add(m => m.Name, "Reset All Missions").Add(m => m.Ems, 20).Add(m => m.Gms, 340).Add(m => m.Tick, TimeSpan.FromMilliseconds(10)));
+        var cut = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 221).Add(m => m.Name, "Reset All Missions").Add(m => m.Ems, 20).Add(m => m.Gms, 340).Add(m => m.Tick, TimeSpan.FromMilliseconds(200)));
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".buttons")));
         Assert.Equal(strings["Store.ResetWarn"].Value, cut.FindAll(".note")[0].TextContent);
@@ -156,6 +156,12 @@ public sealed class ItemDetailTests : UiContext
         other.WaitForAssertion(() => Assert.NotEmpty(other.FindAll(".buttons")));
         Assert.Empty(other.FindAll(".note, .wait"));
         Assert.False(other.Find(".buttons button").HasAttribute("disabled"));
+
+        // a bundle of the same number is no item: its dialog has no notice and no wait
+        var bundle = Render<Resurgence.Ui.Modals.BuyModal>(p => p.Add(m => m.Id, 221).Add(m => m.Bundle, true).Add(m => m.Name, "Decoys").Add(m => m.Ems, 20));
+        bundle.WaitForAssertion(() => Assert.NotEmpty(bundle.FindAll(".buttons")));
+        Assert.Empty(bundle.FindAll(".note, .wait"));
+        Assert.False(bundle.Find(".buttons button").HasAttribute("disabled"));
     }
 
     // the stand-in pictures are named after the mock's fictional ids: a real item of the same id must not get one

@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>VÁSÁRLÁS (em$)</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>VÁSÁRLÁS (gm$)</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>Ez visszaállítja az összes rendes küldetésedet. Az aktív küldetések elvesztik az előrehaladásukat, a teljesítettek újra teljesíthetők (az egy másikra épülő küldetés megvárja azt), és egy küldetés újbóli teljesítése újra kifizeti a jutalmát.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Ami megmarad: a már megszerzett jutalmaid, a kedvenc csomagjaid és az automatikus aktiválás beállításaid. A napi küldetéseid, kihívásaid és közösségi küldetéseid nem változnak. Ez nem vonható vissza.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Ami megmarad: a már megszerzett jutalmaid, a kedvenc csomagjaid és az automatikus aktiválás beállításaid. A napi küldetéseid, kihívásaid és eseményküldetéseid nem változnak. Ez nem vonható vissza.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>{0} mp múlva tudod megerősíteni.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Nincs elég gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Nincs elég em$: {0} em$-ed van, ez {1} em$-be kerül.</value></data>

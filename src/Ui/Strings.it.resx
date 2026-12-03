@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>ACQUISTA con em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>ACQUISTA con gm$</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>Questo azzera tutte le tue missioni regolari. Le missioni attive perdono i progressi, quelle completate si possono rifare (una missione che ne segue un’altra la aspetta) e completare di nuovo una missione paga di nuovo la sua ricompensa.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Cosa conservi: le ricompense già ottenute, i tuoi pacchetti preferiti e le impostazioni di attivazione automatica. Le tue missioni giornaliere, le sfide e le missioni della comunità non cambiano. Non si può annullare.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Cosa conservi: le ricompense già ottenute, i tuoi pacchetti preferiti e le impostazioni di attivazione automatica. Le tue missioni giornaliere, le sfide e le missioni dell’evento non cambiano. Non si può annullare.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>Potrai confermare tra {0} s.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>gm$ insufficienti</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>em$ insufficienti: ne hai {0}, costa {1}.</value></data>

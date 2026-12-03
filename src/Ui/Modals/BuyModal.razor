@@ -4,7 +4,7 @@
 @inject IStoreService Store
 @inject IWalletService Wallet
 
-<div class="buy dialog-card @(Id == ResetItem ? "reset" : null)" role="dialog" aria-modal="true">
+<div class="buy dialog-card @(Reset ? "reset" : null)" role="dialog" aria-modal="true">
     <button class="close" aria-label="@L["Store.Close"]" @onclick="Modal.Close">&times;</button>
     @if (state == 0)
     {
@@ -21,8 +21,8 @@
                 }
             </ul>
         }
-        else if (Id != ResetItem) { <OwnedLine Owned="Owned" Counted="Counted" Expires="Expires" DaysLeft="DaysLeft" /> }
-        @if (Id == ResetItem)
+        else if (!Reset) { <OwnedLine Owned="Owned" Counted="Counted" Expires="Expires" DaysLeft="DaysLeft" /> }
+        @if (Reset)
         {
             @* a reset cannot be undone and costs 13,600 gm$: the buttons stay off for a countdown, so it is read first (#1317) *@
             <p class="note">@L["Store.ResetWarn"]</p>
@@ -88,12 +88,15 @@
 
     int wait;
 
+    /// <summary>The item, not a bundle of the same number: the two number spaces are separate.</summary>
+    bool Reset => !Bundle && Id == ResetItem;
+
     /// <summary>The length of one second of the countdown (a test shortens it).</summary>
     [Parameter] public TimeSpan Tick { get; set; } = TimeSpan.FromSeconds(1);
 
     protected override async Task OnInitializedAsync()
     {
-        if (Id == ResetItem)
+        if (Reset)
         {
             wait = ResetSeconds;
             _ = Countdown();

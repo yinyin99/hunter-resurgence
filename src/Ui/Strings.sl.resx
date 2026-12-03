@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>KUPI z em$</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>KUPI z gm$</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>S tem ponastavite vse svoje redne misije. Aktivne misije izgubijo napredek, dokončane lahko opravite znova (misija, ki sledi drugi, nanjo počaka), ponovno dokončanje misije pa znova izplača njeno nagrado.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Kaj obdržite: že prislužene nagrade, svoje priljubljene pakete in nastavitve samodejne aktivacije. Dnevne misije, izzivi in skupnostne misije se ne spremenijo. Tega ni mogoče razveljaviti.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Kaj obdržite: že prislužene nagrade, svoje priljubljene pakete in nastavitve samodejne aktivacije. Dnevne misije, izzivi in dogodkovne misije se ne spremenijo. Tega ni mogoče razveljaviti.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>Potrdite lahko čez {0} s.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Premalo gm$</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Premalo em$: imaš jih {0}, stane {1}.</value></data>

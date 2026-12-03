@@ -399,12 +399,14 @@ public sealed partial class State
     internal const long MissionResetItem = 221;
 
     /// <summary>Every regular mission of the account goes back to not started, active ones with their progress too: the rows are deleted, so a mission is available again when its dependencies are, and its reward is paid
-    /// again when it is completed again (a reward is paid at completion and remembered nowhere). Rewards paid stay, and so do the switches, the favourites, the daily missions, the challenges and the event's community missions.
+    /// again when it is completed again (a reward is paid at completion and remembered nowhere). The personal missions of the facts file's events (`events.<name>.missions`, any event of the file, running or not) are not regular
+    /// missions and keep their rows. Rewards paid stay, and so do the switches, the favourites, the daily missions, the challenges and the events' community missions.
     /// A restore's saved states are read first, else the first mission call would bring them back. Call inside a transaction.</summary>
-    static void ResetMissions(Db con)
+    void ResetMissions(Db con)
     {
         EnsureMissions(con);
-        con.Exec("DELETE FROM missions WHERE account_id = $a");
+        var kept = facts.EventNames.SelectMany(n => Ids(facts.EventOf(n)?["missions"])).Distinct();
+        con.Exec("DELETE FROM missions WHERE account_id = $a AND mission_id NOT IN (SELECT value FROM json_each(?))", Py.Dumps(List(kept)));
     }
 
     /// <summary>The mission becomes active; its progress counts the events after `at` (default: the last one stored).</summary>

@@ -780,7 +780,7 @@
   <data name="Store.BuyEms" xml:space="preserve"><value>OSTA em$:llä</value></data>
   <data name="Store.BuyGms" xml:space="preserve"><value>OSTA gm$:llä</value></data>
   <data name="Store.ResetWarn" xml:space="preserve"><value>Tämä nollaa kaikki tavalliset tehtäväsi. Aktiiviset tehtävät menettävät edistymisensä, suoritetut voi tehdä uudelleen (toista seuraava tehtävä odottaa sitä), ja tehtävän suorittaminen uudelleen maksaa sen palkkion uudelleen.</value></data>
-  <data name="Store.ResetKept" xml:space="preserve"><value>Tämä säilyy: jo ansaitsemasi palkkiot, suosikkipakettisi ja automaattisen aktivoinnin asetuksesi. Päivittäiset tehtäväsi, haasteesi ja yhteisötehtäväsi eivät muutu. Tätä ei voi perua.</value></data>
+  <data name="Store.ResetKept" xml:space="preserve"><value>Tämä säilyy: jo ansaitsemasi palkkiot, suosikkipakettisi ja automaattisen aktivoinnin asetuksesi. Päivittäiset tehtäväsi, haasteesi ja tapahtumatehtäväsi eivät muutu. Tätä ei voi perua.</value></data>
   <data name="Store.ResetWait" xml:space="preserve"><value>Voit vahvistaa {0} s kuluttua.</value></data>
   <data name="Store.NotEnoughGms" xml:space="preserve"><value>Ei tarpeeksi gm$:ää</value></data>
   <data name="Store.NotEnoughEms" xml:space="preserve"><value>Ei tarpeeksi em$:ää: sinulla on {0}, tämä maksaa {1}.</value></data>
