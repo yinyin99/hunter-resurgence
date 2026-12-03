@@ -262,7 +262,7 @@ public class DailyMissionTests : StateTestBase
     {
         SetDay(15);
         var today = TodayOf(Calendar());
-        Eq("""[2, "HARD", 14, 1000]""", T(today["day_number"], today["difficulty"]!["alias"], today["mission"]!["id"], today["rewards"]![0]!["amount"]));
+        Eq("""[16, "HARD", 14, 1000]""", T(today["day_number"], today["difficulty"]!["alias"], today["mission"]!["id"], today["rewards"]![0]!["amount"]));
         var before = Gm();
         Hb(Spawn(1, 0), SpotOf());  // ordered: not before the tracks
         Assert.Equal(before, Gm());
@@ -321,9 +321,48 @@ public class DailyMissionTests : StateTestBase
         var calendar = Calendar();
         Eq("""["EASY", "EASY", "EASY", "HARD", "EASY", "EASY", "EASY"]""", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["difficulty"]!["alias"]!.DeepClone()).ToArray()));
         Eq("[110, 110, 110, 1100, 120, 120, 120]", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));
-        Assert.Equal(4, (long)TodayOf(calendar)["day_number"]!);
+        Eq("[29, 30, 31, 32, 33, 34, 35]", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["day_number"]!.DeepClone()).ToArray()));
+        Assert.Equal(32, (long)TodayOf(calendar)["day_number"]!);
         SetDay(16 * 12);  // 12 cycles done: the bonus stops at 10
         Eq("[200, 200, 2000, 200, 200, 200, 1000]", new JsonArray(Calendar()["calendar"]!.AsArray().Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));
+    }
+
+    static string Numbers(JsonNode calendar) => string.Join(", ", calendar["calendar"]!.AsArray().Select(d => (long)d!["day_number"]!));
+
+    [Fact]
+    public void TestTheCalendarNumbersTheDaysByTheStreakAndABrokenStreakStartsAtDayOneAgain()
+    {
+        SetDay(8);  // the 9th day of the streak: its block is the days 8 to 14, today the second of them
+        var calendar = Calendar();
+        Assert.Equal("8, 9, 10, 11, 12, 13, 14", Numbers(calendar));
+        Eq("""[9, "EASY"]""", T(TodayOf(calendar)["day_number"], TodayOf(calendar)["difficulty"]!["alias"]));
+        Assert.Equal([false, true, false, false, false, false, false], calendar["calendar"]!.AsArray().Select(d => (bool)d!["today"]!));
+        Eq("""["MEDIUM", "EASY", "EASY", "EASY", "MEDIUM", "EASY", "EASY"]""", new JsonArray(calendar["calendar"]!.AsArray().Select(d => d!["difficulty"]!["alias"]!.DeepClone()).ToArray()));
+        On(D0.AddDays(3));  // the 9th day was left undone and the 10th and 11th missed: the streak of 8 broke
+        calendar = Calendar();
+        Eq("[1, true, 8, 1]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"], TodayOf(calendar)["day_number"]));
+        state.DailyActivate(ME);
+        Assert.Equal("1, 2, 3, 4, 5, 6, 7", Numbers(Calendar()));
+        Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);
+    }
+
+    [Fact]
+    public void TestTheDayAfterTheSeventhIsTheEighthOfTheSameStreakAndTheWebsiteReadsTheSameNumbers()
+    {
+        state.DailyActivate(ME);
+        for (var day = 0; day < 8; day++)
+        {
+            On(D0.AddDays(day));
+            Hb(Easy());
+            Hb(FemaleKill());  // the medium day's mission, whichever the day is
+        }
+        On(D0.AddDays(8));  // the 9th day: the days 8 to 14 with the 9th, tomorrow the 10th
+        Assert.Equal("8, 9, 10, 11, 12, 13, 14", Numbers(Calendar()));
+        Assert.Equal(9, (long)TodayOf(Calendar())["day_number"]!);
+        var web = state.WebDaily(ME)!;
+        Eq("[9, [8, 9, 10, 11, 12, 13, 14]]", T(web["today"], new JsonArray(web["days"]!.AsArray().Select(d => d!["number"]!.DeepClone()).ToArray())));
+        var missions = web["missions"]!.AsArray();
+        Assert.Equal([false, true, false, false, false, false, false], missions.Select(m => (string)m!["title"]! != ""));  // today's mission is the 2nd entry, found by the number and not by "number - 1"
     }
 
     [Fact]

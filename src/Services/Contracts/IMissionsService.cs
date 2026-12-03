@@ -11,6 +11,7 @@ public sealed record MissionPack(int Id, string Name, int Done, int Total, bool 
 
 public sealed record RegularMissions(IReadOnlyList<Mission> Missions, IReadOnlyList<MissionPack> Packs, int Completed, int Total, int PacksDone, int PacksTotal, bool Auto, bool OnlyFavourite, bool HideCompletedFavourite);
 
+/// <param name="Number">The streak day (Day 9), not the place in the seven-day calendar.</param>
 public sealed record DailyDay(int Number, int Stars, int Gms);
 
 /// <param name="Frozen">The streak is broken: the mission is inactive until the player activates it.</param>
@@ -23,12 +24,24 @@ public sealed record DailyMission(string Title, string Description, IReadOnlyLis
 /// <summary>The item that continues a broken streak and how many of it the player owns.</summary>
 public sealed record ResumeItem(int Id, string Name, int Owned);
 
-/// <param name="Today">Number of today's card in the seven-day calendar.</param>
+/// <param name="Today">The streak day of today: the <see cref="DailyDay.Number"/> of one of the seven days.</param>
 /// <param name="Missions">The mission of each day, in the order of <paramref name="Days"/>.</param>
 /// <param name="EndsIn">Seconds until the day ends; the page is read again at 0.</param>
 /// <param name="Resume">Null when the player has no resume item to offer (the frozen streak then shows only ACTIVATE).</param>
 /// <param name="Broken">The frozen streak was broken (a new player's was never started): the page says so.</param>
-public sealed record DailyCalendar(int Today, IReadOnlyList<DailyDay> Days, IReadOnlyList<DailyMission> Missions, int EndsIn, ResumeItem? Resume, bool Broken = true);
+public sealed record DailyCalendar(int Today, IReadOnlyList<DailyDay> Days, IReadOnlyList<DailyMission> Missions, int EndsIn, ResumeItem? Resume, bool Broken = true)
+{
+    /// <summary>The mission of the day numbered <see cref="Today"/>; null when the calendar has none.</summary>
+    public DailyMission? TodayMission
+    {
+        get
+        {
+            for (var i = 0; i < Days.Count && i < Missions.Count; i++)
+                if (Days[i].Number == Today) return Missions[i];
+            return null;
+        }
+    }
+}
 
 public interface IMissionsService
 {

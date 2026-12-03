@@ -144,6 +144,17 @@ public class ServerMissionsServiceTests
         Assert.Equal(("Do it.", "Test Reserve", "Spot a Test Deer", "100 gm$"), (d.Missions[1].Description, d.Missions[1].Reserve, d.Missions[1].Objectives.Single(), d.Missions[1].Rewards.Single()));
     }
 
+    [Fact]
+    public async Task TheStreakDaysAreTheServersNumbersAndTodaysMissionIsFoundByThem()
+    {
+        var day9 = Daily.Replace("\"today\": 2", "\"today\": 9").Replace("\"number\": 1", "\"number\": 8").Replace("\"number\": 2", "\"number\": 9").Replace("\"number\": 3", "\"number\": 10");
+        var d = await Make(new Fake(_ => Json(HttpStatusCode.OK, day9))).DailyAsync();
+        Assert.Equal(9, d.Today);
+        Assert.Equal([8, 9, 10], d.Days.Select(x => x.Number));
+        Assert.Equal([false, true, false], d.Missions.Select(m => m.Frozen));
+        Assert.Equal("Test Daily", d.TodayMission!.Title);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Unauthorized, """{"status":"signed_out"}""")]
     [InlineData(HttpStatusCode.NotFound, """{"status":"invalid"}""")]

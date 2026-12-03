@@ -50,7 +50,7 @@ public sealed class ServerMissionsService(HttpClient http, ServerCookie cookie, 
     {
         if (await GetAsync<ServerDaily>(ServerAccountApi.DailyMissions) is not { Days: not null, Missions: not null } s) return new(1, [], [], 60, null);
         return new(s.Today, [.. s.Days.Select(d => new DailyDay(d.Number, d.Stars, d.Gms))],
-            [.. s.Missions.Select((m, i) => new DailyMission(m.Title, m.Desc, m.Objectives, m.Reserve, m.Rewards, s.Frozen && i == s.Today - 1, m.Done, m.Species, m.Gender == 1, m.Giver))], s.EndsIn,
+            [.. s.Missions.Select((m, i) => new DailyMission(m.Title, m.Desc, m.Objectives, m.Reserve, m.Rewards, s.Frozen && i < s.Days.Length && s.Days[i].Number == s.Today, m.Done, m.Species, m.Gender == 1, m.Giver))], s.EndsIn,
             s.Resume is { } r ? new ResumeItem(r.Id, r.Name, r.Owned) : null, s.Broken);
     }
 

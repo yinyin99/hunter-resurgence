@@ -159,19 +159,19 @@ public sealed class DailyMissionsPageTests : UiContext
     }
 
     // made-up: day 1 is today and frozen with the only mission; the other days have none
-    static string Server(bool broken, int gender = 1, int? cards = null) => """
-        {"today": 1, "ends_in": 4000, "frozen": true, "broken": BROKEN,
-         "days": [{"number": 1, "stars": 1, "gms": 100}, {"number": 2, "stars": 1, "gms": 100}],
+    static string Server(bool broken, int gender = 1, int? cards = null, int first = 1) => """
+        {"today": FIRST, "ends_in": 4000, "frozen": true, "broken": BROKEN,
+         "days": [{"number": FIRST, "stars": 1, "gms": 100}, {"number": NEXT, "stars": 1, "gms": 100}],
          "missions": [{"title": "Test Daily", "desc": "Do it.", "objectives": ["Spot a Test Deer"], "reserve": "Test Reserve", "rewards": ["100 gm$"], "species": "TEST_DEER", "gender": GENDER, "giver": "test_giver", "done": false},
                       {"title": "", "desc": "", "objectives": [], "reserve": "", "rewards": [], "done": false}],
          "resume": RESUME}
-        """.Replace("BROKEN", broken ? "true" : "false").Replace("GENDER", $"{gender}")
+        """.Replace("BROKEN", broken ? "true" : "false").Replace("GENDER", $"{gender}").Replace("FIRST", $"{first}").Replace("NEXT", $"{first + 1}")
            .Replace("RESUME", cards is { } n ? $$"""{"id": 1051, "name": "Test Resume", "owned": {{n}}}""" : "null");
 
-    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1, int? cards = null)
+    IRenderedComponent<DailyMissions> Open(bool live, bool broken, int gender = 1, int? cards = null, int first = 1)
     {
         Services.AddSingleton(new HostMode { Live = live });
-        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(Server(broken, gender, cards))) { BaseAddress = new Uri("http://server.test") },
+        Services.AddSingleton<IMissionsService>(new ServerMissionsService(new HttpClient(new Answer(Server(broken, gender, cards, first))) { BaseAddress = new Uri("http://server.test") },
             new ServerCookie { Value = "abc" }, NullLogger<ServerMissionsService>.Instance));
         return Render<DailyMissions>();
     }
@@ -240,6 +240,16 @@ public sealed class DailyMissionsPageTests : UiContext
 
         Assert.Contains("Something went wrong", cut.Markup);
         Assert.False(read);
+    }
+
+    [Fact]
+    public void TheCardsAreNumberedByTheStreakAndTodaysMissionIsFoundByItsNumber()
+    {
+        var cut = Open(live: true, broken: false, first: 9);  // the 9th day of a streak: the server's block holds the days 8 to 14, here only two of them
+
+        Assert.Equal(["Day 9 (today)", "Day 10 (tomorrow)"], cut.FindAll(".calendar button.card h6").Select(h => h.TextContent.Trim()));
+        Assert.Equal("Test Daily", cut.Find(".detail h2").TextContent);  // the mission of the first entry, not of the entry "9 - 1"
+        Assert.Equal([false, true], cut.FindAll(".calendar button.card").Select(c => c.HasAttribute("disabled")));
     }
 
     [Fact]

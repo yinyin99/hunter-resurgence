@@ -250,9 +250,9 @@ public sealed partial class State
         return new JsonObject { ["objective_data"] = data, ["event_type"] = EventType(rule.Kind) };
     }
 
-    /// <summary>Daily_Mission/get_daily_missions_calendar: `{is_frozen, mission_end, broken_streak_info, calendar}`. The calendar is the 7 days of the streak's
-    /// block (day 1 to 7, the block after the 7th day and so on) with each day's difficulty and reward; only today's entry holds a mission. Null when the server
-    /// has no daily missions (the empty reply of ReplayScope stands).</summary>
+    /// <summary>Daily_Mission/get_daily_missions_calendar: `{is_frozen, mission_end, broken_streak_info, calendar}`. The calendar is the 7 days of the streak's block (the days 1 to 7, then 8 to 14
+    /// and so on) with each day's difficulty and reward, `day_number` the streak day itself (a streak on its 9th day shows the days 8 to 14, today the 2nd of them); a new streak starts at day 1.
+    /// Only today's entry holds a mission. Null when the server has no daily missions (the empty reply of ReplayScope stands).</summary>
     public byte[]? DailyCalendarReply(long account, string? lang = null) => Calendar(account, lang) is { } calendar ? Py.DumpBytes(calendar) : null;
 
     JsonObject? Calendar(long account, string? lang = null)
@@ -273,7 +273,7 @@ public sealed partial class State
             var difficulty = DifficultyAt(index);
             var entry = new JsonObject
             {
-                ["day_number"] = number, ["today"] = index == day, ["protected"] = false, ["date"] = null, ["species"] = null, ["image"] = null,
+                ["day_number"] = index + 1, ["today"] = index == day, ["protected"] = false, ["date"] = null, ["species"] = null, ["image"] = null,
                 ["difficulty"] = new JsonObject
                 {
                     ["id"] = difficulty.Id, ["title"] = difficulty.Title, ["alias"] = difficulty.Alias, ["mission_cooldown"] = difficulty.Cooldown, ["color"] = difficulty.Color,
@@ -316,7 +316,7 @@ public sealed partial class State
         };
     }
 
-    /// <summary>The website's daily missions page (GET /account/missions/daily): `today` (the day number), `ends_in` (seconds until the UTC day ends), `frozen`, `broken` (the frozen streak was broken), `days`
+    /// <summary>The website's daily missions page (GET /account/missions/daily): `today` (the streak day of today: the 7 `days` are its block and hold it, by `number`), `ends_in` (seconds until the UTC day ends), `frozen`, `broken` (the frozen streak was broken), `days`
     /// (`number`, `stars` the difficulty id, `gms`) and `missions` in the order of the days (`title`, `desc`, `objectives` titles, `reserve`, `rewards` texts, `species` the species define or null, `gender` 0 male or 1 female, `giver` the alias of the giver in lower case or null, `done`; empty
     /// for a day without a mission). Null when the server has no daily missions.</summary>
     public JsonObject? WebDaily(long account, string? lang = null)

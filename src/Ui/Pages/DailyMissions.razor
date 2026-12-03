@@ -34,9 +34,8 @@
             </button>
         }
     </div>
-    if (d.Today >= 1 && d.Today <= d.Missions.Count && d.Missions[d.Today - 1].Title.Length > 0)  // a day without a mission shows only its card
+    if (d.TodayMission is { Title.Length: > 0 } m)  // a day without a mission shows only its card
     {
-    var m = d.Missions[d.Today - 1];
     <section class="detail">
         @if (frozen) { <span class="ribbon">@L["Mis.Inactive"]</span> }
         else if (m.Done) { <span class="ribbon">@L["Mis.Completed"]</span> }

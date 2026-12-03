@@ -164,7 +164,7 @@ public sealed record ServerMission(int Id, string Title, string Desc, string Sta
 /// <summary>A pack of <see cref="ServerAccountApi.Missions"/>: <c>Missions</c> are mission ids in display order.</summary>
 public sealed record ServerMissionGroup(int Id, string Title, string Desc, bool Favourite, int[] Missions);
 
-/// <summary>A day of the daily calendar: its number (1 to 7), the difficulty id (1 easy, 2 medium, 3 hard) as <c>Stars</c> and its reward in gm$.</summary>
+/// <summary>A day of the daily calendar: its number (the streak day: 8 to 14 for the second block), the difficulty id (1 easy, 2 medium, 3 hard) as <c>Stars</c> and its reward in gm$.</summary>
 public sealed record ServerDailyDay(int Number, int Stars, int Gms);
 
 /// <summary>The mission of a day of <see cref="ServerDaily"/>: empty (no <c>Title</c>) for a day that has none; <c>Done</c> once every objective is finished; <c>Species</c> the species define (null when the mission names none), <c>Gender</c> 0 male or 1 female, <c>Giver</c> the giver's alias in lower case (null when it has none).</summary>
