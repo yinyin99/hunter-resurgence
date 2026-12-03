@@ -213,7 +213,7 @@ public class ServerStoreServiceTests
             new(2, "Test Pistol", "", "1", "Handguns", 3, false), new(2, "Test Pistol", "", "1", "Handguns", 4, false),
             new(3, "Test Scope", "Silver", "5", "Rifle Sights", null, false, 1800000000)));
         var rows = (await service.ItemsAsync("all", "", 1)).Rows;
-        Assert.Equal([(2, false, null), (7, true, null), (1, false, 1800000000)], rows.Select(r => (r.Owned, r.Counted, r.Expires)));
+        Assert.Equal([(7, true, null), (2, false, null), (1, false, 1800000000)], rows.Select(r => (r.Owned, r.Counted, r.Expires)));  // Pistol, Rifle, Scope
         Assert.Equal(0, (await Make(new Fake(_ => Json(HttpStatusCode.OK, Store))).ItemAsync(1))!.Owned);
         Assert.Equal(2, (await service.ItemAsync(1))!.Owned);
     }
@@ -231,8 +231,8 @@ public class ServerStoreServiceTests
     {
         var service = Make(new Fake(_ => Json(HttpStatusCode.OK, LimitedStore)), items: new Items(new InventoryItem(1, "Test Rifle", "", "0", "Rifles", null, false)));
         var rows = (await service.ItemsAsync("all", "", 1)).Rows;
-        Assert.Equal([(1, true), (0, false)], rows.Select(r => (r.OwnLimit, r.LimitReached)));
-        Assert.Equal([false, true], rows.Select(r => r.Fuel));
+        Assert.Equal([(0, false), (1, true)], rows.Select(r => (r.OwnLimit, r.LimitReached)));  // Fuel, then Rifle
+        Assert.Equal([true, false], rows.Select(r => r.Fuel));
     }
 
     // what a bundle costs is the server's own offer for the player (the list is the same for everyone); asked with the cookie, kept until a page opens or a purchase goes through
@@ -393,7 +393,7 @@ public class ServerStoreServiceTests
         Assert.Empty((await service.ItemsAsync("all", "", 1)).Rows);
 
         Assert.Equal(StoreProblem.None, await service.ProblemAsync(again: true));
-        Assert.Equal([1, 2, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+        Assert.Equal([2, 1, 3], (await service.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
     }
 
     // the website has one cache for every visitor and a cookie each: one visitor's refused session is that visitor's alone
@@ -408,7 +408,7 @@ public class ServerStoreServiceTests
         Assert.Equal(StoreProblem.SignedOut, await refused.ProblemAsync());
         Assert.False(cache.Paused(DateTime.UtcNow));
         Assert.Equal(StoreProblem.None, await fine.ProblemAsync());
-        Assert.Equal([1, 2, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
+        Assert.Equal([2, 1, 3], (await fine.ItemsAsync("all", "", 1)).Rows.Select(i => i.Id));
     }
 
     [Fact]

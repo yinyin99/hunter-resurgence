@@ -17,7 +17,7 @@
 }
 else
 {
-    @foreach (var g in skills.GroupBy(s => s.Group).Alphabetical(x => L.Term(x.Key ?? "")))
+    @foreach (var g in skills.GroupBy(s => s.Group))
     {
         <h4 class="group">@L.Term(g.Key ?? "")</h4>
         <div class="weapons">

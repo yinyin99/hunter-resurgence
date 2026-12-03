@@ -37,7 +37,7 @@ public class SortingTests
     [Fact]
     public void TranslatedAndUntranslatedNamesAreSortedByWhatTheyShow() => In("fr", () =>
     {
-        var l = new ServiceCollection().AddLocalization().BuildServiceProvider().GetRequiredService<IStringLocalizer<Strings>>();
+        var l = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider().GetRequiredService<IStringLocalizer<Strings>>();
         // Moose is "Élan" and Axis Deer "Cerf axis"; "Test Creature" has no term and stays English
         string[] species = ["Test Creature", "Moose", "Bison", "Axis Deer", "Banteng"];
         Assert.Equal(["Banteng", "Bison", "Cerf axis", "Élan", "Test Creature"], species.Alphabetical(s => l.Term(s)).Select(s => l.Term(s)));

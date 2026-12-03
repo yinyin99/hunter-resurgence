@@ -166,7 +166,7 @@ public class MissionWeaponTests : MissionTestBase
     {
         state = Make("page.db", ["Harvest a Test Deer with the Test Orion Rifle", "Harvest a Test Deer with any handgun", "Harvest a Test Deer"],
             Rules(("3/0", "harvest; species: Test Deer; weapon: Test Twin Pistol (Dusk), Test Orion Rifle (Camo)")));
-        var page = state.WebMissions(ME)!["missions"]!.AsArray().OfType<JsonObject>().ToDictionary(m => (long)m["id"]!, m => string.Join("|", m["objective_weapons"]!.AsArray().Select(o => string.Join(",", o!.AsArray()))));
+        var page = state.WebMissions(ME)!["missions"]!.AsArray().OfType<JsonObject>().ToDictionary(m => (long)m["id"]!, m => string.Join("|", m["objective_weapons"]!.AsArray().Select(o => string.Join(",", o!.AsArray().Select(n => (string)n!).Order(StringComparer.Ordinal)))));  // the page sorts the names, the reply has no set order
         Assert.Equal("Test Orion Rifle,Test Vega Carbine", page[1]);  // one line per weapon name, the finishes of a name grouped under it
         Assert.Equal("", page[2]);  // a class names no weapon
         Assert.Equal("Test Orion Rifle (Camo),Test Twin Pistol (Dusk)", page[3]);  // a finish named: that one only
