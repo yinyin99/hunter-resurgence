@@ -32,8 +32,10 @@ new ResizeObserver(() => { if (keep != null && window.scrollY < keep) scrollTo(0
 const drop = () => { keep = null; };
 addEventListener('popstate', drop);
 for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) document.addEventListener(type, drop, { capture: true, passive: true });
-// a link claims on its click, a select when its value changes (opening it or picking the same value navigates nowhere); anything else drops the claim
+// a link claims on its click, a select when its value changes (opening it or picking the same value navigates nowhere, and the click on a select
+// itself neither claims nor drops: Chromium sends one after the change); anything else drops the claim
 const claim = (e) => {
+    if (e.type === 'click' && e.target.closest?.('select')) return; // the click that follows a pick (Chromium: change, then click) must not undo it
     const el = e.target.closest?.(e.type === 'click' ? 'a[data-keep-scroll]' : 'select[data-keep-scroll]');
     keep = el ? window.scrollY : null;
     to = el?.pathname ?? '';
