@@ -514,12 +514,13 @@ public static class GameApi
                     return Denied(game, r);
                 long? owner = own ? a : !lodges.Success ? null : s.IsUser(a, lodges.Groups[1].Value) ? a
                     : long.TryParse(lodges.Groups[1].Value, out var userId) ? s.LodgeOwner(a, userId) : null;  // the player's own lodges, else those of a player he may see or is in a game with
-                if (!own && owner is { } host && host != a && lodges.Groups[2].Success && long.TryParse(lodges.Groups[2].Value, out var theirs) && s.IsLocked(host, theirs))  // another player's locked lodge: not found, on both routes
-                    return new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
+                var hidden = false;  // another player's locked lodge
                 var (body, type) = trophies ? (s.TrophiesReply(a), "application/json")  // ponytail: the trophy list's own media type is not known
                     : owner is not { } o ? (null, "")
                     : own || !lodges.Groups[2].Success ? (s.LodgesReply(o, o != a), "application/vnd.game.user.trophy_lodge.lodge+json; type=collection")
-                    : (long.TryParse(lodges.Groups[2].Value, out var lodge) ? s.LodgeReply(o, lodge) : null, "application/vnd.game.user.trophy_lodge.lodge+json");
+                    : (long.TryParse(lodges.Groups[2].Value, out var lodge) ? s.LodgeReply(o, lodge, o != a, out hidden) : null, "application/vnd.game.user.trophy_lodge.lodge+json");
+                if (hidden)  // not found, on both routes (the replay's reply to a null is a 200 `null` under /v1)
+                    return new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
                 return Has(body) ? new(200, [("Content-Type", type), .. Cors(r.Header)], body!, "state") : null;
             });
             // the lodge pages' catalogue (the same for everyone, so no token and no player state needed): from the facts file
