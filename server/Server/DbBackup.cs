@@ -43,7 +43,8 @@ public static class DbBackup
                 foreach (var left in Directory.GetFiles(folder, Path.GetFileName(part) + "*")) File.Delete(left);  // a full disk: not left until the next run
                 throw;
             }
-            foreach (var old in Directory.GetFiles(folder, name + "-????????.db").Where(f => Path.GetFileNameWithoutExtension(f)[(name.Length + 1)..].All(char.IsAsciiDigit)).OrderDescending().Skip(keep)) File.Delete(old);
+            // GetFiles' ? also matches no character (state-1.db), so the tag is checked here
+            foreach (var old in Directory.GetFiles(folder, name + "-????????.db").Where(f => Path.GetFileNameWithoutExtension(f)[(name.Length + 1)..] is { Length: 8 } tag && tag.All(char.IsAsciiDigit)).OrderDescending().Skip(keep)) File.Delete(old);
             Console.WriteLine($"backup: {copy}");
         }
     }

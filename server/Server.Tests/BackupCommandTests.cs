@@ -72,10 +72,10 @@ public class BackupCommandTests : IDisposable
     public void AnOperatorsCopyWithAnEightCharacterTagIsNeitherCountedNorDeleted()
     {
         Directory.CreateDirectory(bak);
-        foreach (var f in new[] { "state-20200101.db", "state-20200102.db", "state-abcdefgh.db" })
+        foreach (var f in new[] { "state-20200101.db", "state-20200102.db", "state-abcdefgh.db", "state-1.db", "state-.db" })
             File.WriteAllText(Path.Combine(bak, f), "old");
         DbBackup.Run(data, bak, 2);
-        Assert.Equal(["state-20200102.db", $"state-{Today}.db", "state-abcdefgh.db"], Directory.GetFiles(bak).Select(Path.GetFileName).Order());
+        Assert.Equal(["state-.db", "state-1.db", "state-20200102.db", $"state-{Today}.db", "state-abcdefgh.db"], Directory.GetFiles(bak).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
     [Fact]
