@@ -304,7 +304,9 @@ public class ReplayTests : IAsyncLifetime
 
     [Theory]
     [InlineData("return 'fr_FR'", "fr_FR")]                                  // at once
-    [InlineData("return Promise.resolve('pt_BR')", "pt_BR")]                 // a promise, as the current build answers
+    [InlineData("return Promise.resolve('fr_fr')", "fr_FR")]                 // the game answers in lower case, a promise, as the current build does: the list's own code is written
+    [InlineData("return Promise.resolve('PT_br')", "pt_BR")]
+    [InlineData("return 'nb_no'", "nb_NO")]
     [InlineData("return 'et_EE'", null)]                                     // the game has it, the page has no text file for it
     [InlineData("return 'fr_fr/../x'", null)]                                // never a path into the page's script address
     [InlineData("return 42", null)]
