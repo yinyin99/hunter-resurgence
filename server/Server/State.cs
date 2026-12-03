@@ -851,7 +851,8 @@ public sealed partial class State
     public State(string dbPath, byte[] connectBody, string baseUrl, string iconUrl, JsonObject application, JsonObject locale,
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
                  Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
-                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true)
+                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
+                 bool recount = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
@@ -953,7 +954,6 @@ public sealed partial class State
         // its first start after the ban is lifted)
         // `upkeep` false (an admin command, #1199): the passes of the server's start that write (this one, the expired rows above, the hunterscores below, the store's data passes) are left to `serve`, which
         // holds the write lock a player's request waits for only in short transactions; the command opens the database and writes only what it was asked to
-        List<long> ids;
         var kit = this.facts.StartVersion();  // the field: the parameter may be null
         using (var all = Store.Open())
         {
@@ -968,14 +968,18 @@ public sealed partial class State
                     con.Exec("UPDATE accounts SET start_kit = ? WHERE id = ?", kit, id);
                     con.Commit();
                 }
-            ids = all.Rows("SELECT id FROM accounts ORDER BY id").Select(r => (long)r[0]).ToList();
         }
-        // every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also
-        // after a server update
-        if (upkeep)
-            foreach (var id in ids)
-                using (var con = Store.Open(id))
-                    UpdateHunterscore(con, id);
+        // `recount` false (the serving start, which runs it after it listens, or not at all while nothing it reads changed: <see cref="StartPasses"/>): the hunterscores are left as stored
+        if (upkeep && recount)
+            RecountHunterscores();
+    }
+
+    /// <summary>Every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also after a server update: each account in a transaction of its own (a start pass, <see cref="StartPasses"/>).</summary>
+    public void RecountHunterscores()
+    {
+        foreach (var id in Store.AccountIds())
+            using (var con = Store.Open(id))
+                UpdateHunterscore(con, id);
     }
 
     /// <summary>The start's `account`: the template of every new account. Never the recorded one when there is a start.</summary>

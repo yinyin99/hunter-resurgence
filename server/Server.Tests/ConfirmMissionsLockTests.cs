@@ -176,4 +176,33 @@ public class ConfirmMissionsLockTests : MissionTestBase
         Assert.Equal(gm, Gm(later));  // the mission is not complete: no payment
         Assert.Equal(1, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND body LIKE '%objective%completed%'"));
     }
+
+    // a single-hunt mission with two objectives: a deer (the first version cannot read "Zork"), then a fox nobody makes, so the mission stays active when the deer is finished
+    static string OneHunt(string deer) =>
+        "{\"missions\": [{\"id\": 21, \"title\": \"One hunt\", \"singleExpedition\": true, \"dependencies\": [], \"rewards\": [{\"text\": \"5 gm$\"}], \"objectives\": [{\"id\": 0, \"title\": \"" + deer + "\"}, {\"id\": 1, \"title\": \"Harvest a Test Fox\"}]}]}";
+
+    /// <summary>The start's passes run while the server listens (#1308): a hunt a player starts between the judging and the writing must not let the hunt before it finish a single-hunt objective.</summary>
+    [Theory]
+    [InlineData(false, 1, "2|[0]")]
+    [InlineData(true, 0, "2|[]")]
+    public void TestAHuntStartedBetweenJudgingAndWritingFinishesNothingOnTheHuntBefore(bool newHuntMeanwhile, int finished, string row)
+    {
+        var file = newHuntMeanwhile ? "one-hunt-new.db" : "one-hunt-same.db";
+        state = New(file, OneHunt("Zork a Test Deer"));
+        ActivateAll();
+        Launch(2);
+        Hb(Shot(1));  // the deer of this hunt
+        var later = New(file, OneHunt("Harvest a Test Deer"), upkeep: false);
+        if (newHuntMeanwhile)
+            later.AfterConfirmJudged = _ =>
+            {
+                Launch(2);  // a player launches a new hunt after the read pass judged the first one's deer met
+                Hb(Spot(9));
+                later.AfterConfirmJudged = null;
+            };
+
+        Assert.Equal(finished, later.ConfirmMissions());
+
+        Assert.Equal(row, Row(later, 21));
+    }
 }
