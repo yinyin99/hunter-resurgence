@@ -136,12 +136,13 @@ public static class GameFiles
     {
         var held = await Task.Run(() => ErrorReportingHolding(clients, log));
         if (held.Count == 0) return [];
-        EndErrorReporting(held.Select(h => h.Reporter), log);
         var ids = held.Select(h => h.Client).Distinct().ToArray();
+        // opened before the windows are ended: the handle keeps an id from being given to another process in between
         var processes = new List<Process>();
         foreach (var id in ids)
             try { processes.Add(Process.GetProcessById(id)); }
             catch (ArgumentException) { } // gone already
+        EndErrorReporting(held.Select(h => h.Reporter), log);
         await StopAsync([.. processes], grace, log);
         return ids;
     }
