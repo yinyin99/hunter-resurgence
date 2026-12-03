@@ -58,8 +58,6 @@ jobs:
           LINK_DISCORD: ${{ secrets.LINK_DISCORD }}
           LINK_BACKUP: ${{ secrets.LINK_BACKUP }}
           LINK_SOURCE: ${{ secrets.LINK_SOURCE }}
-          GAME_NAME: ${{ secrets.GAME_NAME }}
-          GAME_FULL: ${{ secrets.GAME_FULL }}
         run: |
           $s = [ordered]@{
             client_exe         = $env:CLIENT_EXE
@@ -93,15 +91,15 @@ jobs:
               if (-not $v) { throw "repository secret for $($m[1]) is missing or blank" }
               $l.($m[0]) = $v
             }
-            # optional: the links and names; an unset secret leaves the example's placeholder, i.e. not configured
-            foreach ($m in @(@("link_discord", "LINK_DISCORD"), @("link_backup", "LINK_BACKUP"), @("link_source", "LINK_SOURCE"), @("game_name", "GAME_NAME"), @("game_full", "GAME_FULL"))) {
+            # optional: the links; an unset secret leaves the example's placeholder, i.e. not configured
+            foreach ($m in @(@("link_discord", "LINK_DISCORD"), @("link_backup", "LINK_BACKUP"), @("link_source", "LINK_SOURCE"))) {
               $v = "$([Environment]::GetEnvironmentVariable($m[1]))".Trim()
               if ($v) { $l.($m[0]) = $v }
             }
             $l | ConvertTo-Json | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP\launcher-settings.json"
             # a secret that is set must have replaced its placeholder (key names only, never values)
             $w = Get-Content "$env:RUNNER_TEMP\launcher-settings.json" -Raw | ConvertFrom-Json
-            foreach ($m in @(@("link_discord", "LINK_DISCORD"), @("link_backup", "LINK_BACKUP"), @("link_source", "LINK_SOURCE"), @("game_name", "GAME_NAME"), @("game_full", "GAME_FULL"))) {
+            foreach ($m in @(@("link_discord", "LINK_DISCORD"), @("link_backup", "LINK_BACKUP"), @("link_source", "LINK_SOURCE"))) {
               if ("$([Environment]::GetEnvironmentVariable($m[1]))".Trim() -and $w.($m[0]) -match '^<.*>$') { throw "$($m[0]) is still a placeholder" }
             }
             "LAUNCHER=1" >> $env:GITHUB_ENV

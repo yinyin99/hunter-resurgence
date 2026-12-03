@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Epävirallinen yhteisöpalvelin pelille {game_full}: jatka pelaamista, profiilisi palautettuna varmuuskopiosta.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: yhteisöpalvelin pelille {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Epävirallinen yhteisöpalvelin klassiselle metsästyspelille: jatka pelaamista, profiilisi palautettuna varmuuskopiosta.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: yhteisön metsästyspalvelin</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Sivua ei löytynyt</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Tätä sivua ei ole olemassa.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Kirjaudu sisään nähdäksesi tämän sivun</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>PISTETAULUKOT</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>TEHTÄVÄT</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>VIIMEISIMMÄT UUTISET</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME}-UUTISET</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>UUTISET</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>KEHITTÄJÄ</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>SEURAA</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Päävalikko</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>yhteysongelmat</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Tarvitsetko lisätietoa pelin ominaisuuksista?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Etkö löydä saalistasi? Etkö tiedä, miten jotain varustetta käytetään? Mietitkö, mikä metsästysalue sopisi sinulle parhaiten? Lisätietoja löydät osoitteesta {0}. Wikin luo ja ylläpitää yhteisö.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>{game}-wiki</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Yhteisön wiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Muita teknisiä ongelmia?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Oliko pelin käynnistyksessä ongelmia? Saitko oudon virheilmoituksen? Tutustu kohtaan {0}, ja jos et löydä ratkaisua ongelmaasi, lähetä viesti {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>vianmääritysopas</value></data>
   <data name="Done.Support" xml:space="preserve"><value>tukitiimillemme</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Suosittelemme, että pelaat perusharjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi ensimmäisellä alueella. Harjoituksissa tapaat kyseisen alueen vartijan. Hän opastaa sinut perusasioihin ja opettaa, mitä tarvitset menestyäksesi pelissä {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Suosittelemme, että pelaat perusharjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi ensimmäisellä alueella. Harjoituksissa tapaat kyseisen alueen vartijan. Hän opastaa sinut perusasioihin ja opettaa, mitä tarvitset menestyäksesi metsästäjänä.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Aloita harjoitus</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Sijainti: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Pelin asetukset</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Päivityksen tiedot</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Päivitys {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Näytä muutosloki</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Ladataan: {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>{game}-pelin täyttä asennusta ladataan tietokoneellesi. Voit aloittaa pelaamisen heti sen valmistuttua. Voit sillä välin selata sivustoa vapaasti.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Ladataan täyttä asennusta</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Täyttä asennusta ladataan tietokoneellesi. Voit aloittaa pelaamisen heti sen valmistuttua. Voit sillä välin selata sivustoa vapaasti.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Käynnistäjää päivitetään</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Käynnistäjä täytyy päivittää. Päivitys ladataan automaattisesti. Kun käynnistäjä on päivitetty, se täytyy käynnistää uudelleen.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Päivitys tehty. Käynnistäjä pitää käynnistää uudelleen.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Pelipäivitys vaaditaan</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>{game}-pelille on saatavilla päivitys. Sinun täytyy päivittää {game}-peli Steamissä ennen pelaamista. Käynnistäjä täytyy sulkea päivitystä varten.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} toimii vain Steamissä</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam-kirjastosi pelille on saatavilla päivitys. Sinun täytyy päivittää se Steamissä ennen pelaamista. Launcher täytyy sulkea päivitystä varten.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam vaaditaan</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Tästä lähtien peliä täytyy pelata Steam-alustan kautta!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Siirry Steamiin</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>LADATAAN</value></data>
@@ -397,18 +397,18 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Viimeistellään...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Virhe!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Voit nyt aloittaa pelin.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Ladataan peliä...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Ladataan...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Ladataan päivitystä...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Tarkistetaan</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Asennetaan</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Päivitetään: {0}/{1} tiedostoa</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Päivitys valmis – suorita ohjattu asennus loppuun aloittaaksesi pelaamisen.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game}-peli on valmis pelattavaksi!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Valmista pelattavaksi!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hetkinen, yritämme kirjata sinut sisään...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Käynnistät pelin Steamistä, mutta emme havainneet, onko sinulla tiliä. Valitse jokin alla olevista:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Kirjaudu sisään alla yhdistääksesi tilisi Steamiin.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Yhdistä olemassa oleva tili Steamiin</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Luo uusi {game}-tili</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Luo uusi Hunter Resurgence -tili</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- tai -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Sähköpostiosoite</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Jatka</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Tulos</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Ei näytettäviä tuloksia</value></data>
   <data name="League.Title" xml:space="preserve"><value>YHTEISÖLIIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Tervetuloa {game}-yhteisöliigaan, joka korvaa nykyisen viikonloppukilpailumme.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Tervetuloa Hunter Resurgencen yhteisöliigaan, joka korvaa nykyisen viikonloppukilpailumme.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Joka perjantai metsästät eri eläintä määrätyllä alueella (muualla metsästetyt eläimet eivät lasketa). Sinulla on kokonainen viikko ja 7 yritystä osallistua. Kilpailu aktivoidaan ja poistetaan käytöstä tavalliseen tapaan. Sinä viikkona, kun tiettyä eläintä metsästetään, kaikki kyseiselle eläimelle omistetut tavalliset kilpailut keskeytetään. Ja kyllä, alennusmyynnit kestävät nyt kokonaisen viikon. Liigakilpailujen palkinnot vastaavat korvaamiensa viikonloppukilpailujen palkintoja.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Liiga ei vaikuta tapahtumiin.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Kaikki kilpailut ovat vain yksinpelejä, lukuun ottamatta ankka- ja hanhikilpailuja.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Aloituspaketit</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Hanki kaikki tarvittava minkä tahansa eläimen metsästykseen Evergreenin metsästysalueella. Aloituspakettimme sisältävät perusjäsenyyden, joka antaa luvan metsästää kaikkia pelin eläimiä, sekä erikoisvalikoiman tuotteita, joilla pääset vauhtiin kohti mestarimetsästäjän uraa.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Erikoispaketit</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Valitse jokin erikoispaketeistamme saadaksesi kaiken tarvitsemasi pelin {game} suosituimpien eläinten metsästykseen. Kaikkiin näihin paketteihin kuuluu perusjäsenyys, joka antaa luvan metsästää kaikkia pelin lajeja, sekä valikoima suositeltuja tuotteita, jotka keskittyvät tiettyihin eläimiin ja niiden metsästykseen.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Valitse jokin erikoispaketeistamme saadaksesi kaiken tarvitsemasi suosituimpien eläinten metsästykseen. Kaikkiin näihin paketteihin kuuluu perusjäsenyys, joka antaa luvan metsästää kaikkia pelin lajeja, sekä valikoima suositeltuja tuotteita, jotka keskittyvät tiettyihin eläimiin ja niiden metsästykseen.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Perusjäsenyydet</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} kuukauden jäsenyys</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Lupa metsästää kaikkia eläimiä</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Aseet:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Tarvikkeet:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Jäsenyyteen sisältyvät tai erikseen ostetut tuotteet säilyvät, vaikka jäsenyytesi päättyisi</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Verrattuna 3 kuukauden {game}-jäsenyyteen</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>{game}-kaupan kysymykset ja vastaukset</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Verrattuna 3 kuukauden jäsenyyteen</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Kaupan kysymykset ja vastaukset</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Mitä em$ on?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ on {game}-pelin virtuaalivaluutta, jolla voit ostaa kaupasta tuotteita, kuten aseita, varusteita, vaatteita ja paljon muuta.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ on pelin virtuaalivaluutta, jolla voit ostaa kaupasta tuotteita, kuten aseita, varusteita, vaatteita ja paljon muuta.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Miten ostan em$ lahjaksi kaverille?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Valitse tämän ikkunan ”Osta em$” -välilehdellä ”Osta lahjaksi” -ruutu ja napsauta sitten sen em$-määrän ”OSTA”-painiketta, jonka haluat ostaa. Siirryt Steamin verkkosivuston ostoyhteenvetoon. Napsauta ”Valtuuta”-painiketta. Siirryt vahvistussivulle (kiitos ostoksestasi). Napsauta em$-saldoasi näytön yläreunassa (kohdassa ”em$ XXXX”) ja avaa {0}Ostohistoria{1}. Ostohistorian uusimman merkinnän pitäisi olla ”Ostettu lahjaksi. Lahjakoodi:”, jonka perässä on lahjakoodi. Kopioi koodi ja lähetä se kaverille, jolle haluat antaa lahjan. Kaverin täytyy sitten lunastaa koodi, jotta em$-lahja lisätään hänen saldoonsa.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Miten lunastan lahjakoodin?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Palautuskäytäntö</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Kuten useimpien digitaalisten valuuttojen kohdalla, em$-ostoksista ei hyvitetä rahaa. Pelin voi ladata ja kokeilla ilmaiseksi, joten varmista ennen em$:n ostamista, että se toimii tietokoneellasi ja on sitä, mitä odotat.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Huomautus</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Huomaa, että em$-valuuttaa ei voi myydä tai siirtää, eikä sitä voi vaihtaa rahaksi tai mihinkään muuhun kuin varsinaiseen {game}-sisältöön. em$ ei ole palautettavissa. em$:lla ei ole rahallista arvoa, eikä se muodosta minkäänlaista valuuttaa tai omaisuutta.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Huomaa, että em$-valuuttaa ei voi myydä tai siirtää, eikä sitä voi vaihtaa rahaksi tai mihinkään muuhun kuin varsinaiseen pelin sisältöön. em$ ei ole palautettavissa. em$:lla ei ole rahallista arvoa, eikä se muodosta minkäänlaista valuuttaa tai omaisuutta.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Lisäaseet: {0}, muut tuotteet: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} kk</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Steamin sisäinen virhe, yritä myöhemmin uudelleen.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Yhteydessä Steamiin tapahtui virhe. Yritä uudelleen.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Kiitos, että käytit {game}-kauppaa. Tilisi on päivitetty ostetulla tuotteella.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Palaa takaisin peliin {game} napsauttamalla oikean yläkulman Sulje-painiketta.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Kiitos, että käytit kauppaa. Tilisi on päivitetty ostetulla tuotteella.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Palaa takaisin peliin napsauttamalla oikean yläkulman Sulje-painiketta.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Jotain meni pieleen. Kokeile uudelleen. Jos häiriöitä esiintyy edelleen, ota yhteyttä asiakaspalveluun</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Kiitos ostoksestasi!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Ostoksesi {0} Steamin kautta on valmis, ja tuotteet on lisätty tilillesi.</value></data>
@@ -900,25 +900,25 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Kuva</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>Pelissä</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Kun kuvasi on valittuna, pelin käyttämä pää on merkitty tekstillä ”Pelissä”. Vaihda se valitsemalla luettelosta avatar ja valitse sitten kuvasi uudelleen.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Tervetuloa peliin {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi {game}-tilisi on luotu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo ladannut ja asentanut pelin käynnistäjän ja asiakasohjelman, voit aloittaa pelaamisen! Jos {game} on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Tervetuloa Hunter Resurgenceen</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi Hunter Resurgence -tilisi on luotu!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo asentanut Hunter Resurgence -launcherin ja pelin Steam-kirjastostasi, voit aloittaa pelaamisen! Jos Hunter Resurgence on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Onko sinulla pelipaketin koodi?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut {game}-pelin pakettiversion, {0}napsauta tästä{1} aktivoidaksesi pelipaketin koodisi.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut pakettiversion, {0}napsauta tästä{1} aktivoidaksesi koodisi.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Harjoitukset</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Anna Docin, Evergreenin metsästysalueen vartijan, opettaa sinulle kaikki, mitä tarvitset {game}-pelin pelaamiseen.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Anna Docin, Evergreenin metsästysalueen vartijan, opettaa sinulle kaikki, mitä tarvitset metsästyksen aloittamiseen.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Siirry harjoituksiin</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Metsästämään</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Aloita oikea metsästys, jos {game} on jo tuttu tai jos et vain malta odottaa pääsyä metsään.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Aloita oikea metsästys, jos Hunter Resurgence on jo tuttu tai jos et vain malta odottaa pääsyä metsään.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Aloita uusi peli</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Lataukset</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jos et ole vielä ladannut pelin käynnistäjää ja asiakasohjelmaa, sinun täytyy tehdä se ennen kuin voit aloittaa metsästyksen.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jos et ole vielä ladannut Hunter Resurgence -launcheria, sinun täytyy tehdä se ennen kuin voit aloittaa metsästyksen. Itse peli tulee omasta Steam-kirjastostasi.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Latauksiin</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Asetukset</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Jos haluat vaihtaa pelaajan avatarin, voit tehdä sen asetussivulla.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Muuta tilin asetuksia</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profiili</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Kaikki edistymisesi {game}-pelissä näkyy profiilisivullasi, josta löydät yksityiskohtaiset tilastot kaikista aiemmista metsästyksistäsi.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Kaikki edistymisesi näkyy profiilisivullasi, josta löydät yksityiskohtaiset tilastot kaikista aiemmista metsästyksistäsi.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Näytä profiilini</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Apu</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Tarvitsetko apua alkuun pääsemiseksi? Tutustu apuosioon ja yhteisön ylläpitämiin hyviin oppaisiin.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Kutsu kaveri</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Näin kutsut kaverin</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Lähetä kutsu</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Napsauta alla olevaa painiketta saadaksesi suosituslinkkisi ja lähetä se kaverille, jonka haluat kutsua {game}-peliin.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Pelatkaa yhdessä: {game}</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Napsauta alla olevaa painiketta saadaksesi suosituslinkkisi ja lähetä se kaverille, jonka haluat kutsua Hunter Resurgenceen.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Pelatkaa yhdessä</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Kun kaverisi luo tilin {0}linkkisi kautta{1}, hän saa 200 em$, 5x30 mm etäisyysmittarin, hirvenkutsupillin ja hajunpoistajan!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Tule palkituksi</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Jos kaverisi ostaa em$, sinut palkitaan!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Käyttäjä</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Liittynyt</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Palkinto</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Tämä on suosituslinkkisi. Kopioi se ja lähetä kenelle tahansa, jonka haluat kutsua {game}-peliin:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Tämä on suosituslinkkisi. Kopioi se ja lähetä kenelle tahansa, jonka haluat kutsua Hunter Resurgenceen:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profiili: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Sijoitukset</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Saavutukset</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Poista</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Jaa tämä kaatokuva</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Kopioi URL tai BBCode jakaaksesi tämän kaatokuvan ystävillesi {game}in foorumilla tai sosiaalisessa mediassa.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Kopioi URL tai BBCode jakaaksesi tämän kaatokuvan ystävillesi foorumilla tai sosiaalisessa mediassa.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Kuvan URL-osoite</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Kuvan BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Kirjaudutaan sisään...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Kirjautuminen valmis!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tämä sivu avautui, koska {game}-pelin täytyy kirjata sinut sisään.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tämä sivu avautui, koska launcherin täytyy kirjata sinut sisään.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Odota hetki...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Voit nyt sulkea tämän ikkunan tai välilehden.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Tämä voi kestää muutaman sekunnin...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Sähköpostia vahvistetaan...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Sähköpostin vahvistus valmis!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Kiitos liittymisestä! Jatka {game}-käynnistäjässä aloittaaksesi pelaamisen!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Kiitos liittymisestä! Jatka launcherissa aloittaaksesi pelaamisen!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Uloskirjautuminen valmis</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Vuorikauris</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Nokisorsa</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} päivää sitten</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Ladataan</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Virhe</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>{game}-tuki</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Tuki</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Oppaat ja harjoitukset</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoharjoitukset</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Paikalliset yhteisösivustot</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game}-pelillä on useita virallisia tukikanavia. Paljon tietoa pelaamisesta ja vianmäärityksestä löytyy yhteisön ylläpitämältä Wiki-sivulta.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Tukikanavia on useita. Paljon tietoa pelaamisesta ja vianmäärityksestä löytyy yhteisön ylläpitämältä Wiki-sivulta.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Jos et löydä vastausta kysymyksiisi wikistä, voit avata tukipyynnön tukijärjestelmässämme, niin yritämme auttaa sinua mahdollisimman pian!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>{game}-tuki</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Tuki</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kysyttävää varmuuskopiosta tai tilistä? Kysy Discordissa</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>{game}-wiki</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (myös kielillä: {1}, {2} ja {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>saksa</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>ranska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>espanja</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Tietoa moninpelin yhteyksistä</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Uusi {game}-pelaaja?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Uusi Hunter Resurgence -pelaaja?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Katso videoharjoituksia &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Yhteisön resurssit ja oppaat</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game}-pelillä on suuri yhteisö. Tutustu näihin jäsentemme tekemiin hienoihin resursseihin.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Opi {game}-pelin perusteet. Muista pelata myös {0}pelattavat harjoitukset{1} ennen ensimmäistä metsästystäsi Evergreenin metsästysalueella!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgencella on suuri yhteisö. Tutustu näihin jäsentemme tekemiin hienoihin resursseihin.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Opi pelaamisen perusteet. Muista pelata myös {0}pelattavat harjoitukset{1} ennen ensimmäistä metsästystäsi Evergreenin metsästysalueella!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Tekijä: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Paikalliset yhteisösivustot</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game}-pelillä on vilkas yhteisö, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin {game}-fanisivustoihin!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgencella on vilkas yhteisö, ja moni pelaajamme viettää aikaa oman alueensa pelaajien paikallisyhteisöissä! Tutustu näihin paikallisiin fanisivustoihin!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>SISÄLLYS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Päivittäistehtävien palvelut</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Jatka putkea</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Putken jatkaminen</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Päivittäistehtävät ovat upouusi lisäys {game}-pelin tehtäväjärjestelmään, ja ne löytyvät käynnistäjän tai verkkosivuston {0}Tehtävät-osiosta{1}.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Päivittäistehtävät ovat upouusi lisäys tehtäväjärjestelmään, ja ne löytyvät launcherin tai verkkosivuston {0}Tehtävät-osiosta{1}.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Koska päivittäistehtävät on tarkoitettu suoritettaviksi yhdessä päivässä, ne ovat melko yksinkertaisia, eivätkä useimmat vaadi erityisiä aseita tai varusteita. Vaikeat päivittäistehtävät voivat toisinaan olla poikkeus, mutta älä lannistu! Voit halutessasi suorittaa päivittäiset myös moninpelissä.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Uusi päivittäistehtävien käyttöliittymä</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Miten se toimii?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Voit ostaa palvelun suoraan päivittäistehtäväsivulta: heti kun katkaiset putkesi, ”Päivä 1” -päivittäistehtävän vasemmalle puolelle ilmestyy painike, joka kehottaa ostamaan sen (tai käyttämään, jos omistat jo vähintään yhden).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Vaihtoehtoisesti voit ostaa sen {0}kaupasta{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Oston jälkeen voit käyttää palvelua suoraan päivittäistehtäväsivulla:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Näin pelaat {game}-peliä Hunter Resurgencessa</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Näin pelaat Hunter Resurgencessa</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Mitä tarvitset</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>PC, jossa on Windows 10 tai 11, Steam ja oma kopiosi {game}-pelistä Steam-kirjastostasi asennettuna. Hunter Resurgence ei sisällä pelitiedostoja: sen käynnistin yhdistää kopiosi yhteisöpalvelimeen.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>PC, jossa on Windows 10 tai 11, Steam ja oma kopiosi pelistä Steam-kirjastostasi asennettuna. Hunter Resurgence ei sisällä pelitiedostoja: sen launcher yhdistää kopiosi yhteisöpalvelimeen.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Onko se jo asennettu? Käynnistä Hunter Resurgence Käynnistä-valikosta.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Lataa Hunter Resurgencen käynnistin ja suorita se. Se asentuu vain käyttäjällesi (ilman järjestelmänvalvojan kyselyä), lisää pikakuvakkeen ja päivittyy itse.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Pelasitko ennen? Palauta profiilisi</value></data>

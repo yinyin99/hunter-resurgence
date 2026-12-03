@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Неофициальный сервер сообщества для {game_full}: продолжайте играть, с профилем, восстановленным из резервной копии.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: сервер сообщества для {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Неофициальный сервер сообщества для классической охотничьей игры: продолжайте играть, с профилем, восстановленным из резервной копии.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: охотничий сервер сообщества</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Страница не найдена</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Такой страницы не существует.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Войдите, чтобы увидеть эту страницу</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>СПИСКИ ЛИДЕРОВ</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>МИССИИ</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>ПОСЛЕДНИЕ НОВОСТИ</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>НОВОСТИ {GAME}</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>НОВОСТИ</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>РАЗРАБОТЧИК</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>ПОДПИСЫВАЙТЕСЬ</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Главное меню</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>проблемы с подключением</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Нужна дополнительная информация об игре?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Не можете найти добычу? Не знаете, как пользоваться снаряжением? Не уверены, какой охотничий заповедник вам подойдёт? Загляните в {0}. Вики создаётся и ведётся сообществом.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>вики {game}</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Вики сообщества</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Другие технические проблемы?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Возникла проблема при запуске игры? Появилось странное сообщение об ошибке? Загляните в {0}, а если не найдёте решения, напишите в нашу {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>руководство по устранению неполадок</value></data>
   <data name="Done.Support" xml:space="preserve"><value>службу поддержки</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Перед первой настоящей охотой на первом охотугодье рекомендуется пройти базовое обучение. Там вы познакомитесь с местным егерем: он расскажет об основах и научит всему, что нужно для успеха в {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Перед первой настоящей охотой на первом охотугодье рекомендуется пройти базовое обучение. Там вы познакомитесь с местным егерем: он расскажет об основах и научит всему, что нужно для успеха в роли охотника.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Начать обучение</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Место: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Настройки игры</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Описание обновления</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Обновлено {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Показать изменения</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Загрузка {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>Полная установка {game} загружается на ваш компьютер. Вы сможете начать играть сразу после её завершения. А пока можете свободно осматриваться.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Загрузка полной установки</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>Полная установка загружается на ваш компьютер. Вы сможете начать играть сразу после её завершения. А пока можете свободно осматриваться.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Лаунчер обновляется</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Лаунчеру требуется обновление. Оно будет загружено автоматически. После обновления лаунчер нужно будет перезапустить.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Обновление завершено. Лаунчер должен перезапуститься.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Требуется обновление игры</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Для {game} доступно обновление. Чтобы играть, сначала обновите {game} в Steam. Для обновления нужно закрыть лаунчер.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} — только в Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Для игры из вашей библиотеки Steam доступно обновление. Чтобы играть, сначала обновите её в Steam. Для обновления нужно закрыть лаунчер.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Требуется Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Теперь играть нужно через платформу Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Перейти в Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>ЗАГРУЗКА</value></data>
@@ -397,18 +397,18 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Завершение...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Ошибка!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Теперь вы можете запустить игру.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Загрузка игры...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Загрузка...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Загрузка обновления...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Проверка</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Установка</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Обновлено файлов: {0}/{1}</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Обновление завершено — закончите работу мастера установки, чтобы начать игру.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>Можно играть в {game}!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Можно играть!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Подождите, мы пытаемся выполнить вход...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Здравствуйте! Вы запускаете игру из Steam, но нам не удалось определить, есть ли у вас аккаунт. Выберите вариант ниже:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Войдите ниже, чтобы привязать аккаунт к Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Привязать существующий аккаунт к Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Зарегистрировать новый аккаунт {game}</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Зарегистрировать новый аккаунт Hunter Resurgence</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>— или —</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>Адрес эл. почты</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Продолжить</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Результат</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Нет результатов для показа</value></data>
   <data name="League.Title" xml:space="preserve"><value>ЛИГА СООБЩЕСТВА</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Добро пожаловать в Лигу сообщества {game}, которая заменит наш нынешний формат соревнований выходного дня.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Добро пожаловать в Лигу сообщества Hunter Resurgence, которая заменит наш нынешний формат соревнований выходного дня.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Каждую пятницу вы охотитесь на новое животное на назначенном охотугодье (животные, добытые вне этого охотугодья, не засчитываются). На участие у вас есть целая неделя и 7 попыток. Вступление в соревнование и выход из него — как обычно. На неделю, когда идёт охота на это животное, все обычные соревнования, посвящённые ему, приостанавливаются. И да, теперь скидки будут действовать целую неделю. Награды за каждое соревнование Лиги будут такими же, как за соревнования выходного дня, которые они заменяют.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Лига не влияет на события.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Все соревнования будут только для одиночной игры, кроме соревнований по уткам и гусям.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Стартовые комплекты</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Получите всё необходимое, чтобы начать охоту на любое животное в охотугодьях Эвергрин. В наши стартовые комплекты входит базовое членство, которое даёт лицензию на охоту на всех животных в игре, и специальный набор предметов, который поможет вам встать на путь мастера-охотника.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Особые комплекты</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Выберите один из наших особых комплектов, чтобы получить всё необходимое для охоты на самых популярных животных в {game}. В каждый из них входит базовое членство с лицензией на охоту на все виды в игре и подборка рекомендуемых предметов для охоты на конкретных животных.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Выберите один из наших особых комплектов, чтобы получить всё необходимое для охоты на самых популярных животных. В каждый из них входит базовое членство с лицензией на охоту на все виды в игре и подборка рекомендуемых предметов для охоты на конкретных животных.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Базовое членство</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>Членство: {0} мес.</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Лицензия на охоту на всех животных</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Включено оружие:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Включены предметы:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Предметы, входящие в членство или купленные отдельно, сохраняются, даже если членство истекло</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* По сравнению с 3 месяцами членства в {game}</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>Вопросы и ответы о магазине {game}</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* По сравнению с 3 месяцами членства</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Вопросы и ответы о магазине</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Что такое em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ — виртуальная валюта {game}. В магазине за неё можно купить оружие, снаряжение, одежду и многое другое.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ — виртуальная валюта игры. В магазине за неё можно купить оружие, снаряжение, одежду и многое другое.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Как купить em$ в подарок другу?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>На вкладке «Купить em$» этого окна отметьте флажок «Купить в подарок», затем нажмите кнопку «КУПИТЬ» рядом с нужной суммой. Вы перейдёте к сводке покупки на сайте Steam. Нажмите кнопку подтверждения оплаты («Authorize»). Вы попадёте на страницу подтверждения (спасибо за покупку). Нажмите на свой баланс em$ в верхней части экрана (где написано «em$ XXXX») и откройте {0}историю покупок{1}. Последняя запись в истории покупок должна выглядеть так: «Куплено в подарок. Подарочный код:» и далее сам код. Скопируйте код и отправьте его другу, которому хотите сделать подарок. Затем другу нужно будет использовать код, чтобы em$ были зачислены на его баланс.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Как использовать подарочный код?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Возврат средств</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Как и большинство цифровых валют, em$ не подлежат возврату. Игру можно скачать и попробовать бесплатно: прежде чем покупать em$, убедитесь, что она работает на вашем компьютере и вам подходит.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Отказ от ответственности</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Обратите внимание: em$ нельзя продать или передать, а также обменять на наличные или что-либо ещё, кроме собственно содержимого {game}. em$ не подлежат возврату. em$ не имеют денежной стоимости и не являются валютой или имуществом какого-либо вида.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Обратите внимание: em$ нельзя продать или передать, а также обменять на наличные или что-либо ещё, кроме собственно содержимого игры. em$ не подлежат возврату. em$ не имеют денежной стоимости и не являются валютой или имуществом какого-либо вида.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Доп. оружие: {0}, прочие предметы: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} мес.</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Внутренняя ошибка Steam, повторите попытку позже.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Произошла ошибка при подключении к Steam. Повторите попытку.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Спасибо, что пользуетесь магазином {game}, купленный предмет добавлен на ваш аккаунт.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Нажмите «Закрыть» в правом верхнем углу, чтобы вернуться в {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Спасибо, что пользуетесь магазином, купленный предмет добавлен на ваш аккаунт.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Нажмите «Закрыть» в правом верхнем углу, чтобы вернуться в игру.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Что-то пошло не так. Пожалуйста, повторите попытку. И если все равно не получится, обратитесь в службу техподдержки.</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Спасибо за покупку!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Ваша покупка {0} через Steam завершена, товары добавлены на ваш аккаунт.</value></data>
@@ -900,25 +900,25 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Картинка</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>В игре</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Пока выбрана ваша картинка, голова, которую использует игра, отмечена надписью «В игре». Чтобы изменить её, выберите аватар из списка, а затем снова выберите свою картинку.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт {game} создан!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже скачали и установили лаунчер и клиент игры, можно начинать играть! Если вы впервые в {game}, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт Hunter Resurgence создан!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже установили лаунчер Hunter Resurgence и игру из своей библиотеки Steam, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>У вас есть розничный код?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию {game}, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Обучение</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Пусть Док, егерь охотугодий Эвергрин, научит вас всему, что нужно знать об игре {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Пусть Док, егерь охотугодий Эвергрин, научит вас всему, что нужно знать, чтобы начать охотиться.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Перейти к обучению</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Пойти на охоту</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Начните настоящую охоту, если вы уже знакомы с {game} или вам просто не терпится отправиться в путь.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Начните настоящую охоту, если вы уже знакомы с Hunter Resurgence или вам просто не терпится отправиться в путь.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Начать новую игру</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Загрузка</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Если вы ещё не скачали лаунчер и клиент игры, сделайте это, прежде чем начинать охоту.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Если вы ещё не скачали лаунчер Hunter Resurgence, сделайте это, прежде чем начинать охоту. Сама игра берётся из вашей библиотеки Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>К загрузкам</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Настройки</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Если вы хотите изменить аватар игрока, это можно сделать на странице настроек.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Изменить настройки аккаунта</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Профиль</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Весь ваш прогресс в {game} показан на странице профиля — там вы найдёте подробную статистику по всем прошлым охотам.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Весь ваш прогресс в игре показан на странице профиля — там вы найдёте подробную статистику по всем прошлым охотам.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Посмотреть мой профиль</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Помощь</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Нужна помощь на старте? Загляните в раздел помощи и на отличные ресурсы, которые ведёт сообщество.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Пригласить друга</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Как пригласить друга</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Отправить приглашение</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Нажмите кнопку ниже, чтобы получить реферальную ссылку, и отправьте её другу, которого хотите пригласить в {game}.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Играйте в {game} вместе</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Нажмите кнопку ниже, чтобы получить реферальную ссылку, и отправьте её другу, которого хотите пригласить в Hunter Resurgence.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Играйте вместе</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Когда ваш друг зарегистрирует аккаунт {0}по вашей ссылке{1}, он получит 200 em$, дальномер 5x30 мм, манок на лося и нейтрализатор запаха!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Получайте награды</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Если ваш друг купит em$, вы получите награду!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Пользователь</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Присоединился</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Награда</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Это ваша реферальная ссылка: скопируйте её и отправьте тем, кого хотите пригласить в {game}:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Это ваша реферальная ссылка: скопируйте её и отправьте тем, кого хотите пригласить в Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Профиль: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Рейтинги</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Достижения</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Поделиться снимком</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Скопируйте ссылку на изображение или ВВ-код и поделитесь снимком со своими друзьями на форуме {game} или в социальных сетях.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Скопируйте ссылку на изображение или ВВ-код и поделитесь снимком со своими друзьями на форуме или в социальных сетях.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Ссылка на изображение</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>ВВ-код</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Выполняется вход...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Вход выполнен!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Эта страница открылась, потому что {game} нужно выполнить вход в ваш аккаунт.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Эта страница открылась, потому что лаунчеру нужно выполнить вход в ваш аккаунт.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Подождите...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Теперь можно закрыть это окно или вкладку.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Это может занять несколько секунд...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Подтверждение электронной почты...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Электронная почта подтверждена!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Спасибо, что присоединились! Продолжайте в лаунчере {game}, чтобы начать играть!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Спасибо, что присоединились! Продолжайте в лаунчере, чтобы начать играть!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Выход выполнен</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Альпийский козёл</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Американская чёрная кряква</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>{0} дн. назад</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Загрузка</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Ошибка</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>Поддержка {game}</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Поддержка</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Руководства и обучение</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Видеоуроки</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Сайты местных сообществ</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>У {game} есть несколько официальных каналов поддержки. Много информации о том, как играть и как решать проблемы, можно найти на странице вики, которую ведёт сообщество.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Есть несколько каналов поддержки. Много информации о том, как играть и как решать проблемы, можно найти на странице вики, которую ведёт сообщество.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Если вы не нашли ответ на свои вопросы в вики, можете создать обращение в нашей системе поддержки, и мы постараемся помочь вам как можно быстрее!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Поддержка {game}</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Поддержка</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Вопросы о резервной копии или аккаунте? Спросите в Discord</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Вики {game}</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Вики</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (также на {1}, {2} и {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>немецком</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>французском</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>испанском</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Информация о многопользовательских подключениях</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Новичок в {game}?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Новичок в Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Смотреть видеоуроки &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Ресурсы сообщества и руководства</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>У {game} большое сообщество — посмотрите эти замечательные материалы, созданные нашими участниками.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Изучите основы игры в {game}. Обязательно пройдите также {0}интерактивное обучение{1}, прежде чем отправляться на первую охоту в охотугодьях Эвергрин!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>У Hunter Resurgence большое сообщество — посмотрите эти замечательные материалы, созданные нашими участниками.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Изучите основы игрового процесса. Обязательно пройдите также {0}интерактивное обучение{1}, прежде чем отправляться на первую охоту в охотугодьях Эвергрин!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Автор: {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Сайты местных сообществ</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>У {game} яркое сообщество, и многие наши игроки общаются в местных сообществах с игроками из своего региона! Загляните на эти местные фан-сайты {game}!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>У Hunter Resurgence яркое сообщество, и многие наши игроки общаются в местных сообществах с игроками из своего региона! Загляните на эти местные фан-сайты!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>СОДЕРЖАНИЕ</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Услуги ежедневных миссий</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Возобновить серию</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Возобновление серии</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Ежедневные миссии — совершенно новая часть системы миссий {game}; найти их можно в {0}разделе «Миссии»{1} в лаунчере или на сайте.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Ежедневные миссии — совершенно новая часть системы миссий; найти их можно в {0}разделе «Миссии»{1} в лаунчере или на сайте.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Поскольку ежедневные миссии нужно выполнять за один день, они довольно простые, и для большинства не потребуется особое оружие или снаряжение. Сложные ежедневные миссии иногда могут быть исключением, но не падайте духом! Ежедневные миссии можно выполнять и в мультиплеере.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Новый интерфейс ежедневных миссий</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Как это работает?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Услугу можно купить прямо на странице ЕМ: как только вы прервёте серию, слева от вашей ЕМ «День 1» появится кнопка с предложением купить её (или использовать, если у вас уже есть хотя бы одна).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Также её можно купить в {0}магазине{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>После покупки услугу можно будет использовать прямо на странице ЕМ:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Как играть в {game} на Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Как играть на Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Что нужно</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>ПК с Windows 10 или 11, Steam и своя копия {game}, установленная из библиотеки Steam. Hunter Resurgence не содержит файлов игры: его лаунчер подключает вашу копию к серверу сообщества.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>ПК с Windows 10 или 11, Steam и своя копия игры, установленная из библиотеки Steam. Hunter Resurgence не содержит файлов игры: его лаунчер подключает вашу копию к серверу сообщества.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Уже установлено? Запустите Hunter Resurgence из меню «Пуск».</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Скачайте лаунчер Hunter Resurgence и запустите его. Он устанавливается только для вашего пользователя (без запроса прав администратора), создаёт ярлык и обновляется сам.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Играли раньше? Верните свой профиль</value></data>

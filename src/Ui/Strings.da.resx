@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="App.Name" xml:space="preserve"><value>Hunter Resurgence</value></data>
-  <data name="App.Description" xml:space="preserve"><value>Uofficiel fællesskabsserver til {game_full}: spil videre, med din profil gendannet fra en sikkerhedskopi.</value></data>
-  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: fællesskabsserver til {game_full}</value></data>
+  <data name="App.Description" xml:space="preserve"><value>Uofficiel fællesskabsserver til det klassiske jagtspil: spil videre, med din profil gendannet fra en sikkerhedskopi.</value></data>
+  <data name="Landing.Heading" xml:space="preserve"><value>Hunter Resurgence: fællesskabets jagtserver</value></data>
   <data name="NotFound.Title" xml:space="preserve"><value>Siden blev ikke fundet</value></data>
   <data name="NotFound.Lead" xml:space="preserve"><value>Denne side findes ikke.</value></data>
   <data name="SignIn.Required" xml:space="preserve"><value>Log ind for at se denne side</value></data>
@@ -27,7 +27,7 @@
   <data name="Menu.Leaderboards" xml:space="preserve"><value>RANGLISTER</value></data>
   <data name="Menu.Missions" xml:space="preserve"><value>MISSIONER</value></data>
   <data name="Feed.LatestNews" xml:space="preserve"><value>SENESTE NYHEDER</value></data>
-  <data name="Feed.News" xml:space="preserve"><value>{GAME}-NYHEDER</value></data>
+  <data name="Feed.News" xml:space="preserve"><value>NYHEDER</value></data>
   <data name="Footer.DevelopedBy" xml:space="preserve"><value>UDVIKLET AF</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>FØLG</value></data>
   <data name="Menu.Label" xml:space="preserve"><value>Hovedmenu</value></data>
@@ -320,12 +320,12 @@
   <data name="Done.ConnectionLink" xml:space="preserve"><value>forbindelsesproblemer</value></data>
   <data name="Done.InfoTitle" xml:space="preserve"><value>Brug for mere info om spillets funktioner?</value></data>
   <data name="Done.InfoText" xml:space="preserve"><value>Kan du ikke finde dit bytte? Sidder du fast med at bruge et bestemt stykke udstyr? Undrer du dig over, hvilket jagtreservat der passer bedst til dig? Se {0} for mere information. Wikien er lavet og vedligeholdt af fællesskabet.</value></data>
-  <data name="Done.Wiki" xml:space="preserve"><value>{game}-wikien</value></data>
+  <data name="Done.Wiki" xml:space="preserve"><value>Fællesskabets wiki</value></data>
   <data name="Done.TechTitle" xml:space="preserve"><value>Andre tekniske problemer?</value></data>
   <data name="Done.TechText" xml:space="preserve"><value>Var der et problem med at starte spillet? Fik du en mærkelig fejlmeddelelse? Gå til {0}, og hvis du ikke kan finde svaret på dit problem, så send en besked til vores {1}.</value></data>
   <data name="Done.Guide" xml:space="preserve"><value>fejlfindingsguiden</value></data>
   <data name="Done.Support" xml:space="preserve"><value>support</value></data>
-  <data name="Tut.Intro" xml:space="preserve"><value>Det anbefales, at du gennemfører de grundlæggende selvstudier, før du går på din første rigtige jagt i det første jagtområde. I selvstudierne møder du områdets faste jagtbetjent. Han gennemgår det grundlæggende og lærer dig, hvad du skal vide for at få succes i {game}.</value></data>
+  <data name="Tut.Intro" xml:space="preserve"><value>Det anbefales, at du gennemfører de grundlæggende selvstudier, før du går på din første rigtige jagt i det første jagtområde. I selvstudierne møder du områdets faste jagtbetjent. Han gennemgår det grundlæggende og lærer dig, hvad du skal vide for at få succes som jæger.</value></data>
   <data name="Tut.Start" xml:space="preserve"><value>Start selvstudium</value></data>
   <data name="Tut.Location" xml:space="preserve"><value>Sted: {0}</value></data>
   <data name="GameSettings.Title" xml:space="preserve"><value>Spilindstillinger</value></data>
@@ -371,14 +371,14 @@
   <data name="Patch.UpdateNotes" xml:space="preserve"><value>Opdatering noter</value></data>
   <data name="Patch.UpdateTitle" xml:space="preserve"><value>Opdatere {0}</value></data>
   <data name="Patch.ViewChangelog" xml:space="preserve"><value>Se ændringslog</value></data>
-  <data name="Patch.FullTitle" xml:space="preserve"><value>Henter {game}</value></data>
-  <data name="Patch.FullText" xml:space="preserve"><value>En komplet installation af {game} bliver hentet til din computer. Du kan begynde at spille, så snart den er færdig. I mellemtiden kan du frit kigge dig omkring.</value></data>
+  <data name="Patch.FullTitle" xml:space="preserve"><value>Henter den fulde installation</value></data>
+  <data name="Patch.FullText" xml:space="preserve"><value>En komplet installation bliver hentet til din computer. Du kan begynde at spille, så snart den er færdig. I mellemtiden kan du frit kigge dig omkring.</value></data>
   <data name="Patch.LauncherTitle" xml:space="preserve"><value>Launcheren opdateres</value></data>
   <data name="Patch.LauncherText" xml:space="preserve"><value>Launcheren skal opdateres. Opdateringen hentes automatisk. Når launcheren er opdateret, skal den genstartes.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Opdatering færdig. Opgavestarter skal genstarte.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Spilopdatering påkrævet</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Der er en opdatering til {game}. Du skal opdatere {game} på Steam, før du kan spille. Du skal lukke launcheren for at opdatere.</value></data>
-  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>{game_full} er kun på Steam</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Der er en opdatering til spillet i dit Steam-bibliotek. Du skal opdatere det på Steam, før du kan spille. Du skal lukke launcheren for at opdatere.</value></data>
+  <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam er påkrævet</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Fra nu af skal du spille spillet via Steam-platformen!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Gå til Steam</value></data>
   <data name="Patch.StateDownloading" xml:space="preserve"><value>HENTER</value></data>
@@ -397,18 +397,18 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Afslutter...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Fejl!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Du er nu klar til at starte spillet.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Henter spillet...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Henter...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Henter opdatering...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Kontrollerer</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Installerer</value></data>
   <data name="Installer.Updating" xml:space="preserve"><value>Opdaterer: {0}/{1} filer</value></data>
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Opdateringen er færdig – afslut guiden for at begynde at spille.</value></data>
-  <data name="Installer.Ready" xml:space="preserve"><value>{game} er klar til at spille!</value></data>
+  <data name="Installer.Ready" xml:space="preserve"><value>Klar til at spille!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Vent et øjeblik, vi prøver at logge dig ind...</value></data>
   <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du starter spillet fra Steam, men vi kunne ikke se, om du har en konto. Vælg en nedenfor:</value></data>
   <data name="Signup.SteamLink" xml:space="preserve"><value>Log ind nedenfor for at knytte din konto til Steam.</value></data>
   <data name="Signup.SteamConnect" xml:space="preserve"><value>Tilknyt eksisterende konto til Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Opret en ny {game}-konto</value></data>
+  <data name="Signup.SteamRegister" xml:space="preserve"><value>Opret en ny Hunter Resurgence-konto</value></data>
   <data name="Signup.Or" xml:space="preserve"><value>- eller -</value></data>
   <data name="Signup.Email" xml:space="preserve"><value>E-mailadresse</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Fortsæt</value></data>
@@ -521,7 +521,7 @@
   <data name="Comp.Result" xml:space="preserve"><value>Resultat</value></data>
   <data name="Comp.NoResults" xml:space="preserve"><value>Ingen resultater at vise</value></data>
   <data name="League.Title" xml:space="preserve"><value>FÆLLESSKABSLIGA</value></data>
-  <data name="League.P1" xml:space="preserve"><value>Velkommen til {game}-fællesskabsligaen, som erstatter vores nuværende weekendkonkurrenceformat.</value></data>
+  <data name="League.P1" xml:space="preserve"><value>Velkommen til Hunter Resurgence-fællesskabsligaen, som erstatter vores nuværende weekendkonkurrenceformat.</value></data>
   <data name="League.P2" xml:space="preserve"><value>Hver fredag skal du jage et nyt dyr i det tildelte jagtområde (dyr nedlagt uden for dette jagtområde tæller ikke med). Du har en hel uge og 7 forsøg til at deltage. Konkurrencen aktiveres og deaktiveres som normalt. I den uge, hvor et dyr jages, er alle almindelige konkurrencer for det pågældende dyr sat på pause. Og ja, tilbud varer nu en hel uge. Præmierne for hver ligakonkurrence svarer til de weekendkonkurrencer, de erstatter.</value></data>
   <data name="League.P3" xml:space="preserve"><value>Begivenheder påvirkes ikke af ligaen.</value></data>
   <data name="League.P4" xml:space="preserve"><value>Alle konkurrencer er kun singleplayer, bortset fra konkurrencer med ænder eller gæs.</value></data>
@@ -836,7 +836,7 @@
   <data name="Bank.Starter" xml:space="preserve"><value>Startpakker</value></data>
   <data name="Bank.StarterDesc" xml:space="preserve"><value>Få alt, hvad du skal bruge for at gå på jagt efter ethvert dyr i Evergreen Hunting Reserve. Vores startpakker indeholder et basismedlemskab, der giver dig jagttegn til alle dyr i spillet, og et særligt udvalg af genstande, der sætter dig på sporet af at blive mesterjæger.</value></data>
   <data name="Bank.Special" xml:space="preserve"><value>Specialpakker</value></data>
-  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vælg en af vores specialpakker, og få alt, hvad du skal bruge for at jage de mest populære dyr i {game}. Alle disse pakker indeholder et basismedlemskab, der giver dig jagttegn til alle arter i spillet, og et udvalg af anbefalede genstande, der er målrettet bestemte dyr og deres jagtspil.</value></data>
+  <data name="Bank.SpecialDesc" xml:space="preserve"><value>Vælg en af vores specialpakker, og få alt, hvad du skal bruge for at jage de mest populære dyr. Alle disse pakker indeholder et basismedlemskab, der giver dig jagttegn til alle arter i spillet, og et udvalg af anbefalede genstande, der er målrettet bestemte dyr og deres jagtspil.</value></data>
   <data name="Bank.Basic" xml:space="preserve"><value>Basismedlemskaber</value></data>
   <data name="Bank.Months" xml:space="preserve"><value>{0} md. medlemskab</value></data>
   <data name="Bank.Animals" xml:space="preserve"><value>Jagttegn til alle dyr</value></data>
@@ -846,10 +846,10 @@
   <data name="Bank.WeaponsIncluded" xml:space="preserve"><value>Våben inkluderet:</value></data>
   <data name="Bank.ItemsIncluded" xml:space="preserve"><value>Genstande inkluderet:</value></data>
   <data name="Bank.Kept" xml:space="preserve"><value>Genstande, der er inkluderet i et medlemskab eller købt separat, beholder du, selv om dit medlemskab udløber</value></data>
-  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Sammenlignet med 3 måneders {game}-medlemskab</value></data>
-  <data name="Bank.HelpTitle" xml:space="preserve"><value>{game}-butikken: spørgsmål og svar</value></data>
+  <data name="Bank.ComparePrize" xml:space="preserve"><value>* Sammenlignet med 3 måneders medlemskab</value></data>
+  <data name="Bank.HelpTitle" xml:space="preserve"><value>Butikken: spørgsmål og svar</value></data>
   <data name="Bank.Q1" xml:space="preserve"><value>Hvad er em$?</value></data>
-  <data name="Bank.A1" xml:space="preserve"><value>em$ er den virtuelle valuta i {game}, som kan bruges til at købe varer i butikken, f.eks. våben, udstyr, tøj og meget mere.</value></data>
+  <data name="Bank.A1" xml:space="preserve"><value>em$ er den virtuelle valuta i spillet, som kan bruges til at købe varer i butikken, f.eks. våben, udstyr, tøj og meget mere.</value></data>
   <data name="Bank.Q2" xml:space="preserve"><value>Hvordan køber jeg em$ som gave til en ven?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Under fanen »Køb em$« i dette vindue skal du markere afkrydsningsfeltet »Køb som gave« og derefter klikke på knappen »KØB« ud for det valutabeløb, du vil købe. Du kommer til en købsoversigt på Steams hjemmeside. Klik på knappen »Godkend«. Du kommer til en bekræftelsesside (tak for dit køb). Klik på din em$-saldo øverst på skærmen (hvor der står »em$ XXXX«), og se din {0}købshistorik{1}. Den seneste post i din købshistorik skal lyde »Købt som gave. Gavekode:« efterfulgt af gavekoden. Kopiér koden, og send den til den ven, du vil give gaven. Din ven skal derefter indløse koden, for at em$-gaven bliver lagt til vennens saldo.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Hvordan indløser jeg en gavekode?</value></data>
@@ -859,13 +859,13 @@
   <data name="Bank.Q5" xml:space="preserve"><value>Refunderingspolitik</value></data>
   <data name="Bank.A5" xml:space="preserve"><value>Som med de fleste digitale valutaer tilbyder vi ikke refundering ved køb af em$. Spillet er gratis at downloade og prøve, så kontrollér, at det virker på din computer, og at det er, hvad du forventer, før du køber em$.</value></data>
   <data name="Bank.Q6" xml:space="preserve"><value>Ansvarsfraskrivelse</value></data>
-  <data name="Bank.A6" xml:space="preserve"><value>Bemærk, at em$ ikke kan sælges eller overdrages og ikke kan veksles til kontanter eller andet end selve indholdet i {game}. em$ kan ikke refunderes. em$ har ingen pengeværdi og udgør ikke valuta eller ejendom af nogen art.</value></data>
+  <data name="Bank.A6" xml:space="preserve"><value>Bemærk, at em$ ikke kan sælges eller overdrages og ikke kan veksles til kontanter eller andet end selve indholdet i spillet. em$ kan ikke refunderes. em$ har ingen pengeværdi og udgør ikke valuta eller ejendom af nogen art.</value></data>
   <data name="Bank.Extras" xml:space="preserve"><value>Ekstra våben: {0}, andre genstande: {1}</value></data>
   <data name="Bank.MonthsOnly" xml:space="preserve"><value>{0} md.</value></data>
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Intern Steam-fejl. Prøv igen på et andet tidspunkt.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Der opstod en fejl under forbindelsen til Steam. Prøv igen.</value></data>
-  <data name="Bank.Thanks" xml:space="preserve"><value>Tak fordi du bruger {game}-butikken. Din konto er blevet opdateret med den købte genstand.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik på luk i øverste højre hjørne for at vende tilbage til {game}.</value></data>
+  <data name="Bank.Thanks" xml:space="preserve"><value>Tak fordi du bruger butikken. Din konto er blevet opdateret med den købte genstand.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik på luk i øverste højre hjørne for at vende tilbage til spillet.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Der gik noget galt. Prøv venligst igen og kontakt supporten hvis det stadig ikke virker</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Tak for dit køb!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Dit køb af {0} via Steam er gennemført, og dine varer er lagt til din konto.</value></data>
@@ -900,25 +900,25 @@
   <data name="Set.AvatarPicture" xml:space="preserve"><value>Billede</value></data>
   <data name="Set.AvatarInGame" xml:space="preserve"><value>I spillet</value></data>
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Når dit billede er valgt, er det hoved, spillet bruger, markeret „I spillet“. Vil du ændre det, så vælg en avatar fra listen og vælg derefter dit billede igen.</value></data>
-  <data name="Welcome.Title" xml:space="preserve"><value>Velkommen til {game}</value></data>
-  <data name="Welcome.Congrats" xml:space="preserve"><value>Tillykke, {0}! Din splinternye {game}-konto er oprettet!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Hvis du allerede har downloadet og installeret spillets launcher og klient, er du klar til at spille! Er du ny i {game}, anbefaler vi, at du gennemfører selvstudierne, før du går på din første rigtige jagt. Selvstudierne lærer dig alt, hvad du har brug for at vide for at klare dig selv i Evergreen Hunting Reserve. Kom i gang nedenfor.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Velkommen til Hunter Resurgence</value></data>
+  <data name="Welcome.Congrats" xml:space="preserve"><value>Tillykke, {0}! Din splinternye Hunter Resurgence-konto er oprettet!</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Hvis du allerede har installeret Hunter Resurgence-launcheren og spillet fra dit Steam-bibliotek, er du klar til at spille! Er du ny i Hunter Resurgence, anbefaler vi, at du gennemfører selvstudierne, før du går på din første rigtige jagt. Selvstudierne lærer dig alt, hvad du har brug for at vide for at klare dig selv i Evergreen Hunting Reserve. Kom i gang nedenfor.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Har du en detailkode?</value></data>
-  <data name="Welcome.RetailText" xml:space="preserve"><value>Hvis du har købt en detailversion af {game}, skal du {0}klikke her{1} for at aktivere din detailkode.</value></data>
+  <data name="Welcome.RetailText" xml:space="preserve"><value>Hvis du har købt en detailversion, skal du {0}klikke her{1} for at aktivere din detailkode.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Selvstudier</value></data>
-  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lad Doc, den faste jagtbetjent i Evergreen Hunting Reserve, lære dig alt, hvad du skal vide for at spille {game}.</value></data>
+  <data name="Welcome.TutorialsText" xml:space="preserve"><value>Lad Doc, den faste jagtbetjent i Evergreen Hunting Reserve, lære dig alt, hvad du skal vide for at komme i gang med jagten.</value></data>
   <data name="Welcome.TutorialsGo" xml:space="preserve"><value>Gå til selvstudier</value></data>
   <data name="Welcome.Hunting" xml:space="preserve"><value>Gå på jagt</value></data>
-  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start en rigtig jagt, hvis du allerede kender {game}, eller du bare er for ivrig efter at komme ud.</value></data>
+  <data name="Welcome.HuntingText" xml:space="preserve"><value>Start en rigtig jagt, hvis du allerede kender Hunter Resurgence, eller du bare er for ivrig efter at komme ud.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Start et nyt spil</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Downloads</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Hvis du endnu ikke har downloadet spillets launcher og klient, skal du gøre det, før du kan gå på jagt.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Hvis du endnu ikke har downloadet Hunter Resurgence-launcheren, skal du gøre det, før du kan gå på jagt. Selve spillet kommer fra dit eget Steam-bibliotek.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Til downloads</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Indstillinger</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Hvis du vil ændre din spilleravatar, kan du gøre det på indstillingssiden.</value></data>
   <data name="Welcome.SettingsGo" xml:space="preserve"><value>Ændr kontoindstillinger</value></data>
   <data name="Welcome.Profile" xml:space="preserve"><value>Profil</value></data>
-  <data name="Welcome.ProfileText" xml:space="preserve"><value>Alle dine fremskridt i {game} vises på din profilside, hvor du finder detaljeret statistik for alle dine tidligere jagter.</value></data>
+  <data name="Welcome.ProfileText" xml:space="preserve"><value>Alle dine fremskridt vises på din profilside, hvor du finder detaljeret statistik for alle dine tidligere jagter.</value></data>
   <data name="Welcome.ProfileGo" xml:space="preserve"><value>Se min profil</value></data>
   <data name="Welcome.Help" xml:space="preserve"><value>Hjælp</value></data>
   <data name="Welcome.HelpText" xml:space="preserve"><value>Brug for hjælp til at komme i gang? Se hjælpesektionen og vores fantastiske ressourcer, som fællesskabet selv driver.</value></data>
@@ -926,8 +926,8 @@
   <data name="Invite.Title" xml:space="preserve"><value>Rekrutter en ven</value></data>
   <data name="Invite.How" xml:space="preserve"><value>Sådan rekrutterer du en ven</value></data>
   <data name="Invite.Step1" xml:space="preserve"><value>Send en invitation</value></data>
-  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik på knappen nedenfor for at få dit henvisningslink, og send det til en ven, du vil invitere til {game}.</value></data>
-  <data name="Invite.Step2" xml:space="preserve"><value>Spil {game} sammen</value></data>
+  <data name="Invite.Step1Text" xml:space="preserve"><value>Klik på knappen nedenfor for at få dit henvisningslink, og send det til en ven, du vil invitere til Hunter Resurgence.</value></data>
+  <data name="Invite.Step2" xml:space="preserve"><value>Spil sammen</value></data>
   <data name="Invite.Step2Text" xml:space="preserve"><value>Når din ven opretter en konto {0}via dit link{1}, får vedkommende 200 em$, en 5x30 mm afstandsmåler, et elgkald og en lugtfjerner!</value></data>
   <data name="Invite.Step3" xml:space="preserve"><value>Bliv belønnet</value></data>
   <data name="Invite.Step3Text" xml:space="preserve"><value>Hvis din ven køber em$, bliver du belønnet!</value></data>
@@ -943,7 +943,7 @@
   <data name="Invite.User" xml:space="preserve"><value>Bruger</value></data>
   <data name="Invite.Joined" xml:space="preserve"><value>Tilmeldt</value></data>
   <data name="Invite.Reward" xml:space="preserve"><value>Belønning</value></data>
-  <data name="Invite.LinkText" xml:space="preserve"><value>Dette er dit henvisningslink. Kopiér det, og send det til alle, du vil invitere til {game}:</value></data>
+  <data name="Invite.LinkText" xml:space="preserve"><value>Dette er dit henvisningslink. Kopiér det, og send det til alle, du vil invitere til Hunter Resurgence:</value></data>
   <data name="Prof.Title" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Prof.TabRanks" xml:space="preserve"><value>Rang</value></data>
   <data name="Prof.TabAchievements" xml:space="preserve"><value>Milepæle</value></data>
@@ -1050,18 +1050,18 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Slet</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Del dette trofæ skud</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Copy the URL or the BBCode to share this trophy shot with your friends on the official {game} Forum or on social media.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Kopiér URL’en eller BBCode for at dele dette trofæbillede med dine venner i et forum eller på sociale medier.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Billede URL</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Billede BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Logger ind...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Login gennemført!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Denne side blev åbnet, fordi {game} skal logge dig ind.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Denne side blev åbnet, fordi launcheren skal logge dig ind.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Vent venligst...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Du kan lukke dette vindue/denne fane nu, hvis du vil.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Det kan tage et par sekunder...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>E-mailbekræftelse i gang...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>E-mailbekræftelsen er gennemført!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Tak, fordi du er kommet med! Fortsæt i {game}-launcheren for at begynde at spille!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Tak, fordi du er kommet med! Fortsæt i launcheren for at begynde at spille!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Du er nu logget ud</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alpestenbuk</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Amerikansk sortand</value></data>
@@ -1220,33 +1220,33 @@
   <data name="Fmt.AgoDays" xml:space="preserve"><value>for {0} dage siden</value></data>
   <data name="Splash.Loading" xml:space="preserve"><value>Indlæser</value></data>
   <data name="Splash.Error" xml:space="preserve"><value>Fejl</value></data>
-  <data name="Help.Tabs.Support" xml:space="preserve"><value>{game}-support</value></data>
+  <data name="Help.Tabs.Support" xml:space="preserve"><value>Support</value></data>
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guides og selvstudier</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoselvstudier</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokale fællesskabssider</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>{game} har flere officielle supportkanaler. Du kan finde en masse oplysninger om, hvordan du spiller spillet, samt fejlfinding på vores wikiside, som fællesskabet selv vedligeholder.</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Der er flere supportkanaler. Du kan finde en masse oplysninger om, hvordan du spiller spillet, samt fejlfinding på vores wikiside, som fællesskabet selv vedligeholder.</value></data>
   <data name="Help.Support.Ticket" xml:space="preserve"><value>Hvis du ikke kan finde svar på dine spørgsmål i wikien, kan du oprette en sag i vores supportsystem, og så prøver vi at hjælpe dig så hurtigt som muligt!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>{game}-support</value></data>
+  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Spørgsmål om din backup eller konto? Spørg på Discord</value></data>
-  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>{game}-wiki</value></data>
+  <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
   <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (også på {1}, {2} og {3})</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tysk</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>fransk</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spansk</value></data>
   <data name="Help.Support.Connections" xml:space="preserve"><value>Oplysninger om multiplayer-forbindelser</value></data>
-  <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i {game}?</value></data>
+  <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Se nogle videoselvstudier &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Fællesskabsressourcer og guides</value></data>
-  <data name="Help.Guides.Text" xml:space="preserve"><value>{game} har et stort fællesskab – tjek nogle af de fantastiske ressourcer, som vores medlemmer har lavet.</value></data>
-  <data name="Help.Tut.Intro" xml:space="preserve"><value>Lær det grundlæggende om at spille {game}. Sørg også for at gennemføre de {0}spilbare selvstudier{1}, før du går på din første jagt i Evergreen Hunting Reserve!</value></data>
+  <data name="Help.Guides.Text" xml:space="preserve"><value>Hunter Resurgence har et stort fællesskab – tjek nogle af de fantastiske ressourcer, som vores medlemmer har lavet.</value></data>
+  <data name="Help.Tut.Intro" xml:space="preserve"><value>Lær det grundlæggende om at spille. Sørg også for at gennemføre de {0}spilbare selvstudier{1}, før du går på din første jagt i Evergreen Hunting Reserve!</value></data>
   <data name="Help.Tut.By" xml:space="preserve"><value>Af {0}</value></data>
   <data name="Help.Community.Title" xml:space="preserve"><value>Lokale fællesskabssider</value></data>
-  <data name="Help.Community.Text" xml:space="preserve"><value>{game} har et livligt fællesskab, og mange af vores spillere holder til i lokale fællesskaber med spillere fra deres område! Tjek disse lokale fansider for {game}!</value></data>
+  <data name="Help.Community.Text" xml:space="preserve"><value>Hunter Resurgence har et livligt fællesskab, og mange af vores spillere holder til i lokale fællesskaber med spillere fra deres område! Tjek disse lokale fansider!</value></data>
   <data name="DayHelp.Index" xml:space="preserve"><value>INDEKS</value></data>
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Tjenester til daglige missioner</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Genoptag serie</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Genoptag en serie</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Daglige missioner er en splinterny tilføjelse til missionssystemet i {game}, som du finder i {0}missionssektionen{1} i launcheren eller på hjemmesiden.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Daglige missioner er en splinterny tilføjelse til missionssystemet, som du finder i {0}missionssektionen{1} i launcheren eller på hjemmesiden.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Da de skal gennemføres på én dag, er daglige missioner tænkt som ret enkle, og de fleste kræver ikke bestemte våben eller bestemt udstyr. Svære daglige missioner kan til tider være en undtagelse, men lad dig ikke afskrække! Du kan også gennemføre de daglige missioner i multiplayer, hvis du har lyst.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Den nye grænseflade til daglige missioner</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Hvordan fungerer det?</value></data>
@@ -1309,9 +1309,9 @@
   <data name="DayHelp.Resume.4" xml:space="preserve"><value>Du kan købe tjenesten direkte på DM-siden: Så snart du bryder din serie, vises en knap til venstre for din »Dag 1«-DM, der opfordrer dig til at købe den (eller bruge den, hvis du allerede ejer mindst én).</value></data>
   <data name="DayHelp.Resume.5" xml:space="preserve"><value>Du kan også købe den i {0}butikken{1}.</value></data>
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Når du har købt den, kan du bruge tjenesten direkte på DM-siden:</value></data>
-  <data name="Download.Title" xml:space="preserve"><value>Sådan spiller du {game} på Hunter Resurgence</value></data>
+  <data name="Download.Title" xml:space="preserve"><value>Sådan spiller du på Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Det skal du bruge</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>En pc med Windows 10 eller 11, Steam og din egen kopi af {game}, installeret fra dit Steam-bibliotek. Hunter Resurgence indeholder ingen spilfiler: dens launcher forbinder din kopi med fællesskabsserveren.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>En pc med Windows 10 eller 11, Steam og din egen kopi af spillet, installeret fra dit Steam-bibliotek. Hunter Resurgence indeholder ingen spilfiler: dens launcher forbinder din kopi med fællesskabsserveren.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Allerede installeret? Start Hunter Resurgence fra Start-menuen.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Download Hunter Resurgence-launcheren og kør den. Den installeres kun for din bruger (ingen administratorforespørgsel), tilføjer en genvej og opdaterer sig selv.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Har du spillet før? Få din profil tilbage</value></data>

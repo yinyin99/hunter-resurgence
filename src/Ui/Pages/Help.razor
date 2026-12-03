@@ -50,7 +50,7 @@
                     <div class="hero">
                         <AssetSlot Name="help-hero" Width="940" Height="250" />
                         <h1>@current.Title</h1>
-                        <p>@if (current.Id == 1) { @L.Html("Help.Tut.Intro", Mode.Launcher ? "<a href=\"/tutorials\">" : "", Mode.Launcher ? "</a>" : "") } else { @G(current.Description) }</p>
+                        <p>@if (current.Id == 1) { @L.Html("Help.Tut.Intro", Mode.Launcher ? "<a href=\"/tutorials\">" : "", Mode.Launcher ? "</a>" : "") } else { @current.Description }</p>
                     </div>
                     <ul class="videos">
                         @foreach (var v in current.Videos)
@@ -89,8 +89,6 @@
 
     RenderFragment Ext(string key, string text) => @<ExternalLink Key="@key">@text</ExternalLink>;
     RenderFragment Author(string name) => @<b>@name</b>;
-
-    string G(string text) => Brand.Expand(text);
 
     Action? changed;
     bool signedIn;
