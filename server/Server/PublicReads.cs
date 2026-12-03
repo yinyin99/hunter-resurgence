@@ -38,6 +38,11 @@ public sealed partial class State
         return ReadAllowed(caller) && other is { } o && CanSee(caller, o) ? o : null;
     }
 
+    /// <summary>The account whose lodges <paramref name="caller"/> reads (`/game/user/&lt;id&gt;/lodges[/&lt;lodge&gt;]`, #1299): a player of his own multiplayer session (the selection page's second list: the game's player list
+    /// names the players of the game, and the page asks each one's lodges), while both are in it, else <see cref="SeenAccount"/>. Only the lodge reads take it: every other per-player read keeps <see cref="SeenAccount"/>.</summary>
+    public long? LodgeOwner(long caller, long userId) =>
+        PublicAccount(userId) is { } other && other != caller && InSessionWith(caller, other) ? other : SeenAccount(caller, userId);
+
     /// <summary>Public_user/getByHostname of an account: who it is (`membership` as its connect `account` has it, the type and
     /// title as its Me/me does), its hunterscore and rank, `online` while a hunt of it is open and alive (shown to the account itself and its friends only:
     /// <paramref name="viewer"/>; false for anyone else), and the distance and duration of its statistics (restored base plus the server hunts, the open one so far).</summary>
