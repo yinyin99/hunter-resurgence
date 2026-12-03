@@ -924,7 +924,7 @@ public sealed record LodgeFar(string ExeSha256, (uint Site, string Now)[] Writes
             (3429622, "F3 0F 10 44 24 18 0F 2F 05"),
             // the jump over the first move, then the first move's start
             (3429635, "0F 86 BD 00 00 00 0F 57 C0 F3 0F 10 0D"),
-            // where both ways meet, 190 bytes after the jump's end
+            // where both ways meet, 189 bytes after the old jump's end (190 after the new, one byte shorter)
             (3429830, "C7 84 24 B0 00 00 00 FF FF FF FF"),
         ]);
 

@@ -38,9 +38,9 @@ public class LodgeFarTests
             Assert.Equal(wasEnd, bytes.Length);
             Assert.All(bytes[nowEnd..], b => Assert.Equal(144, b));
         }
-        // the leave's jump lands 13 bytes after it on the unloading call's next instruction, the entry's 190 bytes after it where both ways meet (checked)
+        // the leave's jump lands 13 bytes after it on the unloading call's next instruction, the entry's 189 bytes after the old jump where both ways meet (checked)
         Assert.Equal(3428422 + 2 + 13, 3428430 + 7);
-        Assert.Contains(known.Checks, c => c.At == 3429635 + 6 + 190);
+        Assert.Contains(known.Checks, c => c.At == 3429635 + 6 + 189);
     }
 
     [Fact]
