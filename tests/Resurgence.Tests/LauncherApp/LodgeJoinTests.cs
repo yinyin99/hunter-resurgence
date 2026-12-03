@@ -82,7 +82,7 @@ public class LodgeJoinTests
     public void TheRealPatchRunsThroughApplyOnAnImageBuiltFromItsOwnChecks()
     {
         var known = LodgeJoin.Known;
-        var memory = new byte[400_000];  // past the last checked place
+        var memory = new byte[1_500_000];  // past the last checked place
         foreach (var (at, expected) in known.Checks) H(expected).CopyTo(memory, (int)at);
         var game = new FakeGame(Image, memory);
         Assert.Null(known.Apply(game));
@@ -175,7 +175,7 @@ public class LodgeJoinTests
     public void AStartAppliesTheLodgeJoinPatchWithNoCondition()
     {
         var known = LodgeJoin.Known;
-        var memory = new byte[400_000];
+        var memory = new byte[1_500_000];
         foreach (var (at, expected) in known.Checks) H(expected).CopyTo(memory, (int)at);
         var game = new FakeGame(Image, memory);
         var log = new GooseCallTests.Lines();
