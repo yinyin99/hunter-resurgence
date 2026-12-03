@@ -208,8 +208,8 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Contains("height:calc(80% - 18px)", cut.Find(".tipwrap").GetAttribute("style"));
         cut.Render(p => p.Add(m => m.Hover, 7002));
         Assert.Contains("below", cut.Find(".tipwrap").ClassList);
-        Assert.Contains("top:calc(20% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
+        Assert.Contains("--room:calc(20% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
         cut.FindAll(".zoom button")[0].Click();  // x1.5 around the middle: 50 + 1.5 * (20 - 50) = 5
-        Assert.Contains("top:calc(5% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
+        Assert.Contains("--room:calc(5% + 18px)", cut.Find(".tipwrap").GetAttribute("style"));
     }
 }

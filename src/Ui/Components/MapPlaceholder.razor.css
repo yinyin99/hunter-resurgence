@@ -15,9 +15,10 @@
 .zoom button:disabled { background: #f4f4f4; color: var(--text-3); cursor: default; }
 .marker.hover { background: var(--badge); }
 .popup, .hunter-label { position: absolute; z-index: 4; margin: -34px 0 0 -30px; padding: 3px 10px; border-radius: var(--r-2); background: var(--surface-4); color: var(--text-1); font-size: 12px; white-space: nowrap; pointer-events: none; }
-/* a lodge's tooltip, over the map and not on the zoomed plane: 300 px wide at most, its sides kept inside the map. It opens above the marker, or below it in the map's upper half (the side with more room). The wrapper is the room on that side; the box sits at the marker end of it and, when it is taller than the room, moves toward the map's far edge over the marker instead (safe alignment), so its text is never clipped. */
+/* a lodge's tooltip, over the map and not on the zoomed plane: 300 px wide at most, its sides kept inside the map. It opens above the marker, or below it in the map's upper half (the side with more room). Above, the wrapper is the room above the marker and the box sits at its bottom (safe alignment: a taller box moves up over the marker). Below, the wrapper is the whole map and an empty spacer takes the room above the box; only the spacer shrinks, so a taller box pins to the map's bottom edge over the marker. Either way its text is never clipped. */
 .tipwrap { position: absolute; left: 0; right: 0; z-index: 6; display: flex; flex-direction: column; justify-content: safe flex-end; pointer-events: none; }
-.tipwrap.below { flex-direction: column-reverse; }
+.tipwrap.below { justify-content: flex-start; }
+.tipwrap.below::before { content: ""; flex: 0 1 var(--room); min-height: 0; }
 .tip { --half: calc(min(300px, 100% - 8px) / 2); flex: none; box-sizing: border-box; width: calc(2 * var(--half)); padding: 8px 12px; border-radius: var(--r-2); background: var(--surface-4); color: var(--text-1); font-size: 12px; line-height: 1.4; }
 .tip .head { display: block; margin-bottom: 4px; font-size: 13px; }
 .tip p { margin: 0; }
