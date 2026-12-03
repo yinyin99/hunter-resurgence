@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Befejezés...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Hiba!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Most már elindíthatod a játékot.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Játék letöltése...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Letöltés...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Frissítés letöltése...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Ellenőrzés</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Telepítés</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Amíg a képed ki van választva, a játék által használt fej „Játékban” jelöléssel látható. A módosításhoz válassz egy avatart a listából, majd válaszd újra a képedet.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Üdvözlünk a Hunter Resurgence-ben</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulálunk, {0}! Az új Hunter Resurgence fiókod elkészült!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már letöltötted és telepítetted a játék launcherét és kliensét, készen állsz a játékra! Ha új vagy a Hunter Resurgence-ben, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Ha már telepítetted a Hunter Resurgence launchert, és a játék a Steam-könyvtáradban van, készen állsz a játékra! Ha új vagy a Hunter Resurgence-ben, azt ajánljuk, hogy az első igazi vadászat előtt játszd végig az oktatójátékokat. Az oktatójátékok mindent megtanítanak, amit tudnod kell ahhoz, hogy egyedül is boldogulj az Evergreen vadászterületen. Kezdj bele lent.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Van dobozos változathoz tartozó kódod?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Ha a dobozos változatot vetted meg, {0}kattints ide{1} a kód aktiválásához.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Oktatójátékok</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Kezdj egy igazi vadászatot, ha már ismered a Hunter Resurgence-t, vagy egyszerűen nem bírsz magaddal, és ki akarsz menni.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Új játék indítása</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Letöltések</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Ha még nem töltötted le a játék launcherét és kliensét, ezt meg kell tenned, mielőtt vadászni kezdhetnél.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Ha még nem töltötted le a Hunter Resurgence launchert, ezt meg kell tenned, mielőtt vadászni kezdhetnél. Maga a játék a saját Steam-könyvtáradból származik.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>A letöltésekhez</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Beállítások</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Ha módosítani szeretnéd a játékosavatarodat, megteheted a beállítások oldalon.</value></data>
@@ -1050,7 +1050,7 @@
   <data name="Prof.Delete" xml:space="preserve"><value>Törlés</value></data>
   <data name="Prof.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Prof.ShareHeading" xml:space="preserve"><value>Trófea kép megosztása</value></data>
-  <data name="Prof.ShareDesc" xml:space="preserve"><value>Másold be az URL-t vagy a BB-kódot, hogy megoszthasd a trófeaképedet a barátaiddal egy fórumon vagy a közösségi médiában.</value></data>
+  <data name="Prof.ShareDesc" xml:space="preserve"><value>Másold ki az URL-t vagy a BB-kódot, hogy megoszthasd a trófeaképedet a barátaiddal egy fórumon vagy a közösségi médiában.</value></data>
   <data name="Prof.ImageUrl" xml:space="preserve"><value>Kép URL-je</value></data>
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Kép BBkódja</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Bejelentkezés...</value></data>

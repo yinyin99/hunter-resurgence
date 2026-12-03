@@ -377,7 +377,7 @@
   <data name="Patch.LauncherText" xml:space="preserve"><value>El lanzador necesita actualizarse. La actualización se descargará automáticamente. Cuando el lanzador se haya actualizado, habrá que reiniciarlo.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Actualización finalizada. El lanzador tiene que reiniciarse.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Actualización del juego necesaria</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Hay una actualización disponible para el juego de tu biblioteca de Steam. Debes actualizarlo en Steam antes de poder jugar. Tienes que cerrar el lanzador para actualizar.</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Hay una actualización disponible para el juego de tu biblioteca de Steam. Debes actualizarlo en Steam antes de poder jugar. Tienes que cerrar el launcher para actualizar.</value></data>
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Se necesita Steam</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>¡A partir de ahora tienes que jugar a través de la plataforma Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Ir a Steam</value></data>
@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Terminando…</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>¡Error!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Ya puedes iniciar el juego.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Descargando el juego…</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Descargando…</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Descargando la actualización…</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Verificando</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Instalando</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Mientras tu imagen esté seleccionada, la cabeza que usa el juego aparece marcada con «En el juego». Para cambiarla, elige un avatar de la lista y luego vuelve a elegir tu imagen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Te damos la bienvenida a Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>¡Enhorabuena, {0}! Tu nueva cuenta de Hunter Resurgence ya está creada.</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Si ya has descargado e instalado el lanzador y el cliente del juego, ¡ya puedes empezar a jugar! Si es la primera vez que usas Hunter Resurgence, te recomendamos completar los tutoriales antes de salir a tu primera cacería de verdad. Los tutoriales te enseñarán todo lo que necesitas saber para defenderte por tu cuenta en la Evergreen Hunting Reserve. Empieza aquí abajo.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Si ya has instalado el launcher de Hunter Resurgence y tienes el juego en tu biblioteca de Steam, ¡ya puedes empezar a jugar! Si es la primera vez que usas Hunter Resurgence, te recomendamos completar los tutoriales antes de salir a tu primera cacería de verdad. Los tutoriales te enseñarán todo lo que necesitas saber para defenderte por tu cuenta en la Evergreen Hunting Reserve. Empieza aquí abajo.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>¿Tienes un código de compra?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Si has comprado una versión física, {0}haz clic aquí{1} para activar tu código de compra.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutoriales</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Empieza una cacería de verdad si ya conoces Hunter Resurgence o si tienes demasiadas ganas de salir ahí fuera.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Empezar una nueva partida</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Descargas</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Si aún no has descargado el lanzador y el cliente del juego, tendrás que hacerlo antes de poder empezar a cazar.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Si aún no has descargado el launcher de Hunter Resurgence, tendrás que hacerlo antes de poder empezar a cazar. El juego en sí viene de tu propia biblioteca de Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Ir a descargas</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Si quieres cambiar tu avatar de jugador, puedes hacerlo en la página de ajustes.</value></data>
@@ -1055,13 +1055,13 @@
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>BBCode de la imagen</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Iniciando sesión…</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>¡Sesión iniciada!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Se ha abierto esta página porque el lanzador necesita iniciar tu sesión.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Se ha abierto esta página porque el launcher necesita iniciar tu sesión.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Espera, por favor…</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Ya puedes cerrar esta ventana o pestaña si quieres.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Esto puede tardar unos segundos…</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Confirmación de email en curso…</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>¡Confirmación de email completada!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>¡Gracias por unirte! ¡Continúa en el lanzador para empezar a jugar!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>¡Gracias por unirte! ¡Continúa en el launcher para empezar a jugar!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Sesión cerrada</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Íbice alpino</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Ánade sombrío americano</value></data>
@@ -1246,7 +1246,7 @@
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Servicios de misiones diarias</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Reanudar racha</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Reanudar una racha</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Las misiones diarias son una novedad del sistema de misiones, y se encuentran en la {0}sección de Misiones{1} del lanzador o del sitio web.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Las misiones diarias son una novedad del sistema de misiones, y se encuentran en la {0}sección de Misiones{1} del launcher o del sitio web.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Como están pensadas para completarse en un día, las misiones diarias son bastante sencillas y la mayoría no requerirán armas ni equipamiento concretos. Las misiones diarias difíciles pueden ser a veces una excepción, ¡pero no te desanimes! Puedes completar las diarias en multijugador si quieres.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>La nueva interfaz de misiones diarias</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>¿Cómo funciona?</value></data>
@@ -1311,7 +1311,7 @@
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Una vez comprado, podrás usar este servicio directamente en la página de MD:</value></data>
   <data name="Download.Title" xml:space="preserve"><value>Cómo jugar en Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Qué necesitas</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Un PC con Windows 10 u 11, Steam y tu propia copia del juego, instalada desde tu biblioteca de Steam. Hunter Resurgence no contiene archivos del juego: su lanzador conecta tu copia al servidor comunitario.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Un PC con Windows 10 u 11, Steam y tu propia copia del juego, instalada desde tu biblioteca de Steam. Hunter Resurgence no contiene archivos del juego: su launcher conecta tu copia al servidor comunitario.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>¿Ya lo tienes instalado? Abre Hunter Resurgence desde el menú Inicio.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Descarga el lanzador de Hunter Resurgence y ejecútalo. Se instala solo para tu usuario (sin pedir permisos de administrador), añade un acceso directo y se actualiza solo.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>¿Ya jugabas? Recupera tu perfil</value></data>

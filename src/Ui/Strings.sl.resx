@@ -377,7 +377,7 @@
   <data name="Patch.LauncherText" xml:space="preserve"><value>Zaganjalnik se mora posodobiti. Posodobitev se bo prenesla samodejno. Ko bo zaganjalnik posodobljen, ga bo treba znova zagnati.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Posodobitev končana. Zaganjalnik se mora ponovno zagnati.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Potrebna je posodobitev igre</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro v tvoji knjižnici Steam. Pred igranjem jo moraš posodobiti v Steamu. Za posodobitev moraš zapreti zaganjalnik.</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Na voljo je posodobitev za igro v tvoji knjižnici Steam. Pred igranjem jo moraš posodobiti v Steamu. Za posodobitev moraš zapreti launcher.</value></data>
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam je obvezen</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Od zdaj naprej moraš igro igrati prek platforme Steam!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Odpri Steam</value></data>
@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Zaključevanje ...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Napaka!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Zdaj lahko zaženeš igro.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Prenos igre ...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Prenos ...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Prenos posodobitve ...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Preverjanje</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Nameščanje</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Dokler je izbrana tvoja slika, je glava, ki jo uporablja igra, označena z »V igri«. Če jo želiš spremeniti, izberi avatar s seznama in nato znova izberi svojo sliko.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Dobrodošli v Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Čestitamo, {0}! Tvoj povsem nov račun za Hunter Resurgence je ustvarjen!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Če sta zaganjalnik in odjemalec igre že prenesena in nameščena, lahko začneš igrati! Če je Hunter Resurgence zate nov, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Če imaš launcher Hunter Resurgence že nameščen in igro v knjižnici Steam, lahko začneš igrati! Če je Hunter Resurgence zate nov, priporočamo, da pred prvim pravim lovom opraviš vadnice. Vadnice te bodo naučile vsega, kar moraš vedeti, da se samostojno znajdeš v rezervatu Evergreen Hunting. Začni spodaj.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Imaš kodo od prodajalca?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Če si kupil škatlasto različico, {0}klikni tukaj{1}, da aktiviraš svojo kodo.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Vadnice</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Začni pravi lov, če Hunter Resurgence že poznaš ali pa se preprosto ne moreš dočakati, da greš ven.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Zaženi novo igro</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Prenosi</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Če zaganjalnik in odjemalec igre še nista preneseni, ju moraš prenesti, preden se odpraviš na lov.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Če launcherja Hunter Resurgence še nisi prenesel, ga moraš prenesti, preden se odpraviš na lov. Sama igra prihaja iz tvoje knjižnice Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>K prenosom</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Nastavitve</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Če želite spremeniti svoj avatar igralca, lahko to storite na strani z nastavitvami.</value></data>
@@ -1055,13 +1055,13 @@
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Prijavljanje ...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Prijava je končana!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ta stran se je odprla, ker te mora zaganjalnik prijaviti.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Ta stran se je odprla, ker te mora launcher prijaviti.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Počakaj ...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>To okno ali zavihek lahko zdaj zapreš.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>To lahko traja nekaj sekund ...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Potrjevanje e-naslova poteka ...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Potrditev e-naslova je končana!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Hvala za pridružitev! Za začetek igranja nadaljuj v zaganjalniku!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Hvala za pridružitev! Za začetek igranja nadaljuj v launcherju!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Odjava je končana</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alpski kozorog</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Ameriška črna raca</value></data>
@@ -1246,7 +1246,7 @@
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Storitve dnevnih misij</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Nadaljuj niz</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Nadaljevanje niza</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dnevne misije so povsem nov dodatek k sistemu misij v igri, ki ga najdeš v {0}razdelku Misije{1} v zaganjalniku ali na spletni strani.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Dnevne misije so povsem nov dodatek k sistemu misij v igri, ki ga najdeš v {0}razdelku Misije{1} v launcherju ali na spletni strani.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Ker jih je treba opraviti v enem dnevu, so dnevne misije precej preproste in večina ne zahteva posebnega orožja ali opreme. Težke dnevne misije so lahko včasih izjema, a ne obupaj! Dnevne misije lahko opravljaš tudi v skupinskem lovu, če želiš.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Nov vmesnik dnevnih misij</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Kako deluje?</value></data>
@@ -1311,7 +1311,7 @@
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Ko jo kupiš, jo lahko uporabiš neposredno na strani DM:</value></data>
   <data name="Download.Title" xml:space="preserve"><value>Kako igrati na Hunter Resurgence</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Kaj potrebujete</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Računalnik z Windows 10 ali 11, Steam in lastno kopijo igre, nameščeno iz knjižnice Steam. Hunter Resurgence ne vsebuje datotek igre: njegov zaganjalnik poveže vašo kopijo s skupnostnim strežnikom.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Računalnik z Windows 10 ali 11, Steam in lastno kopijo igre, nameščeno iz knjižnice Steam. Hunter Resurgence ne vsebuje datotek igre: njegov launcher poveže vašo kopijo s skupnostnim strežnikom.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Že nameščeno? Zaženite Hunter Resurgence iz menija Start.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Prenesite zaganjalnik Hunter Resurgence in ga zaženite. Namesti se samo za vašega uporabnika (brez vprašanja za skrbnika), doda bližnjico in se sam posodablja.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Ste že igrali? Povrnite svoj profil</value></data>

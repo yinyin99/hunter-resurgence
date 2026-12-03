@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Se finalizează...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Eroare!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Sunteți gata să porniți jocul.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Se descarcă jocul...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Se descarcă...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Se descarcă actualizarea...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Se verifică</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Se instalează</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Cât timp imaginea dvs. este selectată, capul folosit de joc este marcat cu „În joc”. Pentru a-l schimba, alegeți un avatar din listă, apoi alegeți din nou imaginea dvs.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bun venit în Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Felicitări, {0}, noul dvs. cont Hunter Resurgence a fost creat!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Dacă ați descărcat și instalat deja launcherul și clientul jocului, sunteți gata să începeți să jucați! Dacă sunteți nou în Hunter Resurgence, vă recomandăm să parcurgeți tutorialele înainte de prima vânătoare adevărată. Tutorialele vă vor învăța tot ce trebuie să știți pentru a vă descurca singur în Rezervația de vânătoare Evergreen. Începeți mai jos.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Dacă ați instalat deja launcherul Hunter Resurgence și aveți jocul în biblioteca dvs. Steam, sunteți gata să începeți să jucați! Dacă sunteți nou în Hunter Resurgence, vă recomandăm să parcurgeți tutorialele înainte de prima vânătoare adevărată. Tutorialele vă vor învăța tot ce trebuie să știți pentru a vă descurca singur în Rezervația de vânătoare Evergreen. Începeți mai jos.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Aveți un cod retail?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Dacă ați cumpărat o versiune retail, {0}faceți clic aici{1} pentru a vă activa codul retail.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutoriale</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Porniți o vânătoare adevărată dacă cunoașteți deja Hunter Resurgence sau pur și simplu abia așteptați să ieșiți pe teren.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Începeți un joc nou</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Descărcări</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Dacă nu ați descărcat încă launcherul și clientul jocului, trebuie să faceți acest lucru înainte de a începe să vânați.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Dacă nu ați descărcat încă launcherul Hunter Resurgence, trebuie să faceți acest lucru înainte de a începe să vânați. Jocul în sine provine din biblioteca dvs. Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>La descărcări</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Setări</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Dacă doriți să vă schimbați avatarul de jucător, puteți face acest lucru pe pagina de setări.</value></data>

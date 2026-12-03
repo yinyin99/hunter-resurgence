@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Gjør ferdig...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Feil!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Du er nå klar til å starte spillet.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Laster ned spillet...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Laster ned...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Laster ned oppdatering...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Verifiserer</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Installerer</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Mens bildet ditt er valgt, er hodet spillet bruker merket «I spillet». Vil du endre det, velg en avatar fra listen og velg deretter bildet ditt på nytt.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Velkommen til Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulerer {0}, den splitter nye Hunter Resurgence-kontoen din er opprettet!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Hvis du allerede har lastet ned og installert spillets launcher og klient, er du klar til å begynne å spille! Er du ny i Hunter Resurgence, anbefaler vi at du spiller gjennom opplæringene før du drar på din første ekte jakt. Opplæringene lærer deg alt du trenger for å klare deg på egen hånd i Evergreen Hunting Reserve. Kom i gang nedenfor.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Hvis du allerede har installert Hunter Resurgence-launcheren og har spillet i Steam-biblioteket ditt, er du klar til å begynne å spille! Er du ny i Hunter Resurgence, anbefaler vi at du spiller gjennom opplæringene før du drar på din første ekte jakt. Opplæringene lærer deg alt du trenger for å klare deg på egen hånd i Evergreen Hunting Reserve. Kom i gang nedenfor.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Har du en aktiveringskode?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Hvis du har kjøpt en butikkversjon, kan du {0}klikke her{1} for å aktivere koden din.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Opplæring</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Start en ekte jakt hvis du allerede kjenner Hunter Resurgence, eller hvis du rett og slett er for ivrig til å vente.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Start et nytt spill</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Nedlastinger</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Hvis du ikke har lastet ned spillets launcher og klient ennå, må du gjøre det før du kan begynne å jakte.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Hvis du ikke har lastet ned Hunter Resurgence-launcheren ennå, må du gjøre det før du kan begynne å jakte. Selve spillet kommer fra ditt eget Steam-bibliotek.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Til nedlastinger</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Innstillinger</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Hvis du vil endre spilleravataren din, kan du gjøre det på innstillingssiden.</value></data>

@@ -377,7 +377,7 @@
   <data name="Patch.LauncherText" xml:space="preserve"><value>Başlatıcının güncellenmesi gerekiyor. Güncelleme otomatik olarak indirilecek. Başlatıcı güncellendikten sonra yeniden başlatılması gerekecek.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Güncelleştirme tamamlandı. Launcher tekrar başlatılacak.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Oyun güncellemesi gerekli</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam kütüphanenizdeki oyun için bir güncelleme mevcut. Oynayabilmek için onu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için başlatıcıyı kapatmanız gerekiyor.</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam kütüphanenizdeki oyun için bir güncelleme mevcut. Oynayabilmek için onu Steam üzerinden güncellemeniz gerekiyor. Güncellemek için launcher'ı kapatmanız gerekiyor.</value></data>
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam gerekli</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Bundan sonra oyunu Steam platformu üzerinden oynamanız gerekiyor!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Steam'e git</value></data>
@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Tamamlanıyor...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Hata!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Oyunu başlatmaya hazırsınız.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Oyun indiriliyor...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>İndiriliyor...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Güncelleme indiriliyor...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Doğrulanıyor</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Kuruluyor</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Resminiz seçiliyken oyunun kullandığı kafa “Oyunda” olarak işaretlenir. Değiştirmek için listeden bir avatar seçin, ardından resminizi yeniden seçin.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Hunter Resurgence'a hoş geldiniz</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Tebrikler {0}, yepyeni Hunter Resurgence hesabınız oluşturuldu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi zaten indirip yüklediyseniz oynamaya başlamaya hazırsınız! Hunter Resurgence'ta yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Hunter Resurgence launcher'ını zaten yüklediyseniz ve oyun Steam kütüphanenizde varsa oynamaya başlamaya hazırsınız! Hunter Resurgence'ta yeniyseniz, ilk gerçek avınıza çıkmadan önce eğitimleri oynamanızı öneririz. Eğitimler, Evergreen Av Rezervi'nde kendi başınıza başarılı olmak için bilmeniz gereken her şeyi size öğretecek. Aşağıdan başlayın.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Perakende kodunuz var mı?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Perakende sürümünü satın aldıysanız perakende kodunuzu etkinleştirmek için {0}buraya tıklayın{1}.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Eğitimler</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Hunter Resurgence'a zaten aşinaysanız veya dışarı çıkmak için sabırsızlanıyorsanız gerçek bir ava başlayın.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Yeni bir oyun başlat</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>İndirmeler</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Oyun başlatıcısını ve istemciyi henüz indirmediyseniz, ava başlamadan önce bunu yapmanız gerekir.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Hunter Resurgence launcher'ını henüz indirmediyseniz, ava başlamadan önce bunu yapmanız gerekir. Oyunun kendisi kendi Steam kütüphanenizden gelir.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>İndirmelere git</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Oyuncu avatarınızı değiştirmek istiyorsanız bunu ayarlar sayfasında yapabilirsiniz.</value></data>
@@ -1055,13 +1055,13 @@
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Image BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Oturum açılıyor...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Oturum açma tamamlandı!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Bu sayfa, başlatıcının oturumunuzu açması gerektiği için açıldı.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Bu sayfa, launcher'ın oturumunuzu açması gerektiği için açıldı.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Lütfen bekleyin...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>İsterseniz bu pencereyi/sekmeyi artık kapatabilirsiniz.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Bu birkaç saniye sürebilir...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>E-posta onayı sürüyor...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>E-posta onayı tamamlandı!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Katıldığınız için teşekkürler! Oynamaya başlamak için başlatıcıdan devam edin!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Katıldığınız için teşekkürler! Oynamaya başlamak için launcher'dan devam edin!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Oturum kapatma tamamlandı</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Alp Dağ Keçisi</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Amerikan Kara Ördeği</value></data>
@@ -1246,7 +1246,7 @@
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Günlük Görev Hizmetleri</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Seriyi Sürdür</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Bir Seriyi Sürdürme</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Günlük görevler, oyunun görev sistemine eklenen yepyeni bir özelliktir ve Başlatıcıda veya Web Sitesinde {0}Görevler bölümünde{1} bulunabilir.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Günlük görevler, oyunun görev sistemine eklenen yepyeni bir özelliktir ve Launcher'da veya Web Sitesinde {0}Görevler bölümünde{1} bulunabilir.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Bir günde tamamlanmak üzere tasarlandıkları için Günlük Görevler oldukça basit olmalıdır ve çoğu belirli silah veya ekipman gerektirmez. Zor Günlük Görevler bazen buna istisna olabilir, ancak cesaretiniz kırılmasın! Günlük görevleri isterseniz çok oyunculu modda da tamamlayabilirsiniz.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Yeni Günlük Görevler arayüzü</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Nasıl çalışır?</value></data>
@@ -1311,7 +1311,7 @@
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Satın aldıktan sonra bu hizmeti doğrudan Günlük Görev sayfasında kullanabilirsiniz:</value></data>
   <data name="Download.Title" xml:space="preserve"><value>Hunter Resurgence ile nasıl oynanır</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Neye ihtiyacın var</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 veya 11 yüklü bir PC, Steam ve Steam kütüphanenden kurulmuş kendi oyun kopyan. Hunter Resurgence oyun dosyası içermez: başlatıcısı kopyanı topluluk sunucusuna bağlar.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>Windows 10 veya 11 yüklü bir PC, Steam ve Steam kütüphanenden kurulmuş kendi oyun kopyan. Hunter Resurgence oyun dosyası içermez: launcher'ı kopyanı topluluk sunucusuna bağlar.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Zaten yüklü mü? Hunter Resurgence'ı Başlat menüsünden aç.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Hunter Resurgence başlatıcısını indir ve çalıştır. Yalnızca senin kullanıcın için kurulur (yönetici sorusu yok), bir kısayol ekler ve kendini günceller.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Daha önce oynadın mı? Profilini geri al</value></data>

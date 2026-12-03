@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Завершение...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Ошибка!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Теперь вы можете запустить игру.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Загрузка игры...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Загрузка...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Загрузка обновления...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Проверка</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Установка</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Пока выбрана ваша картинка, голова, которую использует игра, отмечена надписью «В игре». Чтобы изменить её, выберите аватар из списка, а затем снова выберите свою картинку.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Добро пожаловать в Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Поздравляем, {0}! Ваш новый аккаунт Hunter Resurgence создан!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже скачали и установили лаунчер и клиент игры, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Если вы уже установили лаунчер Hunter Resurgence и игра есть в вашей библиотеке Steam, можно начинать играть! Если вы впервые в Hunter Resurgence, рекомендуем пройти обучение, прежде чем отправляться на первую настоящую охоту. Обучение научит всему, что нужно, чтобы самостоятельно освоиться в охотугодьях Эвергрин. Начните ниже.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>У вас есть розничный код?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Если вы купили розничную версию, {0}нажмите здесь{1}, чтобы активировать розничный код.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Обучение</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Начните настоящую охоту, если вы уже знакомы с Hunter Resurgence или вам просто не терпится отправиться в путь.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Начать новую игру</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Загрузка</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Если вы ещё не скачали лаунчер и клиент игры, сделайте это, прежде чем начинать охоту.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Если вы ещё не скачали лаунчер Hunter Resurgence, сделайте это, прежде чем начинать охоту. Сама игра берётся из вашей библиотеки Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>К загрузкам</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Настройки</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Если вы хотите изменить аватар игрока, это можно сделать на странице настроек.</value></data>

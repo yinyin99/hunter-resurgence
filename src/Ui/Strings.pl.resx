@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Kończenie...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Błąd!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Możesz teraz uruchomić grę.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Pobieranie gry...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Pobieranie...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Pobieranie aktualizacji...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Sprawdzanie</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Instalowanie</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Gdy wybrany jest Twój obraz, głowa używana w grze jest oznaczona „W grze”. Aby ją zmienić, wybierz awatar z listy, a potem ponownie wybierz swój obraz.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Witamy w Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Gratulacje, {0}! Twoje zupełnie nowe konto Hunter Resurgence zostało utworzone!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Jeśli masz już pobrany i zainstalowany launcher oraz klienta gry, możesz zaczynać! Jeśli dopiero zaczynasz przygodę z Hunter Resurgence, zalecamy przejście samouczków przed pierwszym prawdziwym polowaniem. Samouczki nauczą Cię wszystkiego, co potrzebne, by poradzić sobie samodzielnie w Rezerwacie Myśliwskim Evergreen. Zacznij poniżej.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Jeśli masz już zainstalowany launcher Hunter Resurgence, a grę w swojej bibliotece Steam, możesz zaczynać! Jeśli dopiero zaczynasz przygodę z Hunter Resurgence, zalecamy przejście samouczków przed pierwszym prawdziwym polowaniem. Samouczki nauczą Cię wszystkiego, co potrzebne, by poradzić sobie samodzielnie w Rezerwacie Myśliwskim Evergreen. Zacznij poniżej.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Masz kod aktywacyjny?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Jeśli masz pudełkową wersję, {0}kliknij tutaj{1}, aby aktywować kod aktywacyjny.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Samouczki</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Rozpocznij prawdziwe polowanie, jeśli znasz już Hunter Resurgence albo po prostu nie możesz się doczekać wyprawy.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Rozpocznij nową grę</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Pobierz</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jeśli nie masz jeszcze pobranego launchera i klienta gry, musisz je pobrać przed rozpoczęciem polowania.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jeśli nie masz jeszcze pobranego launchera Hunter Resurgence, musisz go pobrać przed rozpoczęciem polowania. Sama gra pochodzi z Twojej własnej biblioteki Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Pliki do pobrania</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Ustawienia</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Jeśli chcesz zmienić awatar gracza, możesz to zrobić na stronie ustawień.</value></data>

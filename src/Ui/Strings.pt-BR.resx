@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Finalizando…</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Erro!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Agora você já pode iniciar o jogo.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Baixando o jogo…</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Baixando…</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Baixando a atualização…</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Verificando</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Instalando</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Enquanto sua imagem estiver selecionada, a cabeça usada pelo jogo fica marcada com “No jogo”. Para mudá-la, escolha um avatar da lista e depois escolha sua imagem de novo.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Boas-vindas ao Hunter Resurgence</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Parabéns, {0}! Sua nova conta do Hunter Resurgence foi criada!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Se você já baixou e instalou o launcher e o cliente do jogo, está tudo pronto para começar a jogar! Se você é novo no Hunter Resurgence, recomendamos fazer os tutoriais antes da sua primeira caçada de verdade. Os tutoriais ensinam tudo o que você precisa saber para se virar sozinho na Evergreen Hunting Reserve. Comece abaixo.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Se você já instalou o launcher do Hunter Resurgence e tem o jogo na sua biblioteca da Steam, está tudo pronto para começar a jogar! Se você é novo no Hunter Resurgence, recomendamos fazer os tutoriais antes da sua primeira caçada de verdade. Os tutoriais ensinam tudo o que você precisa saber para se virar sozinho na Evergreen Hunting Reserve. Comece abaixo.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Você tem um código de varejo?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Se você comprou uma versão de varejo, {0}clique aqui{1} para ativar seu código de varejo.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Tutoriais</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Comece uma caçada de verdade se você já conhece o Hunter Resurgence ou se está ansioso demais para sair por aí.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Iniciar um novo jogo</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Downloads</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Se você ainda não baixou o launcher e o cliente do jogo, precisará fazer isso antes de começar a caçar.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Se você ainda não baixou o launcher do Hunter Resurgence, precisará fazer isso antes de começar a caçar. O jogo em si vem da sua própria biblioteca da Steam.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Ir para Downloads</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Ajustes</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Se você quiser alterar o avatar do seu jogador, pode fazer isso na página de configurações.</value></data>

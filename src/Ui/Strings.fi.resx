@@ -377,7 +377,7 @@
   <data name="Patch.LauncherText" xml:space="preserve"><value>Käynnistäjä täytyy päivittää. Päivitys ladataan automaattisesti. Kun käynnistäjä on päivitetty, se täytyy käynnistää uudelleen.</value></data>
   <data name="Patch.LauncherReady" xml:space="preserve"><value>Päivitys tehty. Käynnistäjä pitää käynnistää uudelleen.</value></data>
   <data name="Patch.SteamUpdateTitle" xml:space="preserve"><value>Pelipäivitys vaaditaan</value></data>
-  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam-kirjastosi pelille on saatavilla päivitys. Sinun täytyy päivittää se Steamissä ennen pelaamista. Käynnistäjä täytyy sulkea päivitystä varten.</value></data>
+  <data name="Patch.SteamUpdateText" xml:space="preserve"><value>Steam-kirjastosi pelille on saatavilla päivitys. Sinun täytyy päivittää se Steamissä ennen pelaamista. Launcher täytyy sulkea päivitystä varten.</value></data>
   <data name="Patch.SteamOnlyTitle" xml:space="preserve"><value>Steam vaaditaan</value></data>
   <data name="Patch.SteamOnlyText" xml:space="preserve"><value>Tästä lähtien peliä täytyy pelata Steam-alustan kautta!</value></data>
   <data name="Patch.GoToSteam" xml:space="preserve"><value>Siirry Steamiin</value></data>
@@ -397,7 +397,7 @@
   <data name="Patch.Finishing" xml:space="preserve"><value>Viimeistellään...</value></data>
   <data name="Patch.PatchError" xml:space="preserve"><value>Virhe!</value></data>
   <data name="Patch.Done" xml:space="preserve"><value>Voit nyt aloittaa pelin.</value></data>
-  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Ladataan peliä...</value></data>
+  <data name="Installer.DownloadingGame" xml:space="preserve"><value>Ladataan...</value></data>
   <data name="Installer.DownloadingUpdate" xml:space="preserve"><value>Ladataan päivitystä...</value></data>
   <data name="Installer.Verifying" xml:space="preserve"><value>Tarkistetaan</value></data>
   <data name="Installer.Installing" xml:space="preserve"><value>Asennetaan</value></data>
@@ -902,7 +902,7 @@
   <data name="Set.AvatarHeadHint" xml:space="preserve"><value>Kun kuvasi on valittuna, pelin käyttämä pää on merkitty tekstillä ”Pelissä”. Vaihda se valitsemalla luettelosta avatar ja valitse sitten kuvasi uudelleen.</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Tervetuloa Hunter Resurgenceen</value></data>
   <data name="Welcome.Congrats" xml:space="preserve"><value>Onneksi olkoon, {0}! Uusi Hunter Resurgence -tilisi on luotu!</value></data>
-  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo ladannut ja asentanut pelin käynnistäjän ja asiakasohjelman, voit aloittaa pelaamisen! Jos Hunter Resurgence on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Jos olet jo asentanut Hunter Resurgence -launcherin ja peli on Steam-kirjastossasi, voit aloittaa pelaamisen! Jos Hunter Resurgence on sinulle uusi, suosittelemme pelaamaan harjoitukset läpi ennen ensimmäistä oikeaa metsästystäsi. Harjoituksissa opit kaiken, mitä tarvitset pärjätäksesi itse Evergreenin metsästysalueella. Aloita alta.</value></data>
   <data name="Welcome.Retail" xml:space="preserve"><value>Onko sinulla pelipaketin koodi?</value></data>
   <data name="Welcome.RetailText" xml:space="preserve"><value>Jos olet ostanut pakettiversion, {0}napsauta tästä{1} aktivoidaksesi koodisi.</value></data>
   <data name="Welcome.Tutorials" xml:space="preserve"><value>Harjoitukset</value></data>
@@ -912,7 +912,7 @@
   <data name="Welcome.HuntingText" xml:space="preserve"><value>Aloita oikea metsästys, jos Hunter Resurgence on jo tuttu tai jos et vain malta odottaa pääsyä metsään.</value></data>
   <data name="Welcome.HuntingGo" xml:space="preserve"><value>Aloita uusi peli</value></data>
   <data name="Welcome.Downloads" xml:space="preserve"><value>Lataukset</value></data>
-  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jos et ole vielä ladannut pelin käynnistäjää ja asiakasohjelmaa, sinun täytyy tehdä se ennen kuin voit aloittaa metsästyksen.</value></data>
+  <data name="Welcome.DownloadsText" xml:space="preserve"><value>Jos et ole vielä ladannut Hunter Resurgence -launcheria, sinun täytyy tehdä se ennen kuin voit aloittaa metsästyksen. Itse peli tulee omasta Steam-kirjastostasi.</value></data>
   <data name="Welcome.DownloadsGo" xml:space="preserve"><value>Latauksiin</value></data>
   <data name="Welcome.Settings" xml:space="preserve"><value>Asetukset</value></data>
   <data name="Welcome.SettingsText" xml:space="preserve"><value>Jos haluat vaihtaa pelaajan avatarin, voit tehdä sen asetussivulla.</value></data>
@@ -1055,13 +1055,13 @@
   <data name="Prof.ImageBbcode" xml:space="preserve"><value>Kuvan BBCode</value></data>
   <data name="Browser.LoginProgress" xml:space="preserve"><value>Kirjaudutaan sisään...</value></data>
   <data name="Browser.LoginDone" xml:space="preserve"><value>Kirjautuminen valmis!</value></data>
-  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tämä sivu avautui, koska käynnistäjän täytyy kirjata sinut sisään.</value></data>
+  <data name="Browser.AutoLoginText" xml:space="preserve"><value>Tämä sivu avautui, koska launcherin täytyy kirjata sinut sisään.</value></data>
   <data name="Browser.Wait" xml:space="preserve"><value>Odota hetki...</value></data>
   <data name="Browser.CanClose" xml:space="preserve"><value>Voit nyt sulkea tämän ikkunan tai välilehden.</value></data>
   <data name="Browser.Delay" xml:space="preserve"><value>Tämä voi kestää muutaman sekunnin...</value></data>
   <data name="Browser.EmailProgress" xml:space="preserve"><value>Sähköpostia vahvistetaan...</value></data>
   <data name="Browser.EmailDone" xml:space="preserve"><value>Sähköpostin vahvistus valmis!</value></data>
-  <data name="Browser.ThankYou" xml:space="preserve"><value>Kiitos liittymisestä! Jatka käynnistäjässä aloittaaksesi pelaamisen!</value></data>
+  <data name="Browser.ThankYou" xml:space="preserve"><value>Kiitos liittymisestä! Jatka launcherissa aloittaaksesi pelaamisen!</value></data>
   <data name="Browser.Logout" xml:space="preserve"><value>Uloskirjautuminen valmis</value></data>
   <data name="Term.species.19" xml:space="preserve"><value>Vuorikauris</value></data>
   <data name="Term.species.28" xml:space="preserve"><value>Nokisorsa</value></data>
@@ -1246,7 +1246,7 @@
   <data name="DayHelp.Services.Title" xml:space="preserve"><value>Päivittäistehtävien palvelut</value></data>
   <data name="DayHelp.Resume.Nav" xml:space="preserve"><value>Jatka putkea</value></data>
   <data name="DayHelp.Resume.Title" xml:space="preserve"><value>Putken jatkaminen</value></data>
-  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Päivittäistehtävät ovat upouusi lisäys tehtäväjärjestelmään, ja ne löytyvät käynnistäjän tai verkkosivuston {0}Tehtävät-osiosta{1}.</value></data>
+  <data name="DayHelp.Intro.1" xml:space="preserve"><value>Päivittäistehtävät ovat upouusi lisäys tehtäväjärjestelmään, ja ne löytyvät launcherin tai verkkosivuston {0}Tehtävät-osiosta{1}.</value></data>
   <data name="DayHelp.Intro.2" xml:space="preserve"><value>Koska päivittäistehtävät on tarkoitettu suoritettaviksi yhdessä päivässä, ne ovat melko yksinkertaisia, eivätkä useimmat vaadi erityisiä aseita tai varusteita. Vaikeat päivittäistehtävät voivat toisinaan olla poikkeus, mutta älä lannistu! Voit halutessasi suorittaa päivittäiset myös moninpelissä.</value></data>
   <data name="DayHelp.Intro.Cap" xml:space="preserve"><value>Uusi päivittäistehtävien käyttöliittymä</value></data>
   <data name="DayHelp.How.Title" xml:space="preserve"><value>Miten se toimii?</value></data>
@@ -1311,7 +1311,7 @@
   <data name="DayHelp.Resume.6" xml:space="preserve"><value>Oston jälkeen voit käyttää palvelua suoraan päivittäistehtäväsivulla:</value></data>
   <data name="Download.Title" xml:space="preserve"><value>Näin pelaat Hunter Resurgencessa</value></data>
   <data name="Download.Need.Title" xml:space="preserve"><value>Mitä tarvitset</value></data>
-  <data name="Download.Need.Text" xml:space="preserve"><value>PC, jossa on Windows 10 tai 11, Steam ja oma kopiosi pelistä Steam-kirjastostasi asennettuna. Hunter Resurgence ei sisällä pelitiedostoja: sen käynnistin yhdistää kopiosi yhteisöpalvelimeen.</value></data>
+  <data name="Download.Need.Text" xml:space="preserve"><value>PC, jossa on Windows 10 tai 11, Steam ja oma kopiosi pelistä Steam-kirjastostasi asennettuna. Hunter Resurgence ei sisällä pelitiedostoja: sen launcher yhdistää kopiosi yhteisöpalvelimeen.</value></data>
   <data name="Download.Installed" xml:space="preserve"><value>Onko se jo asennettu? Käynnistä Hunter Resurgence Käynnistä-valikosta.</value></data>
   <data name="Download.Step1.Text" xml:space="preserve"><value>Lataa Hunter Resurgencen käynnistin ja suorita se. Se asentuu vain käyttäjällesi (ilman järjestelmänvalvojan kyselyä), lisää pikakuvakkeen ja päivittyy itse.</value></data>
   <data name="Download.Restore.Title" xml:space="preserve"><value>Pelasitko ennen? Palauta profiilisi</value></data>
