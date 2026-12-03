@@ -39,7 +39,7 @@
                 }
                 @if (Gms > 0)
                 {
-                    <button class="btn btn-primary" disabled="@(pending || wait > 0 || !EnoughGms)" @onclick="() => Pay(true)">@(EnoughGms || Mode.Live ? L["Store.BuyGms"] + " (" + Gms * count + " gm$)" + Left : L["Store.NotEnoughGms"])</button>
+                    <button class="btn btn-primary" disabled="@(pending || wait > 0 || !EnoughGms)" @onclick="() => Pay(true)">@(EnoughGms || Mode.Live ? (wait > 0 ? L["Store.BuyGms"] + Left : L["Store.BuyGms"] + " (" + Gms * count + " gm$)") : L["Store.NotEnoughGms"])</button>
                 }
             </div>
             @* an unread balance is not an empty one: the buttons stay on and the server checks the price *@
