@@ -25,13 +25,13 @@ public sealed partial class State
     }
 
     /// <summary>What the missions page shows under an objective that names a weapon (`named weapon`, `named weapon + class`, `named finish`; none for any other): one line per weapon name, `Name`, or `Name (Finish, Finish)`
-    /// when only some finishes of that name count; sorted.</summary>
+    /// when only some finishes of that name count; by the weapon's id (the page sorts them by the name it shows).</summary>
     string[] WeaponsOnPage(Rule r)
     {
         if (WeaponsOf(r) is not { } w || w.Basis is not (WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish))
             return [];
         var held = w.Ids.ToHashSet();
-        return [.. held.GroupBy(ItemName).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
+        return [.. held.GroupBy(ItemName).Select(g =>
             items.Where(o => Py.IsNum(o.Value["cat"]) && Py.L(o.Value["cat"]) == WeaponCategory && ItemName(o.Key) == g.Key).All(o => held.Contains(o.Key)) ? g.Key
                 : $"{g.Key} ({string.Join(", ", g.Select(i => ItemOf(i)?["variationname"] is { } v && Py.IsStr(v) ? (string)v! : "?").Order(StringComparer.Ordinal))})")];
     }

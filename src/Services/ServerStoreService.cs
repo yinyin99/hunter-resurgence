@@ -36,14 +36,14 @@ public sealed class ServerStoreService(HttpClient http, ServerCookie cookie, Ser
         return categories;
     }
 
-    /// <summary>A category key is a sub-category's: a top-level category opens its default (first) sub-category, so its key lists only that one's items.</summary>
+    /// <summary>A category key is a sub-category's: a top-level category opens its default (first) sub-category, so its key lists only that one's items. The items are A to Z by name before the page is cut.</summary>
     public async Task<Page<StoreItem>> ItemsAsync(string view, string search, int page)
     {
         var s = await LoadAsync();
         var own = await OwnAsync();
         var words = search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var hits = s.Items.Where(i => (view == "all" || (view == "sales" ? i.OnSale : i.Category == view))
-            && words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase) || i.Variant.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+            && words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase) || i.Variant.Contains(w, StringComparison.OrdinalIgnoreCase))).Alphabetical(i => i.Name).ThenAlphabetical(i => i.Variant).ToList();
         var pages = Math.Max(1, (hits.Count + PageSize - 1) / PageSize);
         var n = Math.Clamp(page, 1, pages);
         return new Page<StoreItem>([.. hits.Skip((n - 1) * PageSize).Take(PageSize).Select(i => Item(i, own))], n, pages);
