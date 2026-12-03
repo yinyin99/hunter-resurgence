@@ -22,9 +22,10 @@ public static class LauncherGuard
 
     public static bool MockOnly(string path) => Starts(path, MockData);
 
-    /// <summary>Where the launcher's sign-in returns to (<c>?next=</c> of its pages): a local path of the app, never another site and never a sign-in page itself; null otherwise (the start's own choice).</summary>
+    /// <summary>Where the launcher's sign-in returns to (<c>?next=</c> of its pages): a local path of the app (one leading "/", visible ASCII, no backslash), never another site and never a sign-in page itself; null otherwise (the start's own choice).</summary>
     public static string? Destination(string? next) =>
-        next is { Length: > 0 } && next[0] == '/' && (next.Length == 1 || next[1] is not ('/' or '\\')) && !Starts(next, ["splash", "signup"]) ? next : null;
+        // an allow-list: one leading "/" then visible ASCII only, so no control character (a browser drops a tab or a newline, "/<tab>/host" would become "//host") and no backslash (read as "/") anywhere
+        next is { Length: > 0 } && next[0] == '/' && (next.Length == 1 || next[1] != '/') && next.All(c => c is > ' ' and < (char)127 && c != '\\') && !Starts(next, ["splash", "signup"]) ? next : null;
 
     /// <summary><paramref name="path"/> with the sign-in's destination <paramref name="next"/> carried along, when it is one (<see cref="Destination"/>).</summary>
     public static string WithNext(string path, string? next) => Destination(next) is { } d ? path + "?next=" + Uri.EscapeDataString(d) : path;

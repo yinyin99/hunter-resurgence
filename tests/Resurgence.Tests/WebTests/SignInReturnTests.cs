@@ -53,8 +53,30 @@ public sealed class SignInReturnTests : UiContext
         Assert.Equal("/signup/start", LauncherGuard.WithNext("/signup/start", null));
     }
 
+    // what a browser sends for an address that leaves the app once its tab or newline is dropped: the query binding decodes it, and the start goes to its own default
+    [Theory]
+    [InlineData("%2F%09%2Fhost.test")]
+    [InlineData("%2F%0a%2Fhost.test")]
+    [InlineData("%2F%0d%0a%2Fhost.test")]
+    [InlineData("%2Fa%5Cb")]
+    [InlineData("%2F%5Chost.test")]
+    [InlineData("%2Fhelp%2F%00")]
+    [InlineData("%2Fhelp%20x")]
+    public void AnEncodedDestinationThatCouldLeaveTheAppLandsOnTheStartsDefault(string encoded)
+    {
+        Services.GetRequiredService<BunitNavigationManager>().NavigateTo("/signup/start?next=" + encoded);
+        var cut = Render<Start>();
+
+        cut.WaitForAssertion(() => Assert.Contains(Path(), new[] { "/launch-map/1", "/feed" }), Slow);
+    }
+
     [Theory]
     [InlineData("//elsewhere.test/x")]
+    [InlineData("/\t/host")]
+    [InlineData("/a\\b")]
+    [InlineData("/help/\u0000")]
+    [InlineData("/help x")]
+    [InlineData("/h\u00e9lp")]
     [InlineData("https://elsewhere.test/x")]
     [InlineData("/\\elsewhere.test")]
     [InlineData("/splash?next=/store")]
