@@ -3,6 +3,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Resurgence.Server;
 
@@ -91,19 +92,35 @@ public sealed class MissionTexts
 
     /// <summary>The text of <paramref name="key"/> in the language: the original's, else ours, else <paramref name="english"/>.</summary>
     public string Text(string? lang, string key, string english) =>
-        Code(lang) is { } code && (original.GetValueOrDefault(code)?.GetValueOrDefault(key) ?? ours.GetValueOrDefault(code)?.GetValueOrDefault(key)) is { Length: > 0 } text ? text : english;
+        Nearer(key, Code(lang) is { } code && (original.GetValueOrDefault(code)?.GetValueOrDefault(key) ?? ours.GetValueOrDefault(code)?.GetValueOrDefault(key)) is { Length: > 0 } text ? text : english);
 
-    bool Has(string code) => original.ContainsKey(code) || ours.ContainsKey(code);
+    // #1291: the Halloween 2026 event's objectives 17 and 26 of mission 1201 ask for a harvest from less than 3 m (10 ft); they ask less than 4 m (13 ft) instead. Their title says so in every
+    // language, whoever wrote it (the original's, ours, the recorded English one): the 3 and the 10 are the only numbers of it that are not a percentage. Delete with the event (ends 2026-12-15).
+    public static readonly (long Mission, long Objective)[] NearerObjectives = [(1201, 17), (1201, 26)];
+    static readonly Regex Metres = new(@"(?<!\d)3(?!\d)", RegexOptions.CultureInvariant), Feet = new(@"(?<!\d)10(?!\d)", RegexOptions.CultureInvariant);
+
+    /// <summary>The text of <paramref name="key"/> (`m1201.o17`) with its distance of 4 m (13 ft), when it is one of <see cref="NearerObjectives"/>; any other key's text as it is.</summary>
+    static string Nearer(string key, string text) =>
+        NearerObjectives.Any(n => key == $"m{n.Mission}.o{n.Objective}") ? Feet.Replace(Metres.Replace(text, "4"), "13") : text;
+
+    /// <summary>The English titles of <see cref="NearerObjectives"/> in the catalogue, in place: the rules read them (a title says "less than 4m" and the reader makes <c>distance: &lt;4 m</c> of it).</summary>
+    public static void FixTitles(JsonObject catalogue)
+    {
+        foreach (var (mission, objective) in NearerObjectives)
+            foreach (var o in (catalogue["missions"] as JsonArray ?? []).OfType<JsonObject>().Where(m => Py.IsNum(m["id"]) && Py.L(m["id"]) == mission)
+                         .SelectMany(m => (m["objectives"] as JsonArray ?? []).OfType<JsonObject>()).Where(o => Py.IsNum(o["id"]) && Py.L(o["id"]) == objective))
+                if (o["title"] is JsonValue v && v.TryGetValue<string>(out var title))
+                    o["title"] = Nearer($"m{mission}.o{objective}", title);
+    }
 
     /// <summary>The catalogue's missions and mission groups (their titles, descriptions and objectives) in the language, in place. The ids and everything else stay as they are.</summary>
-    public void Apply(JsonObject catalogue, string? lang)
+    public bool Apply(JsonObject catalogue, string? lang)
     {
-        if (Code(lang) is not { } code || !Has(code))
-            return;
+        var changed = false;
         void Set(JsonObject o, string field, string key)
         {
-            if (o[field] is JsonValue v && v.TryGetValue<string>(out var english) && Text(code, key, english) is var text && text != english)
-                o[field] = text;
+            if (o[field] is JsonValue v && v.TryGetValue<string>(out var english) && Text(lang, key, english) is var text && text != english)
+                (o[field], changed) = (text, true);
         }
         foreach (var m in (catalogue["missions"] as JsonArray ?? []).OfType<JsonObject>().Where(m => Py.IsNum(m["id"])))
         {
@@ -118,26 +135,20 @@ public sealed class MissionTexts
             Set(g, "title", $"g{Py.L(g["id"])}.title");
             Set(g, "desc", $"g{Py.L(g["id"])}.desc");
         }
+        return changed;
     }
 
-    /// <summary>A recorded catalogue reply in the language (kept for the next request of that language); the reply itself for English or a language without texts.</summary>
-    public byte[] Localize(byte[] reply, string? lang)
-    {
-        if (Code(lang) is not { } code || !Has(code))
-            return reply;
-        return localized.GetOrCreateValue(reply).GetOrAdd(code, _ =>
+    /// <summary>A recorded catalogue reply in the language (kept for the next request of that language); the reply itself when no text of it differs: English, or a language without texts.</summary>
+    public byte[] Localize(byte[] reply, string? lang) =>
+        localized.GetOrCreateValue(reply).GetOrAdd(Code(lang) ?? "", code =>
         {
             try
             {
-                if (JsonNode.Parse(reply) is not JsonObject catalogue)
-                    return reply;
-                Apply(catalogue, code);
-                return Py.DumpBytes(catalogue);
+                return JsonNode.Parse(reply) is JsonObject catalogue && Apply(catalogue, code) ? Py.DumpBytes(catalogue) : reply;
             }
             catch (System.Text.Json.JsonException)
             {
                 return reply;  // not a plain JSON reply (a callback around it): left as it is
             }
         });
-    }
 }

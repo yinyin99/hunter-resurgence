@@ -1224,16 +1224,18 @@
   <data name="Help.Tabs.Guides" xml:space="preserve"><value>Guider och handledningar</value></data>
   <data name="Help.Tabs.Video" xml:space="preserve"><value>Videoguider</value></data>
   <data name="Help.Tabs.Community" xml:space="preserve"><value>Lokala communitysajter</value></data>
-  <data name="Help.Support.Intro" xml:space="preserve"><value>Det finns flera supportkanaler. Mycket information om hur man spelar och felsöker finns på vår wiki, som underhålls av communityn.</value></data>
-  <data name="Help.Support.Ticket" xml:space="preserve"><value>Om du inte hittar svar på dina frågor i wikin kan du skapa ett ärende i vårt supportsystem, så försöker vi hjälpa dig så snabbt vi kan!</value></data>
-  <data name="Help.Support.LinkSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="Help.Support.Intro" xml:space="preserve"><value>Community-servern drivs av frivilliga. Det finns ingen officiell support och inget ärendesystem: spelare och de som driver servern svarar när de kan.</value></data>
+  <data name="Help.Support.Where.Title" xml:space="preserve"><value>Var du får hjälp</value></data>
+  <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: fråga i #🆘-help, eller rapportera ett fel med ett inlägg i forumet #bug-reports.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Öppna {0} i startprogrammet och sedan {1}. Det skapar en zip med spelets loggar och inställningar och några uppgifter om din dator. Lösenord och token tas bort ur loggarna; en kraschdump, om Windows gjorde en, läggs till som den är. Du ser först listan och sparar sedan zip-filen i Hämtade filer eller skickar den till community-servern, som ger dig en referens att uppge.</value></data>
+  <data name="Help.Support.Github" xml:space="preserve"><value>{0}: du kan också anmäla ett fel eller en idé i projektets ärendehanterare. Det är ingen supportdisk.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Frågor om din säkerhetskopia eller ditt konto? Fråga på Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
-  <data name="Help.Support.Wiki" xml:space="preserve"><value>{0} (finns även på {1}, {2} och {3})</value></data>
+  <data name="Help.Support.Wiki" xml:space="preserve"><value>Communityns wiki, delvis föråldrad: {0}</value></data>
+  <data name="Help.Support.WikiAlso" xml:space="preserve"><value>finns även på {0}</value></data>
   <data name="Help.Lang.German" xml:space="preserve"><value>tyska</value></data>
   <data name="Help.Lang.French" xml:space="preserve"><value>franska</value></data>
   <data name="Help.Lang.Spanish" xml:space="preserve"><value>spanska</value></data>
-  <data name="Help.Support.Connections" xml:space="preserve"><value>Information om anslutningar i flerspelarläge</value></data>
   <data name="Help.Support.NewTo" xml:space="preserve"><value>Ny i Hunter Resurgence?</value></data>
   <data name="Help.Support.Videos" xml:space="preserve"><value>Kolla in några videoguider &gt;</value></data>
   <data name="Help.Guides.Title" xml:space="preserve"><value>Communityresurser och guider</value></data>
@@ -1715,6 +1717,14 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Help.Faq.Steam.Title" xml:space="preserve"><value>Jag hittar inte spelet på Steam</value></data>
   <data name="Help.Faq.Steam.Text" xml:space="preserve"><value>Öppna Konto → Licenser och aktivering av produktnycklar i Steam och leta efter spelet där. Finns det där, använd knappen ”Installera med Steam” i startprogrammet eller ditt Steam-bibliotek. Finns det inte där, kan Steam inte längre ge dig det.</value></data>
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Öppna dina Steam-licenser</value></data>
+  <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows säger ”Windows skyddade din dator” när jag installerar startprogrammet</value></data>
+  <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Jag har spelat förut: hur får jag tillbaka min gamla profil?</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Logga in med det Steam-konto du spelar med. Välj ”{0}” vid första inloggningen; senare öppnar du {2}, sedan {1}, och väljer ”{3}”. Skriv in ditt gamla jägarnamn och sök efter det. Ett anspråk ger tillbaka föremål, färdigheter, prestationer, troféer, stugor, utrustning, uppdrag och statistik, men inte din plånbok. Ett anspråk per konto.</value></data>
+  <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spelare med över 500 HunterScore hittas oftast. En profil under 500 finns sannolikt inte i arkivet, och då börjar du som ny jägare. Har du fortfarande en backup-zip gjord med säkerhetskopieringsverktyget, ladda upp den på samma ställe: en operatör kontrollerar den för hand.</value></data>
+  <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Bilderna förblir tomma, eller spelet får ingen anslutning</value></data>
+  <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Hos vissa internetleverantörer kommer serverns större svar inte fram: startprogrammet visar tomma rutor med text i stället för bilder, eller spelet fastnar på en svart skärm. Starta om startprogrammet först. Hjälper inte det har ett VPN som Cloudflare WARP hjälpt spelare. Berätta sedan på Discord vilket land och vilken leverantör du har, så att vi kan undersöka det.</value></data>
+  <data name="Help.Faq.Logs.Title" xml:space="preserve"><value>Var finns loggarna?</value></data>
+  <data name="Help.Faq.Logs.Text" xml:space="preserve"><value>Startprogrammets logg är %APPDATA%\hunter-resurgence\launcher.log (klistra in den i adressfältet i Utforskaren; den äldre delen är launcher.1.log). Spelets loggar finns i spelets mapp: öppna {1} och sedan {0}. Båda ingår i problemrapporten.</value></data>
   <data name="Referral.Title" xml:space="preserve"><value>Rekrytera vänner</value></data>
   <data name="Referral.Code" xml:space="preserve"><value>Din hänvisningskod</value></data>
   <data name="Referral.Copy" xml:space="preserve"><value>Kopiera</value></data>
