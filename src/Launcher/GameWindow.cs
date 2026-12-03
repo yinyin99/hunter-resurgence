@@ -21,7 +21,26 @@ public sealed class GameWindow(RunningGame game, Func<bool> enabled, Func<Window
     /// <summary>The close question is open: it keeps the window minimized when answered No, and holds the move to minimized of a start, and the restore of a game that closes meanwhile, until its answer.</summary>
     public bool Asking { get; set; }
 
-    bool running, minimizedByUs, restorePending;
+    bool running, minimizedByUs, restorePending, drawingLost;
+    int rebuilds;
+
+    /// <summary>How long the display and the window have to be quiet before the page control is built again (<see cref="NeedsRedraw"/>): a game ending changes the display mode a moment after its window has gone.</summary>
+    public static readonly TimeSpan RedrawQuiet = TimeSpan.FromSeconds(2);
+
+    /// <summary>The most page rebuilds after one game start: a driver that keeps failing must not make the page flash for ever.</summary>
+    const int MaxRebuilds = 2;
+
+    /// <summary>#1325: WebView2's control rebuilds its Direct3D devices on a display change, and cannot while the window is minimized (a game starting or ending switches the display mode then, #1279): the page stays black once the window is back.</summary>
+    public void DisplayChanged() { if (get() == WindowState.Minimized) drawingLost = true; }
+
+    /// <summary>The control reported that its rebuild after a display change failed (<see cref="LauncherLog.FromDisplayChange"/>).</summary>
+    public void DrawingLost() => drawingLost = true;
+
+    /// <summary>The page control has to be built again: its drawing was lost, no game runs (a rebuild tears the browser down for a moment, which a running game does not need), the window is shown and no question is open.</summary>
+    public bool NeedsRedraw => drawingLost && rebuilds < MaxRebuilds && !game.Running && !Asking && get() != WindowState.Minimized;
+
+    /// <summary>The page control was built again.</summary>
+    public void Redrawn() { drawingLost = false; rebuilds++; }
 
     /// <summary>The window's state changed (<c>StateChanged</c>).</summary>
     public void Changed() { if (get() is var now && now != WindowState.Minimized) Maximized = now == WindowState.Maximized; }
@@ -35,6 +54,7 @@ public sealed class GameWindow(RunningGame game, Func<bool> enabled, Func<Window
         running = game.Running;
         if (running)
         {
+            rebuilds = 0;
             // a start: once. A player who restores the window by hand keeps it until the game closes. The close question can be open already (it opens for the running process, a moment before the start is reported):
             // the move waits for its answer (No minimizes), but the exit stays ours
             if (!(minimizedByUs = enabled())) return;

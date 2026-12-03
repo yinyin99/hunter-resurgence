@@ -108,7 +108,7 @@ public sealed class LauncherLog(string path) : ILoggerProvider
             if (FromDisplayChange(e.Exception))
             {
                 e.Handled = true;
-                Write(LogLevel.Warning, "WebView2 could not rebuild its drawing after a display change, the page may stay blank until the next one", e.Exception);
+                Write(LogLevel.Warning, "WebView2 could not rebuild its drawing after a display change, the page is built again when the game has ended", e.Exception);
             }
             else Write(LogLevel.Error, "Unhandled exception on the UI thread", e.Exception);
         };
