@@ -16,7 +16,7 @@
         <section class="group">
             <h3>@(g.First().CategoryName is { Length: > 0 } title ? title : L["Inv.Other"].Value)</h3>
             <div class="grid">
-                @foreach (var i in g)
+                @foreach (var i in g.Alphabetical(x => x.Name).ThenAlphabetical(x => x.Variant))
                 {
                     <article class="card">
                         <AssetSlot Name="@Mode.ItemSlot(i.Id)" Width="150" Height="110" Class="pic" />

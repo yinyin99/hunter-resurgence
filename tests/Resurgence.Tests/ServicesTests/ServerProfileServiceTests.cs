@@ -282,12 +282,12 @@ public class ServerProfileServiceTests
         """;
 
     [Fact]
-    public async Task RankBarsOfAKindAreTheRowsByNameWithTheWholeCountAndTheBarFullAtTheCap()
+    public async Task RankBarsOfAKindAreTheRowsWithTheWholeCountAndTheBarFullAtTheCap()
     {
         var fake = new Fake(_ => Json(HttpStatusCode.OK, Ranks));
         var bars = await Make(fake).RanksAsync("fox", "animals");
         Assert.Equal("/hunters/fox/ranks", Assert.Single(fake.Seen).RequestUri!.AbsolutePath);
-        Assert.Equal([("Alpine Ibex", 25L, 25, 1000, 2L), ("Red Fox", 1500L, 1000, 1000, 1L)], bars.Select(b => (b.Name, b.Level, b.Done, b.Total, b.Id)));  // the number is the whole count, the bar fills at the cap; the id of the rank's picture
+        Assert.Equal([("Red Fox", 1500L, 1000, 1000, 1L), ("Alpine Ibex", 25L, 25, 1000, 2L)], bars.Select(b => (b.Name, b.Level, b.Done, b.Total, b.Id)));  // the server's order (the tab sorts); the number is the whole count, the bar fills at the cap; the id of the rank's picture
     }
 
     [Fact]

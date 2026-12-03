@@ -67,7 +67,7 @@ else { <CompetitionTable Rows="rows" OnJoin="Join" /> }
         else
         {
             // the filter is in alphabetical order of the names shown
-            species = (await Service.SpeciesAsync()).OrderBy(Chip, StringComparer.CurrentCulture).ToList();
+            species = [.. (await Service.SpeciesAsync()).Alphabetical(Chip)];
             rows = await Service.UpcomingAsync(Species);
         }
         loaded = true;

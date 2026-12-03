@@ -5,7 +5,7 @@
 @if (sub == "")
 {
     <div class="cards">
-        @foreach (var s in skills)
+        @foreach (var s in skills.Alphabetical(x => L.Term(x.Name)))
         {
             <section class="card panel">
                 <h4>@L.Term(s.Name)</h4>
@@ -21,7 +21,7 @@ else
     {
         <h4 class="group">@L.Term(g.Key ?? "")</h4>
         <div class="weapons">
-            @foreach (var s in g)
+            @foreach (var s in g.Alphabetical(x => x.Name).ThenAlphabetical(x => x.Variation ?? ""))
             {
                 <div class="weapon">
                     <div class="name">@s.Name</div>

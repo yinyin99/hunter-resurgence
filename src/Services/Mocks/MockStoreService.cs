@@ -111,7 +111,7 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
         var words = search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var inView = Categories.FirstOrDefault(c => c.Key == view)?.Children.Select(c => c.Key).Append(view).ToArray() ?? [view];
         var hits = Items.Select(Live).Where(i => (view == "all" || (view == "sales" ? i.OnSale : inView.Contains(i.Category)))
-            && words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase) || i.Variant.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+            && words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase) || i.Variant.Contains(w, StringComparison.OrdinalIgnoreCase))).Alphabetical(i => i.Name).ThenAlphabetical(i => i.Variant).ToList();
         var pages = Math.Max(1, (hits.Count + PageSize - 1) / PageSize);
         var n = Math.Clamp(page, 1, pages);
         return Task.FromResult(new Page<StoreItem>(hits.Skip((n - 1) * PageSize).Take(PageSize).ToList(), n, pages));

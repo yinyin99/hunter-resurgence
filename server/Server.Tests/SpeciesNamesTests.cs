@@ -23,13 +23,13 @@ public class SpeciesNamesTests : StateTestBase
     }
 
     [Fact]
-    public void TheStatisticsListTheTypicalRowBeforeTheNonTypicalOneNextToIt()
+    public void TheStatisticsNameTheNonTypicalRowNextToItsTypicalOne()
     {
         state.CreateAccount(Hunter, "nontypical");
         using (var con = state.Store.Open(Hunter))
             PlayerRows.SetStatistics(con, O("""{"collectables": {}, "animal": {"56": {"kills": 1}, "101": {"kills": 2}, "0": {"kills": 1}, "1": {"kills": 3}}, "weapon": {}}"""), 0, 0, null, null);
-        var names = state.StatisticsPage(Hunter)["animals"]!.AsArray().Select(a => (string)a!["name"]!);
-        Assert.Equal(["Test Deer (Typical)", "Test Deer (Non-Typical)", "Test Dog", "Test Wolf"], names);
+        var names = state.StatisticsPage(Hunter)["animals"]!.AsArray().Select(a => (string)a!["name"]!).Order(StringComparer.Ordinal);  // the page sorts the rows
+        Assert.Equal(["Test Deer (Non-Typical)", "Test Deer (Typical)", "Test Dog", "Test Wolf"], names);
     }
 
     [Fact]

@@ -347,27 +347,26 @@ public sealed partial class State
         static int Count(double d) => (int)Math.Clamp(d, 0, int.MaxValue);  // and a counter any size: the website holds ints
         static JsonNode? Key(string id) => long.TryParse(id, out var n) ? JsonValue.Create(n) : null;  // the catalogues are keyed by number
         string Weapon(string id) => Py.Str(Lookup(items, Key(id))?["name"] ?? id);
-        var weapons = new List<(string Name, JsonObject Row)>();
+        var weapons = new List<JsonNode?>();
         foreach (var (w, ammo) in total["data"]!["weapon"] as JsonObject ?? [])
             foreach (var (a, c) in ammo as JsonObject ?? [])
             {
                 double hits = N(c, "hits"), shots = hits + N(c, "misses"), mm = N(c, "distance");
-                weapons.Add((Weapon(w), new JsonObject
+                weapons.Add(new JsonObject
                 {
                     ["weapon"] = Weapon(w), ["weaponId"] = Key(w), ["ammo"] = Weapon(a), ["ammoId"] = Key(a), ["shots"] = Count(shots), ["accuracy"] = shots > 0 ? Math.Round(hits / shots * 100, 1) : 0,
                     ["kills"] = Count(N(c, "kills")), ["killsPerHit"] = hits > 0 ? Math.Round(N(c, "kills") / hits * 100, 1) : 0, ["longest"] = mm > 0 ? mm / 1000 : null,
-                }));
+                });
             }
-        var animals = new List<(string Name, JsonObject Row)>();
+        var animals = new List<JsonNode?>();
         foreach (var (sp, c) in total["data"]!["animal"] as JsonObject ?? [])
         {
             var name = Key(sp) is { } id ? BoardName(id) : sp;
-            animals.Add((name, new JsonObject { ["name"] = name, ["spotted"] = Count(N(c, "spots")), ["tracked"] = Count(N(c, "tracks")), ["harvested"] = Count(N(c, "kills")) }));
+            animals.Add(new JsonObject { ["name"] = name, ["spotted"] = Count(N(c, "spots")), ["tracked"] = Count(N(c, "tracks")), ["harvested"] = Count(N(c, "kills")) });
         }
         return new JsonObject
         {
-            ["weapons"] = new JsonArray([.. weapons.OrderBy(w => w.Name, StringComparer.Ordinal).Select(w => (JsonNode?)w.Row)]),
-            ["animals"] = new JsonArray([.. animals.OrderBy(a => a.Name.Split(" (")[0], StringComparer.Ordinal).ThenBy(a => a.Name.EndsWith("(Non-Typical)", StringComparison.Ordinal)).Select(a => (JsonNode?)a.Row)]),
+            ["weapons"] = new JsonArray([.. weapons]), ["animals"] = new JsonArray([.. animals]),
             ["collectables"] = new JsonArray(), ["distanceKm"] = N(total, "distance") / 1000, ["huntSeconds"] = Count(N(total, "duration")),
         };
     }

@@ -56,11 +56,11 @@ public sealed class HuntingStatisticsTests : UiContext
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
             var english = Render<StatisticsTab>(p => p.Add(t => t.Handle, "h").Add(t => t.Sub, "lifetime"));
-            Assert.Equal(["Mule Deer (Typical)", "Mule Deer (Non-Typical)"], english.FindAll("table.tbl-c td:first-child").Select(e => e.TextContent));
+            Assert.Equal(["Mule Deer (Non-Typical)", "Mule Deer (Typical)"], english.FindAll("table.tbl-c td:first-child").Select(e => e.TextContent));  // A to Z by the name shown
 
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
             var german = Render<StatisticsTab>(p => p.Add(t => t.Handle, "h").Add(t => t.Sub, "lifetime"));
-            Assert.Equal(["Maultierhirsch (typisch)", "Maultierhirsch (atypisch)"], german.FindAll("table.tbl-c td:first-child").Select(e => e.TextContent));
+            Assert.Equal(["Maultierhirsch (atypisch)", "Maultierhirsch (typisch)"], german.FindAll("table.tbl-c td:first-child").Select(e => e.TextContent));
         }
         finally { CultureInfo.CurrentUICulture = ui; }
     }
