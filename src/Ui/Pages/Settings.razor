@@ -16,7 +16,7 @@
                 {
                     @if (key is "avatar" or "bans")
                     {
-                        <li class="@(key == (onBans ? "bans" : "avatar") ? "on" : null)"><a href="@(key == "bans" ? "/settings/bans" : "/settings")">@L[label]</a></li>
+                        <li class="@(key == (onBans ? "bans" : "avatar") ? "on" : null)"><a href="@(key == "bans" ? "/settings/bans" : "/settings")" data-keep-scroll>@L[label]</a></li>
                     }
                     else
                     {
