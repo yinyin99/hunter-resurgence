@@ -1504,6 +1504,8 @@ public sealed partial class State
             me["rank"] = Store.Rank(account, LocalAccount);  // the rank among this server's players, never a backup's
             OwnedResumeCards(con, me);
         }
+        if (LaunchLanguageOf(account) is { } launched)
+            me["locale"] = launched;  // the in-game pages (Me/me) take the profile's language over the game's own: it is the game's (#1320)
         return RestoredReads.FillMissing(me, recorded);
     }
 
@@ -1745,6 +1747,8 @@ public sealed partial class State
             if (me is not null)
             {
                 RestoredReads.Connect(con, reply, me, Store.SteamId64(account));
+                if (LaunchLanguageOf(account) is { } started && reply["account_info"] is JsonObject info)
+                    info["locale"] = started;  // the game's language, not the profile's: the in-game pages take the profile's over it (#1320)
                 if (Online && reply["network"] is JsonObject network)
                     network["ip"] = null;  // single player sends none
             }

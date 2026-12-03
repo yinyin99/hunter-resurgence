@@ -692,20 +692,14 @@ public sealed partial class State
                 Activate(con, next.Id, at);
     }
 
-    /// <summary>The language of each account's latest launch (`POST /auth/launch`'s `lang`, <see cref="NoteLanguage"/>), as <see cref="MissionTexts.Code"/> reads it; English has no entry.</summary>
-    // ponytail: in memory, a restart forgets it (the toasts are English until the next launch, and an admin command run in its own process has none); a column of the hunt if that matters
+    /// <summary>The game's language of each account's latest launch (`POST /auth/launch`'s `lang`, <see cref="NoteLanguage"/>), a code of <see cref="GameTokens.GameLanguages"/>: what the game started in.</summary>
+    // ponytail: in memory, a restart forgets it (the game's pages and toasts fall back to the profile's language and English until the next launch, and an admin command run in its own process has none); a column of the hunt if that matters
     readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> launchLanguage = new();
 
-    /// <summary>The game's language of a launch (#1320): the toasts of the hunt that follows, and of the account's later ones until the next launch, speak it.</summary>
-    public void NoteLanguage(long account, string? lang)
-    {
-        if (MissionTexts.Code(lang) is { } code)
-            launchLanguage[account] = code;
-        else
-            launchLanguage.TryRemove(account, out _);
-    }
+    /// <summary>The game's language of a launch (#1320), as the launch URL carries it (en_US when missing or unknown): what the game starts in. The toasts and the game's pages (Me/me and the connect's `locale`, which the in-game pages take over the game's own language) speak it until the next launch.</summary>
+    public void NoteLanguage(long account, string? lang) => launchLanguage[account] = lang is not null && GameTokens.GameLanguages.Contains(lang) ? lang : "en_US";
 
-    /// <summary>The language of the account's latest launch (a code of <see cref="MissionTexts.Languages"/>); null: English, or none noted.</summary>
+    /// <summary>The game's language of the account's latest launch; null: none noted since the server started.</summary>
     public string? LaunchLanguageOf(long account) => launchLanguage.GetValueOrDefault(account);
 
     string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
