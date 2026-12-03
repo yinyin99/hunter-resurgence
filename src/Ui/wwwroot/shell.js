@@ -10,8 +10,8 @@ export function gameRunning(on) {
 
 // #1289: a tab or pill link, or a season select, marked [data-keep-scroll] keeps the scroll position of the navigation it starts.
 // Blazor's router scrolls to the top (window.scrollTo(0, 0)) after the render of every navigation to another path. The click or change saves scrollY
-// and the path it leads to (a link's own; a select does not know it, so the first navigation after it names it); that navigation's reset then goes to
-// the saved position, and while its page loads taller (data arriving after the first render) the position is put back. The claim has no timer: it ends
+// and the path it leads to (a link's own; a select does not know it: the first navigation after it, within the same first path segment, names it); that
+// navigation's reset then goes to the saved position, and while its page loads taller (data arriving after the first render) the position is put back. The claim has no timer: it ends
 // when the history gets another path (any other navigation, or a redirect), on back/forward and on the wheel, a key, a touch or a press, so a link to
 // another page and the store's own reset to the top work as before.
 let keep = null, to = '';
@@ -22,7 +22,8 @@ for (const m of ['pushState', 'replaceState']) {
     history[m] = (...args) => {
         if (keep != null && args[2] != null) {
             const path = new URL(args[2], location.href).pathname;
-            if (path !== (to ||= path)) keep = null;
+            if (to ? path !== to : path.split('/')[1] !== location.pathname.split('/')[1]) keep = null;
+            else to ||= path;
         }
         return set(...args);
     };
@@ -31,8 +32,9 @@ new ResizeObserver(() => { if (keep != null && window.scrollY < keep) scrollTo(0
 const drop = () => { keep = null; };
 addEventListener('popstate', drop);
 for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) document.addEventListener(type, drop, { capture: true, passive: true });
+// a link claims on its click, a select when its value changes (opening it or picking the same value navigates nowhere); anything else drops the claim
 const claim = (e) => {
-    const el = e.target.closest?.('[data-keep-scroll]');
+    const el = e.target.closest?.(e.type === 'click' ? 'a[data-keep-scroll]' : 'select[data-keep-scroll]');
     keep = el ? window.scrollY : null;
     to = el?.pathname ?? '';
 };
