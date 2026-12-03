@@ -22,8 +22,7 @@ public static class DbBackup
             var name = Path.GetFileNameWithoutExtension(db);
             var copy = Path.Combine(folder, $"{name}-{day}.db");
             var part = copy + ".part";
-            File.Delete(part);  // what a killed run left, with the journal SQLite keeps beside it while it writes
-            File.Delete(part + "-journal");
+            foreach (var stale in Directory.GetFiles(folder, name + "-????????.db.part*")) File.Delete(stale);  // what a killed run of any day left: the copy and the journal SQLite keeps beside it
             using (var con = new SqliteConnection($"Data Source={db};Mode=ReadOnly;Pooling=False"))
             {
                 con.Open();

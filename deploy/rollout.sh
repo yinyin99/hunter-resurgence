@@ -6,7 +6,8 @@ set -u
 bound=300 # seconds the server may take from its start to answering, start_period in compose.yml (ci checks they match): 80 to 100 s on the live data, more on the first start after a schema change
 sha=${1:-}
 natpt=${2:-$sha}
-case $sha$natpt in ''|*[!0-9a-f]*) echo "usage: rollout.sh <commit sha> [<natpt commit sha>]" >&2; exit 2;; esac
+case $sha in '') echo "usage: rollout.sh <commit sha> [<natpt commit sha>]" >&2; exit 2;; esac
+case $sha$natpt in *[!0-9a-f]*) echo "usage: rollout.sh <commit sha> [<natpt commit sha>]" >&2; exit 2;; esac
 domain=$(sed -n 's/^SITE_DOMAIN=//p' .env)
 [ -n "$domain" ] || { echo "SITE_DOMAIN is not set in .env" >&2; exit 2; }
 prev=$(grep -E '^(WEB|SERVER|NATPT)_TAG=' .env)

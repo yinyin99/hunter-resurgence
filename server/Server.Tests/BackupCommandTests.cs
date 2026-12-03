@@ -51,8 +51,9 @@ public class BackupCommandTests : IDisposable
         File.WriteAllText(Path.Combine(bak, $"state-{Today}.db"), "old");
         File.WriteAllText(Path.Combine(bak, $"state-{Today}.db.part"), "half");
         File.WriteAllText(Path.Combine(bak, $"state-{Today}.db.part-journal"), "journal");
+        File.WriteAllText(Path.Combine(bak, "state-20200101.db.part"), "half of another day");
         DbBackup.Run(data, bak, 7);
-        Assert.Equal([$"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName));
+        Assert.Equal([$"state-{Today}.db"], Directory.GetFiles(bak).Select(Path.GetFileName));  // no .part of any day stays
         Assert.True(new Store(Path.Combine(bak, $"state-{Today}.db")).AccountExists(1));
     }
 
