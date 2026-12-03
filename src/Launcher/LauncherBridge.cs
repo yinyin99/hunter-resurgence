@@ -570,9 +570,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             return null;
         }
         log?.LogWarning("The direct start could not connect, starting the game again with the old connection setup");
+        // the replacement is another process with its own patches: the join's flag is cleared before it starts and set again only once it is known to have them, so a report that is lost leaves it false
+        LodgePatchesChanged?.Invoke(failed.Url, false);
         var kit = Launch(g, failed.Url, failed.Param, failed.Mode == "steam", null, "the direct start could not connect", null, out _);
-        // the replacement is another process with its own patches: the join's report is made again for it
-        LodgePatchesChanged?.Invoke(failed.Url, lodges);
+        if (lodges) LodgePatchesChanged?.Invoke(failed.Url, true);
         if (kit is null) return null;
         if (borderless) _ = Task.Run(() => KeepBorderless(kit.Game));
         startNote = "Launch.DirectRetry";

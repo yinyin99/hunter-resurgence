@@ -197,14 +197,15 @@ public class ServerServersServiceTests
         var service = Make(fake, bridge);
         Assert.True((await service.JoinAsync(4000000002, 101, null, 4)).Ok);
         var url = $"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b";
-        // the player kit's replacement refused a patch: the same join is reported again, now false
+        // the player kit's replacement: cleared before it starts, set again when it has every patch; the reports go out in that order
         bridge.Retry(url, false);
-        await Task.Delay(200);
-        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0"], Posted(fake));
+        bridge.Retry(url, true);
+        await Task.Delay(300);
+        Assert.Equal([$"session={Session}&ok=1", $"session={Session}&ok=0", $"session={Session}&ok=1"], Posted(fake));
         // a start for another session (a hunt of his own, another join) is not this join's
         bridge.Retry($"game://play.test/{new string('b', 40)}/lang/en_US/access_token/a/refresh_token/b", true);
         await Task.Delay(100);
-        Assert.Equal(2, Posted(fake).Length);
+        Assert.Equal(3, Posted(fake).Length);
     }
 
     [Theory]

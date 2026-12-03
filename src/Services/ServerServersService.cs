@@ -173,8 +173,12 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
     /// <summary>The game of the last join was started again (another process): its patches decide again.</summary>
     void OnLodgePatches(string url, bool ok)
     {
-        if (joinSession is { } session && SessionOf(url) == session) _ = ReportLodgePatchesAsync(session, ok);
+        if (joinSession is not { } session || SessionOf(url) != session) return;
+        // one after the other, in the order the launcher made them: the clearing before a replacement starts must not land after its own report
+        lock (reports) reports = reports.ContinueWith(_ => ReportLodgePatchesAsync(session, ok), TaskScheduler.Default).Unwrap();
     }
+
+    Task reports = Task.CompletedTask;
 
     /// <summary>Tells the server whether the game started for the join of <paramref name="session"/> has every lodge patch; a failure only leaves the door page without the tabs.</summary>
     async Task ReportLodgePatchesAsync(string session, bool ok)
