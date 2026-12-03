@@ -10,7 +10,9 @@ public static class DbBackup
     internal static readonly string[] Databases = ["state.db"];
 
     // A consistent copy of each of Databases (VACUUM INTO, not a file copy: ADR 0001) as <name>-<yyyyMMdd>.db in
-    // <folder>; only the newest <keep> copies of each database stay. Safe while the server runs.
+    // <folder>; only the newest <keep> copies of each database stay. Safe while the server runs, and safe to kill (a container
+    // stop): the copy is made as <copy>.part and renamed over the finished one, so a day's copy is the whole old one or the whole
+    // new one, never half (#1308).
     public static void Run(string dataDir, string folder, int keep)
     {
         Directory.CreateDirectory(folder);
@@ -19,15 +21,17 @@ public static class DbBackup
         {
             var name = Path.GetFileNameWithoutExtension(db);
             var copy = Path.Combine(folder, $"{name}-{day}.db");
-            File.Delete(copy);
+            var part = copy + ".part";
+            foreach (var stale in Directory.GetFiles(folder, name + "-????????.db.part*")) File.Delete(stale);  // what a killed run of any day left: the copy and the journal SQLite keeps beside it
             using (var con = new SqliteConnection($"Data Source={db};Mode=ReadOnly;Pooling=False"))
             {
                 con.Open();
                 using var cmd = con.CreateCommand();
                 cmd.CommandText = "VACUUM INTO $to";
-                cmd.Parameters.AddWithValue("$to", copy);
+                cmd.Parameters.AddWithValue("$to", part);
                 cmd.ExecuteNonQuery();
             }
+            File.Move(part, copy, overwrite: true);
             foreach (var old in Directory.GetFiles(folder, name + "-????????.db").OrderDescending().Skip(keep)) File.Delete(old);
             Console.WriteLine($"backup: {copy}");
         }
