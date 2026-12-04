@@ -143,6 +143,23 @@ public sealed class GameExitTests : UiContext
         Assert.DoesNotContain("send report exitcode", log.Seen);
     }
 
+    // #1325: the page is built again with the dialog open and shows it again: the report that went out by itself is not sent a second time
+    [Fact]
+    public void AnExitDialogShownAgainDoesNotSendTheReportAgain()
+    {
+        var bridge = Use("exit:crash");
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameStarted(bridge);
+        SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(10));
+        bridge.ReportConsent = "auto";
+        Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("kit"))).WaitForAssertion(() => Assert.Contains("send report exitcode", log.Seen));
+        log.Seen.Clear();
+        modal.Reshow();
+        var again = Render<GameExitDialog>(p => p.Add(x => x.Exit, Late("kit")));
+        Assert.Empty(again.FindAll("#exit-sent"));
+        Assert.DoesNotContain("send report exitcode", log.Seen);
+    }
+
     // a tutorial is watched like a hunt for its failures: its exit dialogs open and a direct start's failure mark is set and cleared (a normal exit stays silent: below)
     [Theory]
     [InlineData("tutorials")]

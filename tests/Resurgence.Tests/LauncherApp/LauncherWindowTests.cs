@@ -233,4 +233,60 @@ public class LauncherWindowTests
     [InlineData(WindowState.Maximized, false, WindowState.Maximized)]
     public void TheWindowGoesBackToTheStateItHadBeforeTheStart(WindowState now, bool wasMaximized, WindowState expected) =>
         Assert.Equal(expected, GameWindow.Back(now, wasMaximized));
+
+    // #1325: the display mode changes when the game starts and ends, with the window minimized: the page control cannot rebuild its drawing then and is black once the window is back
+    [Fact]
+    public void ADisplayChangeWhileTheGameMinimizedTheWindowBuildsThePageAgainAfterTheGame()
+    {
+        var f = new Fake();
+        var start = f.Game.Started();
+        f.Window.DisplayChanged();
+        Assert.False(f.Window.NeedsRedraw); // the game runs: the browser is left alone
+        f.Game.Ended(start);
+        Assert.Equal(WindowState.Normal, f.State);
+        Assert.True(f.Window.NeedsRedraw);
+        f.Window.Redrawn();
+        Assert.False(f.Window.NeedsRedraw);
+    }
+
+    [Fact]
+    public void ADisplayChangeOfAShownWindowNeedsNoRebuildUnlessTheControlSaidItFailed()
+    {
+        var f = new Fake();
+        f.Window.DisplayChanged();
+        Assert.False(f.Window.NeedsRedraw);
+        f.Window.DrawingLost(); // WebView2's rebuild threw (LauncherLog.FromDisplayChange)
+        Assert.True(f.Window.NeedsRedraw);
+    }
+
+    [Fact]
+    public void AMinimizedWindowIsNotRebuiltUntilItIsShown()
+    {
+        var f = new Fake(WindowState.Minimized);
+        f.Window.DisplayChanged(); // minimized by hand, no game
+        Assert.False(f.Window.NeedsRedraw);
+        f.State = WindowState.Normal;
+        Assert.True(f.Window.NeedsRedraw);
+    }
+
+    [Fact]
+    public void AStartedGameCostsAtMostTwoRebuildsAndTheNextStartCountsAgain()
+    {
+        var f = new Fake();
+        for (var i = 0; i < 3; i++) { f.Window.DrawingLost(); if (f.Window.NeedsRedraw) f.Window.Redrawn(); }
+        f.Window.DrawingLost();
+        Assert.False(f.Window.NeedsRedraw);
+        f.Game.Ended(f.Game.Started());
+        f.Window.DrawingLost();
+        Assert.True(f.Window.NeedsRedraw);
+    }
+
+    [Fact]
+    public void TheCloseQuestionHoldsTheRebuild()
+    {
+        var f = new Fake();
+        f.Window.DrawingLost();
+        f.Window.Asking = true;
+        Assert.False(f.Window.NeedsRedraw);
+    }
 }

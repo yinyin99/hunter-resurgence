@@ -653,7 +653,7 @@ public sealed partial class State
             {
                 con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(done)), m.Id);
                 foreach (var o in finished)
-                    Toast(con, $"Mission \"{m.Title}\", objective \"{o.Title}\" completed.");
+                    Toast(con, m, o);
             }
             else
                 Complete(con, m, now);
@@ -681,7 +681,7 @@ public sealed partial class State
         foreach (var (currency, amount) in new[] { ("gm", m.Gm), ("em", m.Em) })
             if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ reward") is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
-        Toast(con, $"Mission {m.Title} completed.");
+        Toast(con, m);
         var prefs = PrefsOf(con);
         var (auto, onlyFavourite) = (Py.Truthy(prefs["auto_mission_activate"]), Py.Truthy(prefs["activate_only_favourite"]));
         if (!auto && !onlyFavourite)
@@ -690,6 +690,29 @@ public sealed partial class State
         foreach (var next in Available(MissionRows(con)).Where(n => n.Dependencies.Contains(m.Id)).ToList())
             if (!onlyFavourite || missionGroups.Any(g => favourites.Contains(g.Key) && g.Value.Contains(next.Id)))
                 Activate(con, next.Id, at);
+    }
+
+    /// <summary>The game's language of each account's latest launch (`POST /auth/launch`'s `lang`, <see cref="NoteLanguage"/>), a code of <see cref="GameTokens.GameLanguages"/>: what the game started in.</summary>
+    // ponytail: in memory, a restart forgets it (the game's pages and toasts fall back to the profile's language and English until the next launch, and an admin command run in its own process has none); a column of the hunt if that matters
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> launchLanguage = new();
+
+    /// <summary>The game's language of a launch (#1320), as the launch URL carries it (en_US when missing or unknown): what the game starts in. The toasts and the game's pages (Me/me and the connect's `locale`, which the in-game pages take over the game's own language) speak it until the next launch.</summary>
+    public void NoteLanguage(long account, string? lang) => launchLanguage[account] = lang is not null && GameTokens.GameLanguages.Contains(lang) ? lang : "en_US";
+
+    /// <summary>The game's language of the account's latest launch; null: none noted since the server started.</summary>
+    public string? LaunchLanguageOf(long account) => launchLanguage.GetValueOrDefault(account);
+
+    /// <summary>The game's language of the latest launch when the in-game page has texts for it (<see cref="GameTokens.PageLanguages"/>), else null: the profile's own stays (a page asked for a language it has no file for keeps the texts it has).</summary>
+    public string? PageLanguageOf(long account) => LaunchLanguageOf(account) is { } code && GameTokens.PageLanguages.Contains(code) ? code : null;
+
+    string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
+
+    /// <summary>The toast of a mission, or of one of its objectives, in the account's launch language, the titles translated like the pages' (<see cref="MissionTexts.Text"/>).</summary>
+    void Toast(Db con, MissionDef m, Objective? o = null)
+    {
+        var lang = LanguageOf(con);
+        var title = Texts.Text(lang, $"m{m.Id}.title", m.Title);
+        Toast(con, o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title)));
     }
 
     void Toast(Db con, string text) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject

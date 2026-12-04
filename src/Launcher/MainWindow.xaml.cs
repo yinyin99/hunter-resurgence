@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.WebView.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 using System.Windows;
 using Resurgence.Services;
 using Resurgence.Ui.Modals;
@@ -42,13 +43,29 @@ public partial class MainWindow : Window
         var running = services.GetRequiredService<RunningGame>();
         gameWindow = new(running, () => env.Prefs.MinimizeWhileRunning, () => WindowState, s => WindowState = s, () => Activate(), WindowState == WindowState.Maximized);
         StateChanged += (_, _) => gameWindow.Changed();
-        running.Changed += () => Dispatcher.Invoke(gameWindow.Sync);
+        running.Changed += () => Dispatcher.Invoke(() => { gameWindow.Sync(); RedrawSoon(); });
         // #1171: the page control (WebView2CompositionControl) keeps drawing a minimized window's page and copying every frame; hidden, the browser stops drawing it (document.hidden) until the window is shown again.
         // A control built while minimized (the busy-start retry, the browser-process recovery) starts hidden too (NewBlazor)
-        StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; };
+        StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; RedrawSoon(); };
+        // #1325: a display change (the game switching its display mode when it starts and ends) while the window is minimized leaves the page control without its Direct3D devices: the rebuild WebView2 runs fails on a window without a drawing area,
+        // or is not reported when it gives up, and the page stays black once the window is back. The control is built again after the game has ended, when the window is shown and the display is quiet
+        redraw.Tick += (_, _) =>
+        {
+            redraw.Stop();
+            if (!gameWindow.NeedsRedraw) return;
+            gameWindow.Redrawn();
+            log.LogWarning("The page lost its drawing after a display change: building the page again");
+            RecreatePage();
+        };
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        Dispatcher.UnhandledException += (_, e) => { if (LauncherLog.FromDisplayChange(e.Exception)) { gameWindow.DrawingLost(); RedrawSoon(); } };
         // closing while the game runs would stop the forwarder (it lives as long as the launcher process, not as long as the page) and disconnect the game, so the player is asked; Windows shutdown and sign-out are never held up
         Application.Current.SessionEnding += (_, _) => ending = true;
-        Closed += (_, _) => (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
+        Closed += (_, _) =>
+        {
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
+        };
         Closing += (_, e) =>
         {
             if (closing || !NeedsAnswer(ending, GameRunning)) { RememberPlace(); return; }
@@ -61,7 +78,14 @@ public partial class MainWindow : Window
     readonly LauncherEnv env;
     readonly IServiceProvider services;
     readonly ILogger<MainWindow> log;
-    readonly string startPath;
+    string startPath;
+    readonly System.Windows.Threading.DispatcherTimer redraw = new() { Interval = GameWindow.RedrawQuiet };
+
+    // the event comes on the thread that started SystemEvents
+    void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() => { gameWindow.DisplayChanged(); RedrawSoon(); });
+
+    /// <summary>Waits for the display to be quiet (<see cref="GameWindow.RedrawQuiet"/> after the last change of state) before <see cref="GameWindow.NeedsRedraw"/> is asked.</summary>
+    void RedrawSoon() { redraw.Stop(); redraw.Start(); }
     BlazorWebView Blazor => (BlazorWebView)Content;
     Visibility PageVisibility => WindowState == WindowState.Minimized ? Visibility.Hidden : Visibility.Visible;
 
@@ -182,17 +206,27 @@ public partial class MainWindow : Window
     {
         log.LogWarning("WebView2 process failed: {Kind}, {Reason}, exit code {ExitCode}", kind, reason, exitCode);
         // the event may come on any thread
-        Dispatcher.InvokeAsync(() => Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), () =>
+        Dispatcher.InvokeAsync(() => Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage));
+    }
+
+    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
+    void RecreatePage()
+    {
+        var old = Blazor;
+        startPath = PageRoute(old) ?? startPath;
+        Content = NewBlazor();
+        _ = Dispatcher.InvokeAsync(async () =>
         {
-            var old = Blazor;
-            Content = NewBlazor();
-            // the old page's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged
-            _ = Dispatcher.InvokeAsync(async () =>
-            {
-                try { await ((IAsyncDisposable)old).DisposeAsync(); }
-                catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "the failed WebView2 page did not clean up"); }
-            });
-        }));
+            try { await ((IAsyncDisposable)old).DisposeAsync(); }
+            catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "the replaced WebView2 page did not clean up"); }
+        });
+    }
+
+    /// <summary>The route the page shows (<c>/store</c>); null when the browser is gone or the page has not loaded.</summary>
+    static string? PageRoute(BlazorWebView page)
+    {
+        try { return page.WebView.Source is { IsAbsoluteUri: true, Host: "0.0.0.0" } u ? u.PathAndQuery : null; }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException) { return null; }
     }
 
     bool ending, closing;

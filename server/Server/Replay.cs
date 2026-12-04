@@ -433,7 +433,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page9";
+        public const string Version = "page10";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -494,13 +494,13 @@ public static class Replay
             }).catch(function(){if(mine===seq)theirs.text(d("hun_web_gui_error"))})}
             function pick(i){seq++;own.toggle(!i);people.toggle(!!i).empty();theirs.toggle(!!i).empty();
             bar.children().each(function(j,b){o(b).toggleClass("active",j===i)});
-            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){show(u)}).appendTo(people)})}
+            if(i)tabs[i][1].forEach(function(u){o("<button>").addClass("btn btn-ui").css({"margin-right":"8px","margin-bottom":"8px"}).text(u.name).on("click",function(){o(this).addClass("active").siblings().removeClass("active");show(u)}).appendTo(people)})}
             tabs.forEach(function(t,i){o("<button>").addClass("btn btn-ui").css("margin-right","8px").text(t[0]).on("click",function(){pick(i)}).appendTo(bar)});
             own.before(bar,people,theirs);pick(0)})}).catch(function(x){console.warn(x)})}catch(x){console.warn(x)}},
             """.Replace("§", ProtocolLiterals.PageBridge);
         /// <summary>The lodge door's selection page (`client/lodge_select`) lists only the player's own lodges; the game's builds before the update of 28 October opened a page with a Players and a Friends tab too (#1311). For the host of a game
         /// (and in single player), a bar of tabs is added above the list: My lodges, Players Lodges (the other players of the game) (`getPlayerList`) and the player's friends (`Me/friends`); a tab lists the people, and a person's click lists his unlocked lodges
-        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit. A click on such a lodge
+        /// (`GET /game/user/&lt;id&gt;/lodges`, which the server answers only for a player of the same game or a friend, [Lodges](docs/server.md#lodges-and-trophy-visibility)), each with the lodge's picture and name and nothing to edit; the chosen tab and the chosen person are marked with the page's `active` class. A click on such a lodge
         /// asks the game to load it with its owner's id instead of the player's own (`loadLodge(owner, lodge)`). A joining player's game does not load a lodge (it ignores the host's answer), so for him the tabs are not added. Three exact replacements,
         /// all or none: not found exactly once each (the script changed): skipped, one warning.</summary>
         public static readonly (string From, string To)[] LodgeTabs =
@@ -574,7 +574,12 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         const string PaintFix = "<style>#lodge-main-view .inventory-item{content-visibility:auto}</style>";
         /// <summary>The lodge inventory's carry grids (the player's backpack, the dog's, the vehicle's: `.backpack-view` in `.inventory-bottom`) grow with their rows, and the strip's container (`.backpack-view-container`, `overflow:hidden`, as high as the strip) clips them, so a full backpack's last rows could not be reached (#1039). Each grid now scrolls vertically when it has more rows than fit, and its drop target (`.backpack-slot`, the box inside it) is as tall as its rows, so a drop on the lower rows still lands.</summary>
         const string CarryFix = "<style>.inventory-bottom .backpack-view-container>.backpack-view{overflow-y:auto}.inventory-bottom .backpack-view-container>.backpack-view>.backpack-slot{align-self:flex-start;min-height:100%}</style>";
-        static readonly (string From, string To)[] ClientPageSrc = [("</head>", KeybindingScript + PaintFix + CarryFix + ClientStyle)];
+        /// <summary>The in-game page's texts follow `locale` of its local storage (`jStorage`) when nothing configures one: the page's own configuration sets `getTranslation.locale`, but the page's script then replaces that whole entry (`requirejs.config` of RequireJS 2.1.2 merges `config` one level deep: `{getTranslation: {env: "local"}}` drops `locale` and `localePath`), so the stored value, else the browser's language, decides, and never the game's own (`getLocale()`): a game that started in French showed English texts (#1320). This head script writes the game's language into that entry before the page's scripts load (<see cref="FirstLoad"/> holds them for `window.hrReady`, 2 s at most; an answer that comes later writes nothing). The game answers in lower case (`fr_fr`); the code written is the list's own, in the case the page's configuration and catalogue cache use (`fr_FR`), so that a stored locale never equals the game's raw answer (the Missions page skips refetching its catalogue when it does). Only a code the page has a text file for is written (<see cref="GameTokens.PageLanguages"/>), whatever the case of the answer.</summary>
+        static readonly string LocaleSeed = "<script>" + LocaleSeedBody + "</script>";
+        static string LocaleSeedBody => "(function(){var L=" + System.Text.Json.JsonSerializer.Serialize(GameTokens.PageLanguages) + ",late=0,d,t=new Promise(function(r){d=r;setTimeout(function(){late=1;r()},2000)});window.hrReady=t;"
+            + "function pick(c){if(typeof c!==\"string\")return;c=c.toLowerCase();for(var i=0;i<L.length;i++)if(L[i].toLowerCase()===c)return L[i]}"
+            + "try{Promise.resolve(window.hunter&&window.hunter.getLocale&&window.hunter.getLocale()).then(function(c){c=pick(c);if(late||!c)return;var o={};try{o=JSON.parse(localStorage.getItem(\"jStorage\")||\"{}\")||{}}catch(e){}o.locale=c;localStorage.setItem(\"jStorage\",JSON.stringify(o))}).catch(function(){}).then(d)}catch(e){d()}})()";
+        static readonly (string From, string To)[] ClientPageSrc = [("</head>", LocaleSeed + KeybindingScript + PaintFix + CarryFix + ClientStyle)];
         /// <summary>The in-game page (`/client`) loaded Roboto 400 from Google Fonts (`css?family=Roboto`, with `dns-prefetch` links to Google's two hosts) and the lodge editor's frame page the family in 300, 400, 500 and 700 and the italic 400, 500 and 700, so the game told Google, and its DNS, that a player is playing (#1132). The in-game page's three links are removed: its own `client.css` declares the Roboto 400 that wins over Google's face, so the link was never used. The frame page's link is replaced by a style with the server's own Roboto
         /// (<see cref="GameAssets.RobotoFaces"/>: the same faces, weights and `unicode-range` subsets as Google's CSS for that link, from files of the server). Each page's texts must be found exactly once, else it keeps its Google links and one warning is logged.</summary>
         static readonly string RobotoRange = "<style>" + GameAssets.RobotoFaces + "</style>";

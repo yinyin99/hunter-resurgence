@@ -1717,6 +1717,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GameFolder.Change" xml:space="preserve"><value>Módosítás…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>A játék nyelve</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüi és oldalai. A játék következő indításakor lép érvénybe.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Nyelv a következő indításkor: {0}. A játék egyes szövegei nincsenek lefordítva minden nyelvre, ezek angolul maradnak.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Mértékegységek</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrikus (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Angolszász (yd, lbs)</value></data>
