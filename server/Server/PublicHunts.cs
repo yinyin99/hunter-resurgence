@@ -134,7 +134,7 @@ public sealed partial class State
             ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]),
             ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]),
         })]);
-        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats) : null;
+        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, false) : null;
         string ItemOf(JsonObject? hit, string key) => ItemName(hit?[key]);
         var offers = own ? TaxidermyOffers(account) : new();
         JsonNode? Kill(JsonNode? node)
@@ -149,7 +149,7 @@ public sealed partial class State
                 ["id"] = killId, ["species"] = Py.IsStr(k["speciesName"]) ? Py.Str(k["speciesName"]) : "#" + Py.Str(k["species"]), ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
                 ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["harvestValue"] = Real(info?["harvest_value"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]),
                 ["shots"] = hits.Count, ["weaponsUsed"] = new JsonArray([.. hits.Select(h => ItemOf(h, "weapon_id")).Where(n => n != "").Distinct().Select(n => (JsonNode?)n)]),
-                ["sheet"] = sheets.Contains(killId) || SavedPage(account, killId) is not null, ["photo"] = Py.IsStr(info?["photo"]) && viewer != 0 ? ViewLink(viewer, account, Path.GetFileName((string)info!["photo"]!), site) : null,
+                ["sheet"] = sheets.Contains(killId) || SavedPage(account, killId) is not null, ["photo"] = KillPhotoLink(info?["photo"], account, viewer, site),
             };
             if (offers.TryGetValue(killId, out var offer))
                 kill["taxidermy"] = offer;
@@ -170,21 +170,25 @@ public sealed partial class State
     /// <summary>What a profile page's score sheet shows, `GET /hunters/&lt;handle&gt;/score/&lt;kill&gt;`: the worked sheet of <see cref="Scoring.SheetData"/> (`kind`, `facts`, `rows`, `abnormal`, `sums`) and the facts
     /// the score page prints (species, the last hit's weapon, scope, ammo, distance in metres, animal state, body part and stance, the platform, weight in kilograms, type, wound time, trophy integrity,
     /// the shot location, the number of shots, the harvest time in Unix seconds, the expedition, the score and the harvest value, and `gender`, "male" or "female"). A restored kill whose backup saved its page has the facts of the saved hunt and no
-    /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here.</summary>
-    public JsonObject? PublicSheet(long account, long killId)
+    /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here. `reserve` is the web's number of the reserve (null without a drawable hit) and `hits`
+    /// each hit's `{n, x, y, animalX, animalY}` (`n` the number of the hit among all the kill's hits): the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
+    /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.</summary>
+    public JsonObject? PublicSheet(long account, long killId, long viewer = 0, string site = "")
     {
         JsonObject sheet, kill;
         string species, reserve;
+        long? reserveId;
         if (LoadKill(account, killId) is { } k)
         {
             sheet = Scoring.SheetData(k.Features is null ? -1 : (int)Py.L(k.Sp), k.Features);
-            (kill, species, reserve) = (k.Kill, k.SpeciesName, k.ReserveName);
+            (kill, species, reserve, reserveId) = (k.Kill, k.SpeciesName, k.ReserveName, k.ReserveId);
         }
         else if (SavedPage(account, killId) is not null && RestoredKill(account, killId) is { } saved)
         {
             sheet = Scoring.SheetData(-1, null);
             (kill, species) = (saved, Py.IsStr(saved["speciesName"]) ? (string)saved["speciesName"]! : "");
-            reserve = ReserveName(saved["expedition"] is JsonArray { Count: > 0 } e && e[0] is JsonObject first ? first["reserve"] : null);
+            var first = saved["expedition"] is JsonArray { Count: > 0 } e && e[0] is JsonObject f ? f["reserve"] : null;
+            (reserve, reserveId) = (ReserveName(first), TryKey(first, out var rid) ? rid : null);
         }
         else
             return null;
@@ -214,6 +218,32 @@ public sealed partial class State
         sheet["expeditionId"] = kill["expedition"] is JsonArray { Count: > 0 } expedition && expedition[0] is JsonObject x ? L(x["id"]) : 0;
         sheet["score"] = Real(info["score"]);
         sheet["harvestValue"] = Real(info["harvest_value"]);
+        var drawn = reserveId is { } id ? HitsOnMap(id, hits) : [];
+        sheet["reserve"] = drawn.Count > 0 ? reserveId : null;
+        sheet["hits"] = drawn;
+        sheet["photo"] = KillPhotoLink(info["photo"], account, viewer, site);
         return sheet;
+    }
+
+    /// <summary>The hits that can be drawn on the map picture of <paramref name="reserve"/>, `{n, x, y, animalX, animalY}` each (`n` the hit's number, 1 for the first of the kill's hits): percents of the picture (<see cref="MapBox"/>, <see cref="Percent"/>), world x to the right and z down.
+    /// Empty for a reserve with no map (no box in the facts and no start to make one from); a hit with no position of the shooter or the animal, or with either off the picture, is skipped.</summary>
+    JsonArray HitsOnMap(long reserve, JsonArray hits)
+    {
+        var starts = StartLocations().GetValueOrDefault(reserve) ?? [];
+        var drawn = new JsonArray();
+        if (facts.Map(reserve) is null && starts.Count == 0)
+            return drawn;
+        var (left, top, right, bottom) = MapBox(reserve, starts);
+        foreach (var (h, n) in hits.Select((h, i) => (h as JsonObject, i + 1)))
+        {
+            if (h is null)
+                continue;
+            if (!Py.IsNum(h["player_x"]) || !Py.IsNum(h["player_z"]) || !Py.IsNum(h["animal_x"]) || !Py.IsNum(h["animal_z"]))
+                continue;
+            double[] at = [Percent(Py.D(h["player_x"]), left, right), Percent(Py.D(h["player_z"]), top, bottom), Percent(Py.D(h["animal_x"]), left, right), Percent(Py.D(h["animal_z"]), top, bottom)];
+            if (at.All(p => p is >= 0 and <= 100))
+                drawn.Add(new JsonObject { ["n"] = n, ["x"] = at[0], ["y"] = at[1], ["animalX"] = at[2], ["animalY"] = at[3] });
+        }
+        return drawn;
     }
 }

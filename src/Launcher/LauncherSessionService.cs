@@ -14,7 +14,8 @@ namespace Resurgence.Launcher;
 /// <summary>The launcher's session at the community server: signed in through the player's own browser by the native-app flow (RFC 8252 loopback redirect, RFC 7636 PKCE; docs/server.md, "The loopback sign-in"):
 /// the launcher listens once on 127.0.0.1, opens the server's sign-in with the SHA-256 <c>challenge</c> of a random verifier, the port and a random <c>state</c>, and the browser comes back to 127.0.0.1 with a one-time code
 /// that only this launcher (it alone knows the verifier) can trade (<c>POST /auth/app/exchange</c>) for the session cookie. The cookie is kept in <paramref name="file"/>
-/// protected by DPAPI for this Windows user and read again at start; <see cref="ServerCookie"/> carries it to the other <c>Server*</c> services. Who is signed in, and signing out, are <see cref="ServerSessionService"/>'s.</summary>
+/// protected by DPAPI for this Windows user and read again at start; <see cref="ServerCookie"/> carries it to the other <c>Server*</c> services. Who is signed in, and signing out, are <see cref="ServerSessionService"/>'s.
+/// The launcher's log says when the session is loaded, saved, deleted or refused by the server, never its value.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off.</param>
 public sealed class LauncherSessionService : ISessionService
 {
@@ -24,19 +25,30 @@ public sealed class LauncherSessionService : ISessionService
     readonly string file;
     readonly Action<string> open;
     readonly TimeSpan wait;
+    readonly ILogger log;
     CancellationTokenSource? running;
 
     public event Action? Changed;
 
     /// <param name="open">Opens an address in the player's browser.</param>
+    /// <param name="log">The launcher's log (a <c>Resurgence.Launcher</c> category, so that it reaches launcher.log).</param>
     /// <param name="wait">How long the player has to sign in in the browser.</param>
-    public LauncherSessionService(HttpClient http, ServerCookie cookie, string file, Action<string> open, ILogger<ServerSessionService> log, TimeSpan? wait = null)
+    public LauncherSessionService(HttpClient http, ServerCookie cookie, string file, Action<string> open, ILogger log, TimeSpan? wait = null)
     {
-        (this.http, this.cookie, this.file, this.open, this.wait) = (http, cookie, file, open, wait ?? TimeSpan.FromMinutes(5));
+        (this.http, this.cookie, this.file, this.open, this.log, this.wait) = (http, cookie, file, open, log, wait ?? TimeSpan.FromMinutes(5));
         inner = new(http, cookie, log);
         inner.Changed += () => Changed?.Invoke();
-        try { cookie.Value = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); }
-        catch (Exception e) when (e is IOException or CryptographicException or UnauthorizedAccessException) { } // none, another Windows user's or damaged: signed out
+        cookie.Dropped += why => log.LogInformation("The session was dropped, {Why}: signed out", why);
+        try
+        {
+            cookie.Value = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser));
+            log.LogInformation("The saved session was loaded");
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { log.LogInformation("No saved session: signed out"); }
+        catch (Exception e) when (e is IOException or CryptographicException or UnauthorizedAccessException) // another Windows user's or damaged: signed out
+        {
+            log.LogWarning("The saved session could not be read ({Error}): signed out", e.GetType().Name);
+        }
     }
 
     /// <summary>The whole address: the launcher opens it in the player's browser.</summary>
@@ -49,8 +61,8 @@ public sealed class LauncherSessionService : ISessionService
     public async Task SignOutAsync()
     {
         running?.Cancel();
-        try { File.Delete(file); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        try { File.Delete(file); log.LogInformation("The saved session was deleted (sign out)"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log.LogWarning("The saved session could not be deleted ({Error})", e.GetType().Name); }
         await inner.SignOutAsync();
     }
 
@@ -133,6 +145,7 @@ public sealed class LauncherSessionService : ISessionService
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser));
+        log.LogInformation("The session was saved");
     }
 
     public Task<Result> RequestCodeAsync(string email) => inner.RequestCodeAsync(email);

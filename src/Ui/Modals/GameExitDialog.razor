@@ -11,7 +11,7 @@
         <h2 id="exit-title">@L[Exit.Early ? "Exit.Title" : "Exit.Crash"]</h2>
     </header>
     <section>
-        @if (Exit.Early || Exit.Router || Exit.Cause is not null && Exit.Direct is null) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : Exit.Mods is { } mods ? L["Exit.Mods", Names(mods)].Value : L[message].Value)</p> }
+        @if (Exit.Early || Exit.Router || Exit.Cause is not null && Exit.Direct is null) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : Exit.Mods is { } mods ? L["Exit.Mods", mods.Named].Value : L[message].Value)</p> }
         @if (how is not null) { <p class="how">@how</p> }
         @if (error is not null) { <p class="how" id="exit-error" role="alert">@error</p> }
         @if (moveLine is not null) { <p class="how" id="exit-moved" role="status">@moveLine</p> }
@@ -78,13 +78,6 @@
         "closed" => L["Exit.ClosedReport"].Value,
         _ => null,
     });
-
-    // the extra files first (d3d9.dll leads them), then the changed ones; at most 5, as the install check
-    static string Names(ModFiles mods)
-    {
-        var all = mods.Extra.Concat(mods.Changed).ToList();
-        return string.Join(", ", all.Take(5)) + (all.Count > 5 ? ", …" : "");
-    }
 
     void Move()
     {

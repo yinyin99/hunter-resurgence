@@ -37,7 +37,7 @@ public sealed class ServerFriendsService(HttpClient http, ServerCookie cookie, I
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, path);
+            using var request = cookie.Request(HttpMethod.Get, path, sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode) return await response.Content.ReadFromJsonAsync<T>();
             if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests && tooMany is not null) return tooMany;
@@ -57,7 +57,7 @@ public sealed class ServerFriendsService(HttpClient http, ServerCookie cookie, I
         if (cookie.Value is not { } sent) return Result.Fail("Store.Oops");
         try
         {
-            using var request = cookie.Request(HttpMethod.Post, path);
+            using var request = cookie.Request(HttpMethod.Post, path, sent);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("handle", handle)]);
             using var response = await http.SendAsync(request);

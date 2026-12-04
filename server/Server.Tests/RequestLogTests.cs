@@ -78,6 +78,31 @@ public class RequestLogTests : IDisposable
         Assert.Single(ConsoleOf(R(200, "<html>"), "/client").Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    [Fact]
+    public void TestMoreThan120PagesInAMinuteFromOneAddressGiveOneLineForThatMinute()
+    {
+        static Req Page(string? ip, string query = "cb=1") => new("GET", "web.test", "/client", query, _ => null, [], true, ip);
+        var bursts = new PageBursts();
+        var t = new DateTime(2026, 12, 3, 10, 36, 0, DateTimeKind.Utc);
+        List<string> Run(int pages, DateTime at, string? ip = "203.0.113.7") =>
+            [.. Enumerable.Range(0, pages).SelectMany(i => bursts.Count(Page(ip), at.AddMilliseconds(i * 50)) ?? [])];
+
+        Assert.Empty(Run(120, t));
+        Assert.Empty(Run(5, t, "203.0.113.8"));
+        Assert.Empty(Run(121, t, null));  // no address: not counted
+        Assert.Empty(bursts.Count(Page("203.0.113.7", ""), t.AddSeconds(59)) ?? []);  // no cb: the first page of a start, not counted
+        bursts.Seen("203.0.113.7", 4711, t.AddMinutes(1));
+        Assert.Empty(Run(121, t.AddMinutes(1)));  // the minute before gave no line
+        bursts.Seen("203.0.113.7", 99, t.AddMinutes(1).AddSeconds(59));  // a later heartbeat does not rename the pages before it
+        var line = Assert.Single(Run(121, t.AddMinutes(2)));
+        Assert.Equal($"warning: in-game page opened 121 times in the minute 2026-12-03 10:37 UTC by account 4711 (address {PageBursts.Hash("203.0.113.7")})", line);
+        Assert.DoesNotContain("203.0.113", line);
+        Assert.Single(Run(1, t.AddMinutes(3)));  // still running the next minute: one more line
+        Assert.Empty(Run(121, t.AddHours(2)));
+        Assert.Equal($"warning: in-game page opened 121 times in the minute 2026-12-03 12:36 UTC by address {PageBursts.Hash("203.0.113.7")}",
+                     Assert.Single(Run(1, t.AddHours(2).AddMinutes(1))));  // the account seen more than an hour before is not named
+    }
+
     class FailingBody : MemoryStream
     {
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => throw new IOException("cut");

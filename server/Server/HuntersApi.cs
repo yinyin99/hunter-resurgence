@@ -67,14 +67,15 @@ public static class HuntersApi
                              + "the avatar's picture URL (docs/server.md#avatars, null for none), the header picture the player chose as the restored profile names it, null without one, and the collector ribbon (a file name such as `moose.png`) by the share of the achievements earned, null below 5 %); 404 for a handle that is unknown or banned.")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
-        group.MapGet("/{handle}/statistics", (string handle) => state.PublicAccount(handle) is { } id
-                ? Json(200, state.StatisticsPage(id))
+        group.MapGet("/{handle}/statistics", (string handle, HttpContext ctx) => state.PublicAccount(handle) is { } id
+                ? Json(200, state.StatisticsPage(id, ctx.Request.Query["collectables"] == "1"))
                 : Json(404, new JsonObject { ["error"] = "not found" }))
             .WithName("HunterStatistics").WithSummary("A hunter's statistics tab: weapons, animals, distance and hunt time")
-            .WithDescription("`{weapons: [{weapon, ammo, shots, accuracy, kills, killsPerHit, longest}], animals: [{name, spotted, tracked, harvested}], collectables: [], "
-                             + "distanceKm, distanceKmHere, huntSeconds, huntSecondsHere}`: the restored statistics plus the server hunts (the open one so far); `distanceKmHere` is the server hunts' distance alone; "
+            .WithDescription("`{weapons: [{weapon, ammo, shots, accuracy, kills, killsPerHit, longest}], animals: [{name, spotted, tracked, harvested}], collectables: [{name, collected, total, max}], "
+                             + "distanceKm, distanceKmHere, huntSeconds, huntSecondsHere}`: the restored statistics plus the server hunts (the open one so far); `collectables` is one row per type (`total` the sum of the scores and `max` the best, with decimals) only with `?collectables=1` and `[]` without it, so a client that reads whole numbers keeps working; `distanceKmHere` is the server hunts' distance alone; "
                              + "`huntSecondsHere` is the part played on this server only, in whole seconds "
                              + "(hunts that started before the setting `playtime_since` left out; an open hunt counts up to its last heartbeat, a hunt with no heartbeat after its start 0); 404 for a handle that is unknown or banned.")
+            .QueryParams(("collectables", "1 for the collectables rows"))
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
         group.MapGet("/{handle}/skills", (string handle) => state.PublicAccount(handle) is { } id
@@ -160,19 +161,22 @@ public static class HuntersApi
                 : Json(404, new JsonObject { ["error"] = "not found" }))
             .WithName("HunterHunt").WithSummary("One hunt of a hunter: its statistics and its kills")
             .WithDescription("`{id, reserve, lodge, start, end, weapons, animals, collectables, achievements, distanceKm, seconds, antlers, kills}` of `Public_user/expedition` (`id` a hunt id, or `latest`): `weapons` and `animals` are the "
-                             + "rows of `/hunters/<handle>/statistics` for the hunt (those of its events so far while it is open, `end` null, `distanceKm` 0 and `seconds` the time since it started), `collectables`, `achievements` and `antlers` are empty, `kills` are `{id, species, weapon, ammo, distanceM, score, weightKg, when, sheet}` "
+                             + "rows of `/hunters/<handle>/statistics` for the hunt (those of its events so far while it is open, `end` null, `distanceKm` 0 and `seconds` the time since it started), `collectables` are the pickups `{name, score, ts}` of a hunt made here (a restored hunt lists none), `achievements` and `antlers` the achievements and shed antlers the hunt has, `kills` are `{id, species, weapon, ammo, distanceM, score, weightKg, when, sheet}` "
                              + "of the last hit (`when` Unix seconds, `sheet` true when `/hunters/<handle>/score/<id>` answers). A signed-in player (the `hr_session` cookie) sees each kill's `photo`, the keyed link of the picture on the website's host (null for a kill without one); on his own hunt a kill made here also has "
                              + "`taxidermy: {end, ems, gms, skull, done}`: `end` (ISO UTC) is 72 hours after the harvest (after the day the taxidermy went live, for an older harvest), `ems` and `gms` the price, `skull` whether the species has a skull to mount, `done` `taxidermy`, `skull` or null; "
                              + "a restored kill and anyone else's view have none. 404 for a handle that is unknown or banned, and for a hunt that is unknown.")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
-        group.MapGet("/{handle}/score/{kill}", (string handle, string kill) => state.PublicAccount(handle) is { } id && long.TryParse(kill, out var killId) && state.PublicSheet(id, killId) is { } sheet
+        group.MapGet("/{handle}/score/{kill}", (string handle, string kill, HttpContext ctx) => state.PublicAccount(handle) is { } id && long.TryParse(kill, out var killId)
+                && state.PublicSheet(id, killId, SignedIn(ctx) ?? 0, $"https://{game.Web}") is { } sheet
                 ? Json(200, sheet)
                 : Json(404, new JsonObject { ["error"] = "not found" }))
             .WithName("HunterScore").WithSummary("The score sheet of a kill, as data")
             .WithDescription("The sheet of `/user/<handle>/score/` (the website's page) as JSON: `kind` (`score` for a typical antler sheet, `antler` for the others), `facts`, `rows` (`{label, a, b, c}`), `abnormal` (`{right, left}`), "
                              + "`sums`, then the kill's `species`, `weapon`, `scope`, `ammo`, `distanceM`, `state`, `bodyPart`, `stance`, `platform`, `weightKg`, `type`, `woundTime`, `integrity`, `shotLocation`, `shots`, `when` (Unix seconds), "
-                             + "`expeditionId`, `score` and `harvestValue`. 404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
+                             + "`expeditionId`, `score` and `harvestValue`. `reserve` (the web's number, null without a drawable hit) and `hits` (`{n, x, y, animalX, animalY}`: `n` the hit's number among the kill's hits, the shooter's and the animal's place as percent of the reserve's map picture, "
+                             + "never world coordinates) place the kill on the map; `photo` is the kill's trophy shot as the viewer's keyed link on the website's host (null for a kill without one). "
+                             + "404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
         Reply Refuse(int status, string kind, string message) => Json(status, new JsonObject { ["status"] = kind, ["message"] = message, ["report"] = null });
         group.MapGet("/{handle}/gallery", (string handle, HttpContext ctx) => SignedIn(ctx) is not { } viewer ? SignedOut

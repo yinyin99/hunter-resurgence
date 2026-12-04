@@ -50,7 +50,6 @@ public static class AssetSlots
         L("dm-resume-streak", "missions", "117x117", "DailyMissions"), L("dm-protection", "missions", "100x111", "DailyMissions"),
         L("em-pack", "bank", "100x80", "BankModal", mockOnly: true),
         L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-medal", "score sheet", "84x84", "SheetTab"), L("sheet-sponsor", "score sheet", "116x82", "SheetTab"),
-        L("map-bg", "reserves and maps", "", "SheetTab"),
         // the running event's banner (the panel names it) and the background of its window
         L("event-halloween_2026-banner", "events", "1220x220", "EventPanel (ShellLayout)"), L("event-halloween_2026-background", "events", "1000x701", "EventModal, EventPanel (preload)"),
     ];

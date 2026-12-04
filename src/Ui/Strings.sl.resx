@@ -1717,6 +1717,17 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Mods.Failed" xml:space="preserve"><value>Datotek ni bilo mogoče premakniti.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Vrni premaknjene datoteke</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Vrnem {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Dodatne datoteke v mapi igre</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Te datoteke niso del igre:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Take datoteke lahko povzročijo, da strani igre odpovedo z „Error!“.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>pokvari strani igre</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Več o teh datotekah</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Vseeno zaženi</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Ne sprašuj več za te datoteke</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Pred zagonom se ne sprašuje več o: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Vprašaj znova</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Igra na svojih straneh prikaže „Error!“ ali se ob zagonu zapre</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modifikacije in grafična orodja postavijo datoteke ob igro (na primer d3d9.dll, winmm.dll ali vtičnike .asi). Na nekaterih računalnikih preprečijo zagon igre ali po nekaj sekundah povzročijo, da inventar, zemljevid in meni Esc odpovedo z „Error!“. Če so v mapi igre take datoteke, jih zagon igre našteje in ponudi „{2}“: gredo v svojo varnostno mapo, nič se ne izbriše in igra se zažene. „{3}“ jo zažene z njimi. Za vrnitev: {0}, „{1}“.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Mapa igre nima komponent za namestitev: preverite igro v Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>

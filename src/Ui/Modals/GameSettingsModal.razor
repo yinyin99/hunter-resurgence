@@ -16,6 +16,8 @@
             @* the player kit instead of the direct connection, so support can move a player back (docs/launcher.md#direct-connection); only where the kit exists *@
             @if (Kit.Available) { <label class="row"><span>@L["GameSettings.OldConnection"]</span><input class="tick" type="checkbox" id="old_connection" @bind="oldConnection" /><small>@L["GameSettings.OldConnectionHelp"]</small></label> }
             <label class="row"><span>@L["GameSettings.MinimizeLauncher"]</span><input class="tick" type="checkbox" id="minimize_launcher" @bind="minimizeLauncher" /></label>
+            @* #1342: the files Play no longer asks about (the dialog's "Don't ask again for these files") *@
+            @if (ignoredMods is not null) { <div class="row" id="mods-ignored"><span>@L["Mods.PlayTitle"]</span><button type="button" class="btn btn-inverse" id="mods-ask" @onclick="AskModsAgain">@L["Mods.AskAgain"]</button><small>@L["Mods.Ignored", string.Join(", ", ignoredMods)]</small></div> }
             @* #1143: a multiplayer test option, off by default (docs/launcher.md, the remote kill patch) *@
             <label class="row"><span>@L["GameSettings.RemoteKill"]</span><input class="tick" type="checkbox" id="remote_kill" @bind="remoteKill" /><small>@L["GameSettings.RemoteKillHelp"]</small></label>
             <label class="row"><span>@L["GameSettings.Language"]</span>
@@ -83,6 +85,7 @@
     string language = GameLanguages.Default, savedLanguage = GameLanguages.Default;
     bool signedIn, imperial, savedImperial;
     string? error;
+    IReadOnlyList<string>? ignoredMods;
 
     /// <summary>The "Initial setup" variant: only a Start game button, the pending game start goes on when it is pressed.</summary>
     [Parameter] public bool FirstStart { get; set; }
@@ -98,6 +101,7 @@
         (display, vsync, resolution, scene, texture, shadow, msaa, aniso, contextual, audio) =
             (o.Display, o.Vsync, Math.Max(0, settings.Resolutions.ToList().IndexOf(o.Resolution)), o.Scene, o.Texture, o.Shadow, o.Msaa, o.Aniso, o.ContextualHelp, o.ExtendedAudio);
         (startWithSteam, oldConnection, remoteKill, minimizeLauncher) = (o.StartWithSteam, o.OldConnection, o.RemoteKill, o.MinimizeLauncher);
+        ignoredMods = Bridge.IgnoredMods;
         language = savedLanguage = await Service.LanguageAsync();
         if (await Sessions.CurrentAsync() is { } session) (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
     }
@@ -123,6 +127,13 @@
         if (signedIn && imperial != savedImperial && await Account.SetImperialAsync(imperial) is { Ok: false } refused) { error = refused.Error; return; }
         Done?.SetResult(true);
         Modal.Close();
+    }
+
+    // the next Play with these files asks again (#1342); done now, not with Save
+    void AskModsAgain()
+    {
+        Bridge.AskModsAgain();
+        ignoredMods = null;
     }
 
     void Cancel()

@@ -149,12 +149,24 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
 
     // files moved out of the game folder (#1253): "exit:mods" moves the mod's five files, "mods:moved" starts with them moved (Settings offers them back)
     static readonly string[] ModPack = ["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"];
-    string[] ModFilesHere => mock == "exit:modsone" ? ["d3d9.dll"] : ModPack;
+    string[] ModFilesHere => mock is "exit:modsone" or "mods:playone" ? ["d3d9.dll"] : ModPack;
     public MovedFiles? MovedFiles { get; private set; } = mock == "mods:moved" ? new(new DateTimeOffset(2026, 12, 1, 18, 4, 0, TimeSpan.Zero), @"C:\Users\Hunter\AppData\Roaming\hunter-resurgence\moved-files\2026-12-01_18-04-00", ModPack) : null;
+    // #1342: "mods:play" asks at Play about the mod's five files, "mods:playone" about d3d9.dll alone, "mods:playlocked" about the five with a file in use; "mods:ignored" starts with them chosen "Don't ask again" for
+    IReadOnlyList<string>? ignored = mock == "mods:ignored" ? ModPack : null;
+    string[]? AtPlay => mock is "mods:play" or "mods:playlocked" ? ModPack : mock == "mods:playone" ? ["d3d9.dll"] : null;
+    public ModFiles? ModsAtPlay() => ignored is null && AtPlay is { } files ? new(files, []) : null;
+    public void ModsAnswered(bool moved, bool dontAsk)
+    {
+        log.LogInformation("extra files at play: {Answer}", moved ? "moved" : dontAsk ? "start anyway, don't ask again" : "start anyway");
+        if (!moved && dontAsk) ignored = AtPlay;
+    }
+    public void ModsClosed() => log.LogInformation("extra files at play: closed");
+    public IReadOnlyList<string>? IgnoredMods => ignored;
+    public void AskModsAgain() => ignored = null;
     public FileMove MoveModFiles()
     {
         log.LogInformation("move mod files");
-        if (mock == "exit:modslocked") return new(false, "Mods.Locked", "d3d9.dll");
+        if (mock is "exit:modslocked" or "mods:playlocked") return new(false, "Mods.Locked", "d3d9.dll");
         MovedFiles = new(DateTimeOffset.Now, @$"C:\Users\Hunter\AppData\Roaming\hunter-resurgence\moved-files\{DateTimeOffset.Now:yyyy-MM-dd_HH-mm-ss}", ModFilesHere);
         return new(true, Moved: MovedFiles);
     }

@@ -41,6 +41,12 @@
                 <p>@L["Help.Faq.Net.Text"]</p>
                 <h4>@L["Help.Faq.Logs.Title"]</h4>
                 <p>@L.Frag("Help.Faq.Logs.Text", L["Settings.Logfiles"].Value, L["Statusbar.Settings"].Value)</p>
+                @* #1342: the launcher's Play dialog about extra files in the game folder links here *@
+                @if (Mode.Launcher)
+                {
+                    <h4 id="mod-files">@L["Help.Faq.Mods.Title"]</h4>
+                    <p>@L["Help.Faq.Mods.Text", L["Statusbar.Settings"].Value, L["Settings.MovedFiles"].Value, L["Exit.MoveMods"].Value, L["Mods.PlayAnyway"].Value]</p>
+                }
                 @* the video tutorials are the mock's on the live site (#225), and for signed-in players *@
                 @if (!Mode.Live && signedIn) { <a class="banner" href="/help/tutorials"><AssetSlot Name="help-banner" Width="940" Height="250" /><b>@L["Help.Support.NewTo"]</b><span>@L["Help.Support.Videos"]</span></a> }
                 break;

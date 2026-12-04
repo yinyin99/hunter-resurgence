@@ -120,8 +120,11 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
              R("H-4. Circumference at Smallest Place Between Second and Fourth Points", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0)],
             [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)],
             [new("Column 1", 22.0), new("Column 2", 88.0), new("Column 3", 89.0), new("Subtotal", 199.0), new("Subtract Column 4", 4.0), new("Total", 195.0)],
-            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 1, when, 100000060, 195.0, 90.0));
+            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 1, when, 100000060, 195.0, 90.0, Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot));
     }
+
+    /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>
+    const string TrophyShot = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23566b3d'/%3E%3Crect y='62' width='160' height='28' fill='%233d4b2a'/%3E%3Ccircle cx='108' cy='34' r='14' fill='%23c9a46a'/%3E%3Crect x='96' y='44' width='26' height='24' fill='%23c9a46a'/%3E%3Ctext x='8' y='16' fill='white' font-size='10'%3ETrophy shot%3C/text%3E%3C/svg%3E";
 
     static readonly string[] Reserves = ["Reserve 01", "Reserve 02", "Reserve 03"], Lodges = ["Lodge A", "Lodge B", "Lodge C"];
     const long Latest = 100000100;
@@ -134,7 +137,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     public Task<Totals> TotalsAsync(string handle) => Task.FromResult(new Totals(WeaponStats,
         [.. Names.Species.Take(22).Select((s, i) => new SpeciesStat(s.Name, i * 7 % 6, i * 5 % 21, i * 3 % 11)), new("Mule Deer (Typical)", 4, 3, 2), new("Mule Deer (Non-Typical)", 2, 1, 1)],
-        [new("Common Mushroom", 1, 12, 12)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
+        [new("Treasure Chest", 2, 6.5, 4.25), new("Common Mushroom", 1, 12.345, 12.345)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
 
     Expedition Make(long id, int n)
     {

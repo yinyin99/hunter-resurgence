@@ -90,8 +90,8 @@ public sealed class LauncherSessionServiceTests : IAsyncLifetime
         });
     };
 
-    LauncherSessionService Make(ServerCookie cookie, Action<string>? open = null, TimeSpan? wait = null) =>
-        new(new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri(root) }, cookie, File_, open ?? (_ => { }), NullLogger<ServerSessionService>.Instance, wait);
+    LauncherSessionService Make(ServerCookie cookie, Action<string>? open = null, TimeSpan? wait = null, ILogger? log = null) =>
+        new(new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri(root) }, cookie, File_, open ?? (_ => { }), log ?? NullLogger.Instance, wait);
 
     [Fact]
     public async Task SignInOpensTheBrowserAnswersItAndKeepsTheCookieProtected()
@@ -208,7 +208,7 @@ public sealed class LauncherSessionServiceTests : IAsyncLifetime
     public async Task AServerThatAnswersTooSlowlyFailsAsUnreachable()
     {
         slow = true;
-        var service = new LauncherSessionService(new HttpClient { BaseAddress = new Uri(root), Timeout = TimeSpan.FromMilliseconds(100) }, new ServerCookie(), File_, Browser([], []), NullLogger<ServerSessionService>.Instance);
+        var service = new LauncherSessionService(new HttpClient { BaseAddress = new Uri(root), Timeout = TimeSpan.FromMilliseconds(100) }, new ServerCookie(), File_, Browser([], []), NullLogger.Instance);
         Assert.Equal(Result.Fail("Signin.LinkFailed"), await service.SignInWithBrowserAsync());
     }
 
@@ -225,5 +225,24 @@ public sealed class LauncherSessionServiceTests : IAsyncLifetime
         service.CancelBrowserSignIn();
         Assert.Equal(new Result(false), await wait);
         Assert.Null(cookie.Value);
+    }
+
+    // #1060: a saved session the server no longer knows (expired, revoked, the account deleted) is asked about once at the start, then the services send it no more;
+    // the launcher's log says so without the value
+    [Fact]
+    public async Task ARefusedSavedSessionIsSignedOutOnceAndLoggedWithoutItsValue()
+    {
+        File.WriteAllBytes(File_, ProtectedData.Protect("stale"u8.ToArray(), null, DataProtectionScope.CurrentUser));
+        var (cookie, log) = (new ServerCookie(), new GooseCallTests.Lines());
+        var service = Make(cookie, log: log);
+        Assert.Equal("stale", cookie.Value);
+
+        Assert.Null(await service.CurrentAsync());
+        Assert.Null(cookie.Value);
+        Assert.Null(await service.CurrentAsync());
+        Assert.Equal(["GET /auth/me"], seen);
+        Assert.Single(log.Seen, l => l.Contains("refused", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Seen, l => l.Contains("stale", StringComparison.Ordinal));
+        Assert.True(File.Exists(File_)); // kept until the next sign-in or sign-out (docs/launcher.md)
     }
 }
