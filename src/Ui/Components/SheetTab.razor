@@ -218,9 +218,8 @@
         return string.Join(", ", parts.DefaultIfEmpty("-")) + (organs.Count > 0 ? $" ({string.Join(", ", organs)})" : "");
     }
 
-    /// <summary>The animal's type, its texture's name in the viewer's language and its gender letter when it has a gender; the server's English without a texture.</summary>
-    string TypeText(ScoreSheet s) => s.Texture.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture
-        ? s.Gender.Length > 0 ? $"{texture.Value} ({(s.Gender == "male" ? "M" : "F")})" : texture.Value : s.Type;
+    /// <summary>The animal's type, its texture's name in the viewer's language and its gender letter; the server's English without them.</summary>
+    string TypeText(ScoreSheet s) => s.Texture.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture ? texture.Value + (s.Gender == "" ? "" : s.Gender == "male" ? " (M)" : " (F)") : s.Type;
 
     static string Cell(double? v) => v is { } x ? Fmt.Score(x) : "";
 
