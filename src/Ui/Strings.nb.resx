@@ -2079,4 +2079,49 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Sheet.score_horn_right" xml:space="preserve"><value>Høyre Horn</value></data>
   <data name="Sheet.score_horn_left" xml:space="preserve"><value>Venstre Horn</value></data>
   <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Trekk fra Kolonne 3</value></data>
+  <data name="Sheet.score_measurements" xml:space="preserve"><value>MÅLINGER</value></data>
+  <data name="Sheet.score_bear_a" xml:space="preserve"><value>A. Største Lengde Uten Underkjeve</value></data>
+  <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Største Bredde</value></data>
+  <data name="Sheet.score_totals" xml:space="preserve"><value>TOTALER</value></data>
+  <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Lengde</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Omkrets</value></data>
+  <data name="Sheet.score_total_weight" xml:space="preserve"><value>Totalvekt</value></data>
+  <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Venstre støttann</value></data>
+  <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Høyre støttann</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B BEREGNES IKKE I SLUTTSUMMEN, MEN ER PÅKREVD</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Største Vidde (Er ofte Tupp til Tupp Vidde)</value></data>
+  <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Trekk fra Kolonne 3</value></data>
+  <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Hornlengde</value></data>
+  <data name="Sheet.score_measurement" xml:space="preserve"><value>Måling</value></data>
+  <data name="Sheet.score_average" xml:space="preserve"><value>Gjennomsnitt</value></data>
+  <data name="Sheet.score_factor" xml:space="preserve"><value>Faktor</value></data>
+  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Skjønnhetspoeng</value></data>
+  <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Lengde på venstre horn</value></data>
+  <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Lengde på høyre horn</value></data>
+  <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Omkrets av venstre horn</value></data>
+  <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Omkrets av høyre horn</value></data>
+  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 Poeng</value></data>
+  <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Farge</value></data>
+  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Årringer og riller</value></data>
+  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Hornskru</value></data>
+  <data name="Sheet.score_column_times" xml:space="preserve"><value>Kolonne {0} x {1}</value></data>
+  <data name="Sheet.score_ibex_greatest_spread" xml:space="preserve"><value>Største Spennvidde</value></data>
+  <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Tupp til Tupp Vidde (ikke lagt til poengsum)</value></data>
+  <data name="Sheet.score_reindeer_b" xml:space="preserve"><value>B. Største Vidde (ikke lagt til poengsum)</value></data>
+  <data name="Sheet.score_reindeer_c" xml:space="preserve"><value>C. Spennvidde Innside Stenger</value></data>
+  <data name="Sheet.score_reindeer_e" xml:space="preserve"><value>E. Lengde på Hovedstang</value></data>
+  <data name="Sheet.score_reindeer_d" xml:space="preserve"><value>D. Antall Tagger på Hvert Gevir uten Øyetagger</value></data>
+  <data name="Sheet.score_reindeer_brow" xml:space="preserve"><value>Antall Øyetagger på Hvert Gevir</value></data>
+  <data name="Sheet.score_reindeer_f1" xml:space="preserve"><value>F-1. Lengden på Øyetaggskovlen eller Første Tagg</value></data>
+  <data name="Sheet.score_reindeer_f2" xml:space="preserve"><value>F-2. Lengden på Istagg (Bez) eller Andre Tagg</value></data>
+  <data name="Sheet.score_reindeer_f3" xml:space="preserve"><value>F-3. Lengden på Bakre Tagg, hvis den finnes</value></data>
+  <data name="Sheet.score_reindeer_f4" xml:space="preserve"><value>F-4. Lengden på Nest Lengste Øvre Tagg</value></data>
+  <data name="Sheet.score_reindeer_f5" xml:space="preserve"><value>F-5. Lengden på Lengste Øvre Tagg</value></data>
+  <data name="Sheet.score_reindeer_g1" xml:space="preserve"><value>G-1. Bredden på Øyetaggskovlen</value></data>
+  <data name="Sheet.score_reindeer_g2" xml:space="preserve"><value>G-2. Bredden på Øvre Skovl</value></data>
+  <data name="Sheet.score_reindeer_h1" xml:space="preserve"><value>H-1. Omkrets på Minste Sted Mellom Øyetagg og Istagg</value></data>
+  <data name="Sheet.score_reindeer_h2" xml:space="preserve"><value>H-2. Omkrets på Minste Sted Mellom Istagg og Bakre Tagg</value></data>
+  <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Omkrets på Minste Sted Mellom Bakre Tagg og Første Øvre Tagg</value></data>
+  <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Omkrets på Minste Sted Mellom de To Lengste Taggene på Øvre Skovl</value></data>
+  <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Spennvidde</value></data>
 </root>

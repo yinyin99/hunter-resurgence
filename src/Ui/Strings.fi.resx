@@ -2079,4 +2079,49 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Sheet.score_horn_right" xml:space="preserve"><value>Oikea sarvi</value></data>
   <data name="Sheet.score_horn_left" xml:space="preserve"><value>Vasen sarvi</value></data>
   <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Vähennettävä sarake 4</value></data>
+  <data name="Sheet.score_measurements" xml:space="preserve"><value>MITTAUKSET</value></data>
+  <data name="Sheet.score_bear_a" xml:space="preserve"><value>A. Kallon pituus ilman alaleukaa</value></data>
+  <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Kallon leveys</value></data>
+  <data name="Sheet.score_totals" xml:space="preserve"><value>SUMMAT</value></data>
+  <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Pituus</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Ympärys</value></data>
+  <data name="Sheet.score_total_weight" xml:space="preserve"><value>Yhteispaino</value></data>
+  <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Vasen torahammas</value></data>
+  <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Oikea torahammas</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A:TA JA B:TÄ EI LASKETA LOPPUPISTEISIIN MUTTA NE VAADITAAN</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Suurin leviäminen (yleensä päästä päähän -leveys)</value></data>
+  <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Vähennettävä sarake 4</value></data>
+  <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Sarven pituus</value></data>
+  <data name="Sheet.score_measurement" xml:space="preserve"><value>Mittaus</value></data>
+  <data name="Sheet.score_average" xml:space="preserve"><value>Keskiarvo</value></data>
+  <data name="Sheet.score_factor" xml:space="preserve"><value>Kerroin</value></data>
+  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Kauneuspisteet</value></data>
+  <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Vasemman sarven pituus</value></data>
+  <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Oikean sarven pituus</value></data>
+  <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Vasemman sarven ympärysmitta</value></data>
+  <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Oikean sarven ympärysmitta</value></data>
+  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 pistettä</value></data>
+  <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Väri</value></data>
+  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Ikärenkaat ja harjat</value></data>
+  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Sarven käyryys</value></data>
+  <data name="Sheet.score_column_times" xml:space="preserve"><value>Sarake {0} x {1}</value></data>
+  <data name="Sheet.score_ibex_greatest_spread" xml:space="preserve"><value>Suurin leveys</value></data>
+  <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Päästä päähän-leveys (ei lisätä pisteisiin)</value></data>
+  <data name="Sheet.score_reindeer_b" xml:space="preserve"><value>B. Suurin leveys (ei lisätä pisteisiin)</value></data>
+  <data name="Sheet.score_reindeer_c" xml:space="preserve"><value>C. Sarvipuoliskojen sisäleveys</value></data>
+  <data name="Sheet.score_reindeer_e" xml:space="preserve"><value>E. Sarvipuoliskon pituus</value></data>
+  <data name="Sheet.score_reindeer_d" xml:space="preserve"><value>D. Piikkien määrä kummassakin sarvessa silmäpiikkejä lukuun ottamatta</value></data>
+  <data name="Sheet.score_reindeer_brow" xml:space="preserve"><value>Silmäpiikkien määrä kummassakin sarvessa</value></data>
+  <data name="Sheet.score_reindeer_f1" xml:space="preserve"><value>F-1. Silmäpiikin lapion tai ensimmäisen piikin pituus</value></data>
+  <data name="Sheet.score_reindeer_f2" xml:space="preserve"><value>F-2. Jääpiikin eli toisen piikin pituus</value></data>
+  <data name="Sheet.score_reindeer_f3" xml:space="preserve"><value>F-3. Takapiikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_reindeer_f4" xml:space="preserve"><value>F-4. Toiseksi pisimmän yläpiikin pituus</value></data>
+  <data name="Sheet.score_reindeer_f5" xml:space="preserve"><value>F-5. Pisimmän yläpiikin pituus</value></data>
+  <data name="Sheet.score_reindeer_g1" xml:space="preserve"><value>G-1. Silmäpiikin lapion leveys</value></data>
+  <data name="Sheet.score_reindeer_g2" xml:space="preserve"><value>G-2. Ylälapion leveys</value></data>
+  <data name="Sheet.score_reindeer_h1" xml:space="preserve"><value>H-1. Ohuimman kohdan ympärysmitta silmäpiikin ja jääpiikin välillä</value></data>
+  <data name="Sheet.score_reindeer_h2" xml:space="preserve"><value>H-2. Ohuimman kohdan ympärysmitta jääpiikin ja takapiikin välillä</value></data>
+  <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Ohuimman kohdan ympärysmitta takapiikin ja ensimmäisen yläpiikin välillä</value></data>
+  <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Ohuimman kohdan ympärysmitta ylälapion kahden pisimmän piikin välillä</value></data>
+  <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Sis.leveyspisteet</value></data>
 </root>
