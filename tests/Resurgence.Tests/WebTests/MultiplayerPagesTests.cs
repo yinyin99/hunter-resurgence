@@ -154,6 +154,23 @@ public sealed class MultiplayerPagesTests : UiContext
     }
 
     [Fact]
+    public void ThePreviewMapShowsTheJoinMapsStructuresWithoutPickingThemAndAGameWithoutAMapAsksForNone()
+    {
+        var fake = new Fake { Games = [Open with { Roster = [new("HostOne", 1500, 25.5, 75)] }, Locked with { Roster = [new("HostTwo", 900, 10, 10)] }] };
+        Services.AddSingleton<IServersService>(fake);
+        var cut = Render<Servers>();
+
+        cut.WaitForAssertion(() => Assert.Equal(Fake.Map.Count, cut.FindAll("aside.preview .preview-map button.marker").Count));
+        Assert.Equal(["Lodge 1", "Lodge 2", "Host tent", "Host stand"], cut.FindAll("aside.preview .preview-map button.marker").Select(b => b.GetAttribute("aria-label")));
+        Assert.All(cut.FindAll("aside.preview .preview-map button.marker"), b => Assert.NotNull(b.GetAttribute("disabled")));  // the pick is the join dialog's
+        Assert.Null(Assert.Single(fake.Asked));  // the preview asks without a password
+
+        cut.FindAll("table.tbl tbody tr")[1].Click();  // a game with a password has no map
+        Assert.Empty(cut.FindAll("aside.preview .preview-map"));
+        Assert.Single(fake.Asked);
+    }
+
+    [Fact]
     public void ThePlayersWithAPositionAreDrawnOnTheJoinMapAndTheOthersAreOnlyListed()
     {
         Services.AddSingleton<IServersService>(new Fake());
