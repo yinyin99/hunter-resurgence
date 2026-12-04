@@ -2047,4 +2047,36 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Sheet.burr" xml:space="preserve"><value>Obwód róży</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obwód głównej tyki</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Wewnętrzna rozłoga</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Długość pierwszego odgałęzienia</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Długość drugiego odgałęzienia</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Długość trzeciego odgałęzienia</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Długość czwartego odgałęzienia</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Długość piątego odgałęzienia</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Długość szóstego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Długość siódmego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Najmniejszy obwód tyki pomiędzy 1 i 2 odgałęzieniem</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Najmniejszy obwód tyki pomiędzy 2 i 3 odgałęzieniem</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Najmniejszy obwód tyki pomiędzy 3 i 4 odgałęzieniem</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Najmniejszy obwód tyki pomiędzy 4 i 5 odgałęzieniem</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Punkty za korone</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Łączna długość wszystkich nietypowych odnóg</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Punkty za nietypowe odnogi</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Liczba odgałęzień</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Największa rozłoga</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Liczba nietypowych odnóg na obu łopatach</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Liczba normalnych odnóg</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Szerokość łopaty</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Długość łopaty</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Obwód tyki nośnej w najcieńszym miejscu</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Maksymalna rozpiętość (nie dodawana do punktacji)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Rozpiętość szczytowa (nie dodawana do punktacji)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Długość rogu</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Obwód w podstawie</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Obwód w pierwszej ćwiartce</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Obwód w drugiej ćwiartce</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Obwód w trzeciej ćwiartce</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Lokalizacja:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Prawy róg</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Lewy róg</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Odjąć Kolumnę 3</value></data>
 </root>

@@ -2047,4 +2047,36 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.burr" xml:space="preserve"><value>Obseg roba</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obseg glavnega roga</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Notranji razpon glavnim rogovjem</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Dolžina 1. točke</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Dolžina 2. točke</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Dolžina 3. točke</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Dolžina 4. točke</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Dolžina 5. točke</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Dolžina 6. točke, če je prisotna</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Dolžina 7. točke, če je prisotna</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Najmanjši obseg med 1. in 2. točko</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Najmanjši obseg med 2. in 3. točko</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Najmanjši obseg med 3. in 4. točko</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Najmanjši obseg med 4. in 5. točko</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Točke krone</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Skupna dolžina nenormalnih točk</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Add line E. Total</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Število točk</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. največji razpon</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Število nenormalnih točk na obeh rogovih</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Število normalnih točk</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Širina šape</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Dolžina šape skupaj s čelom šape</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Najmanjši obseg roga</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip to Tip Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Length of Horn</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumference at Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumference at First Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumference at Second Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumference at Third Quarter</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Location:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Right Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Left Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Subtract Column 3</value></data>
 </root>

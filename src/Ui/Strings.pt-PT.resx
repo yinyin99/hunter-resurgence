@@ -2047,4 +2047,36 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Sheet.burr" xml:space="preserve"><value>Circunferência da Rebarba</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circunferência do Feixe Principal</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Extensão Entre as Armações Principais</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Comprimento da Primeira Ponta</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Comprimento da Segunda Ponta</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Comprimento da Terceira Ponta</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Comprimento da Quarta Ponta</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Comprimento da Quinta Ponta</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Comprimento da Sexta Ponta, se Houver</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Comprimento da Sétima Ponta, se Houver</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Circunferência do Menor Lugar Entre a Primeira e a Segunda Ponta</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Circunferência do Menor Lugar Entre a Segunda e a Terceira Ponta</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Circunferência do Menor Lugar Entre a Terceira e a Quarta Ponta</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Circunferência do Menor Lugar Entre a Quarta e a Quinta Ponta</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Pontos da Coroa</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Total dos Comprimentos das Pontas Anormais</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Adic.Total Linha E</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Número de Pontas</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Maior Extensão</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Número de Pontas Anormais em Ambas as Armações</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Número de Pontas Normais</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Largura da Palma</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Comprimento da Palma Incluindo Palma Frontal</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Circunferência da armação no Menor Local</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Maior amplitude (não adicionada à pontuação)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Amplitude de ponta a ponta (não adicionada à pontuação)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Comprimento do chifre</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circunferência na base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circunferência no 1º quarto</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circunferência no 2º quarto</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circunferência no 3º quarto</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Localização:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Chifre direito</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Chifre esquerdo</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Subtrair coluna 3</value></data>
 </root>

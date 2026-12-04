@@ -2047,4 +2047,36 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Sheet.burr" xml:space="preserve"><value>Sapın Çevresi</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Ana Boynuz Çevresi</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Ana Boynuz İç Kıvrım Aralığı</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. İlk Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. İkinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Üçüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Dördüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Beşinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Eğer Varsa Altıncı Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Eğer Varsa Yedinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Birinci ve İkinci Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. İkinci ve Üçüncü Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Üçüncü ve Dördüncü Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Dördüncü ve Beşinci Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Boynuz Çıkıntıları</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Anormal Çıkıntıların Toplam Uzunluğu</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Add line E. Total</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Çıkıntı Sayısı</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. En Uzun Aralık</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Boynuzlardaki Anormal Çıkıntı Sayısı</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Normal Çıkıntıların Sayısı</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Boynuz Genişliği</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Boynuz Uzunluğu</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Boynuzdaki En Kısa Kısmın Çevresi</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip to Tip Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Length of Horn</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumference at Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumference at First Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumference at Second Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumference at Third Quarter</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Location:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Right Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Left Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Subtract Column 3</value></data>
 </root>

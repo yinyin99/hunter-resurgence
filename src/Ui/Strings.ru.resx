@@ -2047,4 +2047,36 @@
   <data name="Sheet.burr" xml:space="preserve"><value>Обхват корня</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Обхват главного луча</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Расстояние между внутреними отростками</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Длина первого отростка</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Длина второго отростка</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Длина третьего отростка</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Длина четвертого отростка</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Длина пятого отростка</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Длина шестого отростка (если есть)</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Длина седьмого отростка (если есть)</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Обхват в самом узком месте между первым и вторым отростками</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Обхват в самом узком месте между вторым и третьим отростками</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Обхват в самом узком месте между третьим и четвертым отростками</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Обхват в самом узком месте между четвертым и пятым отростками</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Очков за гребешок</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Общая длина аномальных отростков</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Добавить строку E., всего</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Количество отростков</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Самый большой размах</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Количество аномальных отростков на обеих рогах</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Количество нормальных отростков</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Ширина лопаты</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Длина лопаты включая надбровный отросток</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Обхват главного отростка в самом узком месте</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Максимальный размах (не суммируется со счётом)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Размах между кончиками (не суммируется со счётом)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Длина рога</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Длина окружности у основания</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Длина окружности в первой четверти</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Длина окружности во второй четверти</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Длина окружности в третьей четверти</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Место:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Правый рог</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Левый рог</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>За вычетом столбца №3</value></data>
 </root>

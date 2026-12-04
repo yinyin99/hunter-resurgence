@@ -2047,4 +2047,36 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Sheet.burr" xml:space="preserve"><value>Az agancstő kerülete</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>A főág kerülete</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>A Főág Belső Terjedelme</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Az első pont hossza</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. A második ág hossza</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. A harmadik pont hossza</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. A negyedik pont hossza</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Az ötödik pont hossza</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Az hatodik pont hossza, ha létezik</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Hetedik pont hossza, ha létezik</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Az első és második ág közötti legkisebb átmérő</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. A második és harmadik ág közötti legkisebb átmérő</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. A harmadik és negyedik ág közötti legkisebb átmérő</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. A negyedik és ötödik ág között mért legkisebb átmérő.</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Korona Pontok</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Abnormális pontok teljes hossza</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>E oszlop összegzés</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Pontok száma</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. legnagyobb kiterjedés</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Abnormális pontok száma mindkét agancson</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Normál pontok száma</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Agancslapát szélessége</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Agancslapát hossza beleértve a homlok lapátot</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Az ág legkisebb területének átmérője</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Legnagyobb távolság (nem adódik a pontokhoz)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Hegyek között mért távolság (nem adódik a pontokhoz)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Szarv hossza</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Az alap kerülete</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Az első negyed kerülete</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. A második negyed kerülete</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. A harmadik negyed kerülete</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Hely:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Jobb Szarv</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Bal Szarv</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>A 3-as oszlop kivonása</value></data>
 </root>

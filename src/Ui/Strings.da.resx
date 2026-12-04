@@ -2047,4 +2047,36 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Sheet.burr" xml:space="preserve"><value>Omkreds af rosenstokken</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omkreds af hovedstangen</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Inderside spredning af hovedstænger</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Længden af første tak</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Længden af anden tak</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Længden af tredje tak</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Længden af fjerde tak</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Længden af femte tak</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Længden af sjette tak, hvis tilstede</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Længden af syvende tak, hvis tilstede</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Omkreds mindste sted mellem første og anden tak</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Omkreds mindste sted mellem andet og tredje tak</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Omkreds mindste sted mellem tredje og fjerde tak</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Omkreds mindste sted mellem fjerde og femte tak</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Kronens takker</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Total af længder af unormale takker</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Tilføj line E. total</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Antallet af takker</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. største spredning</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. antal unormale takkerr på begge gevirer</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. antal takker, Normal</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. bredde af fladen</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. længden af fladen herunder pandebens fladen</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. omkreds af stangen på det mindste sted</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Største Spredning (tilføjes ikke)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip til Tip Spredning (tilføjes ikke)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Længde af Horn</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Omkreds ved Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Omkreds i Første Kvartal</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Omkreds i Andet Kvartal</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Omkreds i Tredje Kvartal</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Beliggenhed:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Højre Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Venstre Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Fradragelse af Søjle 3</value></data>
 </root>
