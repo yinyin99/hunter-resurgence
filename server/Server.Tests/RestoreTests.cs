@@ -593,6 +593,7 @@ public class RestoreTests : StateTestBase
         Assert.Equal("https://photos.example/k/778.jpg", (string)kills[1]!["kill"]!["photo"]!);  // its picture is not in the zip: as saved
         var hunt = state.PublicHunt(1001, 9100)!["kills"]!.AsArray();
         Eq("[true, false]", T(hunt[0]!["sheet"], hunt[1]!["sheet"]));
+        Eq("""["male", ""]""", T(hunt[0]!["gender"], hunt[1]!["gender"]));  // kill 778 saved no gender: none is shown, not a male
         Assert.Equal("<div>saved sheet</div>", Encoding.UTF8.GetString(state.SavedScorePage(1001, 777)!));
         Assert.Null(state.SavedScorePage(1001, 778));
         Assert.Null(state.ScorePageReply(1001, 777));  // no kill made here: the game route answers with the saved page
