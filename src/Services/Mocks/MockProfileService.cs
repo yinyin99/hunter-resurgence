@@ -113,9 +113,9 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
                 [new("1. Length of Main Beam", 40.0, 40.0, 80.0, "score_length_of_main_beam", "1."), new("2.1 Length of Typical Tines T-1", 12.0, 12.0, 24.0, "tine:1", "2.1"), new("2.2 Length of Typical Tines T-2", 10.0, 10.0, 20.0, "tine:2", "2.2"),
                  new("2.3 Length of Typical Tines T-3", 1.0, 1.0, 2.0, "tine:3", "2.3"), new("3. Circumference of Burr", 6.0, 6.0, 12.0, "burr", "3."), new("4. Circumference of Main Beam", 6.0, 6.0, 12.0, "beam_circumference", "4."),
                  new("5. Inside Span of Main Beams", null, null, 45.0, "inside_span", "5.")], [], [], "", false, "", 0, "", "", "", "", 0, "Common (M)", 0, 100, "Place B (2000, 3000)", 0, when.AddYears(-1), 100000050, 97.5, null, Gender: "male", Texture: "common"));
-        return Task.FromResult<ScoreSheet?>(new("score", "Mule Deer (Typical)", [new("A. No. Points on Right Antler", 5, "score_deer_a"), new("No. Points on Left Antler", 5, "score_deer_no_points_on_left_antler"), new("B. Tip to Tip Spread", 20.0, "score_deer_b"),
+        var typical = new ScoreSheet("score", "Mule Deer (Typical)", [new("A. No. Points on Right Antler", 5, "score_deer_a"), new("No. Points on Left Antler", 5, "score_deer_no_points_on_left_antler"), new("B. Tip to Tip Spread", 20.0, "score_deer_b"),
              new("C. Greatest Spread", 24.0, "score_deer_c"), new("D. Inside Spread of Main Beams", 22.0, "score_deer_d")],
-            [R("F. Length of Main Beam", "score_deer_f", 22.0, 24.0), R("G-1. Length of First Point, if Present", "score_deer_g1", 4.0, 4.0), R("G-2. Length of Second Point", "score_deer_g2", 18.0, 17.0), R("G-3. Length of Third Point, if Present", "score_deer_g3", 13.0, 13.0),
+            [new("E. Total of Lengths of Abnormal Points", null, null, 0.0, "score_deer_e"), R("F. Length of Main Beam", "score_deer_f", 22.0, 24.0), R("G-1. Length of First Point, if Present", "score_deer_g1", 4.0, 4.0), R("G-2. Length of Second Point", "score_deer_g2", 18.0, 17.0), R("G-3. Length of Third Point, if Present", "score_deer_g3", 13.0, 13.0),
              R("G-4. Length of Fourth Point, if Present", "score_deer_g4", 14.0, 14.0), R("H-1. Circumference at Smallest Place Between Burr and First Point", "score_deer_h1", 4.5, 4.5),
              R("H-2. Circumference at Smallest Place Between First and Second Points", "score_deer_h2", 4.0, 4.5), R("H-3. Circumference at Smallest Place Between Main Beam and Third Point", "score_deer_h3", 4.5, 4.0),
              R("H-4. Circumference at Smallest Place Between Second and Fourth Points", "score_deer_h4", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0, "score_total")],
@@ -125,7 +125,90 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
             ShotRows: [new(1, "Rifle B", "", "Ammo Type 2", 58.25, "Walking", "Body (Heart)", "Standing", "None", "animal_state_walking", ["animal_body_part_body"], ["animal_organ_heart"], "pose_stand", "score_none"),
                        new(2, "Rifle A", "Scope A", "Ammo Type 1", 59.5, "Idle", "Body (Left Lung)", "Prone", "None", "animal_state_idle", ["animal_body_part_body"], ["animal_organ_leftlung"], "pose_prone", "score_none"),
                        new(3, "Rifle A", "Scope A", "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", "animal_state_idle", ["animal_body_part_body"], ["animal_organ_rightlung", "animal_organ_shoulder_blade"], "pose_prone", "score_none")],
-            Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532, Texture: "common"));
+            Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532, Texture: "common");
+        return Task.FromResult<ScoreSheet?>(id switch
+        {
+            100000061 => Deer(typical, "Roosevelt Elk"),
+            100000062 => Deer(typical, "Whitetail Deer (Non-Typical)"),
+            100000063 => Moose(typical),
+            100000064 => Bison(typical),
+            _ => typical,
+        });
+    }
+
+    static double R4(double x) => Math.Round(x, 4);
+
+    /// <summary>The sheet of an elk or a non-typical rack (invented measurements, worked as the server works them): the abnormal and crown points, and the columns' sums.</summary>
+    static ScoreSheet Deer(ScoreSheet s, string species)
+    {
+        var elk = species.Contains("Elk");
+        (string Label, string Key, double A, double B)[] lines =
+        [
+            ("F. Length of Main Beam", "score_deer_f", 35.4331, 34.6457), ("G-1. Length of First Point", "score_whitetail_g1", 11.811, 11.4173), ("G-2. Length of Second Point", "score_whitetail_g2", 11.811, 12.2047),
+            ("G-3. Length of Third Point", "score_whitetail_g3", 9.8425, 10.2362), ("G-4. Length of Fourth Point, if Present", "score_whitetail_g4", 7.874, 8.2677), ("G-5. Length of Fifth Point, if Present", "score_whitetail_g5", 5.9055, 0),
+            ("G-6. Length of Sixth Point, if Present", "score_whitetail_g6", 0, 0), ("G-7. Length of Seventh Point, if Present", "score_whitetail_g7", 0, 0),
+            ("H-1. Circumference at Smallest Place Between Burr and First Point", "score_whitetail_h1", 5.9055, 6.1024), ("H-2. Circumference at Smallest Place Between First and Second Points", "score_whitetail_h2", 5.9055, 5.9055),
+            ("H-3. Circumference at Smallest Place Between Second and Third Points", "score_whitetail_h3", 5.5118, 5.5118), ("H-4. Circumference at Smallest Place Between Third and Fourth Points", "score_whitetail_h4", 5.1181, 5.315),
+        ];
+        if (elk) lines = [.. lines.Select(l => (l.Label, l.Key.Replace("whitetail", "elk"), l.A, l.B))];
+        var rows = lines.Select(l => new SheetRow(l.Label, l.A, l.B, R4(Math.Abs(l.A - l.B)), l.Key)).ToList();
+        (double R, double L)[] abnormal = elk ? [(3.937, 0), (1.9685, 0)] : [(2.3622, 2.1654), (1.9685, 1.7717), (1.5748, 0)];
+        (double R, double L)[] crown = [(7.874, 8.2677), (0, 3.5433)];
+        double c1 = 31.4961, c2 = R4(lines.Sum(l => l.A)), c3 = R4(lines.Sum(l => l.B)), diff = R4(rows.Sum(r => r.C!.Value)), e = R4(abnormal.Sum(a => a.R + a.L)), crowns = elk ? R4(crown.Sum(c => c.R + c.L)) : 0;
+        var subtotal = R4(c1 + c2 + c3 + crowns);
+        var subtract = elk ? R4(diff + e) : diff;
+        List<SheetFact> sums = [new("Column 1", c1, "score_column:1"), new("Column 2", c2, "score_column:2"), new("Column 3", c3, "score_column:3")];
+        if (elk) sums.Add(new("Total I", crowns, "score_total_suffix:I"));
+        sums.AddRange([new("Subtotal", subtotal, "score_subtotal"), new("Subtract Column 4", subtract, "score_deer_subtract_column_4")]);
+        if (elk) sums.Add(new("Total", R4(subtotal - subtract), "score_total"));
+        else sums.AddRange([new("Subtotal", R4(subtotal - subtract), "score_subtotal"), new("Add line E. Total", e, "score_deer_add_abnormal"), new("Total", R4(subtotal - subtract + e), "score_total")]);
+        if (elk) rows.Insert(0, new("E. Total of Lengths of Abnormal Points", null, null, e, "score_deer_e"));
+        rows.Add(new("Total", c2, c3, subtract, "score_total"));
+        return s with { Species = species, Rows = rows, Abnormal = abnormal, Crown = elk ? crown : null, Sums = sums, Score = sums[^1].Value };
+    }
+
+    /// <summary>The moose's sheet: counts of abnormal points, a spread, and the palm and beam rows.</summary>
+    static ScoreSheet Moose(ScoreSheet s)
+    {
+        (string Label, string Key, double A, double B)[] lines = [("C. Number of Normal Points", "score_moose_c", 6, 5), ("D. Width of Palm", "score_moose_d", 11.811, 12.2047), ("E. Length of Palm Including Brow Palm", "score_moose_e", 33.4646, 32.6772), ("F. Circumference of Beam at Smallest Place", "score_moose_f", 7.874, 7.4803)];
+        List<SheetRow> rows = [new("B. Number of Abnormal Points on Both Antlers", null, null, 3, "score_moose_b"), .. lines.Select(l => new SheetRow(l.Label, l.A, l.B, R4(Math.Abs(l.A - l.B)), l.Key))];
+        double spread = 51.1811, c2 = lines.Sum(l => l.A), c3 = lines.Sum(l => l.B), column4 = R4(rows.Sum(r => r.C!.Value));
+        rows.Add(new("Total", R4(c2), R4(c3), column4, "score_total"));
+        var subtotal = R4(spread + c2 + c3);
+        return s with
+        {
+            Kind = "moose",
+            Species = "Moose (Typical)",
+            Facts = [new("A. Greatest Spread", spread, "score_moose_a")],
+            Rows = rows,
+            Abnormal = [(2, 1)],
+            Sums = [new("Column 1", spread, "score_column:1"), new("Column 2", R4(c2), "score_column:2"), new("Column 3", R4(c3), "score_column:3"), new("Subtotal", subtotal, "score_subtotal"),
+                    new("Subtract Column 4", column4, "score_deer_subtract_column_4"), new("Total", R4(subtotal - column4), "score_total")],
+            Score = R4(subtotal - column4),
+        };
+    }
+
+    /// <summary>The bison's sheet: the two spreads that are not added, the horn's length and four circumferences with their places, and the columns' sums.</summary>
+    static ScoreSheet Bison(ScoreSheet s)
+    {
+        (string Label, string Key, double A, double B)[] lines =
+        [
+            ("C. Length of Horn", "score_bison_length", 35.4331, 36.0236), ("D-1. Circumference at Base", "score_bison_horn_circumference_base", 20.4724, 20.2756), ("D-2. Circumference at First Quarter", "score_bison_horn_circumference_two", 17.3228, 17.5197),
+            ("D-3. Circumference at Second Quarter", "score_bison_horn_circumference_three", 13.7795, 13.3858), ("D-4. Circumference at Third Quarter", "score_bison_horn_circumference_four", 7.874, 8.2677),
+        ];
+        var rows = lines.Select((l, i) => new SheetRow(l.Label, l.A, l.B, R4(Math.Abs(l.A - l.B)), l.Key, Location: i > 1 ? R4(36.0236 / 4 * (i - 1)) : null)).ToList();
+        double c1 = R4(lines.Sum(l => l.A)), c2 = R4(lines.Sum(l => l.B)), diffs = R4(rows.Sum(r => r.C!.Value));
+        return s with
+        {
+            Kind = "horn",
+            Species = "Bison",
+            Facts = [new("A. Greatest Spread (not added to score)", 47.2441, "score_bison_greatest_spread"), new("B. Tip to Tip Spread (not added to score)", 39.3701, "score_bison_tip_spread")],
+            Rows = rows,
+            Abnormal = [],
+            Sums = [new("Column 1", c1, "score_column:1"), new("Column 2", c2, "score_column:2"), new("Subtotal", R4(c1 + c2), "score_subtotal"),
+                new("Subtract Column 3", diffs, "score_subtract_column_three"), new("FINAL SCORE", R4(c1 + c2 - diffs), "score_final_score")],
+            Score = R4(c1 + c2 - diffs),
+        };
     }
 
     /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>

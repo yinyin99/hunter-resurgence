@@ -2047,4 +2047,36 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Sheet.burr" xml:space="preserve"><value>Circonférence de la meule</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circonférence du merrain</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Envergure intérieure des merrains</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Longueur de la première pointe</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Longueur de la deuxième pointe</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Longueur de la troisième pointe</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Longueur de la quatrième pointe</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Longueur de la cinquième pointe</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Longueur de la sixième pointe (si présente)</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Longueur de la septième pointe (si présente)</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Plus petite circonférence entre la première et la deuxième pointe</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Plus petite circonférence entre la deuxième et la troisième pointe</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Plus petite circonférence entre la troisième et la quatrième pointe</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Plus petite circonférence entre la quatrième et la cinquième pointe</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Pointes de la couronne</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Longueur totale des pointes anormales</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Additionnez le total de E</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>NOMBRE DE POINTES</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Plus grande envergure</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Nombre de pointes anormales sur les deux palmures</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Nombre de pointes normales</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Largeur des palmures</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Longueur des palmures incluant la palmure frontale</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Circonférence des merrains à l'endroit le plus petit</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Plus grande envergure (ne s’additionne pas au pointage final)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Distance entre les extrémités des cornes (ne s’additionne pas au pointage final)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Longueur des cornes</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circonférence à la base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circonférence au premier quart</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circonférence au deuxième quart</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circonférence au troisième quart</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Localisation :</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Corne droite</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Corne gauche</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>SOUSTRAIRE Colonne 3</value></data>
 </root>

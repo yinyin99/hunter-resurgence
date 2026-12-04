@@ -315,13 +315,13 @@ public class InventoryTests : StateTestBase
         var page = Encoding.UTF8.GetString(state.ScorePageReply(ME, 1)!);
         Assert.Contains("Trophy score: 168.8186", page);
         Assert.Contains("scoring/antlers_mule.png", page);  // the worked B&C sheet, not the "no data" block
-        // and as data: the typical sheet with its five facts, the rows with their total, six abnormal rows and the sums that end in the score
+        // and as data: the typical sheet with its five facts, the rows (the E row first, then F to H) with their total, six abnormal rows and the sums that end in the score
         var sheet = state.PublicSheet(ME, 1)!;
-        Eq("""["score", "Test Deer (Typical)", 5, 10, "Total", 6, "Total", 168.8186, "Common (M)", 100]""", T(sheet["kind"], sheet["species"], sheet["facts"]![0]!["value"], sheet["rows"]!.AsArray().Count, sheet["rows"]![9]!["label"],
+        Eq("""["score", "Test Deer (Typical)", 5, 11, "Total", 6, "Total", 168.8186, "Common (M)", 100]""", T(sheet["kind"], sheet["species"], sheet["facts"]![0]!["value"], sheet["rows"]!.AsArray().Count, sheet["rows"]![10]!["label"],
             sheet["abnormal"]!.AsArray().Count, sheet["sums"]![5]!["label"], sheet["sums"]![5]!["value"], sheet["type"], sheet["integrity"]));
-        // every label has the key the website translates: the facts and the sums, the row labels (F, G-1..G-4, H-1..H-4 of the deer's sheet, then the total)
+        // every label has the key the website translates: the facts and the sums, the row labels (E, F, G-1..G-4, H-1..H-4 of the deer's sheet, then the total)
         Eq("""["score_deer_a", "score_deer_no_points_on_left_antler", "score_deer_b", "score_deer_c", "score_deer_d"]""", new JsonArray([.. sheet["facts"]!.AsArray().Select(f => f!["key"]!.DeepClone())]));
-        Eq("""["score_deer_f", "score_deer_g1", "score_deer_g2", "score_deer_g3", "score_deer_g4", "score_deer_h1", "score_deer_h2", "score_deer_h3", "score_deer_h4", "score_total"]""", new JsonArray([.. sheet["rows"]!.AsArray().Select(r => r!["key"]!.DeepClone())]));
+        Eq("""["score_deer_e", "score_deer_f", "score_deer_g1", "score_deer_g2", "score_deer_g3", "score_deer_g4", "score_deer_h1", "score_deer_h2", "score_deer_h3", "score_deer_h4", "score_total"]""", new JsonArray([.. sheet["rows"]!.AsArray().Select(r => r!["key"]!.DeepClone())]));
         Eq("""["score_column:1", "score_column:2", "score_column:3", "score_subtotal", "score_deer_subtract_column_4", "score_total"]""", new JsonArray([.. sheet["sums"]!.AsArray().Select(s => s!["key"]!.DeepClone())]));
     }
 

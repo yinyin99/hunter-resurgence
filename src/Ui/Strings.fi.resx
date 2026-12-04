@@ -2047,4 +2047,36 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Sheet.burr" xml:space="preserve"><value>Tyviruusukkeen ympärysmitta</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Sarvipuoliskon ympärysmitta</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Sarvipuoliskojen sisäleveys</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Ensimmäisen piikin pituus</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Toisen piikin pituus</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Kolmannen piikin pituus</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Neljännen piikin pituus</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Viidennen piikin pituus</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Kuudennen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Seitsämännen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Ohuimman kohdan ympärysmitta 1. ja 2. piikin välillä</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Ohuimman kohdan ympärysmitta 2. ja 3. piikin välillä</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Ohuimman kohdan ympärysmitta 3. ja 4. piikin välillä</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Ohuimman kohdan ympärysmitta 4. ja 5. piikin välillä</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Latvasakaroita</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Epänormaalien piikkien yhteispituus</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Ylimääräisien piikkien pituus yht.</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Pistemäärä</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Suurin leveys</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Epänormaalien piikkien määrä kummassakin sarvessa</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Normaalien piikkien määrä</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Sarven leveys</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Sarven pituus pystysuunnassa</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Tyven ohuin ympärysmitta</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Suurin leveys (ei lisätä pisteisiin)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Päästä päähän-leveys (ei lisätä pisteisiin)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Sarven pituus</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Ympärysmitta tyvellä</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Ympärysmitta ensimmäisellä neljänneksellä</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Ympärysmitta toisella neljänneksellä</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Ympärysmitta kolmannella neljänneksellä</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Sijainti:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Oikea sarvi</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Vasen sarvi</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Vähennettävä sarake 4</value></data>
 </root>

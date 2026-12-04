@@ -2047,4 +2047,36 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Sheet.burr" xml:space="preserve"><value>Umfang der Rose</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Umfang der Hauptstange</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Innenweite der Hauptstangen</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Länge der Augsprosse</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Länge der zweiten Sprosse</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Länge der dritten Sprosse</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Länge der vierten Sprosse</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Länge der fünften Sprosse</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Länge der sechsten Sprosse, falls vorhanden</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Länge der siebten Sprosse, falls vorhanden</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Umfang an der schmalsten Stelle zwischen Augsprosse und zweiter Sprosse</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Umfang an der schmalsten Stelle zwischen zweiter und dritter Sprosse</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Umfang an der schmalsten Stelle zwischen dritter und vierter Sprosse</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Umfang an der schmalsten Stelle zwischen vierter und fünfter Sprosse</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Kronensprossen</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Gesamtlänge aller abnormalen Sprossen</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Zusammen mit Spalte E Gesamt</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Anzahl</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Größte Auslage</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Zahl abnormaler Enden an beiden Schaufeln</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Anzahl normaler Enden</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Schaufelbreite</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Schaufellänge einschließlich Augsprossen-Abschnitt</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Umfang der Stange an schmalster Stelle</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Weiteste Auslage (nicht in Score eingerechnet)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Abstand der Enden (nicht in Score eingerechnet)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Hornlänge</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Basis-Umfang</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Umfang erstes Viertel</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Umfang zweites Viertel</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Umfang drittes Viertel</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Abschuss-Stelle:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Rechtes Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Linkes Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Abzüglich Spalte 3</value></data>
 </root>

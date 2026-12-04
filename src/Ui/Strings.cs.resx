@@ -2047,4 +2047,36 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.burr" xml:space="preserve"><value>Obvod růže</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obvod hlavní lodyhy</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Vnitřní rozpětí hlavních lodyh</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Délka první výsady</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Délka druhé výsady</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Délka třetí výsady</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Délka čtvrté výsady</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Délka páté výsady</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Obvod na  nejužším místě mezi první a druhou výsadou</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Obvod na nejužším místě mezi druhou a třetí výsadou</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi třetía čtvrtou výsadou</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi čtvrtou a pátou výsadou</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Výsady v koruně</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Souhrnná délka abnormálních výsad</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Přičíst řádek E celkem</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Počet výsad</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Největší rozpětí</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Počet abnormálních výsad na obou parozích</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Počet normálních výsad</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Šírka lopaty</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Délka lopaty včetně vrcholu</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Obvod lodyhy na nejužším místě</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Největší rozpětí (není započítáno do výsledku)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Rozloha (není započítána do výsledku)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Délka rohu</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Obvod pučnice</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Obvod v první čtvrtině</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Obvod v druhé čtvrtině</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Obvod v třetí čtvrtině</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Lokalita:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Pravý roh</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Levý roh</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Odečet 3. sloupce</value></data>
 </root>

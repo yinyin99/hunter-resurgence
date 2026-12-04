@@ -8,7 +8,9 @@
 .species { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 12px; color: #000; }
 .guide > ::deep .asset-slot { position: absolute; left: calc(20 * var(--u)); top: calc(60 * var(--u)); width: calc(380 * var(--u)) !important; height: calc(220 * var(--u)) !important; }
 .guide.big > ::deep .asset-slot { left: calc(60 * var(--u)); top: calc(56 * var(--u)); width: calc(560 * var(--u)) !important; height: calc(460 * var(--u)) !important; }
-.abn { position: absolute; right: 0; top: calc(52 * var(--u)); width: calc(114 * var(--u)); min-width: 100px; border-collapse: collapse; font-size: 12px; text-align: center; }
+.abns { position: absolute; right: 0; top: calc(52 * var(--u)); width: calc(114 * var(--u)); min-width: 100px; }
+.abn { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.abn + .abn { margin-top: 6px; }
 .abn th { padding: 5px 2px; background: #d8c9b3; font-size: 12px; font-weight: 400; white-space: nowrap; color: #666; }
 .abn td { padding: 4px; height: 17px; border-bottom: 1px solid #e8dcc8; background: #f7f3ec; color: #555; }
 .abn .sub td { background: #f0ebe3; text-align: left; }
@@ -21,6 +23,7 @@ td { padding: 4px 10px; line-height: 16px; border: 1px solid #efe6d6; background
 .rows thead th { text-align: center; }
 .rows tbody th { width: 41%; }
 .rows td { width: 15%; }
+.where { display: block; color: #888; }
 .sums { width: 36%; margin: 0 0 0 auto; }
 .sums th { text-align: left; }
 .shot { width: 100%; margin: 6px 0 12px; font-size: 12px; }

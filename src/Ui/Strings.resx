@@ -2047,4 +2047,36 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Sheet.burr" xml:space="preserve"><value>Circumference of Burr</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circumference of Main Beam</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Inside Span of Main Beams</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Length of First Point</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Length of Second Point</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Length of Third Point</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Length of Fourth Point</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Length of Fifth Point</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Length of Sixth Point, if Present</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Length of Seventh Point, if Present</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Circumference at Smallest Place Between First and Second Points</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Circumference at Smallest Place Between Second and Third Points</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Circumference at Smallest Place Between Third and Fourth Points</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Circumference at Smallest Place Between Fourth and Fifth Points</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Crown Points</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Total of Lengths of Abnormal Points</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Add line E. Total</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Number of Points</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Greatest Spread</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Number of Abnormal Points on Both Antlers</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Number of Normal Points</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Width of Palm</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Length of Palm Including Brow Palm</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Circumference of Beam at Smallest Place</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip to Tip Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Length of Horn</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumference at Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumference at First Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumference at Second Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumference at Third Quarter</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Location:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Right Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Left Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Subtract Column 3</value></data>
 </root>

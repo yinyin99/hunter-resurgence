@@ -4,7 +4,8 @@
 
 @if (sheet is not null)
 {
-    var typical = sheet.Kind == "score";
+    var deer = sheet.Kind is "score" or "moose";  // the sheets with the antler diagram and the abnormal points beside it
+    var moose = sheet.Kind == "moose";
     <div class="sheet">
         @if (!sheet.HasScore)
         {
@@ -13,33 +14,50 @@
         }
         else
         {
-        <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" />@if (typical) { <AssetSlot Name="sheet-medal" Width="84" Height="84" Class="medal" /> }</div>
-        <div class="guide @(typical ? "" : "big")">
+        <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" />@if (deer) { <AssetSlot Name="sheet-medal" Width="84" Height="84" Class="medal" /> }</div>
+        <div class="guide @(deer ? "" : "big")">
             <span class="species">@L.Term(sheet.Species)</span>
-            <AssetSlot Name="@(typical ? $"antler-diagram-{sheet.Species.Split(" (")[0]}" : $"antler-guide-{GuideName(sheet)}")" Width="@(typical ? 380 : 560)" Height="@(typical ? 220 : 460)" />
-            @if (typical)
+            <AssetSlot Name="@Slot(sheet)" Width="@(deer ? 380 : 560)" Height="@(deer ? 220 : 460)" />
+            @if (deer)
             {
-                <table class="abn">
-                    <thead><tr><th colspan="2">@L["Sheet.score_deer_abnormal_points"]</th></tr><tr><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var a in sheet.Abnormal) { <tr><td>@Fmt.Score(a.Right)</td><td>@Fmt.Score(a.Left)</td></tr> }
-                        <tr class="sub"><td colspan="2">@L["Sheet.score_subtotals"]</td></tr>
-                        <tr class="sub"><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right))</td><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Left))</td></tr>
-                        <tr class="sub"><td>@L["Sheet.score_total_suffix", "E"]</td><td><b>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right + a.Left))</b></td></tr>
-                    </tbody>
-                </table>
+                <div class="abns">
+                    @* an elk's crown points come first, with their own total (I); the moose's abnormal points are two counts *@
+                    @if (sheet.Crown is { } crown)
+                    {
+                        <table class="abn">
+                            <thead><tr><th colspan="2">@L["Sheet.score_elk_crown_points"]</th></tr><tr><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var a in crown) { <tr><td>@Fmt.Score(a.Right)</td><td>@Fmt.Score(a.Left)</td></tr> }
+                                <tr class="sub"><td>@L["Sheet.score_total_suffix", "I"]</td><td><b>@Fmt.Score(crown.Sum(a => a.Right + a.Left))</b></td></tr>
+                            </tbody>
+                        </table>
+                    }
+                    <table class="abn">
+                        <thead><tr><th colspan="2">@L["Sheet.score_deer_abnormal_points"]</th></tr><tr><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th></tr></thead>
+                        <tbody>
+                            @if (moose) { <tr class="sub"><td colspan="2">@L["Sheet.score_number_of_points"]</td></tr> }
+                            @foreach (var a in sheet.Abnormal) { <tr><td>@(moose ? Fmt.Raw(a.Right) : Fmt.Score(a.Right))</td><td>@(moose ? Fmt.Raw(a.Left) : Fmt.Score(a.Left))</td></tr> }
+                            @if (!moose && sheet.Crown is null)
+                            {
+                                <tr class="sub"><td colspan="2">@L["Sheet.score_subtotals"]</td></tr>
+                                <tr class="sub"><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right))</td><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Left))</td></tr>
+                            }
+                            <tr class="sub"><td>@L["Sheet.score_total_suffix", moose ? "B" : "E"]</td><td><b>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right + a.Left))</b></td></tr>
+                        </tbody>
+                    </table>
+                </div>
             }
         </div>
-        @if (typical)
+        @if (sheet.Facts.Count > 0)
         {
             <table class="facts"><tbody>
                 @for (var i = 0; i < sheet.Facts.Count; i += 2)
                 {
                     var f = sheet.Facts[i];
                     <tr>
-                        <th>@T(f.Key, f.Label)</th><td>@Fmt.Num(f.Value, f.Value % 1 == 0 ? "0" : "0.0000")</td>
-                        @if (i + 1 < sheet.Facts.Count) { var g = sheet.Facts[i + 1]; <th>@T(g.Key, g.Label)</th><td>@Fmt.Num(g.Value, g.Value % 1 == 0 ? "0" : "0.0000")</td> }
-                        else { <th>@L["Sheet.score_deer_spread_credit_info"]</th><td>@Fmt.Score(sheet.Sums[0].Value)</td> }
+                        <th>@T(f.Key, f.Label)</th><td>@FactValue(f)</td>
+                        @if (i + 1 < sheet.Facts.Count) { var g = sheet.Facts[i + 1]; <th>@T(g.Key, g.Label)</th><td>@FactValue(g)</td> }
+                        else if (sheet.Kind == "score") { <th>@L["Sheet.score_deer_spread_credit_info"]</th><td>@Fmt.Score(sheet.Sums[0].Value)</td> }
                     </tr>
                 }
             </tbody></table>
@@ -48,15 +66,16 @@
         {
         <table class="rows">
             <thead>
-                @if (typical) { <tr><th></th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th><th>@L["Sheet.score_column", 4]</th></tr><tr><th></th><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
+                @if (deer) { <tr><th></th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th><th>@L["Sheet.score_column", 4]</th></tr><tr><th></th><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
+                else if (sheet.Kind == "horn") { <tr><th></th><th>@L["Sheet.score_column", 1]</th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th></tr><tr><th></th><th>@L["Sheet.score_horn_right"]</th><th>@L["Sheet.score_horn_left"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
                 else { <tr><th></th><th>@L["Sheet.score_side_left"]</th><th>@L["Sheet.score_side_right"]</th><th>@L["Sheet.score_cic_score_points"]</th></tr> }
             </thead>
             <tbody>
-                @foreach (var r in sheet.Rows) { <tr><th>@(T(r.Key, r.Label, r.No))</th><td>@Cell(r.A)</td><td>@Cell(r.B)</td><td>@Cell(r.C)</td></tr> }
+                @foreach (var r in sheet.Rows) { <tr><th>@(T(r.Key, r.Label, r.No))@if (r.Location is { } place) { <span class="where">@L["Sheet.score_bison_horn_location"] @Fmt.Score(place)</span> }</th><td>@Cell(r.A)</td><td>@Cell(r.B)</td><td>@Cell(r.C)</td></tr> }
             </tbody>
         </table>
         }
-        @if (typical)
+        @if (sheet.Sums.Count > 0)
         {
             <table class="sums"><tbody>
                 @foreach (var s in sheet.Sums) { <tr><th>@T(s.Key, s.Label)</th><td>@Fmt.Score(s.Value)</td></tr> }
@@ -152,6 +171,15 @@
             _ => name,
         };
     }
+
+    /// <summary>The info picture's slot: the typical whitetail, mule, blacktail and Sitka deer have a diagram picture of their own; every other species (the elk, the moose, a non-typical rack, the others) the original's one info picture, the guide's.</summary>
+    internal static string Slot(ScoreSheet s) =>
+        s.Kind == "score" && !s.Species.Contains("(Non-Typical)") && s.Species.Split(" (")[0] is "Whitetail Deer" or "Mule Deer" or "Blacktail Deer" or "Sitka Deer"
+            ? "antler-diagram-" + s.Species.Split(" (")[0] : "antler-guide-" + GuideName(s);
+
+    /// <summary>A fact of the facts table: a number of points as it is, a length with its four decimals (a server that sends no keys: a whole number as it is, as before).</summary>
+    static string FactValue(SheetFact f) =>
+        (f.Key is null ? f.Value % 1 == 0 : f.Key is "score_deer_a" or "score_deer_no_points_on_left_antler") ? Fmt.Raw(f.Value) : Fmt.Score(f.Value);
 
     /// <summary>The species whose sheet has the Boone and Crockett logo, as the original's list (the others have the game's).</summary>
     static readonly HashSet<string> BooneSpecies = ["Black Bear", "Brown Bear", "Polar Bear", "Grizzly Bear", "Grey Wolf", "Bobcat", "Eurasian Lynx", "Puma", "Moose", "Whitetail Deer", "Mule Deer", "Blacktail Deer",

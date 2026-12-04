@@ -2047,4 +2047,36 @@ Numele:</value></data>
   <data name="Sheet.burr" xml:space="preserve"><value>Circumferința rozetei</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circumferința ramurii principale</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Deschiderea interioară între ramurile principale</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Lungimea primului punct</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Lungime punctului doi</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Lungimea punctului trei</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Lungimea punctului patru</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Lungimea punctului cinci</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Lungimea punctul şase, dacă există</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Lungimea punctului şapte, dacă există</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Circumferința în cel mai îngust loc între primul punct si punctul doi</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Circumferința în cel mai îngust loc între punctele doi și trei</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Circumferința în cel mai îngust loc între punctele trei și patru</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Circumferința în cel mai îngust loc între punctele patru și cinci</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Puncte coroană</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Lungimea totală a punctelor anormale</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Adaugă linia E la total</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Numărul de puncte</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. cea mai mare răspândire</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Numărul de puncte anormale pe ambele ramuri</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Numărul de puncte normale</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Lăţimea lopeții</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. durata de palmier inclusiv fruntea Palm</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Circumferința în cel mai îngust loc al ramurii principale</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. cea mai mare răspândire (nu se adaugă la scor)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Distanța dintre vârfuri (nu se adaugă la scor)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. lungimea cornului</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumferinţa la bază</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumferinta la primul sfert</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumferinta la al doilea sfert</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumferinta la al treilea sfert</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Locaţia:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Corn drept</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Corn stâng</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Coloana 3 se scade</value></data>
 </root>

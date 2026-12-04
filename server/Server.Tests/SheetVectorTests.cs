@@ -1,0 +1,193 @@
+using System.Text.Json.Nodes;
+using Resurgence.Server;
+using static Resurgence.Server.Tests.Fixtures;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The worked sheet of the deer, elk, moose and bison families (<see cref="Scoring.SheetData"/>) gives the numbers the original site's own sheet script worked out from the same measurements
+/// (sheet-vectors.json: invented measurements as the server sends them, and the rows, columns and totals the script printed for them).</summary>
+public class SheetVectorTests
+{
+    static readonly JsonArray Cases = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "sheet-vectors.json")))!.AsArray();
+
+    public static TheoryData<string> Names() => [.. Cases.Select(c => (string)c!["name"]!)];
+
+    /// <summary>The sheet a launcher that knows it draws: the `worked` member, or the sheet itself.</summary>
+    static JsonObject Worked(JsonObject data) => data["worked"] as JsonObject ?? data;
+
+    static double D(JsonNode? n) => (double)n!;
+    static void Same(double expected, JsonNode? actual, string what) => Assert.True(Math.Abs(expected - D(actual)) < 0.00005, $"{what}: expected {expected}, got {D(actual)}");
+    static JsonObject Item(JsonArray list, string key) => list.Cast<JsonObject>().First(x => (string?)x["key"] == key);
+    static JsonObject[] Items(JsonArray list, string key) => [.. list.Cast<JsonObject>().Where(x => (string?)x["key"] == key)];
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void TheSheetHasTheOriginalsNumbers(string name)
+    {
+        var c = Cases.Cast<JsonObject>().Single(x => (string)x["name"]! == name);
+        var (species, features, o) = ((int)c["species"]!, c["features"]!, c["original"]!.AsObject());
+        var sheet = Worked(Scoring.SheetData(species, features));
+        var rows = sheet["rows"]!.AsArray();
+        var sums = sheet["sums"]!.AsArray();
+        var score = D(Scoring.Score(species, features, null, null).Score);
+        switch ((string)sheet["kind"]!)
+        {
+            case "score":
+            {
+                var nonTypical = Scoring.NON_TYPICAL.Contains(species);
+                var worked = rows.Skip(nonTypical ? 0 : 1).SkipLast(1).Cast<JsonObject>().ToList();  // an E row comes first, the totals last
+                var expected = o["rows"]!.AsArray();
+                Assert.Equal(expected.Count, worked.Count);
+                for (var i = 0; i < worked.Count; i++)
+                {
+                    Assert.Equal((string)expected[i]![0]!, (string)worked[i]["key"]!);
+                    for (var k = 0; k < 3; k++) Same(D(expected[i]![k + 1]), worked[i]["abc"[k].ToString()], $"{name} row {i} column {k}");
+                }
+                Pairs(o["abnormal"]!.AsArray(), sheet["abnormal"]!.AsArray(), name);
+                Assert.Equal(o["crown"] is not null, sheet["crown"] is not null);
+                if (o["crown"] is JsonArray crown) Pairs(crown, sheet["crown"]!.AsArray(), name);
+                var facts = sheet["facts"]!.AsArray();
+                Assert.Equal(o["points"]!.AsArray().Select(D), [D(facts[0]!["value"]), D(facts[1]!["value"])]);
+                for (var i = 0; i < 3; i++) Same(D(o["facts"]![i]), facts[i + 2]!["value"], $"{name} fact {i}");
+                Same(D(o["spreadCredit"]), Item(sums, "score_column:1")["value"], "column 1");
+                Same(D(o["rightTotal"]), Item(sums, "score_column:2")["value"], "column 2");
+                Same(D(o["leftTotal"]), Item(sums, "score_column:3")["value"], "column 3");
+                Same(D(o["differenceTotal"]), Item(sums, "score_deer_subtract_column_4")["value"], "subtract column 4");
+                Same(D(o["differenceTotal"]), rows[^1]["c"], "total of column 4");
+                Same(D(o["rightTotal"]), rows[^1]["a"], "total of column 2");
+                Same(D(o["leftTotal"]), rows[^1]["b"], "total of column 3");
+                var subtotals = Items(sums, "score_subtotal");
+                Same(D(o["subtotal"]), subtotals[0]["value"], "subtotal");
+                if (!nonTypical) Same(D(o["abnormalTotal"]), rows[0]["c"], "E");
+                if (o["crown"] is not null) Same(D(o["crownTotal"]), Item(sums, "score_total_suffix:I")["value"], "total I");
+                if (nonTypical)
+                {
+                    Same(D(o["nonTypicalSubtotal"]), subtotals[1]["value"], "subtotal after the subtraction");
+                    Same(D(o["abnormalTotal"]), Item(sums, "score_deer_add_abnormal")["value"], "add line E");
+                    Same(D(o["nonTypicalTotal"]), Item(sums, "score_total")["value"], "total");
+                }
+                else
+                    Same(D(o["subtotal"]) - D(o["differenceTotal"]), Item(sums, "score_total")["value"], "total");
+                // and the total is the score the server pays for (the sheet prints rounded rows, the score is not rounded between them)
+                Assert.True(Math.Abs(D(Item(sums, "score_total")["value"]) - score) < 0.0005, $"{name}: the total {Item(sums, "score_total")["value"]}, the score {score}");
+                break;
+            }
+            case "moose":
+            {
+                var pair = sheet["abnormal"]!.AsArray().Single()!;
+                Assert.Equal(o["abnormal"]!.AsArray().Select(D), [D(pair["right"]), D(pair["left"])]);
+                Same(D(o["abnormalTotal"]), rows[0]["c"], "B");
+                Same(D(o["spread"]), sheet["facts"]![0]!["value"], "spread");
+                var expected = o["rows"]!.AsArray();
+                for (var i = 0; i < expected.Count; i++)
+                {
+                    var row = rows[i + 1]!;
+                    Assert.Equal((string)expected[i]![0]!, (string)row["key"]!);
+                    for (var k = 0; k < 3; k++) Same(D(expected[i]![k + 1]), row["abc"[k].ToString()], $"{name} row {i} column {k}");
+                }
+                Same(D(o["spread"]), Item(sums, "score_column:1")["value"], "column 1");
+                Same(D(o["column1"]), Item(sums, "score_column:2")["value"], "column 2");
+                Same(D(o["column2"]), Item(sums, "score_column:3")["value"], "column 3");
+                Same(D(o["subtotal"]), Item(sums, "score_subtotal")["value"], "subtotal");
+                Same(D(o["column3"]), Item(sums, "score_deer_subtract_column_4")["value"], "subtract column 4");
+                Same(D(o["column3"]), rows[^1]["c"], "total of column 4");
+                // the page prints the score as the total, and the original's rounded rows add up to it (to a rounding step: the score is worked from the unrounded ones)
+                Assert.True(Math.Abs(D(o["subtotal"]) - D(o["column3"]) - D(Item(sums, "score_total")["value"])) < 0.0005, $"{name}: rows {D(o["subtotal"]) - D(o["column3"])}, total {Item(sums, "score_total")["value"]}");
+                Assert.True(Math.Abs(D(o["subtotal"]) - D(o["column3"]) - score) < 0.0005);
+                break;
+            }
+            case "horn":
+            {
+                for (var i = 0; i < 2; i++) Same(D(o["notCounted"]![i]), sheet["facts"]![i]!["value"], $"{name} spread {i}");
+                var expected = o["rows"]!.AsArray();
+                Assert.Equal(expected.Count, rows.Count);
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    Assert.Equal((string)expected[i]![0]!, (string)rows[i]!["label"]!);
+                    for (var k = 0; k < 3; k++) Same(D(expected[i]![k + 1]), rows[i]!["abc"[k].ToString()], $"{name} row {i} column {k}");
+                    if (expected[i]![4] is { } place) Same(D(place), rows[i]!["location"], $"{name} location {i}");
+                    else Assert.Null(rows[i]!["location"]);
+                }
+                Same(D(o["column1"]), sums[0]!["value"], "column 1");
+                Same(D(o["column2"]), sums[1]!["value"], "column 2");
+                Same(D(o["subtotal"]), sums[2]!["value"], "subtotal");
+                Same(D(o["column3"]), sums[3]!["value"], "subtract column 3");
+                Same(D(o["total"]), sums[4]!["value"], "final score");
+                Assert.True(Math.Abs(D(o["total"]) - score) < 0.0005, $"{name}: the final score {o["total"]}, the score {score}");  // rounded rows against unrounded values: ten rounding steps at most
+                break;
+            }
+            default:
+                Assert.Fail($"{name}: a sheet of kind {sheet["kind"]}");
+                break;
+        }
+    }
+
+    static void Pairs(JsonArray expected, JsonArray actual, string name)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (var i = 0; i < expected.Count; i++)
+        {
+            Same(D(expected[i]![0]), actual[i]!["right"], $"{name} pair {i}");
+            Same(D(expected[i]![1]), actual[i]!["left"], $"{name} pair {i}");
+        }
+    }
+
+    // an older launcher draws a sheet of kind "antler" with its rows, the species' guide picture and nothing else, and a sheet of kind "score" as a typical deer's with the diagram picture, which
+    // only four deer have: every other sheet must give it nothing to draw wrongly and no other picture
+    [Theory]
+    [InlineData(8, "moose")]
+    [InlineData(24, "horn")]
+    [InlineData(42, "horn")]
+    [InlineData(3, "score")]
+    [InlineData(38, "score")]
+    [InlineData(100, "score")]
+    [InlineData(101, "score")]
+    [InlineData(106, "score")]
+    public void ASheetAnOlderLauncherDidNotHaveComesAsNoSheetToIt(int species, string kind)
+    {
+        var c = Cases.Cast<JsonObject>().First(x => (int)x["species"]! == species);
+        var data = Scoring.SheetData(species, c["features"]);
+        Assert.Equal("antler", (string)data["kind"]!);
+        Assert.Empty(data["rows"]!.AsArray());
+        Assert.Empty(data["facts"]!.AsArray());
+        Assert.Empty(data["sums"]!.AsArray());
+        Assert.Empty(data["abnormal"]!.AsArray());
+        Assert.Equal(kind, (string)data["worked"]!["kind"]!);
+        Assert.NotEmpty(data["worked"]!["rows"]!.AsArray());
+    }
+
+    // the typical deer are what an older launcher knows: their sheet stays kind "score" at the top
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(6)]
+    public void ATypicalDeerSheetStaysAsAnOlderLauncherReadsIt(int species)
+    {
+        var c = Cases.Cast<JsonObject>().First(x => (int)x["species"]! == species);
+        var data = Scoring.SheetData(species, c["features"]);
+        Assert.Equal("score", (string)data["kind"]!);
+        Assert.Null(data["worked"]);
+        Assert.NotEmpty(data["rows"]!.AsArray());
+    }
+
+    // E is rounded like every value of the sheet (5.3149999999999995 would be on the wire)
+    [Fact]
+    public void EIsRounded()
+    {
+        var side = O("""{"f": 400, "h": [85, 80, 75, 70], "g": [[100, 0], [120, 1], [110, 2]], "e": [45, 33, 21, 13, 7]}""");
+        var sheet = Worked(Scoring.SheetData(106, new JsonObject { ["c"] = 600, ["b"] = 550, ["d"] = 450, ["right"] = side, ["left"] = side.DeepClone() }));
+        var e = (double)Item(sheet["sums"]!.AsArray(), "score_deer_add_abnormal")["value"]!;
+        Assert.Equal(Math.Round(e, 4), e);
+    }
+
+    // an elk or a non-typical rack with more abnormal points than the original's rows keeps them all, so the sheet adds up to the score
+    [Fact]
+    public void AbnormalPointsBeyondTheOriginalsRowsAreKept()
+    {
+        JsonObject Side(int abnormal) => (JsonObject)JsonNode.Parse($$"""{"f": 900, "h": [150, 150, 140, 130], "g": [[300, 1], [300, 2]], "e": [{{string.Join(", ", Enumerable.Repeat(100, abnormal))}}]}""")!;
+        var elk = Worked(Scoring.SheetData(3, new JsonObject { ["c"] = 1000, ["b"] = 900, ["d"] = 800, ["right"] = Side(3), ["left"] = Side(0) }));
+        Assert.Equal(3, elk["abnormal"]!.AsArray().Count);
+        Assert.Equal(2, elk["crown"]!.AsArray().Count);
+        Assert.Equal(11.811, (double)Item(elk["rows"]!.AsArray(), "score_deer_e")["c"]!, 4);  // 3 x 3.937 in
+    }
+}

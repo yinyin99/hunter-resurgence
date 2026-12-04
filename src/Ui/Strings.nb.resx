@@ -2047,4 +2047,36 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Sheet.burr" xml:space="preserve"><value>Omkrets av rosenkransen</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omkrets av hovedstangen</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Spennvidde Innside Stenger</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Lengden på Første Tagg</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Lengden på Andre Tagg</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Lengden på Tredje Tagg</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Lengden på Fjerde Tagg</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Lengden på Femte Tagg</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Lengden på Sjette Tagg, hvis den finnes</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Lengden på Sjuende Tagg, hvis den finnes</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Omkrets på Minste Sted Mellom Første og Andre Tagg</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Omkrets på Minste Sted Mellom Andre og Tredje Tagg</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Omkrets på Minste Sted Mellom Tredje og Fjerde Tagg</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Omkrets ved Minste Sted Mellom Fjerde og Femte Tagg</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Kronetagger</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Total Lengde Abnormale Tagger</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Legg til linje E. Totalt</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Antall Tagger</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Største Spennvidde</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Antall Abnormale Tagger på Begge Gevir</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Antall Normale Tagger</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Skovlens Bredde</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Skovlens Vertikale Lengde</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Omkrets på Minste Sted av Gevirstang</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Største Vidde (ikke lagt til poengsum)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tupp til Tupp Vidde (ikke lagt til poengsum)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Hornlengde</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Omkrets Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Omkrets ved Første Fjerdedel</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Omkrets ved Andre Fjerdedel</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Omkrets ved Tredje Fjerdedel</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Sted:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Høyre Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Venstre Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Trekk fra Kolonne 3</value></data>
 </root>

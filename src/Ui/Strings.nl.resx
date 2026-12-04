@@ -2047,4 +2047,36 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Sheet.burr" xml:space="preserve"><value>Omtrek van de braam</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omtrek van de hoofdbalk</value></data>
   <data name="Sheet.inside_span" xml:space="preserve"><value>Binnen Verspreiding van Hoofd Balken</value></data>
+  <data name="Sheet.score_elk_g1" xml:space="preserve"><value>G-1. Lengte van eerste punt</value></data>
+  <data name="Sheet.score_elk_g2" xml:space="preserve"><value>G-2. Lengte van tweede punt</value></data>
+  <data name="Sheet.score_elk_g3" xml:space="preserve"><value>G-3. Lengte van derde punt</value></data>
+  <data name="Sheet.score_elk_g4" xml:space="preserve"><value>G-4. Lengte van vierde punt</value></data>
+  <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Lengte van vijfde punt</value></data>
+  <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Lengte van zesde punt, indien aanwezig</value></data>
+  <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Lengte van de zevende punt, indien aanwezig</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Omtrek bij de kleinste plaats tussen eerste en tweede punten</value></data>
+  <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Omtrek bij de kleinste plaats tussen de tweede en derde punten</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Omtrek bij de kleinste plaats tussen derde en vierde punten</value></data>
+  <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Omtrek bij de kleinste plaats tussen vierde en vijfde punten</value></data>
+  <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Kroon Punten</value></data>
+  <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Totale lengte van de abnormale punten</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Speciaal gewei bonus score</value></data>
+  <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Aantal Punten</value></data>
+  <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Grootste Spreiding</value></data>
+  <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Aantal Abnormale Punten op Beide Geweien</value></data>
+  <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Aantal Normale Punten</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Breedte van de Palm</value></data>
+  <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Lengte van de Palm Inclusief Brow Palm</value></data>
+  <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Omtrek van Stang op de Dunste Plek</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip to Tip Spread (not added to score)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Length of Horn</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumference at Base</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumference at First Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumference at Second Quarter</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumference at Third Quarter</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Location:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Right Horn</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Left Horn</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Verminder met Kolom 3</value></data>
 </root>
