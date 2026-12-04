@@ -394,8 +394,8 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal(200, reply.Status);
         Assert.Equal("1:0", Open());  // the hunt is at the reserve's first location number
         var expedition = JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!;  // lodge 0: the game reads reserve 1 from it (lodge / 100)
-        Eq("[0, 500.0, 1.0, 500.0, 500, 0, -500, 480]", T(expedition["lodge"], expedition["x"], expedition["y"], expedition["z"], expedition["dir_x"], expedition["dir_y"], expedition["dir_z"], expedition["start_time"]));
-        Eq("[0, 500.0]", T(JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["lodge"], JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["x"]));  // a second connect of the hunt starts there too
+        Eq("[0, 503.0, 1.0, 497.0, 500, 0, -500, 480]", T(expedition["lodge"], expedition["x"], expedition["y"], expedition["z"], expedition["dir_x"], expedition["dir_y"], expedition["dir_z"], expedition["start_time"]));
+        Eq("[0, 503.0]", T(JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["lodge"], JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["x"]));  // a second connect of the hunt starts there too
 
         // the tent is picked up: the hunt starts at its location, which the catalogue does not list, so at the recorded start
         state.HeartbeatReply(ME, Events(O("""{"event": 8, "item": "501", "slot": 0}""")));
@@ -432,11 +432,41 @@ public class LaunchCatalogueTests : StateTestBase
         Place(501, 901, 1, 500_000, 500_000);
         state.NoteLaunch(ME, "start=501&loctype=TENT02&reserve=1&time=540"u8.ToArray());  // the original sent the item's define as the loctype
         var expedition = JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!;
-        Eq("[0, 500.0, 540]", T(expedition["lodge"], expedition["x"], expedition["start_time"]));
+        Eq("[0, 503.0, 540]", T(expedition["lodge"], expedition["x"], expedition["start_time"]));
         state.NoteLaunch(ME, "start=501&loctype=TENT09&reserve=2"u8.ToArray());  // not placed in reserve 2: no start, as with any start that is nothing
         Assert.Equal("2:", Open());
         state.NoteLaunch(ME, "start=501&loctype=LODGE&reserve=1"u8.ToArray());  // a lodge number, never an item guid
         Assert.Equal("1:501", Open());
+    }
+
+    // the tent at (x, z) = (500.4, -300.6) metres; the direction is only a ratio
+    [Theory]
+    [InlineData(0, 1, 500, -296)]        // north: 4.6 m in front, 0.4 m beside the line
+    [InlineData(0, -1, 500, -305)]       // south
+    [InlineData(1, 0, 505, -301)]        // east
+    [InlineData(-1, 0, 496, -301)]       // west
+    [InlineData(1, 1, 503, -297)]        // diagonals: 4.2 to 4.8 m in front, up to 0.7 m beside the line
+    [InlineData(1, -1, 503, -304)]
+    [InlineData(-1, 1, 497, -298)]
+    [InlineData(-1, -1, 497, -304)]
+    [InlineData(0, 0, 500.4, -300.6)]    // no horizontal direction: the centre, as before
+    public void ATentStartIsWholeMetresInFrontOfTheTent(double dirX, double dirZ, double x, double z) =>
+        Assert.Equal((x, z), State.TentStartSpot(500.4, -300.6, dirX, dirZ));
+
+    [Fact]
+    public void ATentStartIsAboutFourAndAHalfMetresInFrontAndNearItsLineForEveryFacingAndPosition()
+    {
+        for (var deg = 0; deg < 360; deg++)
+            foreach (var frac in new[] { 0.0, 0.17, 0.5, 0.83 })
+            {
+                var (dx, dz) = (Math.Sin(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
+                var (x, z) = (-14474 + frac, 5104 - frac / 2);
+                var (sx, sz) = State.TentStartSpot(x, z, dx, dz);
+                Assert.Equal((Math.Round(sx), Math.Round(sz)), (sx, sz));
+                var ahead = (sx - x) * dx + (sz - z) * dz;
+                Assert.InRange(ahead, 3.9, 4.9);
+                Assert.InRange(Math.Abs((sz - z) * dx - (sx - x) * dz), 0, 0.9);
+            }
     }
 
     [Fact]
