@@ -1,5 +1,6 @@
-.join { position: absolute; top: 76px; left: calc(50% - 512px); display: flex; width: 1024px; height: 608px; background: #000; color: var(--fg-heading); }
-.join > ::deep .map { width: 704px; flex: none; }
+/* the map is a square (the map pictures are), and the dialog is its side plus the 320 px of details */
+.join { --side: 608px; position: absolute; top: 76px; left: calc(50% - (var(--side) + 320px) / 2); display: flex; width: calc(var(--side) + 320px); height: var(--side); background: #000; color: var(--fg-heading); }
+.join > ::deep .map { width: var(--side); flex: none; }
 .hint { position: absolute; left: 14px; top: 8px; z-index: 5; margin: 0; font-size: 20px; line-height: 28px; color: #fff; text-shadow: 0 0 4px #000; }
 .hint ::deep .icon { width: 14px; margin-right: 8px; }
 aside { position: relative; flex: 1; padding: 30px 10px 0 10px; }
@@ -19,6 +20,6 @@ h5 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line-3
 .event { margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #fff; }
 .event small { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--fg-muted); }
 .line ::deep .icon { width: 12px; margin-right: 4px; }
-.nomap { display: flex; align-items: center; justify-content: center; width: 704px; flex: none; text-align: center; color: var(--fg-muted); }
+.nomap { display: flex; align-items: center; justify-content: center; width: var(--side); flex: none; text-align: center; color: var(--fg-muted); }
 .nomap p { max-width: 420px; margin: 0; font-size: 16px; line-height: 24px; }
 .password .wrong { margin: 0 0 10px; color: var(--su-error); }
