@@ -475,10 +475,17 @@ public static class Scoring
         "H-2. Narrowest circumference, first to second point",
         "H-3. Narrowest circumference, second to third point",
         "H-4. Narrowest circumference, third to fourth point"];
-    // the prefix of the keys of the row labels (`<prefix>_g1`, `<prefix>_h1`, ...): the website translates them (`Sheet.<key>`), the English text stays for a launcher that does not
+    static readonly string[] ELK_G = ["G-1. Length of First Point", "G-2. Length of Second Point", "G-3. Length of Third Point", "G-4. Length of Fourth Point", "G-5. Length of Fifth Point",
+        "G-6. Length of Sixth Point, if Present", "G-7. Length of Seventh Point, if Present"];
+    static readonly string[] ELK_H = ["H-1. Circumference at Smallest Place Between First and Second Points", "H-2. Circumference at Smallest Place Between Second and Third Points",
+        "H-3. Circumference at Smallest Place Between Third and Fourth Points", "H-4. Circumference at Smallest Place Between Fourth and Fifth Points"];
+    // the prefix of the keys of the row labels (`<prefix>_g1`, `<prefix>_h1`, ...): the website translates them (`Sheet.<key>`), the English text stays for a launcher that does not;
+    // the worked sheet of the typical and non-typical deer and the elk (the original's: the non-typical whitetail has the whitetail's seven G rows, the mule and blacktail ones the mule's four)
     static readonly Dictionary<int, (string[] G, string[] H, string Prefix)> BC_LABELS = new()
     {
         [0] = (WHITETAIL_G, WHITETAIL_H, "score_whitetail"), [1] = (MULE_G, MULE_H, "score_deer"), [6] = (MULE_G, MULE_H, "score_deer"), [26] = (MULE_G, MULE_H, "score_deer"),
+        [100] = (WHITETAIL_G, WHITETAIL_H, "score_whitetail"), [101] = (MULE_G, MULE_H, "score_deer"), [106] = (MULE_G, MULE_H, "score_deer"),
+        [3] = (ELK_G, ELK_H, "score_elk"), [38] = (ELK_G, ELK_H, "score_elk"),
     };
     static readonly Dictionary<int, string> SHEET_IMAGE = new() { [27] = "northern_pintail", [35] = "white_tailed_ptarmigan" };  // else define.lower()
     static readonly HashSet<int> GENDERED_IMAGE = [58];  // <define>_male / _female
@@ -491,14 +498,14 @@ public static class Scoring
             $"\t\t<div class=\"infoimage\">\n" +
             $"\t\t\t<img class=\"score-info-image\" src=\"//{StaticHost}/static/img/scoring/{image}.png\" alt=\"\">\n";
 
-    /// <summary>What a B&amp;C typical sheet is worked from: the row labels and their keys (null for a row with no text of its own), the right and left values of each row (inches), the abnormal points of each side, the spread credit, the sum
-    /// of the differences, E, and the number of points of each side.</summary>
-    sealed record Bc(List<string> Labels, List<string?> Keys, List<double> Right, List<double> Left, List<double> Er, List<double> El, double Spread, double Diff, double E, int[] Points);
+    /// <summary>What a B&amp;C sheet is worked from: the row labels and their keys (null for a row with no text of its own), the right and left values of each row (inches), the abnormal points and the crown points (elk) of each side, the spread credit, the sum
+    /// of the differences, E, and the number of points of each side (crown points count).</summary>
+    sealed record Bc(List<string> Labels, List<string?> Keys, List<double> Right, List<double> Left, List<double> Er, List<double> El, List<double> Cr, List<double> Cl, double Spread, double Diff, double E, int[] Points);
 
     static Bc BcCalc(int species, JsonNode? f)
     {
         var (gLabels, hLabels, prefix) = BC_LABELS[species];
-        var (spread, right, left, diff, e) = BcSides(f);
+        var (spread, right, left, diff, e) = BcSides(f, NON_TYPICAL.Contains(species) ? 0 : 1);
         var nG = right.Count - 1 - hLabels.Length;
         var pad = Math.Max(gLabels.Length - nG, 0);
         right = [.. Slice(right, 0, 1 + nG), .. new double[pad], .. Slice(right, 1 + nG, int.MaxValue)];
@@ -508,37 +515,109 @@ public static class Scoring
         for (var i = gLabels.Length + 1; i <= nG; i++) { labels.Add($"G-{i}"); keys.Add(null); }
         labels.AddRange(hLabels);
         keys.AddRange(hLabels.Select((_, i) => $"{prefix}_h{i + 1}"));
-        var er = Arr(Side(f, "right"), "e").Select(x => Inch(Py.D(x))).ToList();
-        var el = Arr(Side(f, "left"), "e").Select(x => Inch(Py.D(x))).ToList();
-        var points = new[] { "right", "left" }.Select(side => 1 + Arr(Side(f, side), "g").Count + Arr(Side(f, side), "e").Count).ToArray();
-        return new(labels, keys, right, left, er, el, spread, diff, e, points);
+        List<double> Lengths(string side, string k) => Arr(Side(f, side), k).Select(x => Inch(Py.D(x))).ToList();
+        var (er, el, cr, cl) = (Lengths("right", "e"), Lengths("left", "e"), Lengths("right", "i"), Lengths("left", "i"));
+        var points = new[] { "right", "left" }.Select(side => 1 + Arr(Side(f, side), "g").Count + Arr(Side(f, side), "e").Count + Arr(Side(f, side), "i").Count).ToArray();
+        return new(labels, keys, right, left, er, el, cr, cl, spread, diff, e, points);
     }
 
-    /// <summary>The worked sheet as data, for the website: <c>kind</c> "score" (a B&amp;C typical sheet: <c>facts</c>, <c>rows</c> as right, left and difference, <c>abnormal</c> pairs, <c>sums</c>),
+    /// <summary>The worked sheet as data, for the website: <c>kind</c> "score" (a B&amp;C deer or elk sheet: <c>facts</c>, <c>rows</c> as right, left and difference, <c>abnormal</c> pairs, an elk's <c>crown</c> pairs, <c>sums</c>),
+    /// "moose" (<c>abnormal</c> is one pair, the number of abnormal points of each antler), "horn" (a bison, water buffalo or banteng sheet: <c>facts</c> the spreads that are not added, <c>rows</c> as right, left and difference with a <c>location</c>),
     /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them.
     /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines sheet has its number as <c>no</c> ("1.2").</summary>
     public static JsonObject SheetData(int species, JsonNode? features)
     {
-        static JsonObject Row(string label, string? key, double? a, double? b, double? c, string? no = null) => new() { ["label"] = label, ["key"] = key, ["no"] = no, ["a"] = a, ["b"] = b, ["c"] = c };
+        static JsonObject Row(string label, string? key, double? a, double? b, double? c, string? no = null, double? location = null) =>
+            new() { ["label"] = label, ["key"] = key, ["no"] = no, ["a"] = a, ["b"] = b, ["c"] = c, ["location"] = location };
         static JsonObject Fact(string label, string key, double value) => new() { ["label"] = label, ["key"] = key, ["value"] = value };
+        static JsonArray Pairs(IEnumerable<(double Right, double Left)> pairs) => new([.. pairs.Select(p => (JsonNode?)new JsonObject { ["right"] = p.Right, ["left"] = p.Left })]);
         FAMILY.TryGetValue(species, out var fam);
         var data = new JsonObject { ["kind"] = "antler", ["facts"] = new JsonArray(), ["rows"] = new JsonArray(), ["abnormal"] = new JsonArray(), ["sums"] = new JsonArray() };
-        if (fam == "bc_deer" && BC_LABELS.ContainsKey(species))
+        if (fam is "bc_deer" or "elk" && BC_LABELS.ContainsKey(species))
         {
             var bc = BcCalc(species, features);
-            double c2 = Sum(bc.Right), c3 = Sum(bc.Left), subtract = bc.Diff + bc.E;
+            bool elk = fam == "elk", nonTypical = NON_TYPICAL.Contains(species);
+            // the original's columns: the sums of the right and left values, the crown points (elk), the differences and E, which a non-typical rack adds at the end instead of subtracting it
+            double c2 = R4(Sum(bc.Right)), c3 = R4(Sum(bc.Left)), crown = R4(Sum(bc.Cr) + Sum(bc.Cl)), spread = bc.Spread;
+            var subtract = nonTypical ? bc.Diff : bc.Diff + bc.E;
             data["kind"] = "score";
-            data["facts"] = new JsonArray(Fact("A. Points, right antler", "score_deer_a", bc.Points[0]), Fact("Points, left antler", "score_deer_no_points_on_left_antler", bc.Points[1]),
-                Fact("B. Tip-to-tip spread", "score_deer_b", Inch(Get(features, "b"))), Fact("C. Greatest spread", "score_deer_c", Inch(Get(features, "c"))),
-                Fact("D. Inside spread of main beams", "score_deer_d", Inch(Get(features, "d"))));
+            data["facts"] = new JsonArray(Fact("A. No. Points on Right Antler", "score_deer_a", bc.Points[0]), Fact("No. Points on Left Antler", "score_deer_no_points_on_left_antler", bc.Points[1]),
+                Fact("B. Tip to Tip Spread", "score_deer_b", Inch(Get(features, "b"))), Fact("C. Greatest Spread", "score_deer_c", Inch(Get(features, "c"))),
+                Fact("D. Inside Spread of Main Beams", "score_deer_d", Inch(Get(features, "d"))));
             var rows = new JsonArray([.. Enumerable.Range(0, Math.Min(bc.Labels.Count, Math.Min(bc.Right.Count, bc.Left.Count)))
                 .Select(i => (JsonNode?)Row(bc.Labels[i], bc.Keys[i], bc.Right[i], bc.Left[i], R4(Math.Abs(bc.Right[i] - bc.Left[i]))))]);
-            rows.Add(Row("Total", "score_total", c2, c3, subtract));
+            if (!nonTypical) rows.Insert(0, Row("E. Total of Lengths of Abnormal Points", "score_deer_e", null, null, bc.E));
+            rows.Add(Row("Total", "score_total", c2, c3, R4(subtract)));
             data["rows"] = rows;
-            data["abnormal"] = new JsonArray([.. Enumerable.Range(0, Math.Max(ABNORMAL_ROWS, Math.Max(bc.Er.Count, bc.El.Count)))
-                .Select(i => (JsonNode?)new JsonObject { ["right"] = i < bc.Er.Count ? bc.Er[i] : 0, ["left"] = i < bc.El.Count ? bc.El[i] : 0 })]);
-            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", bc.Spread), Fact("Column 2", "score_column:2", c2), Fact("Column 3", "score_column:3", c3), Fact("Subtotal", "score_subtotal", R4(bc.Spread + c2 + c3)),
-                Fact("Subtract Column 4", "score_deer_subtract_column_4", subtract), Fact("Total", "score_total", R4(bc.Spread + c2 + c3 - bc.Diff - bc.E)));
+            // the original's rows: an elk's abnormal and crown points have two rows at least, a typical rack's abnormal points six, a non-typical rack's as many as it has (more than that are shown, so the sums match the score)
+            var most = Math.Max(bc.Er.Count, bc.El.Count);
+            double At(List<double> l, int i) => i < l.Count ? l[i] : 0;
+            data["abnormal"] = Pairs(Enumerable.Range(0, elk ? Math.Max(2, most) : nonTypical ? most : Math.Max(ABNORMAL_ROWS, most)).Select(i => (At(bc.Er, i), At(bc.El, i))));
+            if (elk) data["crown"] = Pairs(Enumerable.Range(0, Math.Max(2, Math.Max(bc.Cr.Count, bc.Cl.Count))).Select(i => (At(bc.Cr, i), At(bc.Cl, i))));
+            var subtotal = R4(spread + c2 + c3 + crown);
+            List<JsonNode?> sums = [Fact("Column 1", "score_column:1", spread), Fact("Column 2", "score_column:2", c2), Fact("Column 3", "score_column:3", c3)];
+            if (elk) sums.Add(Fact("Total I", "score_total_suffix:I", crown));
+            sums.Add(Fact("Subtotal", "score_subtotal", subtotal));
+            sums.Add(Fact("Subtract Column 4", "score_deer_subtract_column_4", R4(subtract)));
+            if (nonTypical)
+            {
+                sums.Add(Fact("Subtotal", "score_subtotal", R4(subtotal - subtract)));
+                sums.Add(Fact("Add line E. Total", "score_deer_add_abnormal", bc.E));
+                sums.Add(Fact("Total", "score_total", R4(subtotal - subtract + bc.E)));
+            }
+            else
+                sums.Add(Fact("Total", "score_total", Py.D(Score(species, features, null, null).Score)));  // the page prints the score itself
+            data["sums"] = new JsonArray([.. sums]);
+        }
+        else if (fam == "moose" && features is JsonObject mf && mf["right"] is JsonObject mr && mf["left"] is JsonObject ml)
+        {
+            // the original adds the rounded values of each column; the total it prints is the score, which is worked from the unrounded ones
+            var span = Inch(Get(mf, "span"));
+            double In(JsonObject s, string k) => Inch(Get(s, k));
+            (string Label, string Key, double R, double L)[] lines =
+            [
+                ("C. Number of Normal Points", "score_moose_c", Get(mr, "p"), Get(ml, "p")), ("D. Width of Palm", "score_moose_d", In(mr, "w"), In(ml, "w")),
+                ("E. Length of Palm Including Brow Palm", "score_moose_e", In(mr, "l"), In(ml, "l")), ("F. Circumference of Beam at Smallest Place", "score_moose_f", In(mr, "c"), In(ml, "c")),
+            ];
+            double right = 0, left = 0, diffs = 0, abnormalRight = Get(mr, "a"), abnormalLeft = Get(ml, "a");
+            var rows = new JsonArray(Row("B. Number of Abnormal Points on Both Antlers", "score_moose_b", null, null, R4(abnormalRight + abnormalLeft)));
+            foreach (var (label, key, r, l) in lines)
+            {
+                var d = R4(Math.Abs(l - r));
+                (right, left, diffs) = (right + r, left + l, diffs + d);
+                rows.Add(Row(label, key, r, l, d));
+            }
+            var column4 = R4(diffs + abnormalRight + abnormalLeft);
+            rows.Add(Row("Total", "score_total", R4(right), R4(left), column4));
+            data["kind"] = "moose";
+            data["facts"] = new JsonArray(Fact("A. Greatest Spread", "score_moose_a", span));
+            data["abnormal"] = Pairs([(abnormalRight, abnormalLeft)]);
+            data["rows"] = rows;
+            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", span), Fact("Column 2", "score_column:2", R4(right)), Fact("Column 3", "score_column:3", R4(left)), Fact("Subtotal", "score_subtotal", R4(span + right + left)),
+                Fact("Subtract Column 4", "score_deer_subtract_column_4", column4), Fact("Total", "score_total", Py.D(Score(species, features, null, null).Score)));
+        }
+        else if (fam == "bovid" && features is JsonObject bf && bf["right"] is JsonObject br && bf["left"] is JsonObject bl)
+        {
+            // the original adds the rounded values of each column and prints the total of those; a quarter of the longer horn locates each circumference
+            data["kind"] = "horn";
+            data["facts"] = new JsonArray(Fact("A. Greatest Spread (not added to score)", "score_bison_greatest_spread", Inch(Get(bf, "g"))), Fact("B. Tip to Tip Spread (not added to score)", "score_bison_tip_spread", Inch(Get(bf, "t"))));
+            List<(string Label, string Key, double R, double L)> lines = [("C. Length of Horn", "score_bison_length", Inch(0.01 * Get(br, "l")), Inch(0.01 * Get(bl, "l")))];
+            string[] where = ["Base", "First Quarter", "Second Quarter", "Third Quarter"], keys = ["base", "two", "three", "four"];
+            for (var i = 0; i < 4; i++)
+                lines.Add(($"D-{i + 1}. Circumference at {where[i]}", $"score_bison_horn_circumference_{keys[i]}", Inch(Get(br, $"c{i + 1}")), Inch(Get(bl, $"c{i + 1}"))));
+            var quarter = Math.Max(lines[0].L, lines[0].R) / 4;
+            double right = 0, left = 0, diffs = 0;
+            var rows = new JsonArray();
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var (label, key, r, l) = lines[i];
+                var d = R4(Math.Abs(l - r));
+                (right, left, diffs) = (right + r, left + l, diffs + d);
+                rows.Add(Row(label, key, r, l, d, location: i > 1 ? R4(quarter * (i - 1)) : null));
+            }
+            data["rows"] = rows;
+            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", R4(right)), Fact("Column 2", "score_column:2", R4(left)), Fact("Subtotal", "score_subtotal", R4(right + left)),
+                Fact("Subtract Column 3", "score_subtract_column_three", R4(diffs)), Fact("FINAL SCORE", "score_final_score", R4(right + left - diffs)));
         }
         else if (fam == "tines" && features is JsonObject tf && TINES_SHEET.ContainsKey(species))
         {
@@ -818,7 +897,7 @@ public static class Scoring
     public static string? SheetHtml(int species, string define, string name, JsonNode? features, JsonNode? weightGrams, JsonNode? gender)
     {
         FAMILY.TryGetValue(species, out var fam);
-        if (fam == "bc_deer" && BC_LABELS.ContainsKey(species)) return BcSheet(species, features, define.ToLowerInvariant(), name);
+        if (fam == "bc_deer" && BC_IMAGE.ContainsKey(species)) return BcSheet(species, features, define.ToLowerInvariant(), name);
         if (fam == "tines" && features is JsonObject tf && TINES_SHEET.ContainsKey(species)) return TinesSheet(species, tf, define.ToLowerInvariant(), name);
         if (fam == "cic_horn" && features is JsonObject hf && HORN_IMAGE.ContainsKey(species)) return HornSheet(species, hf, define.ToLowerInvariant(), name);
         if (fam is not ("weight_lb" or "weight_mg" or "weight_kg" or "weight_g")) return null;
