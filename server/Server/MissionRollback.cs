@@ -518,7 +518,7 @@ public sealed partial class State
                 Kind.Spot => events.FirstOrDefault(e => e.Kind == Kind.Spot && e.Id > from && e.Meets(p.Rule, since))?.Id,
                 Kind.Arrive => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from).Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1]))))
                     .Where(e => e.Arrival is { } a && ArrivesAt(p.Rule, a)).Select(e => (long?)e.Id).FirstOrDefault(),
-                Kind.Start => con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
+                Kind.Start => con.Rows("SELECT first_event, CASE WHEN tent IS NULL AND host_tent IS NULL THEN location_id END FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
                     .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
                     .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
                 _ => null,
