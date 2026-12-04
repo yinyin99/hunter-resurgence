@@ -83,12 +83,21 @@ public sealed class HuntStatsTests : UiContext
     public void TheTaxidermyButtonSitsUnderTheKillsPictureAndAKillWithoutAPictureStillHasIt()
     {
         var offer = new TaxidermyOffer(DateTime.UtcNow.AddHours(40), 10, 2000);
-        var with = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer, Define: "mule_deer");
+        var with = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer, Define: "mule_deer", Gender: "male");
         var without = new Kill(6, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer);
         var blocks = Show(Hunt(kills: [with, without])).FindAll("section.kill");
         Assert.Equal(["Taxidermize", "Taxidermize"], blocks.Select(b => b.QuerySelector(".pic .btn span")!.TextContent));
         Assert.NotNull(blocks[0].QuerySelector(".pic .asset-slot"));
         Assert.Null(blocks[1].QuerySelector(".pic .asset-slot"));
+    }
+
+    [Fact]
+    public void AKillWithNoGenderDrawsNoPictureSlotButKeepsTheTaxidermyButton()  // a picture named animal-<define>--<texture> could never be filled
+    {
+        var offer = new TaxidermyOffer(DateTime.UtcNow.AddHours(40), 10, 2000);
+        var block = Assert.Single(Show(Hunt(kills: new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer, Define: "mule_deer"))).FindAll("section.kill"));
+        Assert.Null(block.QuerySelector(".asset-slot"));
+        Assert.NotNull(block.QuerySelector(".pic .btn"));
     }
 
     [Fact]
