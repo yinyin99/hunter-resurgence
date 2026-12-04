@@ -430,6 +430,7 @@ public sealed class MultiplayerPagesTests : UiContext
 
         fake.Pending.SetResult(Result.Fail("Launch.Failed"));
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
+        Assert.Equal(1, fake.Launches);  // the second click did not launch
         fake.Pending = null;
         cut.Find(".start button.btn-primary").Click();
         WaitForLaunches(fake, 2);
