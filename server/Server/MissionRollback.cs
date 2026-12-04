@@ -257,7 +257,7 @@ public sealed partial class State
                 {
                     con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(finished)), id);
                     foreach (var (o, _) in met)
-                        Toast(con, $"Mission \"{m.Title}\", objective \"{o.Title}\" completed.");
+                        Toast(con, m, o);
                 }
                 else
                     Complete(con, m, Pending, met[^1].At);

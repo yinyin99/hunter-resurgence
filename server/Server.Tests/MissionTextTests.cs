@@ -161,6 +161,50 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
         Eq(Mission(plain.WebMissions(ME)!, 12)["state"], Mission(state.WebMissions(ME, "de")!, 12)["state"]);
     }
 
+    // #1320: the completion toasts speak the language of the account's launch, with the translated titles, and are the English ones for English, no launch or a language without a text
+    static IEnumerable<string> Toasts(byte[] heartbeat) =>
+        Reply(heartbeat)["updates"]!.AsArray().Where(u => (long)u!["update"]! == 3).Select(u => Py.Str(u!["text"]));
+
+    [Fact]
+    public void TestAToastIsInTheLaunchLanguageWithTheTranslatedTitlesAndEnglishOtherwise()
+    {
+        string Pending() => string.Join("|", Toasts(state.HeartbeatReply(ME, Events())));
+
+        // mission 11: the title is the original's German one
+        state.NoteLanguage(ME, "de_DE");
+        Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=11")));
+        state.HeartbeatReply(ME, Events(Kill(71)));
+        Assert.Equal("Mission Erlege einen Testhirsch abgeschlossen.", Pending());
+
+        // mission 12 has two objectives: the first one's toast names the mission (ours) and the objective (the original's)
+        Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=12")));
+        state.HeartbeatReply(ME, Events());
+        state.HeartbeatReply(ME, Events(O("""{"event": 7, "individual": 72, "species": 1, "gender": 0, "weight_grams": 50000, "texture": 0}"""), O("""{"event": 12, "individual": 72, "track_type": 2}""")));
+        Assert.Equal("Mission \"Spuren und Ernte\", Ziel \"Finde Testhirsch-Spuren.\" abgeschlossen.", Pending());
+
+        // the next launch is French: no texts for it, so the titles stay English inside the French template
+        state.NoteLanguage(ME, "fr_FR");
+        state.HeartbeatReply(ME, Events(Kill(74)));
+        Assert.Equal("Mission Track and Harvest accomplie.", Pending());
+    }
+
+    [Fact]
+    public void TestEveryLauncherLanguageHasItsOwnToastTextsAndTheOthersAreEnglish()
+    {
+        var english = (MissionTexts.MissionDone(null, "T"), MissionTexts.ObjectiveDone(null, "T", "O"), MissionTexts.CommunityDone(null, "T"));
+        Assert.Equal(("Mission T completed.", "Mission \"T\", objective \"O\" completed.", "Community mission \"T\" completed."), english);
+        foreach (var language in MissionTexts.Languages)
+        {
+            var (mission, objective, community) = (MissionTexts.MissionDone(language, "T"), MissionTexts.ObjectiveDone(language, "T", "O"), MissionTexts.CommunityDone(language, "T"));
+            Assert.True(mission.Contains('T') && objective.Contains('T') && objective.Contains('O') && community.Contains('T'), language);
+            Assert.True(mission != english.Item1 && objective != english.Item2 && community != english.Item3, language);
+            Assert.Equal((mission, objective, community), (MissionTexts.MissionDone(language.Replace('-', '_'), "T"), MissionTexts.ObjectiveDone(language.Replace('-', '_'), "T", "O"), MissionTexts.CommunityDone(language.Replace('-', '_'), "T")));
+        }
+        foreach (var other in new[] { "et_EE", "hr_HR", "ka_KA", "en_US", "", null })  // the game has them, the launcher does not: English
+            Assert.Equal(english.Item1, MissionTexts.MissionDone(other, "T"));
+        Assert.Equal("Mission {0} accomplie.", MissionTexts.MissionDone("fr", "{0}"));  // a title with braces is text, never a placeholder
+    }
+
     [Fact]
     public void TestTheDailyMissionFollowsTheLanguageAndItsConditionsStayThoseOfTheEnglishTitle()
     {

@@ -174,6 +174,53 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Matches($@"\A{ProtocolLiterals.LaunchScheme}://game_web\.test/[0-9a-f]{{40}}/lang/{code}/access_token/[\w.-]+/refresh_token/[\w.-]+\z", (string)JsonNode.Parse(reply.Body)!["url"]!);
     }
 
+    // #1320: every start path, a hunt, a tutorial and the start page's bare launch, notes the game's language for the toasts; a launch without one (or an unknown one) is the English the game then starts in
+    [Theory]
+    [InlineData("reserve=1&lodge=11&lang=fr_FR", "fr_FR")]
+    [InlineData("tutorial=2&lang=pt_BR", "pt_BR")]
+    [InlineData("lang=de_DE", "de_DE")]
+    [InlineData("reserve=1&lodge=11", "en_US")]
+    [InlineData("lang=et_EE", "et_EE")]
+    [InlineData("lang=xx_XX", "en_US")]
+    public async Task ALaunchNotesTheGamesLanguageForTheToasts(string form, string? noted)
+    {
+        var reply = await Launch(form, prepare: () => state.NoteLanguage(ME, "ru_RU"));
+        Assert.Equal(200, reply.Status);
+        Assert.Equal(noted, state.LaunchLanguageOf(ME));
+    }
+
+    // #1320: the in-game pages take the profile's language (Me/me `locale`) over the game's own, so both it and the connect's account_info.locale are the language of the launch, whatever the profile says
+    [Fact]
+    public async Task TheGamesProfileAndConnectSpeakTheLaunchLanguageInsteadOfTheProfilesOwn()
+    {
+        string Me() => (string)state.MeReply(ME, new JsonObject())!["locale"]!;
+        string Info() => (string)JsonNode.Parse(state.ConnectReply(ME))!["account_info"]!["locale"]!;
+        Assert.Equal(200, (await Launch(null, prepare: () => Assert.Null(state.LaunchLanguageOf(ME)))).Status);  // none noted before it: the profile's own, which an account of this test has empty
+        var own = ("", "");
+        Assert.Equal(200, (await Launch("reserve=1&lodge=11&lang=fr_FR")).Status);
+        Assert.Equal(("fr_FR", "fr_FR"), (Me(), Info()));
+        Assert.Equal(200, (await Launch("reserve=1&lodge=11")).Status);  // a start with no language is an English game
+        Assert.Equal(("en_US", "en_US"), (Me(), Info()));
+        // a language the game has but the in-game page has no text file for keeps the profile's own (and the toasts, English)
+        foreach (var form in new[] { "lang=et_EE", "lang=hr_HR", "lang=ka_KA" })
+        {
+            Assert.Equal(200, (await Launch("reserve=1&lodge=11&" + form)).Status);
+            Assert.Equal(form[5..], state.LaunchLanguageOf(ME));
+            Assert.Null(state.PageLanguageOf(ME));
+            Assert.Equal(own, (Me(), Info()));
+        }
+        Assert.Equal(["en_US", "cs_CZ", "pt_PT"], new[] { "en_US", "cs_CZ", "pt_PT" }.Where(GameTokens.PageLanguages.Contains));
+        Assert.Equal(19, GameTokens.PageLanguages.Length);
+    }
+
+    [Fact]
+    public async Task ARefusedLaunchKeepsTheNotedLanguage()
+    {
+        var reply = await Launch("reserve=1&lodge=11&tutorial=x&lang=fr_FR&mp=nope", prepare: () => state.NoteLanguage(ME, "ru_RU"));
+        Assert.Equal(400, reply.Status);
+        Assert.Equal("ru_RU", state.LaunchLanguageOf(ME));
+    }
+
     [Fact]
     public async Task TheSettingsRouteStoresTheUnitsOfTheAccountOnlyForASignedInPageOfTheServer()
     {

@@ -3,6 +3,7 @@
 @inject HostMode Mode
 @inject Resurgence.Services.ISessionService Sessions
 @inject Resurgence.Ui.Modals.RunningGame Game
+@inject Resurgence.Ui.Modals.ModalService Modals
 @inject IJSRuntime JS
 
 <Router AppAssembly="typeof(Routes).Assembly"
@@ -22,6 +23,7 @@
     {
         // #1171: the root lives as long as the page, whatever the layout: it keeps <html class="game-running"> in step with the started game (theme.css)
         Game.Changed += changed = () => _ = InvokeAsync(SyncGameRunning);
+        Modals.Reshow(); // a page built again while the exit dialog of the game was open (#1325)
         return Mode.ApplyMockSessionAsync(Sessions);
     }
 

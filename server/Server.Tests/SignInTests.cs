@@ -1253,6 +1253,26 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.DoesNotContain("discord", AuthPages.Start("Hunter_One"), StringComparison.OrdinalIgnoreCase);
     }
 
+    // #1320: the start page's Play sends the browser's language as `lang`, so the old launcher's players get a game in their language too
+    [Theory]
+    [InlineData("fr-FR,fr;q=0.9,en;q=0.8", "fr_FR")]
+    [InlineData("pt-PT", "pt_PT")]
+    [InlineData("pt", "pt_BR")]
+    [InlineData("nn,en", "nb_NO")]
+    [InlineData("et-EE", "et_EE")]                // the game has Estonian, the launcher does not
+    [InlineData("ja,de-AT;q=0.8", "de_DE")]       // the first language the game has
+    [InlineData("ja,zh", "en_US")]
+    [InlineData("*", "en_US")]
+    [InlineData("", "en_US")]
+    [InlineData(null, "en_US")]
+    public void TestTheStartPagePlaySendsTheBrowsersLanguage(string? acceptLanguage, string code)
+    {
+        Assert.Equal(code, GameTokens.FromAcceptLanguage(acceptLanguage));
+        var page = AuthPages.Start("Hunter_One", null, code);
+        Assert.Contains($"var LANG='{code}';", page);
+        Assert.Contains("'lang='+LANG", page);
+    }
+
     static void AssertNewLauncherLinks(string html)
     {
         Assert.Contains("Open the new launcher", html);

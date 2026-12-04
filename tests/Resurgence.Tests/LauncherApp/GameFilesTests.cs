@@ -19,7 +19,7 @@ public class GameFilesTests
             (5, null),
             (6, "WerFault.exe -p 7 -s 1"),
         ];
-        Assert.Equal([1, 6], GameFiles.ErrorReportingOf([4242, 7], wer));
+        Assert.Equal([(4242, 1), (7, 6)], GameFiles.ErrorReportingOf([4242, 7], wer));
         Assert.Empty(GameFiles.ErrorReportingOf([], wer));
     }
 

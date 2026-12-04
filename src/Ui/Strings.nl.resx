@@ -1717,6 +1717,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Taal bij de volgende start: {0}. Sommige teksten van het spel zijn niet in alle talen vertaald en blijven Engels.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Eenheden</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisch (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiaal (yd, lbs)</value></data>
