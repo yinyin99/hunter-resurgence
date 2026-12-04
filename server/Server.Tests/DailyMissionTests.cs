@@ -337,6 +337,23 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);  // the entry stays until the day ends
     }
 
+    [Theory]
+    [InlineData(true, 200, "200 gm$ (×2)", "mission_bonus")]
+    [InlineData(false, 100, "100 gm$", null)]
+    public void TestADailyMissionPaysAndShowsTimesTheMissionBonusOnlyWhileItRuns(bool running, long gm, string text, string? bonus)
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses(running ? [new(2, noon - 60, noon + 3600)] : [new(2, noon - 7200, noon - 3600)]);
+        var today = TodayOf(Calendar());
+        Assert.Equal((gm, text), ((long)today["rewards"]![0]!["amount"]!, (string)today["rewards_translations"]![0]!["text"]!));
+        Assert.Equal(gm, (long)state.WebDaily(ME)!["days"]![0]!["gms"]!);
+        state.DailyActivate(ME);
+        var before = Gm();
+        Hb(Easy());
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
     [Fact]
     public void TestCompletingTheDayAnnouncesItWithTheMissionToastInTheGamesLanguageAndTheLastObjectiveOnlyDoes()
     {

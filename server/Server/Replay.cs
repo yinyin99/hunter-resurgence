@@ -397,6 +397,7 @@ public static class Replay
             GameDirectMinLauncher = (string?)cfg["game_direct_min_launcher"] is { } min ? Version.Parse(min) : null, GameCompression = (bool?)cfg["game_compression"] ?? true, Donation = Donate.Of(cfg)
         };
         state.LoadHarvestGmBonuses(cfg["harvest_gm_bonus"]);
+        state.LoadMissionBonuses(cfg["mission_reward_bonus"]);
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings

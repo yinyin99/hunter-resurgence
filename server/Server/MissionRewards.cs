@@ -48,7 +48,9 @@ public sealed partial class State
                 lines[at] = lines[at] with { Count = lines[at].Count + 1, Amount = sum, Name = sum is { } n ? $"{n} {line.Kind}$" : line.Name };
             }
         }
-        return [.. lines.OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
+        var now = Clock();  // the pages show what is paid now: the amount a mission bonus running now makes of it (<see cref="Boosted"/>)
+        return [.. lines.Select(l => l.Kind is "gm" or "em" && Boosted(l.Amount!.Value, now) is var (amount, mark) && mark.Length > 0 ? l with { Amount = amount, Name = $"{amount} {l.Kind}${mark}" } : l)
+                        .OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
     }
 
     /// <summary>The catalogue item of a reward text: the one the event's `mission_items` names (the variant the mission means, where several items share the name), else the first of that name in the catalogue; null for neither.</summary>

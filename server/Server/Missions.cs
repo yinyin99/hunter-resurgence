@@ -678,8 +678,9 @@ public sealed partial class State
     void Complete(Db con, MissionDef m, Action<JsonObject> now, long? at = null)
     {
         con.Exec("UPDATE missions SET state = 3, objectives = '[]' WHERE account_id = $a AND mission_id = ?", m.Id);
+        var paidAt = at is { } finished ? EventTime(con, finished) : Clock();  // a mission the server finishes after the fact is paid by the time of the event that finished it (the mission reward bonus)
         foreach (var (currency, amount) in new[] { ("gm", m.Gm), ("em", m.Em) })
-            if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ reward") is { } balance)
+            if (amount > 0 && PayMission(con, currency, amount, $"{currency}$ reward", paidAt) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
         GiveMissionRewards(con, m);
         Toast(con, m);

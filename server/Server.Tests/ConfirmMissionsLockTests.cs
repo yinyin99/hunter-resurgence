@@ -14,9 +14,11 @@ public class ConfirmMissionsLockTests : MissionTestBase
         + (third ? ", {\"id\": 2, \"title\": \"Harvest a Plains Elk\"}" : "") + "]},"
         + "{\"id\": 12, \"title\": \"Fox\", \"dependencies\": [11], \"rewards\": [{\"text\": \"20 gm$\"}], \"objectives\": [{\"id\": 0, \"title\": \"Harvest a Test Fox\"}]}]}";
 
-    State Played(string file, bool auto = true, bool third = false)
+    State Played(string file, bool auto = true, bool third = false, double? at = null)
     {
         state = New(file, Chain("Zork at the Test Pond", third));  // the first version read neither the arrival nor the order
+        if (at is { } t)
+            state.Clock = () => t;
         if (auto)
             state.MissionCall(ME, "update_automatic_activation", System.Text.Encoding.ASCII.GetBytes("auto_mission_activate=true"));
         ActivateAll();
@@ -68,6 +70,42 @@ public class ConfirmMissionsLockTests : MissionTestBase
         Assert.Equal(1, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND body LIKE '%Mission Pond completed.%'"));
         Assert.Equal(1, Count(later, "SELECT COUNT(*) FROM pending WHERE account_id = $a AND body LIKE '%Mission Fox completed.%'"));
         Assert.Equal(0, later.ConfirmMissions());  // and a second start finds nothing
+    }
+
+    /// <summary>The start confirms what the harvests of `harvested` finished, at the time `started`, with a mission reward bonus of x2 from `from` until `until`; the payments of the two missions.</summary>
+    List<(double Amount, double? Base, string? Event)> ConfirmedUnder(string file, double harvested, double started, double from, double until, bool forgetTimes = false)
+    {
+        Played(file, at: harvested);
+        if (forgetTimes)
+            using (var con = state.Store.Open(ME))
+                con.Exec("UPDATE events SET ts = NULL WHERE account_id = $a");  // events from before the server kept their time
+        var later = New(file, Chain("Arrive at the Test Pond"), upkeep: false);
+        later.Clock = () => started;
+        later.SetMissionBonuses([new(2, from, until)]);
+        Assert.Equal(3, later.ConfirmMissions());
+        Assert.Equal("11,12", Completed(of: later));
+        return MissionBonusTests.Paid(later, ME, "gm$ reward");
+    }
+
+    [Fact]
+    public void TestAMissionConfirmedAfterTheWindowIsPaidTwiceWhenItsHarvestWasMadeInIt()
+    {
+        var t = MissionBonusTests.T0;
+        Assert.Equal([(20.0, (double?)10, "mission_bonus"), (40.0, (double?)20, "mission_bonus")], ConfirmedUnder("late.db", t, t + 7200, t - 60, t + 60));
+    }
+
+    [Fact]
+    public void TestAMissionConfirmedInsideTheWindowIsPaidOnceWhenItsHarvestWasMadeBeforeIt()
+    {
+        var t = MissionBonusTests.T0;
+        Assert.Equal([(10.0, (double?)10, (string?)null), (20.0, (double?)20, null)], ConfirmedUnder("early.db", t, t + 30, t + 10, t + 3600));
+    }
+
+    [Fact]
+    public void TestAMissionFinishedByAnEventWithNoRecordedTimeIsNeverPaidTwice()
+    {
+        var t = MissionBonusTests.T0;
+        Assert.Equal([(10.0, (double?)10, (string?)null), (20.0, (double?)20, null)], ConfirmedUnder("untimed.db", t, t + 30, t - 60, t + 3600, forgetTimes: true));
     }
 
     /// <summary>The start's passes against the old single-transaction pass on a copy of the same database: every row they write, the toasts and the payments included.</summary>

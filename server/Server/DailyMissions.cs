@@ -194,7 +194,7 @@ public sealed partial class State
             var days = (JsonObject)s["days"]!;
             var key = difficulty.Id.ToString();
             days[key] = Py.IsNum(days[key]) ? Py.L(days[key]) + 1 : 1;
-            if (AddCurrency(con, "gm", DailyReward(day), "Reward for Daily Mission") is { } balance)
+            if (PayMission(con, "gm", DailyReward(day), "Reward for Daily Mission", Clock()) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = "gm", ["update"] = 15 });
             now(new JsonObject { ["update"] = 17, ["mission_id"] = d.Template.Id, ["difficulty_id"] = difficulty.Id });
             Toast(con, MissionTexts.DailyDone(LanguageOf(con), Texts.Text(LanguageOf(con), $"d{d.Template.Id}.title", d.Template.Title)));
@@ -334,6 +334,7 @@ public sealed partial class State
         {
             var index = day - day % CalendarDays + number - 1;
             var difficulty = DifficultyAt(index);
+            var (reward, mark) = Boosted(DailyReward(index), now);  // what a mission bonus running now makes of it, shown as it is paid
             var entry = new JsonObject
             {
                 ["day_number"] = index + 1, ["today"] = index == day, ["protected"] = index == protectedDay, ["date"] = null, ["species"] = null, ["image"] = null,
@@ -343,7 +344,7 @@ public sealed partial class State
                 },
                 ["rewards"] = new JsonArray(new JsonObject
                 {
-                    ["id"] = difficulty.RewardId, ["root_type"] = "difficulty", ["root_id"] = difficulty.Id, ["reward_type"] = "SILVER", ["amount"] = DailyReward(index),
+                    ["id"] = difficulty.RewardId, ["root_type"] = "difficulty", ["root_id"] = difficulty.Id, ["reward_type"] = "SILVER", ["amount"] = reward,
                     ["item_id"] = null, ["bundle_id"] = null, ["trophy_define"] = null,
                 }),
                 ["rewards_translations"] = new JsonArray(), ["character"] = null, ["mission"] = null, ["objectives"] = null,
@@ -356,7 +357,7 @@ public sealed partial class State
                 var name = d.Template.GiverName ?? string.Join(' ', d.Template.GiverAlias.Split('_').Select(w => w[..1] + w[1..].ToLowerInvariant()));
                 entry["date"] = s["date"]!.DeepClone();
                 entry["species"] = animal is null ? null : Py.Str(animal["define"]);
-                entry["rewards_translations"] = new JsonArray(new JsonObject { ["text"] = $"{DailyReward(index)} gm$" });
+                entry["rewards_translations"] = new JsonArray(new JsonObject { ["text"] = $"{reward} gm${mark}" });
                 entry["character"] = new JsonObject
                 {
                     ["id"] = d.Template.Giver, ["name"] = name, ["alias"] = d.Template.GiverAlias, ["description"] = name, ["image"] = d.Template.GiverImage,
