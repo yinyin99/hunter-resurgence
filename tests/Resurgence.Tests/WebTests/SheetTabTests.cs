@@ -55,6 +55,15 @@ public sealed class SheetTabTests : UiContext
         Assert.Equal(["3", "Hunter01", "Rifle A", "Scope A", "Ammo Type 1", "60.000 m (196.9 ft)", "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None"], Row(rows[2]));
     }
 
+    // a server that sends no rows of the shots table (an older one): the last hit's facts are its one row
+    [Fact]
+    public void WithoutShotRowsTheLastHitIsTheOneRow()
+    {
+        var rows = Sheet(s => s with { ShotRows = null, Shots = 1, Weapon = "Rifle A", Scope = true, Ammo = "Ammo Type 1", DistanceM = 60, State = "Idle", BodyPart = "Body", Stance = "Prone", Platform = "None" }).FindAll("table.shot tbody tr");
+        Assert.Equal(["1", "Hunter01", "Rifle A", "✓", "Ammo Type 1", "60.000 m (196.9 ft)", "Idle", "Body", "Prone", "None"], Row(Assert.Single(rows)));
+        Assert.Empty(Sheet(s => s with { ShotRows = null, Shots = 0 }).FindAll("table.shot tbody tr"));
+    }
+
     // the Boone and Crockett logo for the species of the original's list, the game's for the others
     [Theory]
     [InlineData("Mule Deer (Typical)", "sheet-logo-bc")]

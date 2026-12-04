@@ -67,7 +67,7 @@
             <thead><tr><th>#</th><th>Hunter:</th><th>Weapon</th><th>Scope</th><th>Ammunition</th><th>Shot Distance</th><th>Animal State</th><th>Body Part</th><th>Stance</th><th>Platform</th></tr></thead>
             <tbody>
                 @* every hit of the kill, as the original: the weapon, scope and ammunition each hit used *@
-                @foreach (var h in sheet.ShotRows ?? [])
+                @foreach (var h in Shots(sheet))
                 {
                     <tr>
                         <td>@h.N</td><td><a href="/profile/@Handle">@Handle</a></td><td>@Or(h.Weapon, "N/A")</td><td>@Or(h.Scope, "None")</td><td>@Or(h.Ammo, "N/A")</td>
@@ -165,6 +165,11 @@
     /// <summary>The cells to draw, one per sponsored item of the hits whose sponsor has one.</summary>
     internal static List<(long Item, string Name, int X, int W)> Cells(ScoreSheet s) =>
         [.. (s.Sponsors ?? []).Where(p => SponsorCells.ContainsKey(Path.GetFileNameWithoutExtension(p.Image))).Select(p => (p.Item, p.Name, SponsorCells[Path.GetFileNameWithoutExtension(p.Image)].X, SponsorCells[Path.GetFileNameWithoutExtension(p.Image)].W))];
+
+    /// <summary>The rows of the shots table: one per hit; from a server that does not send them, the last hit's facts as the one row.</summary>
+    static IReadOnlyList<SheetShot> Shots(ScoreSheet s) =>
+        s.ShotRows is { Count: > 0 } rows ? rows
+        : s.Shots > 0 ? [new(1, s.Weapon, s.Scope ? "✓" : "", s.Ammo, s.DistanceM, s.State, s.BodyPart, s.Stance, s.Platform)] : [];
 
     static string Or(string value, string none) => value.Length > 0 ? value : none;
 

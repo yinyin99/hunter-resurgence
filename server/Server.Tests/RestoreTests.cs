@@ -599,6 +599,7 @@ public class RestoreTests : StateTestBase
         Eq("""["antler", "Test Deer", "Test Rifle", 82.0, 1, 120.5, 64.35, 1.5, 88, "Test Reserve (10, 30)", 9100]""",
            T(sheet["kind"], sheet["species"], sheet["weapon"], sheet["distanceM"], sheet["shots"], sheet["score"], sheet["weightKg"], sheet["woundTime"], sheet["integrity"], sheet["shotLocation"], sheet["expeditionId"]));
         Assert.Empty(sheet["rows"]!.AsArray());
+        Eq("""[true, true, 1]""", T(sheet["ethical"], sheet["hasScore"], sheet["shotRows"]!.AsArray().Count));  // a restored kill with a score and no verdict against it
         Assert.Null(state.PublicSheet(1001, 778));
 
         // the saved kill's photo is the viewer's keyed link, as on the hunt page; none without a viewer

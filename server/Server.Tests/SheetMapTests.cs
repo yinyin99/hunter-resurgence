@@ -15,9 +15,14 @@ public class SheetMapTests : StateTestBase
         {"event": 1, "individual": 81, "distance_cms": 8250, "organ1": 17, "organ2": 8388610, "weapon_id": 5, "ammunition_id": 10, "scope_id": 2, "pose": 2, "animal_state": 3{{place}}}
         """);
 
-    long Kill(Facts facts, params string[] hits)
+    long Kill(Facts facts, params string[] hits) => Kill(facts, null, hits);
+
+    /// <summary>A kill of the mule deer (species 1); <paramref name="permitted"/> is the ammunition its rule permits (null: the fixture's, none listed).</summary>
+    long Kill(Facts facts, int? permitted, params string[] hits)
     {
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, facts: facts);
+        var connect = CONNECT;
+        if (permitted is { } ammo) ((JsonArray)connect["ethical"]!)[1] = new JsonArray(ammo);
+        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, facts: facts);
         state.NoteLaunch(ME, "start=101&reserve=2&oauth_access_token=x"u8.ToArray());
         Hb([O("""{"event": 7, "individual": 81, "species": 1, "gender": 0, "weight_grams": 64350, "texture": 0}"""), .. hits.Select(Hit),
             O("""{"event": 3, "individual": 81, "extended_species": 1, "antlers_seed": 20817, "base_texture": "b.dds", "fur_texture": "", "scale": 0.9, "antlers_score_percentage": 0.25, "trophy_integrity": 91250, "harvest_value": 70250, "wound_time": 4500}""")]);
@@ -76,6 +81,18 @@ public class SheetMapTests : StateTestBase
         Assert.Single(sheet["hits"]!.AsArray());  // one hit can be drawn: the table has a row more than the map
         Eq("""[{"item": 10, "name": "Test Bullet", "image": "testbrand_logo.jpg"}]""", sheet["sponsors"]);
         Eq("""[true, false, 91.25]""", T(sheet["ethical"], sheet["hasScore"], sheet["integrityExact"]));  // this kill has no score
+    }
+
+    // a kill shot with ammunition (10) the animal's rule does not permit is disqualified and has no score; one the rule permits is not
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(99, false)]
+    public void AKillShotWithAmmunitionTheRuleDoesNotPermitIsDisqualifiedWithNoScore(int permitted, bool ethical)
+    {
+        var id = Kill(Boxed, permitted, """, "player_x": -9000, "player_z": 5000, "x": -8000, "z": 6000""");
+        var sheet = state.PublicSheet(ME, id)!;
+        Assert.Equal(ethical, (bool)sheet["ethical"]!);
+        Assert.False((bool)sheet["hasScore"]!);  // this fixture has no trophy to score; the restored kill's test has a score
     }
 
     [Fact]

@@ -699,7 +699,7 @@ public sealed class Store
         // schema 37, guarded by the column and not by the version (every start): 1 when the player chose imperial units (yards, pounds) in the game's settings
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'use_imperial'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN use_imperial INTEGER NOT NULL DEFAULT 0");
-        // schema 55 (#1336), guarded by the column and not by the version (every start): the time zone the player chose for the times the pages show ('' follows the browser's)
+        // additive column (#1336), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the time zone the player chose for the times the pages show ('' follows the browser's)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'time_zone'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN time_zone TEXT NOT NULL DEFAULT ''");
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
