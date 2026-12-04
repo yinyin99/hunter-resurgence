@@ -72,7 +72,7 @@ public sealed partial class State
     /// <summary>What a profile page's hunt page shows, `GET /hunters/&lt;handle&gt;/hunts/&lt;id&gt;` (`latest` for the newest): `{id, reserve, lodge, start, end, weapons, animals, collectables, achievements, distanceKm, seconds, antlers, kills}`
     /// of Public_user/expedition (a hunt made here, else a restored one). `weapons`, `animals` and `distanceKm` are the statistics tab's rows of the hunt's stats; an open hunt's are those of its events so far, with no distance (the game
     /// reports it when the hunt ends) and `seconds` the time since it started; `end` is null for an open hunt. `collectables` are the hunt's pickups `{name, score, ts}` (name from the catalogue, "#id" without one; a hunt made here only: a restored hunt's backup holds
-    /// per-type sums, no pickups), `antlers` its shed antlers `{species, double, score}` (a restored hunt's are its backup's), `achievements` `{title, description}` of the thresholds the hunt earned
+    /// per-type sums, no pickups), `antlers` its shed antlers `{species, double, score}` (a restored hunt's are its backup's), `achievements` `{title, description, value, icon}` of the thresholds the hunt earned
     /// (the connect definitions' texts): for a hunt made here those whose earn time is its close, so never one a restore or a server start earned; for a restored hunt those its backup lists as earned between its start and its end. `kills` are
     /// `{id, species, weapon, ammo, distanceM, score, harvestValue, weightKg, when, shots, weaponsUsed, sheet}`: the weapon, ammo and distance of the last hit, `shots` the number of hits and `weaponsUsed` the distinct weapons of the hits in the order of the first one; `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
     /// (<paramref name="own"/>) a kill made here also has `taxidermy: {end, ems, gms, skull, done}` (<see cref="TaxidermyOffers"/>); a restored kill and anyone else's page have none. `photo` is the kill's trophy shot (the game's link of
@@ -88,7 +88,11 @@ public sealed partial class State
         void Earned(long achievement, string threshold)
         {
             if (Arr(G(connect, "achievements", null)).OfType<JsonObject>().FirstOrDefault(d => TryKey(d["id"], out var k) && k == achievement) is { } def)
-                achievements.Add(new JsonObject { ["title"] = Texted(def["title"], threshold), ["description"] = Texted(def["description"], threshold) });
+                achievements.Add(new JsonObject
+                {
+                    ["title"] = Texted(def["title"], threshold), ["description"] = Texted(def["description"], threshold), ["value"] = long.TryParse(threshold, out var value) ? value : 0,
+                    ["icon"] = Py.IsStr(def["icon_url"]) && (string)def["icon_url"]! is { Length: > 0 } icon ? Path.ChangeExtension(icon, null) : null,
+                });
         }
         using (var con = Con(account))
         {

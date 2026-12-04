@@ -23,6 +23,17 @@ public sealed class HuntStatsTests : UiContext
     }
 
     [Fact]
+    public void AnAchievementIsARowWithItsIconTitleDescriptionDateAndValue()
+    {
+        var hunt = Hunt() with { Achievements = [new Achievement("Walker", "Walk 10 km", new DateOnly(2026, 10, 22), "0/7_90", 10), new Achievement("Plain", "No picture", new DateOnly(2026, 10, 22))] };
+        var rows = Show(hunt).FindAll("table.achievements tr");
+        Assert.Equal("ach-icon-0/7_90", rows[0].QuerySelector(".asset-slot")!.GetAttribute("aria-label"));
+        Assert.Equal(["WalkerWalk 10 km", "2026-10-22", "10"], rows[0].QuerySelectorAll("td").Skip(1).Select(c => c.TextContent));
+        Assert.Empty(rows[1].QuerySelectorAll(".asset-slot"));
+        Assert.Equal("", rows[1].QuerySelector(".val")!.TextContent);
+    }
+
+    [Fact]
     public void AKillIsABlockWithItsScoreLinkingToTheSheetAndItsFactsInTheOriginalsOrder()
     {
         var kill = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100.5, 86, Start.AddMinutes(20), HarvestValue: 63.5, Shots: 2, WeaponsUsed: ["Rifle A", "Rifle B"]);

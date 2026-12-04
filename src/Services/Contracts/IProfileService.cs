@@ -9,7 +9,8 @@ public sealed record Profile(string Handle, int HunterScore, int Rank, string Me
 /// <summary>A progress bar of the ranks tab: <see cref="Level"/> is the rank reached, or on the live site the whole count (past the cap too), <see cref="Done"/> of <see cref="Total"/> the way to the next one;
 /// <see cref="Id"/> is the rank's game id, which names its picture (0: none, the mock's).</summary>
 public sealed record RankBar(string Name, long Level, int Done, int Total, long Id = 0);
-public sealed record Achievement(string Title, string Description, DateOnly Date);
+/// <param name="Icon">The picture path without extension, which names the slot <c>ach-icon-&lt;icon&gt;</c> (null: none); <paramref name="Value"/> the threshold reached (0: not known).</param>
+public sealed record Achievement(string Title, string Description, DateOnly Date, string? Icon = null, int Value = 0);
 /// <summary>The "Your progress" widget: score out of the next goal, rank and the newest achievement (null when none).</summary>
 public sealed record Progress(int Score, int Max, int Rank, Achievement? Latest);
 
