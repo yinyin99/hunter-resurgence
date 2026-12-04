@@ -173,11 +173,11 @@ public class MissionStuckTests : MissionTestBase
     [InlineData("tent")]
     [InlineData("host_tent")]
     public void TestATentStartBeforeTheLodgeStartIsNoStartAtTheLodge(string column) =>
-        OrderedAfter("aftertent-" + column + ".db", "Start at Test Lodge.", () => Launch(), begin: () =>
+        OrderedAfter("aftertent-" + column + ".db", "Start at Test Field.", () => state.NoteLaunch(ME, System.Text.Encoding.ASCII.GetBytes("start=100&reserve=2")), begin: () =>
         {
             using var con = state.Store.Open(ME);
-            con.Begin();  // a hunt at a tent is recorded at the reserve's first location, here the lodge the title names
-            con.Exec($"INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, end_ts, {column}) VALUES ($a, 2, 101, 1, COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a), 0), 2, 1)");
+            con.Begin();  // a hunt at a tent is recorded at the reserve's first location (100 for reserve 2), here the place the title names
+            con.Exec($"INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, end_ts, {column}) VALUES ($a, 2, 100, 1, COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a), 0), 2, 1)");
             con.Commit();
         });
 
