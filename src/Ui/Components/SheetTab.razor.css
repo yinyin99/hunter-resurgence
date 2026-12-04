@@ -54,3 +54,9 @@ dd { margin: 0; padding: 4px 8px; border: 1px solid #efe6d6; text-align: right; 
 .dot { position: absolute; display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 3px #000; transform: translate(-50%, -50%); color: #fff; font-size: 10px; font-weight: 700; }
 .dot.hunter { background: #1e88e5; }
 .dot.animal { background: #e53935; }
+.note { margin: 0; padding: 6px 8px; text-align: center; font-size: 11px; color: #555; }
+.cic { width: 100%; }
+.cic thead th { text-align: center; }
+.cic tbody th { width: 34%; }
+.cic td { width: 13%; }
+.cic .heading th { background: #efe6d6; font-weight: 700; }

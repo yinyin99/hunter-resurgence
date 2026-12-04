@@ -132,6 +132,12 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
             100000062 => Deer(typical, "Whitetail Deer (Non-Typical)"),
             100000063 => Moose(typical),
             100000064 => Bison(typical),
+            100000065 => Skull(typical),
+            100000066 => Weight(typical),
+            100000067 => Tusks(typical),
+            100000068 => Sheep(typical),
+            100000069 => Cic(typical),
+            100000070 => Reindeer(typical),
             _ => typical,
         });
     }
@@ -209,6 +215,71 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
                 new("Subtract Column 3", diffs, "score_subtract_column_three"), new("FINAL SCORE", R4(c1 + c2 - diffs), "score_final_score")],
             Score = R4(c1 + c2 - diffs),
         };
+    }
+
+    /// <summary>A sheet that has no abnormal points, the way a horn, skull or weight sheet is: the shots and the summary of <paramref name="s"/> with its own table.</summary>
+    static ScoreSheet Plain(ScoreSheet s, string kind, string species, IReadOnlyList<SheetFact> facts, IReadOnlyList<SheetRow> rows, IReadOnlyList<SheetFact> sums, double score) =>
+        s with { Kind = kind, Species = species, Facts = facts, Rows = rows, Abnormal = [], Sums = sums, Score = score };
+
+    /// <summary>A bear's skull: length and width, one total (invented measurements).</summary>
+    static ScoreSheet Skull(ScoreSheet s) =>
+        Plain(s, "skull", "Brown Bear", [], [new("A. Greatest Length Without Lower Jaw", null, null, 13.4252, "score_bear_a"), new("B. Greatest Width", null, null, 8.0709, "score_bear_b")], [new("TOTALS", 21.4961, "score_totals")], 21.4961);
+
+    /// <summary>A coyote: the weight in pounds is the whole sheet.</summary>
+    static ScoreSheet Weight(ScoreSheet s) => Plain(s, "weight", "Coyote", [], [new("Weight", null, null, 31.085, "score_weight")], [], 31.085);
+
+    /// <summary>A feral hog: weight, the two tusks' length and circumference, the length counted fifty times.</summary>
+    static ScoreSheet Tusks(ScoreSheet s)
+    {
+        double weight = 215.2, length = R4(3.1496 + 3.0709), circ = R4(2.9921 + 2.9134), score = R4(weight + circ + length * 50);
+        return Plain(s, "tusks", "Feral Hog", [],
+            [new("Total weight", weight, null, null, "score_total_weight"), new("Left tusk", null, 3.1496, 2.9921, "score_feral_hog_left_tusk"), new("Right tusk", null, 3.0709, 2.9134, "score_feral_hog_right_tusk"), new("TOTALS", weight, length, circ, "score_totals")],
+            [new("Column 1", weight, "score_column:1"), new("Column 2 x 50", R4(length * 50), "score_column_times:2:50"), new("Column 3", circ, "score_column:3"), new("Total", score, "score_total")], score);
+    }
+
+    /// <summary>A bighorn sheep: the horn's length has no difference, a Total row of the columns.</summary>
+    static ScoreSheet Sheep(ScoreSheet s)
+    {
+        (string Label, string Key, double A, double B, bool Diff)[] lines =
+        [
+            ("C. Length of Horn", "score_horn_length", 38.5827, 37.7953, false), ("D-1. Circumference at Base", "score_bison_horn_circumference_base", 14.9606, 14.8031, true), ("D-2. Circumference at First Quarter", "score_bison_horn_circumference_two", 13.7795, 13.8189, true),
+            ("D-3. Circumference at Second Quarter", "score_bison_horn_circumference_three", 10.2362, 10.2362, true), ("D-4. Circumference at Third Quarter", "score_bison_horn_circumference_four", 6.2992, 6.063, true),
+        ];
+        var rows = lines.Select(l => new SheetRow(l.Label, l.A, l.B, l.Diff ? R4(Math.Abs(l.A - l.B)) : null, l.Key)).ToList();
+        double c1 = R4(lines.Sum(l => l.A)), c2 = R4(lines.Sum(l => l.B)), diffs = R4(rows.Sum(r => r.C ?? 0)), score = R4(c1 + c2 - diffs);
+        rows.Add(new("Total", c1, c2, diffs, "score_total"));
+        return Plain(s, "sheep", "Bighorn Sheep", [new("A. Greatest Spread (Is Often Tip to Tip Spread)", 28.3465, "score_sheep_greatest_spread"), new("B. Tip to Tip Spread", 24.4094, "score_deer_b")], rows,
+            [new("Column 1", c1, "score_column:1"), new("Column 2", c2, "score_column:2"), new("Subtotal", R4(c1 + c2), "score_subtotal"), new("Subtract Column 3", diffs, "score_sheep_subtract_column_3"), new("Total", score, "score_total")], score);
+    }
+
+    /// <summary>An alpine ibex on the CIC sheet: lengths in centimetres, the pair's total and average, the beauty points.</summary>
+    static ScoreSheet Cic(ScoreSheet s)
+    {
+        double left = 61.234, right = 59.876, average = 60.555, cl = 10.9, cr = 11.2, spread = 52.3, score = R4(average + cl + cr + spread + 2 + 3 + 2);
+        return Plain(s, "cic", "Alpine Ibex", [],
+            [new("Measurements", null, null, null, "score_measurements", "1."), new("Length of horn, left", left, R4(left + right), average, "score_horn_left_length", "1.1"), new("Length of horn, right", right, null, null, "score_horn_right_length"),
+             new("Circumference of horn, left", cl, null, cl, "score_horn_circumference_left", "1.2"), new("Circumference of horn, right", cr, null, cr, "score_horn_circumference_right"), new("Greatest spread", spread, null, spread, "score_ibex_greatest_spread", "1.3"),
+             new("Beauty Points", null, null, null, "score_horn_beauty", "2."), new("Colour", null, null, 2, "score_horn_colour", "2.1"), new("Age rings and ridges", null, null, 3, "score_horn_ridges", "2.2"), new("Horn curve", null, null, 2, "score_horn_curve", "2.3")],
+            [new("Total", score, "score_total")], score);
+    }
+
+    /// <summary>A reindeer: the bison's table on antlers, two rows of point counts, a spread credit.</summary>
+    static ScoreSheet Reindeer(ScoreSheet s)
+    {
+        (string Label, string Key, double A, double B)[] lines =
+        [
+            ("E. Length of Main Beam", "score_reindeer_e", 43.3071, 42.5197), ("F-1. Length of Brow Palm or First Point", "score_reindeer_f1", 9.0551, 8.2677), ("F-2. Length of Bez or Second Point", "score_reindeer_f2", 7.0866, 7.4803),
+            ("F-3. Length of Rear Point, If Present", "score_reindeer_f3", 3.1496, 0), ("F-4. Length of Second Longest Top Point", "score_reindeer_f4", 8.2677, 8.6614), ("F-5. Length of Longest Top Point", "score_reindeer_f5", 9.8425, 9.4488),
+            ("G-1. Width of Brow Palm", "score_reindeer_g1", 4.7244, 4.3307), ("G-2. Width of Top Palm", "score_reindeer_g2", 7.4803, 7.0866),
+            ("H-1. Circumference at Smallest Place Between Brow and Bez Point", "score_reindeer_h1", 4.3307, 4.4094), ("H-2. Circumference at Smallest Place Between Bez and Rear Points", "score_reindeer_h2", 3.937, 3.937),
+            ("H-3. Circumference at Smallest Place Between Rear Point and First Top Point", "score_reindeer_h3", 4.1339, 4.0551), ("H-4. Circumference at Smallest Place Between Two Longest Top Palm Points", "score_reindeer_h4", 4.9213, 4.7244),
+        ];
+        List<SheetRow> rows = [new("D. Number of Points on Each Antler Excluding Brows", 14, 13, null, "score_reindeer_d"), new("Number of Points on Each Brow", 2, 2, null, "score_reindeer_brow"),
+            .. lines.Select(l => new SheetRow(l.Label, l.A, l.B, R4(Math.Abs(l.A - l.B)), l.Key))];
+        double credit = 31.4961, c1 = R4(rows.Sum(r => r.A!.Value)), c2 = R4(rows.Sum(r => r.B!.Value)), diffs = R4(rows.Sum(r => r.C ?? 0)), score = R4(c1 + c2 + credit - diffs);
+        return Plain(s, "reindeer", "Reindeer", [new("A. Tip to Tip Spread (not added to score)", 33.4646, "score_reindeer_a"), new("B. Greatest Spread (not added to score)", 38.5827, "score_reindeer_b"), new("C. Inside Spread of Main Beams", credit, "score_reindeer_c")], rows,
+            [new("Spread Credit", credit, "score_deer_spread_credit"), new("Column 1", c1, "score_column:1"), new("Column 2", c2, "score_column:2"), new("Subtotal", R4(c1 + c2 + credit), "score_subtotal"),
+             new("Subtract Column 3", diffs, "score_subtract_column_three"), new("FINAL SCORE", score, "score_final_score")], score);
     }
 
     /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>

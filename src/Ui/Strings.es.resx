@@ -2079,4 +2079,49 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Sheet.score_horn_right" xml:space="preserve"><value>Cuerno derecho</value></data>
   <data name="Sheet.score_horn_left" xml:space="preserve"><value>Cuerno izquerdo</value></data>
   <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Restar columna 3</value></data>
+  <data name="Sheet.score_measurements" xml:space="preserve"><value>MEDIDAS</value></data>
+  <data name="Sheet.score_bear_a" xml:space="preserve"><value>A. Longitud mayor sin mandíbula inferior</value></data>
+  <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Anchura Mayor</value></data>
+  <data name="Sheet.score_totals" xml:space="preserve"><value>TOTALES</value></data>
+  <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Longitud</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Círculo</value></data>
+  <data name="Sheet.score_total_weight" xml:space="preserve"><value>Peso total</value></data>
+  <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Colmillo izquierdo</value></data>
+  <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Colmillo derecho</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A Y B NO INTERFIEREN EN EL RESULTADO FINAL PERO SON NECESARIOS</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Envergadura mayor (a menudo la extensión de punta a punta)</value></data>
+  <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Restar columna 3</value></data>
+  <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Longitud del cuerno</value></data>
+  <data name="Sheet.score_measurement" xml:space="preserve"><value>Medición</value></data>
+  <data name="Sheet.score_average" xml:space="preserve"><value>Promedio</value></data>
+  <data name="Sheet.score_factor" xml:space="preserve"><value>Factor</value></data>
+  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Puntos de belleza</value></data>
+  <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Longitud del cuerno, izquierdo</value></data>
+  <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Longitud del cuerno, derecho</value></data>
+  <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Circunferencia del cuerno, izquierdo</value></data>
+  <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Circunferencia del cuerno, derecho</value></data>
+  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 puntos</value></data>
+  <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Color</value></data>
+  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Anillos de edad y crestas</value></data>
+  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Curvatura del cuerno</value></data>
+  <data name="Sheet.score_column_times" xml:space="preserve"><value>Columna {0} x {1}</value></data>
+  <data name="Sheet.score_ibex_greatest_spread" xml:space="preserve"><value>Envergadura mayor</value></data>
+  <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Distancia de punta a punta (no se añade a la puntuación final)</value></data>
+  <data name="Sheet.score_reindeer_b" xml:space="preserve"><value>B. Envergadura mayor (no se añade a la puntuación final)</value></data>
+  <data name="Sheet.score_reindeer_c" xml:space="preserve"><value>C. Extensión entre las varas principales</value></data>
+  <data name="Sheet.score_reindeer_e" xml:space="preserve"><value>E. Longitud de la vara principal</value></data>
+  <data name="Sheet.score_reindeer_d" xml:space="preserve"><value>D. Número de puntas en cada asta sin contar las frontales</value></data>
+  <data name="Sheet.score_reindeer_brow" xml:space="preserve"><value>Número de puntas frontales en cada asta</value></data>
+  <data name="Sheet.score_reindeer_f1" xml:space="preserve"><value>F-1. Longitud de la palma frontal o primera punta</value></data>
+  <data name="Sheet.score_reindeer_f2" xml:space="preserve"><value>F-2. Longitud de la punta intermedia (bez) o segunda punta</value></data>
+  <data name="Sheet.score_reindeer_f3" xml:space="preserve"><value>F-3. Longitud de la punta trasera, si está presente</value></data>
+  <data name="Sheet.score_reindeer_f4" xml:space="preserve"><value>F-4. Longitud de la segunda punta superior más larga</value></data>
+  <data name="Sheet.score_reindeer_f5" xml:space="preserve"><value>F-5. Longitud de la punta superior más larga</value></data>
+  <data name="Sheet.score_reindeer_g1" xml:space="preserve"><value>G-1. Ancho de la palma frontal</value></data>
+  <data name="Sheet.score_reindeer_g2" xml:space="preserve"><value>G-2. Ancho de la palma superior</value></data>
+  <data name="Sheet.score_reindeer_h1" xml:space="preserve"><value>H-1. Circunferencia en el lugar más pequeño entre la punta frontal y la intermedia</value></data>
+  <data name="Sheet.score_reindeer_h2" xml:space="preserve"><value>H-2. Circunferencia en el lugar más pequeño entre la punta intermedia y la trasera</value></data>
+  <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Circunferencia en el lugar más pequeño entre la punta trasera y la primera punta superior</value></data>
+  <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Circunferencia en el lugar más pequeño entre las dos puntas más largas de la palma superior</value></data>
+  <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Crédito de envergadura</value></data>
 </root>

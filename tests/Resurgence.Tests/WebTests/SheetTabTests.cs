@@ -311,4 +311,79 @@ public sealed class SheetTabTests : UiContext
         Assert.Equal("Commun", cut.FindAll("div.info dd")[1].TextContent);
         Assert.Equal("Common", Sheet(s => s with { Gender = "" }).FindAll("div.info dd")[1].TextContent);
     }
+
+    // the sheets of the second group (ids 100000065 to 100000070 of the mock): a bear's skull, a coyote, a feral hog, a bighorn sheep, an ibex and a reindeer
+    [Fact]
+    public void ASkullSheetHasItsTwoMeasurementsAndTheirTotal()
+    {
+        var cut = Sheet("score", 100000065);
+        Assert.Equal(["", "MEASUREMENTS"], cut.FindAll("table.rows thead th").Select(th => th.TextContent));
+        Assert.Equal(["A. Greatest Length Without Lower Jaw", "13.4252", "B. Greatest Width", "8.0709"], cut.FindAll("table.rows tbody th, table.rows tbody td").Select(c => c.TextContent));
+        Assert.Equal(["TOTALS", "21.4961"], cut.FindAll("table.sums th, table.sums td").Select(c => c.TextContent));
+        Assert.Equal("MESURES", InFrench(() => Sheet("score", 100000065)).FindAll("table.rows thead th")[1].TextContent);
+    }
+
+    [Fact]
+    public void AWeightSheetIsOneRowWithoutAHeader()
+    {
+        var cut = Sheet("score", 100000066);
+        Assert.Empty(cut.FindAll("table.rows thead"));
+        Assert.Equal(["Weight:", "31.0850"], cut.FindAll("table.rows th, table.rows td").Select(c => c.TextContent));
+        Assert.Empty(cut.FindAll("table.sums"));
+    }
+
+    [Fact]
+    public void ATusksSheetHasThreeColumnsAndMultipliesTheLengthBy50()
+    {
+        var cut = Sheet("score", 100000067);
+        Assert.Equal(["", "Column 1", "Column 2", "Column 3", "", "Weight:", "T1. Length", "T2. Circ"], cut.FindAll("table.rows thead th").Select(th => th.TextContent));
+        Assert.Equal(["Total weight", "Left tusk", "Right tusk", "TOTALS"], cut.FindAll("table.rows tbody th").Select(th => th.TextContent));
+        Assert.Equal(["215.2000", "", "", "", "3.1496", "2.9921", "", "3.0709", "2.9134", "215.2000", "6.2205", "5.9055"], cut.FindAll("table.rows tbody td").Select(td => td.TextContent));
+        Assert.Equal(["Column 1", "Column 2 x 50", "Column 3", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Equal(["Colonne 1", "Colonne 2 x 50", "Colonne 3", "Total"], InFrench(() => Sheet("score", 100000067)).FindAll("table.sums tbody th").Select(th => th.TextContent));
+    }
+
+    [Fact]
+    public void ASheepSheetSaysTheSpreadsAreNotCountedAndHasNoDifferenceForTheLength()
+    {
+        var cut = Sheet("score", 100000068);
+        Assert.Equal("A & B DO NOT CALCULATE IN THE FINAL SCORE BUT ARE REQUIRED", cut.Find("p.note").TextContent);
+        Assert.Equal(["A. Greatest Spread (Is Often Tip to Tip Spread)", "28.3465", "B. Tip to Tip Spread", "24.4094"], cut.FindAll("table.facts th, table.facts td").Select(c => c.TextContent));
+        Assert.Equal(["", "Column 1", "Column 2", "Column 3", "", "Right Horn", "Left Horn", "Difference"], cut.FindAll("table.rows thead th").Select(th => th.TextContent));
+        Assert.Equal(["38.5827", "37.7953", ""], Row(cut.Find("table.rows tbody tr")));  // the length has no difference
+        Assert.Equal("Total", cut.FindAll("table.rows tbody th")[^1].TextContent);
+        Assert.Equal(["Column 1", "Column 2", "Subtotal", "Subtract Column 3", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Empty(cut.FindAll("table.rows .where"));
+    }
+
+    [Fact]
+    public void AReindeerSheetCountsItsPointsAsWholeNumbersAndAddsTheSpreadCredit()
+    {
+        var cut = Sheet("score", 100000070);
+        Assert.Equal(["", "Column 1", "Column 2", "Column 3", "", "Right Antler", "Left Antler", "Difference"], cut.FindAll("table.rows thead th").Select(th => th.TextContent));
+        Assert.Equal(["A. Tip to Tip Spread (not added to score)", "33.4646", "B. Greatest Spread (not added to score)", "38.5827", "C. Inside Spread of Main Beams", "31.4961"], cut.FindAll("table.facts th, table.facts td").Select(c => c.TextContent));
+        var rows = cut.FindAll("table.rows tbody tr");
+        Assert.Equal(14, rows.Count);
+        Assert.Equal(["14", "13", ""], Row(rows[0]));
+        Assert.Equal(["2", "2", ""], Row(rows[1]));
+        Assert.Equal(["43.3071", "42.5197", "0.7874"], Row(rows[2]));
+        Assert.Equal(["Spread Credit", "Column 1", "Column 2", "Subtotal", "Subtract Column 3", "FINAL SCORE"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Equal("Crédit pour l'envergure", InFrench(() => Sheet("score", 100000070)).FindAll("table.sums tbody th")[0].TextContent);
+    }
+
+    [Fact]
+    public void ACicSheetSharesTheTotalAverageAndPointsOfAPairOfHorns()
+    {
+        var cut = Sheet("score", 100000069);
+        Assert.Equal(["", "Measurement", "Total", "Average", "Factor", "Points"], cut.FindAll("table.cic thead th").Select(th => th.TextContent));
+        var rows = cut.FindAll("table.cic tbody tr");
+        Assert.Equal(10, rows.Count);
+        Assert.Equal(["1. MEASUREMENTS", "2. Beauty points"], cut.FindAll("table.cic tr.heading th").Select(th => th.TextContent));
+        Assert.Equal(["61.234 cm", "121.11 cm", "60.555 cm", "x 1", "60.555"], Row(rows[1]));
+        Assert.Equal(["59.876 cm"], Row(rows[2]));  // the right horn: its total, average, factor and points are the left row's
+        Assert.Equal(["10.9 cm", "", "", "x 1", "10.9"], Row(rows[3]));
+        Assert.Equal(["", "0-3 Points", "", "", "2"], Row(rows[7]));
+        Assert.Equal(["Total", "141.9550"], [cut.Find("table.sums th").TextContent, cut.Find("table.sums td").TextContent]);
+        Assert.Equal("Couleur", InFrench(() => Sheet("score", 100000069)).FindAll("table.cic tbody th")[7].TextContent.Replace("2.1 ", ""));
+    }
 }

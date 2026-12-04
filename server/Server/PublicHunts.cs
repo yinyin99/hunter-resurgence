@@ -202,7 +202,7 @@ public sealed partial class State
         long? reserveId;
         if (LoadKill(account, killId) is { } k)
         {
-            sheet = Scoring.SheetData(k.Features is null ? -1 : (int)Py.L(k.Sp), k.Features);
+            sheet = Scoring.SheetData(k.Features is null ? -1 : (int)Py.L(k.Sp), k.Features, k.Kill["weight"]);
             (kill, species, reserve, reserveId) = (k.Kill, k.SpeciesName, k.ReserveName, k.ReserveId);
         }
         else if (SavedPage(account, killId) is not null && RestoredKill(account, killId) is { } saved)
