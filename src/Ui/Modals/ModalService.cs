@@ -84,7 +84,7 @@ public sealed class ModalService(RunningGame? game = null)
     {
         var now = DateTimeOffset.UtcNow;
         if (await service.GetAsync() is not { } plan || !plan.IsSoon(now)) return true;
-        return await Confirm(l["Maintenance.Soon", Fmt.Utc(plan.At.UtcDateTime), Math.Max(1, (int)Math.Ceiling((plan.At - now).TotalMinutes))].Value, yes: l["Maintenance.StartAnyway"].Value, no: l["Maintenance.Wait"].Value);
+        return await Confirm(l["Maintenance.Soon", Math.Max(1, (int)Math.Ceiling((plan.At - now).TotalMinutes))].Value, yes: l["Maintenance.StartAnyway"].Value, no: l["Maintenance.Wait"].Value);
     }
 
     /// <summary>At the launcher's start: the setup this PC still needs (the player kit, docs/launcher.md#the-player-kit), else what stops the forwarder. The dialog answers by itself; the start does not wait for it.</summary>

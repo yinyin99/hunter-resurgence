@@ -23,7 +23,7 @@
   <data name="Online.MpGames" xml:space="preserve"><value>{0} többjátékos játék</value></data>
   <data name="Maintenance.Banner" xml:space="preserve"><value>Tervezett szerverkarbantartás: {0}. Fejezd be előtte a vadászatot.</value></data>
   <data name="Maintenance.Length" xml:space="preserve"><value>Várható időtartam: kb. {0} perc.</value></data>
-  <data name="Maintenance.Soon" xml:space="preserve"><value>Karbantartás ({0}, {1} perc múlva): a szerver leáll. A megszakadt vadászat elveszíti, amit még nem küldtél el. Mégis elindítod?</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Szerverkarbantartás {0} perc múlva: a vadászat megszakad. Mégis indítod?</value></data>
   <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Indítás mégis</value></data>
   <data name="Maintenance.Wait" xml:space="preserve"><value>Várok</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>EM$ SZERZÉSE</value></data>

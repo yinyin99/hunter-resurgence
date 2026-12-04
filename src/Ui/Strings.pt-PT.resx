@@ -23,7 +23,7 @@
   <data name="Online.MpGames" xml:space="preserve"><value>{0} jogos multijogador</value></data>
   <data name="Maintenance.Banner" xml:space="preserve"><value>Manutenção do servidor prevista: {0}. Termine a sua caçada antes.</value></data>
   <data name="Maintenance.Length" xml:space="preserve"><value>Duração prevista: cerca de {0} min.</value></data>
-  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenção ({0}, dentro de {1} min): o servidor vai ficar offline. Uma caçada interrompida perde o que ainda não enviou. Iniciar mesmo assim?</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenção do servidor dentro de {0} min: a sua caçada será interrompida. Iniciar mesmo assim?</value></data>
   <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
   <data name="Maintenance.Wait" xml:space="preserve"><value>Esperar</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OBTER EM$</value></data>

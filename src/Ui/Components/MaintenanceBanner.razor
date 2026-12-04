@@ -6,14 +6,26 @@
 @if (plan is { } p && p.Pending(DateTimeOffset.UtcNow))
 {
     <div id="maintenance-banner" class="maintenance" role="status">
-        <span class="text">@L["Maintenance.Banner", Fmt.Utc(p.At.UtcDateTime)]</span>
+        <span class="text">@L["Maintenance.Banner", When(p.At.UtcDateTime)]</span>
         @if (p.Minutes is { } minutes) { <span>@L["Maintenance.Length", minutes]</span> }
         @if (p.Note is { } note) { <span class="note">@note</span> }
     </div>
 }
 
 @code {
+    /// <summary>The zone the time is shown in (<see cref="Fmt.Zone"/>, from the shell); UTC without one.</summary>
+    [Parameter] public TimeZoneInfo? Zone { get; set; }
+
     PlannedMaintenance? plan;
+
+    /// <summary>Dec 4th 23:55 UTC+1: the time on the clock of the zone, named by its offset at that time.</summary>
+    string When(DateTime utc)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone ?? TimeZoneInfo.Utc);
+        var offset = (Zone ?? TimeZoneInfo.Utc).GetUtcOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc));
+        var name = offset == TimeSpan.Zero ? "UTC" : $"UTC{(offset < TimeSpan.Zero ? '-' : '+')}{(int)offset.Duration().TotalHours}{(offset.Minutes != 0 ? ":" + Math.Abs(offset.Minutes).ToString("00") : "")}";
+        return $"{Fmt.MonthDay(local)} {local:HH:mm} {name}";
+    }
 
     protected override async Task OnInitializedAsync()
     {

@@ -23,7 +23,7 @@
   <data name="Online.MpGames" xml:space="preserve"><value>Jocuri multiplayer: {0}</value></data>
   <data name="Maintenance.Banner" xml:space="preserve"><value>Mentenanță planificată a serverului: {0}. Termină vânătoarea înainte.</value></data>
   <data name="Maintenance.Length" xml:space="preserve"><value>Durată estimată: aproximativ {0} min.</value></data>
-  <data name="Maintenance.Soon" xml:space="preserve"><value>Mentenanță ({0}, peste {1} min): serverul se oprește. O vânătoare întreruptă pierde ce nu ai trimis încă. Începi oricum?</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Mentenanță server în {0} min: vânătoarea va fi întreruptă. Începi oricum?</value></data>
   <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Începe oricum</value></data>
   <data name="Maintenance.Wait" xml:space="preserve"><value>Așteaptă</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OBȚINEȚI EM$</value></data>

@@ -23,7 +23,7 @@
   <data name="Online.MpGames" xml:space="preserve"><value>{0} moninpeliä</value></data>
   <data name="Maintenance.Banner" xml:space="preserve"><value>Palvelinhuolto on suunniteltu: {0}. Lopeta metsästys ennen sitä.</value></data>
   <data name="Maintenance.Length" xml:space="preserve"><value>Arvioitu kesto: noin {0} min.</value></data>
-  <data name="Maintenance.Soon" xml:space="preserve"><value>Huolto ({0}, {1} min kuluttua): palvelin sammuu. Katkennut metsästys menettää sen, mitä et ole vielä lähettänyt. Aloitetaanko silti?</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Palvelinhuolto {0} min kuluttua: metsästys katkeaa. Aloitetaanko silti?</value></data>
   <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Aloita silti</value></data>
   <data name="Maintenance.Wait" xml:space="preserve"><value>Odota</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>HANKI EM$</value></data>

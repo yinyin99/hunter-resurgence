@@ -23,7 +23,7 @@
   <data name="Online.MpGames" xml:space="preserve"><value>{0} multiplayerspellen</value></data>
   <data name="Maintenance.Banner" xml:space="preserve"><value>Serveronderhoud gepland: {0}. Rond je jacht daarvoor af.</value></data>
   <data name="Maintenance.Length" xml:space="preserve"><value>Verwachte duur: ongeveer {0} min.</value></data>
-  <data name="Maintenance.Soon" xml:space="preserve"><value>Onderhoud ({0}, over {1} min): de server gaat offline. Een onderbroken jacht verliest wat je nog niet hebt verstuurd. Toch starten?</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Serveronderhoud over {0} min: je jacht wordt onderbroken. Toch starten?</value></data>
   <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Toch starten</value></data>
   <data name="Maintenance.Wait" xml:space="preserve"><value>Wachten</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>KOOP EM$</value></data>

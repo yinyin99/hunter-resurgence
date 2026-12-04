@@ -33,6 +33,15 @@ public sealed class MaintenanceBannerTests : UiContext
     }
 
     [Fact]
+    public void TheTimeIsOnTheClockOfThePagesZoneAndNamesItsOffset()
+    {
+        Serve(new(new DateTimeOffset(2041, 3, 10, 11, 5, 0, TimeSpan.Zero), null, null));
+        string Text(TimeZoneInfo zone) => Render<MaintenanceBanner>(p => p.Add(x => x.Zone, zone)).Find("#maintenance-banner .text").TextContent;
+        Assert.Equal("Server maintenance planned: Mar 10th 12:05 UTC+1. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("one", TimeSpan.FromHours(1), "one", "one")));
+        Assert.Equal("Server maintenance planned: Mar 10th 06:35 UTC-4:30. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("odd", TimeSpan.FromMinutes(-270), "odd", "odd")));
+    }
+
+    [Fact]
     public void TheBannerHasOnlyTheTimeWhenThereIsNoLengthAndNoNote()
     {
         Serve(new(DateTimeOffset.UtcNow.AddHours(1), null, null));
@@ -65,8 +74,7 @@ public sealed class MaintenanceBannerTests : UiContext
         var no = modal.MaintenanceFirst(soon, l);
         Assert.Equal(typeof(AlertDialog), modal.Type);  // the answer of the server is at hand: the dialog is up before the call returns
         var text = (string)modal.Parameters!["Text"]!;
-        Assert.StartsWith("Maintenance (", text);
-        Assert.Contains("in 4 min", text);  // rounded up
+        Assert.Equal("Server maintenance in 4 min: your hunt will be cut. Start anyway?", text);  // rounded up
         Assert.Equal(("Start anyway", "Wait"), ((string)modal.Parameters[nameof(AlertDialog.YesLabel)]!, (string)modal.Parameters[nameof(AlertDialog.NoLabel)]!));
         ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(false);
         Assert.False(await no);  // Wait: the hunt does not start
