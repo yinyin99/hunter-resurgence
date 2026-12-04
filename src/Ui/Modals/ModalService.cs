@@ -13,8 +13,16 @@ public sealed class ModalService(RunningGame? game = null)
     public string Backdrop { get; private set; } = "page";
     public event Action? Changed;
 
-    /// <summary>The "Started without Steam" note (<see cref="SteamStart"/>) was clicked away or timed out: it stays away until the next start. Shared by the copy on the page and the one inside the dialog.</summary>
-    public bool SteamNoteGone { get; set; }
+    /// <summary>The start panel (<see cref="SteamStart"/>) with the text <paramref name="key"/> was clicked away, timed out or went with the game (<see cref="RunningGame.NoteGone"/>). Shared by the copy on the page and the one inside the dialog.</summary>
+    public bool NoteGone(string? key) => game.NoteGone(key);
+
+    /// <summary>The number of the latest start (<see cref="RunningGame.Run"/>).</summary>
+    public int Run => game.Run;
+
+    public void DismissNote(int run, string? key) => game.DismissNote(run, key);
+
+    /// <summary>Raised when a run starts or ends (<see cref="RunningGame.Changed"/>, any thread): a page built again in the middle of a start redraws its start panel.</summary>
+    public event Action GameChanged { add => game.Changed += value; remove => game.Changed -= value; }
 
     // a click on the backdrop closes these (as in the old app); the language and alert dialogs do not (D-SHELL-5), nor the game settings.
     // The join map has a full-window layer of its own inside the dialog.
@@ -25,6 +33,7 @@ public sealed class ModalService(RunningGame? game = null)
     public void Show<T>(IDictionary<string, object?>? parameters = null, string backdrop = "page") where T : IComponent
     {
         Release();
+        game.PendingExit = null;
         (Type, Parameters, Backdrop) = (typeof(T), parameters, backdrop);
         Changed?.Invoke();
     }
@@ -32,6 +41,7 @@ public sealed class ModalService(RunningGame? game = null)
     public void Close()
     {
         Release();
+        game.PendingExit = null;
         Type = null;
         Changed?.Invoke();
     }
@@ -167,12 +177,15 @@ public sealed class ModalService(RunningGame? game = null)
     {
         int mine;
         var start = game.Started();
+        Changed?.Invoke(); // a new run brings its start panel back
         lock (gate) { gameClosedByPlayer = false; mine = ++watch; }
         _ = exits.ContinueWith(ran =>
         {
-            game.Ended(start); // also when the watch failed, and from a page that has been loaded again since
-            if (!ran.IsCompletedSuccessfully) return;
-            lock (gate) { if (mine == watch) GameEnded(ran.Result, tutorial); }
+            // also when the watch failed, and from a page that has been loaded again since; the panel goes with this start's game only (a newer start's keeps its own)
+            var latest = game.Ended(start, ran.IsCompletedSuccessfully && ran.Result is not null);
+            // an older run's exit never opens its dialog over a newer run
+            if (!ran.IsCompletedSuccessfully || !latest) return;
+            lock (gate) { if (mine == watch) ShowEnd(ran.Result, tutorial, start); }
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
@@ -181,11 +194,40 @@ public sealed class ModalService(RunningGame? game = null)
     public void GameEnded(GameExit? exit, bool tutorial = false)
     {
         if (exit is null) return;
-        SteamNoteGone = true; // the game is gone: the start panel (the router hint, the Steam note) must not stay over the dialog or on the page
-        Changed?.Invoke();
+        game.DismissRun(); // not from a watch: the latest run
+        ShowEnd(exit, tutorial, game.Run);
+    }
+
+    void ShowEnd(GameExit? exit, bool tutorial, int run)
+    {
+        if (exit is null) return;
+        Changed?.Invoke(); // the start panel (the router hint, the Steam note) is gone with the game (RunningGame.Ended): it must not stay over the dialog or on the page
         if (gameClosedByPlayer) return;
+        ShowExit(new(exit, tutorial), run);
+    }
+
+    void ShowExit(PendingExit pending, int run)
+    {
+        var (exit, tutorial) = (pending.Exit, pending.Tutorial);
         if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
         else if (!tutorial) Show<GameStartedModal>();
+        else return;
+        game.RecordExit(run, pending); // after Show, which clears it: a page built again shows the dialog that was not answered; not for an older run
+    }
+
+    /// <summary>A page built again while the exit dialog of the last game was open (<see cref="RunningGame.PendingExit"/>) shows it again; the launcher's root component calls it once.</summary>
+    public void Reshow()
+    {
+        if (game.PendingExit is { } pending) ShowExit(pending, game.Run);
+    }
+
+    /// <summary>The exit dialog asks before it sends the problem report by itself: true once per game end, however often the page is built again and the dialog shown again. A dialog that is not the pending exit may always send.</summary>
+    public bool ClaimReportSend()
+    {
+        if (game.PendingExit is not { } pending) return true;
+        if (pending.ReportSent) return false;
+        pending.ReportSent = true;
+        return true;
     }
 
     /// <summary>Yes/No dialog; true for Yes.</summary>

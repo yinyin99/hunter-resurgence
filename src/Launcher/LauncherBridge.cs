@@ -35,6 +35,7 @@ namespace Resurgence.Launcher;
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 /// <param name="availableMemory">The physical memory Windows has available now, in bytes (<see cref="GameMemory.AvailablePhysical"/>); null when unknown or not asked. Below <see cref="GameMemory.StartNeeds"/> a start is refused (<c>Launch.LowMemory</c>): the game quits by itself at once.</param>
 /// <param name="movedFiles">The folder of the backups of files moved out of the game folder (<see cref="GameFolderMods.RootNextTo"/>); null: the mock's.</param>
+/// <param name="endCrashed">Given the ids of client processes without a window, ends those that Windows' error-reporting window (<c>WerFault.exe -p &lt;id&gt;</c>) holds alive, a crashed game, and the window (<see cref="GameFiles.EndHeldByErrorReportingAsync"/>), and returns their ids; empty when none is held. Null: none is ended.</param>
 /// <param name="modsWithin">An abort (exit code 3221226505) within this long of the start, with files in the game folder a clean install does not have, is cause <c>mods</c> (<see cref="ModsWithin"/>, 60 s).</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
@@ -42,7 +43,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null, TimeSpan? lodgeClearWithin = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<IReadOnlyCollection<int>, IReadOnlyList<int>>? endCrashed = null, TimeSpan? lodgeClearWithin = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -53,7 +54,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
-        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath))
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), endCrashed: ids => GameFiles.EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), bridgeLog).GetAwaiter().GetResult())
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -77,8 +78,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>The command-line switch the game's crash reporter checks: with it the reporter never starts.</summary>
     public const string NoCrashReports = "-nosentry";
 
-    /// <summary>Chromium switches that ask the game's embedded browser not to run its background services (issue #1132). The browser takes all five; whether its requests to Google stop was not shown.</summary>
-    public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings";
+    /// <summary>Chromium switches for the game's embedded browser: four that ask it not to run its background services and <c>--no-pings</c> (issue #1132; whether its requests to Google stop was not shown), and <c>--disable-quic</c> (issue #1324):
+    /// the in-game pages come through the server's CDN, which offers HTTP/3 (QUIC, over UDP); with it a path that drops or delays UDP is suspected of holding a page's load for seconds (the black screen) and ending it as failed (the game's "Error!" page). Not proven; without QUIC the browser uses TCP.</summary>
+    public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic";
 
     public bool IsSteam => rest.IsSteam;
     public bool JoinsLodges => lodges;
@@ -383,6 +385,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 }
                 if (waited.Elapsed >= limit)
                 {
+                    // #1325: a game that crashed stays alive behind Windows' error-reporting window, which nobody sees after a hunt: it is ended here instead of refusing the start
+                    if (endCrashed?.Invoke([.. seen.Select(p => p.Id)]) is { Count: > 0 } ended)
+                    {
+                        log?.LogWarning("The client without a window was held by Windows' error reporting after {Seconds:0.0} s, a crashed game: ending pid {Ended}", waited.Elapsed.TotalSeconds, string.Join(", ", ended));
+                        if (!isRunning(exe)) return null;
+                    }
                     log?.LogWarning("The client without a window still runs after {Seconds:0.0} s: a left-over copy, {Processes}", waited.Elapsed.TotalSeconds, Describe(seen));
                     return Result.Fail("Launch.LeftOver");
                 }

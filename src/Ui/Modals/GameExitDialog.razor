@@ -107,7 +107,7 @@
     // a late exit used to open "Done hunting for now?", which sends the failed start's report by itself when the player agreed to that: this dialog does the same
     protected override void OnInitialized()
     {
-        if (Exit.Early || Bridge.ReportConsent != "auto" || Bridge.LastRun?.Trigger is not { } trigger) return;
+        if (Exit.Early || Bridge.ReportConsent != "auto" || Bridge.LastRun?.Trigger is not { } trigger || !Modal.ClaimReportSend()) return;
         sendLine = L["Report.Sending"];
         _ = SendAsync(trigger);
     }

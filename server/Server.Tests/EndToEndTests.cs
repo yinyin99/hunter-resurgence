@@ -62,7 +62,7 @@ public class EndToEndTests : StateTestBase, IAsyncLifetime
     public async Task TestAKillOfARestoredPlayerShowsEverywhereForTheOwnerAndForAnotherPlayer()
     {
         var (player, cookie, token) = SignedIn("player", Steam);
-        var (_, otherCookie, otherToken) = SignedIn("second", "76561190000000002");
+        var (other, otherCookie, otherToken) = SignedIn("second", "76561190000000002");
 
         // restore: upload, then the operator approves; the account is the backup's now, its token and cookie stay
         var zip = TestZip.Own().Hunts().Reply("game_user_trophies.json", "/game/user/trophies",
@@ -120,6 +120,8 @@ public class EndToEndTests : StateTestBase, IAsyncLifetime
         // another player's trophies in the game are the ones mounted in the player's lodges: the harvest goes in a slot of the restored lodge
         Assert.Equal(200, (await server.SendAsync("PUT", "apiv2.test", "/game/user/lodges/61", [("Content-Type", "text/plain"), ("Authorization", "Bearer " + token)],
             """{"animal_slots": [{"slot_id": 0, "trophy_id": 51, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}]}"""u8.ToArray())).Status);
+        state.Store.AddFriend(Restored, other);  // another player's lodges are read by his friends (a board alone is not enough, #1340)
+        state.Store.AddFriend(other, Restored);
         var lodge = JsonNode.Parse((await server.SendAsync("GET", "apiv2.test", $"/game/user/{Restored}/lodges", [("Authorization", "Bearer " + otherToken)])).Body)![0]!;
         Eq("""[61, 51, 1]""", T(lodge["id"], lodge["animal_slots"]![0]!["trophy_details"]!["id"], lodge["animal_slots"]![0]!["trophy_details"]!["species"]));
     }

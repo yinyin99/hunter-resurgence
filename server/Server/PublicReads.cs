@@ -38,10 +38,15 @@ public sealed partial class State
         return ReadAllowed(caller) && other is { } o && CanSee(caller, o) ? o : null;
     }
 
-    /// <summary>The account whose lodges <paramref name="caller"/> reads (`/game/user/&lt;id&gt;/lodges[/&lt;lodge&gt;]`, #1299): a player of his own multiplayer session (the selection page's second list: the game's player list
-    /// names the players of the game, and the page asks each one's lodges), while both are in it, else <see cref="SeenAccount"/>. Only the lodge reads take it: every other per-player read keeps <see cref="SeenAccount"/>.</summary>
-    public long? LodgeOwner(long caller, long userId) =>
-        PublicAccount(userId) is { } other && other != caller && InSessionWith(caller, other) ? other : SeenAccount(caller, userId);
+    /// <summary>The account whose lodges <paramref name="caller"/> reads (`/game/user/&lt;id&gt;/lodges[/&lt;lodge&gt;]`, #1299, #1340): himself, a player of his own multiplayer session (the selection page's second list: the game's player list
+    /// names the players of the game, and the page asks each one's lodges), while both are in it, else one of his friends, within his read limit (<see cref="ReadAllowed"/>, as <see cref="SeenAccount"/>); not whoever a board shows him,
+    /// no page reads such a lodge. Null for anyone else, the same as for a user id that is none. Only the lodge reads take it: every other per-player read keeps <see cref="SeenAccount"/>.</summary>
+    public long? LodgeOwner(long caller, long userId)
+    {
+        var other = PublicAccount(userId);
+        if (other == caller || other is { } o && InSessionWith(caller, o)) return other;
+        return ReadAllowed(caller) && other is { } f && Store.FriendsOf(caller, LocalAccount).Friends.Contains(f) ? f : null;
+    }
 
     /// <summary>Public_user/getByHostname of an account: who it is (`membership` as its connect `account` has it, the type and
     /// title as its Me/me does), its hunterscore and rank, `online` while a hunt of it is open and alive (shown to the account itself and its friends only:

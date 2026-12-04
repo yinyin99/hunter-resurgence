@@ -12,10 +12,10 @@ public class LauncherBridgeTests
     [Fact]
     public void TheCommandLineHasTheBrowserSwitchesTheServerARandomNumberWithBit128ClearAndTheSteamFlagOnlyWithSteam()
     {
-        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:0 /steam", LauncherBridge.Arguments("srv://x", 128, true));
-        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:1 /steam", LauncherBridge.Arguments("srv://x", 129, true));
-        Assert.Equal($"--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:u /param:{int.MaxValue - 128} /steam", LauncherBridge.Arguments("u", -1, true));
-        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings /connect:srv://x /param:1", LauncherBridge.Arguments("srv://x", 129, false));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic /connect:srv://x /param:0 /steam", LauncherBridge.Arguments("srv://x", 128, true));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic /connect:srv://x /param:1 /steam", LauncherBridge.Arguments("srv://x", 129, true));
+        Assert.Equal($"--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic /connect:u /param:{int.MaxValue - 128} /steam", LauncherBridge.Arguments("u", -1, true));
+        Assert.Equal("--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic /connect:srv://x /param:1", LauncherBridge.Arguments("srv://x", 129, false));
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
-    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null)
+    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null, bool held = false, List<int[]>? asked = null)
     {
         var dir = Directory.CreateTempSubdirectory().FullName;
         var exe = Path.Combine(dir, "client.exe");
@@ -102,8 +102,40 @@ public class LauncherBridgeTests
         IReadOnlyList<ClientProcess> processes = [];
         var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
             processes: _ => processes, bringToFront: shown.Add, stopClient: (e, _) => { stopped.Add(e); running &= !stopWorks; return Task.FromResult(denied); },
-            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100));
+            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100), endCrashed: ids => { asked?.Add([.. ids]); if (!held) return []; running &= !stopWorks; return [41]; });
         return (b, started, shown, stopped, r => running = r, p => processes = p, dir);
+    }
+
+    // #1325: a crashed game stays alive behind Windows' error-reporting window; nobody sees it after a hunt, and the next start was refused for ever
+    [Fact]
+    public async Task ACrashedGameHeldByErrorReportingIsEndedAndTheStartGoesOn()
+    {
+        var log = new GooseCallTests.Lines();
+        var asked = new List<int[]>();
+        var (b, started, _, stopped, _, processes, dir) = Running(log: log, held: true, asked: asked);
+        try
+        {
+            processes([new(41, 0), new(42, 0)]);
+            Assert.True(b.StartGame("srv://x").Ok);
+            Assert.Equal([[41, 42]], asked); // the processes seen: the ones error reporting holds are looked for among them
+            Assert.Empty(stopped); // the client-named processes are never all stopped: only the held ones, by their ids
+            Assert.Single(started);
+            Assert.Contains(log.Seen, l => l.StartsWith("The client without a window was held by Windows' error reporting after ") && l.EndsWith("ending pid 41"));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task AHeldGameThatCannotBeEndedIsStillALeftOver()
+    {
+        var (b, started, _, _, _, processes, dir) = Running(stopWorks: false, held: true);
+        try
+        {
+            processes([new(41, 0)]);
+            Assert.Equal("Launch.LeftOver", b.StartGame("srv://x").Error);
+            Assert.Empty(started);
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [Fact]

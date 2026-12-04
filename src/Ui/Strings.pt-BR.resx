@@ -1717,6 +1717,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GameFolder.Change" xml:space="preserve"><value>Alterar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma do jogo</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Os menus e as páginas do jogo. Vale a partir da próxima vez que o jogo for iniciado.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Idioma na próxima inicialização: {0}. Alguns textos do jogo não estão traduzidos em todos os idiomas e continuam em inglês.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Unidades</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Métrico (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
