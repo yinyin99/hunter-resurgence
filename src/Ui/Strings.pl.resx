@@ -1940,4 +1940,111 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Zeskanuj kod QR portfelem lub skopiuj do niego adres.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Wesprzyj przez moją stronę Ko-fi w przeglądarce.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi otworzy się w nowej karcie, gdzie możesz wysłać darowiznę.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Brak danych w tej tabeli wyników</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Nietypowe odnogi</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Prawa tyka</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Lewa Tyka</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Łącznie</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Łącznie {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>Jeśli jest większa od dłuższej tyki, różnicę wpisuje się w kolumnie potrąceń</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Kolumna {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Potrącenia</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Lewa</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Prawa</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Punkty</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Luneta</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Odległość strzału</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Stan zwierzęcia</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Część ciała</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Postawa</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platforma</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Brak</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>Brak</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Mapa</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>ŁĄCZNA WYCENA</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Zdyskwalifikowany</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Łącznie</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Łącznie</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Długość głównej tyki</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Liczba odnóg na prawej tyce</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Liczba odnóg na lewej tyce</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Odległość między czubkami tyk</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Największa rozłoga</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Wewnętrzna rozłoga</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Długość głównych tyk</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Odjąć Kolumnę 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Stojąca</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Kucająca</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Leżąca</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Długość pierwszego odgałęzienia</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Długość drugiego odgałęzienia</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Długość trzeciego odgałęzienia</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Długość czwartego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Najmniejszy obwód tyki pomiędzy różą a pierwszym odgałęzieniem</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Najmniejszy obwód tyki pomiędzy 1 i 2 odgałęzieniem</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Najmniejszy obwód tyki pomiędzy głównymi tykami i 4 odgałęzieniem</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Najmniejszy obwód tyki pomiędzy 2 i 4 odgałęzieniem</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Długość pierwszego odgałęzienia</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Długość drugiego odgałęzienia</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Długość trzeciego odgałęzienia</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Długość czwartego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Długość piątego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Długość szóstego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Długość siódmego odgałęzienia, jeśli występuje</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Najmniejszy obwód tyki pomiędzy różą a pierwszym odgałęzieniem</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Najmniejszy obwód tyki pomiędzy 1 i 2 odgałęzieniem</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Najmniejszy obwód tyki pomiędzy 2 i 3 odgałęzieniem</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Najmniejszy obwód tyki pomiędzy 3 i 4 odgałęzieniem</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Śpiący</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Uciekający</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Bezczynny</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Idący</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Biegnący</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Lecący</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Płynący</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Jedzący</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Szarżujący</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Kłusujący</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Lecący niespłoszony</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Ukrywający się</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Wchodzący do norki</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Wychodzący z norki</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Uciekający do norki</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Głowa</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Lewe ucho</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Prawe ucho</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Szyja</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Ciało</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Lewa noga</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Lewa przednia noga</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Prawa noga</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Prawa przednia noga</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Serce</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Prawe Płuco</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Lewe Płuco</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Wątroba</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Mózg</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Jelita</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Żołądek</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Kręg {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Łopatka</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Czaszka</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Kość biodrowa</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Waga:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Typ:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Czas tropu:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Zgodność Trofeum:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Miejsce strzału gracza:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Strzały:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Data upolowania:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Myśliwy:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Wartość Polowania:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Zdjęcie trofeum</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Punktacja trofeum:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Myśliwy przy strzale {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Zwierzę przy strzale {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Długość typowych odgałęzień T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Obwód róży</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obwód głównej tyki</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Wewnętrzna rozłoga</value></data>
 </root>

@@ -1940,4 +1940,111 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Skeniraj kodo QR z denarnico ali v njo kopiraj naslov.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Doniraj prek moje strani Ko-fi v brskalniku.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se odpre v novem zavihku, kjer lahko pošlješ svojo donacijo.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Podatki za ocenjevalni list niso na voljo</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnormalne točke</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Desni rog</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Levi rog</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Delni seštevki</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Skupaj {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>RAZPON JE LAHKO ENAK DOLŽINI GLAVNEGA ROGA, NE SME PA BITI VEČJI</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Stolpec {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Razlika</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Levo</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Desno</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Točke</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Daljnogled</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Razdalja</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Stanje živali</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Del telesa</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Drža</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platforma</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Nobena</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Zemljevid</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>KONČNI REZULTAT</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diskvalificiran</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Skupaj</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Delni seštevek</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Dolžina glavnega roka</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Št. točk na desnem rogu</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Št. točk na levem rogu</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Širina med sprednjima konicama</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Največji razpon</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Notranji razpon glavnim rogovjem</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Dolžina glavnega roga</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Odštevanje v stolpcu 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Stanje</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Čepenje</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Ležanje</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Dolžina 1. točke, če je prisotna</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Dolžina 2. točke</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Dolžina 3. točke, če je prisotna</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Dolžina 4. točke, če je prisotna</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Najmanjši obseg med robom in 1. točko</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Najmanjši obseg med 1. in 2. točko</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Najmanjši obseg med glavnim rogom in 3. točko</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Najmanjši obseg med 2. in 4. točko</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Dolžina 1. točke</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Dolžina 2. točke</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Dolžina 3. točke</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Dolžina 4. točke, če je prisotna</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Dolžina 5. točke, če je prisotna</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Dolžina 6. točke, če je prisotna</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Dolžina 7. točke, če je prisotna</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Najmanjši obseg med robom in 1. točko</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Najmanjši obseg med 1. in 2. točko</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Najmanjši obseg med 2. in 3. točko</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Najmanjši obseg med 3. in 4. točko</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Spanje</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Ležanje</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Mirovanje</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Hoja</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Tek</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Letenje</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Plavanje</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Hranjenje</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Napadanje</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>V kasu</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Flying unspooked</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Hiding</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Entering burrow</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Exiting burrow</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Fleeing to burrow</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Glava</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Levi uhelj</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Desni uhelj</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Vrat</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Telo</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Leva noga</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Leva sprednja noga</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Desna noga</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Desna sprednja noga</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Srce</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Desna pljuča</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Leva pljuča</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Jetra</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Možgani</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Črevesje</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Želodec</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Hrbtenica {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Lopatica</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Lobanja</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Kost kolka</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Teža:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Tip:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Čas ranjenosti:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Celovitost trofeje:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Streli:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Čas odstrela:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Lovec:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Vrednost odstrela:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Slika trofeje</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Rezultat trofeje:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Lovec ob strelu {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Žival ob strelu {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Dolžina tipičnih točk T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Obseg roba</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obseg glavnega roga</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Notranji razpon glavnim rogovjem</value></data>
 </root>

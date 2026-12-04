@@ -192,7 +192,8 @@ public sealed partial class State
     /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here. `reserve` is the web's number of the reserve (null without a drawable hit) and `hits`
     /// each hit's `{n, x, y, animalX, animalY}` (`n` the number of the hit among all the kill's hits): the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
     /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.
-    /// `shotRows` has one `{n, weapon, scope, ammo, distanceM, state, bodyPart, stance, platform}` per hit (`scope` the scope's name, "" without one), `sponsors` the `{item, name, image}` of each weapon or ammunition of the hits that has a sponsor picture, once per item;
+    /// `shotRows` has one `{n, weapon, scope, ammo, distanceM, state, bodyPart, stance, platform}` per hit (`scope` the scope's name, "" without one) with the keys of its labels for the website to translate (`stateKey`, `partKeys` and `organKeys`, `stanceKey`, `platformKey`:
+    /// the game's locale keys, `key:n` for a numbered organ; the English texts stay for a launcher that does not read them), `texture` is the animal's texture name (`type` has it in English), `sponsors` the `{item, name, image}` of each weapon or ammunition of the hits that has a sponsor picture, once per item;
     /// `ethical` is false for a disqualified kill, `hasScore` false for a kill with no score, `integrityExact` the trophy integrity as stored (`integrity` rounded).</summary>
     public JsonObject? PublicSheet(long account, long killId, long viewer = 0, string site = "")
     {
@@ -231,6 +232,7 @@ public sealed partial class State
         sheet["weightKg"] = Real(kill["weight"]) / 1000;
         var sex = !Py.IsNum(kill["gender"]) ? "" : Real(kill["gender"]) == 0 ? "male" : "female";  // "" for a restored kill that saved none
         sheet["type"] = ScorePage.Loc(locale, "animal_texture_" + texture, texture) + (sex == "" ? "" : sex == "male" ? " (M)" : " (F)");
+        sheet["texture"] = texture;
         sheet["gender"] = sex;
         sheet["woundTime"] = Real(info["wound_time"]);
         sheet["integrity"] = (int)Math.Round(Real(info["trophy_integrity"]));
@@ -243,11 +245,14 @@ public sealed partial class State
         sheet["harvestValue"] = Real(info["harvest_value"]);
         sheet["hasScore"] = Py.IsNum(info["score"]);
         sheet["ethical"] = info["ethical"] is not JsonValue ethical || !ethical.TryGetValue<bool>(out var isEthical) || isEthical;  // only a false disqualifies
+        static JsonArray Keys(string[] keys) => new([.. keys.Select(k => (JsonNode?)k)]);
         sheet["shotRows"] = new JsonArray([.. hits.OfType<JsonObject>().Select((h, i) => (JsonNode?)new JsonObject
         {
             ["n"] = i + 1, ["weapon"] = ItemName(h["weapon_id"]), ["scope"] = ItemName(h["scope_id"]), ["ammo"] = ItemName(h["ammo_id"]), ["distanceM"] = Real(h["distance"]) / 1000,
             ["state"] = ScorePage.AnimalState(locale, L(h["animal_state"])), ["bodyPart"] = ScorePage.BodyPart(locale, L(h["bodypart"]), L(h["organ"])).Trim(),
             ["stance"] = ScorePage.Pose(locale, L(h["pose"])), ["platform"] = "None",
+            ["stateKey"] = ScorePage.AnimalStateKey(L(h["animal_state"])), ["partKeys"] = Keys(ScorePage.BodyPartKeys(L(h["bodypart"]))), ["organKeys"] = Keys(ScorePage.OrganKeys(L(h["organ"]))),
+            ["stanceKey"] = ScorePage.PoseKey(L(h["pose"])), ["platformKey"] = "score_none",
         })]);
         sheet["sponsors"] = new JsonArray([.. hits.OfType<JsonObject>().SelectMany(h => new[] { h["weapon_id"], h["ammo_id"] })
             .Select(id => (Id: id, Item: Lookup(items, id))).Where(t => t.Item?["sponsor_image"] is JsonValue image && Py.IsStr(image) && (string)image! != "")

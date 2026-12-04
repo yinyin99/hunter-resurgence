@@ -475,9 +475,10 @@ public static class Scoring
         "H-2. Narrowest circumference, first to second point",
         "H-3. Narrowest circumference, second to third point",
         "H-4. Narrowest circumference, third to fourth point"];
-    static readonly Dictionary<int, (string[] G, string[] H)> BC_LABELS = new()
+    // the prefix of the keys of the row labels (`<prefix>_g1`, `<prefix>_h1`, ...): the website translates them (`Sheet.<key>`), the English text stays for a launcher that does not
+    static readonly Dictionary<int, (string[] G, string[] H, string Prefix)> BC_LABELS = new()
     {
-        [0] = (WHITETAIL_G, WHITETAIL_H), [1] = (MULE_G, MULE_H), [6] = (MULE_G, MULE_H), [26] = (MULE_G, MULE_H),
+        [0] = (WHITETAIL_G, WHITETAIL_H, "score_whitetail"), [1] = (MULE_G, MULE_H, "score_deer"), [6] = (MULE_G, MULE_H, "score_deer"), [26] = (MULE_G, MULE_H, "score_deer"),
     };
     static readonly Dictionary<int, string> SHEET_IMAGE = new() { [27] = "northern_pintail", [35] = "white_tailed_ptarmigan" };  // else define.lower()
     static readonly HashSet<int> GENDERED_IMAGE = [58];  // <define>_male / _female
@@ -490,33 +491,36 @@ public static class Scoring
             $"\t\t<div class=\"infoimage\">\n" +
             $"\t\t\t<img class=\"score-info-image\" src=\"//{StaticHost}/static/img/scoring/{image}.png\" alt=\"\">\n";
 
-    /// <summary>What a B&amp;C typical sheet is worked from: the row labels, the right and left values of each row (inches), the abnormal points of each side, the spread credit, the sum
+    /// <summary>What a B&amp;C typical sheet is worked from: the row labels and their keys (null for a row with no text of its own), the right and left values of each row (inches), the abnormal points of each side, the spread credit, the sum
     /// of the differences, E, and the number of points of each side.</summary>
-    sealed record Bc(List<string> Labels, List<double> Right, List<double> Left, List<double> Er, List<double> El, double Spread, double Diff, double E, int[] Points);
+    sealed record Bc(List<string> Labels, List<string?> Keys, List<double> Right, List<double> Left, List<double> Er, List<double> El, double Spread, double Diff, double E, int[] Points);
 
     static Bc BcCalc(int species, JsonNode? f)
     {
-        var (gLabels, hLabels) = BC_LABELS[species];
+        var (gLabels, hLabels, prefix) = BC_LABELS[species];
         var (spread, right, left, diff, e) = BcSides(f);
         var nG = right.Count - 1 - hLabels.Length;
         var pad = Math.Max(gLabels.Length - nG, 0);
         right = [.. Slice(right, 0, 1 + nG), .. new double[pad], .. Slice(right, 1 + nG, int.MaxValue)];
         left = [.. Slice(left, 0, 1 + nG), .. new double[pad], .. Slice(left, 1 + nG, int.MaxValue)];
         List<string> labels = ["F. Main beam length", .. gLabels];
-        for (var i = gLabels.Length + 1; i <= nG; i++) labels.Add($"G-{i}");
+        List<string?> keys = ["score_deer_f", .. gLabels.Select((_, i) => $"{prefix}_g{i + 1}")];
+        for (var i = gLabels.Length + 1; i <= nG; i++) { labels.Add($"G-{i}"); keys.Add(null); }
         labels.AddRange(hLabels);
+        keys.AddRange(hLabels.Select((_, i) => $"{prefix}_h{i + 1}"));
         var er = Arr(Side(f, "right"), "e").Select(x => Inch(Py.D(x))).ToList();
         var el = Arr(Side(f, "left"), "e").Select(x => Inch(Py.D(x))).ToList();
         var points = new[] { "right", "left" }.Select(side => 1 + Arr(Side(f, side), "g").Count + Arr(Side(f, side), "e").Count).ToArray();
-        return new(labels, right, left, er, el, spread, diff, e, points);
+        return new(labels, keys, right, left, er, el, spread, diff, e, points);
     }
 
     /// <summary>The worked sheet as data, for the website: <c>kind</c> "score" (a B&amp;C typical sheet: <c>facts</c>, <c>rows</c> as right, left and difference, <c>abnormal</c> pairs, <c>sums</c>),
-    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them.</summary>
+    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them.
+    /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines sheet has its number as <c>no</c> ("1.2").</summary>
     public static JsonObject SheetData(int species, JsonNode? features)
     {
-        static JsonObject Row(string label, double? a, double? b, double? c) => new() { ["label"] = label, ["a"] = a, ["b"] = b, ["c"] = c };
-        static JsonObject Fact(string label, double value) => new() { ["label"] = label, ["value"] = value };
+        static JsonObject Row(string label, string? key, double? a, double? b, double? c, string? no = null) => new() { ["label"] = label, ["key"] = key, ["no"] = no, ["a"] = a, ["b"] = b, ["c"] = c };
+        static JsonObject Fact(string label, string key, double value) => new() { ["label"] = label, ["key"] = key, ["value"] = value };
         FAMILY.TryGetValue(species, out var fam);
         var data = new JsonObject { ["kind"] = "antler", ["facts"] = new JsonArray(), ["rows"] = new JsonArray(), ["abnormal"] = new JsonArray(), ["sums"] = new JsonArray() };
         if (fam == "bc_deer" && BC_LABELS.ContainsKey(species))
@@ -524,22 +528,24 @@ public static class Scoring
             var bc = BcCalc(species, features);
             double c2 = Sum(bc.Right), c3 = Sum(bc.Left), subtract = bc.Diff + bc.E;
             data["kind"] = "score";
-            data["facts"] = new JsonArray(Fact("A. Points, right antler", bc.Points[0]), Fact("Points, left antler", bc.Points[1]), Fact("B. Tip-to-tip spread", Inch(Get(features, "b"))),
-                Fact("C. Greatest spread", Inch(Get(features, "c"))), Fact("D. Inside spread of main beams", Inch(Get(features, "d"))));
+            data["facts"] = new JsonArray(Fact("A. Points, right antler", "score_deer_a", bc.Points[0]), Fact("Points, left antler", "score_deer_no_points_on_left_antler", bc.Points[1]),
+                Fact("B. Tip-to-tip spread", "score_deer_b", Inch(Get(features, "b"))), Fact("C. Greatest spread", "score_deer_c", Inch(Get(features, "c"))),
+                Fact("D. Inside spread of main beams", "score_deer_d", Inch(Get(features, "d"))));
             var rows = new JsonArray([.. Enumerable.Range(0, Math.Min(bc.Labels.Count, Math.Min(bc.Right.Count, bc.Left.Count)))
-                .Select(i => (JsonNode?)Row(bc.Labels[i], bc.Right[i], bc.Left[i], R4(Math.Abs(bc.Right[i] - bc.Left[i]))))]);
-            rows.Add(Row("Total", c2, c3, subtract));
+                .Select(i => (JsonNode?)Row(bc.Labels[i], bc.Keys[i], bc.Right[i], bc.Left[i], R4(Math.Abs(bc.Right[i] - bc.Left[i]))))]);
+            rows.Add(Row("Total", "score_total", c2, c3, subtract));
             data["rows"] = rows;
             data["abnormal"] = new JsonArray([.. Enumerable.Range(0, Math.Max(ABNORMAL_ROWS, Math.Max(bc.Er.Count, bc.El.Count)))
                 .Select(i => (JsonNode?)new JsonObject { ["right"] = i < bc.Er.Count ? bc.Er[i] : 0, ["left"] = i < bc.El.Count ? bc.El[i] : 0 })]);
-            data["sums"] = new JsonArray(Fact("Column 1", bc.Spread), Fact("Column 2", c2), Fact("Column 3", c3), Fact("Subtotal", R4(bc.Spread + c2 + c3)),
-                Fact("Subtract Column 4", subtract), Fact("Total", R4(bc.Spread + c2 + c3 - bc.Diff - bc.E)));
+            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", bc.Spread), Fact("Column 2", "score_column:2", c2), Fact("Column 3", "score_column:3", c3), Fact("Subtotal", "score_subtotal", R4(bc.Spread + c2 + c3)),
+                Fact("Subtract Column 4", "score_deer_subtract_column_4", subtract), Fact("Total", "score_total", R4(bc.Spread + c2 + c3 - bc.Diff - bc.E)));
         }
         else if (fam == "tines" && features is JsonObject tf && TINES_SHEET.ContainsKey(species))
         {
-            var (labels, mm, span) = TinesCalc(species, tf);
-            var rows = new JsonArray([.. mm.Select((m, i) => (JsonNode?)Row(labels[i], Inch(m.L), Inch(m.R), Inch(m.L + m.R)))]);
-            rows.Add(Row(labels[^1], null, null, Inch(span)));
+            var (labels, keys, mm, span) = TinesCalc(species, tf);
+            var nums = TINES_SHEET[species].Nums;
+            var rows = new JsonArray([.. mm.Select((m, i) => (JsonNode?)Row(labels[i], keys[i], Inch(m.L), Inch(m.R), Inch(m.L + m.R), nums[i]))]);
+            rows.Add(Row(labels[^1], keys[^1], null, null, Inch(span), nums[^1]));
             data["rows"] = rows;
         }
         return data;
@@ -706,8 +712,8 @@ public static class Scoring
         $"                <td class=\"value\">{points}</td>\n" +
         $"            </tr>\n";
 
-    /// <summary>The rows of a tines sheet: labels ("1.1 Length of Main Beam"…, the last one the inside span), the (left, right) millimetres of every row but the last, and the inside span in millimetres.</summary>
-    static (List<string> Labels, List<(double L, double R)> Mm, double Span) TinesCalc(int species, JsonObject f)
+    /// <summary>The rows of a tines sheet: labels ("1.1 Length of Main Beam"…, the last one the inside span) and the key of each (the row's number is not part of it), the (left, right) millimetres of every row but the last, and the inside span in millimetres.</summary>
+    static (List<string> Labels, List<string> Keys, List<(double L, double R)> Mm, double Span) TinesCalc(int species, JsonObject f)
     {
         var nums = TINES_SHEET[species].Nums;
         var (a, b) = (f["left"]!, f["right"]!);
@@ -720,14 +726,15 @@ public static class Scoring
         for (var i = 0; i < n; i++) mm.Add((Tine(a, i), Tine(b, i)));
         mm.Add((N(a, "circumference_burr"), N(b, "circumference_burr")));
         mm.Add((N(a, "circumference_main_beam"), N(b, "circumference_main_beam")));
-        return ([.. rows.Select((r, i) => $"{nums[i]} {r}")], mm, N(f, "inside_span_main_beam"));
+        List<string> keys = ["score_length_of_main_beam", .. Enumerable.Range(1, n).Select(i => $"tine:{i}"), "burr", "beam_circumference", "inside_span"];
+        return ([.. rows.Select((r, i) => $"{nums[i]} {r}")], keys, mm, N(f, "inside_span_main_beam"));
     }
 
     /// <summary>Left / Right / Points table (no total). Points are the two sides' millimetres added, then converted.</summary>
     static string TinesSheet(int species, JsonObject f, string cssClass, string name)
     {
         var image = TINES_SHEET[species].Image;
-        var (labels, mm, span) = TinesCalc(species, f);
+        var (labels, _, mm, span) = TinesCalc(species, f);
         var sb = new StringBuilder();
         for (var i = 0; i < mm.Count; i++)
             sb.Append(TinesRow(labels[i], Py.Fixed(Inch(mm[i].L), 4), Py.Fixed(Inch(mm[i].R), 4), Py.Fixed(Inch(mm[i].L + mm[i].R), 4)));

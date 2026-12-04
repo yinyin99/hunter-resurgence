@@ -1940,4 +1940,111 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan QR-koden med din tegnebog, eller kopiér adressen ind i den.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Giv via min Ko-fi-side i din browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi åbner i en ny fane, hvor du kan sende din gave.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Ingen data tilgængelige for denne scoresheet</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Unormal takker</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Højre gevir</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Venstre gevir</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Subtotaler</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Total {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>SPREDNINGS VÆRDIEN KAN VÆRE LIG, MEN IKKE OVERSTIGE LÆNGERE HOVED STANG</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Kolonne {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Forskellen</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Venstre</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Højre</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>takker</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Kikkertsigte</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Skudafstand</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Dyrets tilstand</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Kropsdel</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Holdning</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Ingen</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>Ikke oplyst</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Kort</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>ENDELIGT RESULTAT</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diskvalificeret</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Total</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Længden af hoved stangen</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. antal takker på højre gevir</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Antal takker på venstre gevir</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Spids til spids spredning</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. største spredning</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Inderside spredning af hovedstænger</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. længden af hoved stangen</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Subtrahere kolonne 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Stående</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Knælende</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Liggende</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Længden af første tak, hvis tilstede</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Længden af anden tak</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Længden af tredje tak, hvis tilstede</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Længden af fjerde tak, hvis tilstede</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Omkreds mindste sted mellem rosenstokkene og første tak</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Omkreds mindste sted mellem første og anden tak</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Omkreds mindste sted mellem hoved stangen og tredje tak</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Omkreds mindste sted mellem anden og fjerde tak</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Længden af første tak</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Længden af anden tak</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Længden af tredje tak</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Længden af fjerde tak, hvis tilstede</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Længden af femte tak, hvis tilstede</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Længden af sjette tak, hvis tilstede</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Længden af syvende tak, hvis tilstede</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Omkreds mindste sted mellem rosenstokkene og første tak</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Omkreds mindste sted mellem første og anden tak</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Omkreds mindste sted mellem andet og tredje tak</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Omkreds mindste sted mellem tredje og fjerde tak</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Sovende</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Ligger ned</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Inaktiv</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Gående</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Løbende</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Flyvende</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Svømmer</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Spiser</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Angriber</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Traver</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Flyvende, uskræmt</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Skjule</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>På vej i hule</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Forlader hule</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Flygter til hule</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Hoved</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Venstre øre</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Højre øre</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Hals</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Krop</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Venstre ben</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Venstre forben</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Højre ben</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Højre forben</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Hjerte</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Højre lunge</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Venstre lunge</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Leveren</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Hjernen</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Tarme</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Maven</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Rygrad {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Skulderblad</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Kranie</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Hofteben</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Vægt:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Type:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Såret Tid:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Trofæ Integritet:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Skud:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Høst tid:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Jæger:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Høst Værdi:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Trofæbillede</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Trofæscore:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Jæger ved skud {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Dyr ved skud {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Længden af typiske takker T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Omkreds af rosenstokken</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omkreds af hovedstangen</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Inderside spredning af hovedstænger</value></data>
 </root>

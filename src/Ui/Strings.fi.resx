@@ -1940,4 +1940,111 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Skannaa QR-koodi lompakollasi tai kopioi osoite sinne.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Lahjoita Ko-fi-sivuni kautta selaimessa.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi aukeaa uuteen välilehteen, jossa voit lähettää lahjasi.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Tästä pistetaulukosta ei ole saatavilla tietoja</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Epänormaaleja piikkejä</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Oikea sarvi</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Vasen sarvi</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Välisummat</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Yhteensä {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>LEVEYS VOI OLLA PIDEMMÄN PUOLISKON MITTAINEN MUTTA EI SUUREMPI</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Sarake {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Ero</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Vasen</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Oikea</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Pisteet</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Tähtäin</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Laukauksen matka</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Eläimen tila</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Ruumiinosa</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Asento</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Tasanne</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Ei mitään</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Kartta</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>LOPPUPISTEET</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Hylätty</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Yhteensä</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Välisumma</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Sarvipuoliskon pituus</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Piikit oikeassa sarvessa</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Piikit vasemmassa sarvessa</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Kärkiväli</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Suurin leveys</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Sarvipuoliskojen sisäleveys</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Sarvipuoliskon pituus</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Vähennettävä sarake 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Seisoma-asento</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Kyykky</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Makuu</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Ensimmäisen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Toisen piikin pituus</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Kolmannen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Neljännen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Ohuimman kohdan ympärysmitta tyviruusukkeen ja 1. piikin välillä</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Ohuimman kohdan ympärysmitta 1. ja 2. piikin välillä</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Ohuimman kohdan ympärysmitta sarvipuoliskon ja 3. piikin välillä</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Ohuimman kohdan ympärysmitta 2. ja 4. piikin välillä</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Ensimmäisen piikin pituus</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Toisen piikin pituus</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Kolmannen piikin pituus</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Neljännen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Viidennen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Kuudennen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Seitsämännen piikin pituus, jos sellainen on</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Ohuimman kohdan ympärysmitta tyviruusukkeen ja 1. piikin välillä</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Ohuimman kohdan ympärysmitta 1. ja 2. piikin välillä</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Ohuimman kohdan ympärysmitta 2. ja 3. piikin välillä</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Ohuimman kohdan ympärysmitta 3. ja 4. piikin välillä</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Nukkumassa</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Makuulla</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Seisomassa</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Kävelemässä</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Juoksemassa</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Lentämässä</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Uimassa</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Syömässä</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Hyökkäämässä</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Ravaamassa</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Lentävä karkkoamaton</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Piiloutuneena</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Menossa koloon</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Poistumassa kolosta</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Karkkoamassa koloon</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Pää</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Vasen korva</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Oikea korva</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Kaula</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Ruumis</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Vasen takaraaja</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Vasen eturaaja</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Oikea takaraaja</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Oikea etujalka</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Sydän</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Oikea keuhko</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Vasen keuhko</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Maksa</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Aivot</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Suolisto</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Mahalaukku</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Selkänikama {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Lapaluu</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Kallo</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Lonkkaluu</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Paino:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Tyyppi:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Haavakkoaika:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Saaliin eheys:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Osumasijainti:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Laukaukset:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Kaatoaika:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Metsästäjä:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Kaadon arvo:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Saaliskuva</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Saaliin pisteet:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Metsästäjä laukauksella {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Eläin laukauksella {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Tyypillisten piikkien pituus T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Tyviruusukkeen ympärysmitta</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Sarvipuoliskon ympärysmitta</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Sarvipuoliskojen sisäleveys</value></data>
 </root>

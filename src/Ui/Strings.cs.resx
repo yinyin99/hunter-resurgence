@@ -1940,4 +1940,111 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Naskenujte QR kód peněženkou nebo do ní zkopírujte adresu.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Přispějte přes mou stránku na Ko-fi v prohlížeči.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se otevře na nové kartě, kde můžete poslat svůj dar.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Pro tuto hodnotitelskou tabulku trofeje nejsou k dispozici žádná data</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnormální výsady</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Pravý paroh</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Levý paroh</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Souhrny</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Celkem {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>ROZPĚTÍ PAROŽÍ SE MŮŽE ROVNAT, ALE NE PŘESÁHNOUT DÉLKU HLAVNÍ LODYHY</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Sloupec {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Rozdíl</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Levý</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Pravý</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Body</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Optika</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Vzdálenost výsřelu</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Stav zvířete</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Část těla</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Postoj</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platforma</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Žádná</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Mapa</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>CELKOVÉ SKÓRE</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diskvalifikován</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Celkem</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Mezisoučet</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Délka hlavní lodyhy</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Počet výsad na pravém parohu</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Počet výsad na levém parohu</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Nejmenší rozpětí</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Největší rozpětí</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Vnitřní rozpětí hlavních lodyh</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Délka hlavní lodyhy</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Odečet 4. sloupce</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Ve stoje</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>V pokleku</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>V leže</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Délka první výsady, má-li ji</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Délka druhé výsady</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Délka třetí výsady, má-li ji</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Délka čtvrté výsady, má-li ji</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi růží a první výsadou</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Obvod na nejužším místě mezi první a druhou výsadou</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi lodyhou a třetí výsadou</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi druhou a čtvrtou výsadou</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Délka první výsady</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Délka druhé výsady</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Délka třetí výsady</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Délka čtvrté výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Délka páte výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi růží a první výsadou</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Obvod na nejužším místě mezi první a druhou výsadou</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi druhou a třetí výsadou</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi třetí a čtvrtou výsadou</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Spící</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Ležící</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>V klidu</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Chodící</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Běžící</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Letící</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Plavající</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Žeroucí</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Útočící</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Klusající</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Letící a nevyplašená</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Skrývající se</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Leze do nory</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Vylézá z nory</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Prchá do nory</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Hlava</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Levé ucho</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Pravé ucho</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Krk</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Tělo</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Levá noha</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Levá přední noha</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Pravá noha</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Pravá přední noha</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Srdce</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Pravá plíce</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Levá plíce</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Játra</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Mozek</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Střeva</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Žaludek</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Páteř {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Lopatka</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Lebka</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Pánevní kosti</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Hmotnost:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Typ:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Doba od zásahu:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Celistvost trofeje:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Výstřelů:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Uloveno:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Lovec:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Hodnota úlovku:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Snímek trofeje</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Skóre trofeje:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Lovec při výstřelu {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Zvíře při výstřelu {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Délka typických výsad T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Obvod růže</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Obvod hlavní lodyhy</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Vnitřní rozpětí hlavních lodyh</value></data>
 </root>

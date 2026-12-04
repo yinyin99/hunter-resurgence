@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
@@ -83,7 +84,7 @@ public sealed class SheetTabTests : UiContext
     {
         var cut = Sheet(s => s with { Ethical = ethical, HasScore = hasScore });
         Assert.Contains(text, cut.Find(".aside p").TextContent);
-        Assert.Equal(noData ? ["No data available"] : [], cut.FindAll(".no-data h3").Select(h => h.TextContent));
+        Assert.Equal(noData ? ["No data available for this scoresheet"] : [], cut.FindAll(".no-data h3").Select(h => h.TextContent));
         Assert.Equal(noData ? 0 : 1, cut.FindAll(".guide").Count);
         Assert.Equal(1, cut.FindAll("table.shot").Count);  // the shots stay
     }
@@ -169,5 +170,67 @@ public sealed class SheetTabTests : UiContext
         var modal = Services.GetRequiredService<ModalService>();
         Assert.Equal(typeof(VideoModal), modal.Type);
         Assert.Equal(photo.GetAttribute("src"), ((List<string>)modal.Parameters!["Urls"]!).Single());
+    }
+
+    /// <summary>Renders in French: the texts are the resx of the labels' keys.</summary>
+    T InFrench<T>(Func<T> render)
+    {
+        var old = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+        try { return render(); }
+        finally { CultureInfo.CurrentUICulture = old; }
+    }
+
+    // every label the sheet prints is the viewer's language: the table heads, a hit's state, body part with its organs, stance and platform, the worked sheet's labels, the type, the summary and the map button
+    [Fact]
+    public void TheLabelsAreInTheViewersLanguage()
+    {
+        var cut = InFrench(() => Sheet(s => s));
+        Assert.Equal(["#", "Chasseur :", "Arme", "Lunette", "Munitions", "Distance de tir", "État de l'animal", "Partie du corps", "Posture", "Plate-forme"], cut.FindAll("table.shot thead th").Select(th => th.TextContent));
+        var rows = cut.FindAll("table.shot tbody tr");
+        Assert.Equal(["1", "Hunter01", "Rifle B", "Aucune", "Ammo Type 2", "58.250 m (191.1 ft)", "Marche", "Corps (Cœur)", "Debout", "Aucune"], Row(rows[0]));
+        Assert.Equal(["3", "Hunter01", "Rifle A", "Scope A", "Ammo Type 1", "60.000 m (196.9 ft)", "Immobile", "Corps (Poumon droit, Omoplate)", "Allongé", "Aucune"], Row(rows[2]));
+        Assert.Equal("Pointes anormales", cut.Find("table.abn thead th").TextContent);
+        Assert.Equal(["F. Longueur des merrains", "G-1. Longueur de la première pointe (si présente)"], cut.FindAll("table.rows tbody th").Take(2).Select(th => th.TextContent));
+        Assert.Equal("Colonne 2", cut.FindAll("table.rows thead th")[1].TextContent);
+        Assert.Equal(["Colonne 1", "Colonne 2", "Colonne 3", "Sous-total", "SOUSTRAIRE Colonne 4", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Contains("Commun (M)", cut.Find("div.info").TextContent);
+        Assert.Equal("POINTAGE FINAL", cut.Find(".final span").TextContent);
+        Assert.Equal("Carte", cut.Find("#scoremapbutton").TextContent);
+        Assert.Equal("Photo du trophée", cut.Find(".trophy").GetAttribute("aria-label"));
+        Assert.Contains("Disqualifié", InFrench(() => Sheet(s => s with { Ethical = false })).Find(".aside p").TextContent);
+        InFrench(() => { cut.Find("#scoremapbutton").Click(); return 0; });  // the map renders when it opens
+        Assert.Equal(["Chasseur au tir 1", "Chasseur au tir 2", "Chasseur au tir 3"], cut.FindAll(".dot.hunter").Select(d => d.GetAttribute("aria-label")));
+    }
+
+    // a tines sheet's rows keep their number in front of the translated label
+    [Fact]
+    public void ATinesRowIsItsNumberAndTheTranslatedLabel()
+    {
+        Assert.Equal(["1. Length of Main Beam", "2.1 Length of Typical Tines T-1"], Sheet("antler", 100000050).FindAll("table.rows tbody th").Take(2).Select(th => th.TextContent));
+        Assert.Equal(["1. Longueur du merrain", "2.1 Longueur des pointes typiques T-1", "5. Envergure intérieure des merrains"],
+            InFrench(() => Sheet("antler", 100000050)).FindAll("table.rows tbody th").Where((_, i) => i is 0 or 1 or 6).Select(th => th.TextContent));
+    }
+
+    // a label without a key (an older server) or with one this build has no text for stays the English the server sent
+    [Fact]
+    public void ALabelWithoutAKnownKeyStaysEnglish()
+    {
+        var cut = InFrench(() => Sheet(s => s with
+        {
+            Rows = [new("F. Main beam length", 22.0, 24.0, 2.0), new("G-8", 1, 1, 0, null), new("H-9. Something new", 1, 1, 0, "score_deer_h9")],
+            Facts = [new("B. Tip-to-tip spread", 20.0, "no_such_key")],
+            ShotRows = [new(1, "Rifle", "", "Ammo", 60, "Idle", "Body (Heart)", "Prone", "None", "animal_state_new", ["animal_body_part_body"], ["animal_organ_heart"], null, null)],
+            Texture = "",
+            Type = "Common (M)",
+        }));
+        Assert.Equal(["F. Main beam length", "G-8", "H-9. Something new"], cut.FindAll("table.rows tbody th").Select(th => th.TextContent));
+        Assert.Equal("B. Tip-to-tip spread", cut.Find("table.facts th").TextContent);
+        // a state this build does not know, so the English of the server; the stance and platform have no key: their English; the body part follows its keys
+        Assert.Equal(["1", "Hunter01", "Rifle", "Aucune", "Ammo", "60.000 m (196.9 ft)", "Idle", "Corps (Cœur)", "Prone", "None"], Row(Assert.Single(cut.FindAll("table.shot tbody tr"))));
+        Assert.Contains("Common (M)", cut.Find("div.info").TextContent);  // no texture sent: the server's type
+        // a part this build does not know: the whole English cell
+        var unknown = InFrench(() => Sheet(s => s with { ShotRows = [new(1, "Rifle", "", "Ammo", 60, "Idle", "Body (Heart)", "Prone", "None", "animal_state_idle", ["animal_body_part_new"], [], "pose_prone", "score_none")] }));
+        Assert.Equal("Body (Heart)", Row(Assert.Single(unknown.FindAll("table.shot tbody tr")))[7]);
     }
 }

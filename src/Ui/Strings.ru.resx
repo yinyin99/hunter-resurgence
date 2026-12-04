@@ -1940,4 +1940,111 @@
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Отсканируйте QR-код кошельком или скопируйте адрес и вставьте его в кошелёк.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Пожертвуйте через мою страницу Ko-fi в браузере.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi откроется в новой вкладке, где вы сможете отправить пожертвование.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Для этой таблицы очков нет доступных данных.</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Аномальные отростки</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Правый рог</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Левый рог</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Промежуточные итоги</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Итог {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>ОБЩАЯ ДЛИНА НЕ МОЖЕТ ПРЕВЫШАТЬ ДЛИНУ ГЛАВНОГО ОТРОСТКА</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Столбец {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Разница</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Левый</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Правый</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Очки</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Прицел</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Расстояние выстрела</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Состояние животного</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Часть туловища</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Положение</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Платформа</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Нет</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>НЕТ</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Карта</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>ИТОГОВЫЕ ОЧКИ</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Дисквалифицирован</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Итого</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Промежуточный итог</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Длина главного луча</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Отростков на правом роге</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>A. Отростков на левом роге</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Расстояние между кончиками</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Самое большое расстояние</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Расстояние между внутреними отростками</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Длина главного отростка</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Вычесть столлбец 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Стоя</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>На корточках</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Лёжа</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Длина первого отростка (если есть)</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Длина второго отростка</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Длина третьего отростка (если есть)</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Длина четвертого отростка (если есть)</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Обхват в самом узком месте между корнем и первым отростком</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Обхват в самом узком месте между первым и вторым отростками</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Обхват в самом узком месте между главным и третьим отростками</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Обхват в самом узком месте между вторым и четвертым отростками</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Длина первого отростка</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Длина второго отростка</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Длина третьего отростка</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Длина четвертого отростка (если есть)</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Длина пятого отростка (если есть)</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Длина шестого отростка (если есть)</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Длина седьмого отростка (если есть)</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Обхват в самом узком месте между корнем и первым отростком</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Обхват в самом узком месте между первым и вторым отростками</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Обхват в самом узком месте между вторым и третьим отростками</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Обхват в самом узком месте между третьим и четвертым отростками</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Сон</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Лёжа</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Бездействие</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Размеренная ходьба</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Бег</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Полёт</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Плывя</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Приём пищи</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Атака</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Рысь</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Полёт, неиспуганный</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>В укрытии</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Залезает в нору</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Вылезает из норы</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Бежит к норе</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Голова</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Левое ухо</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Правое ухо</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Шея</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Туловище</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Левая нога</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Левая передняя нога</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Правая нога</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Правая передняя нога</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Сердце</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Правое лёгкое</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Левое лёгкое</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Печень</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Мозг</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Кишечник</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Желудок</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Хребет {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Лопатка</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Череп</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Тазовая кость</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Масса:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Тип:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Время ранения:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Целостность трофея:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Позиция стрелка:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Выстрелов:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Время добычи:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Охотник:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Ценность добычи:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Снимок трофея</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Баллы трофея:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Охотник при выстреле {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Животное при выстреле {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Длина типичных отростков T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Обхват корня</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Обхват главного луча</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Расстояние между внутреними отростками</value></data>
 </root>

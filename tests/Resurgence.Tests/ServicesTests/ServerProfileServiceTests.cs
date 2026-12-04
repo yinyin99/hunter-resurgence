@@ -194,6 +194,27 @@ public class ServerProfileServiceTests
         Assert.Equal(new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), sheet.When);
     }
 
+    // the keys of the labels, the rows' numbers and the texture cross the wire next to the English texts; a server that sends none leaves them null
+    [Fact]
+    public async Task TheSheetsLabelKeysAndTextureAreRead()
+    {
+        var sheet = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"antler","species":"Deer","facts":[{"label":"B. Tip-to-tip spread","key":"score_deer_b","value":20.0}],"rows":[{"label":"2.1 Length of Typical Tines T-1","key":"tine:1","no":"2.1","a":1.0,"b":2.0,"c":3.0}],"abnormal":[],
+             "sums":[{"label":"Column 2","key":"score_column:2","value":195.0}],"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body (Heart)","stance":"Prone","platform":"None","weightKg":130.0,
+             "type":"Common (M)","texture":"common","gender":"male","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0,
+             "shotRows":[{"n":1,"weapon":"Rifle","scope":"","ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body (Heart)","stance":"Prone","platform":"None",
+                          "stateKey":"animal_state_idle","partKeys":["animal_body_part_body"],"organKeys":["animal_organ_heart","animal_organ_spine:3"],"stanceKey":"pose_prone","platformKey":"score_none"}]}
+            """))).SheetAsync("fox", "antler", 5);
+        Assert.Equal(new SheetRow("2.1 Length of Typical Tines T-1", 1.0, 2.0, 3.0, "tine:1", "2.1"), Assert.Single(sheet!.Rows));
+        Assert.Equal(new SheetFact("B. Tip-to-tip spread", 20.0, "score_deer_b"), Assert.Single(sheet.Facts));
+        Assert.Equal("score_column:2", Assert.Single(sheet.Sums).Key);
+        Assert.Equal("common", sheet.Texture);
+        var shot = Assert.Single(sheet.ShotRows!);
+        Assert.Equal(("animal_state_idle", "pose_prone", "score_none"), (shot.StateKey, shot.StanceKey, shot.PlatformKey));
+        Assert.Equal(["animal_body_part_body"], shot.PartKeys);
+        Assert.Equal(["animal_organ_heart", "animal_organ_spine:3"], shot.OrganKeys);
+    }
+
     [Fact]
     public async Task TheSheetsHitsAreOnTheReservesMapAndItsPhotoIsTheViewersLink()
     {

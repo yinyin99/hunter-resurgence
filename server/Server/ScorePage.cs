@@ -62,23 +62,40 @@ public static class ScorePage
 
     public static string Loc(JsonObject locale, string key, string fallback) => locale[key] is JsonValue v ? v.GetValue<string>() : fallback;  // locale.get(key, fallback)
 
+    /// <summary>The keys of the parts a hit's `bodypart` names (the game's locale keys, which the website translates as <c>Sheet.&lt;key&gt;</c>).</summary>
+    public static string[] BodyPartKeys(long bodypart) => [.. BODY_PARTS.Where(p => (bodypart >> p.Bit & 1) != 0).Select(p => p.Key)];
+
+    /// <summary>The keys of the organs a hit's `organ` names; a numbered one ("Spine 3") is <c>key:3</c>.</summary>
+    public static string[] OrganKeys(long organ) => [.. ORGANS.Where(o => (organ >> o.Bit & 1) != 0).Select(o => o.N is { } n ? $"{o.Key}:{n}" : o.Key)];
+
+    /// <summary>Every key the sheet's shots table can send (what the website needs a text for).</summary>
+    internal static IEnumerable<string> Keys => [.. POSES, .. ANIMAL_STATES, .. BODY_PARTS.Select(p => p.Key), .. ORGANS.Select(o => o.Key)];
+
     /// <summary>The Body Part cell: the parts or "-", a space, then the organs in parentheses if any
     /// ("Body ", "- (Right Lung, Left Lung)").</summary>
     public static string BodyPart(JsonObject locale, long bodypart, long organ)
     {
-        var parts = BODY_PARTS.Where(p => (bodypart >> p.Bit & 1) != 0).Select(p => Loc(locale, p.Key, p.Key)).ToList();
-        var organs = ORGANS.Where(o => (organ >> o.Bit & 1) != 0)
-            .Select(o => o.N is { } n ? Loc(locale, o.Key, o.Key).Replace("%s", n.ToString()) : Loc(locale, o.Key, o.Key)).ToList();
+        string Text(string key) => key.Split(':') is [var k, var n] ? Loc(locale, k, k).Replace("%s", n) : Loc(locale, key, key);
+        var parts = BodyPartKeys(bodypart).Select(Text).ToList();
+        var organs = OrganKeys(organ).Select(Text).ToList();
         return (parts.Count > 0 ? string.Join(", ", parts) : "-") + " " + (organs.Count > 0 ? $"({string.Join(", ", organs)})" : "");
     }
 
-    static string LabelOf(JsonObject locale, string[] table, long i) => i >= 0 && i < table.Length ? Loc(locale, table[i], "") : "";
+    static string? KeyOf(string[] table, long i) => i >= 0 && i < table.Length ? table[i] : null;
+
+    static string LabelOf(JsonObject locale, string[] table, long i) => KeyOf(table, i) is { } key ? Loc(locale, key, "") : "";
 
     /// <summary>The label of a hit's stance index.</summary>
     public static string Pose(JsonObject locale, long pose) => LabelOf(locale, POSES, pose);
 
+    /// <summary>The key of a hit's stance index (null when unknown).</summary>
+    public static string? PoseKey(long pose) => KeyOf(POSES, pose);
+
     /// <summary>The label of a hit's `animal_state`.</summary>
     public static string AnimalState(JsonObject locale, long state) => LabelOf(locale, ANIMAL_STATES, state - 1);
+
+    /// <summary>The key of a hit's `animal_state` (null when unknown).</summary>
+    public static string? AnimalStateKey(long state) => KeyOf(ANIMAL_STATES, state - 1);
 
     /// <summary>The texture name of a spawn's texture id (ids 0, 1 and unknown ones are "common", as on the site; a spawn without texture (null) is "common" too, as Python's textures.get(None, "common")).</summary>
     public static string Texture(JsonNode? tex, Dictionary<long, string> textures) =>

@@ -1940,4 +1940,111 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Olvasd be a QR-kódot a pénztárcáddal, vagy másold bele a címet.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Adományozz a Ko-fi oldalamon keresztül, a böngészőben.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>A Ko-fi új lapon nyílik meg, ahol elküldheted az adományodat.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Nincs elérhető adat ehhez a táblázathoz</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Rendellenes Pontok</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Jobb Agancs</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Bal Agancs</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Részösszegek</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Összesen: {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>A TERPESZTÉSÉRT JÁRÓ PONTSZÁM ELÉRHETI, DE NEM HALADHATJA MEG A HOSSZABBIK FŐÁG HOSSZÁÉRT JÁRÓ PONTSZÁMOT.</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Oszlop {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Különbség</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Bal</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Jobb</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Pontszám</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Céltávcső</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Lövés Távolsága</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Állat helyzete</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Testrész</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Helyzet</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Nincs</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Térkép</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>VÉGEREDMÉNY</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diszkvalifikált</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Összesen</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Részösszeg</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>A főág hossza</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Pontok Száma a Jobb Agancson</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Pontok Száma a Bal Agancson</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Csúcsok Terjedelme</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Legnagyobb Terjedelem</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. A Főág Belső Terjedelme</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. A főág hossza</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>A 4-es oszlop kivonása</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Állva</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Guggolva</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Fekve</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Az első ág hossza</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. A második ág hossza</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. A harmadik ág hossza</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. A negyedik ág hossza, ha létezik</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Az agancstő és az első ág között mért legkisebb kerület</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Az első és a második ág között mért legkisebb kerület</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. A főág és a harmadik ág között mért legkisebb átmérő</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. A második és negyedik ág között mért legkisebb szárkörméret</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Az első pont hossza</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. A második ág hossza</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. A harmadik pont hossza</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. A negyedik ág hossza, ha létezik</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Az ötödik pont, ha létezik</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Az hatodik pont hossza, ha létezik</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Hetedik pont hossza, ha létezik</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Az agancstő és az első ág között mért legkisebb kerület</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Az első és a második ág között mért legkisebb kerület</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. A második és harmadik ág közötti legkisebb átmérő</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. A második és negyedik ág közötti legkisebb átmérő</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Alszik</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Fekszik</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Tétlen</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Sétál</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Fut</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Repül</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Úszik</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Eszik</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Támad</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Üget</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Gyanútlanul repülő</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Elrejtés</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Üregbe bújás</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Üregből kibújás</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Üreghez menekül</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Fej</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Bal fül</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Jobb fül</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Nyak</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Test</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Bal láb</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Bal mellső láb</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Jobb láb</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Jobb mellső láb</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Szív</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Jobb tüdő</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Bal tüdő</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Máj</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Agy</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Belek</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Gyomor</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Gerinc: {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Lapockacsont</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Koponya</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Csípőcsont</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Súly:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Típus:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Sebzés óta eltelt idő:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Vad sérülése:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Játékos Lövésének Helye:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Lövések:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Elejtés Ideje:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Vadász:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Elejtési érték:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Trófeafotó</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Trófea pontszáma:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vadász a(z) {0}. lövésnél</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Állat a(z) {0}. lövésnél</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>A tipikus ágak hossza T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Az agancstő kerülete</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>A főág kerülete</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>A Főág Belső Terjedelme</value></data>
 </root>

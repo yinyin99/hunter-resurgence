@@ -1940,4 +1940,111 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Skanna QR-koden med din plånbok eller kopiera adressen in i den.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Ge via min Ko-fi-sida i webbläsaren.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öppnas i en ny flik där du kan skicka din gåva.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Ingen data tillgänglig</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnorma taggar</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Höger horn</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Vänster horn</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Delsummor</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Totalt {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>Utläggspoäng för ej överstiga stånglängd</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Kolumn {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Skillnad</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Vänster</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Höger</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Poäng</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Sikte</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Skottavstånd</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Tillstånd</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Kroppsdel</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Position</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Läge</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Ingen</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>Saknas</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Karta</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>SLUTPOÄNG</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diskvalificerad</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Totalt</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Delsumma</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Stånglängd</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Antal taggar höger horn</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Antal taggar vänster horn</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Spets till spets utlägg</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Största utlägg</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Utlägg</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Stånglängd</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Dra ifrån kolumn 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Stående</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Hukandes</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Liggandes</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Längd av första taggen (om finnes)</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Längd av andra tagg</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Längd av tredje taggen (om finnes)</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Längd av fjärde tagg, om finnes</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Omkrets vid minsta platsen mellan utväxt och första taggen</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Omkrets vid minsta platsen mellan första och andra taggen</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Omkrets vid minsta platsen mellan stam och tredje taggen</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Omkrets vid minsta platsen mellan andra och fjärde taggen</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Längd av första tagg</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Längd av andra tagg</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Längd av tredje tagg</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Längd av fjärde tagg, om finnes</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Längd av femte tagg, om finnes</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Längd av sjätte tagg, om finnes</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Längd av sjunde tagg, om finnes</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Omkrets vid minsta platsen mellan utväxt och första taggen</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Omkrets vid minsta platsen mellan första och andra taggen</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Omkrets vid minsta platsen mellan andra och tredje taggen</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Omkrets vid minsta platsen mellan tredje och fjärde taggen</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Sovande</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Liggandes</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Passiv</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Gående</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Springandes</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Flygande</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Simmande</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Ätandes</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Anfallande</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Trav</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Flygande ej skrämd</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Gömmer sig</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>På väg ner i håla</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>På väg ur håla</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Flyende mot håla</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Huvud</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Vänster öra</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Höger öra</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Hals</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Kropp</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Vänster ben</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Vänster framben</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Höger ben</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Höger framben</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Hjärta</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Höger lunga</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Vänster lunga</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Lever</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Hjärna</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Inälvor</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Mage</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Ryggrad {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Skulderblad</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Skallben</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Höftben</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Vikt:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Typ:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Skadetid:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Troféintegritet:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Spelarens skottplats:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Skott:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Fälldes:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Jägare:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Fällningsvärde:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Troféfoto</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Trofépoäng:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Jägare vid skott {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Djur vid skott {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Längd av typiska taggar T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Omkrets av utväxten</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omkrets av stången</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Utlägg</value></data>
 </root>
