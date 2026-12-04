@@ -1634,24 +1634,27 @@ public sealed partial class State
 
     /// <summary>Where a hunt that starts at a tent begins, in whole metres (the game reads `x` and `z` as integers, and takes a pose only when both are not 0, so no
     /// point has a zero coordinate). The game pushes a hunter standing within 2 m of the tent's centre 6 m forward a few seconds after the tent appears, which ends outside
-    /// the 5 m of its inventory area; about 4.5 m in front of the tent he stays put, clear of every tent model and inside that area. Of the whole-metre points around that
-    /// spot, the one 4.0 to 4.8 m in front of the tent along (<paramref name="dirX"/>, <paramref name="dirZ"/>) and within 0.5 m of its line; where whole metres allow no such point,
-    /// the one with the least sideways offset that strays least from that range: for any facing and place, 3.95 to 4.95 m in front and at most 0.75 m sideways (the 4.0 side and the
-    /// 5.0 side are weighed heavier: the heated tents reach 3.5 m, the inventory area about 5.3 m); a tent within 5 m of an axis loses the points on it and may start up to 1.8 m to the side, 5.1 m away. No horizontal direction: north.</summary>
+    /// the 5 m of its inventory area; about 4.5 m in front of the tent he stays put, clear of every tent model and inside that area. Every point taken is 3.0 to 4.95 m from
+    /// the tent's centre and clear of its walls (the heated tents reach 3.5 m ahead and 1.6 m aside, the hunter is 0.4 m wide): at least 3.95 m in front of it or at least 2.1 m
+    /// to its side. Of these whole-metre points the one 4.0 to 4.8 m in front along (<paramref name="dirX"/>, <paramref name="dirZ"/>) and within 0.5 m of its line; where
+    /// whole metres allow no such point, the one with the least sideways offset that strays least from that range (3.95 to 4.95 m in front and at most 0.75 m aside for a tent
+    /// away from the axes; a tent near an axis loses the points on it and may start up to 3.5 m to the side). No horizontal direction: north.</summary>
     internal static (double X, double Z) TentStartSpot(double x, double z, double dirX, double dirZ)
     {
         var length = Math.Sqrt(dirX * dirX + dirZ * dirZ);
         if (length < 1e-9) (dirX, dirZ, length) = (0, 1, 1);
         var (fx, fz) = (dirX / length, dirZ / length);
         var (cx, cz) = ((long)Math.Round(x + 4.5 * fx), (long)Math.Round(z + 4.5 * fz));
-        var best = (from dx in Enumerable.Range(-2, 5)
-                    from dz in Enumerable.Range(-2, 5)
+        var best = (from dx in Enumerable.Range(-3, 7)
+                    from dz in Enumerable.Range(-3, 7)
                     let px = cx + dx
                     let pz = cz + dz
                     where px != 0 && pz != 0
                     let ahead = (px - x) * fx + (pz - z) * fz
                     let side = Math.Abs((pz - z) * fx - (px - x) * fz)
-                    select (px, pz, key: (Math.Max(side, 0.5) + 10 * Math.Max(0, 4.0 - ahead) + 2 * Math.Max(0, ahead - 4.8) + 10 * Math.Max(0, ahead - 5.0), Math.Abs(ahead - 4.5)))).MinBy(c => c.key);
+                    let away = Math.Sqrt((px - x) * (px - x) + (pz - z) * (pz - z))
+                    let usable = away is >= 3.0 and <= 4.95 && (ahead >= 3.95 || side >= 2.1)
+                    select (px, pz, key: (usable ? 0 : 1, Math.Max(side, 0.5) + 10 * Math.Max(0, 4.0 - ahead) + 2 * Math.Max(0, ahead - 4.8) + 10 * Math.Max(0, ahead - 5.0), Math.Abs(ahead - 4.5)))).MinBy(c => c.key);
         return (best.px, best.pz);
     }
 

@@ -454,32 +454,33 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal((x, z), State.TentStartSpot(500.4, -300.6, dirX, dirZ));
 
     [Fact]
-    public void ATentStartIsOutsideThePushAndInsideTheInventoryAreaInFrontOfTheTentForEveryFacingAndPlace()
+    public void ATentStartIsInsideTheInventoryAreaOutsideThePushAndClearOfTheTentForEveryFacingAndPlace()
     {
-        // whole numbers, never a zero coordinate (the game then takes the location's start), in front of the tent, near its line, for fractions of x and z that vary on their own
-        foreach (var (tx, tz, tight) in new[] { (1234.0, -2345.0, true), (-310.0, 777.0, true), (-4.0, 100.0, false), (100.0, 3.0, false), (-1.0, -2.0, false) })
-            for (var deg = 0; deg < 360; deg += 3)
+        // whole numbers, never a zero coordinate (the game then takes the location's start), 3.0 to 4.95 m from the tent, in front of it or well beside it,
+        // for places far from and near the axes, and fractions of x and z that vary on their own
+        foreach (var (tx, tz) in new[] { (1234.0, -2345.0), (-310.0, 777.0), (-4.4, 100.0), (-4.6, 100.0), (100.0, 3.0), (-1.0, -2.0), (0.3, -0.4), (4.4, -4.4), (-3.0, 5.0) })
+            for (var deg = 0; deg < 360; deg++)
                 for (var fx = 0; fx < 10; fx += 3)
                     for (var fz = 0; fz < 10; fz += 3)
                     {
                         var (x, z, dx, dz) = (tx + fx / 10.0, tz - fz / 10.0, Math.Sin(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
                         var (sx, sz) = State.TentStartSpot(x, z, dx, dz);
-                        Assert.Equal((Math.Round(sx), Math.Round(sz)), (sx, sz));
-                        Assert.True(sx != 0 && sz != 0, $"zero coordinate at ({x}, {z}) facing {deg}: ({sx}, {sz})");
+                        var where = $"({x}, {z}) facing {deg}: ({sx}, {sz})";
+                        Assert.True(Math.Round(sx) == sx && Math.Round(sz) == sz && sx != 0 && sz != 0, where);
                         var (ahead, side, away) = ((sx - x) * dx + (sz - z) * dz, Math.Abs((sz - z) * dx - (sx - x) * dz), Math.Sqrt((sx - x) * (sx - x) + (sz - z) * (sz - z)));
-                        Assert.InRange(ahead, tight ? 3.95 : 3.5, tight ? 4.95 : 5.1);  // a tent beside an axis loses the points on it
-                        Assert.InRange(side, 0, tight ? 0.75 : 2.0);
-                        Assert.InRange(away, tight ? 3.95 : 3.5, tight ? 4.99 : 5.2);  // beyond the 2 m push radius, within the inventory area (about 5.3 m)
+                        Assert.True(away is >= 3.0 and <= 4.95, where + $" away {away}");  // beyond the 2 m push radius, inside the 5 m inventory area
+                        Assert.True(ahead >= 3.95 || side >= 2.1, where + $" ahead {ahead} side {side}");  // clear of the tent's walls
+                        if (Math.Abs(tx) > 100 && Math.Abs(tz) > 100) Assert.True(ahead is >= 3.95 and <= 4.95 && side <= 0.75, where + $" ahead {ahead} side {side}");
                     }
     }
 
     [Fact]
-    public void ATentStartNextToAnAxisKeepsBothCoordinatesNotZero()
+    public void ATentStartNextToAnAxisKeepsBothCoordinatesNotZeroAndInsideTheArea()
     {
-        // east of a tent at (-4.6, 100): the nearest whole metre is x = 0, which the game does not read as a pose
-        var (x, z) = State.TentStartSpot(-4.6, 100, 1, 0);
+        // east of a tent at (-4.4, 100): the nearest whole metre is x = 0, which the game does not read as a pose; x = 1 is 5.4 m away, outside the inventory area
+        var (x, z) = State.TentStartSpot(-4.4, 100, 1, 0);
         Assert.True(x != 0 && z != 0);
-        Assert.InRange(x + 4.6, 3.5, 5.1);
+        Assert.InRange(Math.Sqrt((x + 4.4) * (x + 4.4) + (z - 100) * (z - 100)), 3.0, 4.95);
     }
 
     [Fact]
