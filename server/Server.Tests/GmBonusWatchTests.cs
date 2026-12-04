@@ -203,6 +203,24 @@ public class GmBonusWatchTests : StateTestBase
     }
 
     [Fact]
+    public void TheRenameCooldownIsReadAgainAndAWrongValueKeepsTheOneInForce()
+    {
+        var watch = Start(0);
+        Assert.Equal(30, state.RenameCooldownDays);
+        Write("""{"rename_cooldown_days": 7}""");
+        watch.Check();
+        Assert.Equal(7, state.RenameCooldownDays);
+        Assert.Equal($"rename_cooldown_days: 7 days between a player's own renames, read from {SettingsFile}", Assert.Single(log));
+        Write("""{"rename_cooldown_days": -2}""");
+        watch.Check();
+        Assert.Equal(7, state.RenameCooldownDays);
+        Assert.StartsWith("rename_cooldown_days: not applied", log[^1]);
+        Write("{}");  // left out: 30
+        watch.Check();
+        Assert.Equal(30, state.RenameCooldownDays);
+    }
+
+    [Fact]
     public void TheSwitchTurnedOnWithoutTheHostInForceSaysDirectModeStaysOffUntilARestart()
     {
         var watch = Start(0);  // started without game_direct_host

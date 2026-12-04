@@ -492,6 +492,20 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void TheRenameCooldownIsAWholeNumberOfDaysAndThirtyWhenLeftOut()
+    {
+        var o = Minimal();
+        Assert.Equal(30, (int)Load(o).Cfg["rename_cooldown_days"]!);
+        o["rename_cooldown_days"] = 0;
+        Assert.Equal(0, (int)Load(o).Cfg["rename_cooldown_days"]!);
+        foreach (var bad in new JsonNode[] { -1, 3651, 1.5, "30", true })
+        {
+            o["rename_cooldown_days"] = bad;
+            Assert.Equal("rename_cooldown_days: a whole number of days from 0 to 3650", Assert.Throws<InvalidDataException>(() => Load(o)).Message);
+        }
+    }
+
+    [Fact]
     public void TheDirectHostIsADnsNameTheGameAcceptsAndNoOtherHost()
     {
         var cfg = Load(Minimal()).Cfg;

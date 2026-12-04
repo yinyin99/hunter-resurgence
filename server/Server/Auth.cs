@@ -39,6 +39,19 @@ public static class Handles
     /// <summary>What is wrong with a handle, null when it is fine. Uniqueness (case-insensitive) is the database's.</summary>
     public static string? Problem(string handle) =>
         Valid.IsMatch(handle) ? null : "A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.";
+
+    /// <summary>A player's own rename (`POST /account/rename`, #1268), the operator's code path (<see cref="Store.Rename"/>) with the cooldown: `ok` (done, or with <paramref name="apply"/> false, possible), or why not: `invalid` (not a handle as at sign-up),
+    /// `banned`, `hunt` (a hunt of his is open: the game holds the handle), `claim` (his archive claim waits for the operator), `same`, `taken` (any case), `reserved` (another player left it less than `rename_cooldown_days` days ago) or `cooldown`
+    /// (Until: Unix seconds, when his next own rename is possible). The first rename is free of the cooldown.</summary>
+    public static (string Status, long Until) Own(State state, long account, string handle, bool apply)
+    {
+        handle = handle.Trim();
+        if (Problem(handle) is not null) return ("invalid", 0);
+        if (state.RenameBlock(account) is { } blocked) return (blocked, 0);
+        if (state.Store.HandleOf(account) == handle) return ("same", 0);
+        var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, (long)state.Clock(), state.RenameCooldownDays);
+        return (refusal ?? "ok", until);
+    }
 }
 
 /// <summary>The game's credentials for one account: what Launch/start, User/jwt and Oauth/token hand out, and the signed
@@ -413,6 +426,9 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         });
     }
 
+    /// <summary>The handle is not free for a new account: another account has it (any case), or left it less than `rename_cooldown_days` days ago and has it reserved (<see cref="Store.Reserved(string, long?, long, int)"/>).</summary>
+    bool Held(string handle) => Store.AccountByHandle(handle) is not null || Store.Reserved(handle, null, (long)state.Clock(), state.RenameCooldownDays);
+
     /// <summary>GET and POST /auth/handle: the first sign-in picks the name (Steam's is not read, nothing is stored of it). GET goes to the website's page;
     /// a refused POST keeps the form and its error (a key of that page: invalid, taken, unknown, old-taken) and goes back there.</summary>
     public Reply ChooseHandle(Req r)
@@ -439,7 +455,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             if (player is null) error = "unknown";
             else if (handle == "")
             {
-                if (Handles.Problem(player.Handle) is null && Store.AccountByHandle(player.Handle) is null) handle = player.Handle;
+                if (Handles.Problem(player.Handle) is null && !Held(player.Handle)) handle = player.Handle;
                 else error = "old-taken";
             }
         }
@@ -448,7 +464,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (error is null)
             lock (create)
             {
-                if (Store.AccountByHandle(handle) is not null) error = "taken";
+                if (Held(handle)) error = "taken";
                 else
                     try
                     {

@@ -465,6 +465,44 @@ public static class AccountApi
             .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial` and the time zone as `timeZone` (empty: the browser's). Answers `{use_imperial, time_zone}`.")
             .Produces(200, contentType: "application/json");
 
+        group.MapGet("/rename", (HttpContext ctx) =>
+            {
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var days = state.RenameCooldownDays;
+                var next = state.Store.LastSelfRename(account) is { } last && last + days * 86400L is var at && at > (long)state.Clock() ? at : (long?)null;
+                return Json(200, new JsonObject
+                {
+                    ["handle"] = state.Store.HandleOf(account), ["cooldownDays"] = days, ["nextAt"] = next, ["blocked"] = state.RenameBlock(account),
+                    ["formerly"] = state.Store.FormerHandle(account, (long)state.Clock(), days),
+                });
+            })
+            .WithName("AccountRenameState").WithSummary("Whether the player can rename himself, and when")
+            .WithDescription("`{handle, cooldownDays, nextAt, blocked, formerly}`: the account's handle, the setting `rename_cooldown_days`, when the next rename of his own is possible (unix seconds; null: now; his first rename is free), why none is possible now "
+                             + "(`banned`, `hunt`: a hunt of his is open, `claim`: his archive claim waits for the operator; null: nothing blocks it) and the handle he left less than `cooldownDays` days ago (still reserved for him; null: none).")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/rename", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                if (!form.TryGetValue("handle", out var handle) || form.TryGetValue("check", out var check) && check[0] is not ("1" or "0"))
+                    return Refuse(400, "invalid", "This needs handle=<the new name> and, to only check it, check=1.");
+                var apply = !form.TryGetValue("check", out check) || check[0] != "1";
+                var old = state.Store.HandleOf(account);
+                var (status, until) = Handles.Own(state, account, handle[0], apply);
+                if (status != "ok") return Json(status == "invalid" ? 400 : 409, new JsonObject { ["status"] = status, ["until"] = status == "cooldown" ? until : (long?)null });
+                if (apply) Console.WriteLine($"rename: account {account} {old} is now {handle[0].Trim()}");
+                var days = state.RenameCooldownDays;
+                return Json(200, new JsonObject { ["status"] = "ok", ["handle"] = handle[0].Trim(), ["applied"] = apply, ["nextAt"] = apply && days > 0 ? (long)state.Clock() + days * 86400L : (long?)null });
+            })
+            .WithName("AccountRename").WithSummary("Rename the player (form `handle=<new name>`; `check=1` only checks it)")
+            .WithDescription("The new handle is checked as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and is free in any case and not reserved for the player who left it less than `rename_cooldown_days` days ago. "
+                             + "One rename of his own per `rename_cooldown_days` days (30), the first one free; no maximum. The old handle stays reserved for him for as many days, the profile says `formerly`, and the game's next connect, the boards, the friends lists and the Discord linked-role name (at the next sweep) carry the new one. "
+                             + "200 `{status: ok, handle, applied, nextAt}` (`nextAt`: unix seconds the next rename is possible, null when checked only or without a cooldown); 400 `{status: invalid}` for a name that is not a handle; "
+                             + "409 `{status, until}` with `same` (his handle already), `taken`, `reserved`, `cooldown` (`until`: unix seconds), `hunt` (a hunt of his is open), `banned` or `claim` (his archive claim waits for the operator); 401 `signed_out`.")
+            .Produces(200, contentType: "application/json");
+
         group.MapPost("/discord", (HttpContext ctx) =>
             {
                 if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
