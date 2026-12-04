@@ -127,7 +127,7 @@ public sealed record ServerAchievements(ServerAchievementCategory[] Categories, 
 public sealed record ServerAchievementCategory(string Name, int Level, int Done, int Total);
 
 /// <param name="Date">The day, yyyy-MM-dd.</param>
-public sealed record ServerAchievement(string Title, string Description, string Date);
+public sealed record ServerAchievement(string Title, string Description, string Date, string? Icon = null, int Value = 0);
 
 /// <summary>One page of a hunter's friends of <see cref="ServerSessionApi.FriendsSuffix"/>.</summary>
 public sealed record ServerFriendsPage(int Page, int Pages, int Total, ServerFriendRow[] Rows);

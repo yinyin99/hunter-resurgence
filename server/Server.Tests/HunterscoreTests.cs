@@ -412,14 +412,14 @@ public class HunterscoreTests : StateTestBase
         Eq("[]", state.PublicHunt(B, null)!["achievements"]);
         now += 50;
         state.Disconnect(B, "{}"u8.ToArray());  // the hunt's close is the earn time, so its page lists it
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", state.PublicHunt(B, null)!["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": null}]""", state.PublicHunt(B, null)!["achievements"]);
     }
 
     [Fact]
     public void TestAHuntsDetailsListItsPickupsAndTheAchievementsEarnedAtItsClose()
     {
         var (connect, app) = (CONNECT, APP);
-        connect["achievements"] = JsonNode.Parse("""[{"id": 25, "category": 2, "group": 0, "title": "Picker", "description": "Pick %d up", "value": "collectable.*.collected", "triggers": [1, 5]}]""");
+        connect["achievements"] = JsonNode.Parse("""[{"id": 25, "category": 2, "group": 0, "title": "Picker", "description": "Pick %d up", "icon_url": "0/7_90.png", "value": "collectable.*.collected", "triggers": [1, 5]}]""");
         app["collectables"] = JsonNode.Parse("""[{"id": 9, "cat": "MUSHROOM", "name": "Test Fungus"}]""");
         state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: Ranks)
         {
@@ -437,7 +437,7 @@ public class HunterscoreTests : StateTestBase
         var first = state.PublicHunt(B, firstId)!;
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": 1700000000}]""", first["collectables"]);
         Eq("""[{"species": "Test Deer (Typical)", "define": "mule_deer", "double": true, "score": 0, "ts": 1700000000}]""", first["antlers"]);  // the picture's define and the pickup time, oldest first
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", first["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", first["achievements"]);
         // the second hunt is closed by the timer, at its last heartbeat, and its three more pickups earn the threshold 5
         now += 100;
         state.NoteLaunch(B, "start=101&reserve=2"u8.ToArray());
@@ -449,7 +449,7 @@ public class HunterscoreTests : StateTestBase
         var secondId = (long)state.PublicHunts(B, 1)["rows"]![0]!["id"]!;
         var second = state.PublicHunt(B, secondId)!;
         Eq("[3, 0]", T(second["collectables"]!.AsArray().Count, second["antlers"]!.AsArray().Count));
-        Eq("""[{"title": "Picker", "description": "Pick 5 up"}]""", second["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 5 up", "value": 5, "icon": "0/7_90"}]""", second["achievements"]);
         // the third picks up nothing and earns nothing; the first still lists only its own
         now += 100;
         state.NoteLaunch(B, "start=101&reserve=2"u8.ToArray());
@@ -457,7 +457,7 @@ public class HunterscoreTests : StateTestBase
         var third = state.PublicHunt(B, null)!;
         Assert.NotEqual(secondId, (long)third["id"]!);
         Eq("[[], [], []]", T(third["collectables"], third["antlers"], third["achievements"]));
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", state.PublicHunt(B, firstId)!["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", state.PublicHunt(B, firstId)!["achievements"]);
     }
 
     [Fact]

@@ -133,6 +133,7 @@ public static class AssetSlots
         new("ach-badge-", "profile", "90x90", "AchievementsTab"),
         new("skill-", "profile", "80x90", "SkillsTab"),
         new("statistics-", "profile", "80x90", "SkillsTab"),
+        new("animal-", "profile", "128x128", "HuntStats"),
         new("trophy-", "profile", "147x147", "TrophiesTab"),
         new("weapon-", "profile", "150x30", "WeaponTable"),
         new("ammo-", "profile", "36x36", "WeaponTable"),
