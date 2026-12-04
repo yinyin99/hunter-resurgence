@@ -54,6 +54,15 @@ public sealed class StoreSaleTests : UiContext
     }
 
     [Fact]
+    public void TheSaleEndsOnTheViewersClockWithItsZone()
+    {
+        Services.AddSingleton<IStoreService>(new One(new StoreItem(5, "Made-up Rifle", "", "0", 75, 100, 150, 0, true, 0, "", WasGms: 200, Sale: Weekend)));
+        var cut = Render<ItemDetail>(p => p.Add(i => i.Id, 5).AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
+
+        Assert.Equal("Sale ends Nov 30th 08:00 UTC+1", cut.Find(".ends").TextContent);
+    }
+
+    [Fact]
     public void AGmOnlySaleStrikesTheGmPriceAlone()
     {
         var cut = List(new StoreItem(5, "Made-up Rifle", "", "0", 75, null, 150, 0, true, 0, "", WasGms: 200, Sale: Weekend));

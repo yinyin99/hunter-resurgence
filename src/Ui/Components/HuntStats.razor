@@ -2,7 +2,7 @@
 @* the statistics of one expedition: the last hunt of a hunter, or one expedition of the history. A hunt in progress shows what its events have made so far, its distance empty until it ends, and is read again every minute *@
 <div class="head">
     <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, L.Lodge(Hunt.Lodge, Hunt.LodgeUnknown) }.Where(n => !string.IsNullOrEmpty(n)))</span>
-    <span class="when">@Hunt.Start.ToString("yyyy-MM-dd HH:mm") UTC - @(Hunt.End is { } e ? e.ToString("yyyy-MM-dd HH:mm") + " UTC" : L["Stat.Ongoing"])</span>
+    <span class="when">@Fmt.Named(Hunt.Start, Zone) - @(Hunt.End is { } e ? Fmt.Named(e, Zone) : L["Stat.Ongoing"])</span>
 </div>
 <h4>@L["Prof.Weapons"]</h4>
 @if (Hunt.Weapons.Count == 0) { <p>@L["Stat.NoShotsExp"]</p> }
@@ -49,7 +49,7 @@ else
                 <div><dt>@L["Stat.Species"]</dt><dd>@L.Term(a.Species)</dd></div>
                 <div><dt>@L["Wal.Type"]</dt><dd>@L[a.Double ? "Board.Double" : "Board.Single"]</dd></div>
                 <div><dt>@L["Stat.Score"]</dt><dd>@Fmt.Score(a.Score)</dd></div>
-                @if (a.When is { } when) { <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@when.ToString("yyyy-MM-dd HH:mm")</dd></div> }
+                @if (a.When is { } when) { <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@Fmt.Zoned(when, Zone)</dd></div> }
             </dl>
         </section>
     }
@@ -86,7 +86,7 @@ else
                     <div><dt>@L["Stat.Score"]</dt><dd>@score</dd></div>
                     @if (k.HarvestValue is { } harvest) { <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(harvest)</dd></div> }
                     <div><dt>@L["Stat.Weight"]</dt><dd>@Fmt.Weight(k.WeightKg, Imperial)</dd></div>
-                    <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@k.When.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                    <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@Fmt.Zoned(k.When, Zone)</dd></div>
                     @if (k.Shots is { } shots) { <div><dt>@L["Stat.ShotsHit"]</dt><dd>@shots</dd></div> }
                     <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
                     <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
@@ -97,6 +97,8 @@ else
 }
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     /// <summary>The viewer chose imperial units (<see cref="Session.Imperial"/>, cascaded by the shell).</summary>
     [CascadingParameter(Name = "Imperial")] bool Imperial { get; set; }
     readonly CancellationTokenSource stop = new();
