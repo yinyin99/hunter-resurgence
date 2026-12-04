@@ -248,7 +248,7 @@ public sealed class LiveSiteTests : UiContext
     [Fact]
     public void TheHistoryTabListsTheServersHuntsAndLinksEachToItsPage()
     {
-        const string hunts = """{"page":1,"pages":1,"total":3,"rows":[{"id":12,"start":1700000100,"seconds":3600,"reserve":"Fox Reserve","lodge":"Border Lodge","collectables":0,"kills":2},{"id":11,"start":1699990000,"seconds":0,"reserve":"Fox Reserve","lodge":"","collectables":1,"kills":0},{"id":10,"start":1699980000,"seconds":0,"reserve":"Fox Reserve","lodge":"#999","collectables":0,"kills":0}]}""";
+        const string hunts = """{"page":1,"pages":1,"total":3,"rows":[{"id":12,"start":1700000100,"seconds":3600,"reserve":"Fox Reserve","lodge":"Border Lodge","collectables":0,"kills":2},{"id":11,"start":1699990000,"seconds":0,"reserve":"Fox Reserve","lodge":"","collectables":1,"kills":0},{"id":10,"start":1699980000,"seconds":0,"reserve":"Fox Reserve","lodge":"","lodgeUnknown":true,"collectables":0,"kills":0}]}""";
         Services.AddSingleton<IProfileService>(Real(new Server(Hunter, "{}", hunts: hunts)));
         Live(true);
         var cut = Render<HunterProfile>(p => p.Add(h => h.Handle, "Fox").Add(h => h.Tab, "statistics").Add(h => h.Sub, "history"));

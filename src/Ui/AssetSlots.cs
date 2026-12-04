@@ -129,7 +129,7 @@ public static class AssetSlots
         new("ribbon-", "profile", "250x400", "HunterProfile", Values("ribbon-", "turkey", "fox", "bear", "elk", "moose")),   // the collector ribbons of the profile, by the share of achievement points
         new("ach-", "profile", "100x100", "AchievementsTab", Values("ach-", "animals", "weapons", "exploration", "day-mission")),
         // from a player's profile (the server's tables, not the website's): listed when a page draws them
-        new("ach-icon-", "profile", "150x150", "AchievementsTab"),
+        new("ach-icon-", "profile", "150x150", "AchievementsTab, HuntStats"),   // 150x150 on the achievements tab, 90x90 on the hunt page
         new("ach-badge-", "profile", "90x90", "AchievementsTab"),
         new("skill-", "profile", "80x90", "SkillsTab"),
         new("statistics-", "profile", "80x90", "SkillsTab"),

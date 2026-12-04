@@ -53,9 +53,9 @@ public sealed record TaxidermyOffer(DateTime End, int Ems, int Gms, bool Skull =
 /// <summary>A taxidermy that went through: what was bought and the wallet after it.</summary>
 public sealed record TaxidermyDone(string Done, int Ems, int Gms);
 /// <param name="Sheet">Whether the kill has a score sheet to open (a restored kill has none yet).</param>
-/// <param name="Shots">The number of hits; <paramref name="WeaponsUsed"/> the distinct weapons of the hits (null: not known).</param>
+/// <param name="HarvestValue">Null: not known (an older server does not send it); so for <paramref name="Shots"/> and <paramref name="WeaponsUsed"/>, the distinct weapons of the hits.</param>
 public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true,
-    double HarvestValue = 0, int Shots = 0, IReadOnlyList<string>? WeaponsUsed = null);
+    double? HarvestValue = null, int? Shots = null, IReadOnlyList<string>? WeaponsUsed = null);
 /// <summary>A collectable picked up during an expedition.</summary>
 public sealed record Pickup(string Name, double Score, DateTime When);
 /// <summary>A shed antler picked up during an expedition: <c>Double</c> for a pair, else a single one.</summary>
@@ -63,8 +63,9 @@ public sealed record ShedAntler(string Species, bool Double, double Score);
 /// <param name="End">Null while the expedition is not over.</param>
 /// <param name="Achievements">The thresholds earned when it ended; <c>Date</c> is the day it ended.</param>
 public sealed record Expedition(long Id, string Reserve, string Lodge, DateTime Start, DateTime? End, IReadOnlyList<WeaponStat> Weapons, IReadOnlyList<SpeciesStat> Animals,
-    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills);
-public sealed record HistoryRow(long Id, DateTime Start, int Seconds, string Reserve, string Lodge, int Collectables, int Kills);
+    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills, bool LodgeUnknown = false);
+/// <param name="LodgeUnknown">The hunt started at a place the server's catalogue does not list (<paramref name="Lodge"/> is "" then).</param>
+public sealed record HistoryRow(long Id, DateTime Start, int Seconds, string Reserve, string Lodge, int Collectables, int Kills, bool LodgeUnknown = false);
 /// <param name="Kill">The kill sheet the row links to.</param>
 public sealed record BestRow(string Species, double Score, double Range, string Weapon, DateTime When, long Kill);
 /// <param name="Status">disabled, queued, building, empty (no expeditions) or done</param>
