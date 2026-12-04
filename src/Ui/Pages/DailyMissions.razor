@@ -19,7 +19,7 @@
                 <span class="what">@L["Mis.ResumeWhat"]</span>
                 <span class="owned">@L["Mis.ResumeOwned", item.Owned]</span>
                 @if (item.Owned == 0) { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
-                else if (d.Broken) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
+                else if (frozen && d.Broken) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
                 else { <span class="nothing">@L["Mis.ResumeNothing"]</span> }
             </div>
         }

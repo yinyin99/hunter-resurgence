@@ -273,6 +273,15 @@ public sealed class DailyMissionsPageTests : UiContext
     }
 
     [Fact]
+    public void AnActiveStreakThatKeepsABrokenOneInfoOffersNoUseBecauseTheServerRefusesIt()
+    {
+        var cut = OpenJson(live: true, Active("null").Replace("\"broken\": false", "\"broken\": true, \"resume\": {\"id\": 1051, \"name\": \"Test Resume\", \"owned\": 2}"));
+
+        Assert.Empty(cut.FindAll("#bottom-block-resume-streak"));
+        Assert.Equal("Nothing to resume", cut.Find(".resume .nothing").TextContent);
+    }
+
+    [Fact]
     public void AnOpenMissionOfAnActiveStreakShowsActiveAndAnEmptyBox()
     {
         var cut = OpenJson(live: true, Active("null").Replace("\"done\": false}]}", "\"done\": false, \"objectives_done\": [false]}]}"));

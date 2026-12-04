@@ -606,7 +606,7 @@
   <data name="Mis.Completed" xml:space="preserve"><value>Teljesítve</value></data>
   <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktív</value></data>
   <data name="Mis.ResumeWhat" xml:space="preserve"><value>Folytatja a legutóbb megszakadt sorozatodat.</value></data>
-  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Birtokolsz: {0}</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Birtokodban: {0}</value></data>
   <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nincs mit folytatni</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVÁLÁS</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>A sorozatod megszakadt. Nyomd meg az AKTIVÁLÁS gombot új sorozat kezdéséhez, vagy VÁSÁROLJ/HASZNÁLJ FEL egy Sorozat helyreállítót a legutóbbi sorozatod folytatásához.</value></data>
