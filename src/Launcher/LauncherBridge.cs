@@ -37,13 +37,15 @@ namespace Resurgence.Launcher;
 /// <param name="movedFiles">The folder of the backups of files moved out of the game folder (<see cref="GameFolderMods.RootNextTo"/>); null: the mock's.</param>
 /// <param name="endCrashed">Given the ids of client processes without a window, ends those that Windows' error-reporting window (<c>WerFault.exe -p &lt;id&gt;</c>) holds alive, a crashed game, and the window (<see cref="GameFiles.EndHeldByErrorReportingAsync"/>), and returns their ids; empty when none is held. Null: none is ended.</param>
 /// <param name="modsWithin">An abort (exit code 3221226505) within this long of the start, with files in the game folder a clean install does not have, is cause <c>mods</c> (<see cref="ModsWithin"/>, 60 s).</param>
+/// <param name="prefs">The launcher's choices: the answer to the "Extra files" dialog and the files it is not asked again for (<see cref="Prefs.ModsAnswer"/>, <see cref="Prefs.ModsIgnored"/>); null: the mock's.</param>
+/// <param name="savePrefs">Writes <paramref name="prefs"/> to launcher.json.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? retryWithin = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null, Func<IReadOnlyCollection<int>, IReadOnlyList<int>>? endCrashed = null, TimeSpan? lodgeClearWithin = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<IReadOnlyCollection<int>, IReadOnlyList<int>>? endCrashed = null, TimeSpan? lodgeClearWithin = null, Prefs? prefs = null, Action? savePrefs = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -54,7 +56,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.RemoteKill, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
-        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), endCrashed: ids => GameFiles.EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), bridgeLog).GetAwaiter().GetResult())
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), endCrashed: ids => GameFiles.EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), bridgeLog).GetAwaiter().GetResult(), prefs: env.Prefs, savePrefs: env.Save)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -66,7 +68,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         // Build runs off the UI thread (ProblemReporter.BuildAsync), so waiting for the checks is fine here
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
             connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset,
-            movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null)), env.Prefs, env.Save, http, cookie);
+            movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null), modsAnswer: () => env.Prefs.ModsAnswer), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -204,6 +206,46 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         : install() is { } g && GameFolderMods.Judges(g.ClientExe, startBuild) ? Guard(() => GameFolderMods.Move(Path.GetDirectoryName(g.ClientExe)!, movedFiles, DateTimeOffset.Now, log)) : new(false, "Mods.None");
     public FileMove RestoreModFiles() => movedFiles is null ? rest.RestoreModFiles() : GameDir is { } dir ? Guard(() => GameFolderMods.Restore(dir, movedFiles, log)) : new(false, "Settings.NoFolder");
     public MovedFiles? MovedFiles => movedFiles is null ? rest.MovedFiles : GameFolderMods.Newest(movedFiles, GameDir);
+
+    // #1342: what ModsAtPlay offered, kept for the answer: the files' key (names and sizes) and names
+    (string Key, IReadOnlyList<string> Names)? offered;
+
+    public ModFiles? ModsAtPlay()
+    {
+        if (movedFiles is null || prefs is null) return rest.ModsAtPlay();
+        offered = null;
+        if (install() is not { } g || FindMods(g) is not { Extra.Count: > 0 } mods) return null;
+        string key;
+        try { key = GameFolderMods.Key(Path.GetDirectoryName(g.ClientExe)!, mods.Extra); }
+        catch (IOException) { return null; } // a file went between the listing and its size: the start goes on
+        if (key == prefs.ModsIgnored)
+        {
+            log?.LogInformation("Play with extra files in the game folder ({Files}): not asked, the player chose not to be asked again for these files", string.Join(", ", mods.Extra));
+            return null;
+        }
+        offered = (key, mods.Extra);
+        return new(mods.Extra, []); // a changed game DLL is not moved and does not ask (Steam's verify puts it right)
+    }
+
+    public void ModsAnswered(bool moved, bool dontAsk)
+    {
+        if (movedFiles is null || prefs is null) { rest.ModsAnswered(moved, dontAsk); return; }
+        if (offered is not var (key, names)) return;
+        var files = string.Join(", ", names);
+        var answer = moved ? "moved them out of the game folder" : dontAsk ? "started anyway, not asking again for these files" : "started anyway";
+        log?.LogInformation("Play with extra files in the game folder ({Files}): the player {Answer}", files, answer);
+        prefs.ModsAnswer = $"{DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm zzz", System.Globalization.CultureInfo.InvariantCulture)}: {answer}: {files}";
+        if (!moved && dontAsk) prefs.ModsIgnored = key;
+        savePrefs?.Invoke();
+    }
+
+    public IReadOnlyList<string>? IgnoredMods => prefs is null ? rest.IgnoredMods : prefs.ModsIgnored is { } k ? [.. k.Split('|').Select(f => f[..f.LastIndexOf(':')])] : null;
+    public void AskModsAgain()
+    {
+        if (prefs is null) { rest.AskModsAgain(); return; }
+        prefs.ModsIgnored = null;
+        savePrefs?.Invoke();
+    }
 
     // a folder that cannot be listed or a backup folder that cannot be made: nothing was moved
     static FileMove Guard(Func<FileMove> move)

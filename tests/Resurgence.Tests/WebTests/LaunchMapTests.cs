@@ -68,6 +68,32 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
     }
 
+    // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Cancel starts nothing
+    [Theory]
+    [InlineData("mods-anyway", true)]
+    [InlineData("mods-move", true)]
+    [InlineData("mods-cancel", false)]
+    public void PlayWithExtraFilesStartsTheHuntOnlyAfterTheAnswer(string button, bool starts)
+    {
+        var service = new Recording();
+        Services.AddSingleton<IServersService>(service);
+        Services.AddSingleton<ILauncherBridge>(new Resurgence.Services.Mocks.MockLauncherBridge(Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance, "mods:play"));
+        var modal = Services.GetRequiredService<Resurgence.Ui.Modals.ModalService>();
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
+
+        cut.Find("button.go").Click();
+        cut.WaitForAssertion(() => Assert.Equal(typeof(Resurgence.Ui.Modals.ModsAtPlayDialog), modal.Type));
+        Assert.Null(service.Started); // asked first
+        Assert.NotNull(cut.Find("button.go").GetAttribute("disabled")); // a second click would open a second hunt
+
+        var dialog = Render<Resurgence.Ui.Modals.ModsAtPlayDialog>(p => p.Add(x => x.Mods, (ModFiles)modal.Parameters!["Mods"]!).Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters!["Done"]!));
+        dialog.Find("#" + button).Click();
+
+        if (starts) cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
+        else { cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled"))); Assert.Null(service.Started); } // the start ended without a hunt
+    }
+
     // the tooltip follows the hover of the list as well as of the map, and goes when the pointer leaves; a click only chooses the start
     [Fact]
     public void HoveringALodgeInTheListShowsItsTooltipAndAClickOnlyChoosesTheStart()

@@ -188,7 +188,7 @@ else
         starting = true;
         try
         {
-            if (!await Modal.SetUpFirst(GameSettings)) return;
+            if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge)) return;
             var result = single
                 ? await Service.StartSingleAsync(reserve, marker, hour * 60, loadout)
                 : await Service.CreateAsync(new(name, description, friendsOnly, password.Length > 0 ? password : null, maxPlayers,

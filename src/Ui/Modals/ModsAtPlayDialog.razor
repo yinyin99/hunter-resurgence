@@ -1,0 +1,60 @@
+@inject ModalService Modal
+@inject ILauncherBridge Bridge
+@inject NavigationManager Nav
+
+@* Play with extra files in the game folder (#1342, docs/website.md "Extra files in the game folder"): the files, why it matters, then Move them (the existing move, then the game starts) or Start anyway; closing it starts nothing *@
+<div class="mods dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="mods-title">
+    <header>
+        <span class="mark"><Icon Name="triangle-exclamation" /></span>
+        <h2 id="mods-title">@L["Mods.PlayTitle"]</h2>
+    </header>
+    <section>
+        <p class="message">@L["Mods.PlayFiles", Mods.Named]</p>
+        <p class="how">@L["Mods.PlayWhy", L["Statusbar.Settings"].Value, L["Settings.MovedFiles"].Value]</p>
+        <a href="/help#mod-files" id="mods-help" @onclick="Help" @onclick:preventDefault>@L["Mods.PlayHelp"]</a>
+        @if (error is not null) { <p class="how" id="mods-error" role="alert">@error</p> }
+    </section>
+    <label class="never"><input type="checkbox" class="tick" id="mods-never" @bind="never" /> @L["Mods.PlayNever"]</label>
+    <div class="actions">
+        <button class="btn btn-primary" id="mods-move" autofocus @onclick="Move">@L["Exit.MoveMods"]</button>
+        <button class="btn" id="mods-anyway" @onclick="Anyway">@L["Mods.PlayAnyway"]</button>
+        <button class="btn" id="mods-cancel" @onclick="Modal.Close">@L["GameSettings.Cancel"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ModFiles Mods { get; set; } = null!;
+    /// <summary>Completed with true when the game starts now (the files were moved, or Start anyway); false when the player closed the dialog or the move was refused and closed.</summary>
+    [Parameter, EditorRequired] public TaskCompletionSource<bool> Done { get; set; } = null!;
+
+    string? error;
+    bool never;
+
+    // a locked file refuses the move as in "The game closed right away": the dialog stays with the reason and nothing starts
+    void Move()
+    {
+        var r = Bridge.MoveModFiles();
+        if (!r.Ok) { error = L[r.Error!, r.File ?? ""].Value; return; }
+        Bridge.ModsAnswered(true, false);
+        Finish();
+    }
+
+    void Anyway()
+    {
+        Bridge.ModsAnswered(false, never);
+        Finish();
+    }
+
+    // Close answers "no" to Done by itself (ModalService); the answer is set first
+    void Finish()
+    {
+        Done.TrySetResult(true);
+        Modal.Close();
+    }
+
+    void Help()
+    {
+        Modal.Close();
+        Nav.NavigateTo("/help#mod-files");
+    }
+}

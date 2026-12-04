@@ -1707,6 +1707,16 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Mods.Failed" xml:space="preserve"><value>Tiedostoja ei voitu siirtää.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Palauta siirretyt tiedostot</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Palautetaanko {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Ylimääräisiä tiedostoja pelin kansiossa</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Nämä tiedostot eivät kuulu peliin: {0}.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Tällaiset modit ja grafiikkatyökalut voivat saada pelin sivut (varusteet, kartta, Esc-valikko) epäonnistumaan virheellä ”Error!”. Siirrettäessä niistä jää varmuuskopio. Palauttaminen: {0}, ”{1}”.</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Lisätietoa näistä tiedostoista</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Käynnistä silti</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Älä kysy näistä tiedostoista uudelleen</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Käynnistyksen yhteydessä ei kysytä enää näistä: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Kysy uudelleen</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Peli näyttää sivuillaan ”Error!” tai sulkeutuu käynnistyessä</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modit ja grafiikkatyökalut asettavat tiedostoja pelin viereen (esimerkiksi d3d9.dll, winmm.dll tai .asi-liitännäisiä). Joillakin tietokoneilla ne estävät pelin käynnistymisen tai saavat varusteet, kartan ja Esc-valikon epäonnistumaan virheellä ”Error!” muutaman sekunnin kuluttua. Kun pelin kansiossa on tällaisia tiedostoja, pelin käynnistys nimeää ne ja tarjoaa kohdan ”{2}”: ne siirtyvät omaan varmuuskopiokansioonsa, mitään ei poisteta ja peli käynnistyy. ”{3}” käynnistää pelin niiden kanssa. Palauttaminen: {0}, ”{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>

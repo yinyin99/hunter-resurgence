@@ -1707,6 +1707,16 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Mods.Failed" xml:space="preserve"><value>Não foi possível mover os ficheiros.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Repor ficheiros movidos</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Repor {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Ficheiros adicionais na pasta do jogo</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Estes ficheiros não fazem parte do jogo: {0}.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Mods e ferramentas gráficas como estes podem fazer as páginas do jogo (inventário, mapa, menu Esc) falharem com “Error!”. Ao movê-los, fica uma cópia de segurança. Para os repor: {0}, “{1}”.</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Saiba mais sobre estes ficheiros</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Não perguntar novamente sobre estes ficheiros</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Antes de iniciar, já não se pergunta sobre: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Perguntar novamente</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>O jogo mostra “Error!” nas suas páginas ou fecha ao iniciar</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods e ferramentas gráficas colocam ficheiros junto do jogo (por exemplo d3d9.dll, winmm.dll ou plug-ins .asi). Em alguns PC impedem o jogo de iniciar ou fazem o inventário, o mapa e o menu Esc falharem com “Error!” passados alguns segundos. Quando a pasta do jogo tem ficheiros assim, ao iniciar o jogo são listados e é oferecido “{2}”: vão para uma pasta de cópia de segurança própria, nada é apagado e o jogo inicia. “{3}” inicia o jogo com eles. Para os repor: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A pasta do jogo não tem componentes para instalar: verifique o jogo no Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo através do Steam</value></data>

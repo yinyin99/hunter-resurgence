@@ -32,6 +32,9 @@ public static class GameFolderMods
         return extra.Count + changed.Count == 0 ? null : new(extra, changed);
     }
 
+    /// <summary>The set of extra files as "Don't ask again" knows it: <c>name:size</c> of each, in name order, joined by <c>|</c> (a character no file name has). A newer version of a mod, another size, is another set and is asked about again.</summary>
+    public static string Key(string folder, IEnumerable<string> names) => string.Join('|', names.Order(StringComparer.OrdinalIgnoreCase).Select(n => $"{n}:{new FileInfo(Path.Combine(folder, n)).Length}"));
+
     /// <summary>Moves the extra files of the game folder (<see cref="ModFiles.Extra"/>) into a new backup under <paramref name="root"/>, named by <paramref name="now"/>, with its list; one log line per file.</summary>
     public static FileMove Move(string folder, string root, DateTimeOffset now, ILogger? log, IReadOnlyDictionary<string, (long Size, string Sha256)>? clean = null)
     {

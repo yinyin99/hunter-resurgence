@@ -1707,6 +1707,16 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Mods.Failed" xml:space="preserve"><value>Les fichiers n'ont pas pu être déplacés.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Remettre les fichiers déplacés</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Remettre {0} ?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Fichiers supplémentaires dans le dossier du jeu</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Ces fichiers ne font pas partie du jeu : {0}.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Les mods et outils graphiques comme ceux-ci peuvent faire échouer les pages du jeu (inventaire, carte, menu Échap) avec « Error! ». Les déplacer conserve une sauvegarde. Pour les remettre : {0}, « {1} ».</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>En savoir plus sur ces fichiers</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Démarrer quand même</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Ne plus demander pour ces fichiers</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Plus de question avant un démarrage pour : {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Redemander</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Le jeu affiche « Error! » sur ses pages, ou se ferme au démarrage</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Les mods et outils graphiques placent des fichiers à côté du jeu (par exemple d3d9.dll, winmm.dll ou des plug-ins .asi). Sur certains PC, ils empêchent le jeu de démarrer ou font échouer l'inventaire, la carte et le menu Échap avec « Error! » au bout de quelques secondes. Quand le dossier du jeu contient de tels fichiers, le démarrage du jeu les nomme et propose « {2} » : ils vont dans un dossier de sauvegarde à part, rien n'est supprimé et le jeu démarre. « {3} » le démarre avec eux. Pour les remettre : {0}, « {1} ».</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Le dossier du jeu ne contient aucun composant à installer : vérifiez le jeu dans Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>

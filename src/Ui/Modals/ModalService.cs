@@ -69,6 +69,15 @@ public sealed class ModalService(RunningGame? game = null)
         return await done.Task;
     }
 
+    /// <summary>Before a game start with extra files in the game folder (#1342) the "Extra files" dialog: Move them or Start anyway start the game, closing it does not. False when the start must not go on; true at once without extra files (or with the website's mock).</summary>
+    public async Task<bool> ModsFirst(ILauncherBridge bridge)
+    {
+        if (await Task.Run(bridge.ModsAtPlay) is not { } mods) return true; // off the UI thread: the folder is read
+        var done = new TaskCompletionSource<bool>();
+        Show<ModsAtPlayDialog>(new Dictionary<string, object?> { [nameof(ModsAtPlayDialog.Mods)] = mods, [nameof(ModsAtPlayDialog.Done)] = done });
+        return await done.Task;
+    }
+
     /// <summary>At the launcher's start: the setup this PC still needs (the player kit, docs/launcher.md#the-player-kit), else what stops the forwarder. The dialog answers by itself; the start does not wait for it.</summary>
     public async Task OfferKitAsync(IKitService kit, ISteamOptionService steam)
     {
