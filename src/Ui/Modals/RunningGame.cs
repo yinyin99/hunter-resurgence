@@ -16,6 +16,29 @@ public sealed class RunningGame
     /// <summary>The exit dialog a game's end opened and nobody has answered (<see cref="ModalService.GameEnded"/>). A page built again (#1325: the launcher replaces its page control when it lost its drawing; also a language switch or a recovered renderer) has a new <see cref="ModalService"/> and shows it again (<see cref="ModalService.Reshow"/>). A new start, or any other dialog or closing it, clears it.</summary>
     public PendingExit? PendingExit { get; set; }
 
+    // the start panel (SteamStart: the router hint, the Steam note) is gone for one run, from one page's click or timer or from the run's end (#1325). It is tied to the run, not to a page or to an event a page heard:
+    // a page built again, a start made while no page listened, or an older run's late end cannot show or hide the panel of another run
+    int goneRun = -1; // no run yet has its panel gone
+    string? goneKey;
+
+    /// <summary>The number of the latest start (<see cref="Started"/>); 0 before the first.</summary>
+    public int Run { get { lock (gate) return latest; } }
+
+    /// <summary>True when the start panel with the text <paramref name="key"/> was clicked away or timed out in the latest run, or that run has ended with its exit.</summary>
+    public bool NoteGone(string? key)
+    {
+        lock (gate) return goneRun == latest && (goneKey is null || goneKey == key);
+    }
+
+    /// <summary>The panel with the text <paramref name="key"/> of run <paramref name="run"/> was clicked away or timed out; nothing when a newer run has started since. A new text in the same run (the direct connection's note after the Steam one) shows again.</summary>
+    public void DismissNote(int run, string? key)
+    {
+        lock (gate) { if (run == latest) (goneRun, goneKey) = (run, key); }
+    }
+
+    /// <summary>The latest run's panel goes (a game's exit shown without its watch).</summary>
+    public void DismissRun() { lock (gate) (goneRun, goneKey) = (latest, null); }
+
     /// <summary>Raised when <see cref="Running"/> changes (any thread).</summary>
     public event Action? Changed;
 
@@ -29,14 +52,29 @@ public sealed class RunningGame
     }
 
     /// <summary>The watch of start <paramref name="start"/> has ended: no game runs any more, unless a newer start was made since.</summary>
-    public void Ended(int start)
+    /// <param name="exited">The game exited: its start panel goes with it (a game that never appeared leaves the panel to its click and timer).</param>
+    /// <returns>True when <paramref name="start"/> is the latest start: an older run's end changes nothing, and its exit dialog is not shown.</returns>
+    public bool Ended(int start, bool exited = false)
     {
         lock (gate)
         {
-            if (start != latest) return;
+            if (start != latest) return false;
             Running = false;
+            if (exited) (goneRun, goneKey) = (start, null);
         }
         Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Records the exit dialog of run <paramref name="run"/> as the pending one (<see cref="PendingExit"/>), unless a newer run has started.</summary>
+    public bool RecordExit(int run, PendingExit pending)
+    {
+        lock (gate)
+        {
+            if (run != latest) return false;
+            PendingExit = pending;
+            return true;
+        }
     }
 }
 
