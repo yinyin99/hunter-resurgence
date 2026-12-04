@@ -203,8 +203,8 @@ public sealed partial class State : ICampaignCount
     JsonArray RewardList(JsonNode? rewards, string eventName) => new([.. RewardLines(rewards, eventName).Select(l => (JsonNode?)l.ToJson())]);
 
     /// <summary>A trophy of an event on the account's trophies tab: a `Trophy/list` row like the restored award rows, the picture on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the
-    /// restored rows); `trophy_id` only where the original's id is known. Call inside a transaction.</summary>
-    void AddEventTrophy(Db con, string name, string image, long? trophyId)
+    /// restored rows); `trophy_id` only where the original's id is known; `prizeOf`: the event whose campaign prize it is (`prize`). Call inside a transaction.</summary>
+    void AddEventTrophy(Db con, string name, string image, long? trophyId, string? prizeOf = null)
     {
         var row = new JsonObject
         {
@@ -213,6 +213,8 @@ public sealed partial class State : ICampaignCount
         };
         if (trophyId is { } id)
             row["trophy_id"] = id;
+        if (prizeOf is not null)
+            row["prize"] = prizeOf;  // the community prize's mark: the original's trophy of the same name is not it (the game and the website read the row by field and ignore this one)
         PlayerRows.AddTrophy(con, "/v1/Trophy/list", row["id"]!.ToString(), row);
     }
 
@@ -237,17 +239,18 @@ public sealed partial class State : ICampaignCount
         {
             using var con = Con(n.Account);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
-            if (con.Scalar("SELECT level FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is { } paidLevel)
+            if (con.Rows("SELECT level, ts FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account).FirstOrDefault() is { } paidRow)
             {
                 // paid already (a claim or a revoke keeps the row with the wallet, but the profile's trophies went): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
-                if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidLevel) is not { } paid
-                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND json_extract(node, '$.name') = ?", paid.Name) is not null)
+                // the community lantern is the row the run marked (`prize`), or one an earlier run wrote unmarked: the same name within seconds of the prize's time; the original's trophy of that name is neither
+                if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidRow[0]!) is not { } paid
+                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND (json_extract(node, '$.prize') = ?1 OR (json_extract(node, '$.prize') IS NULL AND json_extract(node, '$.name') = ?2 AND abs(json_extract(node, '$.ts') - ?3) <= 5))", e.Name, paid.Name, (long)paidRow[1]!) is not null)
                     continue;
                 lines.Add($"{n.Account} {n.Handle}: {n.Count}: {(apply ? "gave back" : "would give back")} {paid.Name} (the em$ were paid)");
                 backed++;
                 if (apply)
                 {
-                    AddEventTrophy(con, paid.Name, paid.Image, paid.TrophyId);
+                    AddEventTrophy(con, paid.Name, paid.Image, paid.TrophyId, e.Name);
                     con.Commit();
                 }
                 continue;
@@ -267,7 +270,7 @@ public sealed partial class State : ICampaignCount
             lines.Add($"{n.Account} {n.Handle}: {n.Count}: gave {em} em$ and {top.Name}");
             given++;
             con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
-            AddEventTrophy(con, top.Name, top.Image, top.TrophyId);
+            AddEventTrophy(con, top.Name, top.Image, top.TrophyId, e.Name);
             con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES (?, $a, ?, ?, ?)", e.Name, top.Level, em, (long)Clock());
             con.Commit();
         }

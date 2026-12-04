@@ -327,6 +327,34 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
+    public void TestTheGiveBackIgnoresTheOriginalsTrophyOfTheSameNameAndAHandDeletedLanternComesBack()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet: true);  // a claim: the community lantern goes, the original's comes with the archived profile
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "7", O("""{"id": 7, "name": "Season Campaign Bronze", "image": "x", "competition_id": null, "competition_name": null, "ts": 1700000000}"""));
+            con.Commit();
+        }
+        Assert.Contains(": 12: gave back Season Campaign Bronze", Assert.Single(state.EventPrizes(true), l => l.StartsWith($"{A} ")));
+        Assert.Equal(2, (int)state.PublicTrophies(A, 1)["total"]!);  // the original's and the community's
+        Assert.Contains("to 0 accounts", Assert.Single(state.EventPrizes(true)));
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            con.Exec("DELETE FROM trophies WHERE account_id = $a AND json_extract(node, '$.prize') IS NOT NULL");  // an operator deletes the lantern by hand
+            con.Commit();
+        }
+        Assert.Contains(": 12: gave back", Assert.Single(state.EventPrizes(true), l => l.StartsWith($"{A} ")));
+        Assert.Equal(2, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Equal(paid, Em(A));
+    }
+
+    [Fact]
     public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
     {
         state = New();  // divisor 20: the tiers are 20, 40 and 60
