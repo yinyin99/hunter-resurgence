@@ -1,6 +1,7 @@
 @inject ModalService Modal
 @inject ILauncherBridge Bridge
 @inject NavigationManager Nav
+@implements IDisposable
 
 @* Play with extra files in the game folder (#1342, docs/website.md "Extra files in the game folder"): the files, one sentence why, then Move them (the existing move, then the game starts) or Start anyway; Escape or a click beside the dialog starts nothing *@
 <div class="mods dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="mods-title" @onkeydown="Key">
@@ -28,7 +29,7 @@
     [Parameter, EditorRequired] public TaskCompletionSource<bool> Done { get; set; } = null!;
 
     string? error;
-    bool never;
+    bool never, answered;
 
     // a locked file refuses the move as in "The game closed right away": the dialog stays with the reason and nothing starts
     void Move()
@@ -48,11 +49,15 @@
     // Close answers "no" to Done by itself (ModalService); the answer is set first
     void Finish()
     {
+        answered = true;
         Done.TrySetResult(true);
         Modal.Close();
     }
 
     void Key(KeyboardEventArgs e) { if (e.Key == "Escape") Modal.Close(); }
+
+    // closed without an answer (Escape, a click beside the dialog, the help link, another dialog): logged
+    public void Dispose() { if (!answered) Bridge.ModsClosed(); }
 
     void Help()
     {

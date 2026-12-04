@@ -230,12 +230,23 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public void ModsAnswered(bool moved, bool dontAsk)
     {
         if (movedFiles is null || prefs is null) { rest.ModsAnswered(moved, dontAsk); return; }
+        Record(moved ? "moved them out of the game folder" : dontAsk ? "started anyway, not asking again for these files" : "started anyway", !moved && dontAsk);
+    }
+
+    public void ModsClosed()
+    {
+        if (movedFiles is null || prefs is null) { rest.ModsClosed(); return; }
+        Record("closed the dialog, the game did not start", false);
+    }
+
+    // the answer of the last offer: launcher.log, the report's line and, for "Don't ask again", the set
+    void Record(string answer, bool ignore)
+    {
         if (offered is not var (key, names)) return;
         var files = string.Join(", ", names);
-        var answer = moved ? "moved them out of the game folder" : dontAsk ? "started anyway, not asking again for these files" : "started anyway";
         log?.LogInformation("Play with extra files in the game folder ({Files}): the player {Answer}", files, answer);
-        prefs.ModsAnswer = $"{DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm zzz", System.Globalization.CultureInfo.InvariantCulture)}: {answer}: {files}";
-        if (!moved && dontAsk) prefs.ModsIgnored = key;
+        prefs!.ModsAnswer = $"{DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm zzz", System.Globalization.CultureInfo.InvariantCulture)}: {answer}: {files}";
+        if (ignore) prefs.ModsIgnored = key;
         savePrefs?.Invoke();
     }
 

@@ -65,6 +65,7 @@ public sealed class ModsAtPlayTests : UiContext
         dialog!.Find("#mods-anyway").Click();
 
         Assert.True(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
+        await DisposeComponentsAsync(); // the dialog is gone: an answered one is not logged as closed
         Assert.Equal(["extra files at play: start anyway"], log.Seen);
         Assert.Null(modal.Type);
     }
@@ -105,8 +106,9 @@ public sealed class ModsAtPlayTests : UiContext
         dialog!.Find(".mods").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
 
         Assert.False(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
-        Assert.Empty(log.Seen);
         Assert.Null(modal.Type);
+        await DisposeComponentsAsync(); // the dialog is gone: the close is logged, nothing moved or started
+        Assert.Equal(["extra files at play: closed"], log.Seen);
     }
 
     // a file in use refuses the move as in "The game closed right away": the reason is shown, the dialog stays, the game does not start behind the player's back
@@ -130,5 +132,23 @@ public sealed class ModsAtPlayTests : UiContext
     {
         var (_, dialog, _) = Play("mods:playone");
         Assert.Equal(["d3d9.dll"], dialog!.FindAll(".files li").Select(li => li.TextContent));
+    }
+
+    // the sign-up page's Launch button starts the first tutorial: it asks about the files like every other Play, and nothing starts before the answer
+    [Fact]
+    public void TheSignUpLaunchButtonAsksBeforeItStartsTheTutorial()
+    {
+        Services.AddSingleton<ILauncherBridge>(new MockLauncherBridge(log, "mods:play"));
+        var modal = Services.GetRequiredService<ModalService>();
+        var signup = Render<Ui.Pages.Signup.Page4>();
+        signup.WaitForAssertion(() => Assert.False(signup.Find(".su-btn.large").HasAttribute("disabled")));
+
+        signup.Find(".su-btn.large").Click();
+
+        signup.WaitForAssertion(() => Assert.Equal(typeof(ModsAtPlayDialog), modal.Type));
+        Assert.DoesNotContain(log.Seen, l => l.StartsWith("start game"));
+        modal.Close(); // Escape: the player backs out
+        signup.WaitForAssertion(() => Assert.False(signup.Find(".su-btn.large").HasAttribute("disabled")));
+        Assert.DoesNotContain(log.Seen, l => l.StartsWith("start game"));
     }
 }

@@ -562,6 +562,20 @@ public class LauncherBridgeTests
         Assert.Equal(2, saves());
     }
 
+    // #1342: a dialog closed without an answer (Escape, a click beside it, the help link) is logged and named in the report line too; nothing moved
+    [Fact]
+    public void ADialogClosedWithoutAnAnswerIsLoggedAndForTheReport()
+    {
+        using var s = new Start();
+        var (b, prefs, folder, log, _) = Playing(s, ["d3d9.dll"]);
+        Assert.NotNull(b.ModsAtPlay());
+        b.ModsClosed();
+        Assert.Contains("the player closed the dialog, the game did not start", Assert.Single(log.Seen, l => l.Contains("Play with extra files")));
+        Assert.EndsWith(": closed the dialog, the game did not start: d3d9.dll", prefs.ModsAnswer);
+        Assert.Null(prefs.ModsIgnored);
+        Assert.True(File.Exists(Path.Combine(folder, "d3d9.dll")));
+    }
+
     // #1342: "Don't ask again for these files" holds for the same names and sizes only; Ask again (Game settings) undoes it
     [Fact]
     public void DontAskAgainHoldsForTheSameFilesOnly()

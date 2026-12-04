@@ -46,6 +46,8 @@ public interface ILauncherBridge
     ModFiles? ModsAtPlay() => null;
     /// <summary>The player's answer to the "Extra files" dialog: <paramref name="moved"/> (they were moved, then the game starts) or started anyway, then <paramref name="dontAsk"/> for these files. Logged in launcher.log and named in the problem report.</summary>
     void ModsAnswered(bool moved, bool dontAsk) { }
+    /// <summary>The player closed the "Extra files" dialog (Escape, a click beside it, its help link) without an answer: nothing was started or moved. Logged and named in the problem report like an answer.</summary>
+    void ModsClosed() { }
     /// <summary>The names of the files the player chose "Don't ask again" for; null when none (Game settings offers <see cref="AskModsAgain"/>).</summary>
     IReadOnlyList<string>? IgnoredMods => null;
     /// <summary>Forgets <see cref="IgnoredMods"/>: the next Play with these files asks again.</summary>

@@ -160,6 +160,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         log.LogInformation("extra files at play: {Answer}", moved ? "moved" : dontAsk ? "start anyway, don't ask again" : "start anyway");
         if (!moved && dontAsk) ignored = AtPlay;
     }
+    public void ModsClosed() => log.LogInformation("extra files at play: closed");
     public IReadOnlyList<string>? IgnoredMods => ignored;
     public void AskModsAgain() => ignored = null;
     public FileMove MoveModFiles()
