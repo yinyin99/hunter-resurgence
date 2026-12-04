@@ -46,7 +46,8 @@ public sealed class ModsAtPlayTests : UiContext
     {
         var (gate, dialog, modal) = Play("mods:play");
         Assert.False(gate.IsCompleted); // nothing starts before the answer
-        Assert.Equal("These files are not part of the game: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi.", dialog!.Find(".message").TextContent);
+        Assert.Equal("These files are not part of the game:", dialog!.Find(".message").TextContent);
+        Assert.Equal(["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"], dialog.FindAll(".files li").Select(li => li.TextContent));
         Assert.Equal(["mods-move", "mods-anyway"], dialog.FindAll(".actions .btn").Select(b => b.Id));
         Assert.Equal("mods-move", dialog.Find(".btn-primary").Id);
 
@@ -128,6 +129,6 @@ public sealed class ModsAtPlayTests : UiContext
     public void D3d9DllAloneIsAskedAboutToo()
     {
         var (_, dialog, _) = Play("mods:playone");
-        Assert.Equal("These files are not part of the game: d3d9.dll.", dialog!.Find(".message").TextContent);
+        Assert.Equal(["d3d9.dll"], dialog!.FindAll(".files li").Select(li => li.TextContent));
     }
 }

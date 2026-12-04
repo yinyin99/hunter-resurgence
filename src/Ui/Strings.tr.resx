@@ -1708,7 +1708,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Taşınan dosyaları geri koy</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} geri konsun mu?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Oyun klasöründe fazladan dosyalar</value></data>
-  <data name="Mods.PlayFiles" xml:space="preserve"><value>Bu dosyalar oyunun parçası değil: {0}.</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Bu dosyalar oyunun parçası değil:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Bunun gibi dosyalar oyunun sayfalarının “Error!” ile başarısız olmasına yol açabilir.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Bu dosyalar hakkında daha fazla bilgi</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Yine de başlat</value></data>

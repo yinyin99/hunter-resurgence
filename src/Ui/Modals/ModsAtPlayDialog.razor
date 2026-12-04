@@ -9,7 +9,8 @@
         <h2 id="mods-title">@L["Mods.PlayTitle"]</h2>
     </header>
     <section>
-        <p class="message">@L["Mods.PlayFiles", Mods.Named]</p>
+        <p class="message">@L["Mods.PlayFiles"]</p>
+        <ul class="files">@foreach (var name in Mods.Extra) { <li>@name</li> }</ul>
         <p class="how">@L["Mods.PlayWhy"]</p>
         <a href="/help#mod-files" id="mods-help" @onclick="Help" @onclick:preventDefault>@L["Mods.PlayHelp"]</a>
         @if (error is not null) { <p class="how" id="mods-error" role="alert">@error</p> }

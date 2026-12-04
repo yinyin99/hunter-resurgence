@@ -1708,7 +1708,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Lägg tillbaka flyttade filer</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Lägga tillbaka {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra filer i spelets mapp</value></data>
-  <data name="Mods.PlayFiles" xml:space="preserve"><value>De här filerna hör inte till spelet: {0}.</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>De här filerna hör inte till spelet:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Filer som dessa kan få spelets sidor att misslyckas med ”Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mer om de här filerna</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Starta ändå</value></data>

@@ -1708,7 +1708,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Verplaatste bestanden terugzetten</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} terugzetten?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra bestanden in de map van het spel</value></data>
-  <data name="Mods.PlayFiles" xml:space="preserve"><value>Deze bestanden horen niet bij het spel: {0}.</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Deze bestanden horen niet bij het spel:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Zulke bestanden kunnen ervoor zorgen dat de pagina's van het spel mislukken met “Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Meer over deze bestanden</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Toch starten</value></data>

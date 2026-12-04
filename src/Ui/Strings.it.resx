@@ -1708,7 +1708,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Rimetti i file spostati</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Rimettere {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>File aggiuntivi nella cartella del gioco</value></data>
-  <data name="Mods.PlayFiles" xml:space="preserve"><value>Questi file non fanno parte del gioco: {0}.</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Questi file non fanno parte del gioco:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>File come questi possono far fallire le pagine del gioco con “Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Altro su questi file</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Avvia comunque</value></data>

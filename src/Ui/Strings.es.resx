@@ -1708,7 +1708,7 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Devolver archivos movidos</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>¿Devolver {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Archivos adicionales en la carpeta del juego</value></data>
-  <data name="Mods.PlayFiles" xml:space="preserve"><value>Estos archivos no forman parte del juego: {0}.</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Estos archivos no forman parte del juego:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Archivos como estos pueden hacer que las páginas del juego fallen con “Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Más información sobre estos archivos</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Iniciar de todos modos</value></data>
