@@ -113,15 +113,22 @@ public class ServerSessionServiceTests
         Assert.Equal(["the server refused it (401)"], why);
     }
 
-    [Fact]
-    public async Task DeletingTheAccountDropsTheSessionAndSaysSo()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // another account signed in while the deletion was in flight: its session stays
+    public async Task DeletingTheAccountDropsTheSessionItSentAndSaysSo(bool signedInMeanwhile)
     {
         var cookie = new ServerCookie { Value = "abc" };
         var why = new List<string>();
         cookie.Dropped += why.Add;
-        var restore = new ServerRestoreService(new HttpClient(new Fake(_ => new HttpResponseMessage(HttpStatusCode.OK))) { BaseAddress = new Uri("http://server.test:8080") }, cookie, NullLogger<ServerRestoreService>.Instance);
+        var restore = new ServerRestoreService(new HttpClient(new Fake(_ =>
+        {
+            if (signedInMeanwhile) cookie.Value = "def";
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }))
+        { BaseAddress = new Uri("http://server.test:8080") }, cookie, NullLogger<ServerRestoreService>.Instance);
         Assert.True(await restore.DeleteAsync());
-        Assert.Null(cookie.Value);
-        Assert.Equal(["the account was deleted"], why);
+        Assert.Equal(signedInMeanwhile ? "def" : null, cookie.Value);
+        Assert.Equal(signedInMeanwhile ? [] : ["the account was deleted"], why);
     }
 }

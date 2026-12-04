@@ -14,18 +14,18 @@ public sealed class ServerCookie
     public string? Host { get; set; }
 
     /// <summary>The server refused the session <paramref name="sent"/> (401: expired or revoked): it is dropped from this holder (the website's circuit, the launcher's run; the launcher's
-    /// <c>session.dat</c> keeps it until the next sign-in or sign-out), so the services stop asking, and <see cref="Dropped"/> says so once. A newer session, signed in while the request
-    /// was in flight, stays: <paramref name="sent"/> is the very instance the request carried (<see cref="Request(HttpMethod, string, string?)"/>), compared by reference.</summary>
+    /// <c>session.dat</c> keeps it until the next sign-in or sign-out), so the services stop asking; see <see cref="Drop"/>.</summary>
     public void Refused(HttpResponseMessage response, string? sent)
     {
-        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && sent is not null && ReferenceEquals(Interlocked.CompareExchange(ref session, null, sent), sent))
-            Dropped?.Invoke("the server refused it (401)");
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) Drop(sent, "the server refused it (401)");
     }
 
-    /// <summary>The session ended on the player's side (the account was deleted): it is dropped from this holder, and <see cref="Dropped"/> says so with <paramref name="why"/>.</summary>
-    public void Drop(string why)
+    /// <summary>The session <paramref name="sent"/> ended (refused, or the account deleted): it is dropped from this holder and <see cref="Dropped"/> says so once with
+    /// <paramref name="why"/>. A newer session, signed in while the request was in flight, stays: <paramref name="sent"/> is the very instance the request carried
+    /// (<see cref="Request(HttpMethod, string, string?)"/>), compared by reference.</summary>
+    public void Drop(string? sent, string why)
     {
-        if (Interlocked.Exchange(ref session, null) is not null) Dropped?.Invoke(why);
+        if (sent is not null && ReferenceEquals(Interlocked.CompareExchange(ref session, null, sent), sent)) Dropped?.Invoke(why);
     }
 
     /// <summary><see cref="Refused"/> or <see cref="Drop"/> dropped the session, with why (the launcher logs it; never the value).</summary>
