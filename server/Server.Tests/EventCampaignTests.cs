@@ -160,7 +160,7 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
-    public void TestAMissionsRewardsAreStructuredAndEveryNumberIsAnInteger()
+    public void TestAMissionsRewardsAreStructuredGroupedAndEveryNumberIsAnInteger()
     {
         // the reward texts of the original's mission 1201 (repeated entries and all), the last one being its trophy
         state = New(rewards: """
@@ -170,17 +170,15 @@ public class EventCampaignTests : StateTestBase
         Hogs(A, 6);
         var panel = state.EventPanel(A, null, "https://site.test")!;
         Eq("""
-            [{"kind": "gm", "amount": 15000, "item_id": null, "name": "15000 gm$", "slot": null},
-             {"kind": "item", "amount": null, "item_id": 9001, "name": "Unlimited Ammo Subscription", "slot": "item-9001"},
-             {"kind": "item", "amount": null, "item_id": 9002, "name": "First Aid Kit", "slot": "item-9002"},
-             {"kind": "em", "amount": 450, "item_id": null, "name": "450 em$", "slot": null},
-             {"kind": "item", "amount": null, "item_id": 9003, "name": "Camping Supplies", "slot": "item-9003"},
-             {"kind": "item", "amount": null, "item_id": 9004, "name": "Scent Eliminator Mini", "slot": "item-9004"},
-             {"kind": "item", "amount": null, "item_id": 9005, "name": "Wind Indicator", "slot": "item-9005"},
-             {"kind": "item", "amount": null, "item_id": 9006, "name": "Face Paint", "slot": "item-9006"},
-             {"kind": "item", "amount": null, "item_id": 9003, "name": "Camping Supplies", "slot": "item-9003"},
-             {"kind": "item", "amount": null, "item_id": 9006, "name": "Face Paint", "slot": "item-9006"},
-             {"kind": "trophy", "amount": null, "item_id": null, "name": "Halloween 2026 Mission", "slot": "trophy-season-mission"}]
+            [{"kind": "gm", "amount": 15000, "item_id": null, "name": "15000 gm$", "slot": null, "count": 1},
+             {"kind": "em", "amount": 450, "item_id": null, "name": "450 em$", "slot": null, "count": 1},
+             {"kind": "item", "amount": null, "item_id": 9001, "name": "Unlimited Ammo Subscription", "slot": "item-9001", "count": 1},
+             {"kind": "item", "amount": null, "item_id": 9002, "name": "First Aid Kit", "slot": "item-9002", "count": 1},
+             {"kind": "item", "amount": null, "item_id": 9003, "name": "2× Camping Supplies", "slot": "item-9003", "count": 2},
+             {"kind": "item", "amount": null, "item_id": 9004, "name": "Scent Eliminator Mini", "slot": "item-9004", "count": 1},
+             {"kind": "item", "amount": null, "item_id": 9005, "name": "Wind Indicator", "slot": "item-9005", "count": 1},
+             {"kind": "item", "amount": null, "item_id": 9006, "name": "2× Face Paint", "slot": "item-9006", "count": 2},
+             {"kind": "trophy", "amount": null, "item_id": null, "name": "Halloween 2026 Mission", "slot": "trophy-season-mission", "count": 1}]
             """, panel["missions"]![0]!["rewards"]);
         Eq("""["event-season-banner", "event-season-background"]""", T(panel["banner"], panel["background"]));
         Assert.DoesNotMatch(new Regex(@"\d\.0\b"), Py.Dumps(panel));
