@@ -10,8 +10,12 @@ ul { margin: 0 0 14px; padding-left: 20px; font-size: 14px; color: var(--text-2)
 .kill { margin: 0 0 14px; padding: 6px 10px 10px; border-radius: var(--radius-md); background: var(--tint-1, transparent); }
 .kill header { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 16px; line-height: 24px; color: #fff; }
 .kill header a { color: var(--primary); }
-.kill dl { margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
-.kill dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
-.kill dt { flex: 0 0 11em; color: var(--text-3); }
-.kill dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.kill .body, .antler { display: flex; gap: 12px; align-items: flex-start; }
+.pic { flex: 0 0 128px; }
+.pic ::deep .asset-slot { display: block; }
+.antler { margin: 0 0 14px; }
+.kill dl, .antler dl { flex: 1; min-width: 0; margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
+.kill dl > div, .antler dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.kill dt, .antler dt { flex: 0 0 11em; color: var(--text-3); }
+.kill dd, .antler dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .tip { margin-inline-start: 6px; color: var(--text-4); }

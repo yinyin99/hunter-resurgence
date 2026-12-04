@@ -285,8 +285,8 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
             ? new(h.Id, h.Reserve, h.Lodge, Utc(h.Start), h.End is { } end ? Utc(end) : null, h.Weapons ?? [], h.Animals ?? [],
                 [.. (h.Collectables ?? []).Select(p => new Pickup(p.Name, p.Score, Utc(p.Ts)))],
                 [.. (h.Achievements ?? []).Select(a => new Achievement(a.Title, a.Description, DateOnly.FromDateTime(Utc(h.End ?? h.Start))))],
-                h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), h.Antlers ?? [],
-                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed))])
+                h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), [.. (h.Antlers ?? []).Select(a => new ShedAntler(a.Species, a.Double, a.Score, a.Define, a.Ts > 0 ? Utc(a.Ts) : null))],
+                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed, k.Define, k.Gender, k.Texture, k.ScoreType))])
             : null;
     /// <summary><c>GET /hunters/&lt;handle&gt;/hunts?page=n</c>: one page of 40. A failed answer is an empty page.</summary>
     public async Task<Page<HistoryRow>> HistoryAsync(string handle, int page) =>

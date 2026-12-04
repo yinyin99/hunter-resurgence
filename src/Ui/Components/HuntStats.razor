@@ -31,10 +31,18 @@ else { <ul>@foreach (var a in Hunt.Achievements) { <li><b>@a.Title</b> - @a.Desc
 @if (Hunt.Antlers.Count == 0) { <p>@L["Stat.NoAntlersExp"]</p> }
 else
 {
-    <table class="tbl tbl-c">
-        <thead><tr><th>@L["Stat.Species"]</th><th>@L["Wal.Type"]</th><th>@L["Stat.Score"]</th></tr></thead>
-        <tbody>@foreach (var a in Hunt.Antlers) { <tr><td>@L.Term(a.Species)</td><td>@L[a.Double ? "Board.Double" : "Board.Single"]</td><td>@Fmt.Score(a.Score)</td></tr> }</tbody>
-    </table>
+    @foreach (var a in Hunt.Antlers.OrderBy(a => a.When))
+    {
+        <section class="antler">
+            @if (a.Define != "") { <div class="pic"><AssetSlot Name="@($"animal-{a.Define}-male-common")" Width="128" Height="128" /></div> }
+            <dl>
+                <div><dt>@L["Stat.Species"]</dt><dd>@L.Term(a.Species)</dd></div>
+                <div><dt>@L["Wal.Type"]</dt><dd>@L[a.Double ? "Board.Double" : "Board.Single"]</dd></div>
+                <div><dt>@L["Stat.Score"]</dt><dd>@Fmt.Score(a.Score)</dd></div>
+                @if (a.When is { } when) { <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@when.ToString("yyyy-MM-dd HH:mm")</dd></div> }
+            </dl>
+        </section>
+    }
 }
 <h4>@L["Stat.Kills"]</h4>
 @if (Hunt.Kills.Count == 0) { <p>@L["Stat.NoKillsExp"]</p> }
@@ -44,17 +52,27 @@ else
     {
         <section class="kill">
             <header>
-                <span class="species">@L.Term(k.Species)</span>
-                <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@Fmt.Score(k.Score)</a> } else { @Fmt.Score(k.Score) }</span>
+                <span class="species">@L.Term(k.Species)@if (k.Texture != "common") { <text> (@L.Texture(k.Texture))</text> } (@(k.Gender == "male" ? "M" : "F"))</span>
+                @{ var score = (Fmt.Score(k.Score) + " " + k.ScoreType).TrimEnd(); }
+                <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@score</a> } else { @score }</span>
             </header>
-            <dl>
-                <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(k.HarvestValue)</dd></div>
-                <div><dt>@L["Stat.Weight"]</dt><dd>@Fmt.Weight(k.WeightKg, Imperial)</dd></div>
-                <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@k.When.ToString("yyyy-MM-dd HH:mm")</dd></div>
-                <div><dt>@L["Stat.ShotsHit"]</dt><dd>@k.Shots</dd></div>
-                <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
-                <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
-            </dl>
+            <div class="body">
+                @if (k.Define != "")
+                {
+                    <div class="pic">
+                        @if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id"><AssetSlot Name="@($"animal-{k.Define}-{k.Gender}-{k.Texture}")" Width="128" Height="128" /></a> }
+                        else { <AssetSlot Name="@($"animal-{k.Define}-{k.Gender}-{k.Texture}")" Width="128" Height="128" /> }
+                    </div>
+                }
+                <dl>
+                    <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(k.HarvestValue)</dd></div>
+                    <div><dt>@L["Stat.Weight"]</dt><dd>@Fmt.Weight(k.WeightKg, Imperial)</dd></div>
+                    <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@k.When.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                    <div><dt>@L["Stat.ShotsHit"]</dt><dd>@k.Shots</dd></div>
+                    <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
+                    <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
+                </dl>
+            </div>
             @if (k.Taxidermy is { } t) { <TaxidermyButton Kill="k" Offer="t" /> }
         </section>
     }

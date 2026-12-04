@@ -91,6 +91,9 @@ public static class Fmt
     /// <summary>A hunt's start as the original lists it: the lodge's name, "Tent" for a hunt that started without one (the server sends ""), "Unknown" for a place the server's catalogue does not list (it sends "#id").</summary>
     public static string Lodge(this IStringLocalizer l, string lodge) => lodge == "" ? l["Stat.LodgeTent"] : lodge[0] == '#' ? l["Stat.LodgeUnknown"] : lodge;
 
+    /// <summary>The name of an animal's coat in the player's language (Albino, Melanistic); the name itself when the language has none.</summary>
+    public static string Texture(this IStringLocalizer l, string name) => l["Tex." + name] is { ResourceNotFound: false } s ? s.Value : name;
+
     /// <summary>124.53m (408.56ft); imperial, as the game shows it when the player chose it: 136.19yd (124.53m).</summary>
     public static string Metres(double m, bool imperial = false) => Distance(m, "0.00", imperial);
 

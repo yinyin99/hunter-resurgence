@@ -173,17 +173,20 @@ public sealed record ServerHuntRow(long Id, long Start, long Seconds, string Res
 /// <summary>One hunt of <see cref="ServerSessionApi.HuntsSuffix"/>: <c>Start</c> and <c>End</c> are Unix seconds (<c>End</c> null while it is open); the weapons and species rows are the statistics tab's;
 /// the achievements have no <c>Date</c>: they were earned when the hunt ended.</summary>
 public sealed record ServerHunt(long Id, string Reserve, string Lodge, long Start, long? End, WeaponStat[] Weapons, SpeciesStat[] Animals, double DistanceKm, long Seconds, ServerKill[] Kills,
-    ServerPickup[]? Collectables = null, ShedAntler[]? Antlers = null, ServerAchievement[]? Achievements = null);
+    ServerPickup[]? Collectables = null, ServerAntler[]? Antlers = null, ServerAchievement[]? Achievements = null);
 
 /// <param name="Ts">Unix seconds.</param>
 public sealed record ServerPickup(string Name, double Score, long Ts);
+
+/// <summary>A shed antler of a hunt; <c>Define</c> names its picture, <c>Ts</c> is Unix seconds (0: not known; an older server sends neither).</summary>
+public sealed record ServerAntler(string Species, bool Double, double Score, string Define = "", long Ts = 0);
 
 /// <param name="When">The harvest time, Unix seconds.</param>
 /// <param name="Sheet">Whether the kill has a score sheet to open.</param>
 /// <param name="Taxidermy">Only on the signed-in player's own harvests that can be taxidermized or already were.</param>
 /// <param name="Shots">The number of hits; <c>WeaponsUsed</c> the distinct weapons of the hits (an older server sends neither).</param>
 public sealed record ServerKill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, long When, bool Sheet, ServerTaxidermy? Taxidermy = null,
-    double HarvestValue = 0, int Shots = 0, string[]? WeaponsUsed = null);
+    double HarvestValue = 0, int Shots = 0, string[]? WeaponsUsed = null, string Define = "", string Gender = "male", string Texture = "common", string ScoreType = "");
 
 /// <summary>The taxidermy of a harvest of <see cref="ServerKill"/>: <c>End</c> is the harvest plus 72 hours (ISO, UTC), <c>Done</c> is taxidermy or skull once bought.</summary>
 public sealed record ServerTaxidermy(DateTime End, int Ems, int Gms, bool Skull, string? Done);

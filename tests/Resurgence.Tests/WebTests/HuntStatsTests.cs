@@ -42,6 +42,37 @@ public sealed class HuntStatsTests : UiContext
         Assert.Empty(block.QuerySelectorAll("header a"));
     }
 
+    [Fact]
+    public void AKillShowsItsAnimalPictureWhichLinksToTheSheetAndNamesItsCoatAndGenderInTheHead()
+    {
+        var kill = new Kill(5, "Mule Deer (Typical)", "Rifle A", "Ammo Type 1", 120, 100.5, 86, Start.AddMinutes(20), Define: "mule_deer", Gender: "female", Texture: "albino", ScoreType: "T");
+        var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
+        Assert.Equal("Mule Deer (Typical) (Albino) (F)", block.QuerySelector("header .species")!.TextContent);
+        Assert.Equal("100.5000 T", block.QuerySelector("header .score")!.TextContent);
+        Assert.Equal("animal-mule_deer-female-albino", block.QuerySelector(".pic .asset-slot")!.GetAttribute("aria-label"));
+        Assert.Equal("/profile/h/score/5", block.QuerySelector(".pic a")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void AKillOfTheUsualCoatNamesNoCoatAndAKillWithoutADefineHasNoPicture()
+    {
+        var common = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer");
+        var unknown = new Kill(6, "#999", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Sheet: false);
+        var blocks = Show(Hunt(kills: [common, unknown])).FindAll("section.kill");
+        Assert.Equal("Mule Deer (M)", blocks[0].QuerySelector("header .species")!.TextContent);
+        Assert.Empty(blocks[1].QuerySelectorAll(".pic"));
+    }
+
+    [Fact]
+    public void AShedAntlerIsAPictureWithItsSpeciesTypeScoreAndTimeOldestFirst()
+    {
+        var later = new ShedAntler("Mule Deer", true, 40.5, "mule_deer", Start.AddMinutes(25));
+        var earlier = new ShedAntler("Fallow Deer", false, 33.25, "fallow_deer", Start.AddMinutes(5));
+        var blocks = Show(Hunt() with { Antlers = [later, earlier] }).FindAll("section.antler");
+        Assert.Equal(["animal-fallow_deer-male-common", "animal-mule_deer-male-common"], blocks.Select(b => b.QuerySelector(".pic .asset-slot")!.GetAttribute("aria-label")));
+        Assert.Equal(["Fallow Deer", "Single Antler", "33.2500", "2026-10-22 11:21"], blocks[0].QuerySelectorAll("dd").Select(e => e.TextContent));
+    }
+
     [Theory]
     [InlineData("Lodge B", "Reserve A - Lodge B")]
     [InlineData("", "Reserve A - Tent")]

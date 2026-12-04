@@ -1037,6 +1037,76 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Таксидермия</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Назад</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Дальше</value></data>
+  <data name="Tex.abraxis" xml:space="preserve"><value>Абраксис</value></data>
+  <data name="Tex.albino" xml:space="preserve"><value>Альбинос</value></data>
+  <data name="Tex.all_cream" xml:space="preserve"><value>Кубический сливочный</value></data>
+  <data name="Tex.amber_leucistic" xml:space="preserve"><value>Янтарный люцистик</value></data>
+  <data name="Tex.anukite" xml:space="preserve"><value>Ануките</value></data>
+  <data name="Tex.axis_dark" xml:space="preserve"><value>Тёмный</value></data>
+  <data name="Tex.axis_orange" xml:space="preserve"><value>Оранжевый</value></data>
+  <data name="Tex.badly_stirred" xml:space="preserve"><value>Кубический капучино</value></data>
+  <data name="Tex.bald_leucistic" xml:space="preserve"><value>Белый люцистик</value></data>
+  <data name="Tex.black" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Tex.black_belted" xml:space="preserve"><value>Опоясанный</value></data>
+  <data name="Tex.black_hybrid" xml:space="preserve"><value>Чёрный Гибрид</value></data>
+  <data name="Tex.black_shuck" xml:space="preserve"><value>Черная короста</value></data>
+  <data name="Tex.black_tan" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Tex.blonde" xml:space="preserve"><value>Светлый</value></data>
+  <data name="Tex.blue" xml:space="preserve"><value>Синий</value></data>
+  <data name="Tex.brown_hybrid" xml:space="preserve"><value>Коричневый Гибрид</value></data>
+  <data name="Tex.brown_leucistic" xml:space="preserve"><value>Коричневый люцистик</value></data>
+  <data name="Tex.caerbannog" xml:space="preserve"><value>Кербанног</value></data>
+  <data name="Tex.camo" xml:space="preserve"><value>Камуфляжный</value></data>
+  <data name="Tex.candy" xml:space="preserve"><value>Конфетка</value></data>
+  <data name="Tex.chocolate" xml:space="preserve"><value>Шоколадный</value></data>
+  <data name="Tex.cinnamon" xml:space="preserve"><value>Коричный</value></data>
+  <data name="Tex.common" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Tex.cross" xml:space="preserve"><value>Чёрно-бурая</value></data>
+  <data name="Tex.cyborg" xml:space="preserve"><value>Верминатор</value></data>
+  <data name="Tex.dark" xml:space="preserve"><value>Тёмный</value></data>
+  <data name="Tex.dark_banteng" xml:space="preserve"><value>Тёмный</value></data>
+  <data name="Tex.dark_red" xml:space="preserve"><value>Тёмно-красный</value></data>
+  <data name="Tex.dilute" xml:space="preserve"><value>Бледный</value></data>
+  <data name="Tex.dryad" xml:space="preserve"><value>Дриада</value></data>
+  <data name="Tex.eikthyrnir" xml:space="preserve"><value>Эйктюрнир</value></data>
+  <data name="Tex.fallow_chocolate" xml:space="preserve"><value>Шоколадный</value></data>
+  <data name="Tex.feral_goat_piebald_black" xml:space="preserve"><value>Пегий с чёрным</value></data>
+  <data name="Tex.gangsta" xml:space="preserve"><value>Чоткий</value></data>
+  <data name="Tex.ghost" xml:space="preserve"><value>Мифический</value></data>
+  <data name="Tex.ghostaroo" xml:space="preserve"><value>Зомбуру</value></data>
+  <data name="Tex.glacier" xml:space="preserve"><value>Ледяной</value></data>
+  <data name="Tex.gold" xml:space="preserve"><value>Золото</value></data>
+  <data name="Tex.golden" xml:space="preserve"><value>Золотой</value></data>
+  <data name="Tex.grey" xml:space="preserve"><value>Серый</value></data>
+  <data name="Tex.gyuki" xml:space="preserve"><value>Демон</value></data>
+  <data name="Tex.hiiden_hirvi" xml:space="preserve"><value>Хийси</value></data>
+  <data name="Tex.izuna" xml:space="preserve"><value>Кицунэ</value></data>
+  <data name="Tex.jiibayaabooz" xml:space="preserve"><value>Джийбаяабуз</value></data>
+  <data name="Tex.leucistic" xml:space="preserve"><value>Люцистик</value></data>
+  <data name="Tex.light" xml:space="preserve"><value>Светлый</value></data>
+  <data name="Tex.light_grey_leucistic" xml:space="preserve"><value>Светло-серый люцистик</value></data>
+  <data name="Tex.mahaha" xml:space="preserve"><value>Махаха</value></data>
+  <data name="Tex.mallard_hybrid" xml:space="preserve"><value>Гибрид кряквы</value></data>
+  <data name="Tex.melanistic" xml:space="preserve"><value>Меланист</value></data>
+  <data name="Tex.monster" xml:space="preserve"><value>Монстера</value></data>
+  <data name="Tex.mummy_hybrid" xml:space="preserve"><value>Мумиё</value></data>
+  <data name="Tex.nanuq" xml:space="preserve"><value>Нанук</value></data>
+  <data name="Tex.no_cream" xml:space="preserve"><value>Кубический кофейный</value></data>
+  <data name="Tex.normal" xml:space="preserve"><value>Кубический типичный</value></data>
+  <data name="Tex.not_used" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Tex.orange_shuck" xml:space="preserve"><value>Рыжая короста</value></data>
+  <data name="Tex.pale" xml:space="preserve"><value>Белесый</value></data>
+  <data name="Tex.piebald" xml:space="preserve"><value>Пегий</value></data>
+  <data name="Tex.pumpkin" xml:space="preserve"><value>Тыква</value></data>
+  <data name="Tex.red" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Tex.reptile" xml:space="preserve"><value>Чешуйчатый</value></data>
+  <data name="Tex.russet" xml:space="preserve"><value>Буряк</value></data>
+  <data name="Tex.sabbatic" xml:space="preserve"><value>Шабашник</value></data>
+  <data name="Tex.silver_tipped" xml:space="preserve"><value>Серебряные кончики</value></data>
+  <data name="Tex.skinless" xml:space="preserve"><value>Освежёванный</value></data>
+  <data name="Tex.tulikettu" xml:space="preserve"><value>Огнелис</value></data>
+  <data name="Tex.wendigo" xml:space="preserve"><value>Вендиго</value></data>
+  <data name="Tex.whiro" xml:space="preserve"><value>Инферхряк</value></data>
   <data name="Stat.LodgeTent" xml:space="preserve"><value>Палатка</value></data>
   <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Неизвестно</value></data>
   <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Ничего ценного найдено не было.</value></data>
