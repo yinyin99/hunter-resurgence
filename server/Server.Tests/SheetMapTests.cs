@@ -32,13 +32,13 @@ public class SheetMapTests : StateTestBase
             """, "player_x": -9000, "player_z": 5000, "x": -7000, "z": 7000""",     // 25/25 to 75/75
             """, "player_x": -11000, "player_z": 5000, "x": -8000, "z": 6000""",    // the shooter is off the picture
             """, "x": -8000, "z": 6000""",                                           // no place of the shooter
-            """, "player_x": -6000, "player_z": 8000, "x": -6000, "z": 4000""");     // the picture's corners: 100/100 to 100/0
+            """, "player_x": -6000, "player_z": 8000, "x": -6000, "z": 4000""");     // the picture's corners: 100/100 to 100/0, the fifth hit keeps its number
         var sheet = state.PublicSheet(ME, id)!;
         Eq("""[2, 5]""", T(sheet["reserve"], sheet["shots"]));  // every hit counts as a shot, three of them can be drawn
         Eq("""
-           [{"x": 25, "y": 25, "animalX": 50, "animalY": 50},
-            {"x": 25, "y": 25, "animalX": 75, "animalY": 75},
-            {"x": 100, "y": 100, "animalX": 100, "animalY": 0}]
+           [{"n": 1, "x": 25, "y": 25, "animalX": 50, "animalY": 50},
+            {"n": 2, "x": 25, "y": 25, "animalX": 75, "animalY": 75},
+            {"n": 5, "x": 100, "y": 100, "animalX": 100, "animalY": 0}]
            """, sheet["hits"]);
         Assert.DoesNotContain("-9000", sheet.ToJsonString());  // no world coordinate leaves the server
     }

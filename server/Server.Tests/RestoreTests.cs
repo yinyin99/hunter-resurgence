@@ -619,7 +619,7 @@ public class RestoreTests : StateTestBase
                           facts: Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve", "map": [-10000, 4000, -6000, 8000]}]}"""));
         Restorer.Import(state, Zip(TestZip.Own().Pictures()), null, tmp);
         var sheet = state.PublicSheet(1001, 777)!;
-        Eq("""[2, [{"x": 25, "y": 25, "animalX": 50, "animalY": 50}]]""", T(sheet["reserve"], sheet["hits"]));
+        Eq("""[2, [{"n": 1, "x": 25, "y": 25, "animalX": 50, "animalY": 50}]]""", T(sheet["reserve"], sheet["hits"]));
     }
 
     [Fact]

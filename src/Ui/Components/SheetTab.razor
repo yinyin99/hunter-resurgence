@@ -89,10 +89,10 @@
                     <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                         @foreach (var h in sheet.Hits) { <line x1="@MapPlaceholder.Pc(h.X)" y1="@MapPlaceholder.Pc(h.Y)" x2="@MapPlaceholder.Pc(h.AnimalX)" y2="@MapPlaceholder.Pc(h.AnimalY)" vector-effect="non-scaling-stroke" /> }
                     </svg>
-                    @foreach (var (h, i) in sheet.Hits.Select((h, i) => (h, i)))
+                    @foreach (var h in sheet.Hits)
                     {
-                        <span class="dot animal" style="left:@MapPlaceholder.Pc(h.AnimalX)%;top:@MapPlaceholder.Pc(h.AnimalY)%" role="img" aria-label="Animal at shot @(i + 1)"></span>
-                        <span class="dot hunter" style="left:@MapPlaceholder.Pc(h.X)%;top:@MapPlaceholder.Pc(h.Y)%" role="img" aria-label="Hunter at shot @(i + 1)">@(i + 1)</span>
+                        <span class="dot animal" style="left:@MapPlaceholder.Pc(h.AnimalX)%;top:@MapPlaceholder.Pc(h.AnimalY)%" role="img" aria-label="Animal at shot @h.N"></span>
+                        <span class="dot hunter" style="left:@MapPlaceholder.Pc(h.X)%;top:@MapPlaceholder.Pc(h.Y)%" role="img" aria-label="Hunter at shot @h.N">@h.N</span>
                     }
                 </MapPlaceholder>
             </div>

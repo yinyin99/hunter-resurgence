@@ -150,7 +150,7 @@ public sealed partial class State
     /// the score page prints (species, the last hit's weapon, scope, ammo, distance in metres, animal state, body part and stance, the platform, weight in kilograms, type, wound time, trophy integrity,
     /// the shot location, the number of shots, the harvest time in Unix seconds, the expedition, the score and the harvest value, and `gender`, "male" or "female"). A restored kill whose backup saved its page has the facts of the saved hunt and no
     /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here. `reserve` is the web's number of the reserve (null without a drawable hit) and `hits`
-    /// each hit's `{x, y, animalX, animalY}`: the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
+    /// each hit's `{n, x, y, animalX, animalY}` (`n` the number of the hit among all the kill's hits): the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
     /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.</summary>
     public JsonObject? PublicSheet(long account, long killId, long viewer = 0, string site = "")
     {
@@ -204,7 +204,7 @@ public sealed partial class State
         return sheet;
     }
 
-    /// <summary>The hits that can be drawn on the map picture of <paramref name="reserve"/>, `{x, y, animalX, animalY}` each: percents of the picture (<see cref="MapBox"/>, <see cref="Percent"/>), world x to the right and z down.
+    /// <summary>The hits that can be drawn on the map picture of <paramref name="reserve"/>, `{n, x, y, animalX, animalY}` each (`n` the hit's number, 1 for the first of the kill's hits): percents of the picture (<see cref="MapBox"/>, <see cref="Percent"/>), world x to the right and z down.
     /// Empty for a reserve with no map (no box in the facts and no start to make one from); a hit with no position of the shooter or the animal, or with either off the picture, is skipped.</summary>
     JsonArray HitsOnMap(long reserve, JsonArray hits)
     {
@@ -213,13 +213,15 @@ public sealed partial class State
         if (facts.Map(reserve) is null && starts.Count == 0)
             return drawn;
         var (left, top, right, bottom) = MapBox(reserve, starts);
-        foreach (var h in hits.OfType<JsonObject>())
+        foreach (var (h, n) in hits.Select((h, i) => (h as JsonObject, i + 1)))
         {
+            if (h is null)
+                continue;
             if (!Py.IsNum(h["player_x"]) || !Py.IsNum(h["player_z"]) || !Py.IsNum(h["animal_x"]) || !Py.IsNum(h["animal_z"]))
                 continue;
             double[] at = [Percent(Py.D(h["player_x"]), left, right), Percent(Py.D(h["player_z"]), top, bottom), Percent(Py.D(h["animal_x"]), left, right), Percent(Py.D(h["animal_z"]), top, bottom)];
             if (at.All(p => p is >= 0 and <= 100))
-                drawn.Add(new JsonObject { ["x"] = at[0], ["y"] = at[1], ["animalX"] = at[2], ["animalY"] = at[3] });
+                drawn.Add(new JsonObject { ["n"] = n, ["x"] = at[0], ["y"] = at[1], ["animalX"] = at[2], ["animalY"] = at[3] });
         }
         return drawn;
     }

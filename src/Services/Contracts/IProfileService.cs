@@ -88,8 +88,8 @@ public sealed record ProfileFriend(string Handle, int HunterScore, string Avatar
 /// <summary>A line of a scoring sheet; the three values sit in the columns of the sheet kind (null stays empty).</summary>
 public sealed record SheetRow(string Label, double? A, double? B, double? C);
 public sealed record SheetFact(string Label, double Value);
-/// <summary>One hit of a kill on the map picture of its reserve: the shooter's place and the animal's, as percent of the picture (never world coordinates).</summary>
-public sealed record SheetHit(double X, double Y, double AnimalX, double AnimalY);
+/// <summary>One hit of a kill on the map picture of its reserve (<see cref="N"/> its number among all the kill's hits): the shooter's place and the animal's, as percent of the picture (never world coordinates).</summary>
+public sealed record SheetHit(int N, double X, double Y, double AnimalX, double AnimalY);
 /// <summary>
 /// The scoring sheet of a kill. <see cref="Kind"/> is "score" (the big-game sheet: Facts, Abnormal points, Rows in right, left and difference columns, Sums) or "antler"
 /// (Rows in left, right and points columns). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
