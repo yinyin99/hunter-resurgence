@@ -30,8 +30,13 @@ public class GooseCallTests
         public bool IsEnabled(LogLevel logLevel) => true;
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            Levels.Add(logLevel);
-            Seen.Add(formatter(state, exception));
+            var line = formatter(state, exception);
+            // the bridge logs from its watch and from the connect read's thread at once: an unlocked List.Add loses a line (the flaky "connect result was not read" assertion)
+            lock (Levels)
+            {
+                Levels.Add(logLevel);
+                Seen.Add(line);
+            }
         }
     }
 
