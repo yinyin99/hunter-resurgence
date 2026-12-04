@@ -198,6 +198,6 @@ public sealed record ServerTaxidermized(string Done, int Ems, int Gms);
 /// <summary>A kill's score sheet of <see cref="ServerSessionApi.ScoreSuffix"/>, <see cref="ScoreSheet"/> on the wire; <c>When</c> is Unix seconds.</summary>
 public sealed record ServerSheet(string Kind, string Species, SheetFact[] Facts, SheetRow[] Rows, ServerAbnormal[] Abnormal, SheetFact[] Sums, string Weapon, bool Scope, string Ammo, double DistanceM,
     string State, string BodyPart, string Stance, string Platform, double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, long When, long ExpeditionId, double Score, double HarvestValue, string? Gender = null, int? Reserve = null, SheetHit[]? Hits = null, string? Photo = null,
-    SheetShot[]? ShotRows = null, SheetSponsor[]? Sponsors = null, bool? Ethical = null, bool? HasScore = null, double? IntegrityExact = null, string? Texture = null);
+    SheetShot[]? ShotRows = null, SheetSponsor[]? Sponsors = null, bool? Ethical = null, bool? HasScore = null, double? IntegrityExact = null, string? Texture = null, ServerAbnormal[]? Crown = null);
 
 public sealed record ServerAbnormal(double Right, double Left);

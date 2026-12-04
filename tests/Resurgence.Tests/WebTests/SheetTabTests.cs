@@ -233,4 +233,71 @@ public sealed class SheetTabTests : UiContext
         var unknown = InFrench(() => Sheet(s => s with { ShotRows = [new(1, "Rifle", "", "Ammo", 60, "Idle", "Body (Heart)", "Prone", "None", "animal_state_idle", ["animal_body_part_new"], [], "pose_prone", "score_none")] }));
         Assert.Equal("Body (Heart)", Row(Assert.Single(unknown.FindAll("table.shot tbody tr")))[7]);
     }
+
+    // the sheets of the elk, the non-typical rack, the moose and the bison (ids 100000061 to 100000064 of the mock)
+    [Fact]
+    public void AnElkSheetHasItsCrownPointsAndTheirTotalI()
+    {
+        var cut = Sheet("score", 100000061);
+        var tables = cut.FindAll("table.abn");
+        Assert.Equal(["Crown Points", "Abnormal Points"], tables.Select(tb => tb.QuerySelector("thead th")!.TextContent));
+        Assert.Equal(["7.8740", "8.2677", "0.0000", "3.5433", "Total I", "19.6850"], tables[0].QuerySelectorAll("tbody td").Select(td => td.TextContent));
+        Assert.DoesNotContain("Subtotals", tables[1].TextContent);  // an elk's abnormal points have no subtotals row, only Total E
+        Assert.Equal(["Total E", "5.9055"], tables[1].QuerySelectorAll("tbody tr.sub td").Select(td => td.TextContent));
+        Assert.Equal("E. Total of Lengths of Abnormal Points", cut.Find("table.rows tbody th").TextContent);
+        Assert.Equal(["Column 1", "Column 2", "Column 3", "Total I", "Subtotal", "Subtract Column 4", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Equal("G-7. Length of Seventh Point, if Present", cut.FindAll("table.rows tbody th")[8].TextContent);
+    }
+
+    [Fact]
+    public void ANonTypicalSheetAddsTheAbnormalPointsAtTheEnd()
+    {
+        var cut = Sheet("score", 100000062);
+        Assert.Single(cut.FindAll("table.abn"));  // no crown points
+        Assert.Equal("Subtotals", cut.Find("table.abn tbody tr.sub td").TextContent);
+        Assert.DoesNotContain("E. Total", cut.Find("table.rows tbody th").TextContent);  // no E row: the abnormal points are added after the subtraction
+        Assert.Equal(["Column 1", "Column 2", "Column 3", "Subtotal", "Subtract Column 4", "Subtotal", "Add line E. Total", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+    }
+
+    [Theory]
+    [InlineData("Mule Deer (Non-Typical)", "Mule Deer (Non-Typical)")]
+    [InlineData("Mule Deer (Typical)", "Mule Deer")]
+    [InlineData("Moose (Typical)", "Moose")]
+    [InlineData("Roosevelt Elk", "Roosevelt Elk")]
+    public void TheDiagramOfANonTypicalRackIsItsOwn(string species, string name) =>
+        Assert.Equal(name, SheetTab.DiagramName(new("score", species, [], [], [], [], "", false, "", 0, "", "", "", "", 0, "", 0, 0, "", 1, DateTime.UnixEpoch, 1, 0, null)));
+
+    [Fact]
+    public void AMooseSheetCountsItsAbnormalPointsAndHasNoSpreadCredit()
+    {
+        var cut = Sheet("score", 100000063);
+        Assert.Equal(["Number of Points", "2", "1", "Total B", "3.0000"], cut.FindAll("table.abn tbody td").Select(td => td.TextContent));
+        Assert.Equal(["A. Greatest Spread", "51.1811"], cut.FindAll("table.facts th, table.facts td").Select(c => c.TextContent));
+        Assert.Equal(["B. Number of Abnormal Points on Both Antlers", "C. Number of Normal Points", "D. Width of Palm", "E. Length of Palm Including Brow Palm", "F. Circumference of Beam at Smallest Place", "Total"],
+            cut.FindAll("table.rows tbody th").Select(th => th.TextContent));
+        Assert.Equal(["Column 1", "Column 2", "Column 3", "Subtotal", "Subtract Column 4", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+    }
+
+    [Fact]
+    public void ABisonSheetHasItsColumnsAndWhereEachCircumferenceWasTaken()
+    {
+        var cut = Sheet("score", 100000064);
+        Assert.Empty(cut.FindAll("table.abn"));
+        Assert.Equal(["", "Column 1", "Column 2", "Column 3", "", "Right Horn", "Left Horn", "Difference"], cut.FindAll("table.rows thead th").Select(th => th.TextContent));
+        Assert.Equal(["A. Greatest Spread (not added to score)", "47.2441", "B. Tip to Tip Spread (not added to score)", "39.3701"], cut.FindAll("table.facts th, table.facts td").Select(c => c.TextContent));
+        var places = cut.FindAll("table.rows .where").Select(w => w.TextContent);
+        Assert.Equal(["Location: 9.0059", "Location: 18.0118", "Location: 27.0177"], places);
+        Assert.Equal(["Column 1", "Column 2", "Subtotal", "Subtract Column 3", "FINAL SCORE"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
+        Assert.Equal("188.5826", cut.FindAll("table.sums tbody td")[^1].TextContent);
+        Assert.Equal(["Colonne 1", "Colonne 2", "Sous-total", "SOUSTRAIRE Colonne 3", "POINTAGE FINAL"], InFrench(() => Sheet("score", 100000064)).FindAll("table.sums tbody th").Select(th => th.TextContent));
+    }
+
+    // a texture the build knows but no gender (an older server's sheet): the translated texture, with no letter
+    [Fact]
+    public void ATextureWithoutAGenderIsTheTranslatedTextureAlone()
+    {
+        var cut = InFrench(() => Sheet(s => s with { Gender = "" }));
+        Assert.Equal("Commun", cut.FindAll("div.info dd")[1].TextContent);
+        Assert.Equal("Common", Sheet(s => s with { Gender = "" }).FindAll("div.info dd")[1].TextContent);
+    }
 }

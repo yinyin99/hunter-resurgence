@@ -194,6 +194,23 @@ public class ServerProfileServiceTests
         Assert.Equal(new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), sheet.When);
     }
 
+    // an elk's crown points and a bison row's place on the horn cross the wire; a server that sends none leaves them null
+    [Fact]
+    public async Task AnElksCrownPointsAndAHornsLocationAreRead()
+    {
+        var sheet = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"score","species":"Roosevelt Elk","facts":[],"rows":[{"label":"D-2. Circumference at First Quarter","key":"score_bison_horn_circumference_two","a":1.0,"b":2.0,"c":1.0,"location":9.0059}],
+             "abnormal":[{"right":1.5,"left":0.0}],"crown":[{"right":7.874,"left":8.2677}],"sums":[],"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None",
+             "weightKg":130.0,"type":"Common (M)","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0}
+            """))).SheetAsync("fox", "score", 5);
+        Assert.Equal([(7.874, 8.2677)], sheet!.Crown);
+        Assert.Equal(9.0059, Assert.Single(sheet.Rows).Location);
+        Assert.Null((await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"score","species":"Deer","facts":[],"rows":[],"abnormal":[],"sums":[],"weapon":"","scope":false,"ammo":"","distanceM":0,"state":"","bodyPart":"","stance":"","platform":"","weightKg":0,"type":"","woundTime":0,"integrity":0,
+             "shotLocation":"","shots":0,"when":1700000500,"expeditionId":0,"score":0,"harvestValue":0}
+            """))).SheetAsync("fox", "score", 5))!.Crown);
+    }
+
     // the keys of the labels, the rows' numbers and the texture cross the wire next to the English texts; a server that sends none leaves them null
     [Fact]
     public async Task TheSheetsLabelKeysAndTextureAreRead()
