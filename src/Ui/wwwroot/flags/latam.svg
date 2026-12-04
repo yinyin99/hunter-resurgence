@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-latam" viewBox="0 0 640 480">
+  <path fill="#6cb4e4" d="M0 0h640v480H0z"/>
+  <circle cx="320" cy="240" r="140" fill="#fff"/>
+  <path fill="#2e8b3d" d="M255 160c28-18 66-22 94-4 14 11 11 28 21 40 11 13 23 21 8 36-11 11-26 7-36 28-7 17-4 37-17 54-6 7-13 7-17-2-6-21-4-38-19-58-17-23-48-32-39-58 2-15 4-28 5-36z"/>
+  <path fill="none" stroke="#2e8b3d" stroke-width="10" stroke-linecap="round" d="M275 406A172 172 0 0 1 205 112M365 406A172 172 0 0 0 435 112"/>
+  <g fill="#2e8b3d">
+    <ellipse cx="233" cy="404" rx="30" ry="12" transform="rotate(173 233 404)"/>
+    <ellipse cx="407" cy="404" rx="30" ry="12" transform="rotate(7 407 404)"/>
+    <ellipse cx="182" cy="364" rx="30" ry="12" transform="rotate(193 182 364)"/>
+    <ellipse cx="458" cy="364" rx="30" ry="12" transform="rotate(-13 458 364)"/>
+    <ellipse cx="148" cy="310" rx="30" ry="12" transform="rotate(213 148 310)"/>
+    <ellipse cx="492" cy="310" rx="30" ry="12" transform="rotate(-33 492 310)"/>
+    <ellipse cx="134" cy="246" rx="30" ry="12" transform="rotate(233 134 246)"/>
+    <ellipse cx="506" cy="246" rx="30" ry="12" transform="rotate(-53 506 246)"/>
+    <ellipse cx="143" cy="183" rx="30" ry="12" transform="rotate(253 143 183)"/>
+    <ellipse cx="497" cy="183" rx="30" ry="12" transform="rotate(-73 497 183)"/>
+    <ellipse cx="173" cy="125" rx="30" ry="12" transform="rotate(273 173 125)"/>
+    <ellipse cx="467" cy="125" rx="30" ry="12" transform="rotate(-93 467 125)"/>
+  </g>
+</svg>

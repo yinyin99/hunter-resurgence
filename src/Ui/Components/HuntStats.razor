@@ -67,10 +67,11 @@ else
                 <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@score</a> } else { @score }</span>
             </header>
             <div class="body">
-                @if (k.Define != "" || k.Taxidermy is not null)
+                @{ var drawn = k.Define != "" && k.Gender != ""; }  @* no gender (a restored kill that saved none): no picture to name *@
+                @if (drawn || k.Taxidermy is not null)
                 {
                     <div class="pic">
-                        @if (k.Define != "")
+                        @if (drawn)
                         {
                             var slot = $"animal-{k.Define}-{k.Gender}-{k.Texture}";
                             <div class="img">

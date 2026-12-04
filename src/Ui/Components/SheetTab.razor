@@ -194,7 +194,7 @@
     }
 
     /// <summary>The animal's type, its texture's name in the viewer's language and its gender letter; the server's English without them.</summary>
-    string TypeText(ScoreSheet s) => s.Texture.Length > 0 && s.Gender.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture ? $"{texture.Value} ({(s.Gender == "male" ? "M" : "F")})" : s.Type;
+    string TypeText(ScoreSheet s) => s.Texture.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture ? texture.Value + (s.Gender == "" ? "" : s.Gender == "male" ? " (M)" : " (F)") : s.Type;
 
     static string Cell(double? v) => v is { } x ? Fmt.Score(x) : "";
 

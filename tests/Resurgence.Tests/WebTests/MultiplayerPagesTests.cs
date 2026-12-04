@@ -495,15 +495,15 @@ public sealed class MultiplayerPagesTests : UiContext
     }
 
     [Fact]
-    public async Task TheHostFormTheNextTimeOpensWithTheLanguageChosenLastAndTheListOffersTheNineteen()
+    public async Task TheHostFormTheNextTimeOpensWithTheLanguageChosenLastAndTheListOffersTheHostLanguages()
     {
         using var _ = new Culture("fr");
         var fake = new Fake();
         Services.AddSingleton<IServersService>(fake);
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 2));
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
-        Assert.Equal(Languages.All.Select(l => l.Name), cut.FindAll("#game-language + ul li button").Select(b => b.TextContent.Trim()));
-        Assert.Equal(19, cut.FindAll("#game-language + ul li button img.flag").Count);
+        Assert.Equal(Languages.Host.Select(l => l.Name), cut.FindAll("#game-language + ul li button").Select(b => b.TextContent.Trim()));
+        Assert.Equal(Languages.Host.Length, cut.FindAll("#game-language + ul li button img.flag").Count);
         cut.FindAll("#game-language + ul li button").Single(b => b.TextContent.Trim() == "Deutsch").Click();  // not the launcher's language
         Assert.Equal("Deutsch", cut.Find("#game-language").TextContent.Trim());
         cut.Find(".start button.btn-primary").Click();
@@ -524,8 +524,45 @@ public sealed class MultiplayerPagesTests : UiContext
         var settings = Services.GetRequiredService<IGameSettingsService>();
         await settings.SetHostLanguageAsync("sv");
         Assert.Equal(("Svenska", "sv"), HostWith(fake));
-        await settings.SetHostLanguageAsync("xx");  // not one of the 19: the launcher's language again
+        await settings.SetHostLanguageAsync("xx");  // not a host language: the launcher's language again
         Assert.Equal(("Français", "fr"), HostWith(fake));
+        await settings.SetHostLanguageAsync("es-419");  // a spoken-only entry is remembered too
+        Assert.Equal(("Español (Latinoamérica)", "es-419"), HostWith(fake));
+    }
+
+    // #1371: a game in a language the launcher has no interface for, or in a regional one, shows its flag and name
+    [Fact]
+    public void TheListShowsTheHostOnlyLanguagesWithTheirFlagsAndNames()
+    {
+        using var _ = new Culture("en");
+        Services.AddSingleton<IServersService>(new Fake { Games = [Open with { Id = 21, Name = "Latam", Language = "es-419" }, Open with { Id = 22, Name = "Spain", Language = "es" }, Open with { Id = 23, Name = "Ukraine", Language = "uk" }] });
+        var cut = Render<Servers>();
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("table.tbl tbody tr").Count));
+
+        var imgs = cut.FindAll("table.tbl tbody tr td.lang img.flag");
+        Assert.Equal(["latam", "es", "ua"], imgs.Select(i => i.GetAttribute("src")!.Split('/').Last().Replace(".svg", "")));
+        Assert.Equal(["Español (Latinoamérica)", "Español (España)", "Українська"], imgs.Select(i => i.GetAttribute("data-tip")));
+        Assert.Contains("Language: Español (Latinoamérica)", cut.Find("aside.preview").TextContent);
+    }
+
+    // #1371: the filter matches the primary language, so Spanish lists es and es-419, English lists en and en-GB
+    [Theory]
+    [InlineData("es", "Spain game,Latam game")]
+    [InlineData("en", "English game,British game")]
+    [InlineData("fr", "French game")]
+    public void TheFilterAlsoKeepsTheRegionalGamesOfTheLaunchersLanguage(string culture, string expected)
+    {
+        using var _ = new Culture(culture);
+        Services.AddSingleton<IServersService>(new Fake
+        {
+            Games = [Open with { Id = 31, Name = "Spain game", Language = "es" }, Open with { Id = 32, Name = "Latam game", Language = "es-419" }, Open with { Id = 33, Name = "English game", Language = "en" },
+                Open with { Id = 34, Name = "British game", Language = "en-GB" }, Open with { Id = 35, Name = "French game", Language = "fr" }, Open with { Id = 36, Name = "Ukraine game", Language = "uk" }]
+        });
+        var cut = Render<Servers>();
+        cut.WaitForAssertion(() => Assert.Equal(6, cut.FindAll("table.tbl tbody tr").Count));
+
+        cut.Find("#onlyMyLanguage").Change(true);
+        Assert.Equal(expected.Split(','), Names(cut));
     }
 
     static readonly GameServer[] InLanguages =

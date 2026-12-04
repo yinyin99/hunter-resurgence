@@ -34,7 +34,7 @@ public sealed class Games
     {
         public long Id, Host, Reserve;
         public string Name = "", Description = "", Password = "", Time = "";
-        public string Language = "";  // one of <see cref="Languages"/>, "" for none
+        public string Language = "";  // one of <see cref="HostLanguages"/>, "" for none
         public bool Public = true, Free = true;
         public long? HsMin, HsMax;
         public int Max = 8;
@@ -49,14 +49,23 @@ public sealed class Games
         };
     }
 
-    /// <summary>The language codes of the launcher (its 19 interface languages) a host can name for its game.</summary>
+    /// <summary>The language codes of the launcher (its 19 interface languages): the mission texts' languages (<see cref="MissionTexts"/>).</summary>
     public static readonly string[] Languages =
     [
         "en", "fr", "de", "es", "pt-BR", "ru", "it", "nl", "pl", "pt-PT", "sv", "da", "nb", "fi", "cs", "hu", "ro", "sl", "tr",
     ];
 
+    /// <summary>The language codes a host can name for its game: the launcher's (<see cref="Languages"/>) and spoken-only ones (the launcher's `Languages.Host`).</summary>
+    public static readonly string[] HostLanguages =
+    [
+        .. Languages, "es-419", "en-GB", "uk", "zh", "ja", "ko", "el", "bg", "hr", "sk", "lt", "lv", "et", "sr", "ar",
+    ];
+
     /// <summary>The code of <see cref="Languages"/> that `code` names, whatever its case; "" for none or an unknown one.</summary>
     public static string LanguageOf(string code) => Languages.FirstOrDefault(l => l.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? "";
+
+    /// <summary>The code of <see cref="HostLanguages"/> that `code` names, whatever its case; "" for none or an unknown one.</summary>
+    public static string HostLanguageOf(string code) => HostLanguages.FirstOrDefault(l => l.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? "";
 
     readonly object gate = new();
     readonly Dictionary<long, Game> games = [];
@@ -418,7 +427,7 @@ public sealed partial class State
 
     /// <summary>Launch/start_mp: the account opens a session as its host and a hunt at the form's start (as <see cref="NoteLaunch(long, byte[])"/>); `session` is the token the game
     /// will connect with. The form: `reserve`, `start` and `loctype` (or `lodge_id`), `time`, `loadout_id`, and the session's `name` (up to 25 characters, else "&lt;handle&gt;'s game"),
-    /// `description` (255), `language` (one of <see cref="Games.Languages"/>, else none), `public_game` (0: friends only), `free_players`, `hs_min`, `hs_max`, `password` (20) and `max_players` (2 to 8, else 8).</summary>
+    /// `description` (255), `language` (one of <see cref="Games.HostLanguages"/>, else none), `public_game` (0: friends only), `free_players`, `hs_min`, `hs_max`, `password` (20) and `max_players` (2 to 8, else 8).</summary>
     public void HostGame(long account, string session, byte[] formBody)
     {
         var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
@@ -427,7 +436,7 @@ public sealed partial class State
             Host = account, Reserve = Num(Form1(form, "reserve")) ?? 0, Time = Form1(form, "time"),
             Name = Form1(form, "name") is { Length: > 0 } name ? Cut(name, 25) : $"{Store.HandleOf(account)}'s game",
             Description = Cut(Form1(form, "description"), 255), Public = Form1(form, "public_game") != "0", Free = Form1(form, "free_players") != "0",
-            Language = Games.LanguageOf(Form1(form, "language")), HsMin = Hs(Form1(form, "hs_min")), HsMax = Hs(Form1(form, "hs_max")), Password = Cut(Form1(form, "password"), 20),
+            Language = Games.HostLanguageOf(Form1(form, "language")), HsMin = Hs(Form1(form, "hs_min")), HsMax = Hs(Form1(form, "hs_max")), Password = Cut(Form1(form, "password"), 20),
             Max = (int)Math.Clamp(Num(Form1(form, "max_players")) ?? 8, 2, 8),
         }, session);
         NoteLaunch(account, form);

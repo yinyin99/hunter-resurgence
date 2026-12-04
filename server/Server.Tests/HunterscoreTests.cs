@@ -354,7 +354,7 @@ public class HunterscoreTests : StateTestBase
             con.Exec("UPDATE harvests SET body = json_set(body, '$.score_type', 'T') WHERE account_id = $a AND kill_id = (SELECT MIN(kill_id) FROM kills WHERE account_id = $a)");
         var kills = state.PublicHunt(B, null)!["kills"]!.AsArray();
         Eq("""[["mule_deer", "male", "common"], ["mule_deer", "female", "albino"]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["define"], k["gender"], k["texture"])).ToArray()));
-        Eq("""["", "T"]""", new JsonArray(kills.Select(k => (JsonNode?)k!["scoreType"]!.DeepClone()).ToArray()));  // the older kill (the species 101 one, listed first) has the letter
+        Eq("""["", "T"]""", new JsonArray(kills.Select(k => (JsonNode?)k!["scoreType"]!.DeepClone()).ToArray()));  // the older kill (the species 101 one, listed second) has the letter
     }
 
     [Fact]
