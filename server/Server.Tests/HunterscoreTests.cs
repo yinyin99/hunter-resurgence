@@ -294,6 +294,25 @@ public class HunterscoreTests : StateTestBase
         Eq(counted, ConnectStats(B)["collectables"]);
     }
 
+    /// <summary>A kill of the hunt page counts its hits and lists each weapon of them once, in the order it was first used, with the harvest value of the sheet; the weapon and the range stay those of the last hit.</summary>
+    [Fact]
+    public void TestAKillListsItsHitsAndTheDistinctWeaponsUsed()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 81, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "distance_cms": 4000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 14, "ammunition_id": 10, "distance_cms": 2000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "distance_cms": 3000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 9999, "ammunition_id": 10}"""),
+            O("""{"event": 3, "individual": 81, "extended_species": 1}""")));
+        var kill = state.PublicHunt(B, null)!["kills"]!.AsArray().Single()!;
+        Eq("""[4, ["Test Rifle", "Test Shot A"], "", 0]""", T(kill["shots"], kill["weaponsUsed"], kill["weapon"], kill["distanceM"]));  // the last hit has no known weapon
+        Assert.Equal((double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!, (double)kill["harvestValue"]!);
+    }
+
     [Fact]
     public void TestTheHuntInProgressShowsWhatItsEventsHaveMade()
     {
@@ -525,6 +544,7 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal(0.466, (double)hunt["distanceKm"]!, 6);
         var kill = hunt["kills"]!.AsArray().Single()!;
         Eq("""["Test Deer (Typical)", "Test Rifle", "Test Bullet", true]""", T(kill["species"], kill["weapon"], kill["ammo"], kill["sheet"]));
+        Eq("""[1, ["Test Rifle"]]""", T(kill["shots"], kill["weaponsUsed"]));
         // without an id the newest hunt, which is open: no end, no statistics
         var latest = state.PublicHunt(B, null)!;
         Eq("[null, 0, 0]", T(latest["end"], latest["weapons"]!.AsArray().Count, latest["kills"]!.AsArray().Count));

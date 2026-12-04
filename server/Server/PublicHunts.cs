@@ -33,17 +33,17 @@ public sealed partial class State
 
     Dictionary<long, string>? startNames;
 
-    /// <summary>The name of a hunt's start as the launcher's map calls it (<see cref="LaunchCatalogue"/>); "" for none, and for a place the catalogue does not list.</summary>
+    /// <summary>The name of a hunt's start as the launcher's map calls it (<see cref="LaunchCatalogue"/>); "" for none, "#id" for a place the catalogue does not list (as <see cref="ReserveName"/>).</summary>
     string StartName(JsonNode? locationId)
     {
         startNames ??= new(LaunchCatalogue()["reserves"]!.AsArray().SelectMany(r => r!["starts"]!.AsArray())
             .Select(s => KeyValuePair.Create((long)s!["id"]!, (string)s["name"]!)).DistinctBy(p => p.Key));
-        return TryKey(locationId, out var id) && startNames.TryGetValue(id, out var name) ? name : "";
+        return !TryKey(locationId, out var id) ? "" : startNames.TryGetValue(id, out var name) ? name : "#" + id;
     }
 
     /// <summary>What a profile page's hunt history shows of an account, `GET /hunters/&lt;handle&gt;/hunts?page=n`: `{page, pages, total, rows: [{id, start, seconds, reserve, lodge, collectables, kills}]}`,
     /// <see cref="HuntsPageSize"/> a page, newest first: the hunts made here, then the restored ones (as Expedition/list); `start` is Unix seconds, `seconds` the time since it started for an open hunt, `lodge` the name of the start
-    /// (<see cref="StartName"/>), "" without one.</summary>
+    /// (<see cref="StartName"/>), "" without one and "#id" for a place the catalogue does not list.</summary>
     public JsonObject PublicHunts(long account, int page)
     {
         var all = JsonNode.Parse(ExpeditionListReply(account, "{}"u8.ToArray(), []))!["expeditions"]!.AsArray();
@@ -74,7 +74,7 @@ public sealed partial class State
     /// reports it when the hunt ends) and `seconds` the time since it started; `end` is null for an open hunt. `collectables` are the hunt's pickups `{name, score, ts}` (name from the catalogue, "#id" without one; a hunt made here only: a restored hunt's backup holds
     /// per-type sums, no pickups), `antlers` its shed antlers `{species, double, score}` (a restored hunt's are its backup's), `achievements` `{title, description}` of the thresholds the hunt earned
     /// (the connect definitions' texts): for a hunt made here those whose earn time is its close, so never one a restore or a server start earned; for a restored hunt those its backup lists as earned between its start and its end. `kills` are
-    /// `{id, species, weapon, ammo, distanceM, score, weightKg, when, sheet}` of the last hit; `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
+    /// `{id, species, weapon, ammo, distanceM, score, harvestValue, weightKg, when, shots, weaponsUsed, sheet}`: the weapon, ammo and distance of the last hit, `shots` the number of hits and `weaponsUsed` the distinct weapons of the hits in the order of the first one; `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
     /// (<paramref name="own"/>) a kill made here also has `taxidermy: {end, ems, gms, skull, done}` (<see cref="TaxidermyOffers"/>); a restored kill and anyone else's page have none. `photo` is the kill's trophy shot (the game's link of
     /// the original) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>) on any page. Null for an unknown hunt.</summary>
     public JsonObject? PublicHunt(long account, long? id, bool own = false, long viewer = 0, string site = "")
@@ -124,13 +124,16 @@ public sealed partial class State
         JsonNode? Kill(JsonNode? node)
         {
             var k = node as JsonObject ?? [];
-            var hit = (k["hits"] as JsonArray)?.LastOrDefault() as JsonObject;
+            var hits = (k["hits"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
+            var hit = hits.LastOrDefault();
             var info = k["kill"] as JsonObject;
             var killId = Integer(k["id"]);
             var kill = new JsonObject
             {
                 ["id"] = killId, ["species"] = Py.IsStr(k["speciesName"]) ? Py.Str(k["speciesName"]) : "#" + Py.Str(k["species"]), ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
-                ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]), ["sheet"] = sheets.Contains(killId) || SavedPage(account, killId) is not null, ["photo"] = Py.IsStr(info?["photo"]) && viewer != 0 ? ViewLink(viewer, account, Path.GetFileName((string)info!["photo"]!), site) : null,
+                ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["harvestValue"] = Real(info?["harvest_value"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]),
+                ["shots"] = hits.Count, ["weaponsUsed"] = new JsonArray([.. hits.Select(h => ItemOf(h, "weapon_id")).Where(n => n != "").Distinct().Select(n => (JsonNode?)n)]),
+                ["sheet"] = sheets.Contains(killId) || SavedPage(account, killId) is not null, ["photo"] = Py.IsStr(info?["photo"]) && viewer != 0 ? ViewLink(viewer, account, Path.GetFileName((string)info!["photo"]!), site) : null,
             };
             if (offers.TryGetValue(killId, out var offer))
                 kill["taxidermy"] = offer;

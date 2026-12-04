@@ -52,7 +52,9 @@ public sealed record TaxidermyOffer(DateTime End, int Ems, int Gms, bool Skull =
 /// <summary>A taxidermy that went through: what was bought and the wallet after it.</summary>
 public sealed record TaxidermyDone(string Done, int Ems, int Gms);
 /// <param name="Sheet">Whether the kill has a score sheet to open (a restored kill has none yet).</param>
-public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true);
+/// <param name="Shots">The number of hits; <paramref name="WeaponsUsed"/> the distinct weapons of the hits (null: not known).</param>
+public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true,
+    double HarvestValue = 0, int Shots = 0, IReadOnlyList<string>? WeaponsUsed = null);
 /// <summary>A collectable picked up during an expedition.</summary>
 public sealed record Pickup(string Name, double Score, DateTime When);
 /// <summary>A shed antler picked up during an expedition: <c>Double</c> for a pair, else a single one.</summary>

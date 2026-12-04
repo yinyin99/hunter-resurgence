@@ -143,9 +143,10 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
         var open = id == Latest && mock == "profile:ongoing";
         if (id == Latest && !open) return new(id, Reserves[0], Lodges[0], start, start.AddMinutes(2), [], [], [], [], 0, 90, [], []);
         var species = n switch { 1 => "Mule Deer (Typical)", 2 => "Mule Deer (Non-Typical)", _ => Names.Species[(n * 5) % Names.Species.Length].Name };
-        return new(id, Reserves[n % 3], Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
+        return new(id, Reserves[n % 3], n % 5 == 3 ? "" : n % 7 == 5 ? "#999" : Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
             open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start))], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5)],
-            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20))]);
+            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20), HarvestValue: 62.5 + n, Shots: 1 + n % 3,
+                WeaponsUsed: [.. new[] { WeaponStats[n % 5].Weapon, WeaponStats[(n + 1) % 5].Weapon }.Take(1 + n % 2)])]);
     }
 
     const int TaxidermyEms = 10, TaxidermyGms = 2000;

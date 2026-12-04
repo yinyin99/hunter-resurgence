@@ -181,7 +181,9 @@ public sealed record ServerPickup(string Name, double Score, long Ts);
 /// <param name="When">The harvest time, Unix seconds.</param>
 /// <param name="Sheet">Whether the kill has a score sheet to open.</param>
 /// <param name="Taxidermy">Only on the signed-in player's own harvests that can be taxidermized or already were.</param>
-public sealed record ServerKill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, long When, bool Sheet, ServerTaxidermy? Taxidermy = null);
+/// <param name="Shots">The number of hits; <c>WeaponsUsed</c> the distinct weapons of the hits (an older server sends neither).</param>
+public sealed record ServerKill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, long When, bool Sheet, ServerTaxidermy? Taxidermy = null,
+    double HarvestValue = 0, int Shots = 0, string[]? WeaponsUsed = null);
 
 /// <summary>The taxidermy of a harvest of <see cref="ServerKill"/>: <c>End</c> is the harvest plus 72 hours (ISO, UTC), <c>Done</c> is taxidermy or skull once bought.</summary>
 public sealed record ServerTaxidermy(DateTime End, int Ems, int Gms, bool Skull, string? Done);
