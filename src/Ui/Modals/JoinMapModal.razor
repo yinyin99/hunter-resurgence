@@ -9,7 +9,7 @@
     @* the map, the host's setup and the players' places are only for a player who may join: none for a game the server refuses, and for a game with a password none until it is entered *@
     @if (markers is { } shown)
     {
-        <MapPlaceholder Markers="shown" Reserve="Server.Reserve" Height="608" Zoom="false" OnPick="Pick" Players="Server.Roster" HoverPlayer="@hoverPlayer">
+        <MapPlaceholder Markers="shown" Reserve="Server.Reserve" Zoom="false" OnPick="Pick" Players="Server.Roster" HoverPlayer="@hoverPlayer">
             <p class="hint"><Icon Name="caret-down" /> @L["Join.Hint"]</p>
         </MapPlaceholder>
     }

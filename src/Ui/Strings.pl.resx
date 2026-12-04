@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Nagrody</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Nieaktywne</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Ukończone</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktywna</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Kontynuuje ostatnią przerwaną serię.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Posiadasz: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nie ma czego wznowić</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTYWUJ</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Twoja seria została przerwana. Naciśnij AKTYWUJ, aby zacząć nową, lub KUP/UŻYJ „Wznów serię”, aby kontynuować ostatnią serię.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Misje dzienne pozostaną nieaktywne, dopóki nie zdecydujesz się aktywować ich lub wznowić serii.</value></data>
@@ -1813,6 +1817,8 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="GameSettings.Units" xml:space="preserve"><value>Jednostki</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metryczne (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperialne (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Strefa czasowa</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatycznie (przeglądarka)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Sieć gospodarza</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Jeszcze niedostępna</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Nie możesz dołączyć do tej gry: połączenie gospodarza nie jest obsługiwane (gra nie może łączyć się przez IPv6). Poproś gospodarza o aktualizację launchera i ponowne uruchomienie gry.</value></data>

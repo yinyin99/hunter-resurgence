@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompensas</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactivo</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Completado</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Activa</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continúa tu última racha rota.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Tienes: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nada que reanudar</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVAR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Tu racha se ha roto. Pulsa ACTIVAR para empezar una nueva o COMPRA/USA Reanudar racha para continuar con tu última racha.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Las misiones diarias permanecerán inactivas hasta que decidas activar o reanudar una racha.</value></data>
@@ -1813,6 +1817,8 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="GameSettings.Units" xml:space="preserve"><value>Unidades</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Métrico (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Zona horaria</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automática (navegador)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Red del anfitrión</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Aún no accesible</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>No puedes unirte a esta partida: la conexión del anfitrión no es compatible (el juego no puede conectarse por IPv6). Pide al anfitrión que actualice el launcher y vuelva a iniciar la partida.</value></data>

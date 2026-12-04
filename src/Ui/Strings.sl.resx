@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Nagrade</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Neaktivno</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Dokončano</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktivna</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Nadaljuje tvoj zadnji prekinjeni niz.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Imaš: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Ničesar ni za nadaljevati</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVIRAJ</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Tvoj niz je prekinjen. Pritisni AKTIVIRAJ, da začneš nov niz, ali KUPI/UPORABI „Nadaljuj niz“, če želiš nadaljevati zadnji niz.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Dnevne misije ostanejo neaktivne, dokler ne izbereš aktivacije ali nadaljevanja niza.</value></data>
@@ -1813,6 +1817,8 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="GameSettings.Units" xml:space="preserve"><value>Merske enote</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrične (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperialne (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Časovni pas</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Samodejno (brskalnik)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Omrežje gostitelja</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Še ni dosegljiva</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Tej igri se ne moreš pridružiti: povezava gostitelja ni podprta (igra se ne more povezati prek IPv6). Prosi gostitelja, naj posodobi zaganjalnik in igro zažene znova.</value></data>

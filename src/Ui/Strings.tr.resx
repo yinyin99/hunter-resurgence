@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Ödüller</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Etkin değil</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Etkin</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Son bozulan serinizi devam ettirir.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Sahip olduğunuz: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Sürdürülecek bir şey yok</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ETKİNLEŞTİR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Seriniz bozuldu. Yeni bir seri başlatmak için ETKİNLEŞTİR düğmesine basın ya da son serinize devam etmek için Seriyi Sürdür öğesini SATIN ALIN/KULLANIN.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Günlük Görevler, bir seriyi etkinleştirmeyi veya sürdürmeyi seçene kadar etkin olmaz.</value></data>
@@ -1813,6 +1817,8 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="GameSettings.Units" xml:space="preserve"><value>Birimler</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrik (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>İngiliz sistemi (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Saat dilimi</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Otomatik (tarayıcı)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Ev sahibinin ağı</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Henüz ulaşılamıyor</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Bu oyuna katılamazsın: ev sahibinin bağlantısı desteklenmiyor (oyun IPv6 üzerinden bağlanamıyor). Ev sahibinden başlatıcıyı güncellemesini ve oyunu yeniden başlatmasını iste.</value></data>

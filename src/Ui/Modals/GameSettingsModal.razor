@@ -4,6 +4,7 @@
 @inject ISessionService Sessions
 @inject IAccountService Account
 @inject IKitService Kit
+@inject IJSRuntime JS
 
 <div class="gs" role="dialog" aria-modal="true" aria-labelledby="gs-title">
     <h1 id="gs-title">@L[FirstStart ? "GameSettings.Initial" : "GameSettings.Title"]</h1>
@@ -33,6 +34,13 @@
                     <select class="field-sel" id="units" @bind="imperial">
                         <option value="False">@L["GameSettings.Metric"]</option>
                         <option value="True">@L["GameSettings.Imperial"]</option>
+                    </select>
+                </label>
+                @* the zone of the times the pages show (the harvest time of a score sheet): the browser's unless one is chosen *@
+                <label class="row"><span>@L["GameSettings.TimeZone"]</span>
+                    <select class="field-sel" id="time_zone" @bind="timeZone">
+                        <option value="">@L["GameSettings.TimeZoneAuto"]</option>
+                        @foreach (var z in zones) { <option value="@z">@z</option> }
                     </select>
                 </label>
             }
@@ -84,6 +92,8 @@
     int resolution, scene, texture, shadow, msaa, aniso;
     string language = GameLanguages.Default, savedLanguage = GameLanguages.Default;
     bool signedIn, imperial, savedImperial;
+    string timeZone = "", savedTimeZone = "";
+    IReadOnlyList<string> zones = [];
     string? error;
     IReadOnlyList<string>? ignoredMods;
 
@@ -103,7 +113,16 @@
         (startWithSteam, oldConnection, remoteKill, minimizeLauncher) = (o.StartWithSteam, o.OldConnection, o.RemoteKill, o.MinimizeLauncher);
         ignoredMods = Bridge.IgnoredMods;
         language = savedLanguage = await Service.LanguageAsync();
-        if (await Sessions.CurrentAsync() is { } session) (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
+        if (await Sessions.CurrentAsync() is { } session)
+        {
+            (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
+            timeZone = savedTimeZone = session.TimeZone ?? "";
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+            zones = await module.InvokeAsync<string[]?>("timeZones") ?? [];
+            // a zone the browser's list lacks (chosen on another PC) stays selectable
+            if (timeZone.Length > 0 && !zones.Contains(timeZone)) zones = [.. zones, timeZone];
+            await module.DisposeAsync();
+        }
     }
 
     RenderFragment Levels(int count) => b =>
@@ -125,6 +144,7 @@
         if (!result.Ok) { error = result.Error; return; }
         if (language != savedLanguage) await Service.SetLanguageAsync(language);  // untouched, it keeps following the launcher's language
         if (signedIn && imperial != savedImperial && await Account.SetImperialAsync(imperial) is { Ok: false } refused) { error = refused.Error; return; }
+        if (signedIn && timeZone != savedTimeZone && await Account.SetTimeZoneAsync(timeZone) is { Ok: false } notSaved) { error = notSaved.Error; return; }
         Done?.SetResult(true);
         Modal.Close();
     }

@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Jutalmak</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inaktív</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Teljesítve</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktív</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Folytatja a legutóbb megszakadt sorozatodat.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Birtokodban: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nincs mit folytatni</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVÁLÁS</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>A sorozatod megszakadt. Nyomd meg az AKTIVÁLÁS gombot új sorozat kezdéséhez, vagy VÁSÁROLJ/HASZNÁLJ FEL egy Sorozat helyreállítót a legutóbbi sorozatod folytatásához.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* A Napi küldetések inaktívak maradnak, amíg nem választasz az aktiválás vagy a sorozat folytatása közül.</value></data>
@@ -1813,6 +1817,8 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GameSettings.Units" xml:space="preserve"><value>Mértékegységek</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrikus (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Angolszász (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Időzóna</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatikus (böngésző)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>A házigazda hálózata</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Még nem elérhető</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Nem csatlakozhatsz ehhez a játékhoz: a házigazda kapcsolata nem támogatott (a játék nem tud IPv6-on csatlakozni). Kérd meg a házigazdát, hogy frissítse a launchert, és indítsa újra a játékot.</value></data>

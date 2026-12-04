@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompensas</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inativa</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Concluída</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Ativa</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continua a tua última sequência interrompida.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Tens: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nada para retomar</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ATIVAR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>A tua sequência foi interrompida. Prime ATIVAR para iniciares uma nova ou COMPRAR/USAR Retomar Sequência para continuares a tua última sequência.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* As Missões Diárias ficarão inativas até escolheres ativar ou retomar uma sequência.</value></data>
@@ -1813,6 +1817,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GameSettings.Units" xml:space="preserve"><value>Unidades</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Métrico (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Fuso horário</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automático (navegador)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Rede do anfitrião</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Ainda não acessível</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Não podes entrar neste jogo: a ligação do anfitrião não é suportada (o jogo não consegue ligar-se por IPv6). Pede ao anfitrião para atualizar o launcher e iniciar o jogo novamente.</value></data>

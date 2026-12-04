@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Rewards</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Active</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continues your last broken streak.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>You own: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nothing to resume</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVATE</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Your streak is broken. Press ACTIVATE to start a new one or BUY/USE Resume Streak to continue your last streak.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Daily Missions will remain inactive until you choose to activate or resume a streak.</value></data>
@@ -1813,6 +1817,8 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="GameSettings.Units" xml:space="preserve"><value>Units</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metric (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatic (browser)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Host's network</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Not reachable yet</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>You cannot join this game: the host's connection is not supported (the game cannot connect over IPv6). Ask the host to update the launcher and start the game again.</value></data>

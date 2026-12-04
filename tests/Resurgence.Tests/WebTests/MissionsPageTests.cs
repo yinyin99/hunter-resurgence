@@ -217,7 +217,7 @@ public sealed class DailyMissionsPageTests : UiContext
         Assert.Single(cut.FindAll("[aria-label='mission-species-test-deer-f']"));  // the server's gender 1: the female picture
         Assert.Empty(cut.FindAll("p.broken").Where(p => p.TextContent.StartsWith("Your streak is broken")));
         Assert.NotEmpty(cut.FindAll("#activate-dm"));
-        Assert.Empty(cut.FindAll("#buy-resume-streak, #bottom-block-resume-streak"));  // a catalogue without the card offers none
+        Assert.Empty(cut.FindAll(".resume"));  // a catalogue without the card offers none
     }
 
     [Fact]
@@ -255,9 +255,66 @@ public sealed class DailyMissionsPageTests : UiContext
     }
 
     [Fact]
-    public void TheCardIsOfferedOnlyWhileTheStreakIsBroken()
+    public void OwningACardWithNothingBrokenShowsWhatItDoesTheCountAndALineInsteadOfAButton()
     {
-        Assert.Empty(Open(live: true, broken: false, cards: 1).FindAll(".resume"));  // frozen, but never broken: ACTIVATE only
+        var cut = Open(live: true, broken: false, cards: 1);
+
+        Assert.Equal(("Continues your last broken streak.", "You own: 1", "Nothing to resume"), (cut.Find(".resume .what").TextContent, cut.Find(".resume .owned").TextContent, cut.Find(".resume .nothing").TextContent));
+        Assert.Empty(cut.FindAll("#buy-resume-streak, #bottom-block-resume-streak"));
+    }
+
+    [Fact]
+    public void OwningNoCardWithNothingBrokenOffersBuyToHaveOneInAdvance()
+    {
+        var cut = Open(live: true, broken: false, cards: 0);
+
+        Assert.Equal(("You own: 0", "BUY"), (cut.Find(".resume .owned").TextContent, cut.Find("#buy-resume-streak").TextContent));
+        Assert.Empty(cut.FindAll(".resume .nothing"));
+    }
+
+    [Fact]
+    public void AnActiveStreakThatKeepsABrokenOneInfoOffersNoUseBecauseTheServerRefusesIt()
+    {
+        var cut = OpenJson(live: true, Active("null").Replace("\"broken\": false", "\"broken\": true, \"resume\": {\"id\": 1051, \"name\": \"Test Resume\", \"owned\": 2}"));
+
+        Assert.Empty(cut.FindAll("#bottom-block-resume-streak"));
+        Assert.Equal("Nothing to resume", cut.Find(".resume .nothing").TextContent);
+    }
+
+    [Fact]
+    public void AnOpenMissionOfAnActiveStreakShowsActiveAndAnEmptyBox()
+    {
+        var cut = OpenJson(live: true, Active("null").Replace("\"done\": false}]}", "\"done\": false, \"objectives_done\": [false]}]}"));
+
+        Assert.Equal("Active", cut.Find(".detail .ribbon").TextContent);
+        Assert.Empty(cut.FindAll(".box.ticked, .detail .sr"));
+        Assert.Single(cut.FindAll(".detail li .box"));
+        Assert.DoesNotContain("✔", cut.FindAll(".calendar button.card h6")[1].TextContent);
+    }
+
+    [Fact]
+    public void ADoneMissionShowsCompletedItsObjectiveTickedAndTodaysCardMarked()
+    {
+        var cut = OpenJson(live: true, Active("null").Replace("\"done\": false}]}", "\"done\": true, \"objectives_done\": [true]}]}"));
+
+        Assert.Equal("Completed", cut.Find(".detail .ribbon").TextContent);
+        Assert.Contains("done", cut.Find(".detail .ribbon").ClassList);  // its own colour, not Inactive's
+        Assert.Equal("✔", cut.Find(".detail li .box.ticked").TextContent);
+        Assert.StartsWith("Completed", cut.Find(".detail li .sr").TextContent);  // read out for a screen reader
+        Assert.Contains("✔", cut.FindAll(".calendar button.card h6")[1].TextContent);  // today's card
+        Assert.DoesNotContain("✔", cut.FindAll(".calendar button.card h6")[0].TextContent);
+    }
+
+    [Fact]
+    public void AnOlderServerSendsNoObjectivesDoneAndNothingIsTicked()
+    {
+        Assert.Empty(OpenJson(live: true, Active("null")).FindAll(".box.ticked"));
+    }
+
+    [Fact]
+    public void AFrozenStreakShowsInactiveAndNeverActive()
+    {
+        Assert.Equal("Inactive", Open(live: true, broken: true).Find(".detail .ribbon").TextContent);
     }
 
     [Fact]

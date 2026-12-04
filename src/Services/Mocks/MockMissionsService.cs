@@ -2,8 +2,8 @@ namespace Resurgence.Services.Mocks;
 
 /// <summary>
 /// One active and 19 available missions and 71 packs; activating, favouriting, the two automatic settings and the broken daily streak are kept for as long as the
-/// service lives. Mock "missions:resume" offers the resume item (one owned), "missions:noresume" offers it with none owned, "missions:streak" an active streak on its 9th day whose 8th was protected,
-/// "missions:soon" ends the day in a few seconds.
+/// service lives. The streak is active; the resume item is always offered, none owned. Mock "missions:resume" breaks the streak with one item owned, "missions:noresume" with none, "missions:owned" owns one with nothing broken,
+/// "missions:done" has today's mission done, "missions:streak" is an active streak on its 9th day whose 8th was protected, "missions:soon" ends the day in a few seconds.
 /// </summary>
 public sealed class MockMissionsService(string? mock = null) : IMissionsService
 {
@@ -31,9 +31,9 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     readonly List<MissionPack> packs = Names.Species.Select(s => (Name: s.Name + " Missions", Species: (string?)s.Name)).Concat(Enumerable.Range(1, 20).Select(n => (Name: $"Special Pack {n:00}", Species: (string?)null))).OrderBy(n => n.Name)
         .Select((n, i) => Pack(i + 1, n.Name, i % 7 == 0 ? 5 : 10, n.Species)).ToList();
 
-    bool auto, onlyFavourite, hideCompletedFavourite, frozen = mock != "missions:streak";
-    int resumeOwned = mock == "missions:resume" ? 1 : 0;
-    readonly bool offerResume = mock is "missions:resume" or "missions:noresume";
+    // the streak is active unless a mock breaks it: then it waits frozen for Resume (the item) or ACTIVATE
+    bool auto, onlyFavourite, hideCompletedFavourite, broken = mock is "missions:resume" or "missions:noresume", frozen = mock is "missions:resume" or "missions:noresume";
+    int resumeOwned = mock is "missions:resume" or "missions:owned" ? 1 : 0;
     DateTime dayEnd = DateTime.UtcNow.AddSeconds(mock == "missions:soon" ? 8 : 17407);
 
     public Task<IReadOnlyList<Mission>> ActiveAsync() => Task.FromResult<IReadOnlyList<Mission>>(missions.Where(m => m.State == "active").ToList());
@@ -48,7 +48,7 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
         if (dayEnd <= DateTime.UtcNow) dayEnd = dayEnd.AddDays(1);
         var (first, today) = mock == "missions:streak" ? (8, 9) : (1, 1);  // the block of 7 streak days that holds today
         return Task.FromResult(new DailyCalendar(today, Enumerable.Range(first, 7).Select(d => new DailyDay(d, d % 4 == 0 ? 2 : 1, d % 4 == 0 ? 500 : 100, mock == "missions:streak" && d == 8)).ToList(),
-            Enumerable.Range(first, 7).Select(d => d == today ? Today with { Frozen = frozen } : None).ToList(), (int)(dayEnd - DateTime.UtcNow).TotalSeconds, offerResume ? new(1051, "Resume Streak", resumeOwned) : null,
+            Enumerable.Range(first, 7).Select(d => d == today ? Today with { Frozen = frozen, Done = mock == "missions:done", ObjectivesDone = [mock == "missions:done"] } : None).ToList(), (int)(dayEnd - DateTime.UtcNow).TotalSeconds, new(1051, "Resume Streak", resumeOwned), broken,
             ProtectionFrom: mock == "missions:streak" ? DateOnly.FromDateTime(DateTime.UtcNow).AddDays(13) : null));
     }
 
@@ -60,7 +60,7 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
 
     public Task<Result> ActivateAsync(int id)
     {
-        if (id == -1) frozen = false;
+        if (id == -1) (frozen, broken) = (false, false);
         else
             for (var i = 0; i < missions.Count; i++)
                 if (missions[i].State == "available" && (id == 0 || missions[i].Id == id)) missions[i] = missions[i] with { State = "active" };
@@ -90,9 +90,9 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
 
     public Task<Result> ResumeStreakAsync()
     {
-        if (!offerResume || resumeOwned == 0) return Task.FromResult(Result.Fail("Mis.Failed"));
+        if (!broken || resumeOwned == 0) return Task.FromResult(Result.Fail("Mis.Failed"));
         resumeOwned--;
-        frozen = false;
+        (frozen, broken) = (false, false);
         return Task.FromResult(Result.Success);
     }
 }

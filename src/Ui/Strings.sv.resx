@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Belöningar</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inaktivt</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Avklarat</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Fortsätter din senast brutna svit.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Du har: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Inget att återuppta</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVERA</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Din svit är bruten. Tryck på AKTIVERA för att starta en ny eller KÖP/ANVÄND Återuppta svit för att fortsätta din senaste svit.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Dagliga uppdrag förblir inaktiva tills du väljer att aktivera eller återuppta en svit.</value></data>
@@ -1813,6 +1817,8 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="GameSettings.Units" xml:space="preserve"><value>Enheter</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metriska (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiska (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Tidszon</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatisk (webbläsare)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Värdens nätverk</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Inte nåbar än</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Du kan inte gå med i det här spelet: värdens anslutning stöds inte (spelet kan inte ansluta via IPv6). Be värden uppdatera launchern och starta spelet igen.</value></data>

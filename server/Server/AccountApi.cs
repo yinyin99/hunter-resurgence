@@ -452,13 +452,17 @@ public static class AccountApi
             {
                 if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
                 if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
-                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
-                if (!form.TryGetValue("use_imperial", out var imperial) || imperial[0] is not ("1" or "0")) return Refuse(400, "invalid", "This needs use_imperial=1 or use_imperial=0.");
-                state.Store.SetUsesImperial(account, imperial[0] == "1");
-                return Json(200, new JsonObject { ["use_imperial"] = imperial[0] == "1" });
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync(), keepBlank: true);
+                var imperial = form.TryGetValue("use_imperial", out var units) ? units[0] : null;
+                var zone = form.TryGetValue("time_zone", out var tz) ? tz[0] : null;
+                if (imperial is null && zone is null || imperial is not (null or "1" or "0") || zone is not null && !Store.ValidTimeZone(zone))
+                    return Refuse(400, "invalid", "This needs use_imperial=1 or use_imperial=0, and/or time_zone=<a tz database name, or empty for the browser's>.");
+                if (imperial is not null) state.Store.SetUsesImperial(account, imperial == "1");
+                if (zone is not null) state.Store.SetTimeZone(account, zone);
+                return Json(200, new JsonObject { ["use_imperial"] = state.Store.UsesImperial(account), ["time_zone"] = state.Store.TimeZoneOf(account) });
             })
-            .WithName("AccountSettings").WithSummary("Imperial units or metric (form `use_imperial=1` or `use_imperial=0`)")
-            .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial`. Answers `{use_imperial}`.")
+            .WithName("AccountSettings").WithSummary("Imperial units or metric (form `use_imperial=1` or `use_imperial=0`) and the time zone of the pages' times (form `time_zone=Europe/Paris`, empty for the browser's); either or both")
+            .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial` and the time zone as `timeZone` (empty: the browser's). Answers `{use_imperial, time_zone}`.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/discord", (HttpContext ctx) =>
@@ -650,7 +654,7 @@ public static class AccountApi
                 ? Refuse(401, "signed_out", "Sign in first.")
                 : state.WebDaily(account, Lang(ctx)) is { } daily ? Json(200, daily) : Refuse(404, "invalid", "This server has no daily missions."))
             .WithName("AccountDailyMissions").WithSummary("The player's own daily missions page")
-            .WithDescription("`{today, ends_in, frozen, broken, days: [{number, stars, gms}], missions: [{title, desc, objectives, reserve, rewards, done}]}`: the 7 days of the streak's block and the mission of each (empty for a day "
+            .WithDescription("`{today, ends_in, frozen, broken, days: [{number, stars, gms}], missions: [{title, desc, objectives, objectives_done, reserve, rewards, done}]}`: the 7 days of the streak's block and the mission of each (empty for a day "
                              + "without one); 404 `invalid` when the server has no daily missions. Optional query `lang`: the texts in that language (`fr`, `pt-BR`), English where it has none.")
             .Produces(200, contentType: "application/json");
 
@@ -658,7 +662,7 @@ public static class AccountApi
                 : Account(ctx) is not { } account ? Refuse(401, "signed_out", "Sign in first.")
                 : state.DailyActivate(account) is true ? Json(200, new JsonObject { ["status"] = "ok" }) : Refuse(404, "invalid", "This server has no daily missions."))
             .WithName("AccountDailyActivate").WithSummary("Start the daily mission streak, as Daily_Mission/activate_user_progress")
-            .WithDescription("`{status: ok}`: a frozen streak becomes active at day 1 today; 404 `invalid` when the server has no daily missions.")
+            .WithDescription("`{status: ok}`: a streak frozen after a break becomes active at day 1 today (any other streak starts by itself); 404 `invalid` when the server has no daily missions.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/missions/daily/resume", (HttpContext ctx) => !OwnPost(ctx) ? Refuse(400, "invalid", "This request is not from a page of this server.")

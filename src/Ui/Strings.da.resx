@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Belønninger</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inaktiv</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Gennemført</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Fortsætter din seneste brudte serie.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Du har: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Intet at genoptage</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVÉR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Din serie er brudt. Tryk på AKTIVÉR for at starte en ny, eller KØB/BRUG Genoptag serie for at fortsætte din seneste serie.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Daglige missioner forbliver inaktive, indtil du vælger at aktivere eller genoptage en serie.</value></data>
@@ -1813,6 +1817,8 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="GameSettings.Units" xml:space="preserve"><value>Enheder</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisk (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Tidszone</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatisk (browser)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Værtens netværk</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Ikke tilgængelig endnu</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Du kan ikke deltage i dette spil: værtens forbindelse understøttes ikke (spillet kan ikke forbinde via IPv6). Bed værten om at opdatere launcheren og starte spillet igen.</value></data>

@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Ricompense</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inattiva</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Completata</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Attiva</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continua l’ultima serie interrotta.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Ne possiedi: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Niente da riprendere</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ATTIVA</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>La tua serie è interrotta. Premi ATTIVA per iniziarne una nuova oppure ACQUISTA/USA Riprendi serie per continuare l’ultima serie.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Le missioni giornaliere resteranno inattive finché non sceglierai di attivare o riprendere una serie.</value></data>
@@ -1813,6 +1817,8 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="GameSettings.Units" xml:space="preserve"><value>Unità di misura</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metriche (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiali (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Fuso orario</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatico (browser)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Rete dell'host</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Non ancora raggiungibile</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Non puoi unirti a questa partita: la connessione dell'host non è supportata (il gioco non può connettersi tramite IPv6). Chiedi all'host di aggiornare il launcher e di riavviare la partita.</value></data>

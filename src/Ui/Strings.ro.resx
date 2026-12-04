@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompense</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactivă</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Finalizată</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Activă</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continuă ultima serie întreruptă.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Aveți: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nimic de reluat</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVAȚI</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Seria dvs. s-a întrerupt. Apăsați ACTIVAȚI pentru a începe una nouă sau CUMPĂRAȚI/FOLOSIȚI „Reluare serie” pentru a continua ultima serie.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Misiunile zilnice vor rămâne inactive până când alegeți să activați sau să reluați o serie.</value></data>
@@ -1813,6 +1817,8 @@ Numele:</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Unități de măsură</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrice (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiale (yd, lbs)</value></data>
+  <data name="GameSettings.TimeZone" xml:space="preserve"><value>Fus orar</value></data>
+  <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automat (browser)</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Rețeaua gazdei</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Încă inaccesibil</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Nu te poți alătura acestui joc: conexiunea gazdei nu este acceptată (jocul nu se poate conecta prin IPv6). Roagă gazda să actualizeze launcherul și să pornească jocul din nou.</value></data>
