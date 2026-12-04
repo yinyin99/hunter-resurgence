@@ -336,6 +336,27 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal((double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!, (double)kill["harvestValue"]!);
     }
 
+    /// <summary>A kill names its animal's picture: the typical species' define (a non-typical rack shows the typical animal), the gender and the texture, "common" for texture 0, 1 and one the website does not know.</summary>
+    [Fact]
+    public void TestAKillNamesItsPictureBySpeciesGenderAndTexture()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 81, "species": 101, "gender": 1, "weight_grams": 1000, "texture": 2}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10}"""),
+            O("""{"event": 3, "individual": 81, "extended_species": 101}"""),
+            O("""{"event": 7, "individual": 82, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 77}"""),
+            O("""{"event": 1, "individual": 82, "weapon_id": 5, "ammunition_id": 10}"""),
+            O("""{"event": 3, "individual": 82, "extended_species": 1}""")));
+        using (var con = state.Store.Open(B))  // the letter of the score: the harvest page's score_type, "" when it has none
+            con.Exec("UPDATE harvests SET body = json_set(body, '$.score_type', 'T') WHERE account_id = $a AND kill_id = (SELECT MIN(kill_id) FROM kills WHERE account_id = $a)");
+        var kills = state.PublicHunt(B, null)!["kills"]!.AsArray();
+        Eq("""[["mule_deer", "male", "common"], ["mule_deer", "female", "albino"]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["define"], k["gender"], k["texture"])).ToArray()));
+        Eq("""["", "T"]""", new JsonArray(kills.Select(k => (JsonNode?)k!["scoreType"]!.DeepClone()).ToArray()));  // the older kill (the species 101 one, listed first) has the letter
+    }
+
     [Fact]
     public void TestTheHuntInProgressShowsWhatItsEventsHaveMade()
     {
@@ -367,6 +388,7 @@ public class HunterscoreTests : StateTestBase
         Eq("""["Test Rifle", "Test Bullet", 2, 1]""", T(w["weapon"], w["ammo"], w["shots"], w["kills"]));
         Eq("""["Test Deer (Typical)", 1]""", T(open["animals"]![0]!["name"], open["animals"]![0]!["harvested"]));
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": %TS%}]""".Replace("%TS%", ((long)now).ToString()), open["collectables"]);
+        Eq("""[{"name": "Test Fungus", "category": "mushroom", "collected": 1, "total": 78, "max": 78}]""", open["collectableTypes"]);  // the hunt's rows per type, by the catalogue's category
         Assert.Single(open["kills"]!.AsArray());
         // the game's page has the same statistics, without the mark of the stored copy
         var stats = Reply(state.ExpeditionReply(B, "{}"u8.ToArray()))["stats"]!;
@@ -441,7 +463,7 @@ public class HunterscoreTests : StateTestBase
         var firstId = (long)state.PublicHunts(B, 1)["rows"]![0]!["id"]!;
         var first = state.PublicHunt(B, firstId)!;
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": 1700000000}]""", first["collectables"]);
-        Eq("""[{"species": "Test Deer (Typical)", "double": true, "score": 0}]""", first["antlers"]);
+        Eq("""[{"species": "Test Deer (Typical)", "define": "mule_deer", "double": true, "score": 0, "ts": 1700000000}]""", first["antlers"]);  // the picture's define and the pickup time, oldest first
         Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", first["achievements"]);
         // the second hunt is closed by the timer, at its last heartbeat, and its three more pickups earn the threshold 5
         now += 100;

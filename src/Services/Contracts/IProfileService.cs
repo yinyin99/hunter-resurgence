@@ -39,7 +39,8 @@ public sealed record Skill(string Name, string? Group, IReadOnlyList<SkillRing> 
 /// <param name="Longest">The longest shot in metres, null when nothing was hit.</param>
 public sealed record WeaponStat(string Weapon, string Ammo, int Shots, double Accuracy, int Kills, double KillsPerHit, double? Longest, long? WeaponId = null, long? AmmoId = null);
 public sealed record SpeciesStat(string Name, int Spotted, int Tracked, int Harvested);
-public sealed record CollectableStat(string Name, int Collected, double Total, double Max);
+/// <param name="Category">The catalogue's category of the type in lower case (`mushroom`, `skull`...), "" when not known; the hunt page writes the scores by it.</param>
+public sealed record CollectableStat(string Name, int Collected, double Total, double Max, string Category = "");
 /// <param name="DistanceKm">The total: restored plus this server's.</param>
 /// <param name="HuntSeconds">The total: restored plus this server's.</param>
 /// <param name="DistanceKmHere">The distance of this server's hunts only; null when the server does not send it (an older one), then only the total shows.</param>
@@ -54,16 +55,20 @@ public sealed record TaxidermyOffer(DateTime End, int Ems, int Gms, bool Skull =
 public sealed record TaxidermyDone(string Done, int Ems, int Gms);
 /// <param name="Sheet">Whether the kill has a score sheet to open (a restored kill has none yet).</param>
 /// <param name="HarvestValue">Null: not known (an older server does not send it); so for <paramref name="Shots"/> and <paramref name="WeaponsUsed"/>, the distinct weapons of the hits.</param>
+/// <param name="Define">The species' define in lower case, which names the animal's picture with <paramref name="Gender"/> (male or female, "" from an older server: then no letter in the head) and <paramref name="Texture"/> (the coat, common for the usual one); "" without a define.
+/// <paramref name="ScoreType"/> is the letter the score carries ("" for none).</param>
 public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true,
-    double? HarvestValue = null, int? Shots = null, IReadOnlyList<string>? WeaponsUsed = null);
+    double? HarvestValue = null, int? Shots = null, IReadOnlyList<string>? WeaponsUsed = null, string Define = "", string Gender = "", string Texture = "common", string ScoreType = "");
 /// <summary>A collectable picked up during an expedition.</summary>
 public sealed record Pickup(string Name, double Score, DateTime When);
 /// <summary>A shed antler picked up during an expedition: <c>Double</c> for a pair, else a single one.</summary>
-public sealed record ShedAntler(string Species, bool Double, double Score);
+/// <param name="Define">The name of the antler's picture, the species' define in lower case ("" without one); <paramref name="When"/> when it was picked up (null: not known).</param>
+public sealed record ShedAntler(string Species, bool Double, double Score, string Define = "", DateTime? When = null);
 /// <param name="End">Null while the expedition is not over.</param>
+/// <param name="CollectableTypes">One row per collectable type of the hunt (collected, total and best score), null from an older server.</param>
 /// <param name="Achievements">The thresholds earned when it ended; <c>Date</c> is the day it ended.</param>
 public sealed record Expedition(long Id, string Reserve, string Lodge, DateTime Start, DateTime? End, IReadOnlyList<WeaponStat> Weapons, IReadOnlyList<SpeciesStat> Animals,
-    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills, bool LodgeUnknown = false);
+    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills, bool LodgeUnknown = false, IReadOnlyList<CollectableStat>? CollectableTypes = null);
 /// <param name="LodgeUnknown">The hunt started at a place the server's catalogue does not list (<paramref name="Lodge"/> is "" then).</param>
 public sealed record HistoryRow(long Id, DateTime Start, int Seconds, string Reserve, string Lodge, int Collectables, int Kills, bool LodgeUnknown = false);
 /// <param name="Kill">The kill sheet the row links to.</param>

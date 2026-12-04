@@ -29,6 +29,10 @@ public sealed partial class State
     string CollectableName(long type) =>
         Arr(G(application, "collectables", null)).OfType<JsonObject>().FirstOrDefault(c => TryKey(c["id"], out var k) && k == type)?["name"] is { } n && Py.IsStr(n) ? (string)n! : "#" + type;
 
+    /// <summary>The catalogue's category of a collectable type in lower case (`mushroom`, `easter_egg`, `skull`...); "" where it has none. It decides how the hunt page writes the type's score.</summary>
+    string CollectableCategory(long type) =>
+        Arr(G(application, "collectables", null)).OfType<JsonObject>().FirstOrDefault(c => TryKey(c["id"], out var k) && k == type)?["cat"] is { } n && Py.IsStr(n) ? ((string)n!).ToLowerInvariant() : "";
+
     string ItemName(JsonNode? id) => Lookup(items, id)?["name"] is { } n && Py.IsStr(n) ? (string)n! : "";
 
     Dictionary<long, string>? startNames;
@@ -44,6 +48,18 @@ public sealed partial class State
         if (!tent && !listed && TryKey(locationId, out _))
             o["lodgeUnknown"] = true;
     }
+
+    /// <summary>The name of an animal's picture on the website (`animal-&lt;define&gt;-&lt;gender&gt;-&lt;texture&gt;`): the catalogue define of a species in lower case, "" for one the catalogue does not list. A species is given by its id or, for a
+    /// restored shed antler, by its name; a kill's is the typical species (<paramref name="typical"/>: the original shows a non-typical rack's kill with the typical picture), a shed antler's its own.</summary>
+    string PictureDefine(JsonNode? id, bool typical)
+    {
+        var found = Py.IsStr(id) ? species.Values.FirstOrDefault(s => Py.IsStr(s["name"]) && (string)s["name"]! == Py.Str(id))
+            : TryKey(id, out var key) && species.TryGetValue(typical ? Mod100(key) : key, out var s) ? s : null;
+        return found?["define"] is { } d && Py.IsStr(d) ? ((string)d!).ToLowerInvariant() : "";
+    }
+
+    /// <summary>When a shed antler was picked up, Unix seconds (a restored one may hold milliseconds).</summary>
+    static long AntlerTime(JsonObject antler) => Integer(antler["ts"]) is var t && t > 100_000_000_000 ? t / 1000 : t;
 
     /// <summary>What a profile page's hunt history shows of an account, `GET /hunters/&lt;handle&gt;/hunts?page=n`: `{page, pages, total, rows: [{id, start, seconds, reserve, lodge, collectables, kills}]}`,
     /// <see cref="HuntsPageSize"/> a page, newest first: the hunts made here, then the restored ones (as Expedition/list); `start` is Unix seconds, `seconds` the time since it started for an open hunt, `lodge` the name of the start
@@ -129,12 +145,12 @@ public sealed partial class State
                         if (Py.IsNum(time) && Py.D(time) >= start && Py.D(time) <= end)
                             Earned(Py.L(a["id"]), threshold);
         }
-        var antlers = new JsonArray([.. (reply["antler_collectables"] as JsonArray ?? []).OfType<JsonObject>().Select(a => (JsonNode?)new JsonObject
+        var antlers = new JsonArray([.. (reply["antler_collectables"] as JsonArray ?? []).OfType<JsonObject>().OrderBy(a => AntlerTime(a)).Select(a => (JsonNode?)new JsonObject
         {
-            ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]),
-            ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]),
+            ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]), ["define"] = PictureDefine(a["species"], typical: false),
+            ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]), ["ts"] = AntlerTime(a),
         })]);
-        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, false) : null;
+        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, true) : null;
         string ItemOf(JsonObject? hit, string key) => ItemName(hit?[key]);
         var offers = own ? TaxidermyOffers(account) : new();
         JsonNode? Kill(JsonNode? node)
@@ -146,7 +162,9 @@ public sealed partial class State
             var killId = Integer(k["id"]);
             var kill = new JsonObject
             {
-                ["id"] = killId, ["species"] = Py.IsStr(k["speciesName"]) ? Py.Str(k["speciesName"]) : "#" + Py.Str(k["species"]), ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
+                ["id"] = killId, ["species"] = Py.IsStr(k["speciesName"]) ? Py.Str(k["speciesName"]) : "#" + Py.Str(k["species"]), ["define"] = PictureDefine(k["species"], typical: true),
+                ["gender"] = Real(k["gender"]) == 0 ? "male" : "female", ["texture"] = ScorePage.Texture(k["texture"], textures), ["scoreType"] = Py.IsStr(info?["scoreType"]) ? Py.Str(info!["scoreType"]) : "",
+                ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
                 ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["harvestValue"] = Real(info?["harvest_value"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]),
                 ["shots"] = hits.Count, ["weaponsUsed"] = new JsonArray([.. hits.Select(h => ItemOf(h, "weapon_id")).Where(n => n != "").Distinct().Select(n => (JsonNode?)n)]),
                 ["sheet"] = sheets.Contains(killId) || SavedPage(account, killId) is not null, ["photo"] = KillPhotoLink(info?["photo"], account, viewer, site),
@@ -163,6 +181,7 @@ public sealed partial class State
             ["distanceKm"] = Real(view?["distanceKm"]), ["seconds"] = Py.IsNum(e["end_ts"]) ? (end > start ? end - start : 0) : open, ["antlers"] = antlers,
             ["kills"] = new JsonArray([.. (reply["kills"] as JsonArray ?? []).Select(Kill)]),
         };
+        hunt["collectableTypes"] = C(view?["collectables"]) ?? new JsonArray();
         SetStart(hunt, e["location_id"], tentHunt);
         return hunt;
     }

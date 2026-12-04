@@ -140,7 +140,7 @@ public class ServerProfileServiceTests
     const string Hunt = """
         {"id":12,"reserve":"Reserve","lodge":"Border Lodge","start":1700000100,"end":null,"weapons":[{"weapon":"Rifle","ammo":"Bullet","shots":1,"accuracy":100.0,"kills":1,"killsPerHit":100.0,"longest":82.0}],
          "animals":[{"name":"Deer","spotted":0,"tracked":0,"harvested":1}],"collectables":[],"achievements":[],"distanceKm":4.0,"seconds":3600,"antlers":[],
-         "kills":[{"id":5,"species":"Deer","weapon":"Rifle","ammo":"Bullet","distanceM":82.0,"score":120.5,"weightKg":64.35,"when":1700000500,"sheet":false,"harvestValue":70.25,"shots":2,"weaponsUsed":["Rifle","Shotgun"]}]}
+         "kills":[{"id":5,"species":"Deer","weapon":"Rifle","ammo":"Bullet","distanceM":82.0,"score":120.5,"weightKg":64.35,"when":1700000500,"sheet":false,"harvestValue":70.25,"shots":2,"weaponsUsed":["Rifle","Shotgun"],"define":"mule_deer","gender":"female","texture":"albino","scoreType":"T"}]}
         """;
 
     [Fact]
@@ -154,7 +154,7 @@ public class ServerProfileServiceTests
         Assert.Equal(new WeaponStat("Rifle", "Bullet", 1, 100.0, 1, 100.0, 82.0), Assert.Single(hunt.Weapons));
         Assert.Equal(new SpeciesStat("Deer", 0, 0, 1), Assert.Single(hunt.Animals));
         var kill = Assert.Single(hunt.Kills);
-        Assert.Equal(new Kill(5, "Deer", "Rifle", "Bullet", 82.0, 120.5, 64.35, new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), null, false, 70.25, 2, kill.WeaponsUsed), kill);  // no sheet to open
+        Assert.Equal(new Kill(5, "Deer", "Rifle", "Bullet", 82.0, 120.5, 64.35, new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), null, false, 70.25, 2, kill.WeaponsUsed, "mule_deer", "female", "albino", "T"), kill);  // no sheet to open
         Assert.Equal(["Rifle", "Shotgun"], kill.WeaponsUsed);
         await service.ExpeditionAsync("fox", null);
         Assert.Equal("/hunters/fox/hunts/latest", fake.Seen[1].RequestUri!.AbsolutePath);
@@ -165,11 +165,11 @@ public class ServerProfileServiceTests
     {
         var service = Make(new Fake(_ => Json(HttpStatusCode.OK, """
             {"id":12,"reserve":"Reserve","lodge":"","start":1700000100,"end":1700003700,"weapons":[],"animals":[],"distanceKm":0,"seconds":3600,"kills":[],
-             "collectables":[{"name":"Fungus","score":12.5,"ts":1700000500}],"antlers":[{"species":"Deer","double":true,"score":40.25}],"achievements":[{"title":"Walker","description":"Walk 10 km","icon":"0/7_90","value":10}]}
+             "collectables":[{"name":"Fungus","score":12.5,"ts":1700000500}],"antlers":[{"species":"Deer","double":true,"score":40.25,"define":"mule_deer","ts":1700000500}],"achievements":[{"title":"Walker","description":"Walk 10 km","icon":"0/7_90","value":10}]}
             """)));
         var hunt = await service.ExpeditionAsync("fox", 12);
         Assert.Equal(new Pickup("Fungus", 12.5, new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc)), Assert.Single(hunt!.Collectables));
-        Assert.Equal(new ShedAntler("Deer", true, 40.25), Assert.Single(hunt.Antlers));
+        Assert.Equal(new ShedAntler("Deer", true, 40.25, "mule_deer", new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc)), Assert.Single(hunt.Antlers));
         Assert.Equal(new Achievement("Walker", "Walk 10 km", new DateOnly(2023, 11, 14), "0/7_90", 10), Assert.Single(hunt.Achievements));
     }
 

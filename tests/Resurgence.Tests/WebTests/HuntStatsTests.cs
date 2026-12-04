@@ -16,10 +16,25 @@ public sealed class HuntStatsTests : UiContext
     [Fact]
     public void ACollectableAnAchievementAndAnAntlerSectionShowEmptyWithTheirOwnText()
     {
-        var text = Show(Hunt()).Markup;
+        var text = Show(Hunt() with { CollectableTypes = [] }).Markup;
         Assert.Contains("No collectables collected during this expedition.", text);
         Assert.Contains("No achievements taken during this expedition.", text);
         Assert.Contains("No antler collectables collected during this expedition.", text);
+    }
+
+    [Fact]
+    public void ACollectableTypeIsARowWithItsTotalAndBestScoreWrittenByItsCategory()
+    {
+        var hunt = Hunt() with { CollectableTypes = [new("Chanterelle", 2, 25.4, 14.2, "mushroom"), new("Gold Egg", 1, 3, 3, "easter_egg"), new("Fat Skull", 1, 20, 20, "skull"), new("Old Coin", 1, 1, 1, "artifact"), new("Shell", 4, 7.4, 3, ""), new("Empty Egg", 1, 0, 0, "easter_egg")] };
+        var rows = Show(hunt).FindAll("table.tbl-c tbody tr").Select(r => r.QuerySelectorAll("td").Skip(1).Select(c => c.TextContent).ToArray()).ToArray();
+        Assert.Equal([["Chanterelle", "2", "25g / 0.90oz", "14g / 0.50oz"], ["Empty Egg", "1", "0 points", "--"], ["Fat Skull", "1", "20 points (Rare)", "20"], ["Gold Egg", "1", "3 points", "--"], ["Old Coin", "1", "--", "1y"], ["Shell", "4", "7", "3"]], rows);
+    }
+
+    [Fact]
+    public void AHuntWithNoCollectableRowsSaysSoAndOneFromAnOlderServerSaysNothing()
+    {
+        Assert.Contains("No collectables collected during this expedition.", Show(Hunt() with { CollectableTypes = [] }).Markup);
+        Assert.DoesNotContain("Collectables", Show(Hunt() with { CollectableTypes = null }).FindAll("h4").Select(h => h.TextContent));
     }
 
     [Fact]
@@ -40,8 +55,8 @@ public sealed class HuntStatsTests : UiContext
         var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
         Assert.Equal("/profile/h/score/5", block.QuerySelector("header a")!.GetAttribute("href"));
         Assert.Equal("100.5000", block.QuerySelector("header a")!.TextContent);
-        Assert.Equal(["Harvest value", "Weight", "Time of Harvest", "Shots Hit", "Range", "Weapons Used"], block.QuerySelectorAll("dt").Select(e => e.TextContent));
-        Assert.Equal(["63.5000", "86.000 kg (189.6 lbs)", "2026-10-22 11:36", "2", "120.00m (393.70ft)", "Rifle A, Rifle B"], block.QuerySelectorAll("dd").Select(e => e.TextContent));
+        Assert.Equal(["Score", "Harvest value", "Weight", "Time of Harvest", "Shots Hit", "Range", "Weapons Used"], block.QuerySelectorAll("dt").Select(e => e.TextContent));
+        Assert.Equal(["100.5000", "63.5000", "86.000 kg (189.6 lbs)", "2026-10-22 11:36", "2", "120.00m (393.70ft)", "Rifle A, Rifle B"], block.QuerySelectorAll("dd").Select(e => e.TextContent));
     }
 
     [Fact]
@@ -51,6 +66,50 @@ public sealed class HuntStatsTests : UiContext
         var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
         Assert.Equal("Rifle A", block.QuerySelectorAll("dd").Last().TextContent);
         Assert.Empty(block.QuerySelectorAll("header a"));
+    }
+
+    [Fact]
+    public void AKillShowsItsAnimalPictureWhichLinksToTheSheetAndNamesItsCoatAndGenderInTheHead()
+    {
+        var kill = new Kill(5, "Mule Deer (Typical)", "Rifle A", "Ammo Type 1", 120, 100.5, 86, Start.AddMinutes(20), Define: "mule_deer", Gender: "female", Texture: "albino", ScoreType: "T");
+        var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
+        Assert.Equal("Mule Deer (Typical) (Albino) (F)", block.QuerySelector("header .species")!.TextContent);
+        Assert.Equal("100.5000 T", block.QuerySelector("header .score")!.TextContent);
+        Assert.Equal("animal-mule_deer-female-albino", block.QuerySelector(".pic .asset-slot")!.GetAttribute("aria-label"));
+        Assert.Equal("/profile/h/score/5", block.QuerySelector(".pic a")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void TheTaxidermyButtonSitsUnderTheKillsPictureAndAKillWithoutAPictureStillHasIt()
+    {
+        var offer = new TaxidermyOffer(DateTime.UtcNow.AddHours(40), 10, 2000);
+        var with = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer, Define: "mule_deer");
+        var without = new Kill(6, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer);
+        var blocks = Show(Hunt(kills: [with, without])).FindAll("section.kill");
+        Assert.Equal(["Taxidermize", "Taxidermize"], blocks.Select(b => b.QuerySelector(".pic .btn span")!.TextContent));
+        Assert.NotNull(blocks[0].QuerySelector(".pic .asset-slot"));
+        Assert.Null(blocks[1].QuerySelector(".pic .asset-slot"));
+    }
+
+    [Fact]
+    public void AKillOfTheUsualCoatNamesNoCoatAndAKillWithoutADefineHasNoPicture()
+    {
+        var common = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer", Gender: "male");
+        var unknown = new Kill(6, "#999", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Sheet: false);
+        var blocks = Show(Hunt(kills: [common, unknown])).FindAll("section.kill");
+        Assert.Equal("Mule Deer (M)", blocks[0].QuerySelector("header .species")!.TextContent);
+        Assert.Empty(blocks[1].QuerySelectorAll(".pic"));
+        Assert.Equal("#999", blocks[1].QuerySelector("header .species")!.TextContent);  // an older server sends no gender: no letter
+    }
+
+    [Fact]
+    public void AShedAntlerIsAPictureWithItsSpeciesTypeScoreAndTimeOldestFirst()
+    {
+        var later = new ShedAntler("Mule Deer", true, 40.5, "mule_deer", Start.AddMinutes(25));
+        var earlier = new ShedAntler("Fallow Deer", false, 33.25, "fallow_deer", Start.AddMinutes(5));
+        var blocks = Show(Hunt() with { Antlers = [later, earlier] }).FindAll("section.antler");
+        Assert.Equal(["animal-fallow_deer-male-common", "animal-mule_deer-male-common"], blocks.Select(b => b.QuerySelector(".pic .asset-slot")!.GetAttribute("aria-label")));
+        Assert.Equal(["Fallow Deer", "Single Antler", "33.2500", "2026-10-22 11:21"], blocks[0].QuerySelectorAll("dd").Select(e => e.TextContent));
     }
 
     [Theory]
@@ -64,6 +123,6 @@ public sealed class HuntStatsTests : UiContext
     public void AKillOfAnOlderServerHasNoHarvestValueNorShotsRow()
     {
         var kill = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start);
-        Assert.Equal(["Weight", "Time of Harvest", "Range", "Weapons Used"], Show(Hunt(kills: kill)).FindAll("section.kill dt").Select(e => e.TextContent));
+        Assert.Equal(["Score", "Weight", "Time of Harvest", "Range", "Weapons Used"], Show(Hunt(kills: kill)).FindAll("section.kill dt").Select(e => e.TextContent));
     }
 }
