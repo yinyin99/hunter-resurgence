@@ -99,10 +99,10 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
-    public void TestANewAccountsCalendarIsFrozenAndHoldsTodaysMissionAmongSevenDays()
+    public void TestANewAccountsStreakIsActiveFromItsFirstReadAndHoldsTodaysMissionAmongSevenDays()
     {
         var calendar = Calendar();
-        Eq("[1, 0, false]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["streak_larger"], calendar["broken_streak_info"]!["has_broken_streak"]));
+        Eq("[0, 0, false]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["streak_larger"], calendar["broken_streak_info"]!["has_broken_streak"]));
         Assert.Equal((D0.DayNumber - new DateOnly(1970, 1, 1).DayNumber + 1) * 86400L - 1, (long)calendar["mission_end"]!);
         var days = calendar["calendar"]!.AsArray();
         Eq("[1, 2, 3, 4, 5, 6, 7]", new JsonArray(days.Select(d => d!["day_number"]!.DeepClone()).ToArray()));
@@ -169,12 +169,96 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
-    public void TestAFrozenAccountsEventsCountForNothing()
+    public void TestANewAccountsFirstHuntCompletesTheDayWithoutActivatingAnything()
     {
-        Hb(Easy());
+        using (var con = state.Store.Open(ME))
+            con.Exec("INSERT INTO expeditions (account_id, location_id, start_ts, first_event) VALUES ($a, 100, ?, 0)", state.Clock());  // the launch: the hunt is open at the first event
+        var before = Gm();
+        var updates = Hb(Easy());  // the first thing the account does
+        Assert.Equal(before + 100, Gm());
+        Assert.Equal(1, Days("1"));
+        Assert.NotNull(Update(updates, 17));
+        Assert.Equal(0, (long)Calendar()["is_frozen"]!);
+        Assert.True((bool)state.WebDaily(ME)!["missions"]![0]!["done"]!);
+    }
+
+    // the events of a hunt that a server without daily missions stored, then the server restarted with them: the account starts by itself in the running hunt
+    JsonNode HuntBeforeTheStart(string db, DateOnly day, bool ended = false)
+    {
+        var old = New(db, facts: Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve", "species": [1]}, {"id": 1, "name": "Alpha Reserve", "species": [1, 56]}]}"""));
+        On(day, old);
+        using (var con = old.Store.Open(ME))
+            con.Exec("INSERT INTO expeditions (account_id, location_id, start_ts, first_event) VALUES ($a, 100, ?, 0)", old.Clock());  // the launch
+        old.HeartbeatReply(ME, Events(Easy()));
+        if (ended)
+        {
+            using var con = old.Store.Open(ME);
+            con.Exec("UPDATE expeditions SET end_ts = start_ts + 1 WHERE account_id = $a");
+        }
+        state = New(db);
+        On(D0);
+        return Calendar();
+    }
+
+    [Fact]
+    public void TestAnAccountThatStartsByItselfInARunningHuntCountsTheHuntsEventsOfTodayAtItsNextEvent()
+    {
+        HuntBeforeTheStart("a.db", D0);
+        var before = Gm();
+        Assert.Equal(0, Days("1"));  // the read only started the streak
+        var updates = Hb(SpotOf());
+        Assert.NotNull(Update(updates, 17));
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+        Hb(SpotOf());
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));  // once
+    }
+
+    [Fact]
+    public void TestTheEventsOfAHuntThatEndedOrOfAnEarlierDayAreNotCountedWhenTheAccountStarts()
+    {
+        HuntBeforeTheStart("b.db", D0, ended: true);  // the hunt is over: only what comes after the start counts
+        Hb(SpotOf());
         Assert.Equal(0, Days("1"));
+        HuntBeforeTheStart("c.db", D0.AddDays(-1));  // a hunt still open, whose events are of yesterday
+        Hb(SpotOf());
+        Assert.Equal(0, Days("1"));
+    }
+
+    [Fact]
+    public void TestAFrozenBrokenStreaksEventsCountForNothingUntilItIsActivated()
+    {
+        state.DailyActivate(ME);
+        Hb(Easy());
+        On(D0.AddDays(5));  // two dates missed: broken, and the account waits for Resume or Start over
+        Assert.Equal(1, (long)Calendar()["is_frozen"]!);
+        Hb(Easy());
+        Assert.Equal(1, Days("1"));
         var objectives = JsonNode.Parse((string)TodayOf(Calendar())["objectives"]!)!;
         Assert.DoesNotContain(objectives.AsArray(), o => o!["objective_data"]!["completed"] is not null);
+        state.DailyActivate(ME);
+        Hb(Easy());
+        Assert.Equal(2, Days("1"));
+    }
+
+    [Fact]
+    public void TestAnAccountFrozenBeforeStartsByItselfAtItsNextReadAndOneWithABrokenStreakStaysFrozen()
+    {
+        void Row(long account, string body)
+        {
+            using var con = state.Store.Open(account);
+            con.Exec("INSERT INTO daily_missions (account_id, body) VALUES ($a, ?1) ON CONFLICT (account_id) DO UPDATE SET body = ?1", body);
+        }
+        state.CreateAccount(8, "second");
+        Row(ME, """{"frozen": true, "day": 0, "date": "2031-02-01", "done": false, "objectives": [], "has_broken": false, "larger": 0, "days": {"1": 3}}""");
+        Row(8, """{"frozen": true, "day": 0, "date": "2031-02-01", "done": false, "objectives": [], "has_broken": true, "larger": 12, "days": {"1": 3}}""");
+        var started = Calendar();
+        Eq("""[0, "2031-03-10", 1]""", T(started["is_frozen"], TodayOf(started)["date"], TodayOf(started)["day_number"]));
+        var kept = Calendar(8);
+        Eq("""[1, true, 12, "2031-02-01"]""", T(kept["is_frozen"], kept["broken_streak_info"]!["has_broken_streak"], kept["broken_streak_info"]!["streak_larger"], TodayOf(kept)["date"]));
+        Hb(Easy());
+        Assert.Equal(4, Days("1"));  // the days counted before stay
+        state.HeartbeatReply(8, Events(Easy()));
+        Assert.Equal(3, Days("1", 8));
     }
 
     [Fact]
@@ -200,6 +284,24 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal(before + 100, Gm());
         Assert.Equal(1, Days("1"));
         Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);  // the entry stays until the day ends
+    }
+
+    [Fact]
+    public void TestCompletingTheDayAnnouncesItWithTheMissionToastInTheGamesLanguageAndTheLastObjectiveOnlyDoes()
+    {
+        var title = (string)TodayOf(Calendar())["mission"]!["title"]!;
+        Assert.DoesNotContain(Hb([Spawn(1, 1)]), u => (long)u!["update"]! == 3);
+        Assert.DoesNotContain(Hb(), u => (long)u!["update"]! == 3);  // not finished: no toast
+        var updates = Hb(Easy());
+        var toast = Hb();  // the announcement comes with the heartbeat after the one that finished the day, as the missions' does
+        Assert.Equal($"Daily mission {title} completed.", (string)Update(toast, 3)!["text"]!);
+        Assert.NotNull(Update(updates, 17));
+        Assert.DoesNotContain(Hb(), u => (long)u!["update"]! == 3);  // once
+        state.CreateAccount(8, "second");
+        state.NoteLanguage(8, "de_DE");
+        state.HeartbeatReply(8, Events(Easy()));
+        var german = Reply(state.HeartbeatReply(8, Events()))["updates"]!.AsArray();
+        Assert.StartsWith("Tägliche Mission ", (string)Update(german, 3)!["text"]!);
     }
 
     [Fact]
@@ -460,8 +562,8 @@ public class DailyMissionTests : StateTestBase
     [Fact]
     public void TestAFrozenAccountGainsNoProtection()
     {
-        On(D0.AddDays(5));  // a new account is frozen: nothing to protect
-        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Flags(Calendar())));
+        On(D0.AddDays(5));  // a new account's streak starts at its first read: nothing to protect yet
+        Eq("""[0, "-, -, -, -, -, -, -"]""", T(Calendar()["is_frozen"], Flags(Calendar())));
         Assert.Null(state.WebDaily(ME)!["protection_from"]);
         state.DailyActivate(ME);
         Finish(5);
@@ -517,7 +619,7 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal("-, P, -, -, -, -, -", Flags(Calendar(account)));
         Assert.NotNull(state.WebDaily(account)!["protection_from"]);
         Restorer.Import(state, TestZip.Own().Write(tmp, "b.zip"), account, tmp);  // the streak is made again: no protected day, the protection is ready
-        Eq("""[1, "-, -, -, -, -, -, -"]""", T(Calendar(account)["is_frozen"], Flags(Calendar(account))));
+        Eq("""[0, "-, -, -, -, -, -, -"]""", T(Calendar(account)["is_frozen"], Flags(Calendar(account))));
         Assert.Null(state.WebDaily(account)!["protection_from"]);
     }
 
@@ -550,7 +652,7 @@ public class DailyMissionTests : StateTestBase
         var account = Restorer.Import(state, saved.Write(tmp, "zero.zip"), null, tmp).Account;
         Assert.True(state.GrantItems(account, 1051, 2));
         var web = state.WebDaily(account)!;
-        Eq("[true, false, 2]", T(web["frozen"], web["broken"], web["resume"]!["owned"]));  // no BUY or USE: the page offers them only while broken
+        Eq("[false, false, 2]", T(web["frozen"], web["broken"], web["resume"]!["owned"]));  // nothing was broken: the streak starts by itself
         Assert.False(state.DailyResume(account));  // a card is never spent to restart at day 1
         Assert.Equal(2, state.MeReply(account, new JsonObject())!["items"]!["1051"]![0]!.GetValue<long>());
         using (var con = state.Store.Open(account))
@@ -624,12 +726,13 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
-    public void TestAnEmptyStreakThatLapsesFreezesWithoutBreakingAnything()
+    public void TestAnEmptyStreakThatLapsesStartsAgainByItselfWithoutBreakingAnything()
     {
         state.DailyActivate(ME);
         On(D0.AddDays(1));  // day 1 was never done
         var calendar = Calendar();
-        Eq("[1, false, 0]", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"]));
+        Eq("""[0, false, 0, 1, "2031-03-11"]""", T(calendar["is_frozen"], calendar["broken_streak_info"]!["has_broken_streak"], calendar["broken_streak_info"]!["streak_larger"],
+                                                  TodayOf(calendar)["day_number"], TodayOf(calendar)["date"]));
     }
 
     [Fact]
@@ -665,7 +768,7 @@ public class DailyMissionTests : StateTestBase
 
         async Task<JsonNode> Page() => JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/missions/daily", [cookie])).Body)!;
         var page = await Page();
-        Eq("[1, 43200, true, false]", T(page["today"], page["ends_in"], page["frozen"], page["broken"]));
+        Eq("[1, 43200, false, false]", T(page["today"], page["ends_in"], page["frozen"], page["broken"]));
         Eq("[[1, 1, 100], [2, 1, 100], [3, 1, 100], [4, 2, 500], [5, 1, 100], [6, 1, 100], [7, 1, 100]]",
            new JsonArray(page["days"]!.AsArray().Select(d => (JsonNode?)new JsonArray((long)d!["number"]!, (long)d["stars"]!, (long)d["gms"]!)).ToArray()));
         var missions = page["missions"]!.AsArray();
@@ -679,6 +782,16 @@ public class DailyMissionTests : StateTestBase
         Assert.Contains((string)today["giver"]!, new[] { "test_giver", "other_giver" });
         Assert.All(missions.Skip(1), m => Assert.Null(m!["species"] ?? m["giver"]));  // the other days have no mission to open
 
+        Eq("[false]", today["objectives_done"]);
+        Hb(Easy());
+        page = await Page();
+        Eq("[true]", page["missions"]![0]!["objectives_done"]);
+        Assert.True((bool)page["missions"]![0]!["done"]!);
+        Assert.Equal(0, missions.Skip(1).Sum(m => m!["objectives_done"]!.AsArray().Count));
+
+        On(D0.AddDays(4));  // the streak broke: the account waits for Resume or Start over, and the page's button starts it
+        page = await Page();
+        Eq("[true, true]", T(page["frozen"], page["broken"]));
         Assert.Equal(200, (await server.SendAsync("POST", "web.test", "/account/missions/daily/activate", [cookie, ("X-Requested-With", "x")])).Status);
         Assert.False((bool)(await Page())["frozen"]!);
         Hb(Easy());
@@ -763,7 +876,7 @@ public class DailyMissionTests : StateTestBase
                                                   TodayOf(calendar)["day_number"], TodayOf(calendar)["date"]));
         Assert.Contains(MissionOf(calendar), new[] { 11L, 12 });  // ours, for the date it showed
         Restorer.Import(state, TestZip.Own().Write(tmp, "b.zip"), result.Account, tmp);  // a zip without a calendar
-        Eq("[1, false, 0]", T(Calendar(result.Account)["is_frozen"], Calendar(result.Account)["broken_streak_info"]!["has_broken_streak"], Calendar(result.Account)["broken_streak_info"]!["streak_larger"]));
+        Eq("[0, false, 0]", T(Calendar(result.Account)["is_frozen"], Calendar(result.Account)["broken_streak_info"]!["has_broken_streak"], Calendar(result.Account)["broken_streak_info"]!["streak_larger"]));
         Assert.Equal("2031-03-10", (string)TodayOf(Calendar(result.Account))["date"]!);
     }
 
@@ -780,9 +893,8 @@ public class DailyMissionTests : StateTestBase
         state.HeartbeatReply(result.Account, Events(Easy()));
         Assert.Equal(before + 100, Gm(result.Account));
         Restorer.Import(state, TestZip.Own().Write(tmp, "b.zip"), result.Account, tmp);  // the calendar is made again, the days counted here stay
-        Assert.Equal(1, (long)Calendar(result.Account)["is_frozen"]!);
+        Assert.Equal(0, (long)Calendar(result.Account)["is_frozen"]!);
         Assert.Equal(1, Days("1", result.Account));
-        state.DailyActivate(result.Account);
         state.HeartbeatReply(result.Account, Events(Easy()));
         Assert.Equal(2, Days("1", result.Account));
     }

@@ -191,14 +191,14 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
     [Fact]
     public void TestEveryLauncherLanguageHasItsOwnToastTextsAndTheOthersAreEnglish()
     {
-        var english = (MissionTexts.MissionDone(null, "T"), MissionTexts.ObjectiveDone(null, "T", "O"), MissionTexts.CommunityDone(null, "T"));
-        Assert.Equal(("Mission T completed.", "Mission \"T\", objective \"O\" completed.", "Community mission \"T\" completed."), english);
+        var english = (MissionTexts.MissionDone(null, "T"), MissionTexts.ObjectiveDone(null, "T", "O"), MissionTexts.CommunityDone(null, "T"), MissionTexts.DailyDone(null, "T"));
+        Assert.Equal(("Mission T completed.", "Mission \"T\", objective \"O\" completed.", "Community mission \"T\" completed.", "Daily mission T completed."), english);
         foreach (var language in MissionTexts.Languages)
         {
-            var (mission, objective, community) = (MissionTexts.MissionDone(language, "T"), MissionTexts.ObjectiveDone(language, "T", "O"), MissionTexts.CommunityDone(language, "T"));
-            Assert.True(mission.Contains('T') && objective.Contains('T') && objective.Contains('O') && community.Contains('T'), language);
-            Assert.True(mission != english.Item1 && objective != english.Item2 && community != english.Item3, language);
-            Assert.Equal((mission, objective, community), (MissionTexts.MissionDone(language.Replace('-', '_'), "T"), MissionTexts.ObjectiveDone(language.Replace('-', '_'), "T", "O"), MissionTexts.CommunityDone(language.Replace('-', '_'), "T")));
+            var (mission, objective, community, daily) = (MissionTexts.MissionDone(language, "T"), MissionTexts.ObjectiveDone(language, "T", "O"), MissionTexts.CommunityDone(language, "T"), MissionTexts.DailyDone(language, "T"));
+            Assert.True(mission.Contains('T') && objective.Contains('T') && objective.Contains('O') && community.Contains('T') && daily.Contains('T'), language);
+            Assert.True(mission != english.Item1 && objective != english.Item2 && community != english.Item3 && daily != english.Item4 && daily != mission, language);
+            Assert.Equal((mission, objective, community, daily), (MissionTexts.MissionDone(language.Replace('-', '_'), "T"), MissionTexts.ObjectiveDone(language.Replace('-', '_'), "T", "O"), MissionTexts.CommunityDone(language.Replace('-', '_'), "T"), MissionTexts.DailyDone(language.Replace('-', '_'), "T")));
         }
         foreach (var other in new[] { "et_EE", "hr_HR", "ka_KA", "en_US", "", null })  // the game has them, the launcher does not: English
             Assert.Equal(english.Item1, MissionTexts.MissionDone(other, "T"));
