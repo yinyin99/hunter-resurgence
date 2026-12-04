@@ -1597,10 +1597,12 @@
 Namnen:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows frågar nu om certifikatutfärdaren ska betros. Välj Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sedan ber Windows om administratörsbehörighet för att ändra hosts-filen (en egen ruta). Välj Ja. Bara den ändringen körs som administratör.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ändrades inte: Windows behörighetsfönster stängdes eller nekades. Konfigurera igen och välj Ja i det.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) är skrivskyddad och kan därför inte ändras. Öppna dess Egenskaper, ta bort Skrivskyddad och konfigurera igen.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ändrades inte ens med administratörsbehörighet: ett säkerhetsprogram har troligen blockerat det. Tillåt ändringar av hosts-filen i programmet (eller stäng av dess hosts-skydd en stund) och konfigurera igen.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ändrades inte: Windows behörighetsfönster stängdes eller nekades. Välj Ja i det.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) är skrivskyddad och kan därför inte ändras. Öppna dess Egenskaper och ta bort Skrivskyddad.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ändrades inte ens med administratörsbehörighet: ett säkerhetsprogram har troligen blockerat det. Tillåt ändringar av hosts-filen i programmet (eller stäng av dess hosts-skydd en stund).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Säkerhetsprogram på den här datorn: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Konfigurera sedan igen.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Ta sedan bort konfigurationen igen.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Klart. Låt launchern vara öppen medan du spelar: den skickar spelet till communityservern. Första gången spelet startar frågar Windows brandvägg om det: klicka på Tillåt.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blocket, certifikatutfärdaren och certifikatet har tagits bort.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spelet fortsätter att ansluta direkt till communityservern.</value></data>

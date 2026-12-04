@@ -1597,10 +1597,12 @@ Bármikor visszavonhatod az egészet: Beállítások, Beállítás eltávolítá
 A nevek:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>A Windows mindjárt megkérdezi, megbízzon-e a hitelesítésszolgáltatóban. Válaszd az Igen lehetőséget.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Ezután a Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez (külön ablak). Válaszd az Igen lehetőséget. Csak ez a szerkesztés fut rendszergazdaként.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>A hosts fájl nem változott: a Windows engedélykérő ablakát bezárták vagy elutasították. Állítsd be újra, és válaszd benne az Igent.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>A hosts fájl ({0}) csak olvasható, ezért nem módosítható. Nyisd meg a Tulajdonságait, vedd ki a Csak olvasható jelölést, majd állítsd be újra.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>A hosts fájl rendszergazdai engedéllyel sem változott: valószínűleg egy biztonsági program blokkolta. Engedélyezd benne a hosts fájl módosítását (vagy kapcsold ki egy percre a hosts-védelmét), majd állítsd be újra.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>A hosts fájl nem változott: a Windows engedélykérő ablakát bezárták vagy elutasították. Válaszd benne az Igent.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>A hosts fájl ({0}) csak olvasható, ezért nem módosítható. Nyisd meg a Tulajdonságait, és vedd ki a Csak olvasható jelölést.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>A hosts fájl rendszergazdai engedéllyel sem változott: valószínűleg egy biztonsági program blokkolta. Engedélyezd benne a hosts fájl módosítását (vagy kapcsold ki egy percre a hosts-védelmét).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Biztonsági programok ezen a gépen: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Utána állítsd be újra.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Utána távolítsd el újra a beállítást.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Kész. Hagyd nyitva az indítót játék közben: ő küldi a játékot a közösségi szerverre. Amikor a játék először elindul, a Windows tűzfal rákérdez: kattints az Engedélyezés gombra.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány eltávolítva.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>A játék továbbra is közvetlenül csatlakozik a közösségi szerverhez.</value></data>

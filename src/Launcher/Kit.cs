@@ -24,22 +24,28 @@ static class Kit
     }
 
     /// <summary>Edits the hosts file. Without administrator rights, starts this exe again with "--hosts on|off" through the UAC prompt: that copy only edits the file, so the certificate steps stay in the user's own session.
-    /// When the block is still wrong after that, the message names the cause: the player refused the prompt (<paramref name="elevate"/> throws <see cref="Win32Exception"/>), the file is read-only (even administrator cannot write it), else a security program
-    /// blocked or undid the edit (named by <paramref name="products"/>, the antivirus products Windows reports).</summary>
+    /// When the block is still wrong after that, the message names the cause and ends by asking for the same action again (setup or remove): the player cancelled the prompt (<paramref name="elevate"/> throws a
+    /// <see cref="Win32Exception"/> with <see cref="Cancelled"/>), the file is read-only (even administrator cannot write it), else a security program or policy blocked or undid the edit (the antivirus products
+    /// Windows reports, from <paramref name="products"/>, are named).</summary>
     public static void SetHosts(bool on, string[]? hosts, string? hostsFile = null, Action<bool>? elevate = null, Func<IEnumerable<string>>? products = null)
     {
         var path = hostsFile ?? Hosts.DefaultPath;
         try { Hosts.ApplyAndFlush(path, hosts); return; }
         catch (UnauthorizedAccessException) { }
-        if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)) throw new InvalidOperationException(F("Kit.HostsReadOnly", path));
+        InvalidOperationException Fail(string text) => new(text + " " + S(on ? "Kit.HostsAgainSetUp" : "Kit.HostsAgainRemove"));
+        if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)) throw Fail(F("Kit.HostsReadOnly", path));
         try { (elevate ?? Elevate)(on); }
-        catch (Win32Exception) { throw new InvalidOperationException(S("Kit.HostsRefused")); }
+        catch (Win32Exception e) when (e.NativeErrorCode == Cancelled) { throw Fail(S("Kit.HostsRefused")); }
+        catch (Win32Exception) { } // the exe could not start as administrator (a policy): the check below finds the block missing
         if (Hosts.Has(Hosts.Read(path)) == on) return;
         string[] names;
         try { names = [.. (products ?? Diagnostics.Antivirus)().Distinct()]; }
         catch (Exception e) when (e is not OutOfMemoryException) { names = []; } // the read is only a hint
-        throw new InvalidOperationException(S("Kit.HostsBlocked") + (names.Length == 0 ? "" : " " + F("Kit.HostsProducts", string.Join(", ", names))));
+        throw Fail(S("Kit.HostsBlocked") + (names.Length == 0 ? "" : " " + F("Kit.HostsProducts", string.Join(", ", names))));
     }
+
+    /// <summary>ERROR_CANCELLED: what the UAC prompt reports when the player says No or closes it.</summary>
+    const int Cancelled = 1223;
 
     static void Elevate(bool on)
     {
