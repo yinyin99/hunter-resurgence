@@ -7,7 +7,7 @@ Bundled in `src/Ui/wwwroot`, with their licence texts next to the files. `shell.
 | Roboto (latin 300/400/500, math 400 for ∞) | `fonts/roboto-*.woff2`, `fonts/roboto-LICENSE.txt` | `@fontsource/roboto` 5.3.0 | SIL Open Font License 1.1 |
 | Open Sans (latin, 400/700) | `fonts/open-sans-*.woff2`, `fonts/open-sans-LICENSE.txt` | `@fontsource/open-sans` 5.3.0 | SIL Open Font License 1.1 |
 | Font Awesome Free icons (a subset as SVG symbols) | `icons.svg`, `icons-LICENSE.txt` | 6.7.2 | Creative Commons Attribution 4.0 (icons) |
-| Flags (language list, server list) | `flags/*.svg`, `flags/LICENSE.txt` | `flag-icons` 7.6.0 | MIT |
+| Flags (language list, server list) | `flags/*.svg`, `flags/LICENSE.txt` | `flag-icons` 7.6.0 | MIT (`flags/latam.svg`, the Latin America flag, is drawn for this project) |
 
 Bundled in the backup tool's exe (`tools/backup`):
 

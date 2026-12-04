@@ -633,7 +633,10 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     [Theory]
     [InlineData("&language=fr", "fr")]
     [InlineData("&language=pt-br", "pt-BR")]  // the code as the launcher has it, whatever the case
-    [InlineData("&language=xx", null)]  // not one of the launcher's 19
+    [InlineData("&language=es-419", "es-419")]  // a host language the launcher has no interface for
+    [InlineData("&language=en-gb", "en-GB")]
+    [InlineData("&language=uk", "uk")]
+    [InlineData("&language=xx", null)]  // not a host language
     [InlineData("&language=en_US", null)]  // the game's codes are not the launcher's
     [InlineData("&language=", null)]
     [InlineData("", null)]
