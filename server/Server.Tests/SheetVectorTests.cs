@@ -23,7 +23,8 @@ public class SheetVectorTests
     {
         var c = Cases.Cast<JsonObject>().Single(x => (string)x["name"]! == name);
         var (species, features, o) = ((int)c["species"]!, c["features"]!, c["original"]!.AsObject());
-        var sheet = Scoring.SheetData(species, features);
+        var data = Scoring.SheetData(species, features);
+        var sheet = data["worked"] as JsonObject ?? data;  // a moose or a bison sheet is in `worked`
         var rows = sheet["rows"]!.AsArray();
         var sums = sheet["sums"]!.AsArray();
         var score = D(Scoring.Score(species, features, null, null).Score);
@@ -64,7 +65,9 @@ public class SheetVectorTests
                     Same(D(o["nonTypicalTotal"]), Item(sums, "score_total")["value"], "total");
                 }
                 else
-                    Same(score, Item(sums, "score_total")["value"], "total is the score");  // the page prints the score for the others
+                    Same(D(o["subtotal"]) - D(o["differenceTotal"]), Item(sums, "score_total")["value"], "total");
+                // and the total is the score the server pays for (the sheet prints rounded rows, the score is not rounded between them)
+                Assert.True(Math.Abs(D(Item(sums, "score_total")["value"]) - score) < 0.0005, $"{name}: the total {Item(sums, "score_total")["value"]}, the score {score}");
                 break;
             }
             case "moose":
@@ -86,8 +89,8 @@ public class SheetVectorTests
                 Same(D(o["subtotal"]), Item(sums, "score_subtotal")["value"], "subtotal");
                 Same(D(o["column3"]), Item(sums, "score_deer_subtract_column_4")["value"], "subtract column 4");
                 Same(D(o["column3"]), rows[^1]["c"], "total of column 4");
-                Same(score, Item(sums, "score_total")["value"], "total is the score");
-                // the sheet adds up to the score (to a rounding step: it prints rounded rows, the score is worked from the unrounded ones)
+                // the page prints the score as the total, and the original's rounded rows add up to it (to a rounding step: the score is worked from the unrounded ones)
+                Assert.True(Math.Abs(D(o["subtotal"]) - D(o["column3"]) - D(Item(sums, "score_total")["value"])) < 0.0005, $"{name}: rows {D(o["subtotal"]) - D(o["column3"])}, total {Item(sums, "score_total")["value"]}");
                 Assert.True(Math.Abs(D(o["subtotal"]) - D(o["column3"]) - score) < 0.0005);
                 break;
             }
@@ -125,6 +128,34 @@ public class SheetVectorTests
             Same(D(expected[i]![0]), actual[i]!["right"], $"{name} pair {i}");
             Same(D(expected[i]![1]), actual[i]!["left"], $"{name} pair {i}");
         }
+    }
+
+    // an older launcher draws every sheet of kind "antler" with rows and a sheet of kind "score" as a deer's: a moose and a bison sheet must give it nothing to draw wrongly
+    [Theory]
+    [InlineData(8, "moose")]
+    [InlineData(24, "horn")]
+    [InlineData(42, "horn")]
+    public void AMooseOrBisonSheetComesAsNoSheetToAnOlderLauncher(int species, string kind)
+    {
+        var c = Cases.Cast<JsonObject>().First(x => (int)x["species"]! == species);
+        var data = Scoring.SheetData(species, c["features"]);
+        Assert.Equal("antler", (string)data["kind"]!);
+        Assert.Empty(data["rows"]!.AsArray());
+        Assert.Empty(data["facts"]!.AsArray());
+        Assert.Empty(data["sums"]!.AsArray());
+        Assert.Empty(data["abnormal"]!.AsArray());
+        Assert.Equal(kind, (string)data["worked"]!["kind"]!);
+        Assert.NotEmpty(data["worked"]!["rows"]!.AsArray());
+    }
+
+    // E is rounded like every value of the sheet (5.3149999999999995 would be on the wire)
+    [Fact]
+    public void EIsRounded()
+    {
+        var side = O("""{"f": 400, "h": [85, 80, 75, 70], "g": [[100, 0], [120, 1], [110, 2]], "e": [45, 33, 21, 13, 7]}""");
+        var sheet = Scoring.SheetData(106, new JsonObject { ["c"] = 600, ["b"] = 550, ["d"] = 450, ["right"] = side, ["left"] = side.DeepClone() });
+        var e = (double)Item(sheet["sums"]!.AsArray(), "score_deer_add_abnormal")["value"]!;
+        Assert.Equal(Math.Round(e, 4), e);
     }
 
     // an elk or a non-typical rack with more abnormal points than the original's rows keeps them all, so the sheet adds up to the score

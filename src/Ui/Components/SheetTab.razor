@@ -17,7 +17,7 @@
         <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" />@if (deer) { <AssetSlot Name="sheet-medal" Width="84" Height="84" Class="medal" /> }</div>
         <div class="guide @(deer ? "" : "big")">
             <span class="species">@L.Term(sheet.Species)</span>
-            <AssetSlot Name="@(deer ? $"antler-diagram-{DiagramName(sheet)}" : $"antler-guide-{GuideName(sheet)}")" Width="@(deer ? 380 : 560)" Height="@(deer ? 220 : 460)" />
+            <AssetSlot Name="@Slot(sheet)" Width="@(deer ? 380 : 560)" Height="@(deer ? 220 : 460)" />
             @if (deer)
             {
                 <div class="abns">
@@ -172,11 +172,14 @@
         };
     }
 
-    /// <summary>The species part of the diagram's slot (the sheets with the abnormal points beside the picture): the species' name, except a non-typical rack, which has its own picture in the original.</summary>
-    internal static string DiagramName(ScoreSheet s) => s.Species.Contains("(Non-Typical)") ? s.Species : s.Species.Split(" (")[0];
+    /// <summary>The info picture's slot: the typical whitetail, mule, blacktail and Sitka deer have a diagram picture of their own; every other species (the elk, the moose, a non-typical rack, the others) the original's one info picture, the guide's.</summary>
+    internal static string Slot(ScoreSheet s) =>
+        s.Kind == "score" && !s.Species.Contains("(Non-Typical)") && s.Species.Split(" (")[0] is "Whitetail Deer" or "Mule Deer" or "Blacktail Deer" or "Sitka Deer"
+            ? "antler-diagram-" + s.Species.Split(" (")[0] : "antler-guide-" + GuideName(s);
 
-    /// <summary>A fact of the facts table: a number of points as it is, a length with its four decimals.</summary>
-    static string FactValue(SheetFact f) => f.Key is "score_deer_a" or "score_deer_no_points_on_left_antler" ? Fmt.Raw(f.Value) : Fmt.Score(f.Value);
+    /// <summary>A fact of the facts table: a number of points as it is, a length with its four decimals (a server that sends no keys: a whole number as it is, as before).</summary>
+    static string FactValue(SheetFact f) =>
+        (f.Key is null ? f.Value % 1 == 0 : f.Key is "score_deer_a" or "score_deer_no_points_on_left_antler") ? Fmt.Raw(f.Value) : Fmt.Score(f.Value);
 
     /// <summary>The species whose sheet has the Boone and Crockett logo, as the original's list (the others have the game's).</summary>
     static readonly HashSet<string> BooneSpecies = ["Black Bear", "Brown Bear", "Polar Bear", "Grizzly Bear", "Grey Wolf", "Bobcat", "Eurasian Lynx", "Puma", "Moose", "Whitetail Deer", "Mule Deer", "Blacktail Deer",

@@ -191,7 +191,7 @@ public sealed class SheetTabTests : UiContext
         Assert.Equal(["1", "Hunter01", "Rifle B", "Aucune", "Ammo Type 2", "58.250 m (191.1 ft)", "Marche", "Corps (Cœur)", "Debout", "Aucune"], Row(rows[0]));
         Assert.Equal(["3", "Hunter01", "Rifle A", "Scope A", "Ammo Type 1", "60.000 m (196.9 ft)", "Immobile", "Corps (Poumon droit, Omoplate)", "Allongé", "Aucune"], Row(rows[2]));
         Assert.Equal("Pointes anormales", cut.Find("table.abn thead th").TextContent);
-        Assert.Equal(["F. Longueur des merrains", "G-1. Longueur de la première pointe (si présente)"], cut.FindAll("table.rows tbody th").Take(2).Select(th => th.TextContent));
+        Assert.Equal(["F. Longueur des merrains", "G-1. Longueur de la première pointe (si présente)"], cut.FindAll("table.rows tbody th").Skip(1).Take(2).Select(th => th.TextContent));
         Assert.Equal("Colonne 2", cut.FindAll("table.rows thead th")[1].TextContent);
         Assert.Equal(["Colonne 1", "Colonne 2", "Colonne 3", "Sous-total", "SOUSTRAIRE Colonne 4", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
         Assert.Contains("Commun (M)", cut.Find("div.info").TextContent);
@@ -259,13 +259,24 @@ public sealed class SheetTabTests : UiContext
         Assert.Equal(["Column 1", "Column 2", "Column 3", "Subtotal", "Subtract Column 4", "Subtotal", "Add line E. Total", "Total"], cut.FindAll("table.sums tbody th").Select(th => th.TextContent));
     }
 
+    // only the typical whitetail, mule, blacktail and Sitka deer have a diagram picture; the elk, the moose and the non-typical racks draw the guide picture, which exists
     [Theory]
-    [InlineData("Mule Deer (Non-Typical)", "Mule Deer (Non-Typical)")]
-    [InlineData("Mule Deer (Typical)", "Mule Deer")]
-    [InlineData("Moose (Typical)", "Moose")]
-    [InlineData("Roosevelt Elk", "Roosevelt Elk")]
-    public void TheDiagramOfANonTypicalRackIsItsOwn(string species, string name) =>
-        Assert.Equal(name, SheetTab.DiagramName(new("score", species, [], [], [], [], "", false, "", 0, "", "", "", "", 0, "", 0, 0, "", 1, DateTime.UnixEpoch, 1, 0, null)));
+    [InlineData("score", "Mule Deer (Typical)", "antler-diagram-Mule Deer")]
+    [InlineData("score", "Sitka Deer (Typical)", "antler-diagram-Sitka Deer")]
+    [InlineData("score", "Mule Deer (Non-Typical)", "antler-guide-Mule Deer (Non-Typical)")]
+    [InlineData("score", "Roosevelt Elk", "antler-guide-Roosevelt Elk")]
+    [InlineData("moose", "Moose (Typical)", "antler-guide-Moose")]
+    [InlineData("horn", "Water Buffalo", "antler-guide-Bison")]
+    public void TheInfoPictureIsADiagramOnlyWhereOneExists(string kind, string species, string slot) =>
+        Assert.Equal(slot, SheetTab.Slot(new(kind, species, [], [], [], [], "", false, "", 0, "", "", "", "", 0, "", 0, 0, "", 1, DateTime.UnixEpoch, 1, 0, null)));
+
+    // facts of a server that sends no keys: a whole number as it is (the points), as before
+    [Fact]
+    public void FactsWithoutKeysPrintWholeNumbersAsTheyAre()
+    {
+        var cut = Sheet(s => s with { Facts = [new("A. Points, right antler", 5), new("B. Tip-to-tip spread", 20.5)] });
+        Assert.Equal(["5", "20.5000"], cut.FindAll("table.facts td").Take(2).Select(td => td.TextContent));
+    }
 
     [Fact]
     public void AMooseSheetCountsItsAbnormalPointsAndHasNoSpreadCredit()
