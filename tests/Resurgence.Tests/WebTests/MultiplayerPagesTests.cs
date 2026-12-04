@@ -445,10 +445,12 @@ public sealed class MultiplayerPagesTests : UiContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
         cut.Find("button.marker").Click();
         cut.Find("button.marker").Click();
-        Assert.Equal(1, fake.Launches);
+        // the join starts after the game settings were checked, which is async: wait for it
+        cut.WaitForAssertion(() => Assert.Equal(1, fake.Launches));
 
         fake.Pending.SetResult(Result.Fail("Join.Full"));
         cut.WaitForAssertion(() => Assert.Equal("This game is full. Please try another game.", AlertText));
+        Assert.Equal(1, fake.Launches);  // the second click did not join
         fake.Pending = null;
         cut.Find("button.marker").Click();
         cut.WaitForAssertion(() => Assert.Equal(2, fake.Launches));
