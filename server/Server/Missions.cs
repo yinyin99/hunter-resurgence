@@ -516,7 +516,7 @@ public sealed partial class State
                 // the weapons each objective that names one accepts, one list per objective (empty for the others): beside `objectives`, as `objectives_done` is
                 ["objective_weapons"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonArray([.. WeaponsOnPage(o.Rule).Select(n => (JsonNode?)n)]))]),
                 ["needs"] = new JsonArray([.. missions[id].Dependencies.Where(n => !(rows.TryGetValue(n, out var done) && done.State == 3)).Select(n => (JsonNode?)(missions.TryGetValue(n, out var dep) ? T($"m{n}.title", dep.Title) : $"#{n}"))]),
-                ["reward"] = string.Join(", ", RewardLines(d["rewards"], null).Select(l => l.Text)),
+                ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id)).Select(l => l.Text)),
                 ["reserve"] = First(d["reserves"], i => reserves.GetValueOrDefault(i)), ["species"] = First(d["species"], i => Named(species, i)),
                 ["weapon"] = First(d["weapons"], i => Named(items, i)),
             };

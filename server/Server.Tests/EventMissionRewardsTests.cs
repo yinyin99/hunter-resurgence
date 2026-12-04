@@ -5,6 +5,7 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The items and the trophy of an event's personal mission (#1356): given with the gm$ and em$, once, grouped in every list, the subscription left out under `unlimited_ammo`, and the catch-up for completions before.</summary>
+[Collection("ProcessState")]  // a test captures the console
 public class EventMissionRewardsTests : StateTestBase
 {
     // the 21 reward lines of 1201 with the repeats where they sit in the catalogue (the first appearance of each text orders the panel); 9001 the subscription, 9002 First Aid Kit, 9003 Camping Supplies, 9004 Scent Eliminator Mini,
@@ -102,14 +103,44 @@ public class EventMissionRewardsTests : StateTestBase
     public void TestAnItemOverItsOwnLimitIsGivenUpToTheLimitAndTheRestIsLogged()
     {
         New(unlimitedAmmo: true, firstAidLimit: 4);
-        var log = new StringWriter();
-        var was = Console.Out;
-        Console.SetOut(log);
-        try { Complete(); }
-        finally { Console.SetOut(was); }
+        var log = ConsoleLines(() => Complete());
         Assert.Equal(4, Owned()[9002]);
-        Assert.Contains("2 of 6 x First Aid Kit not given", log.ToString());
+        Assert.Contains(log, l => l.Contains("2 of 6 x First Aid Kit not given"));
         Assert.Equal(3, Owned()[9003]);
+    }
+
+    [Fact]
+    public void TestAReplacingRestoreMakesTheMissionGiveItsItemsAndTrophyAgain()
+    {
+        New(unlimitedAmmo: true);
+        Complete();
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            PlayerRows.ClearModel(con);  // what a restore over the account does first: its items, trophies and missions go
+            con.Commit();
+        }
+        Assert.Empty(Owned());
+        Assert.Empty(Trophies());
+        Complete();
+        Assert.Equal(6, Owned()[9002]);
+        Assert.Single(Trophies());
+    }
+
+    [Fact]
+    public void TestAnAdoptedAccountKeepsItsGivenRows()
+    {
+        New(unlimitedAmmo: true);
+        Complete();
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            Restorer.Adopt(con, ME, 99);
+            con.Commit();
+        }
+        using (var con = state.Store.Open(99))
+            Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM mission_rewards WHERE account_id = $a"));
+        Assert.Equal(6, Owned(99)[9002]);
     }
 
     [Fact]

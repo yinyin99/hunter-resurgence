@@ -20,7 +20,7 @@ public sealed partial class State
     }
 
     /// <summary>A mission's reward texts, one line per distinct reward: gm$ and em$ first, the trophy last, the others in the order each first appears in the catalogue. `N gm$` and `N em$` are currency (the lines' sum); a text that is
-    /// an item the event's `mission_items` (facts: reward text to item id) names is that item, else the first catalogue item of that name (without its parenthesis; the lowest id: Camping Supplies is the 10 pack) (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
+    /// an item the event's `mission_items` (facts: reward text to item id) names is that item, else the first catalogue item of that name (without its parenthesis; Camping Supplies is the 10 pack) (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
     /// anything else an item with no id and no picture. The subscription of <see cref="AmmoSubscription"/> is left out while `unlimited_ammo` is on.</summary>
     List<RewardLine> RewardLines(JsonNode? rewards, string? eventName)
     {
@@ -51,7 +51,7 @@ public sealed partial class State
         return [.. lines.OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
     }
 
-    /// <summary>The catalogue item of a reward text: the one the event's `mission_items` names (the variant the mission means, where several items share the name), else the first of that name; null for neither.</summary>
+    /// <summary>The catalogue item of a reward text: the one the event's `mission_items` names (the variant the mission means, where several items share the name), else the first of that name in the catalogue; null for neither.</summary>
     long? ItemOf(string? eventName, string text)
     {
         if (eventName is not null && facts.EventOf(eventName)?["mission_items"] is JsonObject map
