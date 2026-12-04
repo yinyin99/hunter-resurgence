@@ -602,6 +602,13 @@ public class RestoreTests : StateTestBase
            T(sheet["kind"], sheet["species"], sheet["weapon"], sheet["distanceM"], sheet["shots"], sheet["score"], sheet["weightKg"], sheet["woundTime"], sheet["integrity"], sheet["shotLocation"], sheet["expeditionId"]));
         Assert.Empty(sheet["rows"]!.AsArray());
         Assert.Null(state.PublicSheet(1001, 778));
+        Assert.EndsWith(" (M)", (string)sheet["type"]!);
+        Assert.Equal("male", (string)sheet["gender"]!);
+        using (var con = state.Store.Open(1001))  // a backup that saved no gender: none is shown, not a male
+            con.Exec("UPDATE extras SET body = json_remove(body, '$.kills[0].gender') WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'");
+        var plain = state.PublicSheet(1001, 777)!;
+        Eq("""["Test Deer", ""]""", T(plain["species"], plain["gender"]));
+        Assert.DoesNotContain("(", (string)plain["type"]!);
 
         // the saved kill's photo is the viewer's keyed link, as on the hunt page; none without a viewer
         Assert.Null(sheet["photo"]);
