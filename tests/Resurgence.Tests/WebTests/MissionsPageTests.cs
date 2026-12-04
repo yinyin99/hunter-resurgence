@@ -289,6 +289,7 @@ public sealed class DailyMissionsPageTests : UiContext
         var cut = OpenJson(live: true, Active("null").Replace("\"done\": false}]}", "\"done\": true, \"objectives_done\": [true]}]}"));
 
         Assert.Equal("Completed", cut.Find(".detail .ribbon").TextContent);
+        Assert.Contains("done", cut.Find(".detail .ribbon").ClassList);  // its own colour, not Inactive's
         Assert.Equal("✔", cut.Find(".detail li .box.ticked").TextContent);
         Assert.StartsWith("Completed", cut.Find(".detail li .sr").TextContent);  // read out for a screen reader
         Assert.Contains("✔", cut.FindAll(".calendar button.card h6")[1].TextContent);  // today's card
