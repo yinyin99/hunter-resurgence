@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Ui.Modals;
 
 namespace Resurgence.Tests.WebTests;
@@ -47,5 +48,36 @@ public sealed class AlertDialogTests : UiContext
     {
         var cut = Dialog(new TaskCompletionSource<bool>(), 0);
         Assert.False(cut.Find("button.btn-primary").HasAttribute("disabled"));
+    }
+
+    // one slot: a dialog that replaces another is a new request with its own wait, not the old component with new parameters
+    [Fact]
+    public void AWarningThatReplacesAnOpenConfirmStartsDisabledWithItsOwnCountdown()
+    {
+        var modal = Services.GetRequiredService<ModalService>();
+        var host = Render<ModalHost>();
+        _ = modal.Confirm("plain");
+        host.WaitForAssertion(() => Assert.False(host.Find("button.btn-primary").HasAttribute("disabled")));
+
+        _ = modal.Confirm("warning", 15);
+
+        host.WaitForAssertion(() => Assert.Contains("warning", host.Find(".alert-panel p").TextContent));
+        Assert.True(host.Find("button.btn-primary").HasAttribute("disabled"));
+        Assert.Contains("(15)", host.Find("button.btn-primary").TextContent);
+    }
+
+    [Fact]
+    public void AnOrdinaryConfirmThatReplacesAWarningHasNoWait()
+    {
+        var modal = Services.GetRequiredService<ModalService>();
+        var host = Render<ModalHost>();
+        _ = modal.Confirm("warning", 15);
+        host.WaitForAssertion(() => Assert.True(host.Find("button.btn-primary").HasAttribute("disabled")));
+
+        _ = modal.Confirm("plain");
+
+        host.WaitForAssertion(() => Assert.Contains("plain", host.Find(".alert-panel p").TextContent));
+        Assert.False(host.Find("button.btn-primary").HasAttribute("disabled"));
+        Assert.DoesNotContain("(", host.Find("button.btn-primary").TextContent);
     }
 }

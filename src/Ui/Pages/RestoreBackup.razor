@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject IRestoreService Service
 @inject NavigationManager Nav
+@implements IDisposable
 @inject ModalService Modal
 
 <PageTitle>@L["Restore.Title"]</PageTitle>
@@ -251,12 +252,22 @@
         (file, busy, step) = (null, false, 3);
     }
 
+    int warning; // the Modal.Serial of the warning this page opened
+
+    /// <summary>The player left the page: its warning, if it is still the one open, answers No (a dialog opened since stays).</summary>
+    public void Dispose()
+    {
+        if (warning == Modal.Serial && Modal.Type == typeof(AlertDialog)) Modal.Close();
+    }
+
     /// <summary>Seconds the warning before a delete keeps its Delete button disabled.</summary>
     public const int DeleteWait = 15;
 
     async Task Delete()
     {
-        if (!await Modal.Confirm(L["Restore.Delete.Warn"].Value, DeleteWait, L["Restore.Delete.Button"].Value, L["Dialog.Cancel"].Value)) return;
+        var yes = Modal.Confirm(L["Restore.Delete.Warn"].Value, DeleteWait, L["Restore.Delete.Button"].Value, L["Dialog.Cancel"].Value);
+        warning = Modal.Serial;
+        if (!await yes) return;
         busy = true;
         deleteFailed = !await Service.DeleteAsync();
         busy = false;

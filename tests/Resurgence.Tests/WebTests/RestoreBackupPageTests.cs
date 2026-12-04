@@ -78,6 +78,38 @@ public sealed class RestoreBackupPageTests : UiContext
     }
 
     [Fact]
+    public void LeavingThePageWithTheWarningOpenClosesItAndANewDialogsYesDeletesNothing()
+    {
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+        var warning = (TaskCompletionSource<bool>)modal.Parameters!["Answer"]!;
+
+        cut.Instance.Dispose();  // the router takes the page away; the modal host stays
+
+        Assert.Null(modal.Type);
+        Assert.False(warning.Task.Result);
+        Assert.Equal(0, service.Deletes);
+    }
+
+    [Fact]
+    public void LeavingThePageKeepsADialogOpenedSinceTheWarning()
+    {
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+        var asked = modal.Confirm("another page's question");
+
+        cut.Instance.Dispose();
+
+        Assert.Equal(typeof(AlertDialog), modal.Type);
+        Assert.False(asked.IsCompleted);
+        Assert.Equal(0, service.Deletes);
+    }
+
+    [Fact]
     public void OnlyAYesOnTheWarningCallsTheDelete()
     {
         var cut = Page(Empty);

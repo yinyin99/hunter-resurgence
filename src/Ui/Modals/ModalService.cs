@@ -11,6 +11,8 @@ public sealed class ModalService(RunningGame? game = null)
     public Type? Type { get; private set; }
     public IDictionary<string, object?>? Parameters { get; private set; }
     public string Backdrop { get; private set; } = "page";
+    /// <summary>The number of the latest <see cref="Show{T}"/>: the host keys its dialog by it, so every request gets a new component (its own countdown), never an updated old one.</summary>
+    public int Serial { get; private set; }
     public event Action? Changed;
 
     /// <summary>The start panel (<see cref="SteamStart"/>) with the text <paramref name="key"/> was clicked away, timed out or went with the game (<see cref="RunningGame.NoteGone"/>). Shared by the copy on the page and the one inside the dialog.</summary>
@@ -35,6 +37,7 @@ public sealed class ModalService(RunningGame? game = null)
         Release();
         game.PendingExit = null;
         (Type, Parameters, Backdrop) = (typeof(T), parameters, backdrop);
+        Serial++;
         Changed?.Invoke();
     }
 
