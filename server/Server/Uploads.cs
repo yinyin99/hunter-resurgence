@@ -546,6 +546,10 @@ public sealed class Uploads(State state, string dataDir)
             {
                 return Refused(row, new(409, "taken", "This backup's user id or name was taken a moment ago. Nothing was changed."));
             }
+            catch (RestoreException e)  // refused before anything was written (a lodge id of the server's range, which no original has)
+            {
+                return Refused(row, new(409, "refused", $"This backup cannot be restored: {e.Message}. Nothing was changed."));
+            }
         }
     }
 

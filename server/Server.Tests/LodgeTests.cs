@@ -837,7 +837,9 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         Assert.Equal([1, 2, 1], [Count(VIEWER), Count(14), Count(14, 846)]);  // a plain grant; two items and one lodge with both rows: exactly one more; and the other type's lodge
         var made = (await Read(V2, "/game/user/lodges", viewer)).AsArray().Single()!;
         Eq("""["Rustic Lodge", 780, false]""", T(made["name"], made["lodge_type_id"], made["locked"]));
-        Eq("""[1, [], []]""", T(made["id"], (await Read(V2, $"/game/user/{VIEWER}/lodges/1", owner))["animal_slots"], (await Read(V2, $"/game/user/{VIEWER}/lodges/1", owner))["weapon_slots"]));
+        var madeId = (long)made["id"]!;
+        Assert.True(madeId >= 10_000_000);  // the global counter (#1337); account 14 has its own grant too, and which of the two takes the first id is the order the accounts are read in
+        Eq("""[[], []]""", T((await Read(V2, $"/game/user/{VIEWER}/lodges/{madeId}", owner))["animal_slots"], (await Read(V2, $"/game/user/{VIEWER}/lodges/{madeId}", owner))["weapon_slots"]));
     }
 
     [Fact]
@@ -845,13 +847,13 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     {
         Eq("""{"price": 100.0, "success": true}""", Reply(state.BuyReply(OWNER, "item_id=780&amount=2&wallet=GOLD"u8.ToArray())));
         var list = (await Read(V2, "/game/user/lodges", owner)).AsArray();
-        Eq("[3, 4, 5, 6]", new JsonArray(list.Select(l => (JsonNode?)l!["id"]!.DeepClone()).ToArray()));
-        Eq("""[5, "Rustic Lodge", 3, 780, "TROPHY_LODGE_RUSTIC", false, 0]""",
+        Eq("[3, 4, 10000000, 10000001]", new JsonArray(list.Select(l => (JsonNode?)l!["id"]!.DeepClone()).ToArray()));  // the server's lodges take one counter for all accounts, from 10,000,000 (#1337)
+        Eq("""[10000000, "Rustic Lodge", 3, 780, "TROPHY_LODGE_RUSTIC", false, 0]""",
            T(list[2]!["id"], list[2]!["name"], list[2]!["lodge_engine_id"], list[2]!["lodge_type_id"], list[2]!["lodge_type_define"], list[2]!["locked"], list[2]!["style_id"]));
-        var entered = await Read(Web, $"/v1/game/user/{OWNER}/lodges/6", viewer);  // another player enters it too
-        Eq("""[6, [], []]""", T(entered["id"], entered["animal_slots"], entered["weapon_slots"]));
-        Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/6", owner, Slots));
-        var edited = await Read(V2, $"/game/user/{OWNER}/lodges/6", owner);
+        var entered = await Read(Web, $"/v1/game/user/{OWNER}/lodges/10000001", viewer);  // another player enters it too
+        Eq("""[10000001, [], []]""", T(entered["id"], entered["animal_slots"], entered["weapon_slots"]));
+        Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/10000001", owner, Slots));
+        var edited = await Read(V2, $"/game/user/{OWNER}/lodges/10000001", owner);
         Eq("""["my cabin", 21]""", T(edited["name"], edited["animal_slots"]![0]!["trophy_id"]));
         Assert.Empty((await Read(V2, "/game/user/lodges", viewer)).AsArray());  // the other account has none
     }

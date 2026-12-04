@@ -37,7 +37,7 @@ public class LodgeRestoreTests : StateTestBase
         Approved("1001", "[]");
         Assert.Equal(1, Lodges(1001));
         Assert.Equal("Rustic Lodge", (string)Reply(state.LodgesReply(1001))[0]!["name"]!);
-        Assert.NotNull(state.LodgeReply(1001, 1));
+        Assert.NotNull(state.LodgeReply(1001, 10_000_000));
         Approved("1002", """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""");
         Assert.Equal(1, Lodges(1002));  // its own, no second
         Assert.Equal("mine", (string)Reply(state.LodgesReply(1002))[0]!["name"]!);

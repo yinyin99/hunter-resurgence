@@ -70,4 +70,14 @@ public sealed class Archive(string path)
         }
         return rows;
     }
+
+    /// <summary>How many replies the archive holds of the player, the unreadable ones included: <see cref="Replies"/> returns fewer when it had to skip a row (#1337: a lodge the admin renumber could not see).</summary>
+    public long ReplyCount(long uid)
+    {
+        using var con = Open();
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM reply WHERE uid = $u";
+        cmd.Parameters.AddWithValue("$u", uid);
+        return (long)cmd.ExecuteScalar()!;
+    }
 }

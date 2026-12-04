@@ -855,7 +855,7 @@ public sealed partial class State
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
                  Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
                  byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
-                 bool recount = true)
+                 bool recount = true, bool migrate = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
@@ -945,13 +945,13 @@ public sealed partial class State
                 if (named.Add(Py.L(i["id"])))
                     names.Add(new JsonObject { ["define"] = C(i["define"]), ["item_id"] = C(i["id"]), ["name"] = C(i["name"]), ["variationName"] = C(i["variationname"]) });
         }
-        Store = new Store(dbPath, this, upkeep);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
+        Store = new Store(dbPath, this, upkeep, migrate);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
         if (upkeep)
             Store.PurgeExpired();
         var local = connect["account"] as JsonObject ?? new JsonObject();
         LocalAccount = Py.L(G(local, "user_id", 1));
         Boards = new(Store, LocalAccount);
-        if (!Store.AccountExists(LocalAccount))
+        if (migrate && !Store.AccountExists(LocalAccount))  // `migrate` false (a command that must not write, #1337): the local account is not seeded
             Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
         // its first start after the ban is lifted)

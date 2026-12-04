@@ -228,6 +228,23 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Contains("Your old profile was restored", Assert.Single(Notices(player)));
     }
 
+    [Fact]
+    public void TestAClaimOfAProfileWithALodgeIdInTheServersRangeIsRefusedAndWritesNothing()
+    {
+        using (var con = new SqliteConnection($"Data Source={ArchivePath};Pooling=False"))
+        {
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = """INSERT INTO reply VALUES (3003, 'game_user_3003_lodges.json', '/game/user/3003/lodges', '{}', 200, CAST('[{"id":10000000,"name":"Lodge"}]' AS BLOB))""";
+            cmd.ExecuteNonQuery();
+        }
+        var (player, _) = SignedIn("player");
+        var done = Make().Claim(player, "charlie", useOldName: true, confirmOverwrite: false);
+        Assert.Equal((409, "refused", "This profile cannot be restored."), (done.Status, done.Kind, done.Message));
+        Assert.Equal(0L, Count(player, "lodges"));
+        Assert.Equal(0L, Count(player, "restore_audit"));
+    }
+
     /// <summary>The rows of an account whose own backup was restored (an audit row of mode `my-account`): two trophies, a loadout, a wallet, a profile, an extra, a photo, one item; no lodges, skills, statistics or achievements.</summary>
     void RestoreOwnBackup(long account)
     {

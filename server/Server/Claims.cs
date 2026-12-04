@@ -211,6 +211,11 @@ public sealed class Claims(State state, Archive archive, string dataDir)
         {
             return new(409, "refused", "This name was taken a moment ago. Nothing was changed.");
         }
+        catch (RestoreException e)  // refused before anything was written (a lodge id of the server's range): as a profile the reader refuses
+        {
+            Console.Error.WriteLine($"claim of account {account}: archived {p.Uid}: {e.Message}");
+            return new(409, "refused", "This profile cannot be restored.");
+        }
         finally
         {
             File.Delete(Path.Combine(dataDir, $"claim-{account}.pictures"));
