@@ -46,8 +46,10 @@
     bool quick, alerted, eula, offered, loaded;
     Session? session;
     Action? changed;
-    string? pageBg, readAt, browserZone;
-    /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
+    string? pageBg, readAt;
+    /// <summary>The viewer's own zone: what the host knew at the first render (<see cref="HostMode.Zone"/>), then what the browser says.</summary>
+    string? browserZone;
+    /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
     TimeZoneInfo zone = TimeZoneInfo.Utc;
 
     /// <summary>The website without a session shows the public top bar (and the menu, as the original).</summary>
@@ -62,7 +64,7 @@
     protected override async Task OnInitializedAsync()
     {
         session = await Sessions.CurrentAsync();
-        zone = Fmt.Zone(session?.TimeZone, browserZone);
+        zone = Fmt.Zone(session?.TimeZone, browserZone = Mode.Zone);
         readAt = Nav.Uri;
         loaded = true;
         if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
@@ -95,7 +97,7 @@
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
-            // the visitor's zone: a server-side page does not know it, and the website's prerender has no browser to ask
+            // the visitor's zone, when the host did not know it (a first visit has no tz cookie yet) or the browser has moved
             if (await module.InvokeAsync<string?>("timeZone") is { Length: > 0 } local) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }
             await module.InvokeVoidAsync("watchScroll", self = DotNetObjectReference.Create(this), 200);
             if (Mode.Launcher) await module.InvokeVoidAsync("watchKeys", self);

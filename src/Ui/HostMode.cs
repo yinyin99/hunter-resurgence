@@ -6,6 +6,8 @@ namespace Resurgence.Ui;
 public sealed class HostMode
 {
     public bool Launcher { get; set; }
+    /// <summary>The viewer's own time zone (a tz database name or this system's id) when the host knows it before the first render: the launcher's system zone, the website's <c>tz</c> cookie (set by the page's head script); null when it does not (<see cref="Fmt.Zone"/> then waits for the browser's answer).</summary>
+    public string? Zone { get; set; }
     /// <summary>Development website only: enables the ?alert= preview used to compare the alert dialog.</summary>
     public bool Dev { get; set; }
     /// <summary>Development website only: mock state from ?mock= (session:out shows the public site).</summary>
