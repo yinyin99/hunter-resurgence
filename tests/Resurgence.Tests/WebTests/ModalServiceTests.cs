@@ -48,6 +48,18 @@ public class ModalServiceTests
         Assert.Null(last.Type);
     }
 
+    // #1325: the start panel (the router hint) of a game that has ended must not come back on a page built again, over the exit dialog
+    [Fact]
+    public void APageBuiltAgainDoesNotShowTheStartPanelOfAnEndedGame()
+    {
+        var game = new RunningGame();
+        var before = new ModalService(game);
+        before.GameStarted(Task.FromResult<GameExit?>(null));
+        before.SteamNoteGone = false; // the next start's note is up
+        before.GameEnded(new GameExit(16002, 45, "steam", false, null, Direct: "kit"));
+        Assert.True(new ModalService(game).SteamNoteGone);
+    }
+
     [Fact]
     public async Task ClosingAConfirmAnswersNo()
     {
