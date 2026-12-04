@@ -1707,6 +1707,17 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Mods.Failed" xml:space="preserve"><value>Die Dateien konnten nicht verschoben werden.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Verschobene Dateien zurücklegen</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} zurücklegen?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Zusätzliche Dateien im Spielordner</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Diese Dateien gehören nicht zum Spiel:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Solche Dateien können dazu führen, dass die Seiten des Spiels mit „Error!“ fehlschlagen.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>macht die Seiten des Spiels kaputt</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Mehr zu diesen Dateien</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Für diese Dateien nicht mehr fragen</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Vor dem Start wird nicht mehr gefragt zu: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Wieder fragen</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Das Spiel zeigt auf seinen Seiten „Error!“ oder schließt sich beim Start</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods und Grafiktools legen Dateien neben das Spiel (zum Beispiel d3d9.dll, winmm.dll oder .asi-Plug-ins). Auf manchen PCs verhindern sie den Start des Spiels oder lassen Inventar, Karte und Esc-Menü nach einigen Sekunden mit „Error!“ fehlschlagen. Liegen solche Dateien im Spielordner, nennt der Spielstart sie und bietet „{2}“ an: Sie kommen in einen eigenen Sicherungsordner, nichts wird gelöscht, und das Spiel startet. „{3}“ startet es mit diesen Dateien. Zurücklegen: {0}, „{1}“.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>

@@ -1707,6 +1707,17 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Mods.Failed" xml:space="preserve"><value>A fájlokat nem sikerült áthelyezni.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Áthelyezett fájlok visszatétele</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Visszateszi ezeket: {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra fájlok a játék mappájában</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Ezek a fájlok nem tartoznak a játékhoz:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Az ilyen fájlok miatt a játék oldalai „Error!” hibával leállhatnak.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>tönkreteszi a játék oldalait</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Továbbiak ezekről a fájlokról</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Indítás így is</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Ezekről a fájlokról ne kérdezzen újra</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Indítás előtt már nem kérdez erről: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Kérdezzen újra</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>A játék oldalain „Error!” jelenik meg, vagy induláskor bezárul</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>A modok és grafikai eszközök fájlokat tesznek a játék mellé (például d3d9.dll, winmm.dll vagy .asi bővítmények). Egyes gépeken megakadályozzák a játék indulását, vagy pár másodperc után „Error!” hibával leállítják a készletet, a térképet és az Esc menüt. Ha a játék mappájában ilyen fájlok vannak, a játék indítása felsorolja őket, és felkínálja: „{2}”: saját biztonsági mappába kerülnek, semmi sem törlődik, és a játék elindul. A „{3}” velük együtt indítja. Visszatétel: {0}, „{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>A játék mappájában nincs telepíthető összetevő: ellenőrizze a játékot a Steamben.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>
