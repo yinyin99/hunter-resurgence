@@ -2633,7 +2633,7 @@ public sealed partial class State
         NoteLaunch(account, Py.ParseQs(Encoding.UTF8.GetString(formBody)));
     }
 
-    /// <summary>`hostTent`: the start is a tent of the game's host (checked by <see cref="Games.Join"/>), not of this account: the hunt is recorded at the reserve's first location with no tent, as a tent start is, and the connect finds the tent's place in the host's items.</summary>
+    /// <summary>`hostTent`: the start is a tent of the game's host (checked by <see cref="Games.Join"/>), not of this account: the hunt is recorded at the reserve's first location with no tent but `host_tent` 1 (the hunt history reads it as a tent start), and the connect finds the tent's place in the host's items.</summary>
     void NoteLaunch(long account, OrderedDictionary<string, List<string>> form, bool hostTent = false)
     {
         latestTutorial.TryRemove(account, out _);
@@ -2650,9 +2650,9 @@ public sealed partial class State
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
             location = lodge;
-        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent) VALUES ($a, ?, ?, ?, ?, ?, ?)",
+        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent) VALUES ($a, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
-                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent);  // out of one day: the recorded time stays
+                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null);  // out of one day: the recorded time stays
         MissionLaunch(con, tent is null && !hostTent ? location : null);  // a tent is no lodge: no `Start at` objective
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");

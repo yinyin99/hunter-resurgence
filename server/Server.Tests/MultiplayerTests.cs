@@ -895,9 +895,15 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         Assert.Equal((500.0, 1204.0), ((double)expedition["x"]!, (double)expedition["z"]!));  // 4 m in front of it
         Assert.Equal(2L, (long)(await List())[0]!["clients_len"]!);
 
+        // the hunt history and the hunt page name that start a tent (no lodge), as for a tent of the joiner's own; a lodge start keeps its name
+        Assert.Equal("", (string)state.PublicHunts(GUEST, 1)["rows"]![0]!["lodge"]!);
+        Assert.Equal("", (string)state.PublicHunt(GUEST, null)!["lodge"]!);
+
         // without `host_tent` a tent is the joiner's own, as before
         var own = await PageJoin(THIRD, Form("tent=601"));
         Assert.Null(own.Error);
+        using (var third = state.Store.Open(THIRD))
+            Assert.Equal(0L, third.Scalar("SELECT COUNT(*) FROM expeditions WHERE account_id = $a AND host_tent IS NOT NULL"));  // an own tent is `tent`, not `host_tent`
         Assert.InRange((double)(await Connect(own.Session!, THIRD))["expedition"]!["x"]!, -6.0, 6.0);  // the joiner's own tent at the origin (no direction: in front of it), not the host's
 
         // a player the game refuses cannot start at its tent either: no setup of the host reaches it

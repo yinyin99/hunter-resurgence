@@ -74,7 +74,7 @@ public sealed partial class State
         using (var con = Con(account))
         {
             openId = con.Scalar("SELECT id FROM expeditions WHERE account_id = $a AND end_ts IS NULL ORDER BY id DESC LIMIT 1") as long?;
-            tents = [.. con.Rows("SELECT id FROM expeditions WHERE account_id = $a AND tent IS NOT NULL").Select(r => (long)r[0])];
+            tents = [.. con.Rows("SELECT id FROM expeditions WHERE account_id = $a AND (tent IS NOT NULL OR host_tent IS NOT NULL)").Select(r => (long)r[0])];
         }
         JsonNode? Row(JsonNode? e)
         {
@@ -125,7 +125,7 @@ public sealed partial class State
         {
             sheets = [.. con.Rows("SELECT kill_id FROM kills WHERE account_id = $a").Select(r => (long)r[0])];
             var huntId = Integer(e["id"]);
-            tentHunt = con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND id = ? AND tent IS NOT NULL", huntId) is not null;
+            tentHunt = con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND id = ? AND (tent IS NOT NULL OR host_tent IS NOT NULL)", huntId) is not null;
             if (con.Rows("SELECT first_event FROM expeditions WHERE account_id = $a AND id = ?", huntId).FirstOrDefault() is { } made)  // else a restored hunt
             {
                 var next = con.Scalar("SELECT MIN(first_event) FROM expeditions WHERE account_id = $a AND id > ?", huntId) is long u ? u : long.MaxValue;
