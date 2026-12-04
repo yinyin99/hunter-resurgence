@@ -12,8 +12,14 @@ public class SheetVectorTests
 
     public static TheoryData<string> Names() => [.. Cases.Select(c => (string)c!["name"]!)];
 
-    /// <summary>The sheet a launcher that knows it draws: the `worked` member, or the sheet itself.</summary>
-    static JsonObject Worked(JsonObject data) => data["worked"] as JsonObject ?? data;
+    /// <summary>The sheet a launcher that knows it draws: the `worked` member, which every sheet but a typical deer's and a tines sheet must have (one at the top level would be drawn wrongly by a launcher that does not know its kind).</summary>
+    static JsonObject Worked(JsonObject data)
+    {
+        Assert.True(data["worked"] is JsonObject, $"a {data["kind"]} sheet at the top level: an older launcher would draw its rows");
+        return (JsonObject)data["worked"]!;
+    }
+
+    static JsonObject Worked(int species, JsonObject data) => species is 0 or 1 or 6 or 26 or 44 or 45 or 54 ? data : Worked(data);
 
     static double D(JsonNode? n) => (double)n!;
     static void Same(double expected, JsonNode? actual, string what) => Assert.True(Math.Abs(expected - D(actual)) < 0.00005, $"{what}: expected {expected}, got {D(actual)}");
@@ -33,7 +39,7 @@ public class SheetVectorTests
         var c = Cases.Cast<JsonObject>().Single(x => (string)x["name"]! == name);
         var (species, features, o) = ((int)c["species"]!, c["features"]!, c["original"]!.AsObject());
         var weight = c["weight"];  // the kill's weight in grams, for the sheets that print it
-        var sheet = Worked(Scoring.SheetData(species, features, weight));
+        var sheet = Worked(species, Scoring.SheetData(species, features, weight));
         var rows = sheet["rows"]!.AsArray();
         var sums = sheet["sums"]!.AsArray();
         var score = D(Scoring.Score(species, features, weight, null).Score);
@@ -186,15 +192,18 @@ public class SheetVectorTests
                         Assert.Equal(D(expected[i]![1]), D(expected[i]![2]));
                         Assert.Null(rows[i]!["c"]);
                     }
-                    else Same(D(expected[i]![3]), rows[i]!["c"], $"{name} row {i} difference");
+                    // a row's difference is of the two lengths in millimetres, as the score takes it: the original's is of the two rounded inches, up to 0.0001 apart
+                    else Assert.True(Math.Abs(D(expected[i]![3]) - D(rows[i]!["c"])) < 0.00015, $"{name} row {i} difference: the original {expected[i]![3]}, here {rows[i]!["c"]}");
                 }
                 Same(D(o["spreadCredit"]), sums[0]!["value"], "spread credit");
                 Same(D(o["column1"]), sums[1]!["value"], "column 1");
                 Same(D(o["column2"]), sums[2]!["value"], "column 2");
                 Same(D(o["subtotal"]), sums[3]!["value"], "subtotal");
-                Same(D(o["column3"]), sums[4]!["value"], "subtract column 3");
-                Same(D(o["total"]), sums[5]!["value"], "final score");
-                Assert.True(Math.Abs(D(o["total"]) - score) < 0.0015, $"{name}: the final score {o["total"]}, the score {score}");  // twelve rounded differences at most
+                Assert.True(Math.Abs(D(o["column3"]) - D(sums[4]!["value"])) < 0.0015, $"{name} column 3: the original {o["column3"]}, here {sums[4]!["value"]}");  // twelve rows, up to 0.0001 each
+                // the sheet adds up to itself and to the trophy score, to every printed decimal (the original's own sheet is up to 0.0015 off the score)
+                Same(D(sums[3]!["value"]) - D(sums[4]!["value"]), sums[5]!["value"], $"{name}: the final score is the subtotal less column 3");
+                Same(score, sums[5]!["value"], $"{name}: the final score is the trophy score");
+                Assert.True(Math.Abs(D(o["total"]) - score) < 0.0015, $"{name}: the original's final score {o["total"]}, the score {score}");
                 break;
             }
             case "cic":
@@ -307,6 +316,26 @@ public class SheetVectorTests
         var rows = sheet["rows"]!.AsArray();
         Assert.Null(rows[0]!["c"]);
         Assert.Equal(0.0, D(Item(sheet["sums"]!.AsArray(), "score_subtract_column_three")["value"]));  // both antlers are alike but for the points
-        Assert.True(Math.Abs(D(Item(sheet["sums"]!.AsArray(), "score_final_score")["value"]) - D(Scoring.Score(18, features, null, null).Score)) < 0.0005);
+        Same(D(Scoring.Score(18, features, null, null).Score), Item(sheet["sums"]!.AsArray(), "score_final_score")["value"], "the final score is the trophy score");
+    }
+
+    // a sow has no tusks: no worked sheet at all, neither at the top level nor in `worked`
+    [Fact]
+    public void ASowHasNoSheet()
+    {
+        var data = Scoring.SheetData(5, new JsonArray(), JsonValue.Create(98000));
+        Assert.Equal("antler", (string)data["kind"]!);
+        Assert.Null(data["worked"]);
+        Assert.Empty(data["rows"]!.AsArray());
+    }
+
+    // the weight sheets print the score's pounds (grams / 453.59237), which the original's factor (x 0.00220462262) gives 0.0001 less for this weight: the sheet follows the trophy score
+    [Fact]
+    public void TheWeightIsThePoundsOfTheScoreNotTheOriginalsFactor()
+    {
+        var sheet = Worked(Scoring.SheetData(4, new JsonArray(), JsonValue.Create(14137)));
+        Assert.Equal(31.1668, (double)sheet["rows"]![0]!["c"]!);
+        Assert.Equal(31.1668, D(Scoring.Score(4, new JsonArray(), JsonValue.Create(14137), null).Score));
+        Assert.Equal(31.1667, Math.Round(14137 * 0.00220462262, 4));  // what the original's sheet prints
     }
 }

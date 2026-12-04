@@ -37,13 +37,22 @@ public class SheetKeysTests
                 var e7 = O($$"""{"event": 7, "species": {{species % 100}}, "gender": 0, "weight_grams": 200000, "feature": 200000000}""");
                 var features = Scoring.Features(species, e7, e22, JsonValue.Create(1.0));
                 var sheet = Scoring.SheetData(species, features, e7["weight_grams"]);
-                if (sheet["worked"] is JsonObject worked)
+                if (!NoSheetYet.Contains(family))
                 {
-                    // an older launcher reads the top level only: a kind it cannot draw must leave it an empty sheet, never rows it would put in its tines table
-                    Assert.Equal("antler", (string)sheet["kind"]!);
-                    Assert.All(new[] { "facts", "rows", "abnormal", "sums" }, k => Assert.Empty(sheet[k]!.AsArray()));
-                    sheet = worked;
+                    // only a typical deer's sheet and a tines sheet are what an older launcher draws; every other sheet must come as an empty "antler" one with the real sheet in `worked`: at the top level
+                    // an older launcher would put its rows in its tines table
+                    if (family == "tines" || species is 0 or 1 or 6 or 26) Assert.Null(sheet["worked"]);
+                    else
+                    {
+                        Assert.True(sheet["worked"] is JsonObject, $"species {species} ({family}) has its sheet at the top level, an older launcher would draw its rows wrongly");
+                        Assert.Equal("antler", (string)sheet["kind"]!);
+                        Assert.All(new[] { "facts", "rows", "abnormal", "sums" }, k => Assert.Empty(sheet[k]!.AsArray()));
+                        sheet = (JsonObject)sheet["worked"]!;
+                    }
+                    var expected = family switch { "bc_deer" or "elk" => "score", "moose" => "moose", "bovid" => "horn", "sheep" => "sheep", "skull" => "skull", "weight_lb" => "weight", "tusks" => "tusks", "cic_horn" => "cic", "caribou" => "reindeer", _ => "antler" };
+                    Assert.Equal(expected, (string)sheet["kind"]!);
                 }
+                else Assert.Null(sheet["worked"]);
                 var kind = (string)sheet["kind"]!;
                 if (sheet["rows"]!.AsArray().Count == 0)
                 {
