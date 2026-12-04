@@ -277,7 +277,7 @@ public sealed partial class State
     internal static HashSet<long> OriginalLodgeIds(Store store, Archive archive, string dataDir, long account)
     {
         var ids = new HashSet<long>();
-        var read = new Dictionary<string, (int Total, int Listed)>();  // source (`zip:<sha>`, `archive:<uid>`) -> the lodge rows it gave, and those of the list
+        var read = new Dictionary<string, int>();  // source (`zip:<sha>`, `archive:<uid>`) -> the distinct lodge ids it gave
         void Add(string key, string source, Report report, IReadOnlyList<RawRow> lodges)
         {
             if (report.Missing.Concat(report.Failed).Concat(report.Rejected).Concat(report.Warnings)
@@ -285,7 +285,7 @@ public sealed partial class State
                 throw new InvalidDataException($"{source} reads lodges only in part ({damaged})");
             foreach (var r in lodges)
                 ids.Add(ExactId(r.Id) ?? throw new InvalidDataException($"{source}: lodge id '{r.Id}' is not a whole number"));
-            read[key] = (lodges.Count, lodges.Count(r => r.Source == LodgeList));
+            read[key] = lodges.Select(r => ExactId(r.Id)).Distinct().Count();  // distinct lodge ids, not rows: a list row and a detail row of one lodge are one lodge
         }
         using var con = store.Open(account);
         var history = con.Rows("SELECT zip_sha256, report FROM restore_audit WHERE account_id = $a ORDER BY id").Select(r => (Source: (string)r[0], Report: (string)r[1])).ToList();
@@ -309,27 +309,25 @@ public sealed partial class State
             Add($"archive:{uid}", $"archived profile {uid}", profile.Report, profile.Model.Lodges);
         }
         var folder = Path.Combine(dataDir, "restores", account.ToString());
-        foreach (var sha in history.Select(h => h.Source).Where(s => !s.StartsWith("archive:", StringComparison.Ordinal)).Distinct())
-        {
-            var file = Path.Combine(folder, sha + ".zip");
-            if (!File.Exists(file)) throw new InvalidDataException($"the kept zip {Short(sha)} of this account's restore history is missing");
-            using var bytes = File.OpenRead(file);
-            if (!Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)).Equals(sha, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException($"the kept zip {Short(sha)} is not the zip of this account's restore history (its SHA-256 differs)");
-        }
+        var audited = history.Select(h => h.Source).Where(s => !s.StartsWith("archive:", StringComparison.Ordinal)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var sha in audited)
+            if (!File.Exists(Path.Combine(folder, sha + ".zip"))) throw new InvalidDataException($"the kept zip {Short(sha)} of this account's restore history is missing");
         if (Directory.Exists(folder))
             foreach (var zip in Directory.EnumerateFiles(folder, "*.zip").Where(z => !z.EndsWith(".pictures.zip", StringComparison.OrdinalIgnoreCase)).Order())
             {
                 var name = Path.GetFileNameWithoutExtension(zip);
-                var zipRead = Importer.Read(zip);
+                var bytes = File.ReadAllBytes(zip);  // read once: the bytes that are hashed are the bytes that are parsed
+                if (audited.Contains(name) && !Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)).Equals(name, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"the kept zip {Short(name)} is not the zip of this account's restore history (its SHA-256 differs)");
+                var zipRead = Importer.Read(new MemoryStream(bytes));
                 Add($"zip:{name}", $"kept zip {Short(name)}", zipRead.Report, zipRead.Model.Lodges);
             }
         foreach (var (source, report) in history)
         {
             var key = source.StartsWith("archive:", StringComparison.Ordinal) ? source : $"zip:{source}";
             if (OfferedLodges(report) is not { } offered) throw new InvalidDataException($"the restore history entry {Short(source)} records no lodge count");
-            if (!read.TryGetValue(key, out var got) || offered > got.Listed && offered != got.Total)  // reading more than the restore saw is fine (an importer that did not yet read the lodge files, or the single lodge replies); reading less is doubt
-                throw new InvalidDataException($"{Short(source)} offered {offered} lodge row(s) when it was restored and reads {(read.TryGetValue(key, out var n) ? $"{n.Listed} listed, {n.Total} in all" : "none")} now");
+            if (!read.TryGetValue(key, out var got) || offered > got)  // reading more than the restore saw is fine (an importer that did not yet read the lodge files, or the single lodge replies); fewer distinct lodges is doubt
+                throw new InvalidDataException($"{Short(source)} offered {offered} lodge row(s) when it was restored and reads {(read.TryGetValue(key, out var n) ? n.ToString() : "no")} distinct lodge id(s) now");
         }
         return ids;
     }

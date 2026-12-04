@@ -368,10 +368,10 @@ public class LodgeRenumberTests : StateTestBase
         return new Archive(ArchivePath);
     }
 
-    long ClaimedAccount()
+    long ClaimedAccount(int offered = 1)
     {
         var account = Account();
-        Run(account, "INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, 1, 'archive:3001', 'public by handle', ?)", "stored: items 1, wallet 2, skills 0, profile 1, statistics 0, achievements 0, trophies 0, lodges 1, extras 0, loadouts 0");
+        Run(account, "INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, 1, 'archive:3001', 'public by handle', ?)", $"stored: items 1, wallet 2, skills 0, profile 1, statistics 0, achievements 0, trophies 0, lodges {offered}, extras 0, loadouts 0");
         using var con = state.Store.Open();
         con.Exec("INSERT INTO claims (account_id, archived_uid, handle, hunterscore, state, ts, note, keep_handle) VALUES (?, 3001, 'Alpha', 500, 'restored', 1, '', 0)", account);
         Lodge(account, 61);  // restored from the archived profile
@@ -386,6 +386,17 @@ public class LodgeRenumberTests : StateTestBase
         var account = ClaimedAccount();
         Assert.Equal([61L], State.OriginalLodgeIds(state.Store, archive, tmp, account));
         Assert.Equal(["{\"account\":" + account + ",\"lodge\":2,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":false}", "{\"total\":1,\"skipped\":0,\"applied\":true}"], RealRenumber(archive, account));
+    }
+
+    [Fact]
+    public void TestAListRowAndADetailRowOfOneLodgeDoNotStandInForAMissingOriginal()
+    {
+        // the claim offered two lodges (61 and 62); the archive now lists only 62 and also has its detail reply: two rows, one lodge
+        var archive = MakeArchive("""[{"id": 62, "name": "Lodge"}]""", ("game_user_3001_lodges_62.json", "/game/user/3001/lodges/62", "{}", """{"id": 62, "animal_slots": []}"""));
+        var account = ClaimedAccount(offered: 2);
+        var before = Dump(account);
+        Assert.Contains("offered 2 lodge row(s) when it was restored and reads 1 distinct lodge id(s) now", RealRenumber(archive, account)[0]);
+        Assert.Equal(before, Dump(account));  // lodge 61 stays
     }
 
     [Fact]
