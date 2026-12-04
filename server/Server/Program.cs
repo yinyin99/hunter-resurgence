@@ -27,6 +27,8 @@ const string AdminUsage = """
     a harvest payment inside a bonus's period gets base = paid / multiplier and that event, every other payment base = amount, and the events are written. Without --apply nothing is written (a line per event and the counts); a second run changes nothing. Run it with the server stopped, after `backup`.
     admin backfill-lodges [--apply] [--account <id or handle>] gives a lodge that is listed but has no contents the contents its account's restored lodge_contents save holds:
     it prints one line per account and lodge (would add / added, N slots); a lodge that has contents is never touched, a second run adds nothing, and without --apply nothing is written.
+    admin renumber-lodge [--apply] [--account <id or handle>] (#1337) gives the lodges the server granted before new lodges took ids from one global counter (from 10000000) a number from that counter: a lodge the account holds below 10000000 that is in none of its originals (the zips kept for it, the archived profile of its own id and of every id it restored or claimed) is moved, with both lodge rows, the lodge_id of its stored trophies and its key in the saved lodge_contents.
+    Without --apply it is the list: one JSON line per lodge (account, lodge, newId, rows, trophies, contents) and a total line, nothing written and no write lock; --apply changes each lodge in its own short transaction; a second run lists nothing. Originals are never moved. Run it with nobody in a lodge (a running game saves a lodge to the id it loaded), after `backup` (docs/server.md#lodges-and-trophy-visibility).
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
@@ -474,6 +476,20 @@ void Admin(string[] a)
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
         foreach (var line in loaded.BackfillLodgeContents(apply, only)) Console.WriteLine(line);
         Console.WriteLine(apply ? "applied" : "dry run: nothing written; add --apply to write");
+        return;
+    }
+    if (a.Length > 0 && a[0] == "renumber-lodge")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        var archive = new Archive((string)settings.Cfg["archive_db"]!);
+        foreach (var line in loaded.RenumberLodges(apply, id => State.OriginalLodgeIds(loaded.Store, archive, settings.DataDir, id), only)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "ammo-fit")

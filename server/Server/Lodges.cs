@@ -3,6 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Resurgence.Restore;
 
 namespace Resurgence.Server;
 
@@ -22,10 +23,17 @@ public sealed partial class State
         return guids;
     }
 
-    /// <summary>One new lodge of the layout, named for it, unlocked, empty, style 0: the two rows of a lodge (the list's and the single's) under the account's next lodge id.</summary>
+    /// <summary>The first lodge id the server makes (#1337). The original lodges' ids stay below 50,000, and the game reads an id as a signed 32-bit number: this is far from both.</summary>
+    internal const long ServerLodgeBase = 10_000_000;
+
+    /// <summary>The next lodge id the server makes: one counter for all accounts (the game compares lodge ids between players), at least <see cref="ServerLodgeBase"/>. Inside a write transaction, so two grants cannot take one id.</summary>
+    static long NextLodgeId(Db con) =>
+        (long)con.Scalar("SELECT MAX(?, COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1) FROM lodges WHERE $a IS NOT NULL", ServerLodgeBase)!;  // every account's lodges on purpose: `$a` only satisfies the per-player table check
+
+    /// <summary>One new lodge of the layout, named for it, unlocked, empty, style 0: the two rows of a lodge (the list's and the single's) under the next lodge id (<see cref="NextLodgeId"/>).</summary>
     static void GrantLodge(Db con, long item, (long Engine, string Name, string Define) type)
     {
-        var id = (long)con.Scalar("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM lodges WHERE account_id = $a")!;
+        var id = NextLodgeId(con);
         var row = new JsonObject
         {
             ["id"] = id, ["locked"] = false, ["lodge_engine_id"] = type.Engine, ["lodge_type_define"] = type.Define, ["lodge_type_id"] = item, ["name"] = type.Name, ["style_id"] = 0,
@@ -251,6 +259,112 @@ public sealed partial class State
             }
         }
         return lines;
+    }
+
+    /// <summary>The lodge ids of the account that come from an original player: the lodges of the zips kept under restores/&lt;account&gt;, and of the archived profile of the account's own id and of every user id it restored or claimed.
+    /// A lodge the account holds below <see cref="ServerLodgeBase"/> that is in none of them was granted by the server (<see cref="RenumberLodges"/>). A zip or profile that cannot be read throws: its lodges would read as granted.</summary>
+    internal static HashSet<long> OriginalLodgeIds(Store store, Archive archive, string dataDir, long account)
+    {
+        var ids = new HashSet<long>();
+        void Add(IEnumerable<RawRow> rows) { foreach (var r in rows) if (long.TryParse(r.Id, out var id)) ids.Add(id); }
+        if (archive.Enabled)
+        {
+            using var con = store.Open();
+            var uids = con.Rows("SELECT user_id FROM restored_ids WHERE account_id = ? UNION SELECT archived_uid FROM claims WHERE account_id = ? AND state = 'restored'", account, account).Select(r => (long)r[0]).Append(account).Distinct();
+            foreach (var uid in uids)
+                if (archive.Replies(uid) is { Count: > 0 } replies)
+                    Add(Importer.FromReplies(uid.ToString(), "x", replies).Model.Lodges);
+        }
+        var zips = Path.Combine(dataDir, "restores", account.ToString());
+        if (Directory.Exists(zips))
+            foreach (var zip in Directory.EnumerateFiles(zips, "*.zip").Where(z => !z.EndsWith(".pictures.zip", StringComparison.OrdinalIgnoreCase)))
+                Add(Importer.Read(zip).Model.Lodges);
+        return ids;
+    }
+
+    /// <summary>`admin renumber-lodge` (#1337): the lodges the server granted that sit below <see cref="ServerLodgeBase"/> (an id the account holds that <paramref name="originals"/> does not name: before the global counter a grant took the account's highest id + 1,
+    /// in the range of the original players' lodges) move to the next ids of the global counter, for every account (or `only`), ascending by account then id. One JSON line per lodge {account, lodge, newId, rows, trophies, contents}, then a total line.
+    /// Both rows of a lodge, the `lodge_id` of the account's stored trophy rows and the key of its saved <see cref="LodgeContentsExtra"/> change; the lodge's name, slots, lock and style move with the row. Without `apply` the lodges are only listed, with the ids
+    /// `apply` would give them (the same, while nobody grants a lodge meanwhile), and no write lock is taken; `apply` changes each lodge in its own short transaction that reads it again. A second run lists nothing. An account whose originals cannot be read is
+    /// left as it was. Run it with nobody in a lodge: a running game saves a lodge to the id it loaded.</summary>
+    public List<string> RenumberLodges(bool apply, Func<long, HashSet<long>> originals, long? only = null)
+    {
+        var (lines, total, next) = (new List<string>(), 0, 0L);
+        foreach (var account in only is { } one ? [one] : Store.AccountIds().Order().ToList())
+        {
+            try
+            {
+                List<long> granted;
+                using (var con = Con(account))
+                {
+                    con.BeginRead();
+                    var low = con.Rows("SELECT DISTINCT CAST(id AS INTEGER) FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) BETWEEN 1 AND ? ORDER BY 1", LodgeList, LodgeOne, ServerLodgeBase - 1).Select(r => (long)r[0]).ToList();
+                    granted = low.Count == 0 ? [] : [.. low.Except(originals(account))];
+                    if (!apply)
+                        foreach (var id in granted)
+                        {
+                            next = next == 0 ? NextLodgeId(con) : next + 1;
+                            lines.Add(RenumberLine(account, id, next, MoveLodge(con, id, next, write: false)));
+                            total++;
+                        }
+                    con.Commit();
+                }
+                if (!apply) continue;
+                foreach (var id in granted)
+                {
+                    using var con = Con(account);
+                    con.Begin();
+                    var to = NextLodgeId(con);
+                    if (MoveLodge(con, id, to, write: true) is { Rows: > 0 } moved)
+                    {
+                        lines.Add(RenumberLine(account, id, to, moved));
+                        total++;
+                    }
+                    con.Commit();
+                }
+            }
+            catch (Exception e)  // restored rows and zips are player uploads: whatever shape throws, only that account is skipped
+            {
+                lines.Add(new JsonObject { ["account"] = account, ["error"] = $"left as it was ({e.Message})" }.ToJsonString());
+            }
+        }
+        lines.Add(new JsonObject { ["total"] = total, ["applied"] = apply }.ToJsonString());
+        return lines;
+    }
+
+    static string RenumberLine(long account, long from, long to, (int Rows, int Trophies, bool Contents) moved) =>
+        new JsonObject { ["account"] = account, ["lodge"] = from, ["newId"] = to, ["rows"] = moved.Rows, ["trophies"] = moved.Trophies, ["contents"] = moved.Contents }.ToJsonString();
+
+    /// <summary>Lodge `from` of the account under the id `to`: its lodge rows, the stored trophy rows that name it and its key in the saved lodge contents; with `write` false only the counts of what would change.</summary>
+    static (int Rows, int Trophies, bool Contents) MoveLodge(Db con, long from, long to, bool write)
+    {
+        var rows = con.Rows("SELECT n, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) = ?", LodgeList, LodgeOne, from);
+        var trophies = con.Rows("SELECT n, node FROM trophies WHERE account_id = $a AND CAST(json_extract(node, '$.lodge_id') AS INTEGER) = ?", from);
+        var saved = con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path = ?", LodgeContentsExtra) is string body ? JsonNode.Parse(body) as JsonObject : null;
+        var keys = saved?.Where(kv => long.TryParse(kv.Key, out var k) && k == from).Select(kv => kv.Key).ToList() ?? [];
+        if (write)
+        {
+            foreach (var r in rows)
+            {
+                var node = JsonNode.Parse((string)r[1]);
+                if (node is JsonObject o) o["id"] = to;
+                con.Exec("UPDATE lodges SET id = ?, node = ? WHERE account_id = $a AND n = ?", to.ToString(), Py.Dumps(node), r[0]);
+            }
+            foreach (var r in trophies)
+            {
+                var node = (JsonObject)JsonNode.Parse((string)r[1])!;
+                node["lodge_id"] = to;
+                con.Exec("UPDATE trophies SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(node), r[0]);
+            }
+            foreach (var key in keys)
+            {
+                var contents = saved![key];
+                saved.Remove(key);
+                saved[to.ToString()] = contents;
+            }
+            if (keys.Count > 0) PlayerRows.SetExtra(con, LodgeContentsExtra, saved);
+        }
+        return (rows.Count, trophies.Count, keys.Count > 0);
     }
 
     /// <summary>A reply of `/gameengine/trophylodge/<key>`; null for a key the facts file lacks.</summary>
