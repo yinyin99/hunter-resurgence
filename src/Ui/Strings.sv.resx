@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Uppstoppning</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Föregående</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Nästa</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tält</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Okänt</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Inga samlarobjekt samlades under denna expedition.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Inga prestationer nåddes under denna jakt.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>inga horn var hittade denna jakten</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Fällningsvärde</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Den sammanlagda poängen från sårtid och trofeéns skick. Rätt kaliber för målet och väl placerade skott är avgörande för ett bra resultat. Högre är bättre.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Vikt</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Träffade Skott</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Använda vapen</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Inga bilder att visa.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Inga troféer att visa.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Den här jägaren har inga hundar.</value></data>

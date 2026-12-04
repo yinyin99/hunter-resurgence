@@ -928,7 +928,7 @@ public sealed class Store
 
     /// <summary>Whether <paramref name="zone"/> can be kept as the account's time zone: empty (the browser's) or the shape of a tz database name (<c>Europe/Paris</c>, <c>America/Argentina/Buenos_Aires</c>, <c>UTC</c>, <c>Etc/GMT+5</c>).
     /// The pages look the name up themselves and show UTC for one they do not know, so the shape is all that is checked.</summary>
-    public static bool ValidTimeZone(string zone) => zone.Length == 0 || zone.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(zone, @"^[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+){0,2}$");
+    public static bool ValidTimeZone(string zone) => zone.Length == 0 || zone.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(zone, @"\A[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+){0,2}\z");
 
     /// <summary>The time zone the account chose for the times of the pages (a tz database name); empty to follow the browser's (<see cref="SetTimeZone"/>).</summary>
     public string TimeZoneOf(long id)

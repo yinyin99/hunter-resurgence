@@ -317,6 +317,25 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal([("#6", 1, 0.0, 0.0), ("#8", 0, 0.0, 0.0), ("Test Fungus", 1, 78.5, 78.5), ("Test Pumpkin", 2, 6.25, 4.5)], rows.OrderBy(r => r.Item1, StringComparer.Ordinal));
     }
 
+    /// <summary>A kill of the hunt page counts its hits and lists each weapon of them once, in the order it was first used, with the harvest value of the sheet; the weapon and the range stay those of the last hit.</summary>
+    [Fact]
+    public void TestAKillListsItsHitsAndTheDistinctWeaponsUsed()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 81, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "distance_cms": 4000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 14, "ammunition_id": 10, "distance_cms": 2000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "distance_cms": 3000}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 9999, "ammunition_id": 10}"""),
+            O("""{"event": 3, "individual": 81, "extended_species": 1}""")));
+        var kill = state.PublicHunt(B, null)!["kills"]!.AsArray().Single()!;
+        Eq("""[4, ["Test Rifle", "Test Shot A"], "", 0]""", T(kill["shots"], kill["weaponsUsed"], kill["weapon"], kill["distanceM"]));  // the last hit has no known weapon
+        Assert.Equal((double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!, (double)kill["harvestValue"]!);
+    }
+
     [Fact]
     public void TestTheHuntInProgressShowsWhatItsEventsHaveMade()
     {
@@ -398,14 +417,14 @@ public class HunterscoreTests : StateTestBase
         Eq("[]", state.PublicHunt(B, null)!["achievements"]);
         now += 50;
         state.Disconnect(B, "{}"u8.ToArray());  // the hunt's close is the earn time, so its page lists it
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", state.PublicHunt(B, null)!["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": null}]""", state.PublicHunt(B, null)!["achievements"]);
     }
 
     [Fact]
     public void TestAHuntsDetailsListItsPickupsAndTheAchievementsEarnedAtItsClose()
     {
         var (connect, app) = (CONNECT, APP);
-        connect["achievements"] = JsonNode.Parse("""[{"id": 25, "category": 2, "group": 0, "title": "Picker", "description": "Pick %d up", "value": "collectable.*.collected", "triggers": [1, 5]}]""");
+        connect["achievements"] = JsonNode.Parse("""[{"id": 25, "category": 2, "group": 0, "title": "Picker", "description": "Pick %d up", "icon_url": "0/7_90.png", "value": "collectable.*.collected", "triggers": [1, 5]}]""");
         app["collectables"] = JsonNode.Parse("""[{"id": 9, "cat": "MUSHROOM", "name": "Test Fungus"}]""");
         state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: Ranks)
         {
@@ -423,7 +442,7 @@ public class HunterscoreTests : StateTestBase
         var first = state.PublicHunt(B, firstId)!;
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": 1700000000}]""", first["collectables"]);
         Eq("""[{"species": "Test Deer (Typical)", "double": true, "score": 0}]""", first["antlers"]);
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", first["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", first["achievements"]);
         // the second hunt is closed by the timer, at its last heartbeat, and its three more pickups earn the threshold 5
         now += 100;
         state.NoteLaunch(B, "start=101&reserve=2"u8.ToArray());
@@ -435,7 +454,7 @@ public class HunterscoreTests : StateTestBase
         var secondId = (long)state.PublicHunts(B, 1)["rows"]![0]!["id"]!;
         var second = state.PublicHunt(B, secondId)!;
         Eq("[3, 0]", T(second["collectables"]!.AsArray().Count, second["antlers"]!.AsArray().Count));
-        Eq("""[{"title": "Picker", "description": "Pick 5 up"}]""", second["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 5 up", "value": 5, "icon": "0/7_90"}]""", second["achievements"]);
         // the third picks up nothing and earns nothing; the first still lists only its own
         now += 100;
         state.NoteLaunch(B, "start=101&reserve=2"u8.ToArray());
@@ -443,7 +462,7 @@ public class HunterscoreTests : StateTestBase
         var third = state.PublicHunt(B, null)!;
         Assert.NotEqual(secondId, (long)third["id"]!);
         Eq("[[], [], []]", T(third["collectables"], third["antlers"], third["achievements"]));
-        Eq("""[{"title": "Picker", "description": "Pick 1 up"}]""", state.PublicHunt(B, firstId)!["achievements"]);
+        Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", state.PublicHunt(B, firstId)!["achievements"]);
     }
 
     [Fact]
@@ -548,6 +567,7 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal(0.466, (double)hunt["distanceKm"]!, 6);
         var kill = hunt["kills"]!.AsArray().Single()!;
         Eq("""["Test Deer (Typical)", "Test Rifle", "Test Bullet", true]""", T(kill["species"], kill["weapon"], kill["ammo"], kill["sheet"]));
+        Eq("""[1, ["Test Rifle"]]""", T(kill["shots"], kill["weaponsUsed"]));
         // without an id the newest hunt, which is open: no end, no statistics
         var latest = state.PublicHunt(B, null)!;
         Eq("[null, 0, 0]", T(latest["end"], latest["weapons"]!.AsArray().Count, latest["kills"]!.AsArray().Count));

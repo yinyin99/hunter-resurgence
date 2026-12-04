@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Таксидермия</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Назад</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Дальше</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Палатка</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Ничего ценного найдено не было.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>В течение этой охотничьей экспедиции достижений не получено.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Ничего ценного найдено не было.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Ценность добычи</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Суммарный счёт по времени ранения и целостности трофея. Правильный калибр для цели и точное попадание — залог хорошего результата. Чем выше, тем лучше.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Масса</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Попаданий</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Использованное оружие</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Нет изображений для показа.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Нет трофеев для показа.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>У этого охотника нет собак.</value></data>

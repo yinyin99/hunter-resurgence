@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Předchozí</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Další</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Stan</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Neznámé</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nenalezeny žádné zběratelské předměty v této výpravě.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Během  této expedice nezískány žádné úspěchy.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nenalezeny žádné zhozy paroží během výpravy.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Hodnota úlovku</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Souhrnné skóre z doby zranění a integrity trofeje. Pro dobrý výsledek je zásadní zvolit správnou ráži a zásah. Čím vyšší, tím lepší.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Hmotnost</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Zásahy</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Použité zbraně</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Žádné obrázky k zobrazení.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Žádné trofeje k zobrazení.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Tento lovec nemá žádné psy.</value></data>

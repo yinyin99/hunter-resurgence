@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermia</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Anterior</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Seguinte</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tenda</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Desconhecido</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nenhum colectável apanhado durante esta expedição.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Não houve conquistas alcançadas durante esta expedição.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nenhum colectável apanhado durante esta expedição.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valor do abate</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>A pontuação combinada do tempo de ferimento e da integridade do troféu. Escolher o calibre certo para o alvo e colocar bem o tiro é essencial para um bom resultado. Quanto mais alta, melhor.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Peso</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Tiros que Acertaram</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armas Usadas</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Sem imagens para apresentar.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Sem troféus para apresentar.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Este caçador não tem cães.</value></data>
