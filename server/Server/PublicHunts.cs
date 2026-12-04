@@ -29,6 +29,10 @@ public sealed partial class State
     string CollectableName(long type) =>
         Arr(G(application, "collectables", null)).OfType<JsonObject>().FirstOrDefault(c => TryKey(c["id"], out var k) && k == type)?["name"] is { } n && Py.IsStr(n) ? (string)n! : "#" + type;
 
+    /// <summary>The catalogue's category of a collectable type in lower case (`mushroom`, `easter_egg`, `skull`...); "" where it has none. It decides how the hunt page writes the type's score.</summary>
+    string CollectableCategory(long type) =>
+        Arr(G(application, "collectables", null)).OfType<JsonObject>().FirstOrDefault(c => TryKey(c["id"], out var k) && k == type)?["cat"] is { } n && Py.IsStr(n) ? ((string)n!).ToLowerInvariant() : "";
+
     string ItemName(JsonNode? id) => Lookup(items, id)?["name"] is { } n && Py.IsStr(n) ? (string)n! : "";
 
     Dictionary<long, string>? startNames;
@@ -146,7 +150,7 @@ public sealed partial class State
             ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]), ["define"] = PictureDefine(a["species"], typical: false),
             ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]), ["ts"] = AntlerTime(a),
         })]);
-        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, false) : null;
+        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, true) : null;
         string ItemOf(JsonObject? hit, string key) => ItemName(hit?[key]);
         var offers = own ? TaxidermyOffers(account) : new();
         JsonNode? Kill(JsonNode? node)
@@ -177,6 +181,7 @@ public sealed partial class State
             ["distanceKm"] = Real(view?["distanceKm"]), ["seconds"] = Py.IsNum(e["end_ts"]) ? (end > start ? end - start : 0) : open, ["antlers"] = antlers,
             ["kills"] = new JsonArray([.. (reply["kills"] as JsonArray ?? []).Select(Kill)]),
         };
+        hunt["collectableTypes"] = C(view?["collectables"]) ?? new JsonArray();
         SetStart(hunt, e["location_id"], tentHunt);
         return hunt;
     }

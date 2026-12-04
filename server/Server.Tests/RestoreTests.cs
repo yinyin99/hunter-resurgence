@@ -414,7 +414,7 @@ public class RestoreTests : StateTestBase
             .Reply("Expedition_list__user_id=1001__offset=0__limit=2.json", "/v1/Expedition/list",
                    """{"total":1,"expeditions":[{"id":9100,"kills":1,"collectables":2,"start_ts":1700000100,"end_ts":1700003700,"reserve":2,"location_id":101}]}""", ("offset", "0"), ("limit", "2"))
             .Reply("Public_user_expedition__user_id=1001__expedition_id=9100.json", "/v1/Public_user/expedition", """
-                {"stats":{"duration":3600,"distance":4000,"data":{"achievements":[{"id":6,"category_id":0,"group_id":6,"value":1,"triggers":{"1":1700001000}}],"weapon":{"5":{"10":{"hits":1,"misses":0,"kills":1,"distance":82000}}},"animal":{"1":{"kills":1}}}},
+                {"stats":{"duration":3600,"distance":4000,"data":{"achievements":[{"id":6,"category_id":0,"group_id":6,"value":1,"triggers":{"1":1700001000}}],"weapon":{"5":{"10":{"hits":1,"misses":0,"kills":1,"distance":82000}}},"animal":{"1":{"kills":1}},"collectables":{"9":{"collected":2,"max":78,"sum":"96.500"}}}},
                  "antler_collectables":[{"id":5,"species":1,"score":40.5,"type":"double","ts":1700002000}],
                  "kills":[{"id":777,"speciesName":"Test Deer","weight":64350,"kill":{"score":120.5,"confirmTs":1700000500},"hits":[{"distance":82000,"weapon_id":5,"ammo_id":10,"organ":1}]}],
                  "expedition":{"id":9100,"reserve":2,"location_id":101,"start_ts":1700000100,"end_ts":1700003700}}
@@ -429,6 +429,7 @@ public class RestoreTests : StateTestBase
         var kill = hunt["kills"]!.AsArray().Single()!;
         Eq("""[777, "Test Deer", "Test Rifle", "Test Bullet", 82.0, 120.5, 64.35, 1700000500, false]""", T(kill["id"], kill["species"], kill["weapon"], kill["ammo"], kill["distanceM"], kill["score"], kill["weightKg"], kill["when"], kill["sheet"]));
         Assert.Null(state.PublicSheet(1001, 777));  // until the saved kill page is unpacked
+        Eq("""[{"name": "#9", "category": "", "collected": 2, "total": 96.5, "max": 78}]""", hunt["collectableTypes"]);  // the backup's per-type sums, which are all a saved hunt has
         Assert.Null(state.PublicHunt(1001, 9101));
         // what the backup lists: its antlers and the achievements of its stats, no pickups
         Eq("""[[], [{"species": "Test Deer (Typical)", "define": "mule_deer", "double": true, "score": 40.5, "ts": 1700002000}], [{"title": "Marksman", "description": "Harvest 1 animal", "value": 1, "icon": null}]]""", T(hunt["collectables"], hunt["antlers"], hunt["achievements"]));

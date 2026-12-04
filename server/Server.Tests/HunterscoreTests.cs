@@ -385,6 +385,7 @@ public class HunterscoreTests : StateTestBase
         Eq("""["Test Rifle", "Test Bullet", 2, 1]""", T(w["weapon"], w["ammo"], w["shots"], w["kills"]));
         Eq("""["Test Deer (Typical)", 1]""", T(open["animals"]![0]!["name"], open["animals"]![0]!["harvested"]));
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": %TS%}]""".Replace("%TS%", ((long)now).ToString()), open["collectables"]);
+        Eq("""[{"name": "Test Fungus", "category": "mushroom", "collected": 1, "total": 78, "max": 78}]""", open["collectableTypes"]);  // the hunt's rows per type, by the catalogue's category
         Assert.Single(open["kills"]!.AsArray());
         // the game's page has the same statistics, without the mark of the stored copy
         var stats = Reply(state.ExpeditionReply(B, "{}"u8.ToArray()))["stats"]!;

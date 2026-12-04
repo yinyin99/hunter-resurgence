@@ -132,6 +132,39 @@ public static class Fmt
     /// <summary>79.31%: always with a point, in every language.</summary>
     public static string Pct(double v) => v.ToString("0.00", English) + "%";
 
+    /// <summary>A collectable type's total as the original writes it by category: 12g / 0.42oz (mushroom), 5 points (egg, pumpkin), 40mm / 1.57in (feather), 5 points (Uncommon) (skull, present), -- (artifact, fossils); the other
+    /// categories a whole number. English in every language, as the original's.</summary>
+    public static string CollectableTotal(string category, double v) => category switch
+    {
+        "mushroom" => $"{Math.Round(v)}g / {(v * 0.0352739619).ToString("0.00", English)}oz",
+        "easter_egg" or "pumpkin" => Points(v),
+        "feather" => $"{Math.Round(v)}mm / {(v * 0.0393701).ToString("0.00", English)}in",
+        "artifact" or "recent_fossil" or "old_fossil" => "--",
+        "skull" or "present" => Rarity(category, v),
+        _ => Math.Round(v).ToString(English),
+    };
+
+    /// <summary>A collectable type's best score as the original writes it: "--" for eggs and pumpkins, the whole number for skulls and presents, 5y or 3m.y (artifact and fossils), else as the total.</summary>
+    public static string CollectableMax(string category, double v) => category switch
+    {
+        "easter_egg" or "pumpkin" => "--",
+        "skull" or "present" => Math.Round(v).ToString(English),
+        "artifact" or "recent_fossil" => Math.Round(v) + "y",
+        "old_fossil" => Math.Round(v) + "m.y",
+        _ => CollectableTotal(category, v),
+    };
+
+    static string Points(double v) => Math.Round(v) is var r && r > 1 ? r + " points" : r + " point";
+
+    static string Rarity(string category, double v)
+    {
+        var r = Math.Round(v);
+        var word = category == "skull"
+            ? r switch { 5 => "Uncommon", 20 => "Rare", 50 => "Very Rare", 100 => "Ultra Rare", 666 => "Legendary", _ => "Common" }
+            : r switch { <= 5 => "Common", <= 20 => "Rare", <= 50 => "Very Rare", <= 100 => "Ultra Rare", <= 1000 => "Legendary", _ => "Common" };
+        return $"{Points(v)} ({word})";
+    }
+
     /// <summary>12.3456</summary>
     public static string Score(double v) => v.ToString("0.0000", English);
 
