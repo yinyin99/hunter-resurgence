@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject ModalService Modal
 
 <div class="alert-panel dialog-card" role="alertdialog" aria-modal="true">
@@ -11,8 +12,8 @@
         }
         else
         {
-            <button class="btn btn-primary" autofocus @onclick="() => Done(true)">@L["Alert.Yes"]</button>
-            <button class="btn btn-inverse" @onclick="() => Done(false)">@L["Alert.No"]</button>
+            <button class="btn btn-primary" autofocus="@(wait == 0)" disabled="@(wait > 0)" @onclick="() => Done(true)">@(YesLabel ?? L["Alert.Yes"].Value)@(wait > 0 ? $" ({wait})" : "")</button>
+            <button class="btn btn-inverse" autofocus="@(wait > 0)" @onclick="() => Done(false)">@(NoLabel ?? L["Alert.No"].Value)</button>
         }
     </div>
 </div>
@@ -26,10 +27,40 @@
     [Parameter] public EventCallback Fix { get; set; }
     /// <summary>More under the text (a refused start without the game: <see cref="SteamInstall"/>).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Seconds the Yes button stays disabled, counting down on it (the Yes/No variant); 0 enables it at once. No stays enabled and has the focus meanwhile.</summary>
+    [Parameter] public int Wait { get; set; }
+    /// <summary>The length of one second of the countdown (a test shortens it).</summary>
+    [Parameter] public TimeSpan Tick { get; set; } = TimeSpan.FromSeconds(1);
+    /// <summary>The Yes and No buttons' texts; null keeps Yes and No.</summary>
+    [Parameter] public string? YesLabel { get; set; }
+    [Parameter] public string? NoLabel { get; set; }
+
+    readonly CancellationTokenSource gone = new();
+    int wait;
+
+    protected override void OnInitialized()
+    {
+        wait = Wait;
+        if (wait > 0) _ = Countdown();
+    }
+
+    async Task Countdown()
+    {
+        using var timer = new PeriodicTimer(Tick);
+        try
+        {
+            while (wait > 0 && await timer.WaitForNextTickAsync(gone.Token))
+                await InvokeAsync(() => { wait--; StateHasChanged(); });
+        }
+        catch (OperationCanceledException) { }
+    }
 
     void Done(bool yes)
     {
+        if (yes && wait > 0) return;
         Answer!.SetResult(yes);
         Modal.Close();
     }
+
+    public void Dispose() => gone.Cancel();
 }

@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Je comprends, tout supprimer</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Supprimer mes données</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Les données n’ont pas pu être supprimées. Réessayez.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Votre compte et tout ce que vous avez fait sur ce serveur (chasses, trophées, pavillons, argent, photos) sont supprimés pour toujours.&#10;Cette action est irréversible.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Récupérez votre ancien profil</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Votre ancien nom de chasseur</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Chercher</value></data>

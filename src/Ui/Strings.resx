@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>I understand, delete everything</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Delete my data</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>The data could not be deleted. Try again.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Your account and everything you did on this server (hunts, trophies, lodges, money, photos) are deleted for good.&#10;This cannot be undone.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Claim your old profile</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Your old hunter name</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Find</value></data>
