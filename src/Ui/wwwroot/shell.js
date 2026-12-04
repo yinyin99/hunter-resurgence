@@ -168,6 +168,17 @@ export function copy(text) {
     return navigator.clipboard.writeText(text);
 }
 
+// The visitor's own time zone (a tz database name), for the times a server-side page prints; empty when the browser has none.
+export function timeZone() {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+}
+
+// The zones the browser knows, for the account's time zone setting (UTC is not always in the list).
+export function timeZones() {
+    const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
+    return zones.includes('UTC') ? zones : ['UTC', ...zones];
+}
+
 // A time (unix seconds) as the browser's own date and time, for the deadline of the referral code: a server-side page does not know the visitor's time zone.
 export function localTime(seconds) {
     return new Date(seconds * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });

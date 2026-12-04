@@ -191,7 +191,9 @@ public sealed partial class State
     /// the shot location, the number of shots, the harvest time in Unix seconds, the expedition, the score and the harvest value, and `gender`, "male" or "female"). A restored kill whose backup saved its page has the facts of the saved hunt and no
     /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here. `reserve` is the web's number of the reserve (null without a drawable hit) and `hits`
     /// each hit's `{n, x, y, animalX, animalY}` (`n` the number of the hit among all the kill's hits): the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
-    /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.</summary>
+    /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.
+    /// `shotRows` has one `{n, weapon, scope, ammo, distanceM, state, bodyPart, stance, platform}` per hit (`scope` the scope's name, "" without one), `sponsors` the `{item, name, image}` of each weapon or ammunition of the hits that has a sponsor picture, once per item;
+    /// `ethical` is false for a disqualified kill, `hasScore` false for a kill with no score, `integrityExact` the trophy integrity as stored (`integrity` rounded).</summary>
     public JsonObject? PublicSheet(long account, long killId, long viewer = 0, string site = "")
     {
         JsonObject sheet, kill;
@@ -231,12 +233,24 @@ public sealed partial class State
         sheet["gender"] = Real(kill["gender"]) == 0 ? "male" : "female";
         sheet["woundTime"] = Real(info["wound_time"]);
         sheet["integrity"] = (int)Math.Round(Real(info["trophy_integrity"]));
+        sheet["integrityExact"] = Real(info["trophy_integrity"]);
         sheet["shotLocation"] = $"{reserve} ({At("x")}, {At("z")})";
         sheet["shots"] = hits.Count;
         sheet["when"] = L(info["confirmTs"]);
         sheet["expeditionId"] = kill["expedition"] is JsonArray { Count: > 0 } expedition && expedition[0] is JsonObject x ? L(x["id"]) : 0;
         sheet["score"] = Real(info["score"]);
         sheet["harvestValue"] = Real(info["harvest_value"]);
+        sheet["hasScore"] = Py.IsNum(info["score"]);
+        sheet["ethical"] = info["ethical"] is not JsonValue ethical || !ethical.TryGetValue<bool>(out var isEthical) || isEthical;  // only a false disqualifies
+        sheet["shotRows"] = new JsonArray([.. hits.OfType<JsonObject>().Select((h, i) => (JsonNode?)new JsonObject
+        {
+            ["n"] = i + 1, ["weapon"] = ItemName(h["weapon_id"]), ["scope"] = ItemName(h["scope_id"]), ["ammo"] = ItemName(h["ammo_id"]), ["distanceM"] = Real(h["distance"]) / 1000,
+            ["state"] = ScorePage.AnimalState(locale, L(h["animal_state"])), ["bodyPart"] = ScorePage.BodyPart(locale, L(h["bodypart"]), L(h["organ"])).Trim(),
+            ["stance"] = ScorePage.Pose(locale, L(h["pose"])), ["platform"] = "None",
+        })]);
+        sheet["sponsors"] = new JsonArray([.. hits.OfType<JsonObject>().SelectMany(h => new[] { h["weapon_id"], h["ammo_id"] })
+            .Select(id => (Id: id, Item: Lookup(items, id))).Where(t => t.Item?["sponsor_image"] is JsonValue image && Py.IsStr(image) && (string)image! != "")
+            .DistinctBy(t => Py.Str(t.Id)).Select(t => (JsonNode?)new JsonObject { ["item"] = L(t.Id), ["name"] = ItemName(t.Id), ["image"] = (string)t.Item!["sponsor_image"]! })]);
         var drawn = reserveId is { } id ? HitsOnMap(id, hits) : [];
         sheet["reserve"] = drawn.Count > 0 ? reserveId : null;
         sheet["hits"] = drawn;

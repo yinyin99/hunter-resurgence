@@ -15,11 +15,25 @@ public class FmtTests
         finally { (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (c, u); }
     }
 
+    // the time zone of the pages' times: the account's choice, else the browser's, else UTC; a name this machine does not know is skipped
+    [Fact]
+    public void TheZoneIsTheAccountsThenTheBrowsersThenUtcAndATimeIsOnThatClock()
+    {
+        var harvest = new DateTime(2026, 10, 2, 13, 42, 0);  // UTC
+        Assert.Equal("2026-10-02 15:42", Fmt.Zoned(harvest, Fmt.Zone("Europe/Paris", "Asia/Tokyo")));
+        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone(null, "Asia/Tokyo")));
+        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone("Not/AZone", "Asia/Tokyo")));
+        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, Fmt.Zone("", null)));
+        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, null));
+        Assert.Equal("2026-01-02 14:42", Fmt.Zoned(new DateTime(2026, 1, 2, 13, 42, 0), Fmt.Zone("Europe/Paris", null)));  // winter time
+    }
+
     [Fact]
     public void NumbersKeepTheirPointInAComaCulture() => In("fr-FR", "en", () =>
     {
         Assert.Equal("79.31%", Fmt.Pct(79.314));
         Assert.Equal("12.3456", Fmt.Score(12.3456));
+        Assert.Equal(["0", "6", "97.532"], new[] { Fmt.Raw(0), Fmt.Raw(6), Fmt.Raw(97.532) });  // as the server sent them
         Assert.Equal("124.53m (408.56ft)", Fmt.Metres(124.53));
         Assert.Equal("508.8m (1669.3ft)", Fmt.Board("range", 508.8));
         Assert.Equal("13", Fmt.Board("hunterscore", 12.7));

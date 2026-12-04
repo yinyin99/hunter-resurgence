@@ -32,7 +32,7 @@
         @if (!eula) { <MenuBar Hidden="quick && Mode.Launcher" SignedIn="session is not null" /> }
         <div class="body">
             @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
-            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
+            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)"><CascadingValue Name="Zone" Value="zone">@Body</CascadingValue></CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
         </div>
         @if (!eula) { <Footer /> }
     </div>
@@ -46,7 +46,9 @@
     bool quick, alerted, eula, offered, loaded;
     Session? session;
     Action? changed;
-    string? pageBg, readAt;
+    string? pageBg, readAt, browserZone;
+    /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
+    TimeZoneInfo zone = TimeZoneInfo.Utc;
 
     /// <summary>The website without a session shows the public top bar (and the menu, as the original).</summary>
     bool isPublic => !Mode.Launcher && session is null;
@@ -60,12 +62,14 @@
     protected override async Task OnInitializedAsync()
     {
         session = await Sessions.CurrentAsync();
+        zone = Fmt.Zone(session?.TimeZone, browserZone);
         readAt = Nav.Uri;
         loaded = true;
         if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
         Sessions.Changed += changed = async () => await InvokeAsync(async () =>
         {
             session = await Sessions.CurrentAsync();
+            zone = Fmt.Zone(session?.TimeZone, browserZone);
             StateHasChanged();
         });
         Account.Changed += changed;  // the avatar and the units are the account's
@@ -91,6 +95,8 @@
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+            // the visitor's zone: a server-side page does not know it, and the website's prerender has no browser to ask
+            if (await module.InvokeAsync<string?>("timeZone") is { Length: > 0 } local) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }
             await module.InvokeVoidAsync("watchScroll", self = DotNetObjectReference.Create(this), 200);
             if (Mode.Launcher) await module.InvokeVoidAsync("watchKeys", self);
             else await module.InvokeVoidAsync("watchLaunch");

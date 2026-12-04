@@ -99,13 +99,20 @@ public sealed record SheetRow(string Label, double? A, double? B, double? C);
 public sealed record SheetFact(string Label, double Value);
 /// <summary>One hit of a kill on the map picture of its reserve (<see cref="N"/> its number among all the kill's hits): the shooter's place and the animal's, as percent of the picture (never world coordinates).</summary>
 public sealed record SheetHit(int N, double X, double Y, double AnimalX, double AnimalY);
+/// <summary>One row of the shots table: hit <see cref="N"/> of the kill (<see cref="Scope"/> the scope's name, empty without one; the distance in metres, 0 when the hit has none).</summary>
+public sealed record SheetShot(int N, string Weapon, string Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform);
+/// <summary>The sponsor of a weapon or ammunition used for a hit: the store item and the name of its picture (<c>nosler_logo.jpg</c>), which says the cell of the sponsors sprite.</summary>
+public sealed record SheetSponsor(long Item, string Name, string Image);
 /// <summary>
 /// The scoring sheet of a kill. <see cref="Kind"/> is "score" (the big-game sheet: Facts, Abnormal points, Rows in right, left and difference columns, Sums) or "antler"
 /// (Rows in left, right and points columns). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
+/// <see cref="ShotRows"/> is one row of the shots table per hit, <see cref="Sponsors"/> the sponsors of the weapons and ammunition used; <see cref="Ethical"/> false and <see cref="HasScore"/> false (a kill with no score) print "Disqualified" and "N/A" for the score;
+/// <see cref="IntegrityExact"/> is the trophy integrity as stored (<see cref="Integrity"/> is rounded; null from a server that does not send it).
 /// </summary>
 public sealed record ScoreSheet(string Kind, string Species, IReadOnlyList<SheetFact> Facts, IReadOnlyList<SheetRow> Rows, IReadOnlyList<(double Right, double Left)> Abnormal,
     IReadOnlyList<SheetFact> Sums, string Weapon, bool Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform,
-    double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "", int? Reserve = null, IReadOnlyList<SheetHit>? Hits = null, string? Photo = null);
+    double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "", int? Reserve = null, IReadOnlyList<SheetHit>? Hits = null, string? Photo = null,
+    IReadOnlyList<SheetShot>? ShotRows = null, IReadOnlyList<SheetSponsor>? Sponsors = null, bool Ethical = true, bool HasScore = true, double? IntegrityExact = null);
 
 public interface IProfileService
 {
