@@ -314,7 +314,8 @@ public sealed partial class State
 
     /// <summary>The statistics tab of an account, `GET /hunters/&lt;handle&gt;/statistics`: `weapons` (one row per weapon and ammo: their item ids `weaponId` and `ammoId`, null when the key is not a number, shots,
     /// accuracy % of shots, kills, kills per hit %, longest hit in metres or null), `animals` (spotted, tracked, harvested per species),
-    /// `collectables` (always empty: the server has no names for them), `distanceKm` and `huntSeconds`; names from the catalogue (a deer's typical and non-typical rows apart, typical first),
+    /// `collectables` (one row per type of the statistics `collectables`: `name` from the catalogue, "#id" without one, `collected`, `total` the scores' sum and `max` the best score, the last two with decimals;
+    /// a member that is no number counts 0, but a `sum` in the text form the original servers keep is read), `distanceKm` and `huntSeconds`; names from the catalogue (a deer's typical and non-typical rows apart, typical first),
     /// "#id" where it has none. Restored base plus server hunts (the open one so far), like Statistics/total. `distanceKmHere` is the distance of the server hunts alone,
     /// `huntSecondsHere` the part played on this server (<see cref="HuntSecondsHere"/>).</summary>
     public JsonObject StatisticsPage(long account)
@@ -369,6 +370,13 @@ public sealed partial class State
                     ["kills"] = Count(N(c, "kills")), ["killsPerHit"] = hits > 0 ? Math.Round(N(c, "kills") / hits * 100, 1) : 0, ["longest"] = mm > 0 ? mm / 1000 : null,
                 });
             }
+        var collectables = new List<JsonNode?>();
+        foreach (var (type, c) in total["data"]!["collectables"] as JsonObject ?? [])
+            collectables.Add(new JsonObject
+            {
+                ["name"] = long.TryParse(type, out var id) ? CollectableName(id) : type, ["collected"] = Count(N(c, "collected")),
+                ["total"] = Math.Max(0, Num((c as JsonObject)?["sum"])), ["max"] = Math.Max(0, N(c, "max")),  // `sum` is a text of three decimals on the original servers
+            });
         var animals = new List<JsonNode?>();
         foreach (var (sp, c) in total["data"]!["animal"] as JsonObject ?? [])
         {
@@ -378,7 +386,7 @@ public sealed partial class State
         return new JsonObject
         {
             ["weapons"] = new JsonArray([.. weapons]), ["animals"] = new JsonArray([.. animals]),
-            ["collectables"] = new JsonArray(), ["distanceKm"] = N(total, "distance") / 1000, ["huntSeconds"] = Count(N(total, "duration")),
+            ["collectables"] = new JsonArray([.. collectables]), ["distanceKm"] = N(total, "distance") / 1000, ["huntSeconds"] = Count(N(total, "duration")),
         };
     }
 

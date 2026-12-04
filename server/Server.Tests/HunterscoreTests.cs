@@ -295,6 +295,24 @@ public class HunterscoreTests : StateTestBase
     }
 
     [Fact]
+    public void TestTheStatisticsTabListsEveryCollectableTypeWithItsNameAndDecimals()
+    {
+        var app = APP;
+        app["collectables"] = JsonNode.Parse("""[{"id": 7, "cat": "MUSHROOM", "name": "Test Pumpkin"}, {"id": 9, "cat": "MUSHROOM", "name": "Test Fungus"}]""");
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: Ranks)
+        {
+            Collectables = new Dictionary<long, JsonObject> { [9] = O("""{"id": 9, "cat": "MUSHROOM", "score": {"min": 3, "max": 78.5}}""") },
+        };
+        state.CreateAccount(B, "second");
+        using (var con = state.Store.Open(B))  // restored: a type with its sum as a text of three decimals, a type the catalogue lacks whose members are no numbers
+            PlayerRows.SetStatistics(con, O("""{"collectables": {"7": {"collected": 2, "max": 4.5, "sum": "6.250"}, "8": {"collected": "x", "max": [], "sum": "y"}}}"""), 0, 0, null, null);
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(O("""{"event": 24, "collectable_id": 77, "type": 9, "x": 1, "y": 2, "z": 3, "scale": 100}""")));  // and one picked up in a hunt here
+        var rows = state.StatisticsPage(B)["collectables"]!.AsArray().Select(r => ((string)r!["name"]!, (int)r["collected"]!, (double)r["total"]!, (double)r["max"]!));
+        Assert.Equal([("#8", 0, 0.0, 0.0), ("Test Fungus", 1, 78.5, 78.5), ("Test Pumpkin", 2, 6.25, 4.5)], rows.OrderBy(r => r.Item1, StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void TestTheHuntInProgressShowsWhatItsEventsHaveMade()
     {
         var app = APP;
