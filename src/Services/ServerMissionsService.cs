@@ -64,7 +64,7 @@ public sealed class ServerMissionsService(HttpClient http, ServerCookie cookie, 
         if (cookie.Value is not { } sent) return Result.Fail("Mis.Failed");
         try
         {
-            using var request = cookie.Request(HttpMethod.Post, $"{ServerAccountApi.Missions}/{call}");
+            using var request = cookie.Request(HttpMethod.Post, $"{ServerAccountApi.Missions}/{call}", sent);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = new FormUrlEncodedContent(form.Select(f => KeyValuePair.Create(f.Key, f.Value)));
             using var response = await http.SendAsync(request);
@@ -86,7 +86,7 @@ public sealed class ServerMissionsService(HttpClient http, ServerCookie cookie, 
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.InLanguage(path));
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.InLanguage(path), sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<T>() is { } s) return s;
             log.LogWarning("The server answered {Path} with {Status}: no missions", path, (int)response.StatusCode);

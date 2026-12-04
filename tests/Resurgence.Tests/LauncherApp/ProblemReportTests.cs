@@ -67,8 +67,19 @@ public class ProblemReportTests
     static readonly Dictionary<string, (long, string)> CleanTable = new() { ["steam_api.dll"] = (5, Convert.ToHexString(SHA256.HashData("steam"u8))) };
 
     static Diagnostics Direct(TempDir temp, GameInstall install, Func<IReadOnlyList<GameRun>>? runs = null, Func<string, IEnumerable<string>>? popups = null, Func<IReadOnlyList<InstallCheck>>? checks = null,
-        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null) =>
-        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles);
+        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null, Func<string?>? modsAnswer = null) =>
+        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles, modsAnswer: modsAnswer);
+
+    // #1342: support sees what the player answered when Play asked about the extra files
+    [Fact]
+    public void TheReportHasOneLineForTheAnswerToTheExtraFilesAtPlay()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        Assert.DoesNotContain("extra files at Play", Read(Direct(temp, g.Install, modsAnswer: () => null).Build("manual").Path)["system.txt"]);
+        var system = Read(Direct(temp, g.Install, modsAnswer: () => "2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi").Build("manual").Path)["system.txt"];
+        Assert.Single(system.Split('\n'), l => l.StartsWith("Last answer to the extra files at Play: 2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi"));
+    }
 
     // #1253: support sees when the launcher moved files out of the game folder and they are not back
     [Fact]

@@ -13,9 +13,11 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
 
     sealed record ResultJson(string? Status, string? Message, string? Report, string? Id);
 
-    HttpRequestMessage Request(HttpMethod method, string path)
+    HttpRequestMessage Request(HttpMethod method, string path) => Request(method, path, cookie.Value);
+
+    HttpRequestMessage Request(HttpMethod method, string path, string? session)
     {
-        var request = cookie.Request(method, path);
+        var request = cookie.Request(method, path, session);
         request.Headers.Add("X-Requested-With", "XMLHttpRequest");
         return request;
     }
@@ -105,13 +107,13 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
 
     public async Task<bool> DeleteAsync()
     {
-        if (cookie.Value is null) return false;
+        if (cookie.Value is not { } sent) return false;
         try
         {
-            using var request = Request(HttpMethod.Post, ServerAccountApi.Delete);
+            using var request = Request(HttpMethod.Post, ServerAccountApi.Delete, sent);
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("confirm", "delete")]);
             using var response = await http.SendAsync(request);
-            if (response.IsSuccessStatusCode) cookie.Value = null;
+            if (response.IsSuccessStatusCode) cookie.Drop(sent, "the account was deleted");
             return response.IsSuccessStatusCode;
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException)

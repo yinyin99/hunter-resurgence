@@ -151,7 +151,7 @@ public sealed class ServerStoreService(HttpClient http, ServerCookie cookie, Ser
         if (cookie.Value is not { } sent) return [];
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Bundles);
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Bundles, sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerBundleOffers>() is { Bundles: { } list })
                 return offers = list.ToDictionary(o => o.Id);

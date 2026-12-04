@@ -38,7 +38,7 @@ public sealed record Skill(string Name, string? Group, IReadOnlyList<SkillRing> 
 /// <param name="Longest">The longest shot in metres, null when nothing was hit.</param>
 public sealed record WeaponStat(string Weapon, string Ammo, int Shots, double Accuracy, int Kills, double KillsPerHit, double? Longest, long? WeaponId = null, long? AmmoId = null);
 public sealed record SpeciesStat(string Name, int Spotted, int Tracked, int Harvested);
-public sealed record CollectableStat(string Name, int Collected, int Total, int Max);
+public sealed record CollectableStat(string Name, int Collected, double Total, double Max);
 /// <param name="DistanceKm">The total: restored plus this server's.</param>
 /// <param name="HuntSeconds">The total: restored plus this server's.</param>
 /// <param name="DistanceKmHere">The distance of this server's hunts only; null when the server does not send it (an older one), then only the total shows.</param>

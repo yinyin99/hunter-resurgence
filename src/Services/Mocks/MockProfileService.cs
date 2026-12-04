@@ -140,7 +140,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     public Task<Totals> TotalsAsync(string handle) => Task.FromResult(new Totals(WeaponStats,
         [.. Names.Species.Take(22).Select((s, i) => new SpeciesStat(s.Name, i * 7 % 6, i * 5 % 21, i * 3 % 11)), new("Mule Deer (Typical)", 4, 3, 2), new("Mule Deer (Non-Typical)", 2, 1, 1)],
-        [new("Common Mushroom", 1, 12, 12)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
+        [new("Treasure Chest", 2, 6.5, 4.25), new("Common Mushroom", 1, 12.345, 12.345)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
 
     Expedition Make(long id, int n)
     {

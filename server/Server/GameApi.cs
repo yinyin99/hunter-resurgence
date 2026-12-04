@@ -33,6 +33,7 @@ public static class GameApi
     public static void MapGame(this WebApplication app, Game game)
     {
         var s = game.State;
+        var log = app.Services.GetRequiredService<RequestLog>();
         app.Map("/{**path}", Handle(game, r =>
             {
                 if (s is not null && r.Host == game.CrashHost && NewBuild.Envelope.IsMatch(r.Path))  // any other path: 204, nothing kept
@@ -43,7 +44,7 @@ public static class GameApi
 
         var gs = Group(app, game.Gs, "Game server (gameserver_host)");
         gs.MapExactPost(game, HEARTBEAT, r => s != null
-                ? Own(game, r, a => new(200, Json(), s.HeartbeatReply(a, r.Body), "state"))
+                ? Own(game, r, a => { log.Seen(r, a); return new(200, Json(), s.HeartbeatReply(a, r.Body), "state"); })
                 : new(200, Json(), IdleHeartbeat, "stub"))
           .WithName("Heartbeat").WithSummary("Store hunt events, return the queued updates")
           .WithDescription("Every 20–60 s during a hunt. Updates queued by earlier heartbeats come first (trophy score, items, "
@@ -64,7 +65,10 @@ public static class GameApi
         if (s != null)
         {
             gs.MapExactPost(game, CONNECT, r => Own(game, r, a =>
-                    new(200, game.Table.Entries.TryGetValue(new("POST", game.Gs, CONNECT, null), out var recorded) ? recorded.Headers : Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip), "state")))
+                {
+                    log.Seen(r, a);
+                    return new(200, game.Table.Entries.TryGetValue(new("POST", game.Gs, CONNECT, null), out var recorded) ? recorded.Headers : Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip), "state");
+                }))
               .WithName("Connect").WithSummary("Start a hunt session")
               .WithDescription("The connect template (the recorded reply, else the install's sample) with the saved inventory, wallet, skills and the open expedition "
                                + "(opened here after a direct launch); `populations` and `species_ammo` of the last launched "

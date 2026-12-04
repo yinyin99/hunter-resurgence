@@ -88,7 +88,7 @@ public class ServerProfileServiceTests
              "animals":[{"name":"Deer","spotted":3,"tracked":2,"harvested":1}],"collectables":[],"distanceKm":5.0,"huntSeconds":7200}
             """));
         var t = await Make(fake).TotalsAsync("a b");
-        Assert.EndsWith("/hunters/a%20b/statistics", Assert.Single(fake.Seen).RequestUri!.OriginalString);
+        Assert.EndsWith("/hunters/a%20b/statistics?collectables=1", Assert.Single(fake.Seen).RequestUri!.OriginalString);
         Assert.Equal(new WeaponStat("Rifle", "Bullet", 4, 75.0, 1, 33.3, null, 5, 10), Assert.Single(t.Weapons));
         Assert.Equal(new SpeciesStat("Deer", 3, 2, 1), Assert.Single(t.Animals));
         Assert.Equal((0, 5.0, 7200), (t.Collectables.Count, t.DistanceKm, t.HuntSeconds));

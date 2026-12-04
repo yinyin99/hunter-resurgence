@@ -1707,6 +1707,17 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Mods.Failed" xml:space="preserve"><value>Filerne kunne ikke flyttes.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Læg flyttede filer tilbage</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Læg {0} tilbage?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Ekstra filer i spillets mappe</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Disse filer hører ikke til spillet:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Filer som disse kan få spillets sider til at fejle med “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>ødelægger spillets sider</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Mere om disse filer</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start alligevel</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Spørg ikke igen om disse filer</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Der spørges ikke igen før en start om: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Spørg igen</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Spillet viser “Error!” på sine sider, eller lukker ved start</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods og grafikværktøjer lægger filer ved siden af spillet (for eksempel d3d9.dll, winmm.dll eller .asi-plugins). På nogle pc'er forhindrer de spillet i at starte, eller får de inventar, kort og Esc-menu til at fejle med “Error!” efter få sekunder. Når spillets mappe har sådanne filer, nævner starten af spillet dem og tilbyder “{2}”: de kommer i en sikkerhedsmappe for sig, intet slettes, og spillet starter. “{3}” starter det med dem. Sådan lægger du dem tilbage: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Spilmappen har ingen komponenter at installere: bekræft spillets filer i Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Færdig</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>

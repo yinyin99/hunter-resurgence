@@ -118,7 +118,7 @@ public sealed partial class State
             ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]),
             ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]),
         })]);
-        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats) : null;
+        var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, false) : null;
         string ItemOf(JsonObject? hit, string key) => ItemName(hit?[key]);
         var offers = own ? TaxidermyOffers(account) : new();
         JsonNode? Kill(JsonNode? node)
