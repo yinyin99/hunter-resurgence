@@ -120,11 +120,11 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         return Task.CompletedTask;
     }
 
-    public Task<string?> HostLanguageAsync() => Task.FromResult(Resurgence.Ui.Languages.Find(prefs.HostLanguage)?.Code);
+    public Task<string?> HostLanguageAsync() => Task.FromResult(Resurgence.Ui.Languages.FindHost(prefs.HostLanguage)?.Code);
 
     public Task SetHostLanguageAsync(string code)
     {
-        prefs.HostLanguage = Resurgence.Ui.Languages.Find(code)?.Code;
+        prefs.HostLanguage = Resurgence.Ui.Languages.FindHost(code)?.Code;
         savePrefs();
         return Task.CompletedTask;
     }

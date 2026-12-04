@@ -362,6 +362,8 @@ public class LaunchCatalogueTests : StateTestBase
         using (var con = state.Store.Open(ME))
             con.Exec("UPDATE expeditions SET tent = 4000000001 WHERE account_id = $a AND location_id = 11");
         Eq("""["Old Mill", ""]""", T(state.PublicHunts(ME, 1)["rows"]![2]!["lodge"], state.PublicHunts(ME, 1)["rows"]![3]!["lodge"]));
+        var tent = state.PublicHunt(ME, (long)rows[3]!["id"]!)!;  // and so does its hunt page
+        Eq("""["", null]""", T(tent["lodge"], tent["lodgeUnknown"]));
     }
 
     // ---- placed items and tents

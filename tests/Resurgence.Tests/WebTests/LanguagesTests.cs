@@ -22,15 +22,47 @@ public class LanguagesTests
 
     [Fact]
     public void EveryLanguageHasItsFlagFile() =>
-        Assert.All(Languages.All, l => Assert.True(File.Exists(Repo.Path("src", "Ui", "wwwroot", "flags", l.Flag + ".svg")), l.Code));
+        Assert.All(Languages.Host, l => Assert.True(File.Exists(Repo.Path("src", "Ui", "wwwroot", "flags", l.Flag + ".svg")), l.Code));
 
-    // #930: the server lists the launcher's languages for a game's language (`Games.Languages`); the server project is not visible here, so its source is read
     [Fact]
-    public void TheServersGameLanguagesAreTheLaunchersLanguages()
+    public void TheHostListHoldsTheInterfaceLanguagesAndTheInterfaceListIsUnchanged()
+    {
+        Assert.Equal(19, Languages.All.Length);
+        Assert.All(Languages.All, l => Assert.Contains(l.Code, Languages.Host.Select(h => h.Code)));
+        Assert.Equal(Languages.Host.Length, Languages.Host.Select(l => l.Code).Distinct().Count());
+        Assert.Equal(Languages.Host.Length, Languages.Host.Select(l => l.Name).Distinct().Count());
+        Assert.Equal(("Español (España)", "es"), (Languages.FindHost("es")!.Name, Languages.FindHost("es")!.Flag));
+        Assert.Equal(("Español (Latinoamérica)", "latam"), (Languages.FindHost("es-419")!.Name, Languages.FindHost("es-419")!.Flag));
+        Assert.Equal("gb", Languages.FindHost("en-GB")!.Flag);
+        Assert.Equal("en", Languages.Find("en")!.Flag);
+        Assert.Null(Languages.Find("es-419"));
+        Assert.Null(Languages.FindHost("xx"));
+    }
+
+    [Theory]
+    [InlineData("es-419", "es", true)]
+    [InlineData("es", "es", true)]
+    [InlineData("en-GB", "en", true)]
+    [InlineData("en", "en", true)]
+    [InlineData("ES-419", "es", true)]
+    [InlineData("fr", "es", false)]
+    [InlineData("uk", "en", false)]
+    [InlineData("", "en", false)]
+    [InlineData(null, "en", false)]
+    public void TheFilterMatchesThePrimaryLanguage(string? game, string current, bool same) => Assert.Equal(same, Languages.SamePrimary(game, current));
+
+    // #1371: the server accepts the host languages (`Games.HostLanguages`); the server project is not visible here, so its source is read
+    [Fact]
+    public void TheServersHostLanguagesAreTheHostList()
     {
         var source = File.ReadAllText(Repo.Path("server", "Server", "Multiplayer.cs"));
-        var list = System.Text.RegularExpressions.Regex.Match(source, @"public static readonly string\[\] Languages =\s*\[(.*?)\];", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
-        var codes = System.Text.RegularExpressions.Regex.Matches(list, "\"([^\"]+)\"").Select(m => m.Groups[1].Value);
-        Assert.Equal(Languages.All.Select(l => l.Code).Order(StringComparer.Ordinal), codes.Order(StringComparer.Ordinal));
+        string[] Codes(string name)
+        {
+            var list = System.Text.RegularExpressions.Regex.Match(source, @"public static readonly string\[\] " + name + @" =\s*\[(.*?)\];", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
+            return [.. System.Text.RegularExpressions.Regex.Matches(list, "\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
+        }
+        // #930: its mission-text languages (`Games.Languages`) stay the launcher's
+        Assert.Equal(Languages.All.Select(l => l.Code).Order(StringComparer.Ordinal), Codes("Languages").Order(StringComparer.Ordinal));
+        Assert.Equal(Languages.Host.Select(l => l.Code).Order(StringComparer.Ordinal), Codes("Languages").Concat(Codes("HostLanguages")).Order(StringComparer.Ordinal));
     }
 }
