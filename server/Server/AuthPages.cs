@@ -33,10 +33,11 @@ public static class AuthPages
     const string Script = """
         function $(id){return document.getElementById(id)}
         function say(t){$('msg').innerHTML='';$('msg').appendChild(document.createTextNode(t))}
-        function call(method,url,cb){var x=new XMLHttpRequest();x.open(method,url,true);
+        function call(method,url,cb,body){var x=new XMLHttpRequest();x.open(method,url,true);
           x.setRequestHeader('X-Requested-With','XMLHttpRequest');
+          if(body)x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
           x.onreadystatechange=function(){if(x.readyState==4){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}cb(x.status,j)}};
-          x.send(method=='POST'?'':null)}
+          x.send(method=='POST'?(body||''):null)}
         function poll(code){var t=setInterval(function(){call('GET','/auth/link/'+code,function(s,j){
           if(s==200&&j&&j.status=='ok'){clearInterval(t);location.reload()}
           else if(s!=200){clearInterval(t);say('The sign-in ran out of time. Try again.')}})},2000)}
@@ -47,15 +48,15 @@ public static class AuthPages
           poll(j.code)})};
         if($('play'))$('play').onclick=function(){call('POST','/auth/launch',function(s,j){
           if(s==200&&j&&j.url){if(window.ewlauncher)ewlauncher.startGame(j.url);else say('Open this page in the launcher to play.')}
-          else{say('Could not start the game. Sign in again.');if(s==401)location.reload()}})};
+          else{say('Could not start the game. Sign in again.');if(s==401)location.reload()}},'lang='+LANG)};
         $('new').onclick=function(){if(window.ewlauncher&&ewlauncher.openURL){ewlauncher.openURL('hunter-resurgence://open');ewlauncher.exitLauncher()}
           else say('Open this page in the original launcher to open the new one.')};
         if($('out'))$('out').onclick=function(){call('POST','/auth/signout',function(){location.reload()});return false};
         """;
 
     /// <summary>The page the launcher shows (both states also link the launcher that replaces it). Signed out: sign in with Steam in the player's own browser (the launcher's
-    /// cannot load Steam's pages). Signed in: Play, which asks the server for a launch URL and hands it to the launcher.</summary>
-    public static string Start(string? handle, string? discord = null) => $"""
+    /// cannot load Steam's pages). Signed in: Play, which asks the server for a launch URL and hands it to the launcher, in the language `lang` (a code of the game's, from the browser's).</summary>
+    public static string Start(string? handle, string? discord = null, string lang = "en_US") => $"""
         <!DOCTYPE html>
         <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hunter Resurgence</title>
         <style>
@@ -74,7 +75,7 @@ public static class AuthPages
         <p id="code"></p><p id="msg"></p>
         <div class="more"><p><button id="new" class="btn alt" type="button">Open the new launcher</button></p>
         <p><a href="https://github.com/yinyin99/hunter-resurgence/releases/latest">Download it</a></p></div>
-        </div><script>
+        </div><script>var LANG='{lang}';
         {Script}</script></body></html>
         """;
 }

@@ -146,6 +146,16 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(["fr_FR"], spy.Saved);
     }
 
+    // #1320: the dialog says which language the game starts in, as the list stands, and that some of the game's own texts stay English
+    [Fact]
+    public void TheDialogNamesTheLanguageTheGameWillStartIn()
+    {
+        var cut = Render<GameSettingsModal>();
+        Assert.Contains("English", cut.Find("#game_language_note").TextContent);
+        cut.Find("#game_language").Change("fr_FR");
+        Assert.Contains("Français", cut.Find("#game_language_note").TextContent);
+    }
+
     sealed class LanguageSpy(IGameSettingsService inner) : IGameSettingsService
     {
         public List<string> Saved { get; } = [];

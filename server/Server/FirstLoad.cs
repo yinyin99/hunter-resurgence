@@ -13,9 +13,9 @@ public static class FirstLoad
 {
     static readonly Regex Sheet = new(@"(<link\b[^>]*?\srel=([""']?))stylesheet(?=\2[\s/>])", RegexOptions.ECMAScript | RegexOptions.IgnoreCase),
         Src = new(@"(<script\b[^>]*?\s)src=", RegexOptions.ECMAScript | RegexOptions.IgnoreCase);
-    // scripts added with async=false run in the order they were added, while they download side by side
-    const string Loader = "<script>addEventListener(\"load\",function(){setTimeout(function(){var d=document;[].forEach.call(d.querySelectorAll(\"link[rel=hr-defer],script[data-hr-src]\"),function(o){var n=d.createElement(o.tagName);"
-        + "if(o.tagName===\"LINK\"){n.rel=\"stylesheet\";n.href=o.getAttribute(\"href\")}else{n.async=false;n.src=o.getAttribute(\"data-hr-src\")}o.parentNode.replaceChild(n,o)})})})</script>";
+    // scripts added with async=false run in the order they were added, while they download side by side; a page may set `window.hrReady` (a promise) to hold them until it has what they read at their start (<see cref="Replay.Game"/> sets the in-game page's locale)
+    const string Loader = "<script>addEventListener(\"load\",function(){Promise.resolve(window.hrReady).then(function(){setTimeout(function(){var d=document;[].forEach.call(d.querySelectorAll(\"link[rel=hr-defer],script[data-hr-src]\"),function(o){var n=d.createElement(o.tagName);"
+        + "if(o.tagName===\"LINK\"){n.rel=\"stylesheet\";n.href=o.getAttribute(\"href\")}else{n.async=false;n.src=o.getAttribute(\"data-hr-src\")}o.parentNode.replaceChild(n,o)})})})})</script>";
 
     public static Reply Apply(Req r, Reply reply)
     {
