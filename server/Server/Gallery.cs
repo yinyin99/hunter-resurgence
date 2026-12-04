@@ -209,14 +209,21 @@ public sealed partial class State
         return DisplayedPicture(owner, name[(slash + 1)..]) is { } original ? (200, original) : (404, null);
     }
 
-    /// <summary>The stored file of the gallery picture whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand.</summary>
+    /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand.</summary>
     string? DisplayedPicture(long account, string name)
     {
         if (!name.StartsWith("display-", StringComparison.Ordinal)) return null;
         using var con = Con(account);
-        return con.Rows($"SELECT file FROM photos WHERE account_id = $a AND file IS NOT NULL AND (photo_type IN ({GalleryTypes}) OR saved IS NOT NULL)")
-            .Select(r => (string)r[0]).FirstOrDefault(f => DisplayName(account, f) == name) is { } file ? PhotoFile($"{PHOTO_PREFIX}{account}/{file}") : null;
+        var files = con.Rows($"SELECT file FROM photos WHERE account_id = $a AND file IS NOT NULL AND (photo_type IN ({GalleryTypes}) OR saved IS NOT NULL)").Select(r => (string)r[0]);
+        if (Directory.Exists(AccountPhotos(account)))
+            files = files.Concat(Directory.EnumerateFiles(AccountPhotos(account), "kills_*").Select(f => Path.GetFileName(f)));
+        return files.FirstOrDefault(f => DisplayName(account, f) == name) is { } file ? PhotoFile($"{PHOTO_PREFIX}{account}/{file}") : null;
     }
+
+    /// <summary>The keyed website link of a kill's photo (<see cref="ViewLink"/>) for `viewer`; null without a viewer, and for a photo that is not one of this account's stored pictures (a restored kill's picture the zip did not hold keeps its link on the official host).</summary>
+    string? KillPhotoLink(JsonNode? photo, long account, long viewer, string site) =>
+        viewer != 0 && Py.IsStr(photo) && ((string)photo!).Contains($"{PHOTO_PREFIX}{account}/", StringComparison.Ordinal)
+            ? ViewLink(viewer, account, Path.GetFileName((string)photo!), site) : null;
 
     /// <summary>SQL of the spawn (event 7) of a kill's animal: the latest of its individual before the kill's event 3, as <see cref="KillHits"/> bounds its hits.</summary>
     static string KillSpawn(string individual, string harvest) =>
