@@ -97,8 +97,8 @@ public sealed partial class State
     /// One date missed (the last one the account read ended undone, or it read nothing on the day after a completed one) is a protected day when none was within the 14 days
     /// before it: it pays nothing and counts for nothing, and the streak goes on from the day after it. Else a day that ends without its mission completed, or a date skipped,
     /// breaks the streak (its length is kept) and freezes the account, which waits for the player; a streak that had no day done has nothing to keep and starts again by itself. A row without `frozen` (a restore keeps only `days`)
-    /// is made again. Call inside a transaction.</summary>
-    JsonObject DailyState(Db con, double? at = null)
+    /// is made again. `before`: the event being stored, which a start at it still counts. Call inside a transaction.</summary>
+    JsonObject DailyState(Db con, double? at = null, long? before = null)
     {
         var today = DayOf(at ?? Clock());
         var text = con.Scalar("SELECT body FROM daily_missions WHERE account_id = $a") as string;
@@ -138,12 +138,18 @@ public sealed partial class State
             s["done"] = false;
             s["objectives"] = new JsonArray();
             s.Remove("since");
+            s.Remove("from");
         }
         if (Py.Truthy(s["frozen"]) && !Py.Truthy(s["has_broken"]))  // a new streak, a restored one that never ran, an empty one that lapsed: nothing to protect, it starts by itself today
         {
             StartStreak(s, today);
-            if (con.Rows("SELECT COALESCE(first_event, 0), end_ts FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1").FirstOrDefault() is { } hunt && Py.FromSql(hunt[1]) is null)
-                s["since"] = Py.L(Py.FromSql(hunt[0]));  // a hunt is running: its events of today count at the next event of it (<see cref="DailyAdvance"/>), not only the ones after this read
+            var now = at ?? Clock();
+            // what counts from here: this first contact, plus the hunt that is running now (its first event on; a hunt whose heartbeats stopped is over, as everywhere else) and its events of today at its next event (<see cref="DailyAdvance"/>)
+            var hunt = con.Rows("SELECT COALESCE(first_event, 0), end_ts IS NULL AND COALESCE(last_seen, start_ts) >= ? FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1", now - HEARTBEAT_TIMEOUT).FirstOrDefault();
+            var running = hunt is not null && Py.L(Py.FromSql(hunt[1])) == 1;
+            s["from"] = running ? Py.L(Py.FromSql(hunt![0])) : (long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND id < ?", before ?? long.MaxValue)!;
+            if (running)
+                s["since"] = s["from"]!.DeepClone();
         }
         if (MissionOf(s) is null)
             s["mission"] = DailyOf(DateOf(s), DifficultyAt(Py.L(s["day"])).Id)?.Template.Id;
@@ -154,18 +160,20 @@ public sealed partial class State
 
     /// <summary>Today's daily mission meets an event (<see cref="Advance"/>): an objective of the kind that `meets` accepts is finished (a count of clues and a sequence of harvests add up those
     /// since the day began); the last one completes the day: its gm$ are paid (update 15 and a wallet row), the game is told (update 17) and the day is counted. A frozen account's mission does not count.</summary>
-    void DailyAdvance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now)
+    void DailyAdvance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now, long eventId)
     {
         if (dailies.Count == 0)
             return;
-        var s = DailyState(con);
+        var s = DailyState(con, before: eventId);  // an account that starts at this event counts it
         var day = Py.L(s["day"]);
         var difficulty = DifficultyAt(day);
         if (Py.Truthy(s["frozen"]) || Py.Truthy(s["done"]) || MissionOf(s) is not { } d)
             return;
         var finished = Ids(s["objectives"]).ToList();
         var begun = (DateOf(s).DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0;
-        var from = kind is Kind.Track or Kind.Harvest || s["since"] is not null ? (long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND ts < ?", begun)! : 0;
+        // a clue count and a sequence of harvests look back to the day's start; the day an account started by itself, to its first contact (or its running hunt's start) only
+        var from = kind is Kind.Track or Kind.Harvest || s["since"] is not null
+            ? Math.Max((long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND ts < ?", begun)!, s["from"] is { } first ? Py.L(first) : 0) : 0;
         if (s["since"] is { } since)  // an account that started by itself in a running hunt: the hunt's events of today, this one included, are judged now
         {
             s.Remove("since");
@@ -206,6 +214,7 @@ public sealed partial class State
         s["larger"] = 0;
         s.Remove("protected_day");
         s.Remove("since");
+        s.Remove("from");
     }
 
     /// <summary>Daily_Mission/activate_user_progress: an account frozen after a broken streak starts a new one at its first day, today (the broken one is let go); any other

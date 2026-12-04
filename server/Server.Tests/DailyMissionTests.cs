@@ -183,21 +183,72 @@ public class DailyMissionTests : StateTestBase
     }
 
     // the events of a hunt that a server without daily missions stored, then the server restarted with them: the account starts by itself in the running hunt
-    JsonNode HuntBeforeTheStart(string db, DateOnly day, bool ended = false)
+    JsonNode HuntBeforeTheStart(string db, DateOnly day, bool ended = false, Facts? facts = null, JsonNode[]? events = null, int silent = 0)
     {
         var old = New(db, facts: Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve", "species": [1]}, {"id": 1, "name": "Alpha Reserve", "species": [1, 56]}]}"""));
         On(day, old);
         using (var con = old.Store.Open(ME))
             con.Exec("INSERT INTO expeditions (account_id, location_id, start_ts, first_event) VALUES ($a, 100, ?, 0)", old.Clock());  // the launch
-        old.HeartbeatReply(ME, Events(Easy()));
+        old.HeartbeatReply(ME, Events(events ?? Easy()));
         if (ended)
         {
             using var con = old.Store.Open(ME);
             con.Exec("UPDATE expeditions SET end_ts = start_ts + 1 WHERE account_id = $a");
         }
-        state = New(db);
-        On(D0);
+        state = New(db, facts: facts);
+        if (silent > 0)
+            At(D0, 43200 + silent);  // the hunt's heartbeats stopped that long before the account's first contact
+        else
+            On(D0);
         return Calendar();
+    }
+
+    // an easy mission that counts: two tracks of a deer
+    static readonly Facts TwoTracks = Facts.Parse("""
+        {"format": 1,
+         "reserves": [{"id": 2, "name": "Test Reserve", "species": [1]}, {"id": 1, "name": "Alpha Reserve", "species": [1, 56]}],
+         "daily_missions": {
+          "cycle": [1],
+          "difficulties": [{"id": 1, "title": "Easy", "alias": "EASY", "cooldown": 30, "color": "green", "reward_id": 130, "reward": 100}],
+          "templates": [{"id": 21, "difficulty": 1, "title": "ID 2 tracks from a Test Deer", "giver": {"id": 15, "alias": "TEST_GIVER"}, "objectives": ["ID 2 tracks from a Test Deer"]}]}}
+        """);
+
+    JsonNode[] DeerTrack() => [Spawn(1, 0), Track()];
+
+    void Launch()
+    {
+        using var con = state.Store.Open(ME);
+        con.Exec("INSERT INTO expeditions (account_id, location_id, start_ts, first_event) VALUES ($a, 100, ?, (SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a))", state.Clock());
+    }
+
+    [Fact]
+    public void TestAClueCountOfTheStartDayCountsFromTheFirstContactNotFromAHuntThatEndedBefore()
+    {
+        HuntBeforeTheStart("d.db", D0, ended: true, facts: TwoTracks, events: DeerTrack());  // one clue, in a hunt that was over before the first contact
+        Launch();
+        Hb(DeerTrack());
+        Assert.Equal(0, Days("1"));
+        Hb(DeerTrack());
+        Assert.Equal(1, Days("1"));
+    }
+
+    [Fact]
+    public void TestAnAccountWhoseFirstContactIsAClueCountsThatClue()
+    {
+        state = New("e.db", facts: TwoTracks);  // no read, no launch: the first thing the account does is a clue
+        On(D0);
+        Hb(DeerTrack());
+        Assert.Equal(0, Days("1"));
+        Hb(DeerTrack());
+        Assert.Equal(1, Days("1"));
+    }
+
+    [Fact]
+    public void TestAHuntWhoseHeartbeatsStoppedIsNotRunningAndItsEventsDoNotCountWhenTheAccountStarts()
+    {
+        HuntBeforeTheStart("f.db", D0, silent: 300);  // a crashed hunt keeps no end: 300 s of silence is over HEARTBEAT_TIMEOUT
+        Hb(SpotOf());
+        Assert.Equal(0, Days("1"));
     }
 
     [Fact]
