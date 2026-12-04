@@ -135,14 +135,15 @@
 
     IReadOnlyList<MapMarker> StructuresOf(GameServer g) => structures is { } s && s.Id == g.Id ? s.Markers : noMarkers;
 
-    /// <summary>The preview's game gets the map the join dialog shows (<see cref="IServersService.JoinMarkersAsync"/>: the reserve's starts and the host's items), asked once when the game is first shown; the 30-second refresh does not ask again. A server that gives none leaves the players alone on the map.</summary>
+    /// <summary>The preview's game gets the map the join dialog shows (<see cref="IServersService.JoinMarkersAsync"/>: the reserve's starts and the host's items), asked when the game is shown (again when the player picks it again), not on the 30-second refresh. A server that gives none leaves the players alone on the map.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (active is not { } g || !HasMap(g) || structures?.Id == g.Id || asking == g.Id) return;
         asking = g.Id;
         var map = await Service.JoinMarkersAsync(g.Id, g.Reserve, null);
+        if (asking != g.Id) return;  // the player moved on: an old answer must not replace the shown game's
         structures = (g.Id, [.. (map.Markers ?? []).Select(m => m with { Only = true })]);
-        await InvokeAsync(StateHasChanged);
+        StateHasChanged();
     }
 
     /// <summary>A server that does not say how far any game is (an older one, or one without its IP database) has no dots, no text about them and no attribution of the database.</summary>
