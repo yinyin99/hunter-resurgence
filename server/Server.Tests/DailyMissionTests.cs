@@ -303,6 +303,22 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestAHuntsEndStartsNoStreakForAnAccountWithoutADailyRow()
+    {
+        long Rows() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT COUNT(*) FROM daily_missions WHERE account_id = $a")!; }
+        Assert.Equal(0, Rows());
+        Launch();
+        state.Disconnect(ME, "{}"u8.ToArray());  // the game ends the hunt
+        Assert.Equal(0, Rows());
+        Launch();
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET last_seen = start_ts WHERE account_id = $a AND end_ts IS NULL");
+        At(D0, 43200 + 300);
+        state.CloseStaleHunts();  // the timer ends the next one at its last heartbeat
+        Assert.Equal(0, Rows());
+    }
+
+    [Fact]
     public void TestTheDateChangingWhileARunningHuntWaitsToBeJudgedCreditsTheDayItEarned()
     {
         HuntBeforeTheStart("h.db", D0);
