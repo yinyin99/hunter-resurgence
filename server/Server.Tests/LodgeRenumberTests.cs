@@ -297,11 +297,25 @@ public class LodgeRenumberTests : StateTestBase
     }
 
     [Fact]
-    public void TestAKeptZipWhoseLodgeFileIsDamagedOrMissingLeavesTheAccountAlone()
+    public void TestAReplacementZipUnderTheAuditedNameIsNoProofAndLeavesTheAccountAlone()
     {
-        Restore();
-        var kept = Directory.GetFiles(Path.Combine(tmp, "restores", "1002"), "*.zip").Single(z => !z.EndsWith(".pictures.zip"));
-        using (var zip = ZipFile.Open(kept, ZipArchiveMode.Update))  // the kept zip's lodge reply no longer matches the manifest's checksum
+        var (_, kept) = Restore();  // restores lodge 61, which only the zip proves
+        var other = TestZip.Own(uid: "1002", handle: "h").Replace("game_user_1002_lodges.json", "[]").Write(tmp, "other.zip");  // another valid backup of the same player, without that lodge
+        File.Copy(other, kept, overwrite: true);
+        var before = Dump(1002);
+        var lines = RealRenumber(NoArchive, 1002);
+        Assert.Contains("is not the zip of this account's restore history (its SHA-256 differs)", lines[0]);
+        Assert.Equal(before, Dump(1002));
+        Assert.Equal([61L], Ids(1002).Where(id => id < 10_000_000));
+    }
+
+    [Fact]
+    public void TestAZipInTheFolderWhoseLodgeFileIsDamagedOrMissingLeavesTheAccountAlone()
+    {
+        var (_, kept) = Restore();
+        var extra = Path.Combine(Path.GetDirectoryName(kept)!, "extra.zip");  // evidence the history does not name is read too: damaged, it is doubt
+        File.Copy(kept, extra);
+        using (var zip = ZipFile.Open(extra, ZipArchiveMode.Update))  // the lodge reply no longer matches the manifest's checksum
         {
             zip.GetEntry("game_user_1002_lodges.json")!.Delete();
             using var w = new StreamWriter(zip.CreateEntry("game_user_1002_lodges.json").Open());
@@ -313,7 +327,7 @@ public class LodgeRenumberTests : StateTestBase
         Assert.Contains("game_user_1002_lodges.json", lines[0]);
         Assert.Equal(before, Dump(1002));
 
-        using (var zip = ZipFile.Open(kept, ZipArchiveMode.Update)) zip.GetEntry("game_user_1002_lodges.json")!.Delete();  // listed in the manifest, not in the zip
+        using (var zip = ZipFile.Open(extra, ZipArchiveMode.Update)) zip.GetEntry("game_user_1002_lodges.json")!.Delete();  // listed in the manifest, not in the zip
         Assert.Contains("reads lodges only in part", RealRenumber(NoArchive, 1002)[0]);
         Assert.Equal(before, Dump(1002));
     }
@@ -331,7 +345,7 @@ public class LodgeRenumberTests : StateTestBase
     string ArchivePath => Path.Combine(tmp, "archive.db");
 
     /// <summary>An archive with one profile (3001) holding a lodge list; `lodges` is the list's body, `extra` more rows of the profile as (path, endpoint, params JSON, body).</summary>
-    Archive MakeArchive(string lodges, params (string Path, string Endpoint, string Params, string Body)[] extra)
+    Archive MakeArchive(string? lodges, params (string Path, string Endpoint, string Params, string Body)[] extra)
     {
         using var con = new SqliteConnection($"Data Source={ArchivePath};Pooling=False");
         con.Open();
@@ -349,7 +363,7 @@ public class LodgeRenumberTests : StateTestBase
         void Reply(string path, string endpoint, string p, string body) =>
             Exec("INSERT INTO reply VALUES (3001, $p, $e, $q, 200, $b)", ("$p", path), ("$e", endpoint), ("$q", p), ("$b", Encoding.UTF8.GetBytes(body)));
         Reply("Inventory_dict__user_id=3001.json", "/v1/Inventory/dict", """{"user_id":"3001"}""", """{"500":[{"id":9001,"slot":1,"units":3,"metadata":{}}]}""");
-        Reply("game_user_3001_lodges.json", "/game/user/3001/lodges", "{}", lodges);
+        if (lodges is not null) Reply("game_user_3001_lodges.json", "/game/user/3001/lodges", "{}", lodges);
         foreach (var (path, endpoint, p, body) in extra) Reply(path, endpoint, p, body);
         return new Archive(ArchivePath);
     }
@@ -357,7 +371,7 @@ public class LodgeRenumberTests : StateTestBase
     long ClaimedAccount()
     {
         var account = Account();
-        Run(account, "INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, 1, 'archive:3001', 'public by handle', '')");
+        Run(account, "INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, 1, 'archive:3001', 'public by handle', ?)", "stored: items 1, wallet 2, skills 0, profile 1, statistics 0, achievements 0, trophies 0, lodges 1, extras 0, loadouts 0");
         using var con = state.Store.Open();
         con.Exec("INSERT INTO claims (account_id, archived_uid, handle, hunterscore, state, ts, note, keep_handle) VALUES (?, 3001, 'Alpha', 500, 'restored', 1, '', 0)", account);
         Lodge(account, 61);  // restored from the archived profile
@@ -389,6 +403,12 @@ public class LodgeRenumberTests : StateTestBase
         Assert.Contains("reads lodges only in part", RealRenumber(broken, account)[0]);
         Assert.Equal(before, Dump(account));
         File.Delete(ArchivePath);
+        Assert.Contains("offered 1 lodge row(s)", RealRenumber(MakeArchive(null), account)[0]);  // only the lodge reply is gone: the profile still has other replies
+        Assert.Equal(before, Dump(account));
+        File.Delete(ArchivePath);
+        Assert.Contains("offered 1 lodge row(s)", RealRenumber(MakeArchive("""{"id": 61, "name": "an object, not a list"}"""), account)[0]);  // a reply the reader maps to no lodge
+        Assert.Equal(before, Dump(account));
+        File.Delete(ArchivePath);
         Assert.Contains("the archive has no replies of profile 3001", RealRenumber(MakeArchiveWithoutReplies(), account)[0]);  // the player is listed, none of its replies is there
         Assert.Equal(before, Dump(account));
     }
@@ -402,6 +422,47 @@ public class LodgeRenumberTests : StateTestBase
         cmd.CommandText = "DELETE FROM reply";
         cmd.ExecuteNonQuery();
         return archive;
+    }
+
+    [Fact]
+    public void TestADryRunRejectsWhatApplyRejectsAndPredictsTheIdsApplyThenTakes()
+    {
+        long a = Account(), b = Account();
+        Lodge(a, 3);
+        Lodge(a, 5);  // two saved payloads that both read as lodge 5: ambiguous
+        Lodge(a, 7);
+        Run(a, "INSERT INTO extras (account_id, path, body) VALUES ($a, ?, ?)", Extras, """{"5": {"id": 5}, "05": {"id": 5}}""");
+        Lodge(b, 4);
+        Run(b, "UPDATE lodges SET node = 'null' WHERE account_id = $a AND source = ?", State.LodgeOne);  // a JSON null single row: no lodge to rewrite
+        var before = Dump(a, b);
+        var listed = Renumber(apply: false);
+        Assert.Equal(before, Dump(a, b));
+        Assert.Equal(["{\"account\":" + a + ",\"lodge\":3,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":false}",
+                      "{\"account\":" + a + ",\"lodge\":5,\"skipped\":\"the saved lodge contents hold lodge 5 under more than one key (5, 05)\"}",
+                      "{\"account\":" + a + ",\"lodge\":7,\"newId\":10000001,\"rows\":2,\"trophies\":0,\"contents\":false}",  // the failed lodge took no id
+                      "{\"account\":" + b + ",\"lodge\":4,\"skipped\":\"a lodge row is not an object\"}",
+                      "{\"total\":2,\"skipped\":2,\"applied\":false}"], listed);
+        var applied = Renumber(apply: true);
+        Assert.Equal(listed.Select(l => l.Replace("\"applied\":false", "\"applied\":true")), applied);
+        Assert.Equal([10_000_000L, 5, 10_000_001], Ids(a));
+    }
+
+    [Fact]
+    public void TestASavedContentsKeyIsFoundTheWayBackfillReadsItAndAnAliasOfTheNewIdBlocksTheMove()
+    {
+        var a = Account();
+        Lodge(a, 3);
+        Run(a, "INSERT INTO extras (account_id, path, body) VALUES ($a, ?, ?)", Extras, """{"03": {"id": 3, "animal_slots": []}}""");
+        Assert.Equal(["{\"account\":" + a + ",\"lodge\":3,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":true}", "{\"total\":1,\"skipped\":0,\"applied\":true}"], Renumber(apply: true));
+        using (var con = state.Store.Open(a))
+            Assert.Equal("""{"10000000":{"id":10000000,"animal_slots":[]}}""", ((string)con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path = ?", Extras)!).Replace(" ", ""));  // the stranded `03` would have been lodge 3's for the backfill
+
+        var b = Account();
+        Lodge(b, 3);
+        Run(b, "INSERT INTO extras (account_id, path, body) VALUES ($a, ?, ?)", Extras, """{"010000001": {"id": 1}}""");  // reads as lodge 10000001, the id b's lodge would take
+        var lines = Renumber(apply: true, only: b);
+        Assert.Contains("already hold a lodge 10000001", lines[0]);
+        Assert.Equal([3L], Ids(b));
     }
 
     // ---- the command's database
@@ -423,5 +484,20 @@ public class LodgeRenumberTests : StateTestBase
         var old = Path.Combine(tmp, "old.db");
         using (var con = new Store(old, null, upkeep: false).Open()) con.Exec("PRAGMA user_version = 53");
         Assert.Contains("schema 53", Assert.Throws<InvalidOperationException>(() => new Store(old, null, upkeep: false, migrate: false)).Message);
+    }
+
+    [Fact]
+    public void TestACommandsStateDoesNotSeedTheLocalAccountOfADatabaseThatLacksIt()
+    {
+        var path = Path.Combine(tmp, "noaccount.db");
+        State Open(bool migrate) => new(path, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, upkeep: migrate, migrate: migrate);
+        var first = Open(true);  // a current-schema database ...
+        using (var con = first.Store.Open()) con.Exec("DELETE FROM accounts");  // ... without the connect's local account
+        using var watcher = first.Store.Open();
+        long Version() => (long)watcher.Scalar("PRAGMA data_version")!;
+        var before = Version();
+        var command = Open(false);
+        Assert.Empty(command.Store.AccountIds());  // not created
+        Assert.Equal(before, Version());  // not a write
     }
 }

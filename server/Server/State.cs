@@ -951,7 +951,7 @@ public sealed partial class State
         var local = connect["account"] as JsonObject ?? new JsonObject();
         LocalAccount = Py.L(G(local, "user_id", 1));
         Boards = new(Store, LocalAccount);
-        if (!Store.AccountExists(LocalAccount))
+        if (migrate && !Store.AccountExists(LocalAccount))  // `migrate` false (a command that must not write, #1337): the local account is not seeded
             Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
         // its first start after the ban is lifted)
