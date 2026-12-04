@@ -6,6 +6,48 @@ namespace Resurgence.Tests.WebTests;
 
 public class ModalServiceTests
 {
+    // #1325: the launcher builds its page again when the page lost its drawing after a hunt, and the new page has a new ModalService: the exit dialog the hunt opened must still be there
+    [Fact]
+    public void APageBuiltAgainShowsTheExitDialogUntilItIsAnswered()
+    {
+        var game = new RunningGame();
+        var exit = new GameExit(16002, 45, "steam", false, null, Direct: "kit");
+        new ModalService(game).GameEnded(exit);
+
+        var again = new ModalService(game);
+        Assert.Null(again.Type);
+        again.Reshow();
+        Assert.Equal(typeof(GameExitDialog), again.Type);
+        Assert.Same(exit, again.Parameters![nameof(GameExitDialog.Exit)]);
+
+        again.Close(); // answered
+        var third = new ModalService(game);
+        third.Reshow();
+        Assert.Null(third.Type);
+    }
+
+    [Fact]
+    public void ADoneHuntingWindowIsShownAgainAndANewStartOrAnotherDialogEndsIt()
+    {
+        var game = new RunningGame();
+        new ModalService(game).GameEnded(new GameExit(0, 1800, "steam", false, null));
+        var again = new ModalService(game);
+        again.Reshow();
+        Assert.Equal(typeof(GameStartedModal), again.Type);
+
+        game.Started(); // the next game: the old exit is no news
+        var next = new ModalService(game);
+        next.Reshow();
+        Assert.Null(next.Type);
+
+        game.Ended(1);
+        next.GameEnded(new GameExit(0, 1800, "steam", false, null));
+        next.Alert("another dialog");
+        var last = new ModalService(game);
+        last.Reshow();
+        Assert.Null(last.Type);
+    }
+
     [Fact]
     public async Task ClosingAConfirmAnswersNo()
     {

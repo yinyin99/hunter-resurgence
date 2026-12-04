@@ -98,27 +98,53 @@ public static class GameFiles
         if (string.IsNullOrEmpty(clientExe)) return false;
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
         var ids = all.Select(p => p.Id).ToArray();
-        await Task.Run(() => EndErrorReporting(ids, log)); // a WMI query: never on the window's thread
+        await Task.Run(() => EndErrorReporting(ErrorReportingHolding(ids, log).Select(h => h.Reporter), log)); // a WMI query: never on the window's thread
         return await StopAsync(all, grace, log);
     }
 
-    /// <summary>The ids of the <c>WerFault.exe</c> processes whose command line names one of <paramref name="clients"/> as <c>-p &lt;id&gt;</c>.</summary>
-    internal static IEnumerable<int> ErrorReportingOf(IReadOnlyCollection<int> clients, IEnumerable<(int Id, string? CommandLine)> werFaults) =>
-        werFaults.Where(w => w.CommandLine is { } c && clients.Any(id => Regex.IsMatch(c, $@"(?<=\s)-p\s+{id}(?!\d)"))).Select(w => w.Id);
+    /// <summary>The <c>WerFault.exe</c> processes whose command line names one of <paramref name="clients"/> as <c>-p &lt;id&gt;</c>: the client's id and the error-reporting window's.</summary>
+    internal static IEnumerable<(int Client, int Reporter)> ErrorReportingOf(IReadOnlyCollection<int> clients, IEnumerable<(int Id, string? CommandLine)> werFaults) =>
+        from w in werFaults
+        where w.CommandLine is not null
+        from id in clients
+        where Regex.IsMatch(w.CommandLine, $@"(?<=\s)-p\s+{id}(?!\d)")
+        select (id, w.Id);
 
-    static void EndErrorReporting(int[] clients, ILogger? log)
+    /// <summary>The error-reporting windows that hold one of <paramref name="clients"/> (a WMI query: never on the window's thread). Empty when none, or when Windows does not let them be listed.</summary>
+    static IReadOnlyList<(int Client, int Reporter)> ErrorReportingHolding(IReadOnlyCollection<int> clients, ILogger? log)
     {
-        if (clients.Length == 0) return;
+        if (clients.Count == 0) return [];
         try
         {
             using var s = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'WerFault.exe'") { Options = { Timeout = TimeSpan.FromSeconds(5) } };
             var found = new List<(int, string?)>();
             foreach (var o in s.Get()) using (o) found.Add((Convert.ToInt32(o["ProcessId"]), o["CommandLine"] as string));
-            foreach (var id in ErrorReportingOf(clients, found))
-                try { using var p = Process.GetProcessById(id); p.Kill(); log?.LogInformation("Close the game: ended the error-reporting window {Id}", id); }
-                catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { log?.LogInformation("Close the game: the error-reporting window {Id} could not be ended: {Error}", id, e.Message); } // gone already, or not ours to end
+            return [.. ErrorReportingOf(clients, found)];
         }
-        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("Close the game: the error-reporting windows could not be listed: {Error}", e.Message); } // the client is still stopped by its own id
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("The error-reporting windows could not be listed: {Error}", e.Message); return []; } // the client is still stopped by its own id
+    }
+
+    static void EndErrorReporting(IEnumerable<int> reporters, ILogger? log)
+    {
+        foreach (var id in reporters.Distinct())
+            try { using var p = Process.GetProcessById(id); p.Kill(); log?.LogInformation("Ended the error-reporting window {Id}", id); }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { log?.LogInformation("The error-reporting window {Id} could not be ended: {Error}", id, e.Message); } // gone already, or not ours to end
+    }
+
+    /// <summary>#1325: ends the clients among <paramref name="clients"/> that an error-reporting window holds (a crashed game that stays alive behind it) and those windows, and nothing else: no other process named like the client. Returns the ids of the clients that were held, none when no window holds any.</summary>
+    public static async Task<IReadOnlyList<int>> EndHeldByErrorReportingAsync(IReadOnlyCollection<int> clients, TimeSpan grace, ILogger? log = null)
+    {
+        var held = await Task.Run(() => ErrorReportingHolding(clients, log));
+        if (held.Count == 0) return [];
+        var ids = held.Select(h => h.Client).Distinct().ToArray();
+        // opened before the windows are ended: the handle keeps an id from being given to another process in between
+        var processes = new List<Process>();
+        foreach (var id in ids)
+            try { processes.Add(Process.GetProcessById(id)); }
+            catch (ArgumentException) { } // gone already
+        EndErrorReporting(held.Select(h => h.Reporter), log);
+        await StopAsync([.. processes], grace, log);
+        return ids;
     }
 
     /// <summary>Close, wait up to <paramref name="grace"/>, then kill what is left; disposes <paramref name="processes"/>. True when a kill was refused with access denied.</summary>
