@@ -67,12 +67,12 @@ public sealed class HuntInProgressTests : UiContext
         Serve(Hunt(null, kills: 1), Hunt(Start.AddMinutes(30), kills: 2));
         var cut = Render<ExpeditionTab>(p => p.Add(x => x.Handle, "h").Add(x => x.Id, 7L));
         Assert.EndsWith("In progress", cut.Find(".when").TextContent);
-        Assert.Single(cut.FindAll(".kills tbody tr"));
+        Assert.Single(cut.FindAll("section.kill"));
 
         var stats = cut.FindComponent<HuntStats>();
         await cut.InvokeAsync(() => stats.Instance.Reload.InvokeAsync());
 
-        Assert.Equal(2, cut.FindAll(".kills tbody tr").Count);
+        Assert.Equal(2, cut.FindAll("section.kill").Count);
         Assert.DoesNotContain("In progress", cut.Find(".when").TextContent);
     }
 
@@ -85,7 +85,7 @@ public sealed class HuntInProgressTests : UiContext
         await cut.InvokeAsync(() => cut.FindComponent<HuntStats>().Instance.Reload.InvokeAsync());
 
         Assert.EndsWith("In progress", cut.Find(".when").TextContent);
-        Assert.Single(cut.FindAll(".kills tbody tr"));
+        Assert.Single(cut.FindAll("section.kill"));
     }
 
     [Fact]

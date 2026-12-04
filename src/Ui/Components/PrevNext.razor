@@ -1,9 +1,9 @@
-@* Previous / Next buttons of a profile list *@
+@* Previous / Next buttons of a profile list, centred under it, with the chevrons of the original *@
 @if (Pages > 1)
 {
     <p class="pager">
-        @if (Page > 1) { <a class="btn btn-primary" href="@Base/@(Page - 1)">@L["Stat.Previous"]</a> }
-        @if (Page < Pages) { <a class="btn btn-primary" href="@Base/@(Page + 1)">@L["Stat.Next"]</a> }
+        @if (Page > 1) { <a class="btn btn-primary" href="@Base/@(Page - 1)"><Icon Name="chevron-left" />@L["Stat.Previous"]</a> }
+        @if (Page < Pages) { <a class="btn btn-primary" href="@Base/@(Page + 1)">@L["Stat.Next"]<Icon Name="chevron-right" /></a> }
     </p>
 }
 

@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Anterior</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Următor</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Cort</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Necunoscut</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nici un obiect de colecție găsit în această expeditie.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nici o realizare în această expeditie.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nu au fost colectate coarne căzute în această expediție.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valoarea trofeului</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Scorul combinat din timpul rănii și integritatea trofeului. Alegerea calibrului potrivit pentru țintă și plasarea corectă a focului sunt esențiale pentru un rezultat bun. Cu cât mai mare, cu atât mai bine.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Greutate</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Ținte atinse</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armele folosite</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nicio imagine de afișat.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Niciun trofeu de afișat.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Acest vânător nu are câini.</value></data>

@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Précédent</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tente</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Aucun objet ni aucun champignon n'a été collecté durant cette chasse.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Aucun succès n'a été déverrouillé durant cette chasse.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Aucun bois n'a été collecté durant cette chasse.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valeur du prélèvement</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Le score combiné du temps de blessure et de l'intégrité du trophée. Choisir le bon calibre pour la cible et bien placer son tir est essentiel pour un bon résultat. Plus il est élevé, mieux c'est.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Poids</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Tir(s) réussi(s)</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Arme(s) utilisée(s)</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Aucune image à afficher.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Aucun trophée à afficher.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ce chasseur n’a pas de chien.</value></data>

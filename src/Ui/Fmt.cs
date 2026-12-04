@@ -88,6 +88,9 @@ public static class Fmt
     public static string Duration(this IStringLocalizer l, int seconds) =>
         Units(l, seconds / 86400, seconds / 3600 % 24, (seconds / 60 % 60).ToString(), (seconds % 60).ToString("00"));
 
+    /// <summary>A hunt's start as the original lists it: the lodge's name, "Tent" for a hunt that started without one (the server sends ""), "Unknown" for a place the server's catalogue does not list (it sends "#id").</summary>
+    public static string Lodge(this IStringLocalizer l, string lodge) => lodge == "" ? l["Stat.LodgeTent"] : lodge[0] == '#' ? l["Stat.LodgeUnknown"] : lodge;
+
     /// <summary>124.53m (408.56ft); imperial, as the game shows it when the player chose it: 136.19yd (124.53m).</summary>
     public static string Metres(double m, bool imperial = false) => Distance(m, "0.00", imperial);
 

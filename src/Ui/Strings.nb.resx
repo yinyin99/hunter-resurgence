@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Utstopping</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Forrige</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Neste</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Telt</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Ukjent</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Ingen samlerobjekt plukket opp på denne jaktturen.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Ingen prestasjoner opplåst på denne jaktturen.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Ingen fallgevir samlet på denne jaktturen.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Fellingsverdi</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Den samlede poengsummen fra sårtid og trofeets tilstand. Riktig kaliber for målet og god plassering av skuddet er avgjørende for et godt resultat. Høyere er bedre.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Vekt</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Antall Treff</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Våpen</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ingen bilder å vise.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ingen trofeer å vise.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Denne jegeren har ingen hunder.</value></data>

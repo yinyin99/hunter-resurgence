@@ -25,12 +25,12 @@
         }
         break;
     case "history":
-        @if (history is { Rows.Count: 0 }) { <p>@L["Stat.NoExpeditions"]</p> }
+        @if (history is { Rows.Count: 0 }) { <p class="no-content">@L["Stat.NoExpeditions"]</p> }
         else if (history is not null)
         {
             <table class="hist tbl">
-                <thead><tr><th>@L["Stat.Start"]</th><th>@L["Stat.Dur"]</th><th>@L["Stat.Reserve"]</th><th>@L["Stat.Lodge"]</th><th>@L["Stat.CollectablesCol"]</th><th>@L["Stat.KillsCol"]</th></tr></thead>
-                <tbody>@foreach (var r in history.Rows) { <tr><td><a href="/profile/@Handle/expedition/@r.Id">@r.Start.ToString("yyyy-MM-dd HH:mm")</a></td><td>@Fmt.Duration(L, r.Seconds)</td><td>@r.Reserve</td><td>@r.Lodge</td><td>@r.Collectables</td><td>@r.Kills</td></tr> }</tbody>
+                <thead><tr><th class="start">@L["Stat.Start"]</th><th class="dur">@L["Stat.Dur"]</th><th class="pos">@L["Stat.Reserve"]</th><th class="pos">@L["Stat.Lodge"]</th><th>@L["Stat.CollectablesCol"]</th><th class="dur">@L["Stat.KillsCol"]</th></tr></thead>
+                <tbody>@foreach (var r in history.Rows) { <tr><td><a href="/profile/@Handle/expedition/@r.Id">@r.Start.ToString("yyyy-MM-dd HH:mm")</a></td><td>@Fmt.Duration(L, r.Seconds)</td><td>@r.Reserve</td><td>@L.Lodge(r.Lodge)</td><td>@r.Collectables</td><td>@r.Kills</td></tr> }</tbody>
             </table>
             <PrevNext Page="history.Number" Pages="history.Pages" Base="@("/profile/" + Handle + "/statistics/history")" />
         }

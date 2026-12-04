@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taksidermija</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Nazaj</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Naprej</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Šotor</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Neznano</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Med to odpravo ni bilo zbranih zbirateljskih predmetov.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Med to odpravo ni bilo pridobljenih dosežkov.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Med to odpravo ni bilo zbranih odvrženih rogovij.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Vrednost odstrela</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Skupna ocena iz časa poškodbe in celovitosti trofeje. Prava izbira kalibra za tarčo in dobro mesto zadetka sta ključna za dober rezultat. Višje je bolje.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Teža</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Zadetki</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Uporabljeno orožje</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ni slik za prikaz.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ni trofej za prikaz.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ta lovec nima nobenega psa.</value></data>

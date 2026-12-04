@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Tassidermia</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Precedente</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Successivo</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tenda</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Sconosciuto</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nessun articolo da collezione raccolto in questa spedizione.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nessun compito realizzato in questa spedizione.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nessun corno da collezione raccolto in questa spedizione.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valore della cattura</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Il punteggio combinato del tempo di ferita e dell'integrità del trofeo. Scegliere il calibro giusto per il bersaglio e piazzare bene il colpo è fondamentale per un buon risultato. Più alto è, meglio è.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Peso</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Colpi a segno</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armi usate</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nessuna immagine da mostrare.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Nessun trofeo da mostrare.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Questo cacciatore non ha cani.</value></data>
