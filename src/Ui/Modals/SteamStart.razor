@@ -36,13 +36,18 @@
 
     Action? changed, started;
     bool armed;           // the click listener and the timer of the note shown now are set
+    int armedRun;         // the run and the text of that note: what a click or the timer dismisses, whatever has started since
+    string? armedKey;
     bool wasClosing;      // a game was closing at the last change: its end is no new start, the note of the last one must not come back
     CancellationTokenSource? timer;
     IJSObjectReference? module;
     DotNetObjectReference<SteamStart>? self;
 
     // every started game has a mode, so every start shows the router hint
-    bool NoteShown => (Bridge.StartNote is not null || Bridge.LastStartMode is not null) && !Modal.SteamNoteGone;
+    bool NoteShown => (Bridge.StartNote is not null || Bridge.LastStartMode is not null) && !Modal.NoteGone(NoteKey);
+
+    /// <summary>What the panel says: a new text in the same run (the direct connection's note after the Steam one) is a new panel.</summary>
+    string? NoteKey => Note ?? Bridge.LastStartMode;
 
     string? Note => Bridge.StartNote ?? (Bridge.LastStartMode == "nosteam" ? "Launch.NoSteamNote" : null);
 
@@ -55,7 +60,7 @@
             var closing = Bridge.ClosingGame is not null;
             var closingChanged = closing || wasClosing;
             wasClosing = closing;
-            if (!closingChanged) { timer?.Cancel(); armed = false; Modal.SteamNoteGone = false; }
+            if (!closingChanged) { timer?.Cancel(); armed = false; }
             changed();
         };
         Bridge.StartStateChanged += started;
@@ -65,8 +70,8 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!(NoteShown && !Bridge.WaitingForSteam && Bridge.ClosingGame is null && Inside == (Modal.Type is not null))) { armed = false; return; }
-        if (armed) return;
-        armed = true;
+        if (armed && armedRun == Modal.Run) return; // a start the page reports a moment after the launcher recorded it is a new run: its panel is armed again
+        (armed, armedRun, armedKey) = (true, Modal.Run, NoteKey);
         timer?.Cancel();
         timer = new();
         var token = timer.Token;
@@ -80,7 +85,7 @@
     public Task Dismiss() => InvokeAsync(() =>
     {
         if (!armed) return; // a stale click listener or timer: no note is waiting to go
-        Modal.SteamNoteGone = true;
+        Modal.DismissNote(armedRun, armedKey);
         StateHasChanged();
     });
 

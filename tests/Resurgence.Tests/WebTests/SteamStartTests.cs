@@ -67,6 +67,74 @@ public sealed class SteamStartTests : UiContext
         Assert.Empty(cut.FindAll("#no-steam-note"));
     }
 
+    // #1325: the launcher builds its page again after a hunt; a new page has a new ModalService, the run's state is the launcher's (RunningGame)
+    static Task<Resurgence.Services.GameExit?> Never => new TaskCompletionSource<Resurgence.Services.GameExit?>().Task;
+
+    [Fact]
+    public void AStartMadeWhileNoPageListenedShowsItsHintOnThePageBuiltAfterwards()
+    {
+        var bridge = Use(null);
+        var game = Services.GetRequiredService<RunningGame>();
+        var first = new TaskCompletionSource<Resurgence.Services.GameExit?>();
+        var before = new ModalService(game);
+        Assert.True(bridge.StartGame("x").Ok);
+        before.GameStarted(first.Task);
+        first.SetResult(new Resurgence.Services.GameExit(0, 1800, "steam", false, null)); // the hunt ended: its panel is gone
+        SpinWait.SpinUntil(() => !game.Running, TimeSpan.FromSeconds(5));
+        Assert.True(before.NoteGone("steam"));
+
+        // between the old page and the new one nothing listens: the next start is made and recorded
+        Assert.True(bridge.StartGame("x").Ok);
+        new ModalService(game).GameStarted(Never);
+
+        var page = Render<SteamStart>();
+        Assert.NotEmpty(page.FindAll("#router-hint"));
+    }
+
+    [Fact]
+    public async Task APageBuiltWhileTheGameClosesDoesNotBringTheEndedHuntsHintBack()
+    {
+        var bridge = Use("leftover:wait");
+        bridge.Pause = TimeSpan.FromMilliseconds(500);
+        var game = Services.GetRequiredService<RunningGame>();
+        await Task.Run(() => bridge.StartGame("x"));
+        new ModalService(game).GameStarted(Never);
+        var first = Render<SteamStart>();
+        first.WaitForAssertion(() => Assert.NotEmpty(first.FindAll("#no-steam-note")));
+        await first.InvokeAsync(() => first.Instance.Dismiss());
+
+        var close = bridge.CloseGameAsync();
+        first.WaitForAssertion(() => Assert.NotNull(bridge.ClosingGame));
+        var rebuilt = Render<SteamStart>(); // the replacement starts while the game closes
+        Assert.True((await close).Ok);
+        rebuilt.WaitForAssertion(() => Assert.Empty(rebuilt.FindAll("#closing-game")));
+        Assert.Empty(rebuilt.FindAll("#no-steam-note"));
+    }
+
+    [Fact]
+    public void ALateExitOfAnOlderPagesWatchDoesNotHideTheNextHuntsHint()
+    {
+        var bridge = Use(null);
+        var game = Services.GetRequiredService<RunningGame>();
+        var a = new ModalService(game);
+        var exitA = new TaskCompletionSource<Resurgence.Services.GameExit?>();
+        Assert.True(bridge.StartGame("x").Ok);
+        a.GameStarted(exitA.Task);
+
+        var b = new ModalService(game); // the rebuilt page starts the next hunt before A's watch completes
+        Assert.True(bridge.StartGame("x").Ok);
+        b.GameStarted(Never);
+        var page = Render<SteamStart>();
+        Assert.NotEmpty(page.FindAll("#router-hint"));
+
+        exitA.SetResult(new Resurgence.Services.GameExit(0, 1800, "steam", false, null));
+        Assert.True(SpinWait.SpinUntil(() => a.Type is not null, TimeSpan.FromSeconds(5))); // A's exit dialog came
+        Assert.False(b.NoteGone("steam"));
+        Assert.True(game.Running);
+        page.Render();
+        Assert.NotEmpty(page.FindAll("#router-hint"));
+    }
+
     [Fact]
     public void WithoutSteamInstalledTheStartDoesNotWaitAndSaysSo()
     {
@@ -106,6 +174,7 @@ public sealed class SteamStartTests : UiContext
         Assert.Empty(inside.FindAll(".steam-start"));
 
         Assert.True(bridge.StartGame("x").Ok); // the next start brings the hint back
+        modal.GameStarted(new TaskCompletionSource<Resurgence.Services.GameExit?>().Task);
         page.WaitForAssertion(() => Assert.NotEmpty(inside.FindAll("#router-hint")));
     }
 
@@ -159,12 +228,14 @@ public sealed class SteamStartTests : UiContext
         Assert.NotEmpty(cut.FindAll("#start-without-steam"));
         bridge.StartWithoutSteam();
         await start;
+        var modal = Services.GetRequiredService<ModalService>();
+        modal.GameStarted(Never); // as the page that started it
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#no-steam-note"))); // the note is still shown after the wait
 
         await cut.InvokeAsync(() => cut.Instance.Dismiss());
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("#no-steam-note")));
 
-        Task.Run(() => bridge.StartGame("x")); // the next start: its wait, then its note
+        Task.Run(() => { var r = bridge.StartGame("x"); modal.GameStarted(Never); return r; }); // the next start: its wait, then its note
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#start-without-steam")));
         bridge.StartWithoutSteam();
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#no-steam-note")));

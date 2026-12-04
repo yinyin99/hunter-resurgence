@@ -55,9 +55,10 @@ public class ModalServiceTests
         var game = new RunningGame();
         var before = new ModalService(game);
         before.GameStarted(Task.FromResult<GameExit?>(null));
-        before.SteamNoteGone = false; // the next start's note is up
         before.GameEnded(new GameExit(16002, 45, "steam", false, null, Direct: "kit"));
-        Assert.True(new ModalService(game).SteamNoteGone);
+        Assert.True(new ModalService(game).NoteGone("steam"));
+        game.Started(); // the next run has its own panel
+        Assert.False(new ModalService(game).NoteGone("steam"));
     }
 
     [Fact]
