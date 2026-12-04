@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Belohnungen</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inaktiv</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Setzt Ihre zuletzt unterbrochene Serie fort.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Im Besitz: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nichts fortzusetzen</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVIEREN</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Ihre Missions-Serie ist unterbrochen. Wählen Sie AKTIVIEREN, um eine neue zu starten, oder KAUFEN/BENUTZEN Sie die Serien-Wiederaufnahme, um Ihre letzte Serie fortzusetzen.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Tägliche Missionen bleiben inaktiv, bis Sie eine Serie aktivieren oder fortsetzen.</value></data>

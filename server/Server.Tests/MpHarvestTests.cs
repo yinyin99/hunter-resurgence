@@ -550,8 +550,17 @@ public class MpHarvesterObjectiveTests : MissionTestBase
         Assert.Null(state.JoinGame(GUEST, Encoding.UTF8.GetBytes($"start=101&loctype=LODGE&network_id={game}&loadout_id=0")).Error);
         foreach (var id in new[] { HOST, GUEST, THIRD })
             state.MissionCall(id, "activate_all_available", []);
-        foreach (var id in new[] { HOST, THIRD })  // the guest's daily stays frozen: his gm$ are the kill's and the missions'
+        foreach (var id in new[] { HOST, THIRD })
             state.DailyActivate(id);
+        WaitsAfterABreak(GUEST);  // the guest's daily stays frozen: his gm$ are the kill's and the missions'
+    }
+
+    /// <summary>The account's daily streak waits frozen after a broken one: its events count for nothing (a streak that was not broken starts by itself).</summary>
+    void WaitsAfterABreak(long account)
+    {
+        using var con = state.Store.Open(account);
+        con.Exec("INSERT INTO daily_missions (account_id, body) VALUES ($a, ?1) ON CONFLICT (account_id) DO UPDATE SET body = ?1",
+                 """{"frozen": true, "day": 0, "date": "2031-01-01", "done": false, "objectives": [], "has_broken": true, "larger": 3, "days": {}}""");
     }
 
     JsonArray Beat(long who, params JsonNode[] events) => Reply(state.HeartbeatReply(who, Events(events)))["updates"]!.AsArray();
@@ -691,11 +700,11 @@ public class MpHarvesterObjectiveTests : MissionTestBase
     public void TestWhenTheHarvestersObjectiveCannotBeWrittenNothingOfItReachesTheReply()
     {
         var host = Gm(account: HOST);
-        using (var con = state.Store.Open(HOST))  // only the carbine mission is open, and no daily mission: the host's own harvest pays nothing that could hide a stale balance
+        using (var con = state.Store.Open(HOST))  // only the carbine mission is open, and a daily mission that counts nothing: the host's own harvest pays nothing that could hide a stale balance
         {
             con.Exec("UPDATE missions SET state = 3, objectives = '[]' WHERE account_id = $a AND mission_id <> 1");
-            con.Exec("DELETE FROM daily_missions WHERE account_id = $a");
         }
+        WaitsAfterABreak(HOST);
         Beat(GUEST, Shot(1)[..2]);
         using (var shared = state.Store.Open())  // the harvester's carbine mission is paid, then its toast fails
             shared.Exec($"CREATE TRIGGER boom BEFORE INSERT ON pending WHEN NEW.account_id = {HOST} AND NEW.body LIKE '%Carbine%' BEGIN SELECT RAISE(ABORT, 'boom'); END");

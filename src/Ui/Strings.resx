@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Rewards</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Active</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continues your last broken streak.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>You own: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nothing to resume</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVATE</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Your streak is broken. Press ACTIVATE to start a new one or BUY/USE Resume Streak to continue your last streak.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Daily Missions will remain inactive until you choose to activate or resume a streak.</value></data>

@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompense</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactivă</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Finalizată</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Activă</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continuă ultima serie întreruptă.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Aveți: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nimic de reluat</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVAȚI</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Seria dvs. s-a întrerupt. Apăsați ACTIVAȚI pentru a începe una nouă sau CUMPĂRAȚI/FOLOSIȚI „Reluare serie” pentru a continua ultima serie.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Misiunile zilnice vor rămâne inactive până când alegeți să activați sau să reluați o serie.</value></data>

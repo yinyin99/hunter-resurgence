@@ -660,7 +660,7 @@ public sealed partial class State
         }
         if (credited)
             return;
-        DailyAdvance(con, kind, meets, now);
+        DailyAdvance(con, kind, meets, now, eventId);
         CommunityCount(con, kind, rule => meets(rule, 0), eventId);
     }
 

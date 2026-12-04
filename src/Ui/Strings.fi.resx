@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Palkinnot</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Passiivinen</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Suoritettu</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Aktiivinen</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Jatkaa viimeksi katkennutta putkeasi.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Sinulla on: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Ei jatkettavaa</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVOI</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Putkesi on katkennut. Aloita uusi painamalla AKTIVOI tai jatka edellistä putkeasi OSTAMALLA tai KÄYTTÄMÄLLÄ ”Jatka putkea” -palvelua.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Päivittäistehtävät pysyvät passiivisina, kunnes päätät aktivoida tai jatkaa putkea.</value></data>

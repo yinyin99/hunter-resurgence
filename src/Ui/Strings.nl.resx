@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Beloningen</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactief</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Voltooid</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Actief</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Zet je laatst verbroken reeks voort.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Je hebt: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Niets om te hervatten</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVEREN</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Je reeks is verbroken. Druk op ACTIVEREN om een nieuwe te starten of KOOP/GEBRUIK Reeks hervatten om je laatste reeks voort te zetten.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Dagelijkse missies blijven inactief totdat je ervoor kiest een reeks te activeren of te hervatten.</value></data>
