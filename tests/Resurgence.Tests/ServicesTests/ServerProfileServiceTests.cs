@@ -211,6 +211,23 @@ public class ServerProfileServiceTests
             """))).SheetAsync("fox", "score", 5))!.Crown);
     }
 
+    // a moose or bison sheet is an empty antler sheet with the real one in `worked`: the sheet takes the worked one
+    [Fact]
+    public async Task AWorkedSheetReplacesTheEmptyOneOfAnOlderLauncher()
+    {
+        var sheet = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"antler","species":"Bison","facts":[],"rows":[],"abnormal":[],"sums":[],
+             "worked":{"kind":"horn","facts":[{"label":"A. Greatest Spread (not added to score)","key":"score_bison_greatest_spread","value":47.2441}],
+                       "rows":[{"label":"C. Length of Horn","key":"score_bison_length","a":35.4331,"b":36.0236,"c":0.5905}],"abnormal":[],"sums":[{"label":"FINAL SCORE","key":"score_final_score","value":188.5826}]},
+             "weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None","weightKg":130.0,"type":"Common (M)","woundTime":6.0,"integrity":100,
+             "shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":188.5826,"harvestValue":90.0}
+            """))).SheetAsync("fox", "score", 5);
+        Assert.Equal("horn", sheet!.Kind);
+        Assert.Equal("C. Length of Horn", Assert.Single(sheet.Rows).Label);
+        Assert.Equal(188.5826, Assert.Single(sheet.Sums).Value);
+        Assert.Single(sheet.Facts);
+    }
+
     // the keys of the labels, the rows' numbers and the texture cross the wire next to the English texts; a server that sends none leaves them null
     [Fact]
     public async Task TheSheetsLabelKeysAndTextureAreRead()

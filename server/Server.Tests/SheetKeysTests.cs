@@ -37,6 +37,7 @@ public class SheetKeysTests
                 var e7 = O($$"""{"event": 7, "species": {{species % 100}}, "gender": 0, "weight_grams": 200000, "feature": 200000000}""");
                 var features = Scoring.Features(species, e7, e22, JsonValue.Create(1.0));
                 var sheet = Scoring.SheetData(species, features, e7["weight_grams"]);
+                sheet = sheet["worked"] as JsonObject ?? sheet;  // every kind but the typical sheet is in `worked`
                 var kind = (string)sheet["kind"]!;
                 if (sheet["rows"]!.AsArray().Count == 0)
                 {

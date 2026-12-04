@@ -526,7 +526,7 @@
   "66": "wendigo"
  },
  "events": {
-  "halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [960, 967, 1143, 962, 963, 1142], "community": [], "mission_trophy": "Halloween 2026 Mission",
+  "halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [960, 967, 1143, 962, 963, 1142], "community": [], "mission_trophy": "Halloween 2026 Mission", "mission_items": {"Face Paint": 366},
    "campaign": {"species": 5, "qualify": 30, "tiers": [
      {"level": 1, "min": 10000, "em": 150, "trophy_id": null, "name": "Halloween 2026 Campaign Turquoise", "image": "halloween_2026_campaign_turquoise"},
      {"level": 2, "min": 20000, "em": 300, "trophy_id": 2049, "name": "Halloween 2026 Campaign Hematite", "image": "halloween_2026_campaign_hematite"},

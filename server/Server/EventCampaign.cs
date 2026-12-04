@@ -199,17 +199,22 @@ public sealed partial class State : ICampaignCount
         };
     }
 
-    /// <summary>A mission's reward texts as `{kind, amount, item_id, name, slot}`: `N gm$` and `N em$` are currency; a text that is a catalogue item's name (without its parenthesis) is that item (slot `item-<id>`);
-    /// the text that is the event's `mission_trophy` (facts) is the mission's trophy (slot `trophy-<event>-mission`, the event's underscores as hyphens); anything else an item with no id and no picture.</summary>
-    JsonArray RewardList(JsonNode? rewards, string eventName) => new([.. Arr(rewards).OfType<JsonObject>().Select(x => Py.Str(G(x, "text", "")).Trim()).Select(text =>
+    /// <summary>A mission's rewards as `{kind, amount, item_id, name, slot, count}`, one per distinct reward (<see cref="RewardLines"/>).</summary>
+    JsonArray RewardList(JsonNode? rewards, string eventName) => new([.. RewardLines(rewards, eventName).Select(l => (JsonNode?)l.ToJson())]);
+
+    /// <summary>A trophy of an event on the account's trophies tab: a `Trophy/list` row like the restored award rows, the picture on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the
+    /// restored rows); `trophy_id` only where the original's id is known. Call inside a transaction.</summary>
+    void AddEventTrophy(Db con, string name, string image, long? trophyId)
     {
-        if (Reward.Match(text) is { Success: true } paid)
-            return new JsonObject { ["kind"] = paid.Groups[2].Value.ToLowerInvariant(), ["amount"] = long.Parse(paid.Groups[1].Value), ["item_id"] = null, ["name"] = text, ["slot"] = null };
-        if (items.FirstOrDefault(i => string.Equals(Py.Str(G(i.Value, "name", "")).Split(" (")[0], text, StringComparison.OrdinalIgnoreCase)) is { Value: not null } item)
-            return new JsonObject { ["kind"] = "item", ["amount"] = null, ["item_id"] = item.Key, ["name"] = text, ["slot"] = $"item-{item.Key}" };
-        var trophy = string.Equals(text, (string?)facts.EventOf(eventName)?["mission_trophy"], StringComparison.OrdinalIgnoreCase);
-        return new JsonObject { ["kind"] = trophy ? "trophy" : "item", ["amount"] = null, ["item_id"] = null, ["name"] = text, ["slot"] = trophy ? $"trophy-{eventName.Replace('_', '-')}-mission" : null };
-    }).Select(r => (JsonNode?)r)]);
+        var row = new JsonObject
+        {
+            ["id"] = (long)con.Scalar("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list'")!,
+            ["image"] = $"{baseUrl}{Facts.TrophyPicturePath}{image}.png", ["name"] = name, ["competition_id"] = null, ["competition_name"] = null, ["ts"] = (long)Clock(),
+        };
+        if (trophyId is { } id)
+            row["trophy_id"] = id;
+        PlayerRows.AddTrophy(con, "/v1/Trophy/list", row["id"]!.ToString(), row);
+    }
 
     /// <summary>`admin event-prizes [--apply]`: after the event's end, each account that plays events and made at least `qualify` of the campaign's animals gets the em$ of every tier the community reached
     /// (summed) and the lantern trophy of the highest one (a `Trophy/list` row, shown on the profile's trophies tab), once: `event_prizes` records what an account was given. Without `apply` it only lists them.</summary>
@@ -249,15 +254,7 @@ public sealed partial class State : ICampaignCount
             lines.Add($"{n.Account} {n.Handle}: {n.Count}: gave {em} em$ and {top.Name}");
             given++;
             con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
-            // a row like the restored award rows: the picture is on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the restored rows); `trophy_id` only where the original's id is known
-            var row = new JsonObject
-            {
-                ["id"] = (long)con.Scalar("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list'")!,
-                ["image"] = $"{baseUrl}{Facts.TrophyPicturePath}{top.Image}.png", ["name"] = top.Name, ["competition_id"] = null, ["competition_name"] = null, ["ts"] = (long)Clock(),
-            };
-            if (top.TrophyId is { } trophyId)
-                row["trophy_id"] = trophyId;
-            PlayerRows.AddTrophy(con, "/v1/Trophy/list", row["id"]!.ToString(), row);
+            AddEventTrophy(con, top.Name, top.Image, top.TrophyId);
             con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES (?, $a, ?, ?, ?)", e.Name, top.Level, em, (long)Clock());
             con.Commit();
         }

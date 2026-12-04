@@ -22,8 +22,10 @@ public sealed class MockSeasonalEventsService(string? mock = null) : ISeasonalEv
         var tiers = Lanterns.Select((l, i) => new CampaignTier(i + 1, 500 * (i + 1), Ems[i], $"trophy-halloween-2026-campaign-{l}", 1240 >= 500 * (i + 1))).ToArray();
         MissionReward[] rewards =
         [
-            new("gm", 1000, null, "gm$", null), new("em", 50, null, "em$", null),
-            new("item", null, 1227, "Mock Pumpkin Hat", "item-1227"), new("trophy", null, null, "Halloween lantern", "trophy-halloween-2026-mission"),
+            new("gm", 15000, null, "15000 gm$", null), new("em", 450, null, "450 em$", null),
+            new("item", null, 122, "6× First Aid Kit", "item-122"), new("item", null, 75, "3× Camping Supplies", "item-75"),
+            new("item", null, 161, "Scent Eliminator Mini", "item-161"), new("item", null, 0, "Wind Indicator", "item-0"), new("item", null, 366, "2× Face Paint", "item-366"),
+            new("trophy", null, null, "Halloween 2026 Mission", "trophy-halloween-2026-mission"),
         ];
         var objectives = Enumerable.Range(1, 30).Select(n => new MissionObjective("Harvest a Halloween Feral Hog.", n <= own)).ToArray();
         return Task.FromResult<EventPanelData?>(new("Halloween 2026", new(2026, 11, 12, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero),

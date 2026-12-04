@@ -525,7 +525,8 @@ public static class Scoring
     /// "moose" (<c>abnormal</c> is one pair, the number of abnormal points of each antler), "horn" (a bison, water buffalo or banteng sheet: <c>facts</c> the spreads that are not added, <c>rows</c> as right, left and difference with a <c>location</c>),
     /// "sheep" (the same without locations, the horn's length without a difference and a Total row), "reindeer" (the same on antlers: three spreads, two rows of point counts, a spread credit among <c>sums</c>),
     /// "skull" (a bear or cat: <c>rows</c> the length and width in <c>c</c>, the total in <c>sums</c>), "weight" (one row, the weight in pounds in <c>c</c>), "tusks" (a feral hog or wild boar: rows of weight, left and right tusk in columns <c>a</c>, <c>b</c>, <c>c</c>, a Totals row, <c>sums</c> times each column's factor),
-    /// "cic" (the CIC horn sheet of the ibex and the feral goat: <c>rows</c> with a measurement <c>a</c>, a pair's total <c>b</c> and the points <c>c</c>, a row with none of them a heading),
+    /// "cic" (the CIC horn sheet of the ibex and the feral goat: <c>rows</c> with a measurement <c>a</c>, a pair's total <c>b</c> and the points <c>c</c>, a row with none of them a heading); every kind but "score" comes as
+    /// an empty "antler" sheet with the real one in <c>worked</c> (<c>kind</c>, <c>facts</c>, <c>rows</c>, <c>abnormal</c>, <c>sums</c>), which an older launcher does not read and so draws no worked sheet, as before,
     /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them (the CIC sheet's centimetres).
     /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines or CIC sheet has its number as <c>no</c> ("1.2"). <paramref name="weightGrams"/> is the kill's weight, which the weight and tusks sheets print.</summary>
     public static JsonObject SheetData(int species, JsonNode? features, JsonNode? weightGrams = null)
@@ -556,14 +557,14 @@ public static class Scoring
             bool elk = fam == "elk", nonTypical = NON_TYPICAL.Contains(species);
             // the original's columns: the sums of the right and left values, the crown points (elk), the differences and E, which a non-typical rack adds at the end instead of subtracting it
             double c2 = R4(Sum(bc.Right)), c3 = R4(Sum(bc.Left)), crown = R4(Sum(bc.Cr) + Sum(bc.Cl)), spread = bc.Spread;
-            var subtract = nonTypical ? bc.Diff : bc.Diff + bc.E;
+            double e = R4(bc.E), subtract = nonTypical ? bc.Diff : R4(bc.Diff + e);
             data["kind"] = "score";
             data["facts"] = new JsonArray(Fact("A. No. Points on Right Antler", "score_deer_a", bc.Points[0]), Fact("No. Points on Left Antler", "score_deer_no_points_on_left_antler", bc.Points[1]),
                 Fact("B. Tip to Tip Spread", "score_deer_b", Inch(Get(features, "b"))), Fact("C. Greatest Spread", "score_deer_c", Inch(Get(features, "c"))),
                 Fact("D. Inside Spread of Main Beams", "score_deer_d", Inch(Get(features, "d"))));
             var rows = new JsonArray([.. Enumerable.Range(0, Math.Min(bc.Labels.Count, Math.Min(bc.Right.Count, bc.Left.Count)))
                 .Select(i => (JsonNode?)Row(bc.Labels[i], bc.Keys[i], bc.Right[i], bc.Left[i], R4(Math.Abs(bc.Right[i] - bc.Left[i]))))]);
-            if (!nonTypical) rows.Insert(0, Row("E. Total of Lengths of Abnormal Points", "score_deer_e", null, null, bc.E));
+            if (!nonTypical) rows.Insert(0, Row("E. Total of Lengths of Abnormal Points", "score_deer_e", null, null, e));
             rows.Add(Row("Total", "score_total", c2, c3, R4(subtract)));
             data["rows"] = rows;
             // the original's rows: an elk's abnormal and crown points have two rows at least, a typical rack's abnormal points six, a non-typical rack's as many as it has (more than that are shown, so the sums match the score)
@@ -579,11 +580,11 @@ public static class Scoring
             if (nonTypical)
             {
                 sums.Add(Fact("Subtotal", "score_subtotal", R4(subtotal - subtract)));
-                sums.Add(Fact("Add line E. Total", "score_deer_add_abnormal", bc.E));
-                sums.Add(Fact("Total", "score_total", R4(subtotal - subtract + bc.E)));
+                sums.Add(Fact("Add line E. Total", "score_deer_add_abnormal", e));
+                sums.Add(Fact("Total", "score_total", R4(subtotal - subtract + e)));
             }
             else
-                sums.Add(Fact("Total", "score_total", Py.D(Score(species, features, null, null).Score)));  // the page prints the score itself
+                sums.Add(Fact("Total", "score_total", R4(subtotal - subtract)));
             data["sums"] = new JsonArray([.. sums]);
         }
         else if (fam == "moose" && features is JsonObject mf && mf["right"] is JsonObject mr && mf["left"] is JsonObject ml)
@@ -713,6 +714,9 @@ public static class Scoring
             rows.Add(Row(labels[^1], keys[^1], null, null, Inch(span), nums[^1]));
             data["rows"] = rows;
         }
+        // a sheet an older launcher cannot draw goes out as an empty "antler" sheet, which it draws as before (nothing), and the real one in `worked`
+        if ((string)data["kind"]! is not ("score" or "antler"))
+            data = new JsonObject { ["kind"] = "antler", ["facts"] = new JsonArray(), ["rows"] = new JsonArray(), ["abnormal"] = new JsonArray(), ["sums"] = new JsonArray(), ["worked"] = data };
         return data;
     }
 
