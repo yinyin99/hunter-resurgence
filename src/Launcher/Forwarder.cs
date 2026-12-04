@@ -19,7 +19,7 @@ namespace Resurgence.Launcher;
 /// Answers the game on this PC (HTTPS with the local certificate, plain HTTP) and relays every request, unchanged, to the community server over normal HTTPS.
 /// The name the game asked for travels in <see cref="HostHeader"/>; the server routes by it (only from its proxy, see the server's docs).
 /// </summary>
-static class Forwarder
+static partial class Forwarder
 {
     public const string HostHeader = "X-Game-Host";
 
@@ -82,7 +82,7 @@ static class Forwarder
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException)
             {
                 if (!ctx.Response.HasStarted) ctx.Response.StatusCode = 502;
-                if (!ctx.RequestAborted.IsCancellationRequested) log?.LogWarning("{Method} {Host}{Path} not relayed ({Status}): {Error}", req.Method, req.Headers.Host.ToString(), req.Path.Value, ctx.Response.StatusCode, e.Message); // the game going away is not an error
+                if (!ctx.RequestAborted.IsCancellationRequested) log?.LogWarning("{Method} {Host}{Path} not relayed ({Status}): {Error}", Flat(req.Method), Flat(req.Headers.Host.ToString()), Flat(req.Path.Value), ctx.Response.StatusCode, e.Message); // the game going away is not an error
             }
         });
         return app;
@@ -90,6 +90,12 @@ static class Forwarder
 
     /// <summary>The game's connect call: no other call of the game ends in <c>/connect</c> (<c>/disconnect</c> does not match, the slash is part of the suffix).</summary>
     static bool IsConnect(PathString path) => path.Value?.EndsWith("/connect", StringComparison.Ordinal) == true;
+
+    /// <summary>A request-controlled value as one log line: CR and LF as <c>\r \n</c>, any other control character as <c>\xNN</c>, so a path with a line break cannot forge a second entry.</summary>
+    internal static string Flat(string? value) => ControlChars().Replace((value ?? "").Replace("\r", @"\r").Replace("\n", @"\n"), m => $@"\x{(int)m.Value[0]:x2}");
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\p{Cc}")]
+    private static partial System.Text.RegularExpressions.Regex ControlChars();
 
     /// <summary>The first 32 bytes of a body as one line of text: printable ASCII as it is, a backslash, CR, LF and tab as <c>\\ \r \n \t</c>, any other byte (a control character, a byte of a multi-byte character, a gzip header) as <c>\xNN</c>. Nothing of the rest.</summary>
     internal static string FirstBytes(byte[] body)
