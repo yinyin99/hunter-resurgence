@@ -523,14 +523,31 @@ public static class Scoring
 
     /// <summary>The worked sheet as data, for the website: <c>kind</c> "score" (a B&amp;C deer or elk sheet: <c>facts</c>, <c>rows</c> as right, left and difference, <c>abnormal</c> pairs, an elk's <c>crown</c> pairs, <c>sums</c>),
     /// "moose" (<c>abnormal</c> is one pair, the number of abnormal points of each antler), "horn" (a bison, water buffalo or banteng sheet: <c>facts</c> the spreads that are not added, <c>rows</c> as right, left and difference with a <c>location</c>),
-    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them.
-    /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines sheet has its number as <c>no</c> ("1.2").</summary>
-    public static JsonObject SheetData(int species, JsonNode? features)
+    /// "sheep" (the same without locations, the horn's length without a difference and a Total row), "reindeer" (the same on antlers: three spreads, two rows of point counts, a spread credit among <c>sums</c>),
+    /// "skull" (a bear or cat: <c>rows</c> the length and width in <c>c</c>, the total in <c>sums</c>), "weight" (one row, the weight in pounds in <c>c</c>), "tusks" (a feral hog or wild boar: rows of weight, left and right tusk in columns <c>a</c>, <c>b</c>, <c>c</c>, a Totals row, <c>sums</c> times each column's factor),
+    /// "cic" (the CIC horn sheet of the ibex and the feral goat: <c>rows</c> with a measurement <c>a</c>, a pair's total <c>b</c> and the points <c>c</c>, a row with none of them a heading),
+    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them (the CIC sheet's centimetres).
+    /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines or CIC sheet has its number as <c>no</c> ("1.2"). <paramref name="weightGrams"/> is the kill's weight, which the weight and tusks sheets print.</summary>
+    public static JsonObject SheetData(int species, JsonNode? features, JsonNode? weightGrams = null)
     {
         static JsonObject Row(string label, string? key, double? a, double? b, double? c, string? no = null, double? location = null) =>
             new() { ["label"] = label, ["key"] = key, ["no"] = no, ["a"] = a, ["b"] = b, ["c"] = c, ["location"] = location };
         static JsonObject Fact(string label, string key, double value) => new() { ["label"] = label, ["key"] = key, ["value"] = value };
         static JsonArray Pairs(IEnumerable<(double Right, double Left)> pairs) => new([.. pairs.Select(p => (JsonNode?)new JsonObject { ["right"] = p.Right, ["left"] = p.Left })]);
+        // the rows of a right and left sheet and what the original adds up: each column's sum of the printed values (a count row too) and the sum of the differences of the rows that have one
+        static (JsonArray Rows, double Right, double Left, double Diffs) Table(IEnumerable<(string Label, string Key, double R, double L, bool Diff, double? Place)> lines)
+        {
+            double right = 0, left = 0, diffs = 0;
+            var rows = new JsonArray();
+            foreach (var (label, key, r, l, diff, place) in lines)
+            {
+                var d = R4(Math.Abs(l - r));
+                (right, left) = (right + r, left + l);
+                if (diff) diffs += d;
+                rows.Add(Row(label, key, r, l, diff ? d : null, location: place));
+            }
+            return (rows, right, left, diffs);
+        }
         FAMILY.TryGetValue(species, out var fam);
         var data = new JsonObject { ["kind"] = "antler", ["facts"] = new JsonArray(), ["rows"] = new JsonArray(), ["abnormal"] = new JsonArray(), ["sums"] = new JsonArray() };
         if (fam is "bc_deer" or "elk" && BC_LABELS.ContainsKey(species))
@@ -606,18 +623,87 @@ public static class Scoring
             for (var i = 0; i < 4; i++)
                 lines.Add(($"D-{i + 1}. Circumference at {where[i]}", $"score_bison_horn_circumference_{keys[i]}", Inch(Get(br, $"c{i + 1}")), Inch(Get(bl, $"c{i + 1}"))));
             var quarter = Math.Max(lines[0].L, lines[0].R) / 4;
-            double right = 0, left = 0, diffs = 0;
-            var rows = new JsonArray();
-            for (var i = 0; i < lines.Count; i++)
-            {
-                var (label, key, r, l) = lines[i];
-                var d = R4(Math.Abs(l - r));
-                (right, left, diffs) = (right + r, left + l, diffs + d);
-                rows.Add(Row(label, key, r, l, d, location: i > 1 ? R4(quarter * (i - 1)) : null));
-            }
+            var (rows, right, left, diffs) = Table(lines.Select((l, i) => (l.Label, l.Key, l.R, l.L, true, i > 1 ? (double?)R4(quarter * (i - 1)) : null)));
             data["rows"] = rows;
             data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", R4(right)), Fact("Column 2", "score_column:2", R4(left)), Fact("Subtotal", "score_subtotal", R4(right + left)),
                 Fact("Subtract Column 3", "score_subtract_column_three", R4(diffs)), Fact("FINAL SCORE", "score_final_score", R4(right + left - diffs)));
+        }
+        else if (fam == "sheep" && features is JsonObject sf && sf["rc"] is JsonArray src && sf["lc"] is JsonArray slc)
+        {
+            // the bison's table on a sheep's horn: the length has no difference, a Total row of the three columns comes before the sums
+            data["kind"] = "sheep";
+            data["facts"] = new JsonArray(Fact("A. Greatest Spread (Is Often Tip to Tip Spread)", "score_sheep_greatest_spread", Inch(Get(sf, "g"))), Fact("B. Tip to Tip Spread", "score_deer_b", Inch(Get(sf, "ts"))));
+            List<(string Label, string Key, double R, double L, bool Diff, double? Place)> lines = [("C. Length of Horn", "score_horn_length", Inch(Get(sf, "rl")), Inch(Get(sf, "ll")), false, null)];
+            string[] where = ["Base", "First Quarter", "Second Quarter", "Third Quarter"], keys = ["base", "two", "three", "four"];
+            for (var i = 0; i < 4; i++)
+                lines.Add(($"D-{i + 1}. Circumference at {where[i]}", $"score_bison_horn_circumference_{keys[i]}", Inch(Py.D(src[i])), Inch(Py.D(slc[i])), true, null));
+            var (rows, right, left, diffs) = Table(lines);
+            rows.Add(Row("Total", "score_total", R4(right), R4(left), R4(diffs)));
+            data["rows"] = rows;
+            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", R4(right)), Fact("Column 2", "score_column:2", R4(left)), Fact("Subtotal", "score_subtotal", R4(right + left)),
+                Fact("Subtract Column 3", "score_sheep_subtract_column_3", R4(diffs)), Fact("Total", "score_total", R4(right + left - diffs)));
+        }
+        else if (fam == "caribou" && features is JsonObject rf && rf["right"] is JsonObject rr && rf["left"] is JsonObject rl)
+        {
+            // the original draws the reindeer with the bison's function: its point counts add to the columns, and its difference column counts them too, which the score does not (a sheet adds up to the score), so the counts show no difference
+            data["kind"] = "reindeer";
+            data["facts"] = new JsonArray(Fact("A. Tip to Tip Spread (not added to score)", "score_reindeer_a", Inch(Get(rf, "t"))), Fact("B. Greatest Spread (not added to score)", "score_reindeer_b", Inch(Get(rf, "g"))),
+                Fact("C. Inside Spread of Main Beams", "score_reindeer_c", Inch(Get(rf, "s"))));
+            (string Label, string Key, string Point)[] names =
+            [
+                ("E. Length of Main Beam", "score_reindeer_e", "mb"), ("F-1. Length of Brow Palm or First Point", "score_reindeer_f1", "bp"), ("F-2. Length of Bez or Second Point", "score_reindeer_f2", "bez"),
+                ("F-3. Length of Rear Point, If Present", "score_reindeer_f3", "rp"), ("F-4. Length of Second Longest Top Point", "score_reindeer_f4", "stp"), ("F-5. Length of Longest Top Point", "score_reindeer_f5", "tp"),
+                ("G-1. Width of Brow Palm", "score_reindeer_g1", "bpw"), ("G-2. Width of Top Palm", "score_reindeer_g2", "tpw"),
+                ("H-1. Circumference at Smallest Place Between Brow and Bez Point", "score_reindeer_h1", "c1"), ("H-2. Circumference at Smallest Place Between Bez and Rear Points", "score_reindeer_h2", "c2"),
+                ("H-3. Circumference at Smallest Place Between Rear Point and First Top Point", "score_reindeer_h3", "c3"), ("H-4. Circumference at Smallest Place Between Two Longest Top Palm Points", "score_reindeer_h4", "c4"),
+            ];
+            List<(string Label, string Key, double R, double L, bool Diff, double? Place)> lines =
+                [("D. Number of Points on Each Antler Excluding Brows", "score_reindeer_d", Get(rr, "pts"), Get(rl, "pts"), false, null), ("Number of Points on Each Brow", "score_reindeer_brow", Get(rr, "bpts"), Get(rl, "bpts"), false, null),
+                 .. names.Select(n => (n.Label, n.Key, Inch(Get(rr, n.Point)), Inch(Get(rl, n.Point)), true, (double?)null))];
+            var (rows, right, left, diffs) = Table(lines);
+            var credit = Inch(Get(rf, "sc"));
+            data["rows"] = rows;
+            data["sums"] = new JsonArray(Fact("Spread Credit", "score_deer_spread_credit", credit), Fact("Column 1", "score_column:1", R4(right)), Fact("Column 2", "score_column:2", R4(left)), Fact("Subtotal", "score_subtotal", R4(right + left + credit)),
+                Fact("Subtract Column 3", "score_subtract_column_three", R4(diffs)), Fact("FINAL SCORE", "score_final_score", R4(right + left + credit - diffs)));
+        }
+        else if (fam == "skull" && features is JsonObject kf)
+        {
+            double length = Inch(Get(kf, "length")), width = Inch(Get(kf, "width"));
+            data["kind"] = "skull";
+            data["rows"] = new JsonArray(Row("A. Greatest Length Without Lower Jaw", "score_bear_a", null, null, length), Row("B. Greatest Width", "score_bear_b", null, null, width));
+            data["sums"] = new JsonArray(Fact("TOTALS", "score_totals", R4(length + width)));
+        }
+        else if (fam == "weight_lb" && weightGrams is not null)
+        {
+            data["kind"] = "weight";
+            data["rows"] = new JsonArray(Row("Weight", "score_weight", null, null, Lb(weightGrams)));
+        }
+        else if (fam == "tusks" && features is JsonObject uf && uf["tusks"] is JsonObject tusks && weightGrams is not null)  // a sow has none: no sheet, as the original's
+        {
+            double Tusk(string what, string side) => Inch(Get(tusks[what], side));
+            double weight = Lb(weightGrams);
+            double ll = Tusk("length", "left"), lr = Tusk("length", "right"), cl = Tusk("circ", "left"), cr = Tusk("circ", "right"), column2 = R4(ll + lr), column3 = R4(cl + cr);
+            data["kind"] = "tusks";
+            data["rows"] = new JsonArray(Row("Total weight", "score_total_weight", weight, null, null), Row("Left tusk", "score_feral_hog_left_tusk", null, ll, cl), Row("Right tusk", "score_feral_hog_right_tusk", null, lr, cr),
+                Row("TOTALS", "score_totals", weight, column2, column3));
+            // the length counts fifty times, the page prints the score as the total
+            data["sums"] = new JsonArray(Fact("Column 1", "score_column:1", weight), Fact("Column 2 x 50", "score_column_times:2:50", R4(column2 * 50)), Fact("Column 3", "score_column:3", column3),
+                Fact("Total", "score_total", Py.D(Score(species, features, weightGrams, null).Score)));
+        }
+        else if (fam == "cic_horn" && features is JsonObject hf)
+        {
+            // the original rounds each value it prints to three decimals (JS Math.round) and adds those up; its lengths are in centimetres
+            static double Y(double x) => Math.Floor(x * 1000 + 0.5) / 1000;
+            double left = Y(.001 * Get(hf, "ll")), right = Y(.001 * Get(hf, "rl")), average = Y((left + right) / 2), cl = Y(.1 * Get(hf, "lc")), cr = Y(.1 * Get(hf, "rc")), spread = Y(.1 * Get(hf, "g"));
+            double colour = Get(hf, "col"), rings = Get(hf, "ar"), curve = Get(hf, "hc");
+            data["kind"] = "cic";
+            data["rows"] = new JsonArray(Row("Measurements", "score_measurements", null, null, null, "1."),
+                Row("Length of horn, left", "score_horn_left_length", left, Y(left + right), average, "1.1"), Row("Length of horn, right", "score_horn_right_length", right, null, null),
+                Row("Circumference of horn, left", "score_horn_circumference_left", cl, null, cl, "1.2"), Row("Circumference of horn, right", "score_horn_circumference_right", cr, null, cr),
+                Row("Greatest spread", "score_ibex_greatest_spread", spread, null, spread, "1.3"),
+                Row("Beauty Points", "score_horn_beauty", null, null, null, "2."), Row("Colour", "score_horn_colour", null, null, colour, "2.1"),
+                Row("Age rings and ridges", "score_horn_ridges", null, null, rings, "2.2"), Row("Horn curve", "score_horn_curve", null, null, curve, "2.3"));
+            data["sums"] = new JsonArray(Fact("Total", "score_total", R4(average + cl + cr + spread + colour + rings + curve)));
         }
         else if (fam == "tines" && features is JsonObject tf && TINES_SHEET.ContainsKey(species))
         {

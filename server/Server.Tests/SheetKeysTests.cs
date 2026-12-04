@@ -16,7 +16,7 @@ public class SheetKeysTests
     }
 
     // the families whose sheet is not worked as a table here yet: a family that gets one leaves this list, and a new family is not in it, so it fails the test below until it has a sheet
-    static readonly HashSet<string> NoSheetYet = ["weight_lb", "weight_mg", "weight_kg", "weight_g", "skull", "turkey", "pheasant", "tusks", "caribou", "sheep", "cic_roe", "cic_red", "cic_fallow", "cic_horn"];
+    static readonly HashSet<string> NoSheetYet = ["weight_mg", "weight_kg", "weight_g", "turkey", "pheasant", "cic_roe", "cic_red", "cic_fallow"];  // the weight families after the pound one: the original draws no table for them
 
     static JsonObject Antler(int points) =>
         O("{\"circumference_h1\": 200, \"circumference_h2\": 180, \"circumference_h3\": 160, \"circumference_h4\": 140, \"palm_length\": 300, \"palm_width\": 200, \"points\": ["
@@ -36,7 +36,7 @@ public class SheetKeysTests
                 (e22["left_antler"], e22["right_antler"]) = (Antler(points), Antler(points));
                 var e7 = O($$"""{"event": 7, "species": {{species % 100}}, "gender": 0, "weight_grams": 200000, "feature": 200000000}""");
                 var features = Scoring.Features(species, e7, e22, JsonValue.Create(1.0));
-                var sheet = Scoring.SheetData(species, features);
+                var sheet = Scoring.SheetData(species, features, e7["weight_grams"]);
                 var kind = (string)sheet["kind"]!;
                 if (sheet["rows"]!.AsArray().Count == 0)
                 {
@@ -45,14 +45,14 @@ public class SheetKeysTests
                 }
                 Assert.DoesNotContain(family, NoSheetYet);
                 drawn.Add(family);
-                Assert.Contains(kind, new[] { "score", "moose", "horn", "antler" });
+                Assert.Contains(kind, new[] { "score", "moose", "horn", "sheep", "reindeer", "skull", "weight", "tusks", "cic", "antler" });
                 foreach (var list in new[] { "facts", "rows", "sums" })
                     foreach (var item in sheet[list]!.AsArray())
                         if (item!["key"] is JsonValue key) wanted.Add(((string)key!).Split(':')[0]);
                 // every label of a sheet has a key, but the rows past the ones the original names ("G-8")
                 Assert.All(sheet["rows"]!.AsArray(), r => Assert.True(r!["key"] is not null || ((string)r["label"]!).StartsWith("G-"), $"species {species}: {r["label"]} has no key"));
             }
-        Assert.Equal(["bc_deer", "bovid", "elk", "moose", "tines"], drawn.Order());
+        Assert.Equal(["bc_deer", "bovid", "caribou", "cic_horn", "elk", "moose", "sheep", "skull", "tines", "tusks", "weight_lb"], drawn.Order());
         var texts = SheetTexts();
         Assert.Equal([], wanted.Where(k => !texts.Contains(k)).ToArray());
         Assert.True(wanted.Count > 100);
