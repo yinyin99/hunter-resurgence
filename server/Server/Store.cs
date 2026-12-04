@@ -750,6 +750,10 @@ public sealed class Store
         // every later connect of the hunt sends the same; `event` stays the event whose content was sent
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event_sent'")! == 0)
             con.Script("ALTER TABLE expeditions ADD COLUMN event_sent TEXT");
+        // follow-up of #1355, guarded by the column and not by the version (every start): 1 on the hunt of a joiner who started at a tent of the game's host (`tent` is the hunt's own placed tent; the
+        // joiner has none), so the hunt history names its start a tent as the host's does (NULL: every other hunt, and every hunt before this column)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'host_tent'")! == 0)
+            con.Script("ALTER TABLE expeditions ADD COLUMN host_tent INTEGER");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
