@@ -244,6 +244,29 @@ public class LaunchCatalogueTests : StateTestBase
     }
 
     [Fact]
+    public async Task TheSettingsRouteStoresTheTimeZoneOfTheAccountAndAuthMeSaysIt()
+    {
+        await using var server = await Start();
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        var own = ("X-Requested-With", "XMLHttpRequest");
+        Task<Reply> Post(string form) => server.SendAsync("POST", "web.test", "/account/settings", [cookie, own], Encoding.ASCII.GetBytes(form));
+        async Task<string> Me() => (string)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/auth/me", [cookie])).Body)!["timeZone"]!;
+
+        Assert.Equal("", await Me());  // the browser's until one is chosen
+        Assert.Equal("Europe/Paris", (string)JsonNode.Parse((await Post("time_zone=Europe%2FParis")).Body)!["time_zone"]!);
+        Assert.Equal("Europe/Paris", await Me());
+        Assert.False(state.Store.UsesImperial(ME));  // the units are left alone
+        Assert.Equal(200, (await Post("use_imperial=1&time_zone=America%2FArgentina%2FBuenos_Aires")).Status);  // both at once
+        Assert.True(state.Store.UsesImperial(ME));
+        Assert.Equal("America/Argentina/Buenos_Aires", await Me());
+        Assert.Equal(400, (await Post("time_zone=..%2F..%2Fetc")).Status);  // not the shape of a zone name
+        Assert.Equal(400, (await Post("time_zone=%3Cb%3E")).Status);
+        Assert.Equal("America/Argentina/Buenos_Aires", await Me());
+        Assert.Equal(200, (await Post("time_zone=")).Status);  // back to the browser's
+        Assert.Equal("", await Me());
+    }
+
+    [Fact]
     public void ADatabaseAtVersion37WithoutTheUnitsColumnGetsIt()
     {
         var file = Path.Combine(tmp, "units.db");

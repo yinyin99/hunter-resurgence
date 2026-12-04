@@ -39,8 +39,12 @@ dd { margin: 0; padding: 4px 8px; border: 1px solid #efe6d6; text-align: right; 
 .final { height: 48px; background: #d8c9b3; text-align: center; font-weight: 700; line-height: 48px; color: #333; }
 .aside p { margin: 0; padding: 8px; border: 1px solid #efe6d6; text-align: center; }
 .aside b { display: block; line-height: 20px; color: #333; }
-.sponsor { padding: 0 0 16px; }
-.sponsor ::deep .asset-slot { margin: 0 auto; }
+.sponsors { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(20 * var(--u)); padding: 0 0 16px; }
+.sponsor { display: block; height: calc(80 * var(--u)); overflow: hidden; border: 1px solid #ddd; box-sizing: content-box; }
+.sponsor span { display: block; }
+.sponsor ::deep .asset-slot { width: calc(425 * var(--u)) !important; height: calc(80 * var(--u)) !important; }
+.no-data { position: relative; padding: calc(100 * var(--u)) 0 calc(60 * var(--u)); background: #f0ebe3; text-align: center; }
+.no-data h3 { margin: 0; font-size: 18px; font-weight: 400; color: #444; }
 .mapbox { margin: 0 8px 12px; }
 .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lines line { stroke: #e53935; stroke-width: 2; }

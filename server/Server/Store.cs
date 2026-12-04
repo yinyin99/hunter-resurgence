@@ -699,6 +699,9 @@ public sealed class Store
         // schema 37, guarded by the column and not by the version (every start): 1 when the player chose imperial units (yards, pounds) in the game's settings
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'use_imperial'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN use_imperial INTEGER NOT NULL DEFAULT 0");
+        // schema 55 (#1336), guarded by the column and not by the version (every start): the time zone the player chose for the times the pages show ('' follows the browser's)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'time_zone'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN time_zone TEXT NOT NULL DEFAULT ''");
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
         con.Script(OwnLimitRemovals);
         // schema 39, guarded by the columns and not by the version (every start): the seasonal event a hunt's kills are judged by; the hunts before it are decided with none ('')
@@ -921,6 +924,23 @@ public sealed class Store
     {
         using var con = Open();
         con.Exec("UPDATE accounts SET use_imperial = ? WHERE id = ?", imperial ? 1 : 0, id);
+    }
+
+    /// <summary>Whether <paramref name="zone"/> can be kept as the account's time zone: empty (the browser's) or the shape of a tz database name (<c>Europe/Paris</c>, <c>America/Argentina/Buenos_Aires</c>, <c>UTC</c>, <c>Etc/GMT+5</c>).
+    /// The pages look the name up themselves and show UTC for one they do not know, so the shape is all that is checked.</summary>
+    public static bool ValidTimeZone(string zone) => zone.Length == 0 || zone.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(zone, @"^[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+){0,2}$");
+
+    /// <summary>The time zone the account chose for the times of the pages (a tz database name); empty to follow the browser's (<see cref="SetTimeZone"/>).</summary>
+    public string TimeZoneOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT time_zone FROM accounts WHERE id = ?", id) as string ?? "";
+    }
+
+    public void SetTimeZone(long id, string zone)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET time_zone = ? WHERE id = ?", zone, id);
     }
 
     /// <summary>True the first time it is asked for the account, false after: the one-time Discord invite of the website and the launcher.</summary>

@@ -172,6 +172,25 @@ public sealed class GameSettingsModalTests : UiContext
     public void TheUnitsAreOfferedToASignedInPlayer() =>
         Assert.Equal(["False", "True"], Render<GameSettingsModal>().FindAll("#units option").Select(o => o.GetAttribute("value")));  // the mock session is signed in
 
+    // the time zone of the pages' times: "Automatic (browser)" then the browser's zones, saved on the account only when it was changed
+    [Fact]
+    public void TheTimeZoneIsAutomaticOrOneOfTheBrowsersZonesAndIsSavedOnlyWhenChanged()
+    {
+        JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").Setup<string[]>("timeZones").SetResult(["UTC", "Europe/Paris", "Asia/Tokyo"]);
+        var account = Services.GetRequiredService<IAccountService>();
+        var saved = 0;
+        account.Changed += () => saved++;
+        var cut = Render<GameSettingsModal>();
+        Assert.Equal(["", "UTC", "Europe/Paris", "Asia/Tokyo"], cut.FindAll("#time_zone option").Select(o => o.GetAttribute("value")));
+        Assert.Equal("Automatic (browser)", cut.Find("#time_zone option").TextContent);
+
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(0, saved);  // nothing changed: nothing sent
+        cut.Find("#time_zone").Change("Europe/Paris");
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, saved);
+    }
+
     [Fact]
     public async Task ASignedOutPlayerHasNoUnits()
     {

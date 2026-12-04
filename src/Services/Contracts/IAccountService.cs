@@ -22,6 +22,8 @@ public interface IAccountService
     Task<Result> SetAvatarAsync(string id);
     /// <summary>Saves the player's units on the account (the game's and the pages'): imperial (yards, pounds) or metric; raises <see cref="Changed"/> so the pages read them again (<see cref="Session.Imperial"/>).</summary>
     Task<Result> SetImperialAsync(bool imperial);
+    /// <summary>Saves the time zone the pages show times in (a tz database name; empty follows the browser's) on the account; raises <see cref="Changed"/> (<see cref="Session.TimeZone"/>).</summary>
+    Task<Result> SetTimeZoneAsync(string zone);
     Task<Recruiting> RecruitingAsync();
     /// <summary>The players the signed-in player banned from their games, the latest first; none without a session or when the server does not answer.</summary>
     Task<IReadOnlyList<GameBan>> GameBansAsync();

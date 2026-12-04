@@ -1,5 +1,7 @@
+using System.Reflection;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Resurgence.Services;
 using Resurgence.Ui;
 using Resurgence.Ui.Components;
 using Resurgence.Ui.Modals;
@@ -11,6 +13,108 @@ public sealed class SheetTabTests : UiContext
 {
     IRenderedComponent<SheetTab> Sheet(string kind, long id) =>
         Render<SheetTab>(p => p.Add(s => s.Handle, "Hunter01").Add(s => s.Kind, kind).Add(s => s.Id, id));
+
+    /// <summary>The mock's profile service with the typical sheet changed by the test.</summary>
+    public class Changed : DispatchProxy
+    {
+        public IProfileService Inner = null!;
+        public ScoreSheet? Sheet;
+        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
+            method!.Name == nameof(IProfileService.SheetAsync) ? Task.FromResult(Sheet) : method.Invoke(Inner, args);
+    }
+
+    Changed? changed;
+
+    IRenderedComponent<SheetTab> Sheet(Func<ScoreSheet, ScoreSheet> change, TimeZoneInfo? zone = null)
+    {
+        // one service for the whole test (a context takes no new registration once a component was rendered): each call changes its sheet
+        if (changed is null)
+        {
+            var proxy = DispatchProxy.Create<IProfileService, Changed>();
+            changed = (Changed)(object)proxy;
+            changed.Inner = new Resurgence.Services.Mocks.MockProfileService();
+            Services.AddSingleton(proxy);
+        }
+        changed.Sheet = change(changed.Inner.SheetAsync("Hunter01", "score", 100000060).Result!);
+        return Render<SheetTab>(p =>
+        {
+            p.Add(s => s.Handle, "Hunter01").Add(s => s.Kind, "score").Add(s => s.Id, 100000060);
+            if (zone is not null) p.AddCascadingValue("Zone", zone);
+        });
+    }
+
+    static string[] Row(AngleSharp.Dom.IElement tr) => [.. tr.QuerySelectorAll("td").Select(td => td.TextContent)];
+
+    // a row for each hit: the weapon, scope and ammunition each used, "None" for a hit with no scope, the distance in both units
+    [Fact]
+    public void TheShotsTableHasARowForEveryHit()
+    {
+        var rows = Sheet("score", 100000060).FindAll("table.shot tbody tr");
+        Assert.Equal(3, rows.Count);
+        Assert.Equal(["1", "Hunter01", "Rifle B", "None", "Ammo Type 2", "58.250 m (191.1 ft)", "Walking", "Body (Heart)", "Standing", "None"], Row(rows[0]));
+        Assert.Equal(["3", "Hunter01", "Rifle A", "Scope A", "Ammo Type 1", "60.000 m (196.9 ft)", "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None"], Row(rows[2]));
+    }
+
+    // the Boone and Crockett logo for the species of the original's list, the game's for the others
+    [Theory]
+    [InlineData("Mule Deer (Typical)", "sheet-logo-bc")]
+    [InlineData("Water Buffalo", "sheet-logo-bc")]
+    [InlineData("Axis Deer", "sheet-logo")]
+    [InlineData("Red Fox", "sheet-logo")]
+    public void TheLogoFollowsTheSpecies(string species, string slot) =>
+        Assert.Equal(slot, Sheet(s => s with { Species = species }).Find(".logo .asset-slot:not(.medal)").GetAttribute("aria-label"));
+
+    // the trophy score says why there is none; the worked sheet gives way to the notice
+    [Theory]
+    [InlineData(true, true, "Trophy score: 195.0000", false)]
+    [InlineData(true, false, "Trophy score: N/A", true)]
+    [InlineData(false, false, "Trophy score: Disqualified", true)]
+    [InlineData(false, true, "Trophy score: Disqualified", false)]
+    public void ADisqualifiedKillAndOneWithNoScoreSayWhatTheyAre(bool ethical, bool hasScore, string text, bool noData)
+    {
+        var cut = Sheet(s => s with { Ethical = ethical, HasScore = hasScore });
+        Assert.Contains(text, cut.Find(".aside p").TextContent);
+        Assert.Equal(noData ? ["No data available"] : [], cut.FindAll(".no-data h3").Select(h => h.TextContent));
+        Assert.Equal(noData ? 0 : 1, cut.FindAll(".guide").Count);
+        Assert.Equal(1, cut.FindAll("table.shot").Count);  // the shots stay
+    }
+
+    // wound time, integrity and harvest value are printed as the server sent them, not rounded or padded
+    [Fact]
+    public void TheWoundTimeTheIntegrityAndTheHarvestValueAreAsReceived()
+    {
+        var cut = Sheet(s => s with { WoundTime = 0, IntegrityExact = 97.532, HarvestValue = 4.5 });
+        var info = cut.Find("div.info").TextContent;
+        Assert.Contains("Wound time:0", info);
+        Assert.Contains("Trophy integrity:97.532%", info);
+        Assert.Contains("Harvest value: 4.5", cut.Find(".aside p").TextContent);
+        // a server that does not send the exact integrity: the rounded one
+        Assert.Contains("Trophy integrity:100%", Sheet(s => s with { IntegrityExact = null }).Find("div.info").TextContent);
+        Assert.Contains("Harvest value: N/A", Sheet(s => s with { HarvestValue = null }).Find(".aside p").TextContent);
+    }
+
+    // each sponsored item is a cell of the sponsors picture, linked to its store item; a sponsor the picture has no cell for draws none
+    [Fact]
+    public void ASponsorIsItsCellOfTheSponsorsPictureLinkedToItsItem()
+    {
+        var cut = Sheet(s => s with { Sponsors = [new(7, "Ammo A", "nosler_logo.jpg"), new(8, "Ammo B", "tenpoint_logo.jpg"), new(9, "Ammo C", "other_logo.jpg")] });
+        var cells = cut.FindAll(".sponsors a.sponsor");
+        Assert.Equal(["/store/item/7", "/store/item/8"], cells.Select(a => a.GetAttribute("href")));
+        Assert.Equal(["Ammo A", "Ammo B"], cells.Select(a => a.GetAttribute("title")));
+        Assert.Equal(["width:calc(115 * var(--u))", "width:calc(156 * var(--u))"], cells.Select(a => a.GetAttribute("style")));
+        Assert.Equal(["margin-left:calc(-0 * var(--u))", "margin-left:calc(-265 * var(--u))"], cells.Select(a => a.QuerySelector("span")!.GetAttribute("style")));
+        Assert.All(cells, a => Assert.Equal("sheet-sponsors", a.QuerySelector(".asset-slot")!.GetAttribute("aria-label")));
+        Assert.Empty(Sheet(s => s with { Sponsors = [new(9, "Ammo C", "other_logo.jpg")] }).FindAll(".sponsors"));
+        Assert.Single(Sheet(s => s).FindAll(".sponsors a.sponsor"));  // the mock's one sponsor, Nosler
+    }
+
+    // the harvest time is on the viewer's clock: UTC without a zone
+    [Fact]
+    public void TheHarvestTimeIsInTheViewersTimeZone()
+    {
+        Assert.Contains("2026-10-02 13:42", Sheet(s => s).Find("div.info a").TextContent);
+        Assert.Contains("2026-10-02 15:42", Sheet(s => s, TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")).Find("div.info a").TextContent);
+    }
 
     [Fact]
     public void AKillWithoutAPlaceOrAShotHasNeitherTheMapButtonNorThePicture()

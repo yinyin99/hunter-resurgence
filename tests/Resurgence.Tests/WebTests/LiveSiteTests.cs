@@ -283,7 +283,8 @@ public sealed class LiveSiteTests : UiContext
         const string score = """
             {"kind":"antler","species":"Fox Deer","facts":[],"rows":[{"label":"1. Length of Main Beam","a":40.0,"b":40.0,"c":80.0},{"label":"5. Inside Span of Main Beams","a":null,"b":null,"c":45.0}],"abnormal":[],"sums":[],
              "weapon":"Fox Rifle","scope":true,"ammo":"Fox Bullet","distanceM":82.0,"state":"Idle","bodyPart":"Neck","stance":"Prone","platform":"None","weightKg":64.35,"type":"Common (M)","woundTime":4.5,"integrity":97,
-             "shotLocation":"Fox Reserve (-9593, 8198)","shots":1,"when":1700000500,"expeditionId":12,"score":120.5,"harvestValue":70.25}
+             "shotLocation":"Fox Reserve (-9593, 8198)","shots":1,"when":1700000500,"expeditionId":12,"score":120.5,"harvestValue":70.25,
+             "shotRows":[{"n":1,"weapon":"Fox Rifle","scope":"Fox Scope","ammo":"Fox Bullet","distanceM":82.0,"state":"Idle","bodyPart":"Neck","stance":"Prone","platform":"None"}],"sponsors":[],"ethical":true,"hasScore":true,"integrityExact":97.25}
             """;
         Services.AddSingleton<IProfileService>(Real(new Server(Hunter, "{}", score: score)));
         Live(true);
@@ -292,6 +293,7 @@ public sealed class LiveSiteTests : UiContext
         Assert.Contains("Fox Reserve (-9593, 8198)", cut.Markup);
         Assert.Equal("/profile/Fox/expedition/12", cut.Find("div.info a").GetAttribute("href"));
         Assert.Contains("Fox Rifle", cut.Find("table.shot").TextContent);
+        Assert.Contains("97.25%", cut.Find("div.info").TextContent);  // the integrity as the server stored it
     }
 
     [Fact]

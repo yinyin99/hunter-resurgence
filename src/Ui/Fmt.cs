@@ -63,6 +63,14 @@ public static class Fmt
         return "×" + Num(e.Multiplier ?? 1, "0.##") + ", " + days;
     }
 
+    /// <summary>The zone the pages show times in: the one the account chose, else the browser's, else UTC (also for a name this machine does not know).</summary>
+    public static TimeZoneInfo Zone(string? chosen, string? browser) =>
+        new[] { chosen, browser }.Select(name => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone) ? zone : null).FirstOrDefault(zone => zone is not null) ?? TimeZoneInfo.Utc;
+
+    /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC).</summary>
+    public static string Zoned(DateTime utc, TimeZoneInfo? zone) =>
+        TimeZoneInfo.ConvertTimeFromUtc(System.DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone ?? TimeZoneInfo.Utc).ToString("yyyy-MM-dd HH:mm", English);
+
     /// <summary>2026-08-19 15:26:35</summary>
     public static string DateTime(DateTime d) => d.ToString("yyyy-MM-dd HH:mm:ss", English);
 
@@ -131,6 +139,9 @@ public static class Fmt
 
     /// <summary>A number with a point, in every language.</summary>
     public static string Num(double v, string format) => v.ToString(format, English);
+
+    /// <summary>A number as the server sent it (0, 6, 97.532): no fixed decimals.</summary>
+    public static string Raw(double v) => v.ToString(English);
 
     /// <summary>A referral reward in words ("2,500 gm$, 250 em$, 1× Item"); "reward to be announced" while the operator has set none.</summary>
     public static string Reward(this IStringLocalizer l, ReferralReward? r)

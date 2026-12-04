@@ -65,6 +65,19 @@ public class SheetMapTests : StateTestBase
         return state.PublicSheet(ME, id)!;
     }
 
+    // the shots table has a row for every hit, also one that cannot be drawn; the sponsors are of the weapons and ammunition used, an item once
+    [Fact]
+    public void EveryHitIsARowOfTheShotsTableAndASponsoredItemIsListedOnce()
+    {
+        var sheet = SheetOf(Boxed, """, "player_x": -9000, "player_z": 5000, "x": -8000, "z": 6000""", """, "x": -8000, "z": 6000""");
+        var rows = sheet["shotRows"]!.AsArray();
+        Eq("""[[1, "Test Rifle", "Test Bullet", 82.5, "None"], [2, "Test Rifle", "Test Bullet", 82.5, "None"]]""",
+           new JsonArray([.. rows.Select(r => (JsonNode?)new JsonArray(r!["n"]!.DeepClone(), r["weapon"]!.DeepClone(), r["ammo"]!.DeepClone(), r["distanceM"]!.DeepClone(), r["platform"]!.DeepClone()))]));
+        Assert.Single(sheet["hits"]!.AsArray());  // one hit can be drawn: the table has a row more than the map
+        Eq("""[{"item": 10, "name": "Test Bullet", "image": "testbrand_logo.jpg"}]""", sheet["sponsors"]);
+        Eq("""[true, false, 91.25]""", T(sheet["ethical"], sheet["hasScore"], sheet["integrityExact"]));  // this kill has no score
+    }
+
     [Fact]
     public void TheTrophyShotIsTheViewersKeyedLinkAndAKillWithoutOneHasNone()
     {

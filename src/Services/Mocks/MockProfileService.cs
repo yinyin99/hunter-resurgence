@@ -120,7 +120,10 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
              R("H-4. Circumference at Smallest Place Between Second and Fourth Points", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0)],
             [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)],
             [new("Column 1", 22.0), new("Column 2", 88.0), new("Column 3", 89.0), new("Subtotal", 199.0), new("Subtract Column 4", 4.0), new("Total", 195.0)],
-            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 1, when, 100000060, 195.0, 90.0, Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot));
+            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 3, when, 100000060, 195.0, 90.0, Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot,
+            ShotRows: [new(1, "Rifle B", "", "Ammo Type 2", 58.25, "Walking", "Body (Heart)", "Standing", "None"), new(2, "Rifle A", "Scope A", "Ammo Type 1", 59.5, "Idle", "Body (Left Lung)", "Prone", "None"),
+                       new(3, "Rifle A", "Scope A", "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None")],
+            Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532));
     }
 
     /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>
