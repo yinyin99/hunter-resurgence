@@ -1709,7 +1709,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Przywrócić {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Dodatkowe pliki w folderze gry</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Te pliki nie należą do gry: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Mody i narzędzia graficzne takie jak te mogą sprawić, że strony gry (ekwipunek, mapa, menu Esc) zakończą się błędem „Error!”. Po przeniesieniu zostaje kopia zapasowa. Aby je przywrócić: {0}, „{1}”.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Takie pliki mogą sprawić, że strony gry zakończą się błędem „Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Więcej o tych plikach</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Uruchom mimo to</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Nie pytaj ponownie o te pliki</value></data>

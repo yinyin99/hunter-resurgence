@@ -1709,7 +1709,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Colocar de volta {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Arquivos extras na pasta do jogo</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Estes arquivos não fazem parte do jogo: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Mods e ferramentas gráficas como estes podem fazer as páginas do jogo (inventário, mapa, menu Esc) falharem com “Error!”. Ao movê-los, uma cópia de segurança é mantida. Para colocá-los de volta: {0}, “{1}”.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Arquivos como estes podem fazer as páginas do jogo falharem com “Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Saiba mais sobre estes arquivos</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Não perguntar de novo sobre estes arquivos</value></data>

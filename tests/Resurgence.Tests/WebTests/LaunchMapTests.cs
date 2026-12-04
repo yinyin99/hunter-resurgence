@@ -68,11 +68,11 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
     }
 
-    // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Cancel starts nothing
+    // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Escape starts nothing
     [Theory]
     [InlineData("mods-anyway", true)]
     [InlineData("mods-move", true)]
-    [InlineData("mods-cancel", false)]
+    [InlineData("escape", false)]
     public void PlayWithExtraFilesStartsTheHuntOnlyAfterTheAnswer(string button, bool starts)
     {
         var service = new Recording();
@@ -88,7 +88,7 @@ public sealed class LaunchMapTests : UiContext
         Assert.NotNull(cut.Find("button.go").GetAttribute("disabled")); // a second click would open a second hunt
 
         var dialog = Render<Resurgence.Ui.Modals.ModsAtPlayDialog>(p => p.Add(x => x.Mods, (ModFiles)modal.Parameters!["Mods"]!).Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters!["Done"]!));
-        dialog.Find("#" + button).Click();
+        if (button == "escape") dialog.Find(".mods").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" }); else dialog.Find("#" + button).Click();
 
         if (starts) cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
         else { cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled"))); Assert.Null(service.Started); } // the start ended without a hunt

@@ -1709,7 +1709,7 @@ Numele:</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Puneți înapoi {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Fișiere suplimentare în folderul jocului</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Aceste fișiere nu fac parte din joc: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Modurile și instrumentele grafice ca acestea pot face ca paginile jocului (inventar, hartă, meniul Esc) să eșueze cu „Error!”. Prin mutare rămâne o copie de siguranță. Pentru a le pune înapoi: {0}, „{1}”.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Fișiere ca acestea pot face ca paginile jocului să eșueze cu „Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mai multe despre aceste fișiere</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Pornește oricum</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Nu mai întreba pentru aceste fișiere</value></data>

@@ -1709,7 +1709,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Palautetaanko {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Ylimääräisiä tiedostoja pelin kansiossa</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Nämä tiedostot eivät kuulu peliin: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Tällaiset modit ja grafiikkatyökalut voivat saada pelin sivut (varusteet, kartta, Esc-valikko) epäonnistumaan virheellä ”Error!”. Siirrettäessä niistä jää varmuuskopio. Palauttaminen: {0}, ”{1}”.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Tällaiset tiedostot voivat saada pelin sivut epäonnistumaan virheellä ”Error!”.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Lisätietoa näistä tiedostoista</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Käynnistä silti</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Älä kysy näistä tiedostoista uudelleen</value></data>

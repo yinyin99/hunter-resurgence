@@ -2,15 +2,15 @@
 @inject ILauncherBridge Bridge
 @inject NavigationManager Nav
 
-@* Play with extra files in the game folder (#1342, docs/website.md "Extra files in the game folder"): the files, why it matters, then Move them (the existing move, then the game starts) or Start anyway; closing it starts nothing *@
-<div class="mods dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="mods-title">
+@* Play with extra files in the game folder (#1342, docs/website.md "Extra files in the game folder"): the files, one sentence why, then Move them (the existing move, then the game starts) or Start anyway; Escape or a click beside the dialog starts nothing *@
+<div class="mods dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="mods-title" @onkeydown="Key">
     <header>
         <span class="mark"><Icon Name="triangle-exclamation" /></span>
         <h2 id="mods-title">@L["Mods.PlayTitle"]</h2>
     </header>
     <section>
         <p class="message">@L["Mods.PlayFiles", Mods.Named]</p>
-        <p class="how">@L["Mods.PlayWhy", L["Statusbar.Settings"].Value, L["Settings.MovedFiles"].Value]</p>
+        <p class="how">@L["Mods.PlayWhy"]</p>
         <a href="/help#mod-files" id="mods-help" @onclick="Help" @onclick:preventDefault>@L["Mods.PlayHelp"]</a>
         @if (error is not null) { <p class="how" id="mods-error" role="alert">@error</p> }
     </section>
@@ -18,7 +18,6 @@
     <div class="actions">
         <button class="btn btn-primary" id="mods-move" autofocus @onclick="Move">@L["Exit.MoveMods"]</button>
         <button class="btn" id="mods-anyway" @onclick="Anyway">@L["Mods.PlayAnyway"]</button>
-        <button class="btn" id="mods-cancel" @onclick="Modal.Close">@L["GameSettings.Cancel"]</button>
     </div>
 </div>
 
@@ -51,6 +50,8 @@
         Done.TrySetResult(true);
         Modal.Close();
     }
+
+    void Key(KeyboardEventArgs e) { if (e.Key == "Escape") Modal.Close(); }
 
     void Help()
     {

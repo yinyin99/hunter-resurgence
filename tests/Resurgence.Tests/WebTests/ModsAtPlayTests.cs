@@ -7,7 +7,7 @@ using Resurgence.Ui.Modals;
 
 namespace Resurgence.Tests.WebTests;
 
-/// <summary>#1342: Play with extra files in the game folder opens the dialog before the start; Move them and Start anyway let the start go on, Cancel and a refused move do not.</summary>
+/// <summary>#1342: Play with extra files in the game folder opens the dialog before the start; Move them and Start anyway let the start go on, Escape (a click beside the dialog is the same close) and a refused move do not.</summary>
 public sealed class ModsAtPlayTests : UiContext
 {
     sealed class Lines : ILogger<MockLauncherBridge>
@@ -47,7 +47,7 @@ public sealed class ModsAtPlayTests : UiContext
         var (gate, dialog, modal) = Play("mods:play");
         Assert.False(gate.IsCompleted); // nothing starts before the answer
         Assert.Equal("These files are not part of the game: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi.", dialog!.Find(".message").TextContent);
-        Assert.Equal(["mods-move", "mods-anyway", "mods-cancel"], dialog.FindAll(".actions .btn").Select(b => b.Id));
+        Assert.Equal(["mods-move", "mods-anyway"], dialog.FindAll(".actions .btn").Select(b => b.Id));
         Assert.Equal("mods-move", dialog.Find(".btn-primary").Id);
 
         dialog.Find("#mods-move").Click();
@@ -97,10 +97,11 @@ public sealed class ModsAtPlayTests : UiContext
     }
 
     [Fact]
-    public async Task CancelStartsNothingAndMovesNothing()
+    public async Task EscapeStartsNothingAndMovesNothingAndABackdropClickClosesToo()
     {
         var (gate, dialog, modal) = Play("mods:play");
-        dialog!.Find("#mods-cancel").Click();
+        Assert.True(modal.ClosesOnBackdrop);
+        dialog!.Find(".mods").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
 
         Assert.False(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
         Assert.Empty(log.Seen);
@@ -119,7 +120,7 @@ public sealed class ModsAtPlayTests : UiContext
         Assert.Equal(typeof(ModsAtPlayDialog), modal.Type);
         Assert.Equal(["move mod files"], log.Seen); // no answer is recorded for a move that did not happen
 
-        dialog.Find("#mods-cancel").Click();
+        dialog.Find(".mods").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
         Assert.False(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 

@@ -1709,7 +1709,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} zurücklegen?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Zusätzliche Dateien im Spielordner</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Diese Dateien gehören nicht zum Spiel: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Mods und Grafiktools wie diese können dazu führen, dass die Seiten des Spiels (Inventar, Karte, Esc-Menü) mit „Error!“ fehlschlagen. Beim Verschieben bleibt eine Sicherung erhalten. Zurücklegen: {0}, „{1}“.</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Solche Dateien können dazu führen, dass die Seiten des Spiels mit „Error!“ fehlschlagen.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mehr zu diesen Dateien</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Für diese Dateien nicht mehr fragen</value></data>

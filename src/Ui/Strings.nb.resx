@@ -1709,7 +1709,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Legge tilbake {0}?</value></data>
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Ekstra filer i spillmappen</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Disse filene hører ikke til spillet: {0}.</value></data>
-  <data name="Mods.PlayWhy" xml:space="preserve"><value>Modifikasjoner og grafikkverktøy som disse kan få spillets sider (inventar, kart, Esc-menyen) til å feile med «Error!». Når du flytter dem, blir det lagret en sikkerhetskopi. Slik legger du dem tilbake: {0}, «{1}».</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Filer som disse kan få spillets sider til å feile med «Error!».</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mer om disse filene</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start likevel</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ikke spør igjen om disse filene</value></data>
