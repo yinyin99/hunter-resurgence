@@ -1023,7 +1023,7 @@ public sealed partial class State
     public void ResetToStart(Db con, long id, string handle, bool keepWallet)
     {
         var wallet = keepWallet ? con.Rows("SELECT currency, amount FROM wallet WHERE account_id = $a").Select(r => ((string)r[0], Convert.ToDouble(r[1], CultureInfo.InvariantCulture))).ToList() : [];
-        PlayerRows.ClearModel(con, keepWallet);
+        PlayerRows.ClearModel(con, keepPrizes: keepWallet);
         Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
         foreach (var (currency, amount) in wallet) PlayerRows.SetWallet(con, currency, amount);
         con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);

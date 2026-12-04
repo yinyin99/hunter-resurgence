@@ -41,7 +41,7 @@ public abstract class MissionTestBase : StateTestBase
     // interest point with an accent and an apostrophe
     static readonly string[] ExtraPlaces =
     [
-        """{"id": 100, "define": "TEST_RESERVE_FIELD", "name": "Test Field", "type": "LODGE", "reserve": 2, "pos": {"x": 5, "y": 0, "z": 5}}""",
+        """{"id": 100, "define": "TEST_RESERVE_TENT_MEADOW", "name": "Test Tent Meadow", "type": "LODGE", "reserve": 2, "pos": {"x": 5, "y": 0, "z": 5}}""",
         """{"id": 102, "define": "TEST_HUNTING_TOWER_1", "name": "Tower 2", "type": "HUNTING_TOWER", "reserve": 2, "pos": {"x": 100, "y": 0, "z": 200}}""",
         """{"id": 103, "define": "TEST_RESERVE_ZUERNHUETTE", "name": "Zürnhütte", "type": "LODGE", "reserve": 2, "pos": {"x": 10, "y": 0, "z": 20}}""",
         """{"id": 104, "define": "TEST_RESERVE_CAMPSITE_0", "name": "Upper Test Camp", "type": "CAMPSITE", "reserve": 2, "pos": {"x": 30, "y": 0, "z": 40}}""",

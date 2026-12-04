@@ -300,6 +300,33 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
+    public void TestAKeptPrizeRowWithoutItsTrophyGetsTheTrophyBackOnceAndNoEm()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet: true);  // a claim or a revoke: the trophies go, the wallet and the prize row stay
+            con.Commit();
+        }
+        Assert.Equal(0, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Contains("would give back Season Campaign Bronze", Assert.Single(state.EventPrizes(false), l => l.StartsWith($"{A} ")));
+        Assert.Equal(0, (int)state.PublicTrophies(A, 1)["total"]!);  // a dry run writes nothing
+        var lines = state.EventPrizes(true);
+        Assert.Contains(": 12: gave back Season Campaign Bronze (the em$ were paid)", Assert.Single(lines, l => l.StartsWith($"{A} ")));
+        Assert.Contains("gave back the trophy to 1 accounts", lines[^1]);
+        Assert.Equal(paid, Em(A));
+        Assert.Equal(1, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Contains("to 0 accounts", Assert.Single(state.EventPrizes(true)));  // once only
+        Assert.Equal(paid, Em(A));
+        Assert.Equal(1, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Equal(1, (int)state.PublicTrophies(B, 1)["total"]!);  // an account that kept its trophy gets nothing
+    }
+
+    [Fact]
     public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
     {
         state = New();  // divisor 20: the tiers are 20, 40 and 60

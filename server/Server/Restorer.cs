@@ -396,7 +396,7 @@ public static class Restorer
         // a fill (an archive claim over a restore of the account's own backup) replaces nothing: only a table with no row of the account is written, and an extra only under a path it lacks
         var empty = new[] { "profile", "wallet", "items", "skills", "statistics", "achievements", "trophies", "lodges", "loadouts" }
             .Where(t => filled is null || con.Scalar($"SELECT 1 FROM {t} WHERE account_id = $a") is null).ToHashSet();
-        if (filled is null) PlayerRows.ClearModel(con, keepWallet: sha.StartsWith("archive:", StringComparison.Ordinal));  // a claim keeps the account's wallet, so what paid into it stays recorded
+        if (filled is null) PlayerRows.ClearModel(con, keepPrizes: sha.StartsWith("archive:", StringComparison.Ordinal));  // a claim keeps the account's wallet, so what paid into it stays recorded
         var lines = new List<string>();
         var dropped = new List<string>();
         var personal = 0;

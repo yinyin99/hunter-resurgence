@@ -232,13 +232,26 @@ public sealed partial class State : ICampaignCount
         var (em, top) = (reached.Sum(t => t.Em), reached[^1]);
         var title = Py.Str(G(facts.EventOf(e.Name) ?? new JsonObject(), "title", e.Name));
         var lines = new List<string>();
-        var (given, failed) = (0, 0);
+        var (given, failed, backed) = (0, 0, 0);
         foreach (var n in counts.Where(n => n.Plays && n.Count >= c.Qualify).OrderBy(n => n.Account))
         {
             using var con = Con(n.Account);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
-            if (con.Scalar("SELECT 1 FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is not null)
+            if (con.Scalar("SELECT level FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is { } paidLevel)
+            {
+                // paid already (a claim or a revoke keeps the row with the wallet, but the profile's trophies went): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
+                if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidLevel) is not { } paid
+                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND json_extract(node, '$.name') = ?", paid.Name) is not null)
+                    continue;
+                lines.Add($"{n.Account} {n.Handle}: {n.Count}: {(apply ? "gave back" : "would give back")} {paid.Name} (the em$ were paid)");
+                backed++;
+                if (apply)
+                {
+                    AddEventTrophy(con, paid.Name, paid.Image, paid.TrophyId);
+                    con.Commit();
+                }
                 continue;
+            }
             if (!apply)
             {
                 lines.Add($"{n.Account} {n.Handle}: {n.Count}: would give {em} em$ and {top.Name}");
@@ -258,7 +271,7 @@ public sealed partial class State : ICampaignCount
             con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES (?, $a, ?, ?, ?)", e.Name, top.Level, em, (long)Clock());
             con.Commit();
         }
-        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts{(failed > 0 ? $", {failed} not given (no em$ wallet)" : "")} (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
+        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts{(failed > 0 ? $", {failed} not given (no em$ wallet)" : "")}{(backed > 0 ? $", {(apply ? "gave back" : "would give back")} the trophy to {backed} accounts that were paid already" : "")} (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
         return lines;
     }
 }
