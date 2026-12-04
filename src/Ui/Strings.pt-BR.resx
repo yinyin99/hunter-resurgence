@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompensas</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inativa</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Concluída</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Ativa</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continua sua última sequência quebrada.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Você tem: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nada para retomar</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ATIVAR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Sua sequência está quebrada. Pressione ATIVAR para iniciar uma nova ou COMPRAR/USAR Retomar Sequência para continuar sua última sequência.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* As Missões Diárias ficarão inativas até que você escolha ativar ou retomar uma sequência.</value></data>

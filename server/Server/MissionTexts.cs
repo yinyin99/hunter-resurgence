@@ -94,38 +94,41 @@ public sealed class MissionTexts
     public string Text(string? lang, string key, string english) =>
         Nearer(key, Code(lang) is { } code && (original.GetValueOrDefault(code)?.GetValueOrDefault(key) ?? ours.GetValueOrDefault(code)?.GetValueOrDefault(key)) is { Length: > 0 } text ? text : english);
 
-    // The in-game toasts of a finished mission, objective and community mission, in the 18 languages: the mission, then the mission and its objective, then the community mission (each title in the language, by `Text`).
+    // The in-game toasts of a finished mission, objective, community mission and daily mission, in the 18 languages: the mission, then the mission and its objective, then the community mission, then the daily one (each title in the language, by `Text`).
     // Machine made like the other texts we translate; the words are the original's for mission and objectives where it has them. English for any other language.
-    static readonly (string Mission, string Objective, string Community) English = ("Mission {0} completed.", "Mission \"{0}\", objective \"{1}\" completed.", "Community mission \"{0}\" completed.");
-    static readonly Dictionary<string, (string Mission, string Objective, string Community)> Toasts = new()
+    static readonly (string Mission, string Objective, string Community, string Daily) English = ("Mission {0} completed.", "Mission \"{0}\", objective \"{1}\" completed.", "Community mission \"{0}\" completed.", "Daily mission {0} completed.");
+    static readonly Dictionary<string, (string Mission, string Objective, string Community, string Daily)> Toasts = new()
     {
-        ["cs"] = ("Mise {0} splněna.", "Mise \"{0}\", cíl \"{1}\" splněn.", "Komunitní mise \"{0}\" splněna."),
-        ["da"] = ("Mission {0} gennemført.", "Mission \"{0}\", mål \"{1}\" gennemført.", "Fællesskabsmission \"{0}\" gennemført."),
-        ["de"] = ("Mission {0} abgeschlossen.", "Mission \"{0}\", Ziel \"{1}\" abgeschlossen.", "Community-Mission \"{0}\" abgeschlossen."),
-        ["es"] = ("Misión {0} completada.", "Misión \"{0}\", objetivo \"{1}\" completado.", "Misión de la comunidad \"{0}\" completada."),
-        ["fi"] = ("Tehtävä {0} suoritettu.", "Tehtävä \"{0}\", tavoite \"{1}\" suoritettu.", "Yhteisötehtävä \"{0}\" suoritettu."),
-        ["fr"] = ("Mission {0} accomplie.", "Mission \"{0}\", objectif \"{1}\" accompli.", "Mission communautaire \"{0}\" accomplie."),
-        ["hu"] = ("{0} küldetés teljesítve.", "\"{0}\" küldetés, \"{1}\" feladat teljesítve.", "\"{0}\" közösségi küldetés teljesítve."),
-        ["it"] = ("Missione {0} completata.", "Missione \"{0}\", obiettivo \"{1}\" completato.", "Missione della comunità \"{0}\" completata."),
-        ["nb"] = ("Oppdrag {0} fullført.", "Oppdrag \"{0}\", mål \"{1}\" fullført.", "Fellesskapsoppdrag \"{0}\" fullført."),
-        ["nl"] = ("Missie {0} voltooid.", "Missie \"{0}\", doelstelling \"{1}\" voltooid.", "Communitymissie \"{0}\" voltooid."),
-        ["pl"] = ("Misja {0} ukończona.", "Misja \"{0}\", cel \"{1}\" ukończony.", "Misja społeczności \"{0}\" ukończona."),
-        ["pt-BR"] = ("Missão {0} concluída.", "Missão \"{0}\", objetivo \"{1}\" concluído.", "Missão da comunidade \"{0}\" concluída."),
-        ["pt-PT"] = ("Missão {0} concluída.", "Missão \"{0}\", objetivo \"{1}\" concluído.", "Missão da comunidade \"{0}\" concluída."),
-        ["ro"] = ("Misiunea {0} a fost finalizată.", "Misiunea \"{0}\", obiectivul \"{1}\" a fost finalizat.", "Misiunea comunității \"{0}\" a fost finalizată."),
-        ["ru"] = ("Миссия {0} завершена.", "Миссия \"{0}\", задача \"{1}\" выполнена.", "Миссия сообщества \"{0}\" завершена."),
-        ["sl"] = ("Misija {0} dokončana.", "Misija \"{0}\", naloga \"{1}\" dokončana.", "Skupnostna misija \"{0}\" dokončana."),
-        ["sv"] = ("Uppdrag {0} slutfört.", "Uppdrag \"{0}\", mål \"{1}\" slutfört.", "Communityuppdrag \"{0}\" slutfört."),
-        ["tr"] = ("{0} görevi tamamlandı.", "\"{0}\" görevi, \"{1}\" hedefi tamamlandı.", "\"{0}\" topluluk görevi tamamlandı."),
+        ["cs"] = ("Mise {0} splněna.", "Mise \"{0}\", cíl \"{1}\" splněn.", "Komunitní mise \"{0}\" splněna.", "Denní mise {0} splněna."),
+        ["da"] = ("Mission {0} gennemført.", "Mission \"{0}\", mål \"{1}\" gennemført.", "Fællesskabsmission \"{0}\" gennemført.", "Daglig mission {0} gennemført."),
+        ["de"] = ("Mission {0} abgeschlossen.", "Mission \"{0}\", Ziel \"{1}\" abgeschlossen.", "Community-Mission \"{0}\" abgeschlossen.", "Tägliche Mission {0} abgeschlossen."),
+        ["es"] = ("Misión {0} completada.", "Misión \"{0}\", objetivo \"{1}\" completado.", "Misión de la comunidad \"{0}\" completada.", "Misión diaria {0} completada."),
+        ["fi"] = ("Tehtävä {0} suoritettu.", "Tehtävä \"{0}\", tavoite \"{1}\" suoritettu.", "Yhteisötehtävä \"{0}\" suoritettu.", "Päivittäinen tehtävä {0} suoritettu."),
+        ["fr"] = ("Mission {0} accomplie.", "Mission \"{0}\", objectif \"{1}\" accompli.", "Mission communautaire \"{0}\" accomplie.", "Mission quotidienne {0} accomplie."),
+        ["hu"] = ("{0} küldetés teljesítve.", "\"{0}\" küldetés, \"{1}\" feladat teljesítve.", "\"{0}\" közösségi küldetés teljesítve.", "{0} napi küldetés teljesítve."),
+        ["it"] = ("Missione {0} completata.", "Missione \"{0}\", obiettivo \"{1}\" completato.", "Missione della comunità \"{0}\" completata.", "Missione giornaliera {0} completata."),
+        ["nb"] = ("Oppdrag {0} fullført.", "Oppdrag \"{0}\", mål \"{1}\" fullført.", "Fellesskapsoppdrag \"{0}\" fullført.", "Daglig oppdrag {0} fullført."),
+        ["nl"] = ("Missie {0} voltooid.", "Missie \"{0}\", doelstelling \"{1}\" voltooid.", "Communitymissie \"{0}\" voltooid.", "Dagelijkse missie {0} voltooid."),
+        ["pl"] = ("Misja {0} ukończona.", "Misja \"{0}\", cel \"{1}\" ukończony.", "Misja społeczności \"{0}\" ukończona.", "Misja dzienna {0} ukończona."),
+        ["pt-BR"] = ("Missão {0} concluída.", "Missão \"{0}\", objetivo \"{1}\" concluído.", "Missão da comunidade \"{0}\" concluída.", "Missão diária {0} concluída."),
+        ["pt-PT"] = ("Missão {0} concluída.", "Missão \"{0}\", objetivo \"{1}\" concluído.", "Missão da comunidade \"{0}\" concluída.", "Missão diária {0} concluída."),
+        ["ro"] = ("Misiunea {0} a fost finalizată.", "Misiunea \"{0}\", obiectivul \"{1}\" a fost finalizat.", "Misiunea comunității \"{0}\" a fost finalizată.", "Misiunea zilnică {0} a fost finalizată."),
+        ["ru"] = ("Миссия {0} завершена.", "Миссия \"{0}\", задача \"{1}\" выполнена.", "Миссия сообщества \"{0}\" завершена.", "Ежедневная миссия {0} завершена."),
+        ["sl"] = ("Misija {0} dokončana.", "Misija \"{0}\", naloga \"{1}\" dokončana.", "Skupnostna misija \"{0}\" dokončana.", "Dnevna misija {0} dokončana."),
+        ["sv"] = ("Uppdrag {0} slutfört.", "Uppdrag \"{0}\", mål \"{1}\" slutfört.", "Communityuppdrag \"{0}\" slutfört.", "Dagligt uppdrag {0} slutfört."),
+        ["tr"] = ("{0} görevi tamamlandı.", "\"{0}\" görevi, \"{1}\" hedefi tamamlandı.", "\"{0}\" topluluk görevi tamamlandı.", "{0} günlük görevi tamamlandı."),
     };
 
-    static (string Mission, string Objective, string Community) Toast(string? lang) => Code(lang) is { } code ? Toasts[code] : English;
+    static (string Mission, string Objective, string Community, string Daily) Toast(string? lang) => Code(lang) is { } code ? Toasts[code] : English;
 
     /// <summary>"Mission {title} completed." in the language; the titles are the caller's (<see cref="Text"/>).</summary>
     public static string MissionDone(string? lang, string title) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Mission, title);
 
     /// <summary>"Mission "{title}", objective "{objective}" completed." in the language.</summary>
     public static string ObjectiveDone(string? lang, string title, string objective) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Objective, title, objective);
+
+    /// <summary>"Daily mission {title} completed." in the language.</summary>
+    public static string DailyDone(string? lang, string title) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Daily, title);
 
     /// <summary>"Community mission "{title}" completed." in the language.</summary>
     public static string CommunityDone(string? lang, string title) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Community, title);

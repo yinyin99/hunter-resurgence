@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompensas</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactivo</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Completado</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Activa</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Continúa tu última racha rota.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Tienes: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nada que reanudar</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVAR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Tu racha se ha roto. Pulsa ACTIVAR para empezar una nueva o COMPRA/USA Reanudar racha para continuar con tu última racha.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Las misiones diarias permanecerán inactivas hasta que decidas activar o reanudar una racha.</value></data>

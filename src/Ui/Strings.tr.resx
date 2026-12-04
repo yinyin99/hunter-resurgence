@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Ödüller</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Etkin değil</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Etkin</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Son bozulan serinizi devam ettirir.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Sahip olduğunuz: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Sürdürülecek bir şey yok</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ETKİNLEŞTİR</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Seriniz bozuldu. Yeni bir seri başlatmak için ETKİNLEŞTİR düğmesine basın ya da son serinize devam etmek için Seriyi Sürdür öğesini SATIN ALIN/KULLANIN.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Günlük Görevler, bir seriyi etkinleştirmeyi veya sürdürmeyi seçene kadar etkin olmaz.</value></data>

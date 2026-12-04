@@ -11,21 +11,25 @@
 {
     var frozen = d.Missions.Any(m => m.Frozen);
     <div class="calendar">
-        @* while the streak is broken the Resume Streak card is the first of the row: BUY with none owned (the store item), USE with one *@
-        @if (frozen && d.Broken && d.Resume is { } item)
+        @* the Resume Streak card is always the first of the row, with what it does and how many the player owns: USE when something is broken and he owns one, BUY when he owns none, else a line *@
+        @if (d.Resume is { } item)
         {
             <div class="resume">
                 <AssetSlot Name="dm-resume-streak" Width="117" Height="117" />
-                @if (item.Owned > 0) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
-                else { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
+                <span class="what">@L["Mis.ResumeWhat"]</span>
+                <span class="owned">@L["Mis.ResumeOwned", item.Owned]</span>
+                @if (item.Owned == 0) { <a class="btn btn-primary" id="buy-resume-streak" href="/store/item/@item.Id">@L["Mis.Buy"]</a> }
+                else if (frozen && d.Broken) { <button type="button" class="btn btn-primary" id="bottom-block-resume-streak" @onclick="() => Resume(item)">@L["Mis.Use"]</button> }
+                else { <span class="nothing">@L["Mis.ResumeNothing"]</span> }
             </div>
         }
         @foreach (var day in d.Days)
         {
             var n = day.Number;
+            var done = n == d.Today && d.TodayMission is { Done: true };
             @* only today's mission is opened: the server gives no other day's, and the other cards are not buttons *@
             <button type="button" class="card @(n == d.Today ? "active hover-tint" : "") @(day.Stars > 1 ? "big" : "") @(day.Protected ? "shielded" : "")" disabled="@(n != d.Today)" aria-disabled="@(n != d.Today ? "true" : null)" aria-pressed="@(n == d.Today ? "true" : null)">
-                <h6>@Label(n)</h6>
+                <h6>@Label(n)@if (done) { <span aria-hidden="true"> ✔</span> }</h6>
                 <div class="body">
                     @if (day.Protected)
                     {
@@ -47,12 +51,13 @@
     {
     <section class="detail">
         @if (frozen) { <span class="ribbon">@L["Mis.Inactive"]</span> }
-        else if (m.Done) { <span class="ribbon">@L["Mis.Completed"]</span> }
+        else if (m.Done) { <span class="ribbon done">@L["Mis.Completed"]</span> }
+        else { <span class="ribbon on">@L["Mis.ActiveRibbon"]</span> }
         <h2>@m.Title</h2>
         <div class="who">@if (m.Giver is not null) { <AssetSlot Name="@AssetImages.Key($"mission-giver-{m.Giver}")" Width="150" Height="150" /> }<div><h3>@L["Mis.Description"]</h3><p>@m.Description</p></div></div>
         @if (m.Species is not null) { <AssetSlot Name="@AssetImages.Key($"mission-species-{m.Species}-{(m.Female ? "f" : "m")}")" Width="250" Height="360" Class="pic" /> }  @* the original's card: the species picture by the mission's gender *@
         <h3>@L["Mis.Objectives"]</h3>
-        <ol>@foreach (var o in m.Objectives) { <li><span class="box"></span> @o</li> }</ol>
+        <ol>@foreach (var (o, n) in m.Objectives.Select((o, n) => (o, n))) { var ok = m.ObjectivesDone is { } f && n < f.Count && f[n]; <li>@if (ok) { <span class="box ticked" aria-hidden="true">✔</span><span class="sr">@L["Mis.Completed"]: </span> } else { <span class="box" aria-hidden="true"></span> } @o</li> }</ol>
         <h3>@L["Mis.Reserves"]</h3>
         <p class="indent">@m.Reserve</p>
         <h3>@L["Mis.Rewards"]</h3>
