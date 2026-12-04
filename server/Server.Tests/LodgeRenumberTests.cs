@@ -258,15 +258,15 @@ public class LodgeRenumberTests : StateTestBase
 
     // ---- the selector: what the account's restore history proves
 
-    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path. `detail`: the zip also holds the single reply of lodge 61.
+    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path. `detail`: the zip also holds this single reply of lodge 61.
     /// `outcome`: the approve's kind (anything but "restored" returns no zip).</summary>
-    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""", bool detail = false, string outcome = "restored")
+    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""", string? detail = null, string outcome = "restored")
     {
         var uploads = new Uploads(state, tmp) { MinFreeBytes = 0 };
         var player = state.Store.NextServerId();
         state.CreateAccount(player, "zipped", "76561190000000500");
         var zip = TestZip.Own(uid: "1002", handle: "h").Replace("Inventory_dict.json", Item).Replace("game_user_1002_lodges.json", lodges);
-        if (detail) zip.Reply("game_user_1002_lodges_61.json", "/game/user/1002/lodges/61", """{"id": 61, "name": "mine", "lodge_type_id": 780, "animal_slots": [], "weapon_slots": []}""");
+        if (detail is not null) zip.Reply("game_user_1002_lodges_61.json", "/game/user/1002/lodges/61", detail);
         var path = zip.Write(tmp, "z.zip");
         var id = uploads.Start(player)!;
         uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(path))).GetAwaiter().GetResult();
@@ -287,6 +287,13 @@ public class LodgeRenumberTests : StateTestBase
         Assert.False(Directory.Exists(Path.Combine(tmp, "restores", "1002")));  // nor was the zip kept for it
         Assert.All(new[] { "10000000", " +2147483646x", "99999999999999999999" }, id => Assert.True(State.InServerLodgeRange(id)));
         Assert.All(new[] { "9999999", "46620", "abc", "-10000000", "1e8" }, id => Assert.False(State.InServerLodgeRange(id)));
+    }
+
+    [Fact]
+    public void TestARestoreOfALodgeWhoseRowHoldsAnIdInTheServersRangeIsRefused()
+    {
+        Restore(detail: """{"id": 10000000, "name": "mine", "lodge_type_id": 780}""", outcome: "refused");  // lodge 61's single reply, with an id of the range inside it
+        Assert.False(state.Store.AccountExists(1002));
     }
 
     Archive NoArchive => new(Path.Combine(tmp, "none.db"));
@@ -322,7 +329,7 @@ public class LodgeRenumberTests : StateTestBase
     [Fact]
     public void TestALodgeARestoreWroteIsNeverTakenForAGrantWhenNoSourceShowsIt()
     {
-        Restore(detail: true);  // the real restore writes lodge 61's list row and single row
+        Restore(detail: """{"id": 61, "name": "mine", "lodge_type_id": 780, "animal_slots": [], "weapon_slots": []}""");  // the real restore writes lodge 61's list row and single row
         Lodge(1002, 62);  // granted the old way
         var before = Ids(1002, State.LodgeOne);
         var lines = state.RenumberLodges(apply: true, _ => [], out var skipped, 1002);  // sources that no longer show 61
