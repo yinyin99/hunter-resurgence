@@ -225,6 +225,10 @@ public sealed partial class State
     public byte[] RanksReply(long account) => Py.DumpBytes(new JsonArray([.. RankValues(facts, (JsonObject)StatisticsOf(account)["data"]!)
         .Zip(facts.Ranks, (v, r) => (JsonNode?)new JsonObject { ["id"] = r.Id, ["category_id"] = RankCategory(r), ["value"] = v })]));
 
+    /// <summary>The picture of an achievement definition, its `icon_url` without the extension (the website's slot `ach-icon-&lt;icon&gt;`); null without one.</summary>
+    static string? AchievementIcon(JsonNode? def) =>
+        Py.IsStr(def?["icon_url"]) && (string)def!["icon_url"]! is { Length: > 0 } icon ? System.IO.Path.ChangeExtension(icon, null) : null;
+
     /// <summary>What a profile page's ranks tab and milestones show of an account, `GET /hunters/&lt;handle&gt;/ranks`: `cap` (what a rank row adds to the
     /// hunterscore at most), `ranks` [{id, category: animals|weapons|collectables, name, value}] (the rows of <see cref="RanksReply"/> with their titles) and
     /// `milestones` [{category: animals|weapons|exploration|day-mission, title, stepTitle, stepText, icon, steps, value}], one per connect `achievements` definition: its
@@ -242,7 +246,7 @@ public sealed partial class State
                 milestones.Add(new JsonObject
                 {
                     ["category"] = kind, ["title"] = C(def["group_title"]) ?? "", ["stepTitle"] = C(def["title"]) ?? "", ["stepText"] = C(def["description"]) ?? "",
-                    ["icon"] = Py.IsStr(def["icon_url"]) && (string)def["icon_url"]! is { Length: > 0 } icon ? System.IO.Path.ChangeExtension(icon, null) : null,
+                    ["icon"] = AchievementIcon(def),
                     ["steps"] = new JsonArray([.. Arr(def["triggers"]).Where(Py.IsNum).Select(t => (JsonNode?)Py.L(t))]),
                     ["value"] = (long)Math.Clamp(Math.Floor(AchievementValue(stats, (string)def["value"]!)), 0, 1e15),
                 });

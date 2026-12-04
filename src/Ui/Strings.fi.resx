@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Täytetyt eläimet</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Edellinen</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Seuraava</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Teltta</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Tuntematon</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Tällä reissulla ei löytynyt keräiltäviä.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Tällä reissulla ei avautunut saavutuksia.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Tällä reissulla ei löytynyt keräiltäviä sarvia.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Kaadon arvo</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Haavan kestosta ja trofeen eheydestä muodostuva yhteispistemäärä. Oikea kaliiperi kohteelle ja osuman sijoittelu ovat ratkaisevia hyvän tuloksen kannalta. Suurempi on parempi.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Paino</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Osuneet laukaukset</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Käytetyt aseet</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ei näytettäviä kuvia.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ei näytettäviä trofeita.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Tällä metsästäjällä ei ole koiria.</value></data>

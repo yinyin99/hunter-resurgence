@@ -7,7 +7,7 @@
 {
     <section class="current" aria-labelledby="current-title">
         <h3 id="current-title">@L["Hunt.Current"]</h3>
-        <p class="where">@string.Join(" - ", new[] { hunt.Reserve, hunt.Lodge }.Where(n => !string.IsNullOrEmpty(n)))</p>
+        <p class="where">@string.Join(" - ", new[] { hunt.Reserve, L.Lodge(hunt.Lodge, hunt.LodgeUnknown) }.Where(n => !string.IsNullOrEmpty(n)))</p>
         <dl>
             <div><dt>@L["Stat.Dur"]</dt><dd>@Fmt.Duration(L, hunt.Seconds)</dd></div>
             <div><dt>@L["Stat.KillsCol"]</dt><dd>@hunt.Kills.Count</dd></div>

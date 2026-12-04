@@ -45,7 +45,7 @@ curl -s https://<site>/images-missing.json
 
 ## Inventory
 
-120 `<AssetSlot>` in 56 `.razor` files, 4 `<MapPlaceholder>` (`LaunchMap`, `JoinMapModal`, `Servers`, `SheetTab`) and `page-bg` in `ShellLayout`. Recount:
+124 `<AssetSlot>` in 57 `.razor` files, 4 `<MapPlaceholder>` (`LaunchMap`, `JoinMapModal`, `Servers`, `SheetTab`) and `page-bg` in `ShellLayout`. Recount:
 
 ```
 grep -rho '<AssetSlot' src/Ui --include=*.razor | wc -l
@@ -115,7 +115,7 @@ With the values the mock services give, the slots have 741 distinct keys, and th
 | `rank-score` | 40×40 | RanksTab | yes: the hunter score icon of the ranks overview |
 | `ribbon-<turkey, fox, bear, elk, moose>` | 250×400 | HunterProfile (under the avatar polaroid on every tab, as the original's `#profile-ribbon`: the server's `ribbon` of the hunter without its extension, by the share of the achievements earned: `ribbon-moose` for `moose.png`; no slot without one) | 5 of 5: the original's collector ribbons, a tall tag a species, picked by the share of the connect's achievement thresholds the account has earned: moose 5 to 24 %, elk 25 to 49, bear 50 to 74, fox 75 to 89, turkey 90 to 100 (below 5 % none) |
 | `ach-<animals, weapons, exploration, day-mission>` | 100×100, 40×40 | AchievementsTab | 3 of 4 (the overview rows show the first three at 40×40): the original's `cat0` (animals) is the stag of its icon sprite, `cat1` the bullets, `cat2` the compass; `ach-day-mission`: the sprite has no day-mission icon (its paw cell is used by none of the original's templates) |
-| `ach-icon-<icon>` | 150×150 | AchievementsTab (the live site: a milestone row) | the achievement's own `icon_url` (174 files): the original showed it on its category pages |
+| `ach-icon-<icon>` | 150×150, 90×90 | AchievementsTab (the live site: a milestone row), HuntStats (an achievement of the hunt, 90×90) | the achievement's own `icon_url` (174 files): the original showed it on its category pages |
 | `ach-badge-<title>` | 90×90 | AchievementsTab | 13 of 14: animal badges by the game's achievement table, challenge badges by the challenge's description (`Quick Draw` is the original's Assassin); `1 Rifle A (Standard)` is a stand-in for a weapon badge; `Early Bird` is not in the original |
 | `skill-<name>` | 80×90 | SkillsTab | 78 of 81: weapon skills by the weapon category in the name; `i1` (semi-automatic rifles), `k1` and `l1` (air rifles) stay empty, the original's only icon of that kind is already used by another skill or is of another category |
 | `statistics-<define>` | 80×90 | SkillsTab (the live site: the species' skill pictures) | `statistics/<define in lower case>.png` as the original showed it, 54 of the 55 species shown (`sasquatch` has none); the live weapon skills and the statistics' weapons and ammo use `store-item-<id>` |

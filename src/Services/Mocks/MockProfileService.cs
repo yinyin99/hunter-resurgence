@@ -146,9 +146,10 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
         var open = id == Latest && mock == "profile:ongoing";
         if (id == Latest && !open) return new(id, Reserves[0], Lodges[0], start, start.AddMinutes(2), [], [], [], [], 0, 90, [], []);
         var species = n switch { 1 => "Mule Deer (Typical)", 2 => "Mule Deer (Non-Typical)", _ => Names.Species[(n * 5) % Names.Species.Length].Name };
-        return new(id, Reserves[n % 3], Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
-            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start))], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5)],
-            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20))]);
+        return new(id, Reserves[n % 3], n % 5 == 3 || n % 7 == 5 ? "" : Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
+            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start), "0/7_90", 1), new Achievement("Long shot", "Hit an animal at 100 m", DateOnly.FromDateTime(start), "1/2_90", 100)], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5)],
+            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20), HarvestValue: 62.5 + n, Shots: 1 + n % 3,
+                WeaponsUsed: [.. new[] { WeaponStats[n % 5].Weapon, WeaponStats[(n + 1) % 5].Weapon }.Take(1 + n % 2)])], LodgeUnknown: n % 7 == 5);
     }
 
     const int TaxidermyEms = 10, TaxidermyGms = 2000;
@@ -190,7 +191,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     public Task<Page<HistoryRow>> HistoryAsync(string handle, int page)
     {
-        var all = Enumerable.Range(0, 55).Select(n => Make(Latest - n, n)).Select(e => new HistoryRow(e.Id, e.Start, e.Seconds, e.Reserve, e.Lodge, e.Collectables.Count, e.Kills.Count)).ToList();
+        var all = Enumerable.Range(0, 55).Select(n => Make(Latest - n, n)).Select(e => new HistoryRow(e.Id, e.Start, e.Seconds, e.Reserve, e.Lodge, e.Collectables.Count, e.Kills.Count, e.LodgeUnknown)).ToList();
         var n = Math.Clamp(page, 1, 2);
         return Task.FromResult(new Page<HistoryRow>(all.Skip((n - 1) * 40).Take(40).ToList(), n, 2));
     }

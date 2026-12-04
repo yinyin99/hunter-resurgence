@@ -127,7 +127,7 @@ public sealed record ServerAchievements(ServerAchievementCategory[] Categories, 
 public sealed record ServerAchievementCategory(string Name, int Level, int Done, int Total);
 
 /// <param name="Date">The day, yyyy-MM-dd.</param>
-public sealed record ServerAchievement(string Title, string Description, string Date);
+public sealed record ServerAchievement(string Title, string Description, string Date, string? Icon = null, int Value = 0);
 
 /// <summary>One page of a hunter's friends of <see cref="ServerSessionApi.FriendsSuffix"/>.</summary>
 public sealed record ServerFriendsPage(int Page, int Pages, int Total, ServerFriendRow[] Rows);
@@ -165,15 +165,16 @@ public sealed record ServerWalletItem(string? Name);
 /// <summary>The totals of <see cref="ServerAccountApi.Wallet"/>/spent: em$ and gm$ paid.</summary>
 public sealed record ServerSpent(double Spent, [property: System.Text.Json.Serialization.JsonPropertyName("silver_spent")] double SilverSpent);
 
-/// <summary>One page of a hunter's hunt history of <see cref="ServerSessionApi.HuntsSuffix"/>: <c>Start</c> is Unix seconds, <c>Lodge</c> the name of the hunt's start ("" without one).</summary>
+/// <summary>One page of a hunter's hunt history of <see cref="ServerSessionApi.HuntsSuffix"/>: <c>Start</c> is Unix seconds, <c>Lodge</c> the name of the hunt's start ("" without one, at a tent or at a place the catalogue
+/// does not list: <c>LodgeUnknown</c> is true then).</summary>
 public sealed record ServerHunts(int Page, int Pages, int Total, ServerHuntRow[] Rows);
 
-public sealed record ServerHuntRow(long Id, long Start, long Seconds, string Reserve, string Lodge, int Collectables, int Kills);
+public sealed record ServerHuntRow(long Id, long Start, long Seconds, string Reserve, string Lodge, int Collectables, int Kills, bool LodgeUnknown = false);
 
 /// <summary>One hunt of <see cref="ServerSessionApi.HuntsSuffix"/>: <c>Start</c> and <c>End</c> are Unix seconds (<c>End</c> null while it is open); the weapons and species rows are the statistics tab's;
 /// the achievements have no <c>Date</c>: they were earned when the hunt ended.</summary>
 public sealed record ServerHunt(long Id, string Reserve, string Lodge, long Start, long? End, WeaponStat[] Weapons, SpeciesStat[] Animals, double DistanceKm, long Seconds, ServerKill[] Kills,
-    ServerPickup[]? Collectables = null, ShedAntler[]? Antlers = null, ServerAchievement[]? Achievements = null);
+    ServerPickup[]? Collectables = null, ShedAntler[]? Antlers = null, ServerAchievement[]? Achievements = null, bool LodgeUnknown = false);
 
 /// <param name="Ts">Unix seconds.</param>
 public sealed record ServerPickup(string Name, double Score, long Ts);
@@ -181,7 +182,9 @@ public sealed record ServerPickup(string Name, double Score, long Ts);
 /// <param name="When">The harvest time, Unix seconds.</param>
 /// <param name="Sheet">Whether the kill has a score sheet to open.</param>
 /// <param name="Taxidermy">Only on the signed-in player's own harvests that can be taxidermized or already were.</param>
-public sealed record ServerKill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, long When, bool Sheet, ServerTaxidermy? Taxidermy = null);
+/// <param name="Shots">The number of hits; <c>WeaponsUsed</c> the distinct weapons of the hits (an older server sends neither).</param>
+public sealed record ServerKill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, long When, bool Sheet, ServerTaxidermy? Taxidermy = null,
+    double? HarvestValue = null, int? Shots = null, string[]? WeaponsUsed = null);
 
 /// <summary>The taxidermy of a harvest of <see cref="ServerKill"/>: <c>End</c> is the harvest plus 72 hours (ISO, UTC), <c>Done</c> is taxidermy or skull once bought.</summary>
 public sealed record ServerTaxidermy(DateTime End, int Ems, int Gms, bool Skull, string? Done);

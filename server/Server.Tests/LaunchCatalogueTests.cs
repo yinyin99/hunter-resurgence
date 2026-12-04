@@ -313,8 +313,8 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal(400, (await Launch("tutorial=99")).Status);
     }
 
-    /// <summary>Two hunts from different lodges and one with no start: the game's list carries each one's location id, the website's history and hunt page its name
-    /// (the catalogue's `name`, else the game's `locations_descr` text of the connect, else the kind and its number); no start is no lodge.</summary>
+    /// <summary>Two hunts from different lodges, one with no start and one from a place the catalogue does not list: the game's list carries each one's location id, the website's history and hunt page its name
+    /// (the catalogue's `name`, else the game's `locations_descr` text of the connect, else the kind and its number); no start is no lodge, an unlisted place is no lodge too but `lodgeUnknown`.</summary>
     [Fact]
     public void EachHuntListsItsOwnStartingLodgeInTheGameAndOnTheWebsite()
     {
@@ -325,12 +325,19 @@ public class LaunchCatalogueTests : StateTestBase
         state.NoteLaunch(ME, "reserve=1&lodge_id=11"u8.ToArray());  // the launcher's form
         state.NoteLaunch(ME, "start=102&reserve=2"u8.ToArray());  // a point of interest with a name of its own
         state.NoteLaunch(ME, "reserve=2"u8.ToArray());  // no start
+        state.NoteLaunch(ME, "start=999&reserve=2"u8.ToArray());  // a place the catalogue does not list
 
         var game = JsonNode.Parse(state.ExpeditionListReply(ME, "{}"u8.ToArray(), []))!["expeditions"]!.AsArray();
-        Eq("[null, 102, 11, 10]", new JsonArray(game.Select(e => e!["location_id"]?.DeepClone()).ToArray()));
+        Eq("[999, null, 102, 11, 10]", new JsonArray(game.Select(e => e!["location_id"]?.DeepClone()).ToArray()));
         var rows = state.PublicHunts(ME, 1)["rows"]!.AsArray();
-        Eq("""["", "Old Mill", "Border Lodge", "Lodge 1"]""", new JsonArray(rows.Select(r => (JsonNode?)r!["lodge"]!.DeepClone()).ToArray()));
-        Eq("""["", "Old Mill", "Border Lodge", "Lodge 1"]""", new JsonArray(rows.Select(r => (JsonNode?)state.PublicHunt(ME, (long)r!["id"]!)!["lodge"]!.DeepClone()).ToArray()));
+        Eq("""["", "", "Old Mill", "Border Lodge", "Lodge 1"]""", new JsonArray(rows.Select(r => (JsonNode?)r!["lodge"]!.DeepClone()).ToArray()));
+        Eq("[true, null, null, null, null]", new JsonArray(rows.Select(r => (JsonNode?)r!["lodgeUnknown"]?.DeepClone()).ToArray()));  // only the unlisted place says so
+        Eq("""["", "", "Old Mill", "Border Lodge", "Lodge 1"]""", new JsonArray(rows.Select(r => (JsonNode?)state.PublicHunt(ME, (long)r!["id"]!)!["lodge"]!.DeepClone()).ToArray()));
+        Eq("[true, null]", T(state.PublicHunt(ME, (long)rows[0]!["id"]!)!["lodgeUnknown"], state.PublicHunt(ME, (long)rows[1]!["id"]!)!["lodgeUnknown"]));
+        // a hunt started at a placed tent has no lodge, though it is recorded at the reserve's first one
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET tent = 4000000001 WHERE account_id = $a AND location_id = 11");
+        Eq("""["Old Mill", ""]""", T(state.PublicHunts(ME, 1)["rows"]![2]!["lodge"], state.PublicHunts(ME, 1)["rows"]![3]!["lodge"]));
     }
 
     // ---- placed items and tents

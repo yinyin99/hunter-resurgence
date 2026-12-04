@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Vorige</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Volgende</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tent</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Onbekend</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Geen verzamelobjecten verzameld tijdens deze expeditie.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Geen successen geboekt tijdens deze expeditie.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Er zijn tijdens deze expeditie geen afgeworpen geweien verzameld.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Oogst Waarde</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>De gecombineerde score van wondtijd en trofee-integriteit. Het juiste kaliber voor het doel en een goed geplaatst schot zijn essentieel voor een goed resultaat. Hoger is beter.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Gewicht</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Schoten Geraakt</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Wapens Gebruikt</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Geen afbeeldingen om weer te geven.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Geen trofeeën om weer te geven.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Deze jager heeft geen honden.</value></data>

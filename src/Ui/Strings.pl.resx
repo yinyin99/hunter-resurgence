@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taksydermia</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Poprzedni</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Następny</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Namiot</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Nieznane</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Brak zebranych przedmiotów podczas tej wyprawy.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nie odblokowano osiągnięć podczas tej wyprawy.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Brak zebranych zrzutów poroża podczas tej wyprawy.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Wartość Polowania</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Łączny wynik z czasu rany i stanu trofeum. Dobór odpowiedniego kalibru do celu i trafny strzał są kluczowe dla dobrego wyniku. Im wyższy, tym lepiej.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Waga</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Strzały trafione</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Użyta broń</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Brak zdjęć do wyświetlenia.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Brak trofeów do wyświetlenia.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ten myśliwy nie ma żadnych psów.</value></data>

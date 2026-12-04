@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Preparátum</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Előző</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Következő</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Sátor</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Ismeretlen</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nem volt gyűjthető tárgy a vadászat során.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nincs újabb elért eredmény ezen vadászat során.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nem volt gyűjthető agancs a vadászat során.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Elejtési érték</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>A sebzési idő és a trófea épségének együttes pontszáma. A célhoz illő kaliber és a lövés pontos elhelyezése döntő a jó eredményhez. Minél magasabb, annál jobb.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Súly</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Találatok</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Használt Fegyverek</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nincs megjeleníthető kép.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Nincs megjeleníthető trófea.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ennek a vadásznak nincsenek kutyái.</value></data>

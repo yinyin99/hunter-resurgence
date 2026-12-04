@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Tierpräparation</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Zurück</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Zelt</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>In dieser Jagd wurden keine Sammelobjekte gefunden.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>In dieser Jagd wurden keine Errungenschaften erzielt.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>In dieser Jagd wurden keine Abwurfstangen gefunden.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Trophäenwert</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Die Gesamtwertung aus Wundzeit und Trophäenzustand. Das passende Kaliber für das Ziel und ein gut platzierter Schuss sind entscheidend für ein gutes Ergebnis. Höher ist besser.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Gewicht</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Treffer insgesamt</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Verwendete Waffe</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Keine Bilder vorhanden.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Keine Trophäen vorhanden.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Dieser Jäger hat keine Hunde.</value></data>

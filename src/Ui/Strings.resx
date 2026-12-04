@@ -1037,6 +1037,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermy</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tent</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>No collectables collected during this expedition.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>No achievements taken during this expedition.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>No antler collectables collected during this expedition.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Harvest value</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>The combined score from wound time and trophy integrity. Choosing the right calibre for the target and shot placement is vital for good results. Higher is better.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Shots Hit</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Weapons Used</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>No images to display.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>No trophies to display.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>This hunter does not have any dogs.</value></data>
