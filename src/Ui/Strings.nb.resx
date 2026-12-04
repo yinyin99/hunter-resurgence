@@ -897,6 +897,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Kontoens e-post</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Språk og tidssone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Utestengte spillere</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Navn</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Endre navnet ditt</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andre jegere ser dette navnet. Du kan endre det én gang per {0} dager, og den første endringen er gratis. Navnet du forlater, er reservert for deg i {0} dager.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Navnet ditt</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Det gamle navnet ditt, {0}, er fortsatt reservert for deg.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nytt navn</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Endre navn</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Vil du endre navnet ditt til {0}? Du kan endre det igjen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Navnet ditt er nå {0}. Du kan endre det igjen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Dette navnet er ledig.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Dette er allerede navnet ditt.</value></data>
+  <data name="Set.NameReserved" xml:space="preserve"><value>En annen spiller forlot nylig dette navnet, og det er reservert for ham en stund.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan endre navnet ditt igjen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>En jakt er åpen, og spillet holder på navnet ditt. Lukk spillet først, og prøv igjen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Denne kontoen kan ikke endre navn.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Den gamle profilen din venter på gjennomgang. Du kan endre navn når den er avgjort.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Navnet kunne ikke kontrolleres. Prøv igjen.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-innstillinger</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilinnstillinger</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spilleravatar</value></data>
@@ -964,6 +981,7 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Jeger</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Plassering {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Pålogget</value></data>
+  <data name="Prof.Formerly" xml:space="preserve"><value>tidligere {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Medlemskapstypen til {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScoren til {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Plasseringen til {0} på HunterScore</value></data>

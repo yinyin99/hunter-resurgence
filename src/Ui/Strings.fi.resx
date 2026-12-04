@@ -897,6 +897,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Tilin sähköposti</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Kieli ja aikavyöhyke</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Moninpeliporttikiellot</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nimi</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Vaihda nimesi</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Muut metsästäjät näkevät tämän nimen. Voit vaihtaa sen kerran {0} päivän välein, ja ensimmäinen vaihto on ilmainen. Jättämäsi nimi pysyy varattuna sinulle {0} päivää.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Nimesi</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vanha nimesi {0} on edelleen varattu sinulle.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Uusi nimi</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Vaihda nimi</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Vaihdetaanko nimesi nimeksi {0}? Voit vaihtaa sen uudelleen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Nimesi on nyt {0}. Voit vaihtaa sen uudelleen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Tämä nimi on vapaa.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Tämä on jo nimesi.</value></data>
+  <data name="Set.NameReserved" xml:space="preserve"><value>Toinen pelaaja jätti tämän nimen äskettäin, ja se on varattu hänelle jonkin aikaa.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Voit vaihtaa nimesi uudelleen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Metsästys on käynnissä ja peli pitää nimeäsi. Sulje peli ensin ja yritä uudelleen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Tämä tili ei voi vaihtaa nimeään.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vanha profiilisi odottaa tarkastusta. Voit vaihtaa nimesi, kun siitä on päätetty.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Nimeä ei voitu tarkistaa. Yritä uudelleen.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-asetukset</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profiiliasetukset</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Pelaajan avatar</value></data>
@@ -964,6 +981,7 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Metsästäjä</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Sijoitus {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Paikalla</value></data>
+  <data name="Prof.Formerly" xml:space="preserve"><value>aiemmin {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Jäsenyystyyppi: {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore: {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>HunterScoren sijoitus: {0}</value></data>

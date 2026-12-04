@@ -897,6 +897,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-naslov računa</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Jezik in časovni pas</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Večigralske prepovedi</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Ime</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Spremeni svoje ime</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Drugi lovci vidijo to ime. Spremenite ga lahko enkrat na {0} dni, prva sprememba je brezplačna. Ime, ki ga zapustite, ostane {0} dni rezervirano za vas.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Vaše ime</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vaše staro ime, {0}, je še vedno rezervirano za vas.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo ime</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Spremeni ime</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Želite spremeniti ime v {0}? Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Vaše ime je zdaj {0}. Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>To ime je prosto.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>To je že vaše ime.</value></data>
+  <data name="Set.NameReserved" xml:space="preserve"><value>Drug igralec je to ime pred kratkim zapustil in je nekaj časa rezervirano zanj.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Svoje ime boste lahko znova spremenili {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Lov je odprt in igra drži vaše ime. Najprej zaprite igro, nato poskusite znova.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ta račun ne more spremeniti imena.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vaš stari profil čaka na pregled. Ime boste lahko spremenili po odločitvi.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Imena ni bilo mogoče preveriti. Poskusite znova.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavitve za Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavitve profila</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar igralca</value></data>
@@ -964,6 +981,7 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Lovec</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Uvrstitev: {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Na spletu</value></data>
+  <data name="Prof.Formerly" xml:space="preserve"><value>prej {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>{0}: vrsta članstva</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>{0}: HunterScore</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>{0}: uvrstitev po HunterScore</value></data>

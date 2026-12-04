@@ -897,6 +897,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Adresse email</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Langue &amp; fuseau horaire</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Bannissements multijoueur</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nom</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Changer de nom</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Les autres chasseurs voient ce nom. Vous pouvez le changer une fois tous les {0} jours, et le premier changement est gratuit. Le nom que vous quittez vous reste réservé pendant {0} jours.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Votre ancien nom, {0}, vous reste réservé.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nouveau nom</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Changer de nom</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Changer votre nom en {0} ? Vous pourrez le changer à nouveau le {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Votre nom est maintenant {0}. Vous pourrez le changer à nouveau le {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Ce nom est libre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>C’est déjà votre nom.</value></data>
+  <data name="Set.NameReserved" xml:space="preserve"><value>Un autre joueur a quitté ce nom récemment et il lui est réservé pour un temps.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Vous pourrez changer votre nom à nouveau le {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Une chasse est ouverte et le jeu garde votre nom. Fermez d’abord le jeu, puis réessayez.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ce compte ne peut pas changer de nom.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Votre ancien profil attend une vérification. Vous pourrez changer de nom une fois qu’elle sera décidée.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Le nom n’a pas pu être vérifié. Réessayez.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Paramètres Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Paramètres du profil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar du joueur</value></data>
@@ -964,6 +981,7 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Chasseur</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Rang {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>En ligne</value></data>
+  <data name="Prof.Formerly" xml:space="preserve"><value>anciennement {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Type d’abonnement de {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore de {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Rang de {0} au HunterScore</value></data>

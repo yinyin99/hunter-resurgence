@@ -897,6 +897,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Hesap e-postası</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Dil ve saat dilimi</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Çok oyunculu mod banları</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Ad</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Adını değiştir</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Diğer avcılar bu adı görür. Adını {0} günde bir kez değiştirebilirsin ve ilk değişiklik ücretsizdir. Bıraktığın ad {0} gün boyunca senin için ayrılmış kalır.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Adın</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Eski adın, {0}, hâlâ senin için ayrılmış durumda.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Yeni ad</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Adı değiştir</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Adını {0} olarak değiştirelim mi? Tekrar {1} tarihinde değiştirebilirsin.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Adın artık {0}. Tekrar {1} tarihinde değiştirebilirsin.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Bu ad boş.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Bu zaten senin adın.</value></data>
+  <data name="Set.NameReserved" xml:space="preserve"><value>Başka bir oyuncu bu adı yakın zamanda bıraktı ve bir süre onun için ayrılmış durumda.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Adını tekrar {0} tarihinde değiştirebilirsin.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Bir av açık ve oyun adını tutuyor. Önce oyunu kapat, sonra tekrar dene.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Bu hesap adını değiştiremez.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Eski profilin incelenmeyi bekliyor. Karar verildikten sonra adını değiştirebilirsin.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Ad kontrol edilemedi. Tekrar dene.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam ayarları</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profil ayarları</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Oyuncu avatarı</value></data>
@@ -964,6 +981,7 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Avcı</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Sıra {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Çevrimiçi</value></data>
+  <data name="Prof.Formerly" xml:space="preserve"><value>eskiden {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>{0} adlı kişinin üyelik türü</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>{0} adlı avcının HunterScore'u</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>{0} adlı avcının HunterScore sırası</value></data>

@@ -58,6 +58,8 @@ public static class ServerAccountApi
     public const string Events = "/account/events";
     /// <summary>POST with <c>X-Requested-With</c> and the form <c>use_imperial=1</c> or <c>use_imperial=0</c>: stores the player's units on the account (the game's <c>account.use_imperial</c>, <see cref="ServerAccount.Imperial"/>), 200; or the form <c>time_zone=Europe/Paris</c> (empty: the browser's): stores the time zone of the pages' times (<see cref="ServerAccount.TimeZone"/>).</summary>
     public const string Settings = "/account/settings";
+    /// <summary>GET with the cookie: 200 <see cref="ServerNameChange"/>; POST with <c>X-Requested-With</c> and the form <c>handle</c> (and <c>check=1</c> to only check it): 200 <see cref="ServerRename"/>, 400 <c>invalid</c>, or 409 with the reason in <c>status</c> (<c>same</c>, <c>taken</c>, <c>reserved</c>, <c>cooldown</c> with <c>until</c>, <c>hunt</c>, <c>banned</c>, <c>claim</c>).</summary>
+    public const string Rename = "/account/rename";
     /// <summary>POST with <c>X-Requested-With</c>: 200 <see cref="ServerDiscordInvite"/>, <c>First</c> true only the first time for the account.</summary>
     public const string Discord = "/account/discord";
     /// <summary>GET with the cookie: 200 <see cref="Resurgence.Services.Referral"/>, the player's referral code, recruits and tiers (camelCase JSON); 401 <c>signed_out</c> without a session.</summary>
@@ -197,3 +199,9 @@ public sealed record ServerLockedAvatar(long Id, long? Item, string? Name);
 public sealed record ServerGameBan(string Handle, string? Avatar, long Ts);
 
 public sealed record ServerGameBans(ServerGameBan[] Bans);
+
+/// <summary>The state of <see cref="ServerAccountApi.Rename"/>: the <c>handle</c>, the <c>cooldownDays</c>, <c>nextAt</c> unix seconds (null: now), <c>blocked</c> and <c>formerly</c>.</summary>
+public sealed record ServerNameChange(string Handle, int CooldownDays, long? NextAt, string? Blocked, string? Formerly);
+
+/// <summary>An answer of <see cref="ServerAccountApi.Rename"/>: <c>status</c>, <c>until</c> unix seconds of a cooldown, <c>applied</c> and <c>nextAt</c> unix seconds.</summary>
+public sealed record ServerRename(string Status, long? Until = null, bool Applied = false, long? NextAt = null);
