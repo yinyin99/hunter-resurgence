@@ -1710,7 +1710,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra fájlok a játék mappájában</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Ezek a fájlok nem tartoznak a játékhoz:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Az ilyen fájlok miatt a játék oldalai „Error!” hibával leállhatnak.</value></data>
-  <data name="Mods.PlayBad" xml:space="preserve"><value>A thlocal.asi tönkreteszi a játék oldalait: helyezd át.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>tönkreteszi a játék oldalait</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Továbbiak ezekről a fájlokról</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Indítás így is</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ezekről a fájlokról ne kérdezzen újra</value></data>

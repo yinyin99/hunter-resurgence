@@ -47,7 +47,7 @@ public sealed class ModsAtPlayTests : UiContext
         var (gate, dialog, modal) = Play("mods:play");
         Assert.False(gate.IsCompleted); // nothing starts before the answer
         Assert.Equal("These files are not part of the game:", dialog!.Find(".message").TextContent);
-        Assert.Equal(["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"], dialog.FindAll(".files li").Select(li => li.TextContent));
+        Assert.Equal(["d3d9.dll", "winmm.dll", "thlocal.asi – breaks the game's pages", "thnetlog.asi", "thpatch.asi"], dialog.FindAll(".files li").Select(li => li.TextContent));
         Assert.Equal(["mods-move", "mods-anyway"], dialog.FindAll(".actions .btn").Select(b => b.Id));
         Assert.Equal("mods-move", dialog.Find(".btn-primary").Id);
 
@@ -127,19 +127,19 @@ public sealed class ModsAtPlayTests : UiContext
         Assert.False(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
-    // the one file named as breaking the game's pages: a line for thlocal.asi by name, for no other set
+    // the one file marked as breaking the game's pages: its list item is marked, by name, in no other set
     [Fact]
     public void ThlocalAsiIsNamedAsTheFileThatBreaksThePages()
     {
         var (_, pack, _) = Play("mods:play");
-        Assert.Equal("thlocal.asi breaks the game's pages: move it.", pack!.Find("#mods-bad").TextContent);
+        Assert.Equal(["d3d9.dll", "winmm.dll", "thlocal.asi – breaks the game's pages", "thnetlog.asi", "thpatch.asi"], pack!.FindAll(".files li").Select(li => li.TextContent));
     }
 
     [Fact]
     public void NoOtherSetGetsThatLine()
     {
         var (_, one, _) = Play("mods:playone");
-        Assert.Empty(one!.FindAll("#mods-bad"));
+        Assert.Empty(one!.FindAll(".files .bad"));
     }
 
     [Fact]

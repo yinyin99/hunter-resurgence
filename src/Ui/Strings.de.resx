@@ -1710,7 +1710,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Zusätzliche Dateien im Spielordner</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Diese Dateien gehören nicht zum Spiel:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Solche Dateien können dazu führen, dass die Seiten des Spiels mit „Error!“ fehlschlagen.</value></data>
-  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi macht die Seiten des Spiels kaputt: verschieben Sie sie.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>macht die Seiten des Spiels kaputt</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mehr zu diesen Dateien</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Für diese Dateien nicht mehr fragen</value></data>

@@ -1710,7 +1710,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Ekstra filer i spillmappen</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Disse filene hører ikke til spillet:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Filer som disse kan få spillets sider til å feile med «Error!».</value></data>
-  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi ødelegger spillets sider: flytt den.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>ødelegger spillets sider</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mer om disse filene</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start likevel</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ikke spør igjen om disse filene</value></data>

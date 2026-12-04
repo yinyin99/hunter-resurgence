@@ -1710,7 +1710,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Dodatne datoteke v mapi igre</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Te datoteke niso del igre:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Take datoteke lahko povzročijo, da strani igre odpovedo z „Error!“.</value></data>
-  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi pokvari strani igre: premaknite ga.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>pokvari strani igre</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Več o teh datotekah</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Vseeno zaženi</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ne sprašuj več za te datoteke</value></data>
