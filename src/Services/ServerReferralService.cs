@@ -18,7 +18,7 @@ public sealed class ServerReferralService(HttpClient http, ServerCookie cookie, 
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Referral);
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Referral, sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode) return await response.Content.ReadFromJsonAsync<Referral>();
             log.LogWarning("The server answered {Path} with {Status}: no referral page", ServerAccountApi.Referral, (int)response.StatusCode);
@@ -37,7 +37,7 @@ public sealed class ServerReferralService(HttpClient http, ServerCookie cookie, 
         if (cookie.Value is not { } sent) return Result<ReferralEntered>.Fail("Referral.Error.failed");
         try
         {
-            using var request = cookie.Request(HttpMethod.Post, ServerAccountApi.ReferralCode);
+            using var request = cookie.Request(HttpMethod.Post, ServerAccountApi.ReferralCode, sent);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = JsonContent.Create(new { code });
             using var response = await http.SendAsync(request);

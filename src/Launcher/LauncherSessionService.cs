@@ -38,7 +38,7 @@ public sealed class LauncherSessionService : ISessionService
         (this.http, this.cookie, this.file, this.open, this.log, this.wait) = (http, cookie, file, open, log, wait ?? TimeSpan.FromMinutes(5));
         inner = new(http, cookie, log);
         inner.Changed += () => Changed?.Invoke();
-        cookie.Dropped += () => log.LogInformation("The server refused the session (401): signed out");
+        cookie.Dropped += why => log.LogInformation("The session was dropped, {Why}: signed out", why);
         try
         {
             cookie.Value = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser));

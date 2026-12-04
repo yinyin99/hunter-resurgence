@@ -111,7 +111,7 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
             using var request = Request(HttpMethod.Post, ServerAccountApi.Delete);
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("confirm", "delete")]);
             using var response = await http.SendAsync(request);
-            if (response.IsSuccessStatusCode) cookie.Value = null;
+            if (response.IsSuccessStatusCode) cookie.Drop("the account was deleted");
             return response.IsSuccessStatusCode;
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
