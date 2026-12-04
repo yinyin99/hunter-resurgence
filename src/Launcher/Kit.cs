@@ -23,18 +23,27 @@ static class Kit
         catch (Exception e) when (e is not OutOfMemoryException) { return 1; }
     }
 
-    /// <summary>Edits the hosts file. Without administrator rights, starts this exe again with "--hosts on|off" through the UAC prompt: that copy only edits the file, so the certificate steps stay in the user's own session.</summary>
-    public static void SetHosts(bool on, string[]? hosts, string? hostsFile = null)
+    /// <summary>Edits the hosts file. Without administrator rights, starts this exe again with "--hosts on|off" through the UAC prompt: that copy only edits the file, so the certificate steps stay in the user's own session.
+    /// When the block is still wrong after that, the message names the cause: the player refused the prompt (<paramref name="elevate"/> throws <see cref="Win32Exception"/>), the file is read-only (even administrator cannot write it), else a security program
+    /// blocked or undid the edit (named by <paramref name="products"/>, the antivirus products Windows reports).</summary>
+    public static void SetHosts(bool on, string[]? hosts, string? hostsFile = null, Action<bool>? elevate = null, Func<IEnumerable<string>>? products = null)
     {
         var path = hostsFile ?? Hosts.DefaultPath;
         try { Hosts.ApplyAndFlush(path, hosts); return; }
         catch (UnauthorizedAccessException) { }
-        try
-        {
-            using var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, on ? "--hosts on" : "--hosts off") { UseShellExecute = true, Verb = "runas" });
-            p?.WaitForExit();
-        }
-        catch (Win32Exception) { } // the user said No
-        if (Hosts.Has(Hosts.Read(path)) != on) throw new InvalidOperationException(S("Kit.HostsFailed"));
+        if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)) throw new InvalidOperationException(F("Kit.HostsReadOnly", path));
+        try { (elevate ?? Elevate)(on); }
+        catch (Win32Exception) { throw new InvalidOperationException(S("Kit.HostsRefused")); }
+        if (Hosts.Has(Hosts.Read(path)) == on) return;
+        string[] names;
+        try { names = [.. (products ?? Diagnostics.Antivirus)().Distinct()]; }
+        catch (Exception e) when (e is not OutOfMemoryException) { names = []; } // the read is only a hint
+        throw new InvalidOperationException(S("Kit.HostsBlocked") + (names.Length == 0 ? "" : " " + F("Kit.HostsProducts", string.Join(", ", names))));
+    }
+
+    static void Elevate(bool on)
+    {
+        using var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, on ? "--hosts on" : "--hosts off") { UseShellExecute = true, Verb = "runas" });
+        p?.WaitForExit();
     }
 }

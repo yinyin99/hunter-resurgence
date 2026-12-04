@@ -1597,7 +1597,10 @@ Voit perua kaiken milloin tahansa: Asetukset, Poista määritys.
 Nimet:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows kysyy nyt, luotetaanko varmenteen myöntäjään. Valitse Kyllä.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sen jälkeen Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen (oma kehotteensa). Valitse Kyllä. Vain tämä muokkaus suoritetaan järjestelmänvalvojana.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu (lupa evättiin tai tietoturvaohjelma esti sen). Määritä uudelleen yrittääksesi uudestaan; Asetusten Poista määritys peruu tehdyn.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu: Windowsin lupaikkuna suljettiin tai hylättiin. Määritä uudelleen ja valitse siinä Kyllä.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-tiedosto ({0}) on merkitty vain luettavaksi, joten sitä ei voi muuttaa. Avaa sen Ominaisuudet, poista Vain luku -valinta ja määritä uudelleen.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-tiedosto ei muuttunut edes järjestelmänvalvojan luvalla: tietoturvaohjelma todennäköisesti esti sen. Salli ohjelmassa hosts-tiedoston muutokset (tai poista sen hosts-suojaus käytöstä minuutiksi) ja määritä uudelleen.</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Tämän tietokoneen tietoturvaohjelmat: {0}.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Valmis. Pidä launcher auki pelatessasi: se lähettää pelin yhteisöpalvelimelle. Kun peli käynnistyy ensimmäisen kerran, Windowsin palomuuri kysyy siitä: valitse Salli.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-lohko, varmenteen myöntäjä ja varmenne poistettu.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Peli yhdistää edelleen suoraan yhteisöpalvelimeen.</value></data>

@@ -1597,7 +1597,10 @@ Vše můžete kdykoli vrátit zpět: Nastavení, Odebrat nastavení.
 Názvy:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows se nyní zeptá, zda důvěřovat certifikační autoritě. Zvolte Ano.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poté Windows požádá o oprávnění správce k úpravě souboru hosts (samostatné okno). Zvolte Ano. Jako správce běží jen tato úprava.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Soubor hosts nebyl změněn (oprávnění odepřeno nebo jej zablokoval bezpečnostní program). Nastavte znovu a zkuste to ještě jednou; Odebrat nastavení v Nastavení vrátí zpět, co bylo provedeno.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Soubor hosts nebyl změněn: okno s oprávněním Windows bylo zavřeno nebo zamítnuto. Nastavte znovu a zvolte v něm Ano.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Soubor hosts ({0}) je označen jako jen pro čtení, proto jej nelze změnit. Otevřete jeho Vlastnosti, zrušte Jen pro čtení a nastavte znovu.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Soubor hosts se nezměnil ani s oprávněním správce: nejspíš jej zablokoval bezpečnostní program. Povolte v něm změny souboru hosts (nebo na minutu vypněte jeho ochranu souboru hosts) a nastavte znovu.</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Bezpečnostní programy na tomto PC: {0}.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Hotovo. Nechte launcher otevřený, dokud hrajete: posílá hru na komunitní server. Při prvním spuštění hry se na ni Windows Firewall zeptá: klikněte na Povolit.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Hra se dál připojuje ke komunitnímu serveru přímo.</value></data>

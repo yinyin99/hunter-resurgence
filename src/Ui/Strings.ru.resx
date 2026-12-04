@@ -1597,7 +1597,10 @@
 Имена:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Сейчас Windows спросит, доверять ли центру сертификации. Выберите «Да».</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Файл hosts не изменён (отказано в доступе или заблокировано программой безопасности). Повторите настройку; «Удалить настройку» в Настройках отменяет сделанное.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Повторите настройку и выберите в нём «Да».</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Файл hosts ({0}) помечен «только чтение», поэтому его нельзя изменить. Откройте его свойства, снимите «Только чтение» и повторите настройку.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился даже с правами администратора: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts) и повторите настройку.</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Программы безопасности на этом ПК: {0}.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Готово. Не закрывайте лаунчер, пока играете: он отправляет игру на сервер сообщества. При первом запуске игры брандмауэр Windows спросит про неё: нажмите «Разрешить».</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Игра продолжит подключаться к серверу сообщества напрямую.</value></data>

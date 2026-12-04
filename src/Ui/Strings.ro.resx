@@ -1597,7 +1597,10 @@ Anulează totul oricând: Setări, Elimină configurarea.
 Numele:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows va întreba acum dacă să aibă încredere în autoritatea de certificare. Alege Da.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Apoi Windows va cere permisiunea de administrator pentru a edita fișierul hosts (o fereastră separată). Alege Da. Doar această editare rulează ca administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Fișierul hosts nu a fost modificat (permisiune refuzată sau blocat de un program de securitate). Configurează din nou pentru a reîncerca; Elimină configurarea, din Setări, anulează ce s-a făcut.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Fișierul hosts nu a fost modificat: fereastra de permisiune Windows a fost închisă sau refuzată. Configurează din nou și alege Da în ea.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Fișierul hosts ({0}) este doar pentru citire, deci nu poate fi modificat. Deschide Proprietățile lui, debifează Doar citire, apoi configurează din nou.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Fișierul hosts nu s-a schimbat nici cu permisiune de administrator: cel mai probabil l-a blocat un program de securitate. Permite în el modificările fișierului hosts (sau oprește un minut protecția lui pentru hosts), apoi configurează din nou.</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programe de securitate pe acest PC: {0}.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Gata. Ține launcherul deschis cât joci: trimite jocul către serverul comunității. Prima dată când pornește jocul, Windows Firewall întreabă despre el: apasă Permite.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blocul hosts, autoritatea de certificare și certificatul au fost eliminate.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Jocul se conectează în continuare direct la serverul comunității.</value></data>

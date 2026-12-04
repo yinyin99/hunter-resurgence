@@ -1597,7 +1597,10 @@ Vse lahko kadar koli razveljavite: Nastavitve, Odstrani nastavitev.
 Imena:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows bo zdaj vprašal, ali naj zaupa overitelju potrdil. Izberite Da.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Nato bo Windows zahteval skrbniško dovoljenje za urejanje datoteke hosts (ločeno okno). Izberite Da. Kot skrbnik se izvede samo to urejanje.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena (dovoljenje zavrnjeno ali jo je blokiral varnostni program). Nastavite znova, da poskusite še enkrat; Odstrani nastavitev v Nastavitvah razveljavi, kar je bilo narejeno.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena: okno za dovoljenje sistema Windows je bilo zaprto ali zavrnjeno. Nastavite znova in v njem izberite Da.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Datoteka hosts ({0}) je samo za branje, zato je ni mogoče spremeniti. Odprite njene Lastnosti, odznačite Samo za branje in nastavite znova.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Datoteka hosts se ni spremenila niti z dovoljenjem skrbnika: najverjetneje jo je blokiral varnostni program. V njem dovolite spremembe datoteke hosts (ali mu za minuto izklopite zaščito datoteke hosts) in nastavite znova.</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Varnostni programi v tem računalniku: {0}.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Končano. Naj bo launcher med igranjem odprt: igro pošilja na skupnostni strežnik. Ob prvem zagonu igre vas bo Windows Firewall vprašal zanjo: kliknite Dovoli.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Igra se še naprej neposredno povezuje s strežnikom skupnosti.</value></data>
