@@ -855,7 +855,7 @@ public sealed partial class State
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
                  Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
                  byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
-                 bool recount = true)
+                 bool recount = true, bool migrate = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
@@ -945,7 +945,7 @@ public sealed partial class State
                 if (named.Add(Py.L(i["id"])))
                     names.Add(new JsonObject { ["define"] = C(i["define"]), ["item_id"] = C(i["id"]), ["name"] = C(i["name"]), ["variationName"] = C(i["variationname"]) });
         }
-        Store = new Store(dbPath, this, upkeep);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
+        Store = new Store(dbPath, this, upkeep, migrate);  // the aggregates of its connections, and the fill of the schema step, judge the campaign's harvests by this state's ammunition rule (EventCountsTable)
         if (upkeep)
             Store.PurgeExpired();
         var local = connect["account"] as JsonObject ?? new JsonObject();

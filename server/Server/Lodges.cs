@@ -261,110 +261,175 @@ public sealed partial class State
         return lines;
     }
 
-    /// <summary>The lodge ids of the account that come from an original player: the lodges of the zips kept under restores/&lt;account&gt;, and of the archived profile of the account's own id and of every user id it restored or claimed.
-    /// A lodge the account holds below <see cref="ServerLodgeBase"/> that is in none of them was granted by the server (<see cref="RenumberLodges"/>). A zip or profile that cannot be read throws: its lodges would read as granted.</summary>
+    /// <summary>A lodge id written as a plain whole number (`41`), else null (`41.0`, `03`, ` 4`, `-1`): the one rule by which the originals' ids and the stored ids are compared (#1337).</summary>
+    static long? ExactId(string? text) =>
+        long.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n.ToString(System.Globalization.CultureInfo.InvariantCulture) == text ? n : null;
+
+    /// <summary>The lodge ids of the account that come from an original player: the lodges of the kept zips and of the archived profiles of its restore history. Fail closed: it throws, so the account is left alone, when a source its history
+    /// names is gone (a `restore_audit` zip that is not under restores/&lt;account&gt;, an `archive:&lt;uid&gt;` entry or restored claim whose profile the archive lacks or only partly returns), when a source reads only in part (a
+    /// lodge file the reader missed, rejected or failed), or when an id is not a plain whole number. The account's own id and the user ids it restored are archive profiles too, used when the archive has them.
+    /// A lodge the account holds below <see cref="ServerLodgeBase"/> that is in none of them was granted by the server (<see cref="RenumberLodges"/>).</summary>
     internal static HashSet<long> OriginalLodgeIds(Store store, Archive archive, string dataDir, long account)
     {
         var ids = new HashSet<long>();
-        void Add(IEnumerable<RawRow> rows) { foreach (var r in rows) if (long.TryParse(r.Id, out var id)) ids.Add(id); }
-        if (archive.Enabled)
+        void Add(Report report, IEnumerable<RawRow> lodges, string source)
         {
-            using var con = store.Open();
-            var uids = con.Rows("SELECT user_id FROM restored_ids WHERE account_id = ? UNION SELECT archived_uid FROM claims WHERE account_id = ? AND state = 'restored'", account, account).Select(r => (long)r[0]).Append(account).Distinct();
-            foreach (var uid in uids)
-                if (archive.Replies(uid) is { Count: > 0 } replies)
-                    Add(Importer.FromReplies(uid.ToString(), "x", replies).Model.Lodges);
+            if (report.Missing.Concat(report.Failed).Concat(report.Rejected).Concat(report.Warnings)
+                    .FirstOrDefault(l => l.Contains("lodge", StringComparison.OrdinalIgnoreCase) && l != "lodges (not in the zip)") is { } damaged)  // a source with no lodge list is no damage: nothing came from it
+                throw new InvalidDataException($"{source} reads lodges only in part ({damaged})");
+            foreach (var r in lodges)
+                ids.Add(ExactId(r.Id) ?? throw new InvalidDataException($"{source}: lodge id '{r.Id}' is not a whole number"));
         }
-        var zips = Path.Combine(dataDir, "restores", account.ToString());
-        if (Directory.Exists(zips))
-            foreach (var zip in Directory.EnumerateFiles(zips, "*.zip").Where(z => !z.EndsWith(".pictures.zip", StringComparison.OrdinalIgnoreCase)))
-                Add(Importer.Read(zip).Model.Lodges);
+        using var con = store.Open(account);
+        var history = con.Rows("SELECT DISTINCT zip_sha256 FROM restore_audit WHERE account_id = $a").Select(r => (string)r[0]).ToList();
+        var expected = new HashSet<long>(con.Rows("SELECT archived_uid FROM claims WHERE account_id = ? AND state = 'restored'", account).Select(r => (long)r[0]));
+        foreach (var entry in history.Where(h => h.StartsWith("archive:", StringComparison.Ordinal)))
+            expected.Add(long.TryParse(entry["archive:".Length..], out var uid) ? uid : throw new InvalidDataException($"restore history entry '{entry}' names no user id"));
+        var restored = con.Rows("SELECT user_id FROM restored_ids WHERE account_id = ?", account).Select(r => (long)r[0]);
+        foreach (var uid in expected.Concat(restored).Append(account).Distinct())
+        {
+            var must = expected.Contains(uid);
+            IReadOnlyList<ArchivedReply> replies = archive.Enabled ? archive.Replies(uid) : [];
+            if (replies.Count == 0)
+            {
+                if (must) throw new InvalidDataException($"the archive has no replies of profile {uid}, which this account's restore history names");
+                continue;
+            }
+            if (archive.ReplyCount(uid) != replies.Count) throw new InvalidDataException($"the archive's replies of profile {uid} were read only in part");
+            var read = Importer.FromReplies(uid.ToString(), "x", replies);
+            Add(read.Report, read.Model.Lodges, $"archived profile {uid}");
+        }
+        var folder = Path.Combine(dataDir, "restores", account.ToString());
+        foreach (var sha in history.Where(h => !h.StartsWith("archive:", StringComparison.Ordinal)))
+            if (!File.Exists(Path.Combine(folder, sha + ".zip")))
+                throw new InvalidDataException($"the kept zip {sha[..Math.Min(8, sha.Length)]} of this account's restore history is missing");
+        if (Directory.Exists(folder))
+            foreach (var zip in Directory.EnumerateFiles(folder, "*.zip").Where(z => !z.EndsWith(".pictures.zip", StringComparison.OrdinalIgnoreCase)).Order())
+            {
+                var read = Importer.Read(zip);
+                Add(read.Report, read.Model.Lodges, $"kept zip {Path.GetFileName(zip)[..Math.Min(8, Path.GetFileName(zip).Length)]}");
+            }
         return ids;
     }
 
+    /// <summary>The admin command's JSON lines keep a quote as it is: the reasons read as text.</summary>
+    static readonly JsonSerializerOptions LineJson = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>One stored lodge row as it was judged: the row number, the source, the id column and the node text.</summary>
+    readonly record struct LodgeRow(long N, string Source, string Id, string Node);
+
+    static List<LodgeRow> LodgeRows(Db con) =>
+        [.. con.Rows("SELECT n, source, id, node FROM lodges WHERE account_id = $a AND source IN (?, ?) ORDER BY n", LodgeList, LodgeOne).Select(r => new LodgeRow((long)r[0], (string)r[1], (string)r[2], (string)r[3]))];
+
     /// <summary>`admin renumber-lodge` (#1337): the lodges the server granted that sit below <see cref="ServerLodgeBase"/> (an id the account holds that <paramref name="originals"/> does not name: before the global counter a grant took the account's highest id + 1,
-    /// in the range of the original players' lodges) move to the next ids of the global counter, for every account (or `only`), ascending by account then id. One JSON line per lodge {account, lodge, newId, rows, trophies, contents}, then a total line.
-    /// Both rows of a lodge, the `lodge_id` of the account's stored trophy rows and the key of its saved <see cref="LodgeContentsExtra"/> change; the lodge's name, slots, lock and style move with the row. Without `apply` the lodges are only listed, with the ids
-    /// `apply` would give them (the same, while nobody grants a lodge meanwhile), and no write lock is taken; `apply` changes each lodge in its own short transaction that reads it again. A second run lists nothing. An account whose originals cannot be read is
-    /// left as it was. Run it with nobody in a lodge: a running game saves a lodge to the id it loaded.</summary>
-    public List<string> RenumberLodges(bool apply, Func<long, HashSet<long>> originals, long? only = null)
+    /// in the range of the original players' lodges) move to the next ids of the global counter, for every account (or `only`), ascending by account then id. One JSON line per lodge {account, lodge, newId, rows, trophies, contents}, written after the
+    /// lodge's transaction committed, then a total line {total, skipped, applied}. Both rows of a lodge, the `lodge_id` of the account's stored trophy rows (as the same whole number, as number or text) and its key, and the `id` inside it, in the saved
+    /// <see cref="LodgeContentsExtra"/> change; the lodge's name, slots, lock and style move with the row. Without `apply` the lodges are only listed, with the ids `apply` would give them (the same, while nobody grants a lodge meanwhile), and
+    /// no write lock is taken; `apply` changes each lodge in its own short transaction that first checks that its rows, and the account's restore history, are what was judged (a restore or claim in between makes it skip the lodge: nothing is
+    /// written). Fail closed: an account whose originals cannot be read completely, or whose lodge ids are not plain whole numbers, gets a {account, skipped} line and no change; a lodge that fails its own transaction a {account, lodge, skipped}
+    /// line (the lodges moved before it stay moved: they have their lines). `skipped` counts the lines of both kinds: a run with skips is not complete. A second run lists nothing. Run it with nobody in a lodge and no restore or claim running.</summary>
+    public List<string> RenumberLodges(bool apply, Func<long, HashSet<long>> originals, out int skipped, long? only = null)
     {
-        var (lines, total, next) = (new List<string>(), 0, 0L);
+        var (lines, total, skips, next) = (new List<string>(), 0, 0, 0L);
+        string Skip(long account, long? lodge, string why)
+        {
+            skips++;
+            var line = new JsonObject { ["account"] = account };
+            if (lodge is { } l) line["lodge"] = l;
+            line["skipped"] = why;
+            return line.ToJsonString(LineJson);
+        }
+        (long, long) History(Db con) => (con.Rows("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM restore_audit WHERE account_id = $a") is [var r] ? ((long)r[0], (long)r[1]) : (0, 0));
         foreach (var account in only is { } one ? [one] : Store.AccountIds().Order().ToList())
         {
+            List<(long Id, List<LodgeRow> Rows)> granted;
+            (long, long) history;
             try
             {
-                List<long> granted;
-                using (var con = Con(account))
-                {
-                    con.BeginRead();
-                    var low = con.Rows("SELECT DISTINCT CAST(id AS INTEGER) FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) BETWEEN 1 AND ? ORDER BY 1", LodgeList, LodgeOne, ServerLodgeBase - 1).Select(r => (long)r[0]).ToList();
-                    granted = low.Count == 0 ? [] : [.. low.Except(originals(account))];
-                    if (!apply)
-                        foreach (var id in granted)
-                        {
-                            next = next == 0 ? NextLodgeId(con) : next + 1;
-                            lines.Add(RenumberLine(account, id, next, MoveLodge(con, id, next, write: false)));
-                            total++;
-                        }
-                    con.Commit();
-                }
-                if (!apply) continue;
-                foreach (var id in granted)
-                {
-                    using var con = Con(account);
-                    con.Begin();
-                    var to = NextLodgeId(con);
-                    if (MoveLodge(con, id, to, write: true) is { Rows: > 0 } moved)
+                using var con = Con(account);
+                con.BeginRead();
+                var rows = LodgeRows(con);
+                history = History(con);
+                var held = rows.Select(r => (Row: r, Id: ExactId(r.Id) ?? throw new InvalidDataException($"lodge id '{r.Id}' is not a plain whole number"))).ToList();
+                var low = held.Select(h => h.Id).Where(id => id is >= 1 and < ServerLodgeBase).Distinct().Order().ToList();
+                if (low.Count == 0) continue;
+                var original = originals(account);
+                granted = [.. low.Where(id => !original.Contains(id)).Select(id => (id, held.Where(h => h.Id == id).Select(h => h.Row).ToList()))];
+                if (!apply)
+                    foreach (var (id, judged) in granted)
                     {
-                        lines.Add(RenumberLine(account, id, to, moved));
+                        next = next == 0 ? NextLodgeId(con) : next + 1;
+                        lines.Add(RenumberLine(account, id, next, MoveLodge(con, id, next, write: false, judged)!.Value));
                         total++;
                     }
-                    con.Commit();
-                }
+                con.Commit();
             }
             catch (Exception e)  // restored rows and zips are player uploads: whatever shape throws, only that account is skipped
             {
-                lines.Add(new JsonObject { ["account"] = account, ["error"] = $"left as it was ({e.Message})" }.ToJsonString());
+                lines.Add(Skip(account, null, e.Message));
+                continue;
             }
+            if (!apply) continue;
+            foreach (var (id, judged) in granted)
+                try
+                {
+                    using var con = Con(account);
+                    con.Begin();
+                    if (History(con) != history) { lines.Add(Skip(account, id, "the account was restored or claimed since it was judged")); continue; }
+                    var to = NextLodgeId(con);
+                    if (MoveLodge(con, id, to, write: true, judged) is not { } moved) { lines.Add(Skip(account, id, "its rows changed since it was judged")); continue; }
+                    con.Commit();
+                    lines.Add(RenumberLine(account, id, to, moved));
+                    total++;
+                }
+                catch (Exception e)  // the lodge's transaction is dropped: it is as it was
+                {
+                    lines.Add(Skip(account, id, e.Message));
+                }
         }
-        lines.Add(new JsonObject { ["total"] = total, ["applied"] = apply }.ToJsonString());
+        lines.Add(new JsonObject { ["total"] = total, ["skipped"] = skips, ["applied"] = apply }.ToJsonString(LineJson));
+        skipped = skips;
         return lines;
     }
 
     static string RenumberLine(long account, long from, long to, (int Rows, int Trophies, bool Contents) moved) =>
-        new JsonObject { ["account"] = account, ["lodge"] = from, ["newId"] = to, ["rows"] = moved.Rows, ["trophies"] = moved.Trophies, ["contents"] = moved.Contents }.ToJsonString();
+        new JsonObject { ["account"] = account, ["lodge"] = from, ["newId"] = to, ["rows"] = moved.Rows, ["trophies"] = moved.Trophies, ["contents"] = moved.Contents }.ToJsonString(LineJson);
 
-    /// <summary>Lodge `from` of the account under the id `to`: its lodge rows, the stored trophy rows that name it and its key in the saved lodge contents; with `write` false only the counts of what would change.</summary>
-    static (int Rows, int Trophies, bool Contents) MoveLodge(Db con, long from, long to, bool write)
+    /// <summary>Lodge `from` of the account under the id `to`: the rows judged, the stored trophy rows whose `lodge_id` is that whole number (a number or its text, not `3.0` or another text) and its key (and the `id` inside) in the saved lodge
+    /// contents; null, with nothing written, when the account's rows of that id are no longer the ones judged. With `write` false only the counts of what would change. A saved payload already under the new key is never overwritten (it throws).</summary>
+    static (int Rows, int Trophies, bool Contents)? MoveLodge(Db con, long from, long to, bool write, List<LodgeRow> judged)
     {
-        var rows = con.Rows("SELECT n, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) = ?", LodgeList, LodgeOne, from);
-        var trophies = con.Rows("SELECT n, node FROM trophies WHERE account_id = $a AND CAST(json_extract(node, '$.lodge_id') AS INTEGER) = ?", from);
+        if (!LodgeRows(con).Where(r => ExactId(r.Id) == from).SequenceEqual(judged)) return null;
+        var trophies = con.Rows("SELECT n, node FROM trophies WHERE account_id = $a AND ((json_type(node, '$.lodge_id') = 'integer' AND json_extract(node, '$.lodge_id') = ?) OR (json_type(node, '$.lodge_id') = 'text' AND json_extract(node, '$.lodge_id') = ?))",
+                                from, from.ToString());
         var saved = con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path = ?", LodgeContentsExtra) is string body ? JsonNode.Parse(body) as JsonObject : null;
-        var keys = saved?.Where(kv => long.TryParse(kv.Key, out var k) && k == from).Select(kv => kv.Key).ToList() ?? [];
+        var (key, toKey) = (from.ToString(), to.ToString());
+        var contents = saved?.ContainsKey(key) == true;
+        if (contents && saved!.ContainsKey(toKey)) throw new InvalidOperationException($"the saved lodge contents already hold a lodge {to}");
         if (write)
         {
-            foreach (var r in rows)
+            foreach (var r in judged)
             {
-                var node = JsonNode.Parse((string)r[1]);
-                if (node is JsonObject o) o["id"] = to;
-                con.Exec("UPDATE lodges SET id = ?, node = ? WHERE account_id = $a AND n = ?", to.ToString(), Py.Dumps(node), r[0]);
+                var node = JsonNode.Parse(r.Node) as JsonObject ?? throw new InvalidDataException("a lodge row is not an object");
+                node["id"] = to;
+                con.Exec("UPDATE lodges SET id = ?, node = ? WHERE account_id = $a AND n = ?", toKey, Py.Dumps(node), r.N);
             }
             foreach (var r in trophies)
             {
-                var node = (JsonObject)JsonNode.Parse((string)r[1])!;
+                var node = JsonNode.Parse((string)r[1]) as JsonObject ?? throw new InvalidDataException("a trophy row is not an object");
                 node["lodge_id"] = to;
                 con.Exec("UPDATE trophies SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(node), r[0]);
             }
-            foreach (var key in keys)
+            if (contents)
             {
-                var contents = saved![key];
+                var payload = saved![key];
+                if (payload is JsonObject o && o.ContainsKey("id")) o["id"] = to;  // BackfillLodgeContents copies the payload whole into a missing lodge row
                 saved.Remove(key);
-                saved[to.ToString()] = contents;
+                saved[toKey] = payload;
+                PlayerRows.SetExtra(con, LodgeContentsExtra, saved);
             }
-            if (keys.Count > 0) PlayerRows.SetExtra(con, LodgeContentsExtra, saved);
         }
-        return (rows.Count, trophies.Count, keys.Count > 0);
+        return (judged.Count, trophies.Count, contents);
     }
 
     /// <summary>A reply of `/gameengine/trophylodge/<key>`; null for a key the facts file lacks.</summary>

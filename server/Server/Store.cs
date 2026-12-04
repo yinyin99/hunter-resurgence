@@ -444,12 +444,13 @@ public sealed class Store
     readonly string path;
 
     /// <summary><paramref name="campaign"/>: the counter of the campaign's harvests every connection carries (<see cref="EventCountsTable"/> needs the ammunition rule of the <see cref="State"/>); a store opened without one (an admin tool) leaves `event_counts` as it is.</summary>
-    public Store(string path, ICampaignCount? campaign = null, bool upkeep = true)
+    public Store(string path, ICampaignCount? campaign = null, bool upkeep = true, bool migrate = true)
     {
         this.path = path;
         Campaign = campaign;
         connectionString = new SqliteConnectionStringBuilder { DataSource = path, Pooling = true }.ToString();
-        Migrate();
+        if (migrate) Migrate();
+        else RequireCurrent();
         if (upkeep)
             Upkeep();
     }
@@ -546,6 +547,15 @@ public sealed class Store
         using var con = Open();
         con.Script($"VACUUM INTO '{target.Replace("'", "''")}'");
         return target;
+    }
+
+    /// <summary>`migrate` false (a dry run of an admin command, #1337): the database must exist and be this server's schema; nothing is created or migrated, and the schema step's write lock is not taken.</summary>
+    void RequireCurrent()
+    {
+        if (!File.Exists(path)) throw new InvalidOperationException($"no database at {path}");
+        using var con = Open();
+        var version = (long)con.Scalar("PRAGMA user_version")!;
+        if (version != Version) throw new InvalidOperationException($"the database is at schema {version}, this server's is {Version}: start the server once to migrate it");
     }
 
     void Migrate()
