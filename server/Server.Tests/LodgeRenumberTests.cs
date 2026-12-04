@@ -95,6 +95,16 @@ public class LodgeRenumberTests : StateTestBase
         Assert.All(ids, id => Assert.True(id >= 10_000_000));
     }
 
+    [Fact]
+    public void TestAGrantPastWhatTheGameReadsFailsAndWritesNothing()
+    {
+        var a = Account();
+        Lodge(Account(), int.MaxValue - 1L);  // the highest id the game reads, held somewhere
+        Owns(a);
+        state.BackfillLodges(a);  // the next id would be int.MaxValue: the account's transaction is dropped
+        Assert.Empty(Ids(a));
+    }
+
     /// <summary>Two accounts with a lodge 3 granted the old way, one with an original 41 beside it and a lodge already at the new range; trophies and saved contents that name them.</summary>
     (long X, long Y) Old()
     {
@@ -248,8 +258,9 @@ public class LodgeRenumberTests : StateTestBase
 
     // ---- the selector: what the account's restore history proves
 
-    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path. `detail`: the zip also holds the single reply of lodge 61.</summary>
-    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""", bool detail = false)
+    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path. `detail`: the zip also holds the single reply of lodge 61.
+    /// `outcome`: the approve's kind (anything but "restored" returns no zip).</summary>
+    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""", bool detail = false, string outcome = "restored")
     {
         var uploads = new Uploads(state, tmp) { MinFreeBytes = 0 };
         var player = state.Store.NextServerId();
@@ -262,9 +273,20 @@ public class LodgeRenumberTests : StateTestBase
         Assert.Equal("review", uploads.Finish(player, id).GetAwaiter().GetResult().Kind);
         long row;
         using (var con = state.Store.Open(player)) row = (long)con.Scalar("SELECT MAX(id) FROM uploads WHERE account_id = $a")!;
-        Assert.Equal("restored", uploads.Approve(row).Kind);
+        Assert.Equal(outcome, uploads.Approve(row).Kind);
+        if (outcome != "restored") return default;
         var kept = Directory.GetFiles(Path.Combine(tmp, "restores", "1002"), "*.zip").Single(z => !z.EndsWith(".pictures.zip"));
         return (Path.GetFileName(kept), kept);
+    }
+
+    [Fact]
+    public void TestARestoreOfALodgeIdInTheServersRangeIsRefusedAndWritesNothing()
+    {
+        Restore("""[{"id": "0010000000", "name": "forged", "lodge_type_id": 780}]""", outcome: "refused");  // the counter reads a stored id's leading whole number: 10,000,000
+        Assert.False(state.Store.AccountExists(1002));  // the account did not take the zip's user id
+        Assert.False(Directory.Exists(Path.Combine(tmp, "restores", "1002")));  // nor was the zip kept for it
+        Assert.All(new[] { "10000000", " +2147483646x", "99999999999999999999" }, id => Assert.True(State.InServerLodgeRange(id)));
+        Assert.All(new[] { "9999999", "46620", "abc", "-10000000", "1e8" }, id => Assert.False(State.InServerLodgeRange(id)));
     }
 
     Archive NoArchive => new(Path.Combine(tmp, "none.db"));

@@ -133,11 +133,14 @@ public static class Restorer
     /// (the local rule; a community server keeps the zip as the way back instead). zipPath null: the model came from the operator's archive and no zip is kept.
     /// fill: not null = replace nothing: no row, picture file or name of the account is replaced, only the tables and keys the account has no row for are filled (an archive claim over a restore of the account's own backup);
     /// it receives the paths of the saved replies (extras) that were added. checkFill: inside the transaction, throw <see cref="FillChangedException"/> when the account's own backup is restored differently from what `fill` assumed.
-    /// merge: the account already has this profile from an archive claim (`exists`, finalId == current): only what it lacks is added (<see cref="Merge"/>), nothing it has is replaced; separate from fill (an own-backup restore).</summary>
+    /// merge: the account already has this profile from an archive claim (`exists`, finalId == current): only what it lacks is added (<see cref="Merge"/>), nothing it has is replaced; separate from fill (an own-backup restore).
+    /// A model with a lodge id in the range the server grants from (<see cref="State.InServerLodgeRange"/>: no original has one) is refused before anything is written: the lodge counter is global (#1337).</summary>
     internal static Result Apply(State state, string? zipPath, string sha, Restored read, long current, long finalId, string handle, bool exists,
                                  bool backupDatabase, string dataDir, Action<Db>? within, string? linksZip = null, PictureLinks? pictureLinks = null, HashSet<string>? fill = null, bool checkFill = false, bool merge = false)
     {
         var model = read.Model;
+        if (model.Lodges.FirstOrDefault(l => State.InServerLodgeRange(l.Id)) is { } lodge)
+            throw new RestoreException($"lodge id '{lodge.Id}' is in the range of the lodges this server makes");
         var store = state.Store;
         var kept = Path.Combine(dataDir, "restores", finalId.ToString(), sha + ".zip");
         var copied = zipPath is not null && !File.Exists(kept);
