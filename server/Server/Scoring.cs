@@ -522,13 +522,13 @@ public static class Scoring
     }
 
     /// <summary>The worked sheet as data, for the website: <c>kind</c> "score" (a B&amp;C deer or elk sheet: <c>facts</c>, <c>rows</c> as right, left and difference, <c>abnormal</c> pairs, an elk's <c>crown</c> pairs, <c>sums</c>),
-    /// "moose" (<c>abnormal</c> is one pair, the number of abnormal points of each antler), "horn" (a bison, water buffalo or banteng sheet: <c>facts</c> the spreads that are not added, <c>rows</c> as right, left and difference with a <c>location</c>),
-    /// "sheep" (the same without locations, the horn's length without a difference and a Total row), "reindeer" (the same on antlers: three spreads, two rows of point counts, a spread credit among <c>sums</c>),
+    /// "sheep" (the bison's table without locations, the horn's length without a difference and a Total row), "reindeer" (the same on antlers: three spreads, two rows of point counts, a spread credit among <c>sums</c>),
     /// "skull" (a bear or cat: <c>rows</c> the length and width in <c>c</c>, the total in <c>sums</c>), "weight" (one row, the weight in pounds in <c>c</c>), "tusks" (a feral hog or wild boar: rows of weight, left and right tusk in columns <c>a</c>, <c>b</c>, <c>c</c>, a Totals row, <c>sums</c> times each column's factor),
-    /// "cic" (the CIC horn sheet of the ibex and the feral goat: <c>rows</c> with a measurement <c>a</c>, a pair's total <c>b</c> and the points <c>c</c>, a row with none of them a heading); every kind but "score" comes as
-    /// an empty "antler" sheet with the real one in <c>worked</c> (<c>kind</c>, <c>facts</c>, <c>rows</c>, <c>abnormal</c>, <c>sums</c>), which an older launcher does not read and so draws no worked sheet, as before,
-    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them (the CIC sheet's centimetres).
-    /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines or CIC sheet has its number as <c>no</c> ("1.2"). <paramref name="weightGrams"/> is the kill's weight, which the weight and tusks sheets print.</summary>
+    /// "cic" (the CIC horn sheet of the ibex and the feral goat: <c>rows</c> with a measurement <c>a</c> in centimetres, a pair's total <c>b</c> and the points <c>c</c>, a row with none of them a heading; its rows have their number as <c>no</c>),
+    /// "moose" (<c>abnormal</c> is one pair, the number of abnormal points of each antler), "horn" (a bison, water buffalo or banteng sheet: <c>facts</c> the spreads that are not added, <c>rows</c> as right, left and difference with a <c>location</c>); the sheets of the elk, the non-typical racks, the moose, the bison and every kind above come as
+    /// an empty "antler" sheet with the real one in <c>worked</c> (<c>kind</c>, <c>facts</c>, <c>rows</c>, <c>abnormal</c>, <c>sums</c> and an elk's <c>crown</c>), which an older launcher does not read and so draws no worked sheet, as before,
+    /// "antler" (a tines sheet: <c>rows</c> as left, right and points) or "antler" without rows (a species whose sheet is no table here). Numbers are inches, as the HTML sheet prints them.
+    /// Each label has its English <c>label</c> and a <c>key</c> (the original's locale key, or one of ours; <c>key:arg</c> for a label with a number in it) the website translates; a row of a tines sheet has its number as <c>no</c> ("1.2").</summary>
     public static JsonObject SheetData(int species, JsonNode? features, JsonNode? weightGrams = null)
     {
         static JsonObject Row(string label, string? key, double? a, double? b, double? c, string? no = null, double? location = null) =>
@@ -714,8 +714,9 @@ public static class Scoring
             rows.Add(Row(labels[^1], keys[^1], null, null, Inch(span), nums[^1]));
             data["rows"] = rows;
         }
-        // a sheet an older launcher cannot draw goes out as an empty "antler" sheet, which it draws as before (nothing), and the real one in `worked`
-        if ((string)data["kind"]! is not ("score" or "antler"))
+        // a sheet an older launcher did not have (it drew the species' guide picture and no rows) goes out as an empty "antler" sheet, which it draws as before, and the real one in `worked`;
+        // only the typical whitetail, mule, blacktail and Sitka deer were worked sheets before
+        if ((string)data["kind"]! is not ("score" or "antler") || (string)data["kind"]! == "score" && species is 3 or 38 or 100 or 101 or 106)
             data = new JsonObject { ["kind"] = "antler", ["facts"] = new JsonArray(), ["rows"] = new JsonArray(), ["abnormal"] = new JsonArray(), ["sums"] = new JsonArray(), ["worked"] = data };
         return data;
     }

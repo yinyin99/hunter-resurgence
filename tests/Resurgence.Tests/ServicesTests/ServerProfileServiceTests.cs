@@ -199,8 +199,9 @@ public class ServerProfileServiceTests
     public async Task AnElksCrownPointsAndAHornsLocationAreRead()
     {
         var sheet = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
-            {"kind":"score","species":"Roosevelt Elk","facts":[],"rows":[{"label":"D-2. Circumference at First Quarter","key":"score_bison_horn_circumference_two","a":1.0,"b":2.0,"c":1.0,"location":9.0059}],
-             "abnormal":[{"right":1.5,"left":0.0}],"crown":[{"right":7.874,"left":8.2677}],"sums":[],"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None",
+            {"kind":"antler","species":"Roosevelt Elk","facts":[],"rows":[],"abnormal":[],"sums":[],
+             "worked":{"kind":"score","facts":[],"rows":[{"label":"D-2. Circumference at First Quarter","key":"score_bison_horn_circumference_two","a":1.0,"b":2.0,"c":1.0,"location":9.0059}],
+                       "abnormal":[{"right":1.5,"left":0.0}],"sums":[],"crown":[{"right":7.874,"left":8.2677}]},"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None",
              "weightKg":130.0,"type":"Common (M)","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0}
             """))).SheetAsync("fox", "score", 5);
         Assert.Equal([(7.874, 8.2677)], sheet!.Crown);

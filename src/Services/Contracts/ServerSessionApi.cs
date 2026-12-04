@@ -200,7 +200,7 @@ public sealed record ServerSheet(string Kind, string Species, SheetFact[] Facts,
     string State, string BodyPart, string Stance, string Platform, double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, long When, long ExpeditionId, double Score, double HarvestValue, string? Gender = null, int? Reserve = null, SheetHit[]? Hits = null, string? Photo = null,
     SheetShot[]? ShotRows = null, SheetSponsor[]? Sponsors = null, bool? Ethical = null, bool? HasScore = null, double? IntegrityExact = null, string? Texture = null, ServerAbnormal[]? Crown = null, ServerWorked? Worked = null);
 
-/// <summary>The worked sheet of a kind an older launcher cannot draw (the moose, the bison): <see cref="ServerSheet.Worked"/> holds it, and the sheet's own <c>kind</c> stays "antler" with no rows, which that launcher draws as before.</summary>
-public sealed record ServerWorked(string Kind, SheetFact[] Facts, SheetRow[] Rows, ServerAbnormal[] Abnormal, SheetFact[] Sums);
+/// <summary>The worked sheet of a species whose sheet an older launcher did not have (the elk, the non-typical racks, the moose, the bison): <see cref="ServerSheet.Worked"/> holds it, and the sheet's own <c>kind</c> stays "antler" with no rows, which that launcher draws as before.</summary>
+public sealed record ServerWorked(string Kind, SheetFact[] Facts, SheetRow[] Rows, ServerAbnormal[] Abnormal, SheetFact[] Sums, ServerAbnormal[]? Crown = null);
 
 public sealed record ServerAbnormal(double Right, double Left);

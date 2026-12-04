@@ -12,6 +12,9 @@ public class SheetVectorTests
 
     public static TheoryData<string> Names() => [.. Cases.Select(c => (string)c!["name"]!)];
 
+    /// <summary>The sheet a launcher that knows it draws: the `worked` member, or the sheet itself.</summary>
+    static JsonObject Worked(JsonObject data) => data["worked"] as JsonObject ?? data;
+
     static double D(JsonNode? n) => (double)n!;
     static void Same(double expected, JsonNode? actual, string what) => Assert.True(Math.Abs(expected - D(actual)) < 0.00005, $"{what}: expected {expected}, got {D(actual)}");
     // a cell the original leaves empty is empty here too
@@ -30,8 +33,7 @@ public class SheetVectorTests
         var c = Cases.Cast<JsonObject>().Single(x => (string)x["name"]! == name);
         var (species, features, o) = ((int)c["species"]!, c["features"]!, c["original"]!.AsObject());
         var weight = c["weight"];  // the kill's weight in grams, for the sheets that print it
-        var data = Scoring.SheetData(species, features, weight);
-        var sheet = data["worked"] as JsonObject ?? data;  // every kind but the typical sheet is in `worked`
+        var sheet = Worked(Scoring.SheetData(species, features, weight));
         var rows = sheet["rows"]!.AsArray();
         var sums = sheet["sums"]!.AsArray();
         var score = D(Scoring.Score(species, features, weight, null).Score);
@@ -230,15 +232,27 @@ public class SheetVectorTests
         }
     }
 
-    // an older launcher draws every sheet of kind "antler" with rows and a sheet of kind "score" as a deer's: a moose and a bison sheet must give it nothing to draw wrongly
+    // an older launcher draws a sheet of kind "antler" with its rows, the species' guide picture and nothing else, and a sheet of kind "score" as a typical deer's with the diagram picture, which
+    // only four deer have: every other sheet must give it nothing to draw wrongly and no other picture
     [Theory]
     [InlineData(8, "moose")]
     [InlineData(24, "horn")]
     [InlineData(42, "horn")]
-    public void AMooseOrBisonSheetComesAsNoSheetToAnOlderLauncher(int species, string kind)
+    [InlineData(3, "score")]
+    [InlineData(38, "score")]
+    [InlineData(100, "score")]
+    [InlineData(101, "score")]
+    [InlineData(106, "score")]
+    [InlineData(9, "skull")]
+    [InlineData(4, "weight")]
+    [InlineData(5, "tusks")]
+    [InlineData(39, "sheep")]
+    [InlineData(19, "cic")]
+    [InlineData(18, "reindeer")]
+    public void ASheetAnOlderLauncherDidNotHaveComesAsNoSheetToIt(int species, string kind)
     {
         var c = Cases.Cast<JsonObject>().First(x => (int)x["species"]! == species);
-        var data = Scoring.SheetData(species, c["features"]);
+        var data = Scoring.SheetData(species, c["features"], c["weight"]);
         Assert.Equal("antler", (string)data["kind"]!);
         Assert.Empty(data["rows"]!.AsArray());
         Assert.Empty(data["facts"]!.AsArray());
@@ -248,12 +262,26 @@ public class SheetVectorTests
         Assert.NotEmpty(data["worked"]!["rows"]!.AsArray());
     }
 
+    // the typical deer are what an older launcher knows: their sheet stays kind "score" at the top
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(6)]
+    public void ATypicalDeerSheetStaysAsAnOlderLauncherReadsIt(int species)
+    {
+        var c = Cases.Cast<JsonObject>().First(x => (int)x["species"]! == species);
+        var data = Scoring.SheetData(species, c["features"]);
+        Assert.Equal("score", (string)data["kind"]!);
+        Assert.Null(data["worked"]);
+        Assert.NotEmpty(data["rows"]!.AsArray());
+    }
+
     // E is rounded like every value of the sheet (5.3149999999999995 would be on the wire)
     [Fact]
     public void EIsRounded()
     {
         var side = O("""{"f": 400, "h": [85, 80, 75, 70], "g": [[100, 0], [120, 1], [110, 2]], "e": [45, 33, 21, 13, 7]}""");
-        var sheet = Scoring.SheetData(106, new JsonObject { ["c"] = 600, ["b"] = 550, ["d"] = 450, ["right"] = side, ["left"] = side.DeepClone() });
+        var sheet = Worked(Scoring.SheetData(106, new JsonObject { ["c"] = 600, ["b"] = 550, ["d"] = 450, ["right"] = side, ["left"] = side.DeepClone() }));
         var e = (double)Item(sheet["sums"]!.AsArray(), "score_deer_add_abnormal")["value"]!;
         Assert.Equal(Math.Round(e, 4), e);
     }
@@ -263,7 +291,7 @@ public class SheetVectorTests
     public void AbnormalPointsBeyondTheOriginalsRowsAreKept()
     {
         JsonObject Side(int abnormal) => (JsonObject)JsonNode.Parse($$"""{"f": 900, "h": [150, 150, 140, 130], "g": [[300, 1], [300, 2]], "e": [{{string.Join(", ", Enumerable.Repeat(100, abnormal))}}]}""")!;
-        var elk = Scoring.SheetData(3, new JsonObject { ["c"] = 1000, ["b"] = 900, ["d"] = 800, ["right"] = Side(3), ["left"] = Side(0) });
+        var elk = Worked(Scoring.SheetData(3, new JsonObject { ["c"] = 1000, ["b"] = 900, ["d"] = 800, ["right"] = Side(3), ["left"] = Side(0) }));
         Assert.Equal(3, elk["abnormal"]!.AsArray().Count);
         Assert.Equal(2, elk["crown"]!.AsArray().Count);
         Assert.Equal(11.811, (double)Item(elk["rows"]!.AsArray(), "score_deer_e")["c"]!, 4);  // 3 x 3.937 in
