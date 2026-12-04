@@ -734,20 +734,24 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
             var gallery = await Send(community, "POST", "api.test", Replay.GALLERY_LIST, tokenB, $"user_id={id}");
             var profile = await Send(community, "GET", "apiv2.test", $"/game/user/{id}/profile", tokenB);
             var ranks = await Send(community, "GET", "apiv2.test", $"/game/user/{id}/ranks", tokenB);
-            var lodges = await Send(community, "GET", "apiv2.test", $"/game/user/{id}/lodges", tokenB);
-            var shown = new[] { stats, skills, hunts, hunt, achievements, trophies, gallery, lodges }.Select(r => r.Source == "state").Append(profile.Status == 200).Append(ranks.Status == 200).Distinct().ToList();
+            var shown = new[] { stats, skills, hunts, hunt, achievements, trophies, gallery }.Select(r => r.Source == "state").Append(profile.Status == 200).Append(ranks.Status == 200).Distinct().ToList();
             return Assert.Single(shown);  // all answer, or none
         }
+        async Task<bool> Lodges(long id) => (await Send(community, "GET", "apiv2.test", $"/game/user/{id}/lodges", tokenB)).Source == "state";  // friends and the players of one game only, not the board (#1340)
         Assert.True(await Answers(Near));
+        Assert.False(await Lodges(Near));  // on the board, no friend
         Assert.False(await Answers(Far));
+        Assert.False(await Lodges(Far));
         Assert.Equal("{}", Encoding.ASCII.GetString((await Send(community, "POST", "api.test", Replay.USER_CHALLENGES, tokenB, $"user_id={Far}")).Body));
         async Task<string> Ask(long id) => Encoding.ASCII.GetString((await Send(community, "POST", "api.test", Replay.FRIEND_ADD, tokenB, $"friend_user_id={id}")).Body);
         Assert.Equal("""{"errorCode": 400}""", await Ask(Far));  // asking would name him in the requests sent
         Eq("[]", (await Api(Replay.ME_FRIENDS, tokenB))["pending"]);
         state.Store.AddFriend(Far, 8);  // he asks 8
         Assert.False(await Answers(Far));  // a request is no friendship
+        Assert.False(await Lodges(Far));
         Assert.Equal("true", await Ask(Far));  // 8 accepts by id: a player of his requests
         Assert.True(await Answers(Far));  // a friend's
+        Assert.True(await Lodges(Far));
         Eq("""{"duration": 3600, "distance": 12.5, "data": {"collectables": {}, "weapon": {}, "animal": {"1": {"kills": 2}}, "daily_missions": {}}}""",
            JsonNode.Parse((await Send(community, "POST", "api.test", Replay.STATISTICS_TOTAL, tokenB, $"user_id={Far}")).Body));
     }

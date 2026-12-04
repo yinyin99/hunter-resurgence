@@ -36,6 +36,8 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         state.CreateAccount(OWNER, "owner");
         state.CreateAccount(VIEWER, "viewer");
         (owner, viewer) = (state.Store.CreateToken(OWNER), state.Store.CreateToken(VIEWER));
+        state.Store.AddFriend(OWNER, VIEWER);  // the other player the lodge reads below are made by: a friend (a board alone shows no lodge, #1340)
+        state.Store.AddFriend(VIEWER, OWNER);
         using (var con = state.Store.Open(OWNER))
         {
             con.Begin();
@@ -108,7 +110,7 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         // the player picks pose 4 for the trophy and turns it in the lodge, then walks out: the game's body as its log shows it (a skull has no pose)
         Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner,
             """{"name": "lodge 3", "style_id": 1, "animal_slots": [{"is_skull": false, "pose_id": 4, "rotation": 45.5, "slot_id": 0, "trophy_id": 21}, {"is_skull": true, "slot_id": 1, "trophy_id": 30, "base_texture": "skull_01"}]}""", Json));
-        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;  // read the next day, by anyone
+        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;  // read the next day, by a friend
         Eq("""[4, 45.5, "", false, 21]""", T(slots[0]!["pose_id"], slots[0]!["rotation"], slots[0]!["base_texture"], slots[0]!["is_skull"], slots[0]!["trophy_details"]!["id"]));
         Eq("""[null, "skull_01", true]""", T(slots[1]!["pose_id"], slots[1]!["base_texture"], slots[1]!["is_skull"]));
         // the editor opens again and saves what it loaded (the pose is in it), with one more trophy it places
@@ -199,12 +201,12 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestSavedSlotsAreReadByEveryPlayerWithTheirTrophies()
+    public async Task TestSavedSlotsAreReadByAFriendWithTheirTrophies()
     {
         Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner, Slots));
         foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
         {
-            var one = await Read(host, $"{prefix}/game/user/{OWNER}/lodges/3", viewer);  // another player reads it
+            var one = await Read(host, $"{prefix}/game/user/{OWNER}/lodges/3", viewer);  // a friend reads it
             Eq("""[3, "my cabin", 1]""", T(one["id"], one["name"], one["style_id"]));
             Eq("""
                 [{"slot_id": 0, "trophy_id": 21, "pose_id": 2, "rotation": 90, "base_texture": "", "is_skull": false,
@@ -312,6 +314,25 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         Assert.Equal("3101 lodge 1", string.Join(",", (await Read(V2, $"/game/user/{HOSTP}/lodges", stranger)).AsArray().Select(l => (string)l!["name"]!)));  // the locked one is left out
         Assert.Equal(404, (await Call("GET", V2, $"/game/user/{HOSTP}/lodges/2", stranger)).Status);
         Assert.Equal("3101 lodge 1,3101 lodge 2", string.Join(",", (await Read(V2, $"/game/user/{HOSTP}/lodges", host)).AsArray().Select(l => (string)l!["name"]!)));  // the owner keeps both
+    }
+
+    [Fact]
+    public async Task TestAPlayerABoardShowsGetsTheEmptyReplyOfAnUnknownIdOnBothRoutesUntilHeIsAFriend()  // #1340
+    {
+        Pair();
+        var stranger = state.Store.CreateToken(STRANGER);  // place 192 of the hunterscore board; the owner (8) is place 1: in the top 100 every board shows, so `CanSee` is true
+        Assert.True(state.CanSee(STRANGER, OWNER));
+        foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
+            foreach (var path in new[] { "lodges", "lodges/3" })
+            {
+                var unknown = await Call("GET", host, $"{prefix}/game/user/55/{path}", stranger);
+                Assert.Equal(unknown, await Call("GET", host, $"{prefix}/game/user/{OWNER}/{path}", stranger));  // not a new status or body: walking ids still finds nothing
+                Assert.Equal(200, (await Call("GET", host, $"{prefix}/game/user/{OWNER}/{path}", owner)).Status);  // while the owner reads his own
+            }
+        state.Store.AddFriend(OWNER, STRANGER);
+        state.Store.AddFriend(STRANGER, OWNER);
+        Eq("[3, 4]", new JsonArray((await Read(V2, $"/game/user/{OWNER}/lodges", stranger)).AsArray().Select(l => (JsonNode?)(long)l!["id"]!).ToArray()));
+        Assert.Equal(200, (await Call("GET", Web, $"/v1/game/user/{OWNER}/lodges/3", stranger)).Status);
     }
 
     [Fact]
