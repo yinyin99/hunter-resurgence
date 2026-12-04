@@ -16,7 +16,7 @@ public sealed class HuntStatsTests : UiContext
     [Fact]
     public void ACollectableAnAchievementAndAnAntlerSectionShowEmptyWithTheirOwnText()
     {
-        var text = Show(Hunt()).Markup;
+        var text = Show(Hunt() with { CollectableTypes = [] }).Markup;
         Assert.Contains("No collectables collected during this expedition.", text);
         Assert.Contains("No achievements taken during this expedition.", text);
         Assert.Contains("No antler collectables collected during this expedition.", text);
@@ -25,14 +25,17 @@ public sealed class HuntStatsTests : UiContext
     [Fact]
     public void ACollectableTypeIsARowWithItsTotalAndBestScoreWrittenByItsCategory()
     {
-        var hunt = Hunt() with { CollectableTypes = [new("Chanterelle", 2, 25.4, 14.2, "mushroom"), new("Gold Egg", 1, 3, 3, "easter_egg"), new("Fat Skull", 1, 20, 20, "skull"), new("Old Coin", 1, 1, 1, "artifact"), new("Shell", 4, 7.4, 3, "")] };
+        var hunt = Hunt() with { CollectableTypes = [new("Chanterelle", 2, 25.4, 14.2, "mushroom"), new("Gold Egg", 1, 3, 3, "easter_egg"), new("Fat Skull", 1, 20, 20, "skull"), new("Old Coin", 1, 1, 1, "artifact"), new("Shell", 4, 7.4, 3, ""), new("Empty Egg", 1, 0, 0, "easter_egg")] };
         var rows = Show(hunt).FindAll("table.tbl-c tbody tr").Select(r => r.QuerySelectorAll("td").Skip(1).Select(c => c.TextContent).ToArray()).ToArray();
-        Assert.Equal([["Chanterelle", "2", "25g / 0.90oz", "14g / 0.50oz"], ["Fat Skull", "1", "20 points (Rare)", "20"], ["Gold Egg", "1", "3 points", "--"], ["Old Coin", "1", "--", "1y"], ["Shell", "4", "7", "3"]], rows);
+        Assert.Equal([["Chanterelle", "2", "25g / 0.90oz", "14g / 0.50oz"], ["Empty Egg", "1", "0 points", "--"], ["Fat Skull", "1", "20 points (Rare)", "20"], ["Gold Egg", "1", "3 points", "--"], ["Old Coin", "1", "--", "1y"], ["Shell", "4", "7", "3"]], rows);
     }
 
     [Fact]
-    public void AHuntWithNoCollectableTypesSaysSo() =>
-        Assert.Contains("No collectables collected during this expedition.", Show(Hunt() with { CollectableTypes = null }).Markup);
+    public void AHuntWithNoCollectableRowsSaysSoAndOneFromAnOlderServerSaysNothing()
+    {
+        Assert.Contains("No collectables collected during this expedition.", Show(Hunt() with { CollectableTypes = [] }).Markup);
+        Assert.DoesNotContain("Collectables", Show(Hunt() with { CollectableTypes = null }).FindAll("h4").Select(h => h.TextContent));
+    }
 
     [Fact]
     public void AnAchievementIsARowWithItsIconTitleDescriptionDateAndValue()
@@ -91,11 +94,12 @@ public sealed class HuntStatsTests : UiContext
     [Fact]
     public void AKillOfTheUsualCoatNamesNoCoatAndAKillWithoutADefineHasNoPicture()
     {
-        var common = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer");
+        var common = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer", Gender: "male");
         var unknown = new Kill(6, "#999", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Sheet: false);
         var blocks = Show(Hunt(kills: [common, unknown])).FindAll("section.kill");
         Assert.Equal("Mule Deer (M)", blocks[0].QuerySelector("header .species")!.TextContent);
         Assert.Empty(blocks[1].QuerySelectorAll(".pic"));
+        Assert.Equal("#999", blocks[1].QuerySelector("header .species")!.TextContent);  // an older server sends no gender: no letter
     }
 
     [Fact]

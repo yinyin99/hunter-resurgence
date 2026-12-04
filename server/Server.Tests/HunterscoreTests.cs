@@ -350,8 +350,11 @@ public class HunterscoreTests : StateTestBase
             O("""{"event": 7, "individual": 82, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 77}"""),
             O("""{"event": 1, "individual": 82, "weapon_id": 5, "ammunition_id": 10}"""),
             O("""{"event": 3, "individual": 82, "extended_species": 1}""")));
+        using (var con = state.Store.Open(B))  // the letter of the score: the harvest page's score_type, "" when it has none
+            con.Exec("UPDATE harvests SET body = json_set(body, '$.score_type', 'T') WHERE account_id = $a AND kill_id = (SELECT MIN(kill_id) FROM kills WHERE account_id = $a)");
         var kills = state.PublicHunt(B, null)!["kills"]!.AsArray();
         Eq("""[["mule_deer", "male", "common"], ["mule_deer", "female", "albino"]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["define"], k["gender"], k["texture"])).ToArray()));
+        Eq("""["", "T"]""", new JsonArray(kills.Select(k => (JsonNode?)k!["scoreType"]!.DeepClone()).ToArray()));  // the older kill (the species 101 one, listed first) has the letter
     }
 
     [Fact]

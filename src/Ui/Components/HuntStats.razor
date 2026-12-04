@@ -10,9 +10,12 @@ else { <WeaponTable Weapons="Hunt.Weapons" /> }
 <h4>@L["Prof.Animals"]</h4>
 @if (Hunt.Animals.Count == 0) { <p>@L["Stat.NoAnimalsExp"]</p> }
 else { <SpeciesTable Rows="Hunt.Animals" /> }
-<h4>@L["Prof.Collectables"]</h4>
-@if (Hunt.CollectableTypes is not { Count: > 0 }) { <p>@L["Stat.NoCollectablesExp"]</p> }
-else { <CollectableTable Rows="Hunt.CollectableTypes" ByCategory="true" Icon="30" /> }
+@if (Hunt.CollectableTypes is { } types)  @* null: an older server, which sends no rows: say nothing rather than that there were none *@
+{
+    <h4>@L["Prof.Collectables"]</h4>
+    @if (types.Count == 0) { <p>@L["Stat.NoCollectablesExp"]</p> }
+    else { <CollectableTable Rows="types" ByCategory="true" Icon="30" /> }
+}
 <h4>@L["Prof.TabAchievements"]</h4>
 @if (Hunt.Achievements.Count == 0) { <p>@L["Stat.NoAchievementsExp"]</p> }
 else
@@ -59,7 +62,7 @@ else
     {
         <section class="kill">
             <header>
-                <span class="species">@L.Term(k.Species)@if (k.Texture != "common") { <text> (@L.Texture(k.Texture))</text> } (@(k.Gender == "male" ? "M" : "F"))</span>
+                <span class="species">@L.Term(k.Species)@if (k.Texture != "common") { <text> (@L.Texture(k.Texture))</text> }@if (k.Gender != "") { <text> (@(k.Gender == "male" ? "M" : "F"))</text> }</span>
                 @{ var score = (Fmt.Score(k.Score) + " " + k.ScoreType).TrimEnd(); }
                 <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@score</a> } else { @score }</span>
             </header>

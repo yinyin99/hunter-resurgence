@@ -154,7 +154,7 @@ public static class Fmt
         _ => CollectableTotal(category, v),
     };
 
-    static string Points(double v) => Math.Round(v) is var r && r > 1 ? r + " points" : r + " point";
+    static string Points(double v) => Math.Round(v) is var r && r == 1 ? "1 point" : r + " points";
 
     static string Rarity(string category, double v)
     {
