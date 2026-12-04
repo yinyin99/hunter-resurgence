@@ -426,14 +426,19 @@ public sealed class MultiplayerPagesTests : UiContext
         cut.Find(".start button.btn-primary").Click();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
         cut.Find(".start button.btn-primary").Click();
-        Assert.Equal(1, fake.Launches);
+        WaitForLaunches(fake, 1);
 
         fake.Pending.SetResult(Result.Fail("Launch.Failed"));
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
+        Assert.Equal(1, fake.Launches);  // the second click did not launch
         fake.Pending = null;
         cut.Find(".start button.btn-primary").Click();
-        cut.WaitForAssertion(() => Assert.Equal(2, fake.Launches));
+        WaitForLaunches(fake, 2);
     }
+
+    /// <summary>The launch or join starts on another thread (the join map checks the mod files first, <c>ModsFirst</c>, in a <c>Task.Run</c>) and nothing re-renders when the count rises, so <c>WaitForAssertion</c> would never look again: spin on the count.</summary>
+    static void WaitForLaunches(Fake fake, int count) =>
+        Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref fake.Launches) == count, TimeSpan.FromSeconds(5)), $"expected {count} launch(es), got {fake.Launches}");
 
     [Fact]
     public void TwoQuickClicksOnAMapMarkerSendOneJoin()
@@ -445,13 +450,14 @@ public sealed class MultiplayerPagesTests : UiContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
         cut.Find("button.marker").Click();
         cut.Find("button.marker").Click();
-        Assert.Equal(1, fake.Launches);
+        WaitForLaunches(fake, 1);
 
         fake.Pending.SetResult(Result.Fail("Join.Full"));
         cut.WaitForAssertion(() => Assert.Equal("This game is full. Please try another game.", AlertText));
+        Assert.Equal(1, fake.Launches);  // the second click did not join
         fake.Pending = null;
         cut.Find("button.marker").Click();
-        cut.WaitForAssertion(() => Assert.Equal(2, fake.Launches));
+        WaitForLaunches(fake, 2);
     }
 
     /// <summary>The launcher's current language for the length of a test: the pages read the thread's UI culture, so a test never depends on the PC's.</summary>

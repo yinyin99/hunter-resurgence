@@ -17,7 +17,7 @@ public sealed class HuntInProgressTests : UiContext
 
     static Expedition Hunt(DateTime? end, int kills = 1) => new(7, "Reserve A", "Lodge B", Start, end,
         [new("Rifle A", "Ammo Type 1", 2, 50, 1, 100, null)], [new("Mule Deer", 1, 0, 1)], [new Pickup("Common Mushroom", 12.5, Start.AddMinutes(10))], [], 0, 1260, [],
-        [.. Enumerable.Range(0, kills).Select(i => new Kill(100 + i, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start.AddMinutes(20)))]);
+        [.. Enumerable.Range(0, kills).Select(i => new Kill(100 + i, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start.AddMinutes(20)))], CollectableTypes: [new("Common Mushroom", 1, 12.5, 12.5, "mushroom")]);
 
     /// <summary>An IProfileService that answers only ExpeditionAsync, with what the test sets: the hunt of each read, the last one repeating.</summary>
     public class Hunts : DispatchProxy

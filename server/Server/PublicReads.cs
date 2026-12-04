@@ -374,7 +374,7 @@ public sealed partial class State
         foreach (var (type, c) in withCollectables ? total["data"]!["collectables"] as JsonObject ?? [] : [])
             collectables.Add(new JsonObject
             {
-                ["name"] = long.TryParse(type, out var id) ? CollectableName(id) : type, ["collected"] = Count(N(c, "collected")),
+                ["name"] = long.TryParse(type, out var id) ? CollectableName(id) : type, ["category"] = long.TryParse(type, out var typeId) ? CollectableCategory(typeId) : "", ["collected"] = Count(N(c, "collected")),
                 ["total"] = Math.Max(0, Num((c as JsonObject)?["sum"])), ["max"] = Math.Max(0, Real((c as JsonObject)?["max"])),  // `sum` is a text of three decimals on the original servers
             });
         var animals = new List<JsonNode?>();

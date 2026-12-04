@@ -1037,6 +1037,76 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Preparátum</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Előző</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Következő</value></data>
+  <data name="Tex.abraxis" xml:space="preserve"><value>Abraxis</value></data>
+  <data name="Tex.albino" xml:space="preserve"><value>Albínó</value></data>
+  <data name="Tex.all_cream" xml:space="preserve"><value>Extra Tejszínes Kockás</value></data>
+  <data name="Tex.amber_leucistic" xml:space="preserve"><value>Borostyán Leucisztikus</value></data>
+  <data name="Tex.anukite" xml:space="preserve"><value>Anukite</value></data>
+  <data name="Tex.axis_dark" xml:space="preserve"><value>Sötét</value></data>
+  <data name="Tex.axis_orange" xml:space="preserve"><value>Narancs</value></data>
+  <data name="Tex.badly_stirred" xml:space="preserve"><value>Rosszul Elkevert Kockás</value></data>
+  <data name="Tex.bald_leucistic" xml:space="preserve"><value>Kopasz Leucisztikus</value></data>
+  <data name="Tex.black" xml:space="preserve"><value>Közönséges</value></data>
+  <data name="Tex.black_belted" xml:space="preserve"><value>Öves</value></data>
+  <data name="Tex.black_hybrid" xml:space="preserve"><value>Fekete Hibrid</value></data>
+  <data name="Tex.black_shuck" xml:space="preserve"><value>Black Shuck</value></data>
+  <data name="Tex.black_tan" xml:space="preserve"><value>Közönséges</value></data>
+  <data name="Tex.blonde" xml:space="preserve"><value>Szőke</value></data>
+  <data name="Tex.blue" xml:space="preserve"><value>Kék</value></data>
+  <data name="Tex.brown_hybrid" xml:space="preserve"><value>Barna Hibrid</value></data>
+  <data name="Tex.brown_leucistic" xml:space="preserve"><value>Barna Leucisztikus</value></data>
+  <data name="Tex.caerbannog" xml:space="preserve"><value>Caerbannog</value></data>
+  <data name="Tex.camo" xml:space="preserve"><value>Álca</value></data>
+  <data name="Tex.candy" xml:space="preserve"><value>Cukorka</value></data>
+  <data name="Tex.chocolate" xml:space="preserve"><value>Csokibarna</value></data>
+  <data name="Tex.cinnamon" xml:space="preserve"><value>Fahéj</value></data>
+  <data name="Tex.common" xml:space="preserve"><value>Közönséges</value></data>
+  <data name="Tex.cross" xml:space="preserve"><value>Tarka</value></data>
+  <data name="Tex.cyborg" xml:space="preserve"><value>Kiborg</value></data>
+  <data name="Tex.dark" xml:space="preserve"><value>Sötét</value></data>
+  <data name="Tex.dark_banteng" xml:space="preserve"><value>Sötét</value></data>
+  <data name="Tex.dark_red" xml:space="preserve"><value>Sötétvörös</value></data>
+  <data name="Tex.dilute" xml:space="preserve"><value>Fakó</value></data>
+  <data name="Tex.dryad" xml:space="preserve"><value>Dryad</value></data>
+  <data name="Tex.eikthyrnir" xml:space="preserve"><value>Eikthyrnir</value></data>
+  <data name="Tex.fallow_chocolate" xml:space="preserve"><value>Csokibarna</value></data>
+  <data name="Tex.feral_goat_piebald_black" xml:space="preserve"><value>Tarka-Fekete</value></data>
+  <data name="Tex.gangsta" xml:space="preserve"><value>Gangsta</value></data>
+  <data name="Tex.ghost" xml:space="preserve"><value>Mitikus</value></data>
+  <data name="Tex.ghostaroo" xml:space="preserve"><value>Ghostaroo</value></data>
+  <data name="Tex.glacier" xml:space="preserve"><value>Ezüstös</value></data>
+  <data name="Tex.gold" xml:space="preserve"><value>Arany</value></data>
+  <data name="Tex.golden" xml:space="preserve"><value>Arany</value></data>
+  <data name="Tex.grey" xml:space="preserve"><value>Szürke</value></data>
+  <data name="Tex.gyuki" xml:space="preserve"><value>Gyuki</value></data>
+  <data name="Tex.hiiden_hirvi" xml:space="preserve"><value>Hiiden Hirvi</value></data>
+  <data name="Tex.izuna" xml:space="preserve"><value>Izuna</value></data>
+  <data name="Tex.jiibayaabooz" xml:space="preserve"><value>Jiibayaabooz</value></data>
+  <data name="Tex.leucistic" xml:space="preserve"><value>Leucisztikus</value></data>
+  <data name="Tex.light" xml:space="preserve"><value>Világos</value></data>
+  <data name="Tex.light_grey_leucistic" xml:space="preserve"><value>Világosszürke Leucisztikus</value></data>
+  <data name="Tex.mahaha" xml:space="preserve"><value>Mahaha</value></data>
+  <data name="Tex.mallard_hybrid" xml:space="preserve"><value>Tőkés Réce Hibrid</value></data>
+  <data name="Tex.melanistic" xml:space="preserve"><value>Melanisztikus</value></data>
+  <data name="Tex.monster" xml:space="preserve"><value>Bestia</value></data>
+  <data name="Tex.mummy_hybrid" xml:space="preserve"><value>Múmia</value></data>
+  <data name="Tex.nanuq" xml:space="preserve"><value>Nanuki</value></data>
+  <data name="Tex.no_cream" xml:space="preserve"><value>Tejszínmentes Kockás</value></data>
+  <data name="Tex.normal" xml:space="preserve"><value>Normál Kockás</value></data>
+  <data name="Tex.not_used" xml:space="preserve"><value>Közönséges</value></data>
+  <data name="Tex.orange_shuck" xml:space="preserve"><value>Orange Shuck</value></data>
+  <data name="Tex.pale" xml:space="preserve"><value>Fakó</value></data>
+  <data name="Tex.piebald" xml:space="preserve"><value>Tarka</value></data>
+  <data name="Tex.pumpkin" xml:space="preserve"><value>Sütőtök</value></data>
+  <data name="Tex.red" xml:space="preserve"><value>Közönséges</value></data>
+  <data name="Tex.reptile" xml:space="preserve"><value>Hüllő</value></data>
+  <data name="Tex.russet" xml:space="preserve"><value>Vöröses-barna</value></data>
+  <data name="Tex.sabbatic" xml:space="preserve"><value>Sabbatic</value></data>
+  <data name="Tex.silver_tipped" xml:space="preserve"><value>Ezüstös</value></data>
+  <data name="Tex.skinless" xml:space="preserve"><value>Nyúzott</value></data>
+  <data name="Tex.tulikettu" xml:space="preserve"><value>Tulikettu</value></data>
+  <data name="Tex.wendigo" xml:space="preserve"><value>Wendigo</value></data>
+  <data name="Tex.whiro" xml:space="preserve"><value>Whiro</value></data>
   <data name="Stat.LodgeTent" xml:space="preserve"><value>Sátor</value></data>
   <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Ismeretlen</value></data>
   <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nem volt gyűjthető tárgy a vadászat során.</value></data>

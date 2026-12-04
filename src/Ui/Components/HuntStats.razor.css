@@ -15,8 +15,18 @@ p { margin: 0 0 10px; font-size: 13px; line-height: 20px; color: var(--text-2); 
 .kill { margin: 0 0 14px; padding: 6px 10px 10px; border-radius: var(--radius-md); background: var(--tint-1, transparent); }
 .kill header { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 16px; line-height: 24px; color: #fff; }
 .kill header a { color: var(--primary); }
-.kill dl { margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
-.kill dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
-.kill dt { flex: 0 0 11em; color: var(--text-3); }
-.kill dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.kill .body, .antler { display: flex; gap: 12px; align-items: flex-start; }
+.kill .body { align-items: stretch; }
+.pic { flex: 0 0 auto; min-width: 128px; }
+/* a kill: the picture column is as tall as the rows, the picture fills what the taxidermy button leaves (its aspect kept), so the button's bottom lines up with the last row */
+.kill .pic { display: flex; flex-direction: column; }
+.kill .pic .img { position: relative; flex: 1 1 0; min-height: 128px; }
+.kill .pic .img ::deep .asset-slot { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; object-position: left top; }
+.kill .pic ::deep .btn, .kill .pic ::deep .done { margin-top: 8px; align-self: flex-start; }
+.pic ::deep .asset-slot { display: block; }
+.antler { margin: 0 0 14px; }
+.kill dl, .antler dl { flex: 1; min-width: 0; margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
+.kill dl > div, .antler dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.kill dt, .antler dt { flex: 0 0 11em; color: var(--text-3); }
+.kill dd, .antler dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .tip { margin-inline-start: 6px; color: var(--text-4); }
