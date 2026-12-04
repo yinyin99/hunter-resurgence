@@ -33,8 +33,17 @@ dl div { margin: 0 0 6px; }
 dt { padding: 4px 2px 2px; color: #555; }
 dd { margin: 0; padding: 4px 8px; border: 1px solid #efe6d6; text-align: right; color: #555; }
 .aside { flex: none; width: 34%; }
+.map-btn { display: block; width: 100%; height: 28px; margin: 0 0 12px; border: 0; border-radius: 4px; background: var(--primary-bg); font-size: 20px; line-height: 28px; color: #fff; cursor: pointer; }
+.trophy { display: block; width: 100%; margin: 0 0 12px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.trophy img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .final { height: 48px; background: #d8c9b3; text-align: center; font-weight: 700; line-height: 48px; color: #333; }
 .aside p { margin: 0; padding: 8px; border: 1px solid #efe6d6; text-align: center; }
 .aside b { display: block; line-height: 20px; color: #333; }
 .sponsor { padding: 0 0 16px; }
 .sponsor ::deep .asset-slot { margin: 0 auto; }
+.mapbox { margin: 0 8px 12px; }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lines line { stroke: #e53935; stroke-width: 2; }
+.dot { position: absolute; display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 3px #000; transform: translate(-50%, -50%); color: #fff; font-size: 10px; font-weight: 700; }
+.dot.hunter { background: #1e88e5; }
+.dot.animal { background: #e53935; }

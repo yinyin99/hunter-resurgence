@@ -192,6 +192,24 @@ public class ServerProfileServiceTests
         Assert.Equal(new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), sheet.When);
     }
 
+    [Fact]
+    public async Task TheSheetsHitsAreOnTheReservesMapAndItsPhotoIsTheViewersLink()
+    {
+        var placed = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"antler","species":"Deer","weapon":"","scope":false,"ammo":"","distanceM":0,"state":"","bodyPart":"","stance":"","platform":"None","weightKg":1,"type":"","woundTime":0,"integrity":1,"shotLocation":"","shots":2,
+             "when":1700000500,"expeditionId":12,"score":1,"harvestValue":1,"reserve":2,"hits":[{"x":25,"y":30.5,"animalX":50,"animalY":60},{"x":26,"y":31,"animalX":51,"animalY":61}],"photo":"https://web.test/photos/8/display-a.jpg?viewer=7"}
+            """))).SheetAsync("fox", "score", 5);
+        Assert.Equal(2, placed!.Reserve);
+        Assert.Equal([new SheetHit(25, 30.5, 50, 60), new SheetHit(26, 31, 51, 61)], placed.Hits);
+        Assert.Equal("https://web.test/photos/8/display-a.jpg?viewer=7", placed.Photo);
+
+        var bare = await Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"kind":"antler","species":"Deer","weapon":"","scope":false,"ammo":"","distanceM":0,"state":"","bodyPart":"","stance":"","platform":"None","weightKg":1,"type":"","woundTime":0,"integrity":1,"shotLocation":"","shots":0,
+             "when":1700000500,"expeditionId":12,"score":1,"harvestValue":1,"reserve":null,"hits":[],"photo":null}
+            """))).SheetAsync("fox", "score", 5);
+        Assert.Equal((null, 0, null), (bare!.Reserve, bare.Hits!.Count, bare.Photo));
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.NotFound, "{}")]
     [InlineData(HttpStatusCode.OK, "<html>")]
