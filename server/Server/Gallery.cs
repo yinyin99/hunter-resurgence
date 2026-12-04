@@ -216,7 +216,7 @@ public sealed partial class State
         using var con = Con(account);
         var files = con.Rows($"SELECT file FROM photos WHERE account_id = $a AND file IS NOT NULL AND (photo_type IN ({GalleryTypes}) OR saved IS NOT NULL)").Select(r => (string)r[0]);
         if (Directory.Exists(AccountPhotos(account)))
-            files = files.Concat(Directory.EnumerateFiles(AccountPhotos(account), "kills_*").Select(f => Path.GetFileName(f)));
+            files = files.Concat(Directory.EnumerateFiles(AccountPhotos(account), "kills_*").Where(f => Path.GetExtension(f).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".webp").Select(f => Path.GetFileName(f)));
         return files.FirstOrDefault(f => DisplayName(account, f) == name) is { } file ? PhotoFile($"{PHOTO_PREFIX}{account}/{file}") : null;
     }
 
