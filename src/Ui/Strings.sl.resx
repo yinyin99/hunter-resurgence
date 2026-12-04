@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Lovci na spletu: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Skupinski lovi: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Skupinski lovi: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Načrtovano vzdrževanje strežnika: {0}. Končajte lov pred tem.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Pričakovano trajanje: približno {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Vzdrževanje ({0}, čez {1} min): strežnik bo izklopljen. Prekinjen lov izgubi, česar še niste poslali. Vseeno začeti?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Vseeno začni</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Počakaj</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>KUPI EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOVICE</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>TEKMOVANJA</value></data>

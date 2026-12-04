@@ -26,6 +26,7 @@
         <StatusBar @key="eula" Session="session" Quick="quick" Minimal="eula" />
     }
     <div class="page @(isPublic ? "public" : "")">
+        <MaintenanceBanner />
         @* the running event's banner: under the top bar, above the menu, on every page (docs/launcher.md#seasonal-events) *@
         @* the event, like the store and the missions, is for signed-in players *@
         @if (!eula && session is not null) { <EventPanel /> }

@@ -2,6 +2,7 @@
 @inject ILauncherBridge Bridge
 @inject IServersService Servers
 @inject IGameSettingsService GameSettings
+@inject IMaintenanceService Maintenance
 
 @* the old container closes on a click beside the map and the details; the backdrop is a layer of its own as the dialog element belongs to the shell *@
 <div class="backdrop" @onclick="Modal.Close"></div>
@@ -109,7 +110,7 @@
         joining = true;
         try
         {
-            if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge)) return;
+            if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge) || !await Modal.MaintenanceFirst(Maintenance, L)) return;
             var result = await Servers.JoinAsync(Server.Id, marker.Id, pass, loadout);
             // the map stays until the "Done hunting" window replaces it, as in the old app
             if (result.Ok) Modal.GameStarted(Bridge); else Modal.StartFailed(result);

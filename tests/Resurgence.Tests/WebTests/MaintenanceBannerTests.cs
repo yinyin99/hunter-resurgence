@@ -1,0 +1,78 @@
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Resurgence.Services;
+using Resurgence.Ui;
+using Resurgence.Ui.Components;
+using Resurgence.Ui.Modals;
+
+namespace Resurgence.Tests.WebTests;
+
+/// <summary>The banner of an announced downtime, and the question before a hunt starts in its last minutes (docs/server.md#planned-downtime).</summary>
+public sealed class MaintenanceBannerTests : UiContext
+{
+    sealed class Plan(PlannedMaintenance? first) : IMaintenanceService
+    {
+        public PlannedMaintenance? Value { get; set; } = first;
+        public Task<PlannedMaintenance?> GetAsync() => Task.FromResult(Value);
+    }
+
+    Plan Serve(PlannedMaintenance? plan)
+    {
+        var fake = new Plan(plan);
+        Services.AddSingleton<IMaintenanceService>(fake);
+        return fake;
+    }
+
+    [Fact]
+    public void TheBannerShowsTheTimeTheLengthAndTheNoteWhileADowntimeIsAnnounced()
+    {
+        Serve(new(new DateTimeOffset(2041, 3, 10, 11, 5, 0, TimeSpan.Zero), 20, "New release"));
+        var banner = Render<MaintenanceBanner>().Find("#maintenance-banner");
+        Assert.Equal(["Server maintenance planned: Mar 10th 11:05 UTC. Finish your hunt before then.", "Expected length: about 20 min.", "New release"], banner.Children.Select(c => c.TextContent));
+    }
+
+    [Fact]
+    public void TheBannerHasOnlyTheTimeWhenThereIsNoLengthAndNoNote()
+    {
+        Serve(new(DateTimeOffset.UtcNow.AddHours(1), null, null));
+        var banner = Render<MaintenanceBanner>().Find("#maintenance-banner");
+        Assert.Single(banner.Children);
+    }
+
+    [Fact]
+    public void NothingShowsWhenNoneIsAnnounced() =>
+        Assert.Empty(Render<MaintenanceBanner>().FindAll("#maintenance-banner"));  // the mock announces none
+
+    [Fact]
+    public void NothingShowsOnceTheTimeHasPassed()
+    {
+        Serve(new(DateTimeOffset.UtcNow.AddMinutes(-1), 20, null));
+        Assert.Empty(Render<MaintenanceBanner>().FindAll("#maintenance-banner"));
+    }
+
+    [Fact]
+    public async Task AHuntStartedInTheLastFiveMinutesAsksFirstAndTheAnswerDecidesAndOtherwiseItGoesOn()
+    {
+        var l = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        var modal = new ModalService();
+
+        Assert.True(await modal.MaintenanceFirst(new Plan(null), l));
+        Assert.True(await modal.MaintenanceFirst(new Plan(new(DateTimeOffset.UtcNow.AddMinutes(30), null, null)), l));  // not near yet
+        Assert.Null(modal.Type);
+
+        var soon = new Plan(new(DateTimeOffset.UtcNow.AddMinutes(3).AddSeconds(30), null, null));
+        var no = modal.MaintenanceFirst(soon, l);
+        Assert.Equal(typeof(AlertDialog), modal.Type);  // the answer of the server is at hand: the dialog is up before the call returns
+        var text = (string)modal.Parameters!["Text"]!;
+        Assert.StartsWith("Maintenance (", text);
+        Assert.Contains("in 4 min", text);  // rounded up
+        Assert.Equal(("Start anyway", "Wait"), ((string)modal.Parameters[nameof(AlertDialog.YesLabel)]!, (string)modal.Parameters[nameof(AlertDialog.NoLabel)]!));
+        ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(false);
+        Assert.False(await no);  // Wait: the hunt does not start
+
+        var yes = modal.MaintenanceFirst(soon, l);
+        ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
+        Assert.True(await yes);  // Start anyway
+    }
+}
