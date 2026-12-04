@@ -26,6 +26,8 @@ public static class ServerCatalogApi
 public static class ServerLaunchApi
 {
     public const string Launch = "/auth/launch";
+    /// <summary>After the game of a join has started with every lodge patch applied: <c>POST</c> with the cookie and <c>X-Requested-With</c> and a form of <c>session</c> (the join's token of the launch URL) and <c>ok</c> (1 or 0); 200 <c>{lodge_join}</c> (true when the report was taken: a joiner of a game whose current join the session is).</summary>
+    public const string LodgeJoin = "/auth/lodge_join";
 }
 
 public sealed record ServerLaunch(string Url);

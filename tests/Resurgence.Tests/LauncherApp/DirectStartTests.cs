@@ -38,6 +38,9 @@ public class DirectStartTests
         public readonly List<string> Args = [];
         /// <summary>A direct start; by default a session that connected (its netlog's connect answered 200) and exited 0.</summary>
         public Func<GameStart> Direct;
+        /// <summary>Runs in each kit start, as the patches would.</summary>
+        public Action? KitHook;
+        public TimeSpan? LodgeClearWithin;
         public readonly string Exe;
         public readonly RunHistory History;
 
@@ -100,8 +103,8 @@ public class DirectStartTests
         public readonly GameConnectTests.Fake KitMemory = new(0, 12029);
 
         public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, TimeSpan? retryWithin = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
-            i => { Starts.Add("kit"); Args.Add(i.Arguments); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
+            i => { Starts.Add("kit"); Args.Add(i.Arguments); KitHook?.Invoke(); return Listing(KitMemory.Game()); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), retryWithin: retryWithin, lodgeClearWithin: LodgeClearWithin, log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -286,6 +289,76 @@ public class DirectStartTests
         Assert.Equal(["direct:" + Host, "kit", "kit"], pc.Starts);
         // a kit start's exit marks nothing
         Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+    }
+
+    // #1311: the join reports what the process of THIS start has; a start that is not patched (another exe) and a replacement process never inherit the last answer
+    [Fact]
+    public void AStartThatIsNotPatchedNeverInheritsTheLastStartsLodgePatches()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => { GameProcess.LodgePatches = true; return pc.Session(200); };  // the patched exe: Patch left the answer true
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(b.JoinsLodges);
+        pc.Direct = () => pc.Session(200);  // another exe: nothing calls Patch
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.False(b.JoinsLodges);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AKitRetryOfTheSameStartClearsTheJoinsLodgeFlagBeforeItStartsAndSetsItOnlyWhenPatched(bool kitPatched)
+    {
+        using var pc = new Pc { Direct = () => { GameProcess.LodgePatches = true; return new(Exited(DirectMode.CouldNotConnect)); } };
+        var b = pc.Bridge();
+        var told = new List<(string, bool)>();
+        var startsWhenCleared = new List<int>();
+        b.LodgePatchesChanged += async (url, ok) => { await Task.Delay(30); told.Add((url, ok)); startsWhenCleared.Add(pc.Starts.Count); };  // the start of the replacement waits for it
+        pc.KitHook = () => GameProcess.LodgePatches = kitPatched;
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(b.JoinsLodges);  // the direct process applied all of them
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        // cleared while only the direct process had started (so a lost later report fails safe to false), then true only for a patched replacement
+        Assert.Equal(kitPatched ? [("srv://x", false), ("srv://x", true)] : [("srv://x", false)], told);
+        Assert.Equal(1, startsWhenCleared[0]);
+        Assert.Equal(kitPatched, b.JoinsLodges);
+    }
+
+    // the clear can take seconds: a copy of the game or a newer start made meanwhile must still stop the kit retry (the guard is the last look before the start)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AGameStartedWhileTheLodgeFlagIsClearedHoldsTheKitRetry(bool newerStart)
+    {
+        using var pc = new Pc();
+        var fails = true;
+        pc.Direct = () => { var first = fails; fails = false; return first ? new(Exited(DirectMode.CouldNotConnect)) : pc.Session(200); };
+        var b = pc.Bridge();
+        b.LodgePatchesChanged += async (_, _) =>
+        {
+            await Task.Delay(30);
+            if (newerStart) Assert.True(b.StartGame("srv://x").Ok); else pc.Running = true;
+        };
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(newerStart ? 2 : 1, pc.Starts.Count);  // the direct start (and the player's own newer one), no kit retry on top
+    }
+
+    [Fact]
+    public async Task AClearThatTheServerDoesNotTakeInTimeDoesNotStopTheKitRetry()
+    {
+        using var pc = new Pc { Direct = () => { GameProcess.LodgePatches = true; return new(Exited(DirectMode.CouldNotConnect)); }, LodgeClearWithin = TimeSpan.FromMilliseconds(50) };
+        var log = new GooseCallTests.Lines();
+        var b = pc.Bridge(log: log);
+        var asked = 0;
+        b.LodgePatchesChanged += (_, _) => { asked++; return new TaskCompletionSource().Task; };  // never answered
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);  // started anyway
+        Assert.Equal(1, asked);
+        Assert.Contains(log.Seen, l => l.Contains("did not take the lodge flag"));
     }
 
     [Fact]

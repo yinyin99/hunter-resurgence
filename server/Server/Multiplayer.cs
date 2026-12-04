@@ -26,6 +26,7 @@ public sealed class Games
         public bool Positioned;  // the host's heartbeat has given X, Y and Z
         public double? Seen;  // the last heartbeat
         public long? HostTent;  // a joiner who starts at a tent of the host: its guid (in the host's items)
+        public bool LodgeJoin;  // a joiner whose launcher reported, after starting his game, that all its lodge patches are applied (`POST /auth/lodge_join`, #1311), so the door page offers him other players' lodges
         public Member Copy() => (Member)MemberwiseClone();
     }
 
@@ -170,7 +171,7 @@ public sealed class Games
         ["public"] = g.Public, ["free"] = g.Free, ["hs_min"] = g.HsMin, ["hs_max"] = g.HsMax, ["max"] = g.Max, ["start"] = g.Start,
         ["members"] = new JsonArray([.. g.Members.Select(m => (JsonNode?)new JsonObject
         {
-            ["account"] = m.Account, ["session"] = m.Session, ["joined"] = m.Joined, ["ip"] = m.Ip, ["port"] = m.Port, ["guid"] = m.Guid, ["color"] = m.Color, ["host_tent"] = m.HostTent,
+            ["account"] = m.Account, ["session"] = m.Session, ["joined"] = m.Joined, ["ip"] = m.Ip, ["port"] = m.Port, ["guid"] = m.Guid, ["color"] = m.Color, ["host_tent"] = m.HostTent, ["lodge_join"] = m.LodgeJoin,
         })]),
     };
 
@@ -181,10 +182,10 @@ public sealed class Games
         Time = (string)j["time"]!, Language = (string)j["language"]!, Public = (bool)j["public"]!, Free = (bool)j["free"]!, HsMin = (long?)j["hs_min"], HsMax = (long?)j["hs_max"],
         Max = (int)j["max"]!, Start = (double)j["start"]!,
         Members = [.. j["members"]!.AsArray().Select(m => new Member((long)m!["account"]!, (string)m["session"]!, (double)m["joined"]!)
-            { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"] })],
+            { Seen = now, Ip = (string?)m["ip"], Port = (int)m["port"]!, Guid = (string)m["guid"]!, Color = (string)m["color"]!, HostTent = (long?)m["host_tent"], LodgeJoin = (bool?)m["lodge_join"] ?? false })],
     };
 
-    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port or network id changes) and take back those a restart left in it. A missing or unreadable
+    /// <summary>Keep the sessions in `path` from now on (rewritten, atomically, whenever a session starts or ends, a player joins, leaves or is kicked, or a member's address, port, network id or lodge flag changes) and take back those a restart left in it. A missing or unreadable
     /// file gives no sessions (logged, never a failed start). Returns the number taken back.</summary>
     public int Keep(string path, double now)
     {
@@ -242,6 +243,29 @@ public sealed class Games
         {
             Prune(now);
             return Of(a) is { } g && g.Members.Any(m => m.Account == b);
+        }
+    }
+
+    /// <summary>Whether the account is a joiner of a session at `now` whose launcher reported that his game loads a lodge the host allows (<see cref="SetLodgeJoin"/>, #1311): silent members and sessions are dropped first.</summary>
+    public bool LodgeJoinOf(double now, long account)
+    {
+        lock (gate)
+        {
+            Prune(now);
+            return Of(account)?.Members.Find(m => m.Account == account)?.LodgeJoin == true;
+        }
+    }
+
+    /// <summary>The launcher of a joiner reports what the game it started for ONE join has (`session` is the join's session token from the launch URL, `ok` whether every lodge patch is applied): the flag of the account's current membership is set to `ok` only when that membership was made by this join, so a late report of an earlier join (or of a process that was replaced) changes nothing. True when the report was taken: the account is a joiner of a session at `now`, not its host, and the session is its current one.</summary>
+    public bool SetLodgeJoin(double now, long account, string session, bool ok)
+    {
+        lock (gate)
+        {
+            Prune(now);
+            if (Of(account) is not { } g || g.Members[0].Account == account || g.Members.Find(m => m.Account == account) is not { } m || m.Session != Store.Hash(session)) return false;  // the host is the first member and needs no report
+            m.LodgeJoin = ok;
+            Save();
+            return true;
         }
     }
 
@@ -304,7 +328,7 @@ public sealed class Games
     }
 
     /// <summary>Add the player to session `id`, or say why not: `gone` (no such session), `own_game`, `banned`, `not_allowed` (`friends` or `hunterscore` of <see cref="Why"/>), `host_not_ready` (`starting` or `punch`), `host_network` (`network`), `password`, `full`, `bad_start`
-    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, kept with the player for its connect.
+    /// (`startOk` is false: the start tent is not the host's, checked by the caller before the lock and only reported here, once the rule lets the player in). `hostTent` is the host's tent the player starts at, kept with the player for its connect (the lodge flag starts false: <see cref="SetLodgeJoin"/>).
     /// `session` makes the player's session token once it is let in.</summary>
     public (Game? Game, string? Error, string? Session) Join(double now, long id, long account, string password, long score, Func<long, bool> friendOf, Func<long, bool> bannedBy, Func<string> session,
                                                              long? hostTent = null, bool startOk = true)

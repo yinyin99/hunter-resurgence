@@ -87,9 +87,21 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         return new(resumed ? game.Started() : null, refused, redirected);
     }
 
+    /// <summary>Whether the last <see cref="Patch"/> applied all three lodge patches (the join, the mark and the far one): the game then loads a lodge another player's host allows, so a join may say so to the server (<see cref="ILauncherBridge.JoinsLodges"/>). The start that wants the answer (<see cref="LauncherBridge"/>) clears it first and reads it after, on its own thread: a start that does not call <see cref="Patch"/> (another exe) leaves it false.</summary>
+    [ThreadStatic] internal static bool LodgePatches;
+
+    /// <summary>The three lodge patches, each on its own (a refused one is logged and the others still apply); true when all three applied.</summary>
+    internal static bool ApplyLodgePatches(ISuspendedGame game, ILogger? log)
+    {
+        var join = LodgeJoin.Known.ApplyAndLog(game, log);
+        var mark = LodgeFlag.Known.ApplyAndLog(game, log);
+        var far = LodgeFar.Known.ApplyAndLog(game, log);
+        return join && mark && far;
+    }
+
     /// <summary>
     /// Patches the known exe started suspended and resumes it. In a direct start (<paramref name="direct"/>: the name the game has built in and the one to use) the host patch (<see cref="HostPatch"/>) comes first and must hold: when it refuses,
-    /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>), the joint guard (<see cref="JointGuard"/>), the help hint patch (<see cref="HelpHint"/>), the confirm kill score patch (<see cref="ConfirmScore"/>),
+    /// the game is ended, never resumed, and the reason returned. Then the goose call patch (<see cref="GooseCall"/>), the rabbit sound patch (<see cref="RabbitSound"/>), the coat table patch (<see cref="CoatTable"/>), the dog answer patch (<see cref="DogAnswer"/>), the joint guard (<see cref="JointGuard"/>), the help hint patch (<see cref="HelpHint"/>), the confirm kill score patch (<see cref="ConfirmScore"/>), the lodge join patch (<see cref="LodgeJoin"/>), the lodge mark patch (<see cref="LodgeFlag"/>), the far lodge patch (<see cref="LodgeFar"/>),
     /// the remote kill patch (<see cref="RemoteKill"/>) only when <paramref name="remoteKill"/> (the Game settings' box; when off the log says so and its places are not even read),
     /// in a direct start only the key binding patch (<see cref="KeyBindings"/>, under the server's switch like the host patch), the decompression patch (<see cref="Decompression"/>, under that switch too and its own remote switch,
     /// <paramref name="compression"/>: when off the log says so and its places are not even read) and, when the start's arguments turn the crash reporter off (<paramref name="reporterOff"/>), its redirect
@@ -100,6 +112,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     internal static (bool Resumed, string? Refused, bool? Redirected) Patch(ISuspendedGame game, (string Canonical, string Host)? direct, bool remoteKill, ILogger? log, bool reporterOff = false, bool dllsClean = false, bool compression = true)
     {
         var resumed = false;
+        LodgePatches = false;
         try
         {
             if (direct is { } d && HostPatch.Known.Apply(game, d.Canonical, d.Host) is { } why) return (false, why, null);
@@ -110,6 +123,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
             JointGuard.Known.ApplyAndLog(game, log);
             HelpHint.Known.ApplyAndLog(game, log);
             ConfirmScore.Known.ApplyAndLog(game, log);
+            LodgePatches = ApplyLodgePatches(game, log);
             if (remoteKill) RemoteKill.Known.ApplyAndLog(game, log);
             else log?.LogInformation("The game's remote kill patch is off (Game settings)");
             if (direct is not null)

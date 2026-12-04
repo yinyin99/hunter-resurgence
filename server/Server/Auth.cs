@@ -637,6 +637,16 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         return error is null ? Url(joined) : Json(400, new JsonObject { ["error"] = error });
     }
 
+    /// <summary>POST /auth/lodge_join: the launcher of a joiner says whether the game it started for a join has every lodge patch applied (<see cref="State.SetLodgeJoin"/>): a form with `session` (the join's session token of the launch URL) and `ok` (1 or 0). `{lodge_join}`: true when the report was taken (the cookie's account is a joiner of a game and `session` is its current join's), false otherwise; 400 from outside this server's pages, 401 signed out.</summary>
+    public Reply LodgeJoin(Req r)
+    {
+        if (!OwnPost(r)) return Json(400, new JsonObject { ["error"] = "not from a page of this server" });
+        if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
+        var form = Py.ParseQs(Encoding.UTF8.GetString(r.Body));
+        string F(string key) => form.TryGetValue(key, out var v) ? v[0] : "";
+        return Json(200, new JsonObject { ["lodge_join"] = F("session") != "" && state.SetLodgeJoin(account, F("session"), F("ok") == "1") });
+    }
+
     /// <summary>GET / on the signup host and /launcher on the game's web host: the launcher's start page. Its Play sends the language of the browser (<see cref="GameTokens.FromAcceptLanguage"/>) as `lang`: the page has no setting of its own.</summary>
     public Reply StartPage(Req r) =>
         Html(200, AuthPages.Start(Account(r) is { } account ? Store.HandleOf(account) : null, discord, GameTokens.FromAcceptLanguage(r.Header("Accept-Language"))));

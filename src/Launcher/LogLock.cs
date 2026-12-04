@@ -376,6 +376,78 @@ public sealed record DogAnswer(string ExeSha256, uint Site, uint Target, (uint A
 }
 
 /// <summary>
+/// In a multiplayer game a joining player who clicks a lodge on the lodge door's page sends the host a request, and the host answers with whether the lodge has room, the place in it and the shared base position (#1311). The game's handler
+/// of that answer sets the base position and stops: the step that tells the page's side to load the lodge is missing, so the guest's click does nothing (the game before the update of late October had it), and each click leaves the host
+/// counting one more player in that lodge who never enters or leaves. At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the one jump that ends the handler's body at a 33-byte
+/// routine in a page of the game's memory: it queues the lodge load with the answer's owner, lodge, place and permission, through the game's own queue routine as the host's own click does, then jumps to where the handler ended. A refusal
+/// (permission 0) queues the load with "no", which the game answers with the page's "overcrowded" text. The host's game never runs the handler's body, so it is unchanged. Every value is checked before anything is written; on any other exe or any other value
+/// nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the jump that ends the handler's body: only its 4-byte displacement is changed.</param>
+/// <param name="Back">Offset where that jump goes (the end of the handler), where the routine jumps back to.</param>
+/// <param name="Instance">Offset of the game's function that returns its page command queue (no arguments, the queue in <c>eax</c>).</param>
+/// <param name="Push">Offset of the game's function that queues a lodge load (the queue in <c>esi</c>, the owner, the lodge, the place and the permission on the stack, which it removes).</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first ends with the jump after the instructions around it, the others are the starts of the two functions,
+/// the place where the permission is read as one byte, and the end of the queue routine with the stack bytes it removes.</param>
+public sealed record LodgeJoin(string ExeSha256, uint Site, uint Back, uint Instance, uint Push, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeJoin Known = new(LogLock.Known.ExeSha256, Site: 1345943, Back: 1347657, Instance: 375120, Push: 376848, Checks: [
+        // the call of the lodge manager's getter, the base position's address into edx, the manager into ecx, the call that sets the base position, and the jump that ends the handler's body (the site)
+        (1345928, "E8 93 52 F3 FF 8D 55 20 8B C8 E8 B9 C1 F0 FF E9 AD 06 00 00"),
+        // the function that returns the queue
+        (375120, "B8 01 00 00 00 84 05"),
+        // the queue routine: its frame start, and (after one address that is relocated) the exception frame setup and 256 bytes of locals
+        (376848, "6A FF 68"),
+        (376855, "64 A1 00 00 00 00 50 81 EC 00 01 00 00"),
+        // the routine reads its fourth argument, the permission, as one byte
+        (376917, "80 BC 24 24 01 00 00 00"),
+        // and returns removing its four arguments
+        (377164, "C2 10 00"),
+    ]);
+
+    /// <summary>The routine's size.</summary>
+    public const int Size = 33;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>: push esi; push the answer's permission (a byte), place, lodge and owner; call the function that returns the queue;
+    /// mov esi, eax; call the queue routine; pop esi; jmp the end of the handler.</summary>
+    public byte[] Code(uint image, uint page) =>
+    [
+        .. H("56 0FB6451C 50 FF7518 FF7514 FF7510 E8"), .. D(unchecked(image + Instance - (page + 20))),
+        .. H("8BF0 E8"), .. D(unchecked(image + Push - (page + 27))),
+        .. H("5E E9"), .. D(unchecked(image + Back - (page + 33))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the jump at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // only the jump's 4-byte displacement changes, after the opcode: until this write lands no code points at the routine
+        return game.Write(image + Site + 1, D(unchecked(page - (image + Site + 5)))) ? null : "the jump could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's lodge join patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's lodge join patch is applied");
+        return why is null;
+    }
+}
+
+/// <summary>
 /// In a multiplayer game only the host decides that an animal dies, and each animal is simulated by one game, its owner: a guest owns an animal it shot, or one the host hands it because the host is far away.
 /// When the host's game killed an animal a guest's game owned, the guest's game ignored the host's death message (it handles that message only for animals it does not own): the animal stayed alive on the guest's screen,
 /// and the guest's updates of it turned the host's dead copy back to alive. At each start of the known exe (the one of <see cref="LogLock.Known"/>) with the Game settings' box ticked (<see cref="Prefs.RemoteKill"/>, off by default
@@ -767,6 +839,123 @@ public sealed record ConfirmScore(string ExeSha256, uint Site, (uint At, string 
     {
         if (Apply(game) is { } why) log?.LogWarning("The game's confirm kill score patch is not applied, the game starts without it: {Why}", why);
         else log?.LogInformation("The game's confirm kill score patch is applied");
+    }
+}
+
+/// <summary>
+/// The door of a trophy lodge runs an action when a player enters or leaves, and the host's answer to it sets the player's "in a lodge" mark: the game computes the new value as the opposite of the player's current mark (a toggle)
+/// instead of taking the direction the action already knows (enter or leave) (#1311). With one door action per entry the toggle is right. A second player who is let into the same lodge lands at its door with the mark already set, and the
+/// action he then runs at the door toggles it off while he stands inside: his mark is then the opposite of the other player's, and the game hides each of the two bodies from the other (a leave sets it again, and it stays inverted until the
+/// game restarts). At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher overwrites 13 bytes of that code in place so that the new value is the action's direction: set for enter, clear for leave.
+/// Where the old code gave the same value (every entry and leave in order) nothing changes. Every value is checked before anything is written; on any other exe or any other value nothing is written. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the first of the 13 bytes.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The last one is the code that is replaced (and the instructions after it); the others are the start of the
+/// function, where it keeps its callback's object, and where it reads the player's current mark.</param>
+public sealed record LodgeFlag(string ExeSha256, uint Site, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeFlag Known = new(LogLock.Known.ExeSha256, Site: 3429097, Checks: [
+        // the start of the function that handles the host's answer to the door action
+        (3428784, "55 8B EC 83 E4 F8 6A FF 68"),
+        // the callback's object is kept in esi (the action's own object is 196 bytes before it)
+        (3428850, "8B F1 89 74 24 14 38 5D"),
+        // the player's current mark is read (shifted down 8, one bit) and kept
+        (3429032, "C1 EA 08 80 E2 01 88 54 24 13"),
+        // the code that is replaced, then the mark's bit and the call that sets or clears it
+        (3429097, "38 5C 24 13 8B 00 0F 94 C2 0F B6 CA 51 B9 00 01 00 00 E8 80 3B E8 FF"),
+    ]);
+
+    /// <summary>The 13 bytes of the game (set = the current mark is clear) and what they become (set = the action's direction byte, at 44 bytes after the callback's object, is not zero; the player is loaded first, and one nop fills the end).</summary>
+    public const string Was = "38 5C 24 13 8B 00 0F 94 C2 0F B6 CA 51", Now = "8B 00 38 5E 2C 0F 95 C2 0F B6 CA 51 90";
+
+    /// <summary>Checks every place, then writes the bytes; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        return game.Write(image + Site, H(Now)) ? null : "the bytes could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's lodge mark patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's lodge mark patch is applied");
+        return why is null;
+    }
+}
+
+/// <summary>
+/// A player who enters a lodge in a multiplayer game more than 1 km from the lodge's shared position (the door of the player who entered first) is handled apart by the game, on the way in and on the way out (#1311). On the way in, the host's answer to the
+/// door's action first moves him to that door; the move into the room comes when the screen is black, from the teleport points of the door he stands at, which right after the first move are the first player's, not loaded yet (the ones he used stay
+/// behind): the move reaches nothing and he stays outside at that door. On the way out, when the door he came from is more than 1 km from the shared position, the leave unloads the whole loaded world at once, from the action's own thread while the game draws it,
+/// and the game crashed doing so. At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher turns the two jumps over those steps into jumps that always skip them (2 and 6 bytes in place): such a player then goes
+/// into the room from his own door and back to it like a near one, the world loading around him as after any long move. The game tests only the distance, so the skipped unloading is also skipped for any leave that tests far (the world's own update unloads locations one at a time).
+/// Every value is checked before anything is written, the way out first (alone it skips only that unloading); on any other exe or any other value nothing is written. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Writes">The bytes written, in order: the offset from the image base and the new bytes as hex (each one is the start of a check).</param>
+/// <param name="Checks">The places checked before anything is written: the offset from the image base and the expected bytes as hex.</param>
+public sealed record LodgeFar(string ExeSha256, (uint Site, string Now)[] Writes, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeFar Known = new(LogLock.Known.ExeSha256,
+        Writes: [
+            // the way out: the short jump over the unloading (when not farther) is always taken
+            (3428422, "EB 0D"),
+            // the way in: the jump over the first move (when not farther) is always taken, and one nop
+            (3429635, "E9 BE 00 00 00 90"),
+        ],
+        Checks: [
+            // the way out, in the door action's update: the squared distance from the door he came from to the shared position is compared with 1 km squared (the address of that constant, after these bytes, moves with the image)
+            (3428395, "F3 0F 5C 80 9C 00 00 00 F3 0F 59 C9 F3 0F 59 C0 F3 0F 58 C8 0F 2F 0D"),
+            // the short jump over the unloading, then the start of the world's address (the rest of it moves with the image)
+            (3428422, "76 0D 8B 0D"),
+            // the unloading call (the world's 19th function) and where the jump lands, 13 bytes after its end
+            (3428430, "8B 01 8B 50 48 FF D2 8D 44 24 2C"),
+            // the way in: the start of the function that handles the host's answer to the door action (the lodge mark patch's first check)
+            (3428784, "55 8B EC 83 E4 F8 6A FF 68"),
+            // the squared distance from the player to the shared position is loaded and compared with 1 km squared
+            (3429622, "F3 0F 10 44 24 18 0F 2F 05"),
+            // the jump over the first move, then the first move's start
+            (3429635, "0F 86 BD 00 00 00 0F 57 C0 F3 0F 10 0D"),
+            // where both ways meet, 189 bytes after the old jump's end (190 after the new, one byte shorter)
+            (3429830, "C7 84 24 B0 00 00 00 FF FF FF FF"),
+        ]);
+
+    /// <summary>Checks every place, then writes the bytes in order; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        for (var i = 0; i < Writes.Length; i++)
+            if (!game.Write(image + Writes[i].Site, H(Writes[i].Now)))
+                return i == 0 ? "the bytes could not be written, nothing was changed" : $"the bytes of write {i + 1} could not be written; the {i} before it (the way out) {(i == 1 ? "is" : "are")} in place";
+        return null;
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's far lodge patch is not applied: {Why}", why);
+        else log?.LogInformation("The game's far lodge patch is applied");
+        return why is null;
     }
 }
 
