@@ -124,7 +124,7 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
     /// <summary>The lifetime statistics from <c>GET /hunters/&lt;handle&gt;/statistics</c> (JSON of <see cref="Totals"/>); empty ones when the server does not answer.</summary>
     public async Task<Totals> TotalsAsync(string handle)
     {
-        var path = $"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}/statistics";
+        var path = $"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}/statistics?collectables=1";
         try
         {
             using var request = cookie.Request(HttpMethod.Get, path);
