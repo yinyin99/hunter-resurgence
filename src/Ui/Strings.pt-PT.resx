@@ -1710,6 +1710,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Ficheiros adicionais na pasta do jogo</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Estes ficheiros não fazem parte do jogo:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Ficheiros como estes podem fazer as páginas do jogo falharem com “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi estraga as páginas do jogo: mova-o.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Saiba mais sobre estes ficheiros</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Não perguntar novamente sobre estes ficheiros</value></data>

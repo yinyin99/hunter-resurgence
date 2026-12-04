@@ -1710,6 +1710,7 @@
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Лишние файлы в папке игры</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Эти файлы не относятся к игре:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Такие файлы могут привести к тому, что страницы игры будут завершаться ошибкой «Error!».</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi ломает страницы игры: перенесите его.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Подробнее об этих файлах</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Всё равно запустить</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Больше не спрашивать об этих файлах</value></data>

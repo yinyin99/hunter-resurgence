@@ -1710,6 +1710,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Fichiers supplémentaires dans le dossier du jeu</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>Ces fichiers ne font pas partie du jeu :</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Des fichiers comme ceux-ci peuvent faire échouer les pages du jeu avec « Error! ».</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi casse les pages du jeu : déplacez-le.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>En savoir plus sur ces fichiers</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Démarrer quand même</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ne plus demander pour ces fichiers</value></data>

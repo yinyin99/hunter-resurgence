@@ -127,6 +127,21 @@ public sealed class ModsAtPlayTests : UiContext
         Assert.False(await gate.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
+    // the one file named as breaking the game's pages: a line for thlocal.asi by name, for no other set
+    [Fact]
+    public void ThlocalAsiIsNamedAsTheFileThatBreaksThePages()
+    {
+        var (_, pack, _) = Play("mods:play");
+        Assert.Equal("thlocal.asi breaks the game's pages: move it.", pack!.Find("#mods-bad").TextContent);
+    }
+
+    [Fact]
+    public void NoOtherSetGetsThatLine()
+    {
+        var (_, one, _) = Play("mods:playone");
+        Assert.Empty(one!.FindAll("#mods-bad"));
+    }
+
     [Fact]
     public void D3d9DllAloneIsAskedAboutToo()
     {

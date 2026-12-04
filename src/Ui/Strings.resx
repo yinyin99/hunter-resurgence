@@ -1710,6 +1710,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra files in the game folder</value></data>
   <data name="Mods.PlayFiles" xml:space="preserve"><value>These files are not part of the game:</value></data>
   <data name="Mods.PlayWhy" xml:space="preserve"><value>Files like these can make the game's pages fail with “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>thlocal.asi breaks the game's pages: move it.</value></data>
   <data name="Mods.PlayHelp" xml:space="preserve"><value>More about these files</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start anyway</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Don't ask again for these files</value></data>
