@@ -60,7 +60,7 @@ sealed class TestZip
             {"stats":null,
              "kills":[{"id":777,"speciesName":"Test Deer","weight":64350,"gender":0,"texture":0,
                        "kill":{"score":120.5,"confirmTs":1700000500,"photo":"https://photos.example/k/777.jpg","pos":{"x":10,"y":2,"z":30},"wound_time":1.5,"trophy_integrity":87.5},
-                       "hits":[{"distance":82000,"weapon_id":5,"ammo_id":10,"organ":1}],"expedition":[{"id":9100,"reserve":2}]},
+                       "hits":[{"distance":82000,"weapon_id":5,"ammo_id":10,"organ":1,"player_x":-9000,"player_z":5000,"animal_x":-8000,"animal_z":6000}],"expedition":[{"id":9100,"reserve":2}]},
                       {"id":778,"speciesName":"Test Deer","weight":50000,"kill":{"score":80,"confirmTs":1700000600,"photo":"https://photos.example/k/778.jpg"},"hits":[]}],
              "expedition":{"id":9100,"reserve":2,"location_id":101,"start_ts":1700000100,"end_ts":1700003700}}
             """, ("user_id", Uid), ("expedition_id", "9100"))

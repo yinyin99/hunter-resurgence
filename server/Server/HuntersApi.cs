@@ -167,13 +167,16 @@ public static class HuntersApi
                              + "a restored kill and anyone else's view have none. 404 for a handle that is unknown or banned, and for a hunt that is unknown.")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
-        group.MapGet("/{handle}/score/{kill}", (string handle, string kill) => state.PublicAccount(handle) is { } id && long.TryParse(kill, out var killId) && state.PublicSheet(id, killId) is { } sheet
+        group.MapGet("/{handle}/score/{kill}", (string handle, string kill, HttpContext ctx) => state.PublicAccount(handle) is { } id && long.TryParse(kill, out var killId)
+                && state.PublicSheet(id, killId, SignedIn(ctx) ?? 0, $"https://{game.Web}") is { } sheet
                 ? Json(200, sheet)
                 : Json(404, new JsonObject { ["error"] = "not found" }))
             .WithName("HunterScore").WithSummary("The score sheet of a kill, as data")
             .WithDescription("The sheet of `/user/<handle>/score/` (the website's page) as JSON: `kind` (`score` for a typical antler sheet, `antler` for the others), `facts`, `rows` (`{label, a, b, c}`), `abnormal` (`{right, left}`), "
                              + "`sums`, then the kill's `species`, `weapon`, `scope`, `ammo`, `distanceM`, `state`, `bodyPart`, `stance`, `platform`, `weightKg`, `type`, `woundTime`, `integrity`, `shotLocation`, `shots`, `when` (Unix seconds), "
-                             + "`expeditionId`, `score` and `harvestValue`. 404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
+                             + "`expeditionId`, `score` and `harvestValue`. `reserve` (the web's number, null without a drawable hit) and `hits` (`{n, x, y, animalX, animalY}`: `n` the hit's number among the kill's hits, the shooter's and the animal's place as percent of the reserve's map picture, "
+                             + "never world coordinates) place the kill on the map; `photo` is the kill's trophy shot as the viewer's keyed link on the website's host (null for a kill without one). "
+                             + "404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
         Reply Refuse(int status, string kind, string message) => Json(status, new JsonObject { ["status"] = kind, ["message"] = message, ["report"] = null });
         group.MapGet("/{handle}/gallery", (string handle, HttpContext ctx) => SignedIn(ctx) is not { } viewer ? SignedOut

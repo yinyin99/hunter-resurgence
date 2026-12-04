@@ -600,6 +600,26 @@ public class RestoreTests : StateTestBase
            T(sheet["kind"], sheet["species"], sheet["weapon"], sheet["distanceM"], sheet["shots"], sheet["score"], sheet["weightKg"], sheet["woundTime"], sheet["integrity"], sheet["shotLocation"], sheet["expeditionId"]));
         Assert.Empty(sheet["rows"]!.AsArray());
         Assert.Null(state.PublicSheet(1001, 778));
+
+        // the saved kill's photo is the viewer's keyed link, as on the hunt page; none without a viewer
+        Assert.Null(sheet["photo"]);
+        var link = (string)state.PublicSheet(1001, 777, 7, "https://web.test")!["photo"]!;
+        Assert.StartsWith("https://web.test/photos/1001/display-", link);
+        Assert.Equal((string)state.PublicHunt(1001, 9100, false, 7, "https://web.test")!["kills"]![0]!["photo"]!, link);
+        var served = state.WebPhoto(new Uri(link).AbsolutePath["/photos/".Length..], 7);  // the link opens: the picture of the zip
+        Assert.Equal(TestZip.Jpeg("kill"), File.ReadAllBytes(served.File!));
+        Assert.Null(state.PublicSheet(1001, 778, 7, "https://web.test"));  // no page saved for kill 778
+        Assert.Null(state.PublicHunt(1001, 9100, false, 7, "https://web.test")!["kills"]![1]!["photo"]);  // its picture is not in the zip: no link on the official host
+    }
+
+    [Fact]
+    public void TestARestoredKillsSavedHitsAreOnTheMapOfItsReserve()
+    {
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false,
+                          facts: Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve", "map": [-10000, 4000, -6000, 8000]}]}"""));
+        Restorer.Import(state, Zip(TestZip.Own().Pictures()), null, tmp);
+        var sheet = state.PublicSheet(1001, 777)!;
+        Eq("""[2, [{"n": 1, "x": 25, "y": 25, "animalX": 50, "animalY": 50}]]""", T(sheet["reserve"], sheet["hits"]));
     }
 
     [Fact]

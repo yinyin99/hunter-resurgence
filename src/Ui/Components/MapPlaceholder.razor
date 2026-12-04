@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 @inject AssetImages Images
 @inject NavigationManager Nav
-<div @ref="map" class="@(Zoom ? "map zoomable" : "map")" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" style="height:@(Height)px">
+<div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" style="@BoxStyle">
     @* the picture sits on the plane, so it zooms and pans with the markers and the layer over the map (the start label) *@
     <div class="plane" style="transform:@Transform;@(Bg is { } u ? $"background:url('{u}') center / 100% 100% no-repeat" : "")">
         @foreach (var m in Markers)
@@ -40,7 +40,7 @@
             </div>
         </div>
     }
-    @if (Bg is null) { <span class="slot">@BgKey</span> }
+    @if (BgKey is not null && Bg is null) { <span class="slot">@BgKey</span> }
     @if (Zoom)
     {
     <div class="zoom">
@@ -74,9 +74,18 @@
     [Parameter] public EventCallback<MapMarker> OnPick { get; set; }
     /// <summary>Extra layer over the map (the start label, the join hint).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    /// <summary>The reserve whose map picture is drawn (<c>map-&lt;NN&gt;</c>); none: <c>map-bg</c>.</summary>
+    /// <summary>The reserve whose map picture is drawn (<c>map-&lt;NN&gt;</c>); none: a bare pane.</summary>
     [Parameter] public int? Reserve { get; set; }
 
+    /// <summary>A 16:9 box in place of <see cref="Height"/>: the square map picture keeps its proportions and fills the box's width, and the rest of it is reached by dragging, so a wide map wants <see cref="Zoom"/>.</summary>
+    [Parameter] public bool Wide { get; set; }
+    /// <summary>A place on the picture, in percent, to bring to the middle of the map, at <see cref="StartScale"/>, when it is given and each time it changes.</summary>
+    [Parameter] public (double X, double Y)? Centre { get; set; }
+    [Parameter] public double StartScale { get; set; } = 1;
+
+    /// <summary>The height of a wide map over the width of the square picture it shows.</summary>
+    const double WideRatio = 9.0 / 16;
+    (double X, double Y)? centred;
     int? over;  // the marker under the pointer
 
     /// <summary>Only a lodge that has a description has a tooltip (the other markers show their name).</summary>
@@ -85,14 +94,18 @@
     /// <summary>The lodge whose tooltip shows, in place of its name label: the one under the pointer, else the one <see cref="Hover"/> names (the list beside the map).</summary>
     MapMarker? HoverTip => Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
 
+    string Classes => "map" + (Zoom ? " zoomable" : "") + (Wide ? " wide" : "");
+    string? BoxStyle => Wide ? null : $"height:{Height}px";
     string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
-    string BgKey => Reserve is { } r ? $"map-{r:00}" : "map-bg";
-    string? Bg => Images.Url(BgKey);
+    string? BgKey => Reserve is { } r ? $"map-{r:00}" : null;
+    string? Bg => BgKey is null ? null : Images.Url(BgKey);
 
     protected override void OnParametersSet()
     {
-        if (Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
+        if (BgKey is not null && Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
         if (Reserve != shown) (shown, panX, panY) = (Reserve, 0, 0);
+        if (Centre != centred) SetView(StartScale, 50 - (Centre?.X ?? 50), 50 - (Centre?.Y ?? 50));
+        centred = Centre;
     }
 
     /// <summary>Brings a marker to the middle of the map (the click of the old marker lists), zooming in once if the map is not; the picture still reaches the edges. Every call centres again, also after the map was dragged away.</summary>
@@ -103,12 +116,13 @@
         StateHasChanged();
     }
 
-    /// <summary>The view, applied as the plane's <c>scale</c> then <c>translate</c>: the pan is a percent of the map before the scale. The picture's edge can't pass the map's edge: |pan| ≤ 50·(scale−1)/scale.</summary>
+    /// <summary>The view, applied as the plane's <c>scale</c> then <c>translate</c>: the pan is a percent of the plane before the scale. The picture's edge can't pass the map's edge: |pan x| ≤ 50·(scale−1)/scale, and
+    /// |pan y| ≤ 50·(1−r/scale) where r is the map's height over the plane's (1, or <see cref="WideRatio"/> in a wide map).</summary>
     void SetView(double s, double x, double y)
     {
         scale = Math.Clamp(s, 1, MaxScale);
-        var limit = 50 * (scale - 1) / scale;
-        (panX, panY) = (Math.Clamp(x, 0 - limit, limit), Math.Clamp(y, 0 - limit, limit));
+        var (limitX, limitY) = (50 * (scale - 1) / scale, 50 * (1 - (Wide ? WideRatio : 1) / scale));
+        (panX, panY) = (Math.Clamp(x, 0 - limitX, limitX), Math.Clamp(y, 0 - limitY, limitY));
     }
 
     /// <summary>Called by shell.js (panZoom) where a drag, the wheel or a key left the view: the gestures move the plane themselves, a round trip per pointer move would lag.</summary>

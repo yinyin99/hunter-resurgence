@@ -2910,9 +2910,9 @@ public sealed partial class State
         return Encoding.UTF8.GetBytes(ScorePage.Render(k.Kill, k.Handle, k.SpeciesName, k.Define.ToLowerInvariant(), k.ReserveName, items, locale, textures, sheet));
     }
 
-    /// <summary>What a kill's score sheet (the page and the website's JSON) is made of: the page's `killData`, the owner's handle, the species' name and define, the reserve's name,
+    /// <summary>What a kill's score sheet (the page and the website's JSON) is made of: the page's `killData`, the owner's handle, the species' name and define, the reserve's name (and its web number, null without one),
     /// the species id, the antler features (null without), and the weight (grams) and gender of the spawn.</summary>
-    sealed record KillSheet(JsonObject Kill, string Handle, string SpeciesName, string Define, string ReserveName, JsonNode? Sp, JsonNode? Features, JsonNode? Weight, JsonNode? Gender);
+    sealed record KillSheet(JsonObject Kill, string Handle, string SpeciesName, string Define, string ReserveName, JsonNode? Sp, JsonNode? Features, JsonNode? Weight, JsonNode? Gender, long? ReserveId);
 
     /// <summary>The kill of an account that has a harvest on this server; null for an unknown kill.</summary>
     KillSheet? LoadKill(long account, long killId)
@@ -2982,9 +2982,9 @@ public sealed partial class State
         };
         var define = Lookup(species, (JsonNode)Mod100(sp)) is { } s ? Py.Str(G(s, "define", "")) : "";
         var speciesName = (string?)entry["speciesName"] ?? "";
-        var reserveName = expedition is not null && TryKey(Py.FromSql(expedition[1]), out var rid)
-                          && reserves.TryGetValue(rid, out var rn) ? rn ?? "" : "";
-        return new(kill, handle, speciesName, define, reserveName, sp, f, G(e7, "weight_grams", 0), entry["gender"]);
+        var reserveKey = expedition is not null && TryKey(Py.FromSql(expedition[1]), out var rid) ? rid : (long?)null;
+        var reserveName = reserveKey is { } rk && reserves.TryGetValue(rk, out var rn) ? rn ?? "" : "";
+        return new(kill, handle, speciesName, define, reserveName, sp, f, G(e7, "weight_grams", 0), entry["gender"], reserveKey);
     }
 
     /// <summary>Expedition/list: the server expeditions (newest first), then the hunts a restore saved, else the recorded ones, paged by offset and limit.</summary>
