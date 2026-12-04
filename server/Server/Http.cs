@@ -235,24 +235,28 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
 }
 
 /// <summary>The in-game page's documents (`GET /client` with a `cb`: the game's own navigations, #1333) per source and UTC minute. A source with more than <see cref="Limit"/> in one minute gets one warning line for that minute with its count,
-/// returned by the first call after the minute ended. The page's request carries no account, so the line names the account whose last connect or heartbeat came from the same address within the hour before
-/// (<see cref="Seen"/>), and a short hash of the address, keyed anew at each server start; never the address.</summary>
+/// returned by the first call after the minute ended. The page's request carries no account, so the line names the account whose last connect or heartbeat from the same address came in the hour before its pages
+/// (<see cref="Seen"/>, taken when the pages are counted), and a hash of the address, keyed anew at each server start; never the address. A request without an address is not counted.</summary>
 public sealed class PageBursts
 {
     public const int Limit = 120;  // a normal game opens its page a handful of times a minute
+    const int Sources = 10_000;  // ponytail: addresses past this many in a minute (an hour for Seen) are not tracked; a flood of distinct addresses is the firewall's job
     static readonly TimeSpan Remembered = TimeSpan.FromHours(1);
     static readonly byte[] Key = RandomNumberGenerator.GetBytes(32);
     DateTime minute;
-    readonly Dictionary<string, int> counts = [];
+    readonly Dictionary<string, (int N, long? Account)> counts = [];
     readonly Dictionary<string, (long Account, DateTime At)> seen = [];
 
-    public static string Hash(string? ip) => ip is null ? "unknown" : Convert.ToHexStringLower(HMACSHA256.HashData(Key, Encoding.UTF8.GetBytes(ip)), 0, 4);
+    public static string Hash(string ip) => Convert.ToHexStringLower(HMACSHA256.HashData(Key, Encoding.UTF8.GetBytes(ip)), 0, 8);
 
     /// <summary>A game request of <paramref name="account"/> from <paramref name="ip"/> (connect, heartbeat). Not thread-safe: the caller locks.</summary>
     public void Seen(string? ip, long account, DateTime now)
     {
-        if (ip is not null)
-            seen[Hash(ip)] = (account, now);
+        if (ip is null)
+            return;
+        var source = Hash(ip);
+        if (seen.Count < Sources || seen.ContainsKey(source))
+            seen[source] = (account, now);
     }
 
     /// <summary>Counts <paramref name="r"/> when it is an in-game page document; the warning lines of the minute that ended before <paramref name="now"/> (null: none). Not thread-safe: the caller locks.</summary>
@@ -263,20 +267,21 @@ public sealed class PageBursts
         var at = new DateTime(now.Ticks - now.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc);
         if (at != minute)
         {
-            foreach (var (source, n) in counts)
-                if (n > Limit)
-                    (lines ??= []).Add($"warning: in-game page opened {n} times in the minute {minute:yyyy-MM-dd HH:mm} UTC by "
-                                       + (seen.TryGetValue(source, out var s) && s.At > minute - Remembered ? $"account {s.Account} (address {source})" : $"address {source}"));
+            foreach (var (source, c) in counts)
+                if (c.N > Limit)
+                    (lines ??= []).Add($"warning: in-game page opened {c.N} times in the minute {minute:yyyy-MM-dd HH:mm} UTC by "
+                                       + (c.Account is { } account ? $"account {account} (address {source})" : $"address {source}"));
             counts.Clear();
             foreach (var (source, s) in seen)
                 if (s.At <= at - Remembered)
                     seen.Remove(source);
             minute = at;
         }
-        if (r.Method == "GET" && r.Path == "/client" && Py.ParseQs(r.Query).ContainsKey("cb"))
+        if (r.Ip is not null && r.Method == "GET" && r.Path == "/client" && Py.ParseQs(r.Query).ContainsKey("cb"))
         {
             var source = Hash(r.Ip);
-            counts[source] = counts.GetValueOrDefault(source) + 1;
+            if (counts.TryGetValue(source, out var c) || counts.Count < Sources)
+                counts[source] = (c.N + 1, seen.TryGetValue(source, out var s) && s.At > now - Remembered ? s.Account : c.Account);
         }
         return lines;
     }
