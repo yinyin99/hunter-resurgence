@@ -15,8 +15,8 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
         ("Hunter20", Distance.Long, 10, 1, 8, false), ("Hunter21", null, 8, 1, 8, false),  // the server does not know where the last one is
     ];
 
-    /// <summary>The language of each game of <see cref="Rows"/> (a code of the launcher's languages); the eighth has none, as a game hosted by an older launcher.</summary>
-    static readonly string[] Languages = ["en", "fr", "de", "es", "pt-BR", "ru", "it", "", "en", "pt-BR", "nl", "pl", "sv", "fr", "de", "en", "es"];
+    /// <summary>The language of each game of <see cref="Rows"/> (a code of `Languages.Host`, some of them spoken-only); the eighth has none, as a game hosted by an older launcher.</summary>
+    static readonly string[] Languages = ["en", "fr", "de", "es", "pt-BR", "ru", "it", "", "en", "pt-BR", "nl", "es-419", "uk", "ja", "de", "en-GB", "es"];
 
     static readonly IReadOnlyList<GameServer> Servers = Rows.Select((r, i) => new GameServer(i + 1, $"{r.Host}'s game", i == 0 ? "Placeholder description of the game. The host writes a short text here for the other players." : "",
         r.Reserve, r.Players, r.Max, r.Host, r.Password, r.Distance, 1299 + i * 61, i == 0 ? 1000 : 0, 99999,
