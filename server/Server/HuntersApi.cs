@@ -67,14 +67,15 @@ public static class HuntersApi
                              + "the avatar's picture URL (docs/server.md#avatars, null for none), the header picture the player chose as the restored profile names it, null without one, and the collector ribbon (a file name such as `moose.png`) by the share of the achievements earned, null below 5 %); 404 for a handle that is unknown or banned.")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
-        group.MapGet("/{handle}/statistics", (string handle) => state.PublicAccount(handle) is { } id
-                ? Json(200, state.StatisticsPage(id))
+        group.MapGet("/{handle}/statistics", (string handle, HttpContext ctx) => state.PublicAccount(handle) is { } id
+                ? Json(200, state.StatisticsPage(id, ctx.Request.Query["collectables"] == "1"))
                 : Json(404, new JsonObject { ["error"] = "not found" }))
             .WithName("HunterStatistics").WithSummary("A hunter's statistics tab: weapons, animals, distance and hunt time")
-            .WithDescription("`{weapons: [{weapon, ammo, shots, accuracy, kills, killsPerHit, longest}], animals: [{name, spotted, tracked, harvested}], collectables: [], "
-                             + "distanceKm, distanceKmHere, huntSeconds, huntSecondsHere}`: the restored statistics plus the server hunts (the open one so far); `distanceKmHere` is the server hunts' distance alone; "
+            .WithDescription("`{weapons: [{weapon, ammo, shots, accuracy, kills, killsPerHit, longest}], animals: [{name, spotted, tracked, harvested}], collectables: [{name, collected, total, max}], "
+                             + "distanceKm, distanceKmHere, huntSeconds, huntSecondsHere}`: the restored statistics plus the server hunts (the open one so far); `collectables` is one row per type (`total` the sum of the scores and `max` the best, with decimals) only with `?collectables=1` and `[]` without it, so a client that reads whole numbers keeps working; `distanceKmHere` is the server hunts' distance alone; "
                              + "`huntSecondsHere` is the part played on this server only, in whole seconds "
                              + "(hunts that started before the setting `playtime_since` left out; an open hunt counts up to its last heartbeat, a hunt with no heartbeat after its start 0); 404 for a handle that is unknown or banned.")
+            .QueryParams(("collectables", "1 for the collectables rows"))
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
         group.MapGet("/{handle}/skills", (string handle) => state.PublicAccount(handle) is { } id

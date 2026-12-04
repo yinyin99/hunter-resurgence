@@ -294,6 +294,8 @@ public class HunterscoreTests : StateTestBase
         Eq(counted, ConnectStats(B)["collectables"]);
     }
 
+    static readonly string Huge = "1" + new string('0', 400);  // a restored integer past the range of double
+
     [Fact]
     public void TestTheStatisticsTabListsEveryCollectableTypeWithItsNameAndDecimals()
     {
@@ -305,11 +307,14 @@ public class HunterscoreTests : StateTestBase
         };
         state.CreateAccount(B, "second");
         using (var con = state.Store.Open(B))  // restored: a type with its sum as a text of three decimals, a type the catalogue lacks whose members are no numbers
-            PlayerRows.SetStatistics(con, O("""{"collectables": {"7": {"collected": 2, "max": 4.5, "sum": "6.250"}, "8": {"collected": "x", "max": [], "sum": "y"}}}"""), 0, 0, null, null);
+            PlayerRows.SetStatistics(con, O("""{"collectables": {"7": {"collected": 2, "max": 4.5, "sum": "6.250"}, "8": {"collected": "x", "max": [], "sum": "y"}, "6": {"collected": 1, "max": HUGE, "sum": "HUGE"}}}""".Replace("HUGE", Huge)), 0, 0, null, null);
         state.ConnectReply(B);
         state.HeartbeatReply(B, Events(O("""{"event": 24, "collectable_id": 77, "type": 9, "x": 1, "y": 2, "z": 3, "scale": 100}""")));  // and one picked up in a hunt here
-        var rows = state.StatisticsPage(B)["collectables"]!.AsArray().Select(r => ((string)r!["name"]!, (int)r["collected"]!, (double)r["total"]!, (double)r["max"]!));
-        Assert.Equal([("#8", 0, 0.0, 0.0), ("Test Fungus", 1, 78.5, 78.5), ("Test Pumpkin", 2, 6.25, 4.5)], rows.OrderBy(r => r.Item1, StringComparer.Ordinal));
+        Assert.Empty(state.StatisticsPage(B)["collectables"]!.AsArray());  // a launcher that does not ask for the rows reads whole numbers only: it gets none
+        var page = state.StatisticsPage(B, true);
+        Assert.DoesNotContain("Infinity", Encoding.UTF8.GetString(Py.DumpBytes(page)));  // a restored number out of range is 0: the reply stays valid JSON
+        var rows = page["collectables"]!.AsArray().Select(r => ((string)r!["name"]!, (int)r["collected"]!, (double)r["total"]!, (double)r["max"]!));
+        Assert.Equal([("#6", 1, 0.0, 0.0), ("#8", 0, 0.0, 0.0), ("Test Fungus", 1, 78.5, 78.5), ("Test Pumpkin", 2, 6.25, 4.5)], rows.OrderBy(r => r.Item1, StringComparer.Ordinal));
     }
 
     [Fact]
