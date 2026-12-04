@@ -128,11 +128,29 @@ public sealed class SteamStartTests : UiContext
         Assert.NotEmpty(page.FindAll("#router-hint"));
 
         exitA.SetResult(new Resurgence.Services.GameExit(0, 1800, "steam", false, null));
-        Assert.True(SpinWait.SpinUntil(() => a.Type is not null, TimeSpan.FromSeconds(5))); // A's exit dialog came
+        Thread.Sleep(300); // A's watch has completed: nothing is observable but its absence
+        Assert.Null(a.Type); // an older run's exit never opens its dialog over the newer run, nor is it kept for a page built again
+        Assert.Null(game.PendingExit);
         Assert.False(b.NoteGone("steam"));
         Assert.True(game.Running);
         page.Render();
         Assert.NotEmpty(page.FindAll("#router-hint"));
+    }
+
+    [Fact]
+    public void APageBuiltInTheMiddleOfAStartRedrawsWhenTheRunIsReported()
+    {
+        var bridge = Use(null);
+        var game = Services.GetRequiredService<RunningGame>();
+        Assert.True(bridge.StartGame("x").Ok);
+        new ModalService(game).GameStarted(Never);
+        game.DismissRun(); // the first hunt's panel is gone
+        Assert.True(bridge.StartGame("x").Ok); // the next start is recorded; its run is not reported yet
+        var page = Render<SteamStart>();
+        Assert.Empty(page.FindAll("#router-hint"));
+
+        new ModalService(game).GameStarted(Never); // reported by the page that started it, not by this page's service
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#router-hint")));
     }
 
     [Fact]

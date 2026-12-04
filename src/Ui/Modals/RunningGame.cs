@@ -53,15 +53,28 @@ public sealed class RunningGame
 
     /// <summary>The watch of start <paramref name="start"/> has ended: no game runs any more, unless a newer start was made since.</summary>
     /// <param name="exited">The game exited: its start panel goes with it (a game that never appeared leaves the panel to its click and timer).</param>
-    public void Ended(int start, bool exited = false)
+    /// <returns>True when <paramref name="start"/> is the latest start: an older run's end changes nothing, and its exit dialog is not shown.</returns>
+    public bool Ended(int start, bool exited = false)
     {
         lock (gate)
         {
-            if (start != latest) return;
+            if (start != latest) return false;
             Running = false;
             if (exited) (goneRun, goneKey) = (start, null);
         }
         Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Records the exit dialog of run <paramref name="run"/> as the pending one (<see cref="PendingExit"/>), unless a newer run has started.</summary>
+    public bool RecordExit(int run, PendingExit pending)
+    {
+        lock (gate)
+        {
+            if (run != latest) return false;
+            PendingExit = pending;
+            return true;
+        }
     }
 }
 

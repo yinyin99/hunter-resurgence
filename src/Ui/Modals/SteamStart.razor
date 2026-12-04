@@ -65,6 +65,7 @@
         };
         Bridge.StartStateChanged += started;
         Modal.Changed += changed;
+        Modal.GameChanged += changed; // a run the launcher reports a moment after it recorded the start, on a page built again meanwhile
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -93,6 +94,7 @@
     {
         Bridge.StartStateChanged -= started;
         Modal.Changed -= changed;
+        Modal.GameChanged -= changed;
         timer?.Cancel();
         self?.Dispose();
         try { if (module is not null) await module.DisposeAsync(); }
