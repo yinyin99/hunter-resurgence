@@ -336,7 +336,7 @@ public class LaunchCatalogueTests : StateTestBase
     // ---- placed items and tents
 
     /// <summary>The game's way of placing: the player owns the item in slot 0, has a hunt in the reserve, then heartbeat event 25 (millimetres, direction x 1000) and event 8 into slot 23.</summary>
-    void Place(long guid, long itemId, long reserve, long mmX, long mmZ)
+    void Place(long guid, long itemId, long reserve, long mmX, long mmZ, string direction = ", \"direction_x\": 500, \"direction_y\": 0, \"direction_z\": -500")
     {
         using (var con = state.Store.Open(ME))
         {
@@ -345,7 +345,7 @@ public class LaunchCatalogueTests : StateTestBase
             con.Commit();
         }
         state.NoteLaunch(ME, Encoding.ASCII.GetBytes($"reserve={reserve}"));
-        state.HeartbeatReply(ME, Events(O($$"""{"event": 25, "item": "{{guid}}", "position_x": {{mmX}}, "position_y": 1000, "position_z": {{mmZ}}, "direction_x": 500, "direction_y": 0, "direction_z": -500}"""),
+        state.HeartbeatReply(ME, Events(O($$"""{"event": 25, "item": "{{guid}}", "position_x": {{mmX}}, "position_y": 1000, "position_z": {{mmZ}}{{direction}}}"""),
                                         O($$"""{"event": 8, "item": "{{guid}}", "slot": 23}""")));
     }
 
@@ -439,7 +439,7 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal("1:501", Open());
     }
 
-    // the tent at (x, z) = (500.4, -300.6) metres; the direction is only a ratio
+    // the tent at (x, z) = (500.4, -300.6) metres; the direction is only a ratio, none (0, 0) is north
     [Theory]
     [InlineData(0, 1, 500, -296)]        // north: 4.6 m in front, 0.4 m beside the line
     [InlineData(0, -1, 500, -305)]       // south
@@ -449,24 +449,48 @@ public class LaunchCatalogueTests : StateTestBase
     [InlineData(1, -1, 503, -304)]
     [InlineData(-1, 1, 497, -298)]
     [InlineData(-1, -1, 497, -304)]
-    [InlineData(0, 0, 500.4, -300.6)]    // no horizontal direction: the centre, as before
+    [InlineData(0, 0, 500, -296)]
     public void ATentStartIsWholeMetresInFrontOfTheTent(double dirX, double dirZ, double x, double z) =>
         Assert.Equal((x, z), State.TentStartSpot(500.4, -300.6, dirX, dirZ));
 
     [Fact]
-    public void ATentStartIsAboutFourAndAHalfMetresInFrontAndNearItsLineForEveryFacingAndPosition()
+    public void ATentStartIsOutsideThePushAndInsideTheInventoryAreaInFrontOfTheTentForEveryFacingAndPlace()
     {
-        for (var deg = 0; deg < 360; deg++)
-            foreach (var frac in new[] { 0.0, 0.17, 0.5, 0.83 })
-            {
-                var (dx, dz) = (Math.Sin(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
-                var (x, z) = (-14474 + frac, 5104 - frac / 2);
-                var (sx, sz) = State.TentStartSpot(x, z, dx, dz);
-                Assert.Equal((Math.Round(sx), Math.Round(sz)), (sx, sz));
-                var ahead = (sx - x) * dx + (sz - z) * dz;
-                Assert.InRange(ahead, 3.9, 4.9);
-                Assert.InRange(Math.Abs((sz - z) * dx - (sx - x) * dz), 0, 0.9);
-            }
+        // whole numbers, never a zero coordinate (the game then takes the location's start), in front of the tent, near its line, for fractions of x and z that vary on their own
+        foreach (var (tx, tz, tight) in new[] { (1234.0, -2345.0, true), (-310.0, 777.0, true), (-4.0, 100.0, false), (100.0, 3.0, false), (-1.0, -2.0, false) })
+            for (var deg = 0; deg < 360; deg += 3)
+                for (var fx = 0; fx < 10; fx += 3)
+                    for (var fz = 0; fz < 10; fz += 3)
+                    {
+                        var (x, z, dx, dz) = (tx + fx / 10.0, tz - fz / 10.0, Math.Sin(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
+                        var (sx, sz) = State.TentStartSpot(x, z, dx, dz);
+                        Assert.Equal((Math.Round(sx), Math.Round(sz)), (sx, sz));
+                        Assert.True(sx != 0 && sz != 0, $"zero coordinate at ({x}, {z}) facing {deg}: ({sx}, {sz})");
+                        var (ahead, side, away) = ((sx - x) * dx + (sz - z) * dz, Math.Abs((sz - z) * dx - (sx - x) * dz), Math.Sqrt((sx - x) * (sx - x) + (sz - z) * (sz - z)));
+                        Assert.InRange(ahead, tight ? 3.95 : 3.5, tight ? 4.95 : 5.1);  // a tent beside an axis loses the points on it
+                        Assert.InRange(side, 0, tight ? 0.75 : 2.0);
+                        Assert.InRange(away, tight ? 3.95 : 3.5, tight ? 4.99 : 5.2);  // beyond the 2 m push radius, within the inventory area (about 5.3 m)
+                    }
+    }
+
+    [Fact]
+    public void ATentStartNextToAnAxisKeepsBothCoordinatesNotZero()
+    {
+        // east of a tent at (-4.6, 100): the nearest whole metre is x = 0, which the game does not read as a pose
+        var (x, z) = State.TentStartSpot(-4.6, 100, 1, 0);
+        Assert.True(x != 0 && z != 0);
+        Assert.InRange(x + 4.6, 3.5, 5.1);
+    }
+
+    [Fact]
+    public async Task ATentWithNoDirectionStartsInFrontOfItToo()
+    {
+        var reply = await Launch("reserve=1&tent=501&time=480", prepare: () => Place(501, 901, 1, 500_000, 500_000, direction: ""));
+        Assert.Equal(200, reply.Status);
+        var expedition = JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!;
+        var (x, z) = ((double)expedition["x"]!, (double)expedition["z"]!);
+        Assert.InRange(Math.Sqrt((x - 500) * (x - 500) + (z - 500) * (z - 500)), 3.95, 4.99);  // not the tent's centre, which the game pushes 6 m from
+        Assert.Equal((x, z), ((double)JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["x"]!, (double)JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["z"]!));
     }
 
     [Fact]

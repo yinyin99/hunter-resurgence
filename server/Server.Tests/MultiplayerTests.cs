@@ -898,7 +898,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         // without `host_tent` a tent is the joiner's own, as before
         var own = await PageJoin(THIRD, Form("tent=601"));
         Assert.Null(own.Error);
-        Assert.Equal(0.0, (double)(await Connect(own.Session!, THIRD))["expedition"]!["x"]!);
+        Assert.InRange((double)(await Connect(own.Session!, THIRD))["expedition"]!["x"]!, -6.0, 6.0);  // the joiner's own tent at the origin (no direction: in front of it), not the host's
 
         // a player the game refuses cannot start at its tent either: no setup of the host reaches it
         await ReadyHost("&public_game=0");
