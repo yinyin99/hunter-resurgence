@@ -6,6 +6,8 @@
 {
     var deer = sheet.Kind is "score" or "moose";  // the sheets with the antler diagram and the abnormal points beside it
     var moose = sheet.Kind == "moose";
+    var horn = sheet.Kind is "horn" or "sheep" or "reindeer";  // the right and left horn (or antler) sheets: columns 1 to 3, the spreads that are not added, the sums
+    var single = sheet.Kind is "skull" or "weight";  // one value per row
     <div class="sheet">
         @if (!sheet.HasScore)
         {
@@ -48,6 +50,7 @@
                 </div>
             }
         </div>
+        @if (sheet.Kind == "sheep") { <p class="note">@L["Sheet.score_sheep_not_counted"]</p> }
         @if (sheet.Facts.Count > 0)
         {
             <table class="facts"><tbody>
@@ -62,16 +65,39 @@
                 }
             </tbody></table>
         }
-        @if (sheet.Rows.Count > 0)
+        @if (sheet.Rows.Count > 0 && sheet.Kind == "cic")
         {
-        <table class="rows">
+            @* the CIC sheet: a pair of rows (the two horns' lengths) shares its total, average, factor and points; a row with no values is a heading; the beauty points have a range in the total's place *@
+            <table class="rows cic">
+                <thead><tr><th></th><th>@L["Sheet.score_measurement"]</th><th>@L["Sheet.score_total"]</th><th>@L["Sheet.score_average"]</th><th>@L["Sheet.score_factor"]</th><th>@L["Sheet.score_cic_score_points"]</th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < sheet.Rows.Count; i++)
+                    {
+                        var r = sheet.Rows[i];
+                        if (r is { A: null, B: null, C: null }) { <tr class="heading"><th colspan="6">@T(r.Key, r.Label, r.No)</th></tr> }
+                        else if (r.B is { } total) { <tr><th>@T(r.Key, r.Label, r.No)</th><td>@Cm(r.A)</td><td rowspan="2">@Cm(total)</td><td rowspan="2">@Cm(r.C)</td><td rowspan="2">x 1</td><td rowspan="2">@Fmt.Raw(r.C!.Value)</td></tr> }
+                        else if (i > 0 && sheet.Rows[i - 1].B is not null) { <tr><th>@T(r.Key, r.Label, r.No)</th><td>@Cm(r.A)</td></tr> }
+                        else if (r.A is null) { <tr><th>@T(r.Key, r.Label, r.No)</th><td></td><td>@L["Sheet.score_horn_points"]</td><td></td><td></td><td>@Fmt.Raw(r.C!.Value)</td></tr> }
+                        else { <tr><th>@T(r.Key, r.Label, r.No)</th><td>@Cm(r.A)</td><td></td><td></td><td>x 1</td><td>@Fmt.Raw(r.C!.Value)</td></tr> }
+                    }
+                </tbody>
+            </table>
+        }
+        else if (sheet.Rows.Count > 0)
+        {
+        <table class="rows @(single ? "single" : "")">
+            @if (sheet.Kind != "weight")
+            {
             <thead>
                 @if (deer) { <tr><th></th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th><th>@L["Sheet.score_column", 4]</th></tr><tr><th></th><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
-                else if (sheet.Kind == "horn") { <tr><th></th><th>@L["Sheet.score_column", 1]</th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th></tr><tr><th></th><th>@L["Sheet.score_horn_right"]</th><th>@L["Sheet.score_horn_left"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
+                else if (horn) { <tr><th></th><th>@L["Sheet.score_column", 1]</th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th></tr><tr><th></th><th>@(L[sheet.Kind == "reindeer" ? "Sheet.score_deer_right_antler" : "Sheet.score_horn_right"])</th><th>@(L[sheet.Kind == "reindeer" ? "Sheet.score_deer_left_antler" : "Sheet.score_horn_left"])</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
+                else if (sheet.Kind == "tusks") { <tr><th></th><th>@L["Sheet.score_column", 1]</th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th></tr><tr><th></th><th>@L["Sheet.score_weight"]</th><th>@L["Sheet.score_feral_hog_t1"]</th><th>@L["Sheet.score_feral_hog_t2"]</th></tr> }
+                else if (single) { <tr><th></th><th>@L["Sheet.score_measurements"]</th></tr> }
                 else { <tr><th></th><th>@L["Sheet.score_side_left"]</th><th>@L["Sheet.score_side_right"]</th><th>@L["Sheet.score_cic_score_points"]</th></tr> }
             </thead>
+            }
             <tbody>
-                @foreach (var r in sheet.Rows) { <tr><th>@(T(r.Key, r.Label, r.No))@if (r.Location is { } place) { <span class="where">@L["Sheet.score_bison_horn_location"] @Fmt.Score(place)</span> }</th><td>@Cell(r.A)</td><td>@Cell(r.B)</td><td>@Cell(r.C)</td></tr> }
+                @foreach (var r in sheet.Rows) { <tr><th>@(T(r.Key, r.Label, r.No))@if (r.Location is { } place) { <span class="where">@L["Sheet.score_bison_horn_location"] @Fmt.Score(place)</span> }</th>@if (single) { <td>@Cell(r.C)</td> } else { <td>@Cell(r, r.A)</td><td>@Cell(r, r.B)</td><td>@Cell(r, r.C)</td> }</tr> }
             </tbody>
         </table>
         }
@@ -202,7 +228,8 @@
     string? Text(string? key)
     {
         if (key is null) return null;
-        var s = key.Split(':', 2) is [var name, var arg] ? L["Sheet." + name, arg] : L["Sheet." + key];
+        var p = key.Split(':');
+        var s = p.Length > 1 ? L["Sheet." + p[0], p[1..]] : L["Sheet." + key];
         return s.ResourceNotFound ? null : s.Value;
     }
 
@@ -222,6 +249,12 @@
     string TypeText(ScoreSheet s) => s.Texture.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture ? texture.Value + (s.Gender == "" ? "" : s.Gender == "male" ? " (M)" : " (F)") : s.Type;
 
     static string Cell(double? v) => v is { } x ? Fmt.Score(x) : "";
+
+    /// <summary>A cell of a row: the reindeer's point counts are whole numbers, every other value has its four decimals.</summary>
+    static string Cell(SheetRow r, double? v) => v is { } x && r.Key is "score_reindeer_d" or "score_reindeer_brow" ? Fmt.Raw(x) : Cell(v);
+
+    /// <summary>A length of the CIC sheet, in centimetres as the original prints it (the digits it has, no more).</summary>
+    static string Cm(double? v) => v is { } x ? Fmt.Raw(x) + " cm" : "";
 
     /// <summary>The map shows only for a kill with a hit that has a place on its reserve's map picture.</summary>
     internal static bool HasMap(ScoreSheet s) => s.Reserve is not null && s.Hits is { Count: > 0 };
