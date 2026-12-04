@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         redraw.Tick += (_, _) =>
         {
             redraw.Stop();
-            if (!gameWindow.NeedsRedraw) return;
+            if (cleaning || !gameWindow.NeedsRedraw) return;
             gameWindow.Redrawn();
             log.LogWarning("The page lost its drawing after a display change: building the page again");
             RecreatePage();
@@ -64,14 +64,24 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-            (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
+            Application.Current.Shutdown(); // App.ShutdownMode: the window decides when the launcher ends
         };
         Closing += (_, e) =>
         {
-            if (closing || !NeedsAnswer(ending, GameRunning)) { RememberPlace(); return; }
+            if (!closing && NeedsAnswer(ending, GameRunning))
+            {
+                e.Cancel = true;
+                // the dialog opens after this event: a window cannot own a dialog while it is closing
+                if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
+                return;
+            }
+            if (cleanedUp) return;
+            // #1256: the page and the forwarder are cleaned up first, while the window and its message loop still run; the window then closes again
             e.Cancel = true;
-            // the dialog opens after this event: a window cannot own a dialog while it is closing
-            if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
+            if (cleaning) return;
+            cleaning = true;
+            RememberPlace();
+            _ = CleanUpThenClose();
         };
     }
 
@@ -80,6 +90,9 @@ public partial class MainWindow : Window
     readonly ILogger<MainWindow> log;
     string startPath;
     readonly System.Windows.Threading.DispatcherTimer redraw = new() { Interval = GameWindow.RedrawQuiet };
+
+    /// <summary>The longest the launcher waits for its page and the forwarder to stop when it closes.</summary>
+    static readonly TimeSpan CleanUpTimeout = TimeSpan.FromSeconds(5);
 
     // the event comes on the thread that started SystemEvents
     void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() => { gameWindow.DisplayChanged(); RedrawSoon(); });
@@ -206,7 +219,7 @@ public partial class MainWindow : Window
     {
         log.LogWarning("WebView2 process failed: {Kind}, {Reason}, exit code {ExitCode}", kind, reason, exitCode);
         // the event may come on any thread
-        Dispatcher.InvokeAsync(() => Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage));
+        Dispatcher.InvokeAsync(() => { if (!cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
     /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
@@ -229,7 +242,24 @@ public partial class MainWindow : Window
         catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException) { return null; }
     }
 
-    bool ending, closing;
+    bool ending, closing, cleaning, cleanedUp; // cleaning: the window is closing for good, its page and the forwarder are being stopped (cleanedUp: they are)
+
+    /// <summary>The last of the window: hides it, stops the forwarder explicitly and disposes the page control, then closes the window for good. A hung clean-up must not keep the launcher open (<see cref="CleanUpTimeout"/>).</summary>
+    async Task CleanUpThenClose()
+    {
+        Hide();
+        try
+        {
+            var page = Content as BlazorWebView;
+            Content = null;
+            var done = Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+            if (await Task.WhenAny(done, Task.Delay(CleanUpTimeout)) != done) log.LogWarning("The page and the forwarder did not stop within {Seconds} seconds", CleanUpTimeout.TotalSeconds);
+            else await done;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "The page or the forwarder did not stop cleanly"); }
+        finally { cleanedUp = true; Close(); }
+    }
+
     readonly GameWindow gameWindow;
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>

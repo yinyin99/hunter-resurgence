@@ -31,10 +31,11 @@ namespace Resurgence.Launcher;
 /// <param name="movedFiles">The newest backup of files the launcher moved out of the game folder and did not put back (<see cref="GameFolderMods.Newest"/>): when and their names, one line in system.txt. Null, or none: no line.</param>
 /// <param name="faults">The Application Error and Windows Error Reporting events naming one of the exes, as read (<see cref="WinEvent"/>), whose process id and fault offset name a dump; default this PC's. Without them every dump counts as the game's.</param>
 /// <param name="modsAnswer">The player's last answer to the "Extra files" dialog at Play (<see cref="Prefs.ModsAnswer"/>, #1342), one line in system.txt. Null, or none: no line.</param>
+/// <param name="webView2">The installed WebView2 Runtime's version (<c>CoreWebView2Environment.GetAvailableBrowserVersionString</c>, which throws when none is installed), one line in system.txt (<c>unknown</c> when it throws, then listed as missing). Null: no line.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
-    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null)
+    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -302,6 +303,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         sb.AppendLine($"Launcher: {version}");
         sb.AppendLine($"Windows: {RuntimeInformation.OSDescription} ({Environment.OSVersion.Version})");
         sb.AppendLine($"Windows language: {CultureInfo.InstalledUICulture.Name}");
+        if (webView2 is not null) sb.AppendLine("WebView2: " + (Try(webView2, missing, "WebView2 version") ?? "unknown"));
         foreach (var line in Try(() => (gpu ?? Gpu)().ToList(), missing, "graphics card") ?? []) sb.AppendLine(line);
         var av = Try(() => (antivirus ?? Antivirus)().Distinct().ToList(), missing, "antivirus");
         sb.AppendLine(av is null ? "Antivirus: unknown" : av.Count == 0 ? "Antivirus: none reported" : "Antivirus: " + string.Join(", ", av));
@@ -418,11 +420,11 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             && long.TryParse(At(offset), NumberStyles.HexNumber, null, out var o) && o == 0x5c5a;
     }
 
-    /// <summary>One event for events.txt: scrubbed first, then cut at <see cref="EventChars"/>, so that a credential on the cut is not left half (a prefix too short for the line scrub).</summary>
+    /// <summary>One event for events.txt: its time in UTC (the <c>Z</c> of <c>u</c> is true; the event log gives local times), scrubbed first, then cut at <see cref="EventChars"/>, so that a credential on the cut is not left half (a prefix too short for the line scrub).</summary>
     internal static string FormatEvent(DateTime? time, int id, string provider, string text)
     {
         text = Scrub(text);
-        return $"{time:u}  event {id}  {provider}\n{(text.Length > EventChars ? text[..EventChars] + " [cut]" : text)}";
+        return $"{time?.ToUniversalTime():u}  event {id}  {provider}\n{(text.Length > EventChars ? text[..EventChars] + " [cut]" : text)}";
     }
 
     /// <summary>The Application Popup events (System log, id 26) of the last <see cref="EventDays"/> days whose text names the exe, newest first: the "entry point … could not be located in … .dll" text of a game that stopped at its start.</summary>

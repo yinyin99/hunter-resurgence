@@ -67,8 +67,8 @@ public class ProblemReportTests
     static readonly Dictionary<string, (long, string)> CleanTable = new() { ["steam_api.dll"] = (5, Convert.ToHexString(SHA256.HashData("steam"u8))) };
 
     static Diagnostics Direct(TempDir temp, GameInstall install, Func<IReadOnlyList<GameRun>>? runs = null, Func<string, IEnumerable<string>>? popups = null, Func<IReadOnlyList<InstallCheck>>? checks = null,
-        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null, Func<string?>? modsAnswer = null) =>
-        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles, modsAnswer: modsAnswer);
+        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null) =>
+        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles, modsAnswer: modsAnswer, webView2: webView2);
 
     // #1342: support sees what the player answered when Play asked about the extra files
     [Fact]
@@ -79,6 +79,20 @@ public class ProblemReportTests
         Assert.DoesNotContain("extra files at Play", Read(Direct(temp, g.Install, modsAnswer: () => null).Build("manual").Path)["system.txt"]);
         var system = Read(Direct(temp, g.Install, modsAnswer: () => "2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi").Build("manual").Path)["system.txt"];
         Assert.Single(system.Split('\n'), l => l.StartsWith("Last answer to the extra files at Play: 2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi"));
+    }
+
+    // #1256: support sees which WebView2 Runtime the launcher runs on
+    [Fact]
+    public void TheReportHasOneLineForTheWebView2RuntimeVersion()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        Assert.DoesNotContain("WebView2", Read(Direct(temp, g.Install).Build("manual").Path)["system.txt"]);
+        Assert.Single(Read(Direct(temp, g.Install, webView2: () => "143.0.3650.96").Build("manual").Path)["system.txt"].Split('\n'), l => l.TrimEnd('\r') == "WebView2: 143.0.3650.96");
+        // no Runtime: the call throws; the report says unknown and lists it as missing
+        var none = Direct(temp, g.Install, webView2: () => throw new InvalidOperationException()).Build("manual");
+        Assert.Single(Read(none.Path)["system.txt"].Split('\n'), l => l.TrimEnd('\r') == "WebView2: unknown");
+        Assert.Contains("WebView2 version", Read(none.Path)["report.json"]);
     }
 
     // #1253: support sees when the launcher moved files out of the game folder and they are not back
@@ -195,6 +209,14 @@ public class ProblemReportTests
         var formatted = Diagnostics.FormatEvent(new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc), 1000, "Application Error", text);
         Assert.DoesNotContain("0123456789", formatted);
         Assert.Contains("event 1000  Application Error", formatted);
+    }
+
+    // #1256: the event log gives local times; the "Z" must be true, else the events do not line up with launcher.log
+    [Fact]
+    public void AnEventTimeIsWrittenInUtcWhateverThePcsTimeZone()
+    {
+        var local = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc).ToLocalTime();
+        Assert.StartsWith("2026-01-02 03:04:05Z  event 1000", Diagnostics.FormatEvent(local, 1000, "Application Error", "x"));
     }
 
     [Fact]
