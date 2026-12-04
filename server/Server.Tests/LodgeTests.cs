@@ -110,7 +110,7 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
         // the player picks pose 4 for the trophy and turns it in the lodge, then walks out: the game's body as its log shows it (a skull has no pose)
         Assert.Equal((200, ""), await Call("POST", Web, "/v1/game/user/lodges/3", owner,
             """{"name": "lodge 3", "style_id": 1, "animal_slots": [{"is_skull": false, "pose_id": 4, "rotation": 45.5, "slot_id": 0, "trophy_id": 21}, {"is_skull": true, "slot_id": 1, "trophy_id": 30, "base_texture": "skull_01"}]}""", Json));
-        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;  // read the next day, by anyone
+        var slots = (await Read(V2, $"/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!;  // read the next day, by a friend
         Eq("""[4, 45.5, "", false, 21]""", T(slots[0]!["pose_id"], slots[0]!["rotation"], slots[0]!["base_texture"], slots[0]!["is_skull"], slots[0]!["trophy_details"]!["id"]));
         Eq("""[null, "skull_01", true]""", T(slots[1]!["pose_id"], slots[1]!["base_texture"], slots[1]!["is_skull"]));
         // the editor opens again and saves what it loaded (the pose is in it), with one more trophy it places
@@ -201,12 +201,12 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestSavedSlotsAreReadByEveryPlayerWithTheirTrophies()
+    public async Task TestSavedSlotsAreReadByAFriendWithTheirTrophies()
     {
         Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner, Slots));
         foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
         {
-            var one = await Read(host, $"{prefix}/game/user/{OWNER}/lodges/3", viewer);  // another player reads it
+            var one = await Read(host, $"{prefix}/game/user/{OWNER}/lodges/3", viewer);  // a friend reads it
             Eq("""[3, "my cabin", 1]""", T(one["id"], one["name"], one["style_id"]));
             Eq("""
                 [{"slot_id": 0, "trophy_id": 21, "pose_id": 2, "rotation": 90, "base_texture": "", "is_skull": false,
