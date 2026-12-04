@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermy</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tent</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>No collectables collected during this expedition.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>No achievements taken during this expedition.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>No antler collectables collected during this expedition.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Harvest value</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>The combined score from wound time and trophy integrity. Choosing the right calibre for the target and shot placement is vital for good results. Higher is better.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Shots Hit</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Weapons Used</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>No images to display.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>No trophies to display.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>This hunter does not have any dogs.</value></data>
@@ -1711,6 +1721,17 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Mods.Failed" xml:space="preserve"><value>The files could not be moved.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Put back moved files</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Put back {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra files in the game folder</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>These files are not part of the game:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Files like these can make the game's pages fail with “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>breaks the game's pages</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>More about these files</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start anyway</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Don't ask again for these files</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Not asked again before a start about: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Ask again</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>The game shows “Error!” on its pages, or closes at the start</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods and graphics tools put files next to the game (for example d3d9.dll, winmm.dll or .asi plug-ins). On some PCs they stop the game as it starts, or make the inventory, map and Esc menu fail with “Error!” after a few seconds. When the game folder has such files, starting the game names them and offers “{2}”: they go to a backup folder of their own, nothing is deleted, and the game starts. “{3}” starts it with them. To put them back: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>The game folder has no components to install: verify the game in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Done</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start the game using Steam</value></data>

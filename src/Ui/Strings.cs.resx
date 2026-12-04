@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Předchozí</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Další</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Stan</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Neznámé</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nenalezeny žádné zběratelské předměty v této výpravě.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Během  této expedice nezískány žádné úspěchy.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nenalezeny žádné zhozy paroží během výpravy.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Hodnota úlovku</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Souhrnné skóre z doby zranění a integrity trofeje. Pro dobrý výsledek je zásadní zvolit správnou ráži a zásah. Čím vyšší, tím lepší.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Hmotnost</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Zásahy</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Použité zbraně</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Žádné obrázky k zobrazení.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Žádné trofeje k zobrazení.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Tento lovec nemá žádné psy.</value></data>
@@ -1711,6 +1721,17 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Mods.Failed" xml:space="preserve"><value>Soubory se nepodařilo přesunout.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Vrátit přesunuté soubory</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Vrátit {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Soubory navíc ve složce hry</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Tyto soubory nepatří ke hře:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Takové soubory mohou způsobit, že stránky hry skončí chybou „Error!“.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>rozbíjí stránky hry</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Více o těchto souborech</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Přesto spustit</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>U těchto souborů se už neptat</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Před spuštěním hry se už neptáme na: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Zeptat se znovu</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Hra na svých stránkách hlásí „Error!“ nebo se hned po spuštění zavře</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modifikace a grafické nástroje umisťují soubory vedle hry (například d3d9.dll, winmm.dll nebo moduly .asi). Na některých počítačích zabrání spuštění hry nebo po několika sekundách způsobí, že inventář, mapa a nabídka Esc skončí chybou „Error!“. Pokud složka hry takové soubory obsahuje, spuštění hry je vypíše a nabídne „{2}“: přesunou se do vlastní záložní složky, nic se nemaže a hra se spustí. „{3}“ ji spustí s nimi. Vrácení: {0}, „{1}“.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Složka hry neobsahuje žádné součásti k instalaci: ověřte hru ve Steamu.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Hotovo</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spouštět hru přes Steam</value></data>

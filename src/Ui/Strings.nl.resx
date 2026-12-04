@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Vorige</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Volgende</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tent</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Onbekend</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Geen verzamelobjecten verzameld tijdens deze expeditie.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Geen successen geboekt tijdens deze expeditie.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Er zijn tijdens deze expeditie geen afgeworpen geweien verzameld.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Oogst Waarde</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>De gecombineerde score van wondtijd en trofee-integriteit. Het juiste kaliber voor het doel en een goed geplaatst schot zijn essentieel voor een goed resultaat. Hoger is beter.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Gewicht</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Schoten Geraakt</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Wapens Gebruikt</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Geen afbeeldingen om weer te geven.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Geen trofeeën om weer te geven.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Deze jager heeft geen honden.</value></data>
@@ -1711,6 +1721,17 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Mods.Failed" xml:space="preserve"><value>De bestanden konden niet worden verplaatst.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Verplaatste bestanden terugzetten</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} terugzetten?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Extra bestanden in de map van het spel</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Deze bestanden horen niet bij het spel:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Zulke bestanden kunnen ervoor zorgen dat de pagina's van het spel mislukken met “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>maakt de pagina's van het spel kapot</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Meer over deze bestanden</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Toch starten</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Niet meer vragen voor deze bestanden</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Vóór een start wordt niet meer gevraagd over: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Opnieuw vragen</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Het spel toont “Error!” op zijn pagina's of sluit bij het starten</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods en grafische hulpprogramma's zetten bestanden naast het spel (bijvoorbeeld d3d9.dll, winmm.dll of .asi-plug-ins). Op sommige pc's voorkomen ze dat het spel start, of laten ze de inventaris, de kaart en het Esc-menu na enkele seconden mislukken met “Error!”. Staan zulke bestanden in de map van het spel, dan noemt het starten van het spel ze en biedt “{2}” aan: ze gaan naar een eigen back-upmap, er wordt niets verwijderd en het spel start. “{3}” start het met die bestanden. Terugzetten: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>

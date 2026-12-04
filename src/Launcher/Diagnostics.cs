@@ -30,10 +30,11 @@ namespace Resurgence.Launcher;
 /// <param name="clockOffset">This PC's clock minus the server's (<see cref="ServerClock.Offset"/>), a line in system.txt (null from it: not measured). Null: no line.</param>
 /// <param name="movedFiles">The newest backup of files the launcher moved out of the game folder and did not put back (<see cref="GameFolderMods.Newest"/>): when and their names, one line in system.txt. Null, or none: no line.</param>
 /// <param name="faults">The Application Error and Windows Error Reporting events naming one of the exes, as read (<see cref="WinEvent"/>), whose process id and fault offset name a dump; default this PC's. Without them every dump counts as the game's.</param>
+/// <param name="modsAnswer">The player's last answer to the "Extra files" dialog at Play (<see cref="Prefs.ModsAnswer"/>, #1342), one line in system.txt. Null, or none: no line.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
-    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null)
+    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -318,6 +319,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         foreach (var line in DllLines(missing, checks)) sb.AppendLine(line);
         if (movedFiles is not null && Try(() => movedFiles() is { } m ? $"Files moved out of the game folder by the launcher on {m.At.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}, not put back: {string.Join(", ", m.Names)}" : "", missing, "moved files") is { Length: > 0 } moved)
             sb.AppendLine(moved);
+        if (modsAnswer?.Invoke() is { Length: > 0 } answer) sb.AppendLine("Last answer to the extra files at Play: " + answer);
         return sb.ToString();
     }
 

@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Tassidermia</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Precedente</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Successivo</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Tenda</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Sconosciuto</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nessun articolo da collezione raccolto in questa spedizione.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nessun compito realizzato in questa spedizione.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nessun corno da collezione raccolto in questa spedizione.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valore della cattura</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Il punteggio combinato del tempo di ferita e dell'integrità del trofeo. Scegliere il calibro giusto per il bersaglio e piazzare bene il colpo è fondamentale per un buon risultato. Più alto è, meglio è.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Peso</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Colpi a segno</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armi usate</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nessuna immagine da mostrare.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Nessun trofeo da mostrare.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Questo cacciatore non ha cani.</value></data>
@@ -1711,6 +1721,17 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Mods.Failed" xml:space="preserve"><value>Non è stato possibile spostare i file.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Rimetti i file spostati</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Rimettere {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>File aggiuntivi nella cartella del gioco</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Questi file non fanno parte del gioco:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>File come questi possono far fallire le pagine del gioco con “Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>rompe le pagine del gioco</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Altro su questi file</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Avvia comunque</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Non chiedere più per questi file</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Prima dell'avvio non si chiede più di: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Chiedi di nuovo</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Il gioco mostra “Error!” nelle sue pagine o si chiude all'avvio</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mod e strumenti grafici mettono file accanto al gioco (per esempio d3d9.dll, winmm.dll o plug-in .asi). Su alcuni PC impediscono l'avvio del gioco o fanno fallire inventario, mappa e menu Esc con “Error!” dopo pochi secondi. Quando la cartella del gioco contiene file del genere, l'avvio del gioco li nomina e propone “{2}”: finiscono in una cartella di backup a parte, non si cancella nulla e il gioco parte. “{3}” lo avvia con quei file. Per rimetterli: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>La cartella del gioco non contiene componenti da installare: verifica il gioco in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Completato</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>

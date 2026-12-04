@@ -378,7 +378,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
             con.Exec("UPDATE accounts SET banned = 1 WHERE handle = 'banned'");
         using (var con = state.Store.Open(9))
             PlayerRows.SetStatistics(con, O("""
-                {"collectables": {}, "daily_missions": {}, "animal": {"1": {"spots": 3, "tracks": 2, "kills": 1}, "99": {"kills": 4}},
+                {"collectables": {"7": {"collected": 2, "max": 4.5, "sum": "6.250"}}, "daily_missions": {}, "animal": {"1": {"spots": 3, "tracks": 2, "kills": 1}, "99": {"kills": 4}},
                  "weapon": {"5": {"10": {"hits": 3, "misses": 1, "kills": 1, "distance": 123000}}}}
                 """), 5000, 7200, null, null);
         var reply = await Get("web.test", "/hunters/THIRD/statistics");
@@ -389,7 +389,9 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         // species the catalogue does not know are named by their id; the page sorts the rows, the reply has no set order
         Assert.Equal([("#99", 0L, 0L, 4L), ("Test Deer (Typical)", 3L, 2L, 1L)],
             page["animals"]!.AsArray().Select(a => ((string)a!["name"]!, (long)a["spotted"]!, (long)a["tracked"]!, (long)a["harvested"]!)).OrderBy(a => a.Item1, StringComparer.Ordinal));
-        Assert.Equal((5.0, 7200L, 0), ((double)page["distanceKm"]!, (long)page["huntSeconds"]!, page["collectables"]!.AsArray().Count));
+        Assert.Equal((5.0, 7200L, 0), ((double)page["distanceKm"]!, (long)page["huntSeconds"]!, page["collectables"]!.AsArray().Count));  // the rows only for a client that asks: an older launcher cannot read a decimal
+        var rows = JsonNode.Parse((await Get("web.test", "/hunters/third/statistics?collectables=1")).Body)!["collectables"]!.AsArray().Single()!;
+        Assert.Equal(("#7", 2L, 6.25, 4.5), ((string)rows["name"]!, (long)rows["collected"]!, (double)rows["total"]!, (double)rows["max"]!));
         Assert.Equal(404, (await Get("web.test", "/hunters/nobody/statistics")).Status);
         Assert.Equal(404, (await Get("web.test", "/hunters/banned/statistics")).Status);
     }

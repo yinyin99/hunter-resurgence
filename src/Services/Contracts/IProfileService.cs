@@ -9,7 +9,8 @@ public sealed record Profile(string Handle, int HunterScore, int Rank, string Me
 /// <summary>A progress bar of the ranks tab: <see cref="Level"/> is the rank reached, or on the live site the whole count (past the cap too), <see cref="Done"/> of <see cref="Total"/> the way to the next one;
 /// <see cref="Id"/> is the rank's game id, which names its picture (0: none, the mock's).</summary>
 public sealed record RankBar(string Name, long Level, int Done, int Total, long Id = 0);
-public sealed record Achievement(string Title, string Description, DateOnly Date);
+/// <param name="Icon">The picture path without extension, which names the slot <c>ach-icon-&lt;icon&gt;</c> (null: none); <paramref name="Value"/> the threshold reached (0: not known).</param>
+public sealed record Achievement(string Title, string Description, DateOnly Date, string? Icon = null, int Value = 0);
 /// <summary>The "Your progress" widget: score out of the next goal, rank and the newest achievement (null when none).</summary>
 public sealed record Progress(int Score, int Max, int Rank, Achievement? Latest);
 
@@ -38,7 +39,7 @@ public sealed record Skill(string Name, string? Group, IReadOnlyList<SkillRing> 
 /// <param name="Longest">The longest shot in metres, null when nothing was hit.</param>
 public sealed record WeaponStat(string Weapon, string Ammo, int Shots, double Accuracy, int Kills, double KillsPerHit, double? Longest, long? WeaponId = null, long? AmmoId = null);
 public sealed record SpeciesStat(string Name, int Spotted, int Tracked, int Harvested);
-public sealed record CollectableStat(string Name, int Collected, int Total, int Max);
+public sealed record CollectableStat(string Name, int Collected, double Total, double Max);
 /// <param name="DistanceKm">The total: restored plus this server's.</param>
 /// <param name="HuntSeconds">The total: restored plus this server's.</param>
 /// <param name="DistanceKmHere">The distance of this server's hunts only; null when the server does not send it (an older one), then only the total shows.</param>
@@ -52,7 +53,9 @@ public sealed record TaxidermyOffer(DateTime End, int Ems, int Gms, bool Skull =
 /// <summary>A taxidermy that went through: what was bought and the wallet after it.</summary>
 public sealed record TaxidermyDone(string Done, int Ems, int Gms);
 /// <param name="Sheet">Whether the kill has a score sheet to open (a restored kill has none yet).</param>
-public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true);
+/// <param name="HarvestValue">Null: not known (an older server does not send it); so for <paramref name="Shots"/> and <paramref name="WeaponsUsed"/>, the distinct weapons of the hits.</param>
+public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true,
+    double? HarvestValue = null, int? Shots = null, IReadOnlyList<string>? WeaponsUsed = null);
 /// <summary>A collectable picked up during an expedition.</summary>
 public sealed record Pickup(string Name, double Score, DateTime When);
 /// <summary>A shed antler picked up during an expedition: <c>Double</c> for a pair, else a single one.</summary>
@@ -60,8 +63,9 @@ public sealed record ShedAntler(string Species, bool Double, double Score);
 /// <param name="End">Null while the expedition is not over.</param>
 /// <param name="Achievements">The thresholds earned when it ended; <c>Date</c> is the day it ended.</param>
 public sealed record Expedition(long Id, string Reserve, string Lodge, DateTime Start, DateTime? End, IReadOnlyList<WeaponStat> Weapons, IReadOnlyList<SpeciesStat> Animals,
-    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills);
-public sealed record HistoryRow(long Id, DateTime Start, int Seconds, string Reserve, string Lodge, int Collectables, int Kills);
+    IReadOnlyList<Pickup> Collectables, IReadOnlyList<Achievement> Achievements, double DistanceKm, int Seconds, IReadOnlyList<ShedAntler> Antlers, IReadOnlyList<Kill> Kills, bool LodgeUnknown = false);
+/// <param name="LodgeUnknown">The hunt started at a place the server's catalogue does not list (<paramref name="Lodge"/> is "" then).</param>
+public sealed record HistoryRow(long Id, DateTime Start, int Seconds, string Reserve, string Lodge, int Collectables, int Kills, bool LodgeUnknown = false);
 /// <param name="Kill">The kill sheet the row links to.</param>
 public sealed record BestRow(string Species, double Score, double Range, string Weapon, DateTime When, long Kill);
 /// <param name="Status">disabled, queued, building, empty (no expeditions) or done</param>
@@ -88,13 +92,15 @@ public sealed record ProfileFriend(string Handle, int HunterScore, string Avatar
 /// <summary>A line of a scoring sheet; the three values sit in the columns of the sheet kind (null stays empty).</summary>
 public sealed record SheetRow(string Label, double? A, double? B, double? C);
 public sealed record SheetFact(string Label, double Value);
+/// <summary>One hit of a kill on the map picture of its reserve (<see cref="N"/> its number among all the kill's hits): the shooter's place and the animal's, as percent of the picture (never world coordinates).</summary>
+public sealed record SheetHit(int N, double X, double Y, double AnimalX, double AnimalY);
 /// <summary>
 /// The scoring sheet of a kill. <see cref="Kind"/> is "score" (the big-game sheet: Facts, Abnormal points, Rows in right, left and difference columns, Sums) or "antler"
-/// (Rows in left, right and points columns).
+/// (Rows in left, right and points columns). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
 /// </summary>
 public sealed record ScoreSheet(string Kind, string Species, IReadOnlyList<SheetFact> Facts, IReadOnlyList<SheetRow> Rows, IReadOnlyList<(double Right, double Left)> Abnormal,
     IReadOnlyList<SheetFact> Sums, string Weapon, bool Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform,
-    double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "");
+    double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "", int? Reserve = null, IReadOnlyList<SheetHit>? Hits = null, string? Photo = null);
 
 public interface IProfileService
 {

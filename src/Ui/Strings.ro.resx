@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taxidermie</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Anterior</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Următor</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Cort</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Necunoscut</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Nici un obiect de colecție găsit în această expeditie.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Nici o realizare în această expeditie.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Nu au fost colectate coarne căzute în această expediție.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Valoarea trofeului</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Scorul combinat din timpul rănii și integritatea trofeului. Alegerea calibrului potrivit pentru țintă și plasarea corectă a focului sunt esențiale pentru un rezultat bun. Cu cât mai mare, cu atât mai bine.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Greutate</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Ținte atinse</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armele folosite</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nicio imagine de afișat.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Niciun trofeu de afișat.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Acest vânător nu are câini.</value></data>
@@ -1711,6 +1721,17 @@ Numele:</value></data>
   <data name="Mods.Failed" xml:space="preserve"><value>Fișierele nu au putut fi mutate.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Pune înapoi fișierele mutate</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Puneți înapoi {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Fișiere suplimentare în folderul jocului</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Aceste fișiere nu fac parte din joc:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Fișiere ca acestea pot face ca paginile jocului să eșueze cu „Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>strică paginile jocului</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Mai multe despre aceste fișiere</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Pornește oricum</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Nu mai întreba pentru aceste fișiere</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Înainte de pornire nu se mai întreabă despre: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Întreabă din nou</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Jocul afișează „Error!” pe paginile sale sau se închide la pornire</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modurile și instrumentele grafice pun fișiere lângă joc (de exemplu d3d9.dll, winmm.dll sau pluginuri .asi). Pe unele PC-uri împiedică pornirea jocului sau fac ca inventarul, harta și meniul Esc să eșueze cu „Error!” după câteva secunde. Când folderul jocului are astfel de fișiere, pornirea jocului le numește și oferă „{2}”: ajung într-un folder de copie de siguranță separat, nu se șterge nimic și jocul pornește. „{3}” îl pornește cu ele. Pentru a le pune înapoi: {0}, „{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folderul jocului nu are componente de instalat: verificați jocul în Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>

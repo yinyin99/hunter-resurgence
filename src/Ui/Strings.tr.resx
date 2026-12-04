@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Taksidermi</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Önceki</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Sonraki</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Çadır</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Bilinmiyor</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Bu keşif sırasında hiçbir koleksiyonluk eşya alınmadı.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>Bu keşif sırasında hiçbir başarı kazanılmadı.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Bu seferde dökülmüş boynuz toplanmadı.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Av Değeri</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Yara süresi ile trofe bütünlüğünden oluşan toplam puan. Hedefe uygun kalibreyi seçmek ve atışı iyi yerleştirmek iyi bir sonuç için çok önemlidir. Ne kadar yüksekse o kadar iyi.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Ağırlık</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>İsabetli Atış</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Kullanılan Silahlar</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Gösterilecek görsel yok.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Gösterilecek trofe yok</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Bu avcının hiç köpeği yok.</value></data>
@@ -1711,6 +1721,17 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Mods.Failed" xml:space="preserve"><value>Dosyalar taşınamadı.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Taşınan dosyaları geri koy</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} geri konsun mu?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Oyun klasöründe fazladan dosyalar</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Bu dosyalar oyunun parçası değil:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Bunun gibi dosyalar oyunun sayfalarının “Error!” ile başarısız olmasına yol açabilir.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>oyunun sayfalarını bozar</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Bu dosyalar hakkında daha fazla bilgi</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Yine de başlat</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Bu dosyalar için bir daha sorma</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Başlatmadan önce şu dosyalar için artık sorulmaz: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Yeniden sor</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Oyun sayfalarında “Error!” gösteriyor ya da başlarken kapanıyor</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modlar ve grafik araçları dosyaları oyunun yanına koyar (örneğin d3d9.dll, winmm.dll veya .asi eklentileri). Bazı bilgisayarlarda oyunun başlamasını engellerler ya da birkaç saniye sonra envanterin, haritanın ve Esc menüsünün “Error!” ile başarısız olmasına yol açarlar. Oyun klasöründe böyle dosyalar olduğunda oyunun başlatılması bunları adlarıyla gösterir ve “{2}” seçeneğini sunar: dosyalar ayrı bir yedek klasörüne gider, hiçbir şey silinmez ve oyun başlar. “{3}” oyunu bu dosyalarla başlatır. Geri koymak için: {0}, “{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Oyun klasöründe yüklenecek bileşen yok: oyunu Steam'de doğrulayın.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>

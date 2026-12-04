@@ -120,8 +120,11 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
              R("H-4. Circumference at Smallest Place Between Second and Fourth Points", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0)],
             [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)],
             [new("Column 1", 22.0), new("Column 2", 88.0), new("Column 3", 89.0), new("Subtotal", 199.0), new("Subtract Column 4", 4.0), new("Total", 195.0)],
-            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 1, when, 100000060, 195.0, 90.0));
+            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 1, when, 100000060, 195.0, 90.0, Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot));
     }
+
+    /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>
+    const string TrophyShot = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23566b3d'/%3E%3Crect y='62' width='160' height='28' fill='%233d4b2a'/%3E%3Ccircle cx='108' cy='34' r='14' fill='%23c9a46a'/%3E%3Crect x='96' y='44' width='26' height='24' fill='%23c9a46a'/%3E%3Ctext x='8' y='16' fill='white' font-size='10'%3ETrophy shot%3C/text%3E%3C/svg%3E";
 
     static readonly string[] Reserves = ["Reserve 01", "Reserve 02", "Reserve 03"], Lodges = ["Lodge A", "Lodge B", "Lodge C"];
     const long Latest = 100000100;
@@ -134,7 +137,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     public Task<Totals> TotalsAsync(string handle) => Task.FromResult(new Totals(WeaponStats,
         [.. Names.Species.Take(22).Select((s, i) => new SpeciesStat(s.Name, i * 7 % 6, i * 5 % 21, i * 3 % 11)), new("Mule Deer (Typical)", 4, 3, 2), new("Mule Deer (Non-Typical)", 2, 1, 1)],
-        [new("Common Mushroom", 1, 12, 12)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
+        [new("Treasure Chest", 2, 6.5, 4.25), new("Common Mushroom", 1, 12.345, 12.345)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
 
     Expedition Make(long id, int n)
     {
@@ -143,9 +146,10 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
         var open = id == Latest && mock == "profile:ongoing";
         if (id == Latest && !open) return new(id, Reserves[0], Lodges[0], start, start.AddMinutes(2), [], [], [], [], 0, 90, [], []);
         var species = n switch { 1 => "Mule Deer (Typical)", 2 => "Mule Deer (Non-Typical)", _ => Names.Species[(n * 5) % Names.Species.Length].Name };
-        return new(id, Reserves[n % 3], Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
-            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start))], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5)],
-            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20))]);
+        return new(id, Reserves[n % 3], n % 5 == 3 || n % 7 == 5 ? "" : Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
+            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start), "0/7_90", 1), new Achievement("Long shot", "Hit an animal at 100 m", DateOnly.FromDateTime(start), "1/2_90", 100)], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5)],
+            [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20), HarvestValue: 62.5 + n, Shots: 1 + n % 3,
+                WeaponsUsed: [.. new[] { WeaponStats[n % 5].Weapon, WeaponStats[(n + 1) % 5].Weapon }.Take(1 + n % 2)])], LodgeUnknown: n % 7 == 5);
     }
 
     const int TaxidermyEms = 10, TaxidermyGms = 2000;
@@ -187,7 +191,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     public Task<Page<HistoryRow>> HistoryAsync(string handle, int page)
     {
-        var all = Enumerable.Range(0, 55).Select(n => Make(Latest - n, n)).Select(e => new HistoryRow(e.Id, e.Start, e.Seconds, e.Reserve, e.Lodge, e.Collectables.Count, e.Kills.Count)).ToList();
+        var all = Enumerable.Range(0, 55).Select(n => Make(Latest - n, n)).Select(e => new HistoryRow(e.Id, e.Start, e.Seconds, e.Reserve, e.Lodge, e.Collectables.Count, e.Kills.Count, e.LodgeUnknown)).ToList();
         var n = Math.Clamp(page, 1, 2);
         return Task.FromResult(new Page<HistoryRow>(all.Skip((n - 1) * 40).Take(40).ToList(), n, 2));
     }

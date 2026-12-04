@@ -37,7 +37,7 @@ public sealed class ServerGameManagementService(HttpClient http, ServerCookie co
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, path);
+            using var request = cookie.Request(HttpMethod.Get, path, sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode) return await response.Content.ReadFromJsonAsync<T>();
             log.LogWarning("The server answered {Path} with {Status}: nothing", path, (int)response.StatusCode);
@@ -56,7 +56,7 @@ public sealed class ServerGameManagementService(HttpClient http, ServerCookie co
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(method, path);
+            using var request = cookie.Request(method, path, sent);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = JsonContent.Create(body);
             using var response = await http.SendAsync(request);

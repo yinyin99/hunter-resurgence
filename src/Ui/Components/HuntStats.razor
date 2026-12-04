@@ -1,7 +1,7 @@
 @implements IDisposable
 @* the statistics of one expedition: the last hunt of a hunter, or one expedition of the history. A hunt in progress shows what its events have made so far, its distance empty until it ends, and is read again every minute *@
 <div class="head">
-    <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, Hunt.Lodge }.Where(n => !string.IsNullOrEmpty(n)))</span>
+    <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, L.Lodge(Hunt.Lodge, Hunt.LodgeUnknown) }.Where(n => !string.IsNullOrEmpty(n)))</span>
     <span class="when">@Hunt.Start.ToString("yyyy-MM-dd HH:mm") UTC - @(Hunt.End is { } e ? e.ToString("yyyy-MM-dd HH:mm") + " UTC" : L["Stat.Ongoing"])</span>
 </div>
 <h4>@L["Prof.Weapons"]</h4>
@@ -10,27 +10,40 @@ else { <WeaponTable Weapons="Hunt.Weapons" /> }
 <h4>@L["Prof.Animals"]</h4>
 @if (Hunt.Animals.Count == 0) { <p>@L["Stat.NoAnimalsExp"]</p> }
 else { <SpeciesTable Rows="Hunt.Animals" /> }
-@if (Hunt.Collectables.Count > 0)
+<h4>@L["Prof.Collectables"]</h4>
+@if (Hunt.Collectables.Count == 0) { <p>@L["Stat.NoCollectablesExp"]</p> }
+else
 {
-    <h4>@L["Prof.Collectables"]</h4>
     <table class="tbl tbl-c">
         <thead><tr><th>@L["Stat.Name"]</th><th>@L["Stat.Score"]</th><th>@L["Wal.Date"]</th></tr></thead>
         <tbody>@foreach (var c in Hunt.Collectables) { <tr><td>@c.Name</td><td>@Fmt.Score(c.Score)</td><td>@Fmt.Utc(c.When)</td></tr> }</tbody>
     </table>
 }
-@if (Hunt.Achievements.Count > 0)
+<h4>@L["Prof.TabAchievements"]</h4>
+@if (Hunt.Achievements.Count == 0) { <p>@L["Stat.NoAchievementsExp"]</p> }
+else
 {
-    <h4>@L["Prof.TabAchievements"]</h4>
-    <ul>@foreach (var a in Hunt.Achievements) { <li><b>@a.Title</b> - @a.Description</li> }</ul>
+    <table class="tbl achievements"><tbody>
+        @foreach (var a in Hunt.Achievements)
+        {
+            <tr>
+                <td class="icon">@if (a.Icon is { } icon) { <AssetSlot Name="@("ach-icon-" + icon)" Width="90" Height="90" /> }</td>
+                <td><b>@a.Title</b><br />@a.Description</td>
+                <td class="date">@a.Date.ToString("yyyy-MM-dd")</td>
+                <td class="val">@(a.Value > 0 ? a.Value : "")</td>
+            </tr>
+        }
+    </tbody></table>
 }
 <h4>@L["Stat.Misc"]</h4>
 <table class="misc tbl"><tbody>
     <tr><td>@L["Stat.Distance"]</td><td>@(Hunt.End is null ? "-" : Fmt.Kilometres(L, Hunt.DistanceKm))</td></tr>
     <tr><td>@L["Stat.Duration"]</td><td>@Fmt.Duration(L, Hunt.Seconds)</td></tr>
 </tbody></table>
-@if (Hunt.Antlers.Count > 0)
+<h4 class="gap">@L["Stat.Antlers"]</h4>
+@if (Hunt.Antlers.Count == 0) { <p>@L["Stat.NoAntlersExp"]</p> }
+else
 {
-    <h4 class="gap">@L["Stat.Antlers"]</h4>
     <table class="tbl tbl-c">
         <thead><tr><th>@L["Stat.Species"]</th><th>@L["Wal.Type"]</th><th>@L["Stat.Score"]</th></tr></thead>
         <tbody>@foreach (var a in Hunt.Antlers) { <tr><td>@L.Term(a.Species)</td><td>@L[a.Double ? "Board.Double" : "Board.Single"]</td><td>@Fmt.Score(a.Score)</td></tr> }</tbody>
@@ -40,10 +53,24 @@ else { <SpeciesTable Rows="Hunt.Animals" /> }
 @if (Hunt.Kills.Count == 0) { <p>@L["Stat.NoKillsExp"]</p> }
 else
 {
-    <table class="kills tbl">
-        <thead><tr><th>@L["Stat.Species"]</th><th>@L["Stat.Weapon"]</th><th>@L["Stat.Score"]</th><th>@L["Stat.Range"]</th>@if (Hunt.Kills.Any(k => k.Taxidermy is not null)) { <th></th> }</tr></thead>
-        <tbody>@foreach (var k in Hunt.Kills) { <tr><td>@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@L.Term(k.Species)</a> } else { @L.Term(k.Species) }</td><td>@k.Weapon (@k.Ammo)</td><td>@Fmt.Score(k.Score)</td><td>@Fmt.Metres(k.DistanceM, Imperial)</td>@if (k.Taxidermy is { } t) { <td><TaxidermyButton Kill="k" Offer="t" /></td> }</tr> }</tbody>
-    </table>
+    @foreach (var k in Hunt.Kills)
+    {
+        <section class="kill">
+            <header>
+                <span class="species">@L.Term(k.Species)</span>
+                <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@Fmt.Score(k.Score)</a> } else { @Fmt.Score(k.Score) }</span>
+            </header>
+            <dl>
+                @if (k.HarvestValue is { } harvest) { <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(harvest)</dd></div> }
+                <div><dt>@L["Stat.Weight"]</dt><dd>@Fmt.Weight(k.WeightKg, Imperial)</dd></div>
+                <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@k.When.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                @if (k.Shots is { } shots) { <div><dt>@L["Stat.ShotsHit"]</dt><dd>@shots</dd></div> }
+                <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
+                <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
+            </dl>
+            @if (k.Taxidermy is { } t) { <TaxidermyButton Kill="k" Offer="t" /> }
+        </section>
+    }
 }
 
 @code {

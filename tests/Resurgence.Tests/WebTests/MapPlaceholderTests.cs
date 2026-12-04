@@ -92,6 +92,34 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Equal(expected.Contains("scale(2)") ? "2" : expected.Contains("1.5") ? "1.5" : "1", cut.Find(".map").GetAttribute("data-s"));
     }
 
+    // a wide map is a 16:9 box (no fixed height) over a square picture that fills its width: the picture's top and bottom reach past the box, so the vertical pan may go to
+    // |pan y| <= 50 (1 - 9/16 / scale) where the horizontal one stops at |pan x| <= 50 (scale - 1) / scale
+    [Theory]
+    [InlineData(1, 30, 30, "scale(1) translate(0%, 21.88%)")]
+    [InlineData(1, -30, -30, "scale(1) translate(0%, -21.88%)")]
+    [InlineData(2, 99, -99, "scale(2) translate(25%, -35.94%)")]
+    public async Task TheViewOfAWideMapMayPanAlongTheHiddenPartOfThePictureAtOne(double scale, double x, double y, string expected)
+    {
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true));
+        Assert.Contains("wide", cut.Find(".map").ClassList);
+        Assert.Null(cut.Find(".map").GetAttribute("style"));  // the box's height comes from its 16:9 shape
+        Assert.Equal("0.5625", cut.Find(".map").GetAttribute("data-r"));  // shell.js limits its drag by it as well
+        await cut.InvokeAsync(() => cut.Instance.View(scale, x, y));
+        Assert.Equal("transform:" + expected, Plane(cut));
+    }
+
+    // Centre brings a place of the picture to the middle at the start scale, once, and again each time it changes; a map without it opens at the middle
+    [Fact]
+    public void ACentreOpensTheMapOnThatPlaceAndAMapWithoutOneOnTheMiddle()
+    {
+        var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true).Add(m => m.StartScale, 1.5).Add(m => m.Centre, (45, 56)));
+        Assert.Equal("transform:scale(1.5) translate(5%, -6%)", Plane(cut));
+        cut.Render(p => p.Add(m => m.Centre, (50, 10)));
+        Assert.Equal("transform:scale(1.5) translate(0%, 31.25%)", Plane(cut));  // 40 is past what the picture's top allows at ×1.5
+        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true))));
+        Assert.Equal("height:750px", Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers)).Find(".map").GetAttribute("style"));  // another map keeps its height
+    }
+
     // a marker is brought to the middle (zooming in once from ×1) while the picture still reaches the edges; a later drag is not undone by a render,
     // and CentreOn (the strip buttons) centres again after a drag
     [Fact]

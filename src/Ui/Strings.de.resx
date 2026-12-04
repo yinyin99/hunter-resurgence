@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Tierpräparation</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Zurück</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Zelt</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>In dieser Jagd wurden keine Sammelobjekte gefunden.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>In dieser Jagd wurden keine Errungenschaften erzielt.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>In dieser Jagd wurden keine Abwurfstangen gefunden.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Trophäenwert</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Die Gesamtwertung aus Wundzeit und Trophäenzustand. Das passende Kaliber für das Ziel und ein gut platzierter Schuss sind entscheidend für ein gutes Ergebnis. Höher ist besser.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Gewicht</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Treffer insgesamt</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Verwendete Waffe</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Keine Bilder vorhanden.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Keine Trophäen vorhanden.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Dieser Jäger hat keine Hunde.</value></data>
@@ -1711,6 +1721,17 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Mods.Failed" xml:space="preserve"><value>Die Dateien konnten nicht verschoben werden.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Verschobene Dateien zurücklegen</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>{0} zurücklegen?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Zusätzliche Dateien im Spielordner</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Diese Dateien gehören nicht zum Spiel:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Solche Dateien können dazu führen, dass die Seiten des Spiels mit „Error!“ fehlschlagen.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>macht die Seiten des Spiels kaputt</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Mehr zu diesen Dateien</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Für diese Dateien nicht mehr fragen</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Vor dem Start wird nicht mehr gefragt zu: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Wieder fragen</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Das Spiel zeigt auf seinen Seiten „Error!“ oder schließt sich beim Start</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods und Grafiktools legen Dateien neben das Spiel (zum Beispiel d3d9.dll, winmm.dll oder .asi-Plug-ins). Auf manchen PCs verhindern sie den Start des Spiels oder lassen Inventar, Karte und Esc-Menü nach einigen Sekunden mit „Error!“ fehlschlagen. Liegen solche Dateien im Spielordner, nennt der Spielstart sie und bietet „{2}“ an: Sie kommen in einen eigenen Sicherungsordner, nichts wird gelöscht, und das Spiel startet. „{3}“ startet es mit diesen Dateien. Zurücklegen: {0}, „{1}“.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Der Spielordner enthält keine Komponenten zum Installieren: Überprüfen Sie das Spiel in Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>

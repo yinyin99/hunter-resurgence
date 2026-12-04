@@ -97,4 +97,38 @@ public class ServerSessionServiceTests
         Assert.Equal(StartOutcome.LoggedIn, await Make(new Fake(_ => Json(HttpStatusCode.OK, """{"userId":1,"handle":"Fox"}"""))).StartAsync());
         Assert.Equal(StartOutcome.LoggedOut, await Make(new Down()).StartAsync());
     }
+
+    // #1060: a 401 drops only the very session the request carried, and says so only when it did
+    [Fact]
+    public void ARefusalDropsOnlyTheSessionItWasFor()
+    {
+        var (cookie, why) = (new ServerCookie { Value = new string('a', 3) }, new List<string>());
+        cookie.Dropped += why.Add;
+        cookie.Refused(new HttpResponseMessage(HttpStatusCode.Unauthorized), new string('a', 3)); // the same text, another sign-in's instance
+        cookie.Refused(new HttpResponseMessage(HttpStatusCode.InternalServerError), cookie.Value);
+        Assert.Equal("aaa", cookie.Value);
+        Assert.Empty(why);
+        cookie.Refused(new HttpResponseMessage(HttpStatusCode.Unauthorized), cookie.Value);
+        Assert.Null(cookie.Value);
+        Assert.Equal(["the server refused it (401)"], why);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // another account signed in while the deletion was in flight: its session stays
+    public async Task DeletingTheAccountDropsTheSessionItSentAndSaysSo(bool signedInMeanwhile)
+    {
+        var cookie = new ServerCookie { Value = "abc" };
+        var why = new List<string>();
+        cookie.Dropped += why.Add;
+        var restore = new ServerRestoreService(new HttpClient(new Fake(_ =>
+        {
+            if (signedInMeanwhile) cookie.Value = "def";
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }))
+        { BaseAddress = new Uri("http://server.test:8080") }, cookie, NullLogger<ServerRestoreService>.Instance);
+        Assert.True(await restore.DeleteAsync());
+        Assert.Equal(signedInMeanwhile ? "def" : null, cookie.Value);
+        Assert.Equal(signedInMeanwhile ? [] : ["the account was deleted"], why);
+    }
 }

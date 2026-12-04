@@ -271,9 +271,14 @@ public sealed partial class State
         return hunt;
     }
 
+    /// <summary>The kill as a saved hunt lists it, its `photo` linked as <see cref="LinkPhotos"/> does; null when no saved hunt has it.</summary>
     JsonObject? RestoredKill(long account, long killId)
     {
         using var con = Con(account);
-        return PlayerRows.RestoredKill(con, killId);
+        if (PlayerRows.RestoredKill(con, killId) is not { } kill)
+            return null;
+        var linked = (JsonObject)kill.DeepClone();  // the saved one belongs to its hunt's array
+        LinkPhotos(con, account, new JsonObject { ["kills"] = new JsonArray(linked) });
+        return linked;
     }
 }

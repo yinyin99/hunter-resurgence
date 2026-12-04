@@ -1041,6 +1041,16 @@
   <data name="Stat.Taxidermy" xml:space="preserve"><value>Таксидермия</value></data>
   <data name="Stat.Previous" xml:space="preserve"><value>Назад</value></data>
   <data name="Stat.Next" xml:space="preserve"><value>Дальше</value></data>
+  <data name="Stat.LodgeTent" xml:space="preserve"><value>Палатка</value></data>
+  <data name="Stat.LodgeUnknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="Stat.NoCollectablesExp" xml:space="preserve"><value>Ничего ценного найдено не было.</value></data>
+  <data name="Stat.NoAchievementsExp" xml:space="preserve"><value>В течение этой охотничьей экспедиции достижений не получено.</value></data>
+  <data name="Stat.NoAntlersExp" xml:space="preserve"><value>Ничего ценного найдено не было.</value></data>
+  <data name="Stat.HarvestValue" xml:space="preserve"><value>Ценность добычи</value></data>
+  <data name="Stat.HarvestValueTip" xml:space="preserve"><value>Суммарный счёт по времени ранения и целостности трофея. Правильный калибр для цели и точное попадание — залог хорошего результата. Чем выше, тем лучше.</value></data>
+  <data name="Stat.Weight" xml:space="preserve"><value>Масса</value></data>
+  <data name="Stat.ShotsHit" xml:space="preserve"><value>Попаданий</value></data>
+  <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Использованное оружие</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Нет изображений для показа.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Нет трофеев для показа.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>У этого охотника нет собак.</value></data>
@@ -1711,6 +1721,17 @@
   <data name="Mods.Failed" xml:space="preserve"><value>Не удалось перенести файлы.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Вернуть убранные файлы</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Вернуть {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Лишние файлы в папке игры</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Эти файлы не относятся к игре:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Такие файлы могут привести к тому, что страницы игры будут завершаться ошибкой «Error!».</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>ломает страницы игры</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Подробнее об этих файлах</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Всё равно запустить</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Больше не спрашивать об этих файлах</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Перед запуском больше не спрашивать о: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Спрашивать снова</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Игра показывает «Error!» на своих страницах или закрывается при запуске</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Моды и графические утилиты кладут файлы рядом с игрой (например, d3d9.dll, winmm.dll или плагины .asi). На некоторых ПК они мешают запуску игры или через несколько секунд приводят к ошибке «Error!» в инвентаре, на карте и в меню Esc. Если в папке игры есть такие файлы, при запуске игры они перечисляются и предлагается «{2}»: файлы уходят в отдельную папку резервной копии, ничего не удаляется, и игра запускается. «{3}» запускает игру с ними. Чтобы вернуть их: {0}, «{1}».</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>

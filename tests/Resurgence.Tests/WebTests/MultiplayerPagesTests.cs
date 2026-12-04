@@ -176,6 +176,30 @@ public sealed class MultiplayerPagesTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal("/launch-map/2", cut.Find(".empty a.btn").GetAttribute("href")));
     }
 
+    // the preview opens on the middle of the players; the refresh moves them but must not throw away the viewer's zoom and drag, only a newly selected game opens elsewhere
+    [Fact]
+    public void ARefreshThatMovesThePlayersKeepsTheViewOfThePreviewMapAndAnotherGameOpensOnItsOwnMiddle()
+    {
+        var fake = new Fake { Games = [Open with { Roster = [new("HostOne", 1500, 40, 40)] }, Open with { Id = 4000000003, Name = "Other game", Roster = [new("HostTwo", 900, 80, 20)] }] };
+        Services.AddSingleton<IServersService>(fake);
+        var cut = Render<Servers>();
+        string Plane() => cut.Find("aside.preview .preview-map .plane").GetAttribute("style")!.Split(';')[0];
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("table.tbl tbody tr").Count));
+        Assert.Equal("transform:scale(1) translate(0%, 10%)", Plane());
+        cut.Find("aside.preview .preview-map .zoom button").Click();  // zoom in
+        var viewed = Plane();
+        Assert.Equal("transform:scale(1.5) translate(0%, 10%)", viewed);
+
+        fake.Games = [Open with { Roster = [new("HostOne", 1500, 70, 15)] }, fake.Games[1]];
+        cut.Find("#serverListRefresh").Click();
+        cut.WaitForAssertion(() => Assert.Contains("left:70%;top:15%", cut.Find("aside.preview .preview-map span.hunter").GetAttribute("style")));
+        Assert.Equal(viewed, Plane());
+
+        cut.FindAll("table.tbl tbody tr")[1].Click();
+        Assert.Equal("transform:scale(1) translate(0%, 21.88%)", Plane());
+    }
+
     [Fact]
     public void TheHostFormSendsWhatWasFilledInWithTheStartOfTheMap()
     {

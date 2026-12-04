@@ -124,7 +124,7 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
     /// <summary>The lifetime statistics from <c>GET /hunters/&lt;handle&gt;/statistics</c> (JSON of <see cref="Totals"/>); empty ones when the server does not answer.</summary>
     public async Task<Totals> TotalsAsync(string handle)
     {
-        var path = $"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}/statistics";
+        var path = $"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}/statistics?collectables=1";
         try
         {
             using var request = cookie.Request(HttpMethod.Get, path);
@@ -142,7 +142,7 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
     public async Task<ScoreSheet?> SheetAsync(string handle, string kind, long id) =>
         await GetAsync<ServerSheet>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.ScoreSuffix}/{id}", "score sheet") is { } s
             ? new(s.Kind, s.Species, s.Facts ?? [], s.Rows ?? [], [.. (s.Abnormal ?? []).Select(a => (a.Right, a.Left))], s.Sums ?? [], s.Weapon, s.Scope, s.Ammo, s.DistanceM, s.State, s.BodyPart, s.Stance, s.Platform,
-                s.WeightKg, s.Type, s.WoundTime, s.Integrity, s.ShotLocation, s.Shots, Utc(s.When), s.ExpeditionId, s.Score, s.HarvestValue, s.Gender ?? "")
+                s.WeightKg, s.Type, s.WoundTime, s.Integrity, s.ShotLocation, s.Shots, Utc(s.When), s.ExpeditionId, s.Score, s.HarvestValue, s.Gender ?? "", s.Reserve, s.Hits ?? [], s.Photo)
             : null;
     /// <summary><c>GET /hunters/&lt;handle&gt;/gallery?page=n</c>: one page of 24 photos, each with the full picture's address. A failed answer is an empty page.</summary>
     public async Task<Page<Photo>> GalleryAsync(string handle, int page)
@@ -284,14 +284,14 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
         await GetAsync<ServerHunt>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.HuntsSuffix}/{(id?.ToString() ?? "latest")}", "hunt") is { } h
             ? new(h.Id, h.Reserve, h.Lodge, Utc(h.Start), h.End is { } end ? Utc(end) : null, h.Weapons ?? [], h.Animals ?? [],
                 [.. (h.Collectables ?? []).Select(p => new Pickup(p.Name, p.Score, Utc(p.Ts)))],
-                [.. (h.Achievements ?? []).Select(a => new Achievement(a.Title, a.Description, DateOnly.FromDateTime(Utc(h.End ?? h.Start))))],
+                [.. (h.Achievements ?? []).Select(a => new Achievement(a.Title, a.Description, DateOnly.FromDateTime(Utc(h.End ?? h.Start)), a.Icon, a.Value))],
                 h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), h.Antlers ?? [],
-                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet))])
+                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed))], h.LodgeUnknown)
             : null;
     /// <summary><c>GET /hunters/&lt;handle&gt;/hunts?page=n</c>: one page of 40. A failed answer is an empty page.</summary>
     public async Task<Page<HistoryRow>> HistoryAsync(string handle, int page) =>
         await GetAsync<ServerHunts>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.HuntsSuffix}?page={page}", "hunts") is { } h
-            ? new([.. (h.Rows ?? []).Select(r => new HistoryRow(r.Id, Utc(r.Start), (int)Math.Clamp(r.Seconds, 0, int.MaxValue), r.Reserve, r.Lodge, r.Collectables, r.Kills))], h.Page, h.Pages, h.Total)
+            ? new([.. (h.Rows ?? []).Select(r => new HistoryRow(r.Id, Utc(r.Start), (int)Math.Clamp(r.Seconds, 0, int.MaxValue), r.Reserve, r.Lodge, r.Collectables, r.Kills, r.LodgeUnknown))], h.Page, h.Pages, h.Total)
             : new([], 1, 1);
 
     static DateTime Utc(long seconds) => DateTimeOffset.FromUnixTimeSeconds(Math.Clamp(seconds, -62135596800, 253402300799)).UtcDateTime;

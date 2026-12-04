@@ -1,0 +1,89 @@
+using System.Text.Json.Nodes;
+using Resurgence.Server;
+using static Resurgence.Server.Tests.Fixtures;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The score sheet's answer places the kill: the hits as percent of the reserve's map picture (never world coordinates), and the trophy shot as the viewer's keyed link.</summary>
+public class SheetMapTests : StateTestBase
+{
+    // fictional: reserve 2's map is the 4000 x 4000 square from (-10000, 4000)
+    static readonly Facts Boxed = Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve", "map": [-10000, 4000, -6000, 8000]}]}""");
+    static readonly Facts Unboxed = Facts.Parse("""{"format": 1, "reserves": [{"id": 2, "name": "Test Reserve"}]}""");
+
+    static JsonNode Hit(string place) => O($$"""
+        {"event": 1, "individual": 81, "distance_cms": 8250, "organ1": 17, "organ2": 8388610, "weapon_id": 5, "ammunition_id": 10, "scope_id": 2, "pose": 2, "animal_state": 3{{place}}}
+        """);
+
+    long Kill(Facts facts, params string[] hits)
+    {
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, facts: facts);
+        state.NoteLaunch(ME, "start=101&reserve=2&oauth_access_token=x"u8.ToArray());
+        Hb([O("""{"event": 7, "individual": 81, "species": 1, "gender": 0, "weight_grams": 64350, "texture": 0}"""), .. hits.Select(Hit),
+            O("""{"event": 3, "individual": 81, "extended_species": 1, "antlers_seed": 20817, "base_texture": "b.dds", "fur_texture": "", "scale": 0.9, "antlers_score_percentage": 0.25, "trophy_integrity": 91250, "harvest_value": 70250, "wound_time": 4500}""")]);
+        return 1;
+    }
+
+    [Fact]
+    public void TheHitsAreSentAsPercentOfTheMapPictureAndOnesThatCannotBeDrawnAreLeftOut()
+    {
+        var id = Kill(Boxed,
+            """, "player_x": -9000, "player_z": 5000, "x": -8000, "z": 6000""",     // 25/25 to 50/50
+            """, "player_x": -9000, "player_z": 5000, "x": -7000, "z": 7000""",     // 25/25 to 75/75
+            """, "player_x": -11000, "player_z": 5000, "x": -8000, "z": 6000""",    // the shooter is off the picture
+            """, "x": -8000, "z": 6000""",                                           // no place of the shooter
+            """, "player_x": -6000, "player_z": 8000, "x": -6000, "z": 4000""");     // the picture's corners: 100/100 to 100/0, the fifth hit keeps its number
+        var sheet = state.PublicSheet(ME, id)!;
+        Eq("""[2, 5]""", T(sheet["reserve"], sheet["shots"]));  // every hit counts as a shot, three of them can be drawn
+        Eq("""
+           [{"n": 1, "x": 25, "y": 25, "animalX": 50, "animalY": 50},
+            {"n": 2, "x": 25, "y": 25, "animalX": 75, "animalY": 75},
+            {"n": 5, "x": 100, "y": 100, "animalX": 100, "animalY": 0}]
+           """, sheet["hits"]);
+        Assert.DoesNotContain("-9000", sheet.ToJsonString());  // no world coordinate leaves the server
+    }
+
+    [Fact]
+    public void AKillWithNoHitThatCanBeDrawnHasNoReserveForTheMap()
+    {
+        var sheet = SheetOf(Boxed, """, "x": -8000, "z": 6000""");
+        Assert.Null(sheet["reserve"]);
+        Assert.Empty(sheet["hits"]!.AsArray());
+    }
+
+    [Fact]
+    public void AReserveWhoseMapTheFactsDoNotKnowIsTheSquareRoundItsStartsSoFarHitsAreOffThePicture()
+    {
+        var sheet = SheetOf(Unboxed, """, "player_x": -9000, "player_z": 5000, "x": -8000, "z": 6000""");
+        Assert.Null(sheet["reserve"]);
+        Assert.Empty(sheet["hits"]!.AsArray());
+    }
+
+    JsonObject SheetOf(Facts facts, params string[] hits)
+    {
+        var id = Kill(facts, hits);  // sets the state
+        return state.PublicSheet(ME, id)!;
+    }
+
+    [Fact]
+    public void TheTrophyShotIsTheViewersKeyedLinkAndAKillWithoutOneHasNone()
+    {
+        var id = Kill(Boxed, """, "player_x": -9000, "player_z": 5000, "x": -8000, "z": 6000""");
+        Assert.Null(state.PublicSheet(ME, id)!["photo"]);  // no trophy shot yet
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            con.Exec("INSERT INTO photos (account_id, hash, photo_type, file, kill_id) VALUES ($a, 1, 2, 'shot.jpg', ?)", id);
+            con.Exec("INSERT INTO photos (account_id, hash, photo_type, file, kill_id) VALUES ($a, 2, 14, 'screen.jpg', ?)", id);  // the shots' screenshots are no trophy shot
+            con.Commit();
+        }
+        const string site = "https://web.test";
+        var link = (string)state.PublicSheet(ME, id, 7, site)!["photo"]!;
+        Assert.Matches(@"\Ahttps://web\.test/photos/" + ME + @"/display-[0-9a-f]{32}\.jpg\?viewer=7&until=[0-9]+&key=[0-9a-f]{32}\z", link);
+        var other = (string)state.PublicSheet(ME, id, 8, site)!["photo"]!;
+        Assert.Contains("viewer=8", other);
+        Assert.NotEqual(link, other);  // the key names the viewer
+        Assert.Null(state.PublicSheet(ME, id)!["photo"]);  // no viewer: no link
+        Assert.Equal(link, (string)state.PublicHunt(ME, null, false, 7, site)!["kills"]![0]!["photo"]!);  // the hunt page's link of the same kill
+    }
+}
