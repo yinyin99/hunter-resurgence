@@ -10,12 +10,15 @@ public static class PlayerRows
     /// <summary>The tables <see cref="ClearModel"/> empties.</summary>
     public static readonly string[] ModelTables = ["items", "purchases", "wallet", "skills", "profile", "statistics", "achievements", "trophies", "lodges", "extras", "loadouts", "missions", "mission_prefs", "challenges"];
 
+    /// <summary>The shared tables that record what an account was given and is made again by a restore: `mission_rewards` (#1356) and `event_prizes` (#962) go with the items, wallet and trophies they gave, so a completion after the restore gives them once more.</summary>
+    static readonly string[] GivenTables = ["mission_rewards", "event_prizes"];
+
     /// <summary>Delete the account's profile rows (<see cref="ModelTables"/>: items, wallet, skills, profile, statistics, achievements, trophies,
-    /// lodges, extras, loadouts, missions, challenges) before a restore writes them again. Hunt history (events, expeditions, kills, harvests, photos,
+    /// lodges, extras, loadouts, missions, challenges, and what was recorded as given: <see cref="GivenTables"/>) before a restore writes them again. Hunt history (events, expeditions, kills, harvests, photos,
     /// messages, pending) and restore_audit stay, and so do the days of daily missions completed here (the calendar and streak are made again).</summary>
     public static void ClearModel(Db con)
     {
-        foreach (var table in ModelTables)
+        foreach (var table in ModelTables.Concat(GivenTables))
             con.Exec($"DELETE FROM {table} WHERE account_id = $a");
         con.Exec("UPDATE daily_missions SET body = json_object('days', json_extract(body, '$.days')) WHERE account_id = $a");
     }
