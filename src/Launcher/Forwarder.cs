@@ -91,8 +91,8 @@ static partial class Forwarder
     /// <summary>The game's connect call: no other call of the game ends in <c>/connect</c> (<c>/disconnect</c> does not match, the slash is part of the suffix).</summary>
     static bool IsConnect(PathString path) => path.Value?.EndsWith("/connect", StringComparison.Ordinal) == true;
 
-    /// <summary>A request-controlled value as one log line: CR and LF as <c>\r \n</c>, any other control character as <c>\xNN</c>, so a path with a line break cannot forge a second entry.</summary>
-    internal static string Flat(string? value) => ControlChars().Replace((value ?? "").Replace("\r", @"\r").Replace("\n", @"\n"), m => $@"\x{(int)m.Value[0]:x2}");
+    /// <summary>A request-controlled value as one log line: a backslash as <c>\\</c> (so a typed <c>\r\n</c> is no line break), CR and LF as <c>\r \n</c>, any other control character as <c>\xNN</c>, so a path with a line break cannot forge a second entry.</summary>
+    internal static string Flat(string? value) => ControlChars().Replace((value ?? "").Replace(@"\", @"\\").Replace("\r", @"\r").Replace("\n", @"\n"), m => $@"\x{(int)m.Value[0]:x2}");
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\p{Cc}")]
     private static partial System.Text.RegularExpressions.Regex ControlChars();

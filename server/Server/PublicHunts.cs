@@ -163,7 +163,7 @@ public sealed partial class State
             var kill = new JsonObject
             {
                 ["id"] = killId, ["species"] = Py.IsStr(k["speciesName"]) ? Py.Str(k["speciesName"]) : "#" + Py.Str(k["species"]), ["define"] = PictureDefine(k["species"], typical: true),
-                ["gender"] = Real(k["gender"]) == 0 ? "male" : "female", ["texture"] = ScorePage.Texture(k["texture"], textures), ["scoreType"] = Py.IsStr(info?["scoreType"]) ? Py.Str(info!["scoreType"]) : "",
+                ["gender"] = !Py.IsNum(k["gender"]) ? "" : Real(k["gender"]) == 0 ? "male" : "female", ["texture"] = ScorePage.Texture(k["texture"], textures), ["scoreType"] = Py.IsStr(info?["scoreType"]) ? Py.Str(info!["scoreType"]) : "",
                 ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
                 ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["harvestValue"] = Real(info?["harvest_value"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]),
                 ["shots"] = hits.Count, ["weaponsUsed"] = new JsonArray([.. hits.Select(h => ItemOf(h, "weapon_id")).Where(n => n != "").Distinct().Select(n => (JsonNode?)n)]),
@@ -188,7 +188,7 @@ public sealed partial class State
 
     /// <summary>What a profile page's score sheet shows, `GET /hunters/&lt;handle&gt;/score/&lt;kill&gt;`: the worked sheet of <see cref="Scoring.SheetData"/> (`kind`, `facts`, `rows`, `abnormal`, `sums`) and the facts
     /// the score page prints (species, the last hit's weapon, scope, ammo, distance in metres, animal state, body part and stance, the platform, weight in kilograms, type, wound time, trophy integrity,
-    /// the shot location, the number of shots, the harvest time in Unix seconds, the expedition, the score and the harvest value, and `gender`, "male" or "female"). A restored kill whose backup saved its page has the facts of the saved hunt and no
+    /// the shot location, the number of shots, the harvest time in Unix seconds, the expedition, the score and the harvest value, and `gender`, "male" or "female", "" for a restored kill that saved none; `type` then has no letter). A restored kill whose backup saved its page has the facts of the saved hunt and no
     /// worked sheet (`kind` "antler" without rows: the saved page, which the game shows, holds it as markup); null for any other kill that was not made here. `reserve` is the web's number of the reserve (null without a drawable hit) and `hits`
     /// each hit's `{n, x, y, animalX, animalY}` (`n` the number of the hit among all the kill's hits): the shooter's and the animal's place as percent (two decimals) of that reserve's map picture, as in <see cref="LaunchCatalogue"/>, never world coordinates; a hit with no position, or one off
     /// the picture, or any hit of a reserve without a map, is left out. `photo` is the kill's trophy shot (a restored kill's saved one) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>), null without one.
@@ -229,8 +229,9 @@ public sealed partial class State
         sheet["stance"] = shot is null ? "" : ScorePage.Pose(locale, L(shot["pose"]));
         sheet["platform"] = "None";
         sheet["weightKg"] = Real(kill["weight"]) / 1000;
-        sheet["type"] = $"{ScorePage.Loc(locale, "animal_texture_" + texture, texture)} ({(Real(kill["gender"]) == 0 ? "M" : "F")})";
-        sheet["gender"] = Real(kill["gender"]) == 0 ? "male" : "female";
+        var sex = !Py.IsNum(kill["gender"]) ? "" : Real(kill["gender"]) == 0 ? "male" : "female";  // "" for a restored kill that saved none
+        sheet["type"] = ScorePage.Loc(locale, "animal_texture_" + texture, texture) + (sex == "" ? "" : sex == "male" ? " (M)" : " (F)");
+        sheet["gender"] = sex;
         sheet["woundTime"] = Real(info["wound_time"]);
         sheet["integrity"] = (int)Math.Round(Real(info["trophy_integrity"]));
         sheet["integrityExact"] = Real(info["trophy_integrity"]);

@@ -55,7 +55,7 @@ public sealed record TaxidermyOffer(DateTime End, int Ems, int Gms, bool Skull =
 public sealed record TaxidermyDone(string Done, int Ems, int Gms);
 /// <param name="Sheet">Whether the kill has a score sheet to open (a restored kill has none yet).</param>
 /// <param name="HarvestValue">Null: not known (an older server does not send it); so for <paramref name="Shots"/> and <paramref name="WeaponsUsed"/>, the distinct weapons of the hits.</param>
-/// <param name="Define">The species' define in lower case, which names the animal's picture with <paramref name="Gender"/> (male or female, "" from an older server: then no letter in the head) and <paramref name="Texture"/> (the coat, common for the usual one); "" without a define.
+/// <param name="Define">The species' define in lower case, which names the animal's picture with <paramref name="Gender"/> (male or female, "" from an older server or for a restored kill that saved none: then no letter in the head and no picture) and <paramref name="Texture"/> (the coat, common for the usual one); "" without a define.
 /// <paramref name="ScoreType"/> is the letter the score carries ("" for none).</param>
 public sealed record Kill(long Id, string Species, string Weapon, string Ammo, double DistanceM, double Score, double WeightKg, DateTime When, TaxidermyOffer? Taxidermy = null, bool Sheet = true,
     double? HarvestValue = null, int? Shots = null, IReadOnlyList<string>? WeaponsUsed = null, string Define = "", string Gender = "", string Texture = "common", string ScoreType = "");

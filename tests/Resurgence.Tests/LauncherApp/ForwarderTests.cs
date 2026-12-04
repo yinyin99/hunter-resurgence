@@ -227,15 +227,21 @@ public class ForwarderTests
         Assert.Contains("HTTP/1.1 207", text.ToString());
     }
 
-    [Fact]
-    public async Task AnUnreachableServerIs502()
+    /// <summary>A forwarder whose server address nothing listens on, logging to <paramref name="log"/>.</summary>
+    static async Task<WebApplication> StartUnreachable(GooseCallTests.Lines log)
     {
         var dead = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
         dead.Start();
         var url = new Uri($"http://127.0.0.1:{((IPEndPoint)dead.LocalEndpoint).Port}");
         dead.Stop();
+        return await StartForwarder(url, log: log);
+    }
+
+    [Fact]
+    public async Task AnUnreachableServerIs502()
+    {
         var log = new GooseCallTests.Lines();
-        await using var fwd = await StartForwarder(url, log: log);
+        await using var fwd = await StartUnreachable(log);
         using var http = Client();
         using var resp = await http.GetAsync(Forwarder.Addresses(fwd)[0]);
         Assert.Equal(HttpStatusCode.BadGateway, resp.StatusCode);
@@ -243,20 +249,16 @@ public class ForwarderTests
         Assert.Equal(LogLevel.Warning, Assert.Single(log.Levels));
     }
 
-    // CodeQL cs/log-forging: a line break (or other control character) in the request must not start a second launcher.log entry
+    // CodeQL cs/log-forging: a line break (or other control character) in the request must not start a second launcher.log entry; a literal backslash is doubled, so a path with a typed \r\n (backslash, r, backslash, n) does not look like a CRLF
     [Fact]
     public async Task ARequestWithLineBreaksIsLoggedAsOneLine()
     {
-        var dead = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
-        dead.Start();
-        var url = new Uri($"http://127.0.0.1:{((IPEndPoint)dead.LocalEndpoint).Port}");
-        dead.Stop();
         var log = new GooseCallTests.Lines();
-        await using var fwd = await StartForwarder(url, log: log);
+        await using var fwd = await StartUnreachable(log);
         using var http = Client();
-        using var resp = await http.GetAsync(Forwarder.Addresses(fwd)[0] + "/a%0d%0aFORGED%01b");
+        using var resp = await http.GetAsync(Forwarder.Addresses(fwd)[0] + "/a%0d%0aFORGED%01b/c%5Cr%5Cn");
         var line = Assert.Single(log.Seen);
-        Assert.Contains(@"/a\r\nFORGED\x01b not relayed (502)", line);
+        Assert.Contains(@"/a\r\nFORGED\x01b/c\\r\\n not relayed (502)", line);
         Assert.DoesNotContain('\n', line);
         Assert.DoesNotContain('\r', line);
     }

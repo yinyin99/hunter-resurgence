@@ -593,6 +593,7 @@ public class RestoreTests : StateTestBase
         Assert.Equal("https://photos.example/k/778.jpg", (string)kills[1]!["kill"]!["photo"]!);  // its picture is not in the zip: as saved
         var hunt = state.PublicHunt(1001, 9100)!["kills"]!.AsArray();
         Eq("[true, false]", T(hunt[0]!["sheet"], hunt[1]!["sheet"]));
+        Eq("""["male", ""]""", T(hunt[0]!["gender"], hunt[1]!["gender"]));  // kill 778 saved no gender: none is shown, not a male
         Assert.Equal("<div>saved sheet</div>", Encoding.UTF8.GetString(state.SavedScorePage(1001, 777)!));
         Assert.Null(state.SavedScorePage(1001, 778));
         Assert.Null(state.ScorePageReply(1001, 777));  // no kill made here: the game route answers with the saved page
@@ -602,6 +603,13 @@ public class RestoreTests : StateTestBase
         Assert.Empty(sheet["rows"]!.AsArray());
         Eq("""[true, true, 1]""", T(sheet["ethical"], sheet["hasScore"], sheet["shotRows"]!.AsArray().Count));  // a restored kill with a score and no verdict against it
         Assert.Null(state.PublicSheet(1001, 778));
+        Assert.EndsWith(" (M)", (string)sheet["type"]!);
+        Assert.Equal("male", (string)sheet["gender"]!);
+        using (var con = state.Store.Open(1001))  // a backup that saved no gender: none is shown, not a male
+            con.Exec("UPDATE extras SET body = json_remove(body, '$.kills[0].gender') WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'");
+        var plain = state.PublicSheet(1001, 777)!;
+        Eq("""["Test Deer", ""]""", T(plain["species"], plain["gender"]));
+        Assert.DoesNotContain("(", (string)plain["type"]!);
 
         // the saved kill's photo is the viewer's keyed link, as on the hunt page; none without a viewer
         Assert.Null(sheet["photo"]);
