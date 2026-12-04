@@ -14,18 +14,33 @@ public sealed class ServerCookie
     public string? Host { get; set; }
 
     /// <summary>The server refused the session <paramref name="sent"/> (401: expired or revoked): it is dropped from this holder (the website's circuit, the launcher's run; the launcher's
-    /// <c>session.dat</c> keeps it until the next sign-in or sign-out), so the services stop asking. A newer session, signed in while the request was in flight, stays.</summary>
+    /// <c>session.dat</c> keeps it until the next sign-in or sign-out), so the services stop asking; see <see cref="Drop"/>.</summary>
     public void Refused(HttpResponseMessage response, string? sent)
     {
-        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && sent is not null) Interlocked.CompareExchange(ref session, null, sent);
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) Drop(sent, "the server refused it (401)");
     }
 
-    /// <summary>A request to the server as this browser: its session cookie and the cookie of its sign-in when it has them, and the host it used.</summary>
-    public HttpRequestMessage Request(HttpMethod method, string path)
+    /// <summary>The session <paramref name="sent"/> ended (refused, or the account deleted): it is dropped from this holder and <see cref="Dropped"/> says so once with
+    /// <paramref name="why"/>. A newer session, signed in while the request was in flight, stays: <paramref name="sent"/> is the very instance the request carried
+    /// (<see cref="Request(HttpMethod, string, string?)"/>), compared by reference.</summary>
+    public void Drop(string? sent, string why)
+    {
+        if (sent is not null && ReferenceEquals(Interlocked.CompareExchange(ref session, null, sent), sent)) Dropped?.Invoke(why);
+    }
+
+    /// <summary><see cref="Refused"/> or <see cref="Drop"/> dropped the session, with why (the launcher logs it; never the value).</summary>
+    public event Action<string>? Dropped;
+
+    /// <summary>A request to the server as this browser with the session it holds now; see <see cref="Request(HttpMethod, string, string?)"/>.</summary>
+    public HttpRequestMessage Request(HttpMethod method, string path) => Request(method, path, Value);
+
+    /// <summary>A request to the server as this browser: the session cookie <paramref name="session"/> (the caller's snapshot of <see cref="Value"/>, the one it hands to
+    /// <see cref="Refused"/>), the cookie of its sign-in when it has one, and the host it used.</summary>
+    public HttpRequestMessage Request(HttpMethod method, string path, string? session)
     {
         var request = new HttpRequestMessage(method, path);
         var cookies = new List<string>(2);
-        if (Value is not null) cookies.Add($"{ServerSessionApi.Cookie}={Value}");
+        if (session is not null) cookies.Add($"{ServerSessionApi.Cookie}={session}");
         if (Login is not null) cookies.Add($"{ServerSessionApi.LoginCookie}={Login}");
         if (cookies.Count > 0) request.Headers.TryAddWithoutValidation("Cookie", string.Join("; ", cookies));
         if (Host is not null) request.Headers.Host = Host;
@@ -36,7 +51,7 @@ public sealed class ServerCookie
 /// <summary>The session of the community server behind the same domain: the player is whoever the browser's cookie names at <see cref="ServerSessionApi.Me"/>.
 /// Sign-in is a page load of <see cref="SignInUrl"/>, so the e-mail, handle and license methods have nothing to do here: they fail with a key every language has.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off (the cookie is the player's, sent by hand); every failure of the network counts as signed out.</param>
-public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, ILogger<ServerSessionService> log) : ISessionService
+public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, ILogger log) : ISessionService
 {
     public event Action? Changed;
 
@@ -46,11 +61,12 @@ public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, I
 
     public async Task<Session?> CurrentAsync()
     {
-        if (cookie.Value is null) return null;
+        if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, ServerSessionApi.Me);
+            using var request = cookie.Request(HttpMethod.Get, ServerSessionApi.Me, sent);
             using var response = await http.SendAsync(request);
+            cookie.Refused(response, sent);
             if (!response.IsSuccessStatusCode) return null;
             var me = await response.Content.ReadFromJsonAsync<ServerAccount>();
             return me is { Handle.Length: > 0 } ? new Session(me.Handle, me.Hunterscore, Avatar: Avatars.Slot(me.Avatar), Imperial: me.Imperial, DiscordLinked: me.DiscordLinked, DiscordVeteranAt: me.DiscordVeteranAt, SteamLicence: me.SteamLicence) : null;

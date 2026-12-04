@@ -39,7 +39,7 @@ public sealed class ServerWalletService(HttpClient http, ServerCookie cookie, Mo
         if (cookie.Value is not { } sent) return null;
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, path);
+            using var request = cookie.Request(HttpMethod.Get, path, sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode) return await response.Content.ReadFromJsonAsync<T>();
             log.LogWarning("The server answered {Path} with {Status}: nothing of the wallet", path.Split('?')[0], (int)response.StatusCode);
