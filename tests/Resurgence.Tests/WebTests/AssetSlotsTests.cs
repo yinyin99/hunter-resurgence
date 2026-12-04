@@ -16,7 +16,7 @@ public partial class AssetSlotsTests
     [GeneratedRegex(@"""(?<text>[^""{}]*)")]
     private static partial Regex Literal();
 
-    // the map's own slots, which no <AssetSlot Name="literal"> names: map-bg, map-<NN>, marker-<kind>, reserve-<NN>, page-bg
+    // the map's own slots, which no <AssetSlot Name="literal"> names: map-<NN>, marker-<kind>, reserve-<NN>, page-bg
     [GeneratedRegex(@"""(?<text>(?:(?:map|marker|reserve)-[a-z0-9-]*)|page-bg)")]
     private static partial Regex MapLiteral();
 

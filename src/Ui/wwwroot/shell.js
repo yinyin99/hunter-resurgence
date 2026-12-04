@@ -180,11 +180,12 @@ export function panZoom(map, ref, max) {
     const plane = map.querySelector('.plane');
     let down, moved, wait;
     const get = () => ({ s: +map.dataset.s, x: +map.dataset.x, y: +map.dataset.y });
+    const ratio = +(map.dataset.r || 1); // the map's height over the plane's: a wide map shows a strip of its square picture
     const set = (s, x, y) => {
         s = Math.min(max, Math.max(1, s));
-        const limit = 50 * (s - 1) / s;
+        const limit = 50 * (s - 1) / s, limitY = 50 * (1 - ratio / s);
         x = Math.min(limit, Math.max(-limit, x));
-        y = Math.min(limit, Math.max(-limit, y));
+        y = Math.min(limitY, Math.max(-limitY, y));
         Object.assign(map.dataset, { s, x, y });
         plane.style.transform = `scale(${s}) translate(${x}%, ${y}%)`;
     };
@@ -208,8 +209,8 @@ export function panZoom(map, ref, max) {
             map.setPointerCapture(e.pointerId);
             map.classList.add('dragging');
         }
-        const r = map.getBoundingClientRect(), v = get();
-        set(v.s, v.x + (e.clientX - down.x) / (r.width * v.s) * 100, v.y + (e.clientY - down.y) / (r.height * v.s) * 100);
+        const v = get();
+        set(v.s, v.x + (e.clientX - down.x) / (plane.offsetWidth * v.s) * 100, v.y + (e.clientY - down.y) / (plane.offsetHeight * v.s) * 100);
         down.x = e.clientX;
         down.y = e.clientY;
     });
@@ -233,7 +234,7 @@ export function panZoom(map, ref, max) {
         const r = map.getBoundingClientRect(), v = get();
         const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
         const s = Math.min(max, Math.max(1, v.s * Math.exp(-dy * .002)));
-        const px = ((e.clientX - r.left) / r.width - .5) * 100, py = ((e.clientY - r.top) / r.height - .5) * 100;
+        const px = (e.clientX - r.left - r.width / 2) / plane.offsetWidth * 100, py = (e.clientY - r.top - r.height / 2) / plane.offsetHeight * 100;
         // the point under the cursor stays under it: its screen place is 50 + s * (its place on the plane - 50 + pan)
         set(s, v.x + px * (1 / s - 1 / v.s), v.y + py * (1 / s - 1 / v.s));
         sync(150);

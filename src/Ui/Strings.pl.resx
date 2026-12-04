@@ -1787,6 +1787,17 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Mods.Failed" xml:space="preserve"><value>Nie udało się przenieść plików.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Przywróć przeniesione pliki</value></data>
   <data name="Mods.RestoreConfirm" xml:space="preserve"><value>Przywrócić {0}?</value></data>
+  <data name="Mods.PlayTitle" xml:space="preserve"><value>Dodatkowe pliki w folderze gry</value></data>
+  <data name="Mods.PlayFiles" xml:space="preserve"><value>Te pliki nie należą do gry:</value></data>
+  <data name="Mods.PlayWhy" xml:space="preserve"><value>Takie pliki mogą sprawić, że strony gry zakończą się błędem „Error!”.</value></data>
+  <data name="Mods.PlayBad" xml:space="preserve"><value>psuje strony gry</value></data>
+  <data name="Mods.PlayHelp" xml:space="preserve"><value>Więcej o tych plikach</value></data>
+  <data name="Mods.PlayAnyway" xml:space="preserve"><value>Uruchom mimo to</value></data>
+  <data name="Mods.PlayNever" xml:space="preserve"><value>Nie pytaj ponownie o te pliki</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Przed uruchomieniem gry nie pytamy już o: {0}.</value></data>
+  <data name="Mods.AskAgain" xml:space="preserve"><value>Pytaj ponownie</value></data>
+  <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Gra pokazuje na swoich stronach „Error!” albo zamyka się przy starcie</value></data>
+  <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mody i narzędzia graficzne umieszczają pliki obok gry (na przykład d3d9.dll, winmm.dll lub wtyczki .asi). Na niektórych komputerach uniemożliwiają uruchomienie gry albo po kilku sekundach powodują błąd „Error!” w ekwipunku, mapie i menu Esc. Gdy folder gry zawiera takie pliki, uruchomienie gry je wymienia i oferuje „{2}”: trafiają do osobnego folderu kopii zapasowej, nic nie jest usuwane, a gra się uruchamia. „{3}” uruchamia ją z nimi. Aby je przywrócić: {0}, „{1}”.</value></data>
   <data name="Launch.NoRuntimes" xml:space="preserve"><value>Folder gry nie zawiera składników do zainstalowania: zweryfikuj grę w Steamie.</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Gotowe</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>

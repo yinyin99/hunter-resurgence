@@ -19,6 +19,24 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(warning ? 1 : 0, cut.FindAll("#highQualityTextureWarning").Count);
     }
 
+    // #1342: the row that undoes the dialog's "Don't ask again for these files" shows only while a set is ignored
+    [Fact]
+    public void TheAskAgainRowIsNotThereWithoutIgnoredFiles() => Assert.Empty(Render<GameSettingsModal>().FindAll("#mods-ignored"));
+
+    // Ask again forgets the set at once
+    [Fact]
+    public void TheAskAgainRowShowsTheIgnoredFilesAndForgetsThemAtOnce()
+    {
+        var bridge = new Resurgence.Services.Mocks.MockLauncherBridge(Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance, "mods:ignored");
+        Services.AddSingleton<ILauncherBridge>(bridge);
+        var cut = Render<GameSettingsModal>();
+        Assert.Equal("Not asked again before a start about: d3d9.dll, winmm.dll, thlocal.asi, thnetlog.asi, thpatch.asi.", cut.Find("#mods-ignored small").TextContent);
+
+        cut.Find("#mods-ask").Click();
+        Assert.Empty(cut.FindAll("#mods-ignored"));
+        Assert.Null(bridge.IgnoredMods);
+    }
+
     [Fact]
     public void TheFolderButtonOpensTheGameFolderWindowAndTheSteamBoxIsChecked()
     {

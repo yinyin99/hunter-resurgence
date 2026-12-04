@@ -771,11 +771,11 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     /// <summary>An item of the account placed in a reserve, `mmX` and `mmZ` millimetres from the origin.</summary>
-    void Place(long who, long guid, long item, long reserve, long mmX, long mmZ)
+    void Place(long who, long guid, long item, long reserve, long mmX, long mmZ, string direction = "")
     {
         using var con = state.Store.Open(who);
         con.Begin();
-        PlayerRows.AddItem(con, guid, item, 23, null, O($$"""{"__position": {"x": {{mmX}}, "y": 0, "z": {{mmZ}}}, "__reserve": {{reserve}}}"""));
+        PlayerRows.AddItem(con, guid, item, 23, null, O($$"""{"__position": {"x": {{mmX}}, "y": 0, "z": {{mmZ}}}, "__reserve": {{reserve}}{{direction}}}"""));
         con.Commit();
     }
 
@@ -872,7 +872,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task TestAJoinerMayStartAtTheHostsTentAndAtNoOtherPlayersTent()
     {
-        Place(HOST, 501, 901, 2, 500_000, 1_200_000);  // the host's tent, 500 m and 1200 m from the origin
+        Place(HOST, 501, 901, 2, 500_000, 1_200_000, """, "__direction": {"x": 0, "y": 0, "z": 1000}""");  // the host's tent, 500 m and 1200 m from the origin, facing +z
         Place(HOST, 502, 901, 1, 0, 0);  // a tent of the host in another reserve
         Place(HOST, 503, 902, 2, 0, 0);  // a stand of the host: no start
         Place(THIRD, 601, 901, 2, 0, 0);  // another player's tent
@@ -892,13 +892,13 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         var joined = await PageJoin(GUEST, Form("tent=501&host_tent=1"));
         Assert.Equal((200, null), (joined.Status, joined.Error));
         var expedition = (await Connect(joined.Session!, GUEST))["expedition"]!;
-        Assert.Equal((500.0, 1200.0), ((double)expedition["x"]!, (double)expedition["z"]!));
+        Assert.Equal((500.0, 1204.0), ((double)expedition["x"]!, (double)expedition["z"]!));  // 4 m in front of it
         Assert.Equal(2L, (long)(await List())[0]!["clients_len"]!);
 
         // without `host_tent` a tent is the joiner's own, as before
         var own = await PageJoin(THIRD, Form("tent=601"));
         Assert.Null(own.Error);
-        Assert.Equal(0.0, (double)(await Connect(own.Session!, THIRD))["expedition"]!["x"]!);
+        Assert.InRange((double)(await Connect(own.Session!, THIRD))["expedition"]!["x"]!, -6.0, 6.0);  // the joiner's own tent at the origin (no direction: in front of it), not the host's
 
         // a player the game refuses cannot start at its tent either: no setup of the host reaches it
         await ReadyHost("&public_game=0");
@@ -908,17 +908,17 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task TestAJoinersStartFallsBackToTheReservesFirstLocationWhenTheHostPicksUpTheTent()
     {
-        Place(HOST, 501, 901, 2, 500_000, 1_200_000);
+        Place(HOST, 501, 901, 2, 500_000, 1_200_000, """, "__direction": {"x": 0, "y": 0, "z": 1000}""");
         await ReadyHost();
         var joined = await PageJoin(GUEST, $"mp=join&network_id={await NetworkId()}&tent=501&host_tent=1&loadout=0");
         Assert.Null(joined.Error);
         var first = (await Connect(joined.Session!, GUEST))["expedition"]!;
-        Assert.Equal((500.0, 1200.0), ((double)first["x"]!, (double)first["z"]!));  // at the host's tent
+        Assert.Equal((500.0, 1204.0), ((double)first["x"]!, (double)first["z"]!));  // in front of the host's tent
 
         using (var con = state.Store.Open(HOST))  // the host picks the tent up: it goes back to the stash
             con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND guid = 501");
         var expedition = (await Connect(joined.Session!, GUEST))["expedition"]!;
-        Assert.NotEqual((500.0, 1200.0), ((double)expedition["x"]!, (double)expedition["z"]!));  // no longer at the tent
+        Assert.NotEqual((500.0, 1204.0), ((double)expedition["x"]!, (double)expedition["z"]!));  // no longer at the tent
         using var guest = state.Store.Open(GUEST);
         Assert.Equal("100:", string.Join(",", guest.Rows("SELECT location_id, tent FROM expeditions WHERE account_id = $a AND end_ts IS NULL").Select(r => $"{r[0]}:{r[1]}")));  // the hunt is at the reserve's first location, with no tent of the joiner's own
 

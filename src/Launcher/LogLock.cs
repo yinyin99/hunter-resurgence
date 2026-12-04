@@ -843,6 +843,73 @@ public sealed record ConfirmScore(string ExeSha256, uint Site, (uint At, string 
 }
 
 /// <summary>
+/// The Halloween polar bear never charged: when the game senses a threat it checks the animals spawned near the animal against the animal's predator list, and a match forces the highest threat level, which makes the animal flee.
+/// The check does not leave out the animal itself, and the polar bear lists its own species, so it always counted itself as a predator. The event's moose is held and charges (#1282).
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the start of that check's loop body at a routine in a page of the game's memory.
+/// The routine goes on to the next animal when the candidate is the animal's own record and the animal's behaviour has the "aggressive on land" flag set (the event's animals have it); for every other candidate it runs the replaced code and goes on as the game does.
+/// So only an animal with that flag that lists its own species changes: of the animals of the game, the event's polar bear. A polar bear of another animal within the entry's radius still counts as a predator. The routine keeps every register but the one the replaced code loads, and the flags the game's next jump reads.
+/// It holds no absolute address: its jumps are relative, computed from the image base and the page, so it is built for any base. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// On a local server the event's polar bear fled before the fix; with it, it chased and struck the player. Whether a hit on a charging bear counts for the mission was not tested.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the loop body's start: the bytes there are replaced by a jump to the routine and filler.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back.</param>
+/// <param name="Skip">Offset of the loop's own step to the next animal, which the routine jumps to for the animal itself.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin the places the routine reads (the animal's threat sense settings with the flag, and the animal's own record),
+/// the replaced bytes with the game's jump after them, the stack slot the routine reads from inside the loop, and the next animal step the routine jumps to.</param>
+public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint Skip, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly PredatorSelf Known = new(LogLock.Known.ExeSha256, Site: 2167008, Back: 2167017, Skip: 2167234, Checks: [
+        (2166816, "8B 44 24 44 38 58 2E"),
+        (2166829, "8B 4C 24 50 8B 81 74 04 00 00"),
+        (2167008, "8B 04 AE 38 98 9C 1E 00 00 0F 85 D3 00 00 00"),
+        (2167157, "8B 44 24 50"),
+        (2167232, "33 DB 45 3B EF 0F 82 15 FF FF FF"),
+    ]);
+
+    /// <summary>The size of the routine, the whole page.</summary>
+    public const int Size = 44;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // load the candidate (replaced code); compare it with the animal's own record; if it is another animal, go to the replayed test
+        .. H("8B04AE 51 8B4C2454 3B8174040000 7510"),
+        // without the aggressive on land flag, go to the replayed test
+        .. H("8B4C2448 80792E00 7406"),
+        // the animal itself with the flag: restore the register and go to the next animal
+        .. H("59 E9"), .. D(unchecked(image + Skip - (page + 32))),
+        // restore the register, replay the rest of the replaced code (it sets the flags the game's next jump reads) and jump back to that jump
+        .. H("59 38989C1E0000 E9"), .. D(unchecked(image + Back - (page + Size))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // after the routine, in one write: jmp to the page, then four filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("90909090")]) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's own-predator patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's own-predator patch is applied");
+    }
+}
+
+/// <summary>
 /// The door of a trophy lodge runs an action when a player enters or leaves, and the host's answer to it sets the player's "in a lodge" mark: the game computes the new value as the opposite of the player's current mark (a toggle)
 /// instead of taking the direction the action already knows (enter or leave) (#1311). With one door action per entry the toggle is right. A second player who is let into the same lodge lands at its door with the mark already set, and the
 /// action he then runs at the door toggles it off while he stands inside: his mark is then the opposite of the other player's, and the game hides each of the two bodies from the other (a leave sets it again, and it stays inverted until the

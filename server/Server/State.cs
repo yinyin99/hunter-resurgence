@@ -1620,6 +1620,44 @@ public sealed partial class State
             : (C(G(spawn, "x", 0)), C(G(spawn, "y", 0)), C(G(spawn, "z", 0)));
     }
 
+    /// <summary>The start of a tent start: <paramref name="at"/> the tent's position (millimetres), sent as the game reads it: metres, in front of the tent
+    /// (<see cref="TentStartSpot"/>) along the facing the reply sends (the tent's own direction, else the recorded connect's), with the tent's height.</summary>
+    (JsonNode? X, JsonNode? Y, JsonNode? Z) TentStart(JsonObject at, JsonObject? facing)
+    {
+        var (x, y, z) = (Py.D(at["x"]) / 1000, Py.D(at["y"]) / 1000, Py.D(at["z"]) / 1000);
+        var spawn = connect["expedition"]!.AsObject();
+        var (startX, startZ) = facing is null
+            ? TentStartSpot(x, z, Py.D(G(spawn, "dir_x", 0)), Py.D(G(spawn, "dir_z", 0)))
+            : TentStartSpot(x, z, Py.D(facing["x"]), Py.D(facing["z"]));
+        return (startX, y, startZ);
+    }
+
+    /// <summary>Where a hunt that starts at a tent begins, in whole metres (the game reads `x` and `z` as integers, and takes a pose only when both are not 0, so no
+    /// point has a zero coordinate). The game pushes a hunter standing within 2 m of the tent's centre 6 m forward a few seconds after the tent appears, which ends outside
+    /// the 5 m of its inventory area; about 4.5 m in front of the tent he stays put, clear of every tent model and inside that area. Every point taken is 3.0 to 4.95 m from
+    /// the tent's centre and clear of its walls (the heated tents reach 3.5 m ahead and 1.6 m aside, the hunter is 0.4 m wide): at least 3.95 m in front of it or at least 2.1 m
+    /// to its side. Of these whole-metre points the one 4.0 to 4.8 m in front along (<paramref name="dirX"/>, <paramref name="dirZ"/>) and within 0.5 m of its line; where
+    /// whole metres allow no such point, the one with the least sideways offset that strays least from that range. Only the 3.0 to 4.95 m and the clearance are guaranteed: in
+    /// practice a tent away from the axes starts 3.95 to 4.95 m in front and within 0.75 m of its line, a tent near an axis may start well to its side. No horizontal direction: north.</summary>
+    internal static (double X, double Z) TentStartSpot(double x, double z, double dirX, double dirZ)
+    {
+        var length = Math.Sqrt(dirX * dirX + dirZ * dirZ);
+        if (length < 1e-9) (dirX, dirZ, length) = (0, 1, 1);
+        var (fx, fz) = (dirX / length, dirZ / length);
+        var (cx, cz) = ((long)Math.Round(x + 4.5 * fx), (long)Math.Round(z + 4.5 * fz));
+        var best = (from dx in Enumerable.Range(-3, 7)
+                    from dz in Enumerable.Range(-3, 7)
+                    let px = cx + dx
+                    let pz = cz + dz
+                    where px != 0 && pz != 0
+                    let ahead = (px - x) * fx + (pz - z) * fz
+                    let side = Math.Abs((pz - z) * fx - (px - x) * fz)
+                    let away = Math.Sqrt((px - x) * (px - x) + (pz - z) * (pz - z))
+                    let usable = away is >= 3.0 and <= 4.95 && (ahead >= 3.95 || side >= 2.1)
+                    select (px, pz, key: (usable ? 0 : 1, Math.Max(side, 0.5) + 10 * Math.Max(0, 4.0 - ahead) + 2 * Math.Max(0, ahead - 4.8) + 10 * Math.Max(0, ahead - 5.0), Math.Abs(ahead - 4.5)))).MinBy(c => c.key);
+        return (best.px, best.pz);
+    }
+
     /// <summary>Connect: the recorded reply with the current inventory and the open expedition (opened here if no
     /// Launch/start came first, e.g. a direct launch), starting at its location. `session` is the token the game connects with and `ip` the address it came from:
     /// the token of a multiplayer session (<see cref="Games"/>) gets that session's `network`, any other a single-player one.</summary>
@@ -1694,9 +1732,7 @@ public sealed partial class State
             using var host = Con(joined.Host);
             tent = host.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", hostGuid).FirstOrDefault() is { } theirs ? Parse(theirs[0]) : null;
         }
-        var (x, y, z) = tent?[POSITION] is JsonObject at
-            ? (Py.D(at["x"]) / 1000, Py.D(at["y"]) / 1000, Py.D(at["z"]) / 1000)  // millimetres stored, metres sent
-            : StartPosition(locationId);
+        var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
         // a tent's `lodge` is its reserve's first location number: the game reads its reserve as lodge / 100
         var lodgeOut = tent is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
         // ponytail: dir_x/dir_z stay the recorded lodge's; not in `locations`. A tent gives its own.
@@ -2874,9 +2910,9 @@ public sealed partial class State
         return Encoding.UTF8.GetBytes(ScorePage.Render(k.Kill, k.Handle, k.SpeciesName, k.Define.ToLowerInvariant(), k.ReserveName, items, locale, textures, sheet));
     }
 
-    /// <summary>What a kill's score sheet (the page and the website's JSON) is made of: the page's `killData`, the owner's handle, the species' name and define, the reserve's name,
+    /// <summary>What a kill's score sheet (the page and the website's JSON) is made of: the page's `killData`, the owner's handle, the species' name and define, the reserve's name (and its web number, null without one),
     /// the species id, the antler features (null without), and the weight (grams) and gender of the spawn.</summary>
-    sealed record KillSheet(JsonObject Kill, string Handle, string SpeciesName, string Define, string ReserveName, JsonNode? Sp, JsonNode? Features, JsonNode? Weight, JsonNode? Gender);
+    sealed record KillSheet(JsonObject Kill, string Handle, string SpeciesName, string Define, string ReserveName, JsonNode? Sp, JsonNode? Features, JsonNode? Weight, JsonNode? Gender, long? ReserveId);
 
     /// <summary>The kill of an account that has a harvest on this server; null for an unknown kill.</summary>
     KillSheet? LoadKill(long account, long killId)
@@ -2946,9 +2982,9 @@ public sealed partial class State
         };
         var define = Lookup(species, (JsonNode)Mod100(sp)) is { } s ? Py.Str(G(s, "define", "")) : "";
         var speciesName = (string?)entry["speciesName"] ?? "";
-        var reserveName = expedition is not null && TryKey(Py.FromSql(expedition[1]), out var rid)
-                          && reserves.TryGetValue(rid, out var rn) ? rn ?? "" : "";
-        return new(kill, handle, speciesName, define, reserveName, sp, f, G(e7, "weight_grams", 0), entry["gender"]);
+        var reserveKey = expedition is not null && TryKey(Py.FromSql(expedition[1]), out var rid) ? rid : (long?)null;
+        var reserveName = reserveKey is { } rk && reserves.TryGetValue(rk, out var rn) ? rn ?? "" : "";
+        return new(kill, handle, speciesName, define, reserveName, sp, f, G(e7, "weight_grams", 0), entry["gender"], reserveKey);
     }
 
     /// <summary>Expedition/list: the server expeditions (newest first), then the hunts a restore saved, else the recorded ones, paged by offset and limit.</summary>

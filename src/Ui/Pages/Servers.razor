@@ -91,7 +91,7 @@
             @* a game the player may not join shows no map, and one with a password none until the password is entered in the join dialog *@
             @if (s.Joinable && s.Roster.Any(p => p.X is not null && p.Y is not null))
             {
-                <div class="preview-map"><MapPlaceholder Markers="noMarkers" Reserve="s.Reserve" Height="200" Zoom="false" Players="s.Roster" HoverPlayer="@hoverPlayer" /></div>
+                <div class="preview-map"><MapPlaceholder Markers="noMarkers" Reserve="s.Reserve" Wide="true" Centre="CentreOf(s)" Players="s.Roster" HoverPlayer="@hoverPlayer" /></div>
             }
             <h5 class="players-title">@L["Servers.PlayerList", s.Players, s.Max]</h5>
             @foreach (var p in s.Roster)
@@ -111,6 +111,22 @@
 
     // "patching" ends when the launcher reports its ready state, which PatchWatcher keeps current
     bool ready => Status.State is PatchState.Ready or PatchState.Done;
+
+    /// <summary>The middle of the players that have a place on the map, where the preview map opens (null: none has one).</summary>
+    static (double X, double Y)? Middle(IReadOnlyList<GamePlayer> players)
+    {
+        var placed = players.Where(p => p.X is not null && p.Y is not null).ToList();
+        return placed.Count == 0 ? null : (placed.Average(p => p.X!.Value), placed.Average(p => p.Y!.Value));
+    }
+
+    (long Id, int Reserve, (double X, double Y)? At)? centred;
+
+    /// <summary>Where the preview opens: the middle of the game's players when the game (or its reserve) was first shown, kept while the 30-second refresh moves them, so the viewer's zoom and drag stay.</summary>
+    (double X, double Y)? CentreOf(GameServer g)
+    {
+        if (centred is not { } c || c.Id != g.Id || c.Reserve != g.Reserve) centred = c = (g.Id, g.Reserve, Middle(g.Roster));
+        return c.At;
+    }
 
     /// <summary>A server that does not say how far any game is (an older one, or one without its IP database) has no dots, no text about them and no attribution of the database.</summary>
     bool located => all.Any(g => g.Distance is not null);

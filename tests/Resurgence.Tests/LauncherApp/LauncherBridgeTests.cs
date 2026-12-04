@@ -503,6 +503,107 @@ public class LauncherBridgeTests
         Assert.False(Directory.Exists(root));
     }
 
+    /// <summary>A bridge over a game folder of the clean build with the extra files <paramref name="extra"/>, its prefs in memory (and how often they were written), the backups next to the game.</summary>
+    static (LauncherBridge Bridge, Prefs Prefs, string Folder, GooseCallTests.Lines Log, Func<int> Saves) Playing(Start s, string[] extra, uint stamp = CleanDlls.ExeStamp)
+    {
+        var folder = Path.GetDirectoryName(s.Exe)!;
+        InstallChecksTests.Exe(new(folder, s.Exe), stamp);
+        foreach (var name in extra) File.WriteAllText(Path.Combine(folder, name), name);
+        var (prefs, saves, log) = (new Prefs(), 0, new GooseCallTests.Lines());
+        var b = new LauncherBridge(() => new(folder, s.Exe), Rest, _ => false, _ => null, LauncherFakes.Signed, "123", movedFiles: Path.Combine(folder, "moved-files"), log: log, prefs: prefs, savePrefs: () => saves++);
+        return (b, prefs, folder, log, () => saves);
+    }
+
+    // #1342: Play asks about the extra files (.dll not in the clean list, every .asi), d3d9.dll first; a clean folder, a changed game DLL alone and the folder of another build do not ask
+    [Theory]
+    [InlineData(new[] { "thpatch.asi" }, new[] { "thpatch.asi" })]
+    [InlineData(new[] { "winmm.dll", "thpatch.asi", "d3d9.dll" }, new[] { "d3d9.dll", "thpatch.asi", "winmm.dll" })]
+    [InlineData(new string[0], null)]
+    public void PlayAsksAboutTheExtraFilesOnly(string[] present, string[]? asked)
+    {
+        using var s = new Start();
+        var (b, _, folder, _, _) = Playing(s, present);
+        File.WriteAllText(Path.Combine(folder, "steam_api.dll"), "an old copy"); // a changed game DLL is Steam's to put right: never asked about
+
+        Assert.Equal(asked, b.ModsAtPlay()?.Extra);
+        Assert.Empty(b.ModsAtPlay()?.Changed ?? []);
+    }
+
+    [Fact]
+    public void PlayDoesNotAskInTheFolderOfAnotherBuild()
+    {
+        using var s = new Start();
+        var (b, _, _, _, _) = Playing(s, ["d3d9.dll"], stamp: 2275921254);
+        Assert.Null(b.ModsAtPlay());
+    }
+
+    // #1342: Move them moves the files and records the answer; Start anyway moves nothing; both are in launcher.log and in the prefs line the report reads
+    [Fact]
+    public void BothAnswersAreRecordedInTheLogAndForTheReport()
+    {
+        using var s = new Start();
+        var (b, prefs, folder, log, saves) = Playing(s, ["d3d9.dll", "thpatch.asi"]);
+
+        Assert.NotNull(b.ModsAtPlay());
+        Assert.True(b.MoveModFiles().Ok);
+        b.ModsAnswered(true, false);
+        Assert.False(File.Exists(Path.Combine(folder, "d3d9.dll")));
+        Assert.Contains("the player moved them out of the game folder", Assert.Single(log.Seen, l => l.Contains("Play with extra files")));
+        Assert.EndsWith(": moved them out of the game folder: d3d9.dll, thpatch.asi", prefs.ModsAnswer);
+        Assert.Null(prefs.ModsIgnored);
+
+        File.WriteAllText(Path.Combine(folder, "d3d9.dll"), "d3d9.dll"); // put back by hand: asked again
+        Assert.NotNull(b.ModsAtPlay());
+        b.ModsAnswered(false, false);
+        Assert.True(File.Exists(Path.Combine(folder, "d3d9.dll"))); // Start anyway moves nothing
+        Assert.False(File.Exists(Path.Combine(folder, "thpatch.asi"))); // it went with the first move
+        Assert.EndsWith(": started anyway: d3d9.dll", prefs.ModsAnswer);
+        Assert.Null(prefs.ModsIgnored);
+        Assert.Equal(2, saves());
+    }
+
+    // #1342: a dialog closed without an answer (Escape, a click beside it, the help link) is logged and named in the report line too; nothing moved
+    [Fact]
+    public void ADialogClosedWithoutAnAnswerIsLoggedAndForTheReport()
+    {
+        using var s = new Start();
+        var (b, prefs, folder, log, _) = Playing(s, ["d3d9.dll"]);
+        Assert.NotNull(b.ModsAtPlay());
+        b.ModsClosed();
+        Assert.Contains("the player closed the dialog, the game did not start", Assert.Single(log.Seen, l => l.Contains("Play with extra files")));
+        Assert.EndsWith(": closed the dialog, the game did not start: d3d9.dll", prefs.ModsAnswer);
+        Assert.Null(prefs.ModsIgnored);
+        Assert.True(File.Exists(Path.Combine(folder, "d3d9.dll")));
+    }
+
+    // #1342: "Don't ask again for these files" holds for the same names and sizes only; Ask again (Game settings) undoes it
+    [Fact]
+    public void DontAskAgainHoldsForTheSameFilesOnly()
+    {
+        using var s = new Start();
+        var (b, prefs, folder, log, _) = Playing(s, ["d3d9.dll", "thpatch.asi"]);
+        Assert.Null(b.IgnoredMods);
+
+        Assert.NotNull(b.ModsAtPlay());
+        b.ModsAnswered(false, true);
+        Assert.Equal(["d3d9.dll", "thpatch.asi"], b.IgnoredMods);
+        Assert.EndsWith(": started anyway, not asking again for these files: d3d9.dll, thpatch.asi", prefs.ModsAnswer);
+        Assert.Null(b.ModsAtPlay());
+        Assert.Contains(log.Seen, l => l.Contains("not asked, the player chose not to be asked again"));
+
+        File.WriteAllText(Path.Combine(folder, "thpatch.asi"), "a newer version of the mod"); // another size: another set
+        Assert.NotNull(b.ModsAtPlay());
+        File.WriteAllText(Path.Combine(folder, "thpatch.asi"), "thpatch.asi");
+        Assert.Null(b.ModsAtPlay());
+        File.WriteAllText(Path.Combine(folder, "winmm.dll"), "one more"); // one more file: another set
+        Assert.NotNull(b.ModsAtPlay());
+        File.Delete(Path.Combine(folder, "winmm.dll"));
+
+        b.AskModsAgain();
+        Assert.Null(b.IgnoredMods);
+        Assert.NotNull(b.ModsAtPlay());
+    }
+
     [Fact]
     public void TheStartWithSteamBoxCheckedStartsWithSteam()
     {

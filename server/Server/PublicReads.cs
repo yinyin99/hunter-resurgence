@@ -314,10 +314,11 @@ public sealed partial class State
 
     /// <summary>The statistics tab of an account, `GET /hunters/&lt;handle&gt;/statistics`: `weapons` (one row per weapon and ammo: their item ids `weaponId` and `ammoId`, null when the key is not a number, shots,
     /// accuracy % of shots, kills, kills per hit %, longest hit in metres or null), `animals` (spotted, tracked, harvested per species),
-    /// `collectables` (always empty: the server has no names for them), `distanceKm` and `huntSeconds`; names from the catalogue (a deer's typical and non-typical rows apart, typical first),
+    /// `collectables` (empty, unless <paramref name="collectables"/> asks for the rows: a launcher before them cannot read a decimal `total` or `max` and would drop the whole page; then one row per type of the statistics `collectables`: `name` from the catalogue, "#id" without one, `collected`, `total` the scores' sum and `max` the best score, the last two with decimals;
+    /// a member that is no number counts 0, but a `sum` in the text form the original servers keep is read), `distanceKm` and `huntSeconds`; names from the catalogue (a deer's typical and non-typical rows apart, typical first),
     /// "#id" where it has none. Restored base plus server hunts (the open one so far), like Statistics/total. `distanceKmHere` is the distance of the server hunts alone,
     /// `huntSecondsHere` the part played on this server (<see cref="HuntSecondsHere"/>).</summary>
-    public JsonObject StatisticsPage(long account)
+    public JsonObject StatisticsPage(long account, bool collectables = false)
     {
         JsonNode stats;
         double hereM;
@@ -328,7 +329,7 @@ public sealed partial class State
             hereM = DistanceHere(con);
             here = HuntSecondsHere(con);
         }
-        var page = StatisticsView(stats);
+        var page = StatisticsView(stats, collectables);
         page["distanceKmHere"] = hereM / 1000;
         page["huntSecondsHere"] = here;
         return page;
@@ -350,8 +351,8 @@ public sealed partial class State
     double DistanceHere(Db con) =>
         Convert.ToDouble(con.Scalar("SELECT COALESCE(SUM(COALESCE(distance, 0)), 0) FROM expeditions WHERE account_id = $a AND end_ts IS NOT NULL AND start_ts >= ?", PlaytimeSince));
 
-    /// <summary>The tab's rows of a Statistics/total shaped node (<c>data</c> an object): a hunt's stats are one too.</summary>
-    JsonObject StatisticsView(JsonNode stats)
+    /// <summary>The tab's rows of a Statistics/total shaped node (<c>data</c> an object): a hunt's stats are one too. <paramref name="withCollectables"/>: the lifetime rows of the collectables (a hunt lists its own pickups).</summary>
+    JsonObject StatisticsView(JsonNode stats, bool withCollectables)
     {
         var total = stats.AsObject();
         static double N(JsonNode? o, string key) => o is JsonObject x && x[key] is { } n && Py.IsNum(n) ? Py.D(n) : 0;  // a restored backup is the player's: any member can be of another type
@@ -369,6 +370,13 @@ public sealed partial class State
                     ["kills"] = Count(N(c, "kills")), ["killsPerHit"] = hits > 0 ? Math.Round(N(c, "kills") / hits * 100, 1) : 0, ["longest"] = mm > 0 ? mm / 1000 : null,
                 });
             }
+        var collectables = new List<JsonNode?>();
+        foreach (var (type, c) in withCollectables ? total["data"]!["collectables"] as JsonObject ?? [] : [])
+            collectables.Add(new JsonObject
+            {
+                ["name"] = long.TryParse(type, out var id) ? CollectableName(id) : type, ["collected"] = Count(N(c, "collected")),
+                ["total"] = Math.Max(0, Num((c as JsonObject)?["sum"])), ["max"] = Math.Max(0, Real((c as JsonObject)?["max"])),  // `sum` is a text of three decimals on the original servers
+            });
         var animals = new List<JsonNode?>();
         foreach (var (sp, c) in total["data"]!["animal"] as JsonObject ?? [])
         {
@@ -378,7 +386,7 @@ public sealed partial class State
         return new JsonObject
         {
             ["weapons"] = new JsonArray([.. weapons]), ["animals"] = new JsonArray([.. animals]),
-            ["collectables"] = new JsonArray(), ["distanceKm"] = N(total, "distance") / 1000, ["huntSeconds"] = Count(N(total, "duration")),
+            ["collectables"] = new JsonArray([.. collectables]), ["distanceKm"] = N(total, "distance") / 1000, ["huntSeconds"] = Count(N(total, "duration")),
         };
     }
 
