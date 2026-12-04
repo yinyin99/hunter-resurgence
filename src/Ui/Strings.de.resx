@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ich habe verstanden, alles löschen</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Meine Daten löschen</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Die Daten konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Ihr Konto und alles, was Sie auf diesem Server getan haben (Jagden, Trophäen, Lodges, Geld, Fotos), werden endgültig gelöscht.&#10;Das kann nicht rückgängig gemacht werden.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Altes Profil übernehmen</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Dein alter Jägername</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Suchen</value></data>

@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Megértettem, töröljön mindent</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Adataim törlése</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Az adatok törlése nem sikerült. Próbáld újra.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>A fiókod és minden, amit ezen a szerveren tettél (vadászatok, trófeák, vadászházak, pénz, fotók), örökre törlődik.&#10;Ez nem vonható vissza.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Régi profilod igénylése</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>A régi vadászneved</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Keresés</value></data>

@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Am înțeles, ștergeți totul</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Ștergeți datele mele</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Datele nu au putut fi șterse. Încercați din nou.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Contul și tot ce ai făcut pe acest server (vânători, trofee, cabane, bani, poze) vor fi șterse definitiv.&#10;Nu se poate anula.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Revendicați vechiul profil</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Vechiul dvs. nume de vânător</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Căutați</value></data>

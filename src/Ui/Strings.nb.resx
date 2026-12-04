@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Jeg forstår, slett alt</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Slett dataene mine</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Dataene kunne ikke slettes. Prøv igjen.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Kontoen din og alt du har gjort på denne serveren (jakter, trofeer, jakthytter, penger, bilder) slettes for godt.&#10;Det kan ikke angres.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Krev din gamle profil</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Ditt gamle jegernavn</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Søk</value></data>

@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Rozumiem, usuń wszystko</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Usuń moje dane</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Nie udało się usunąć danych. Spróbuj ponownie.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Twoje konto i wszystko, co zrobiłeś na tym serwerze (polowania, trofea, leśniczówki, pieniądze, zdjęcia), zostanie usunięte na zawsze.&#10;Nie można tego cofnąć.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Odzyskaj stary profil</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Twoja stara nazwa myśliwego</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Szukaj</value></data>

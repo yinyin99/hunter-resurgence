@@ -1,6 +1,8 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
+using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 
 namespace Resurgence.Tests.WebTests;
@@ -15,7 +17,8 @@ public sealed class RestoreBackupPageTests : UiContext
 
         public Task<RestoreStatus?> StatusAsync() => Task.FromResult<RestoreStatus?>(Status);
         public Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null) => Task.FromResult(new RestoreResult("review", ""));
-        public Task<bool> DeleteAsync() => Task.FromResult(false);
+        public int Deletes;
+        public Task<bool> DeleteAsync() { Deletes++; return Task.FromResult(false); }
         public Task<ArchiveStatus?> ArchiveStatusAsync() => Task.FromResult(Archive ?? new ArchiveStatus(false, null));
         public Task<ArchiveFind> FindArchivedAsync(string name) => Task.FromResult(Find ?? new ArchiveFind("notfound"));
         public Task<RestoreResult> ClaimArchivedAsync(string oldName, bool useOldName) => Task.FromResult(new RestoreResult("restored", ""));
@@ -35,6 +38,56 @@ public sealed class RestoreBackupPageTests : UiContext
     }
 
     static RestoreStatus Empty => new(null, [], []);
+
+    /// <summary>The dialog the page opened, drawn the way the shell's modal host draws it.</summary>
+    IRenderedComponent<DynamicComponent> OpenedDialog()
+    {
+        var modal = Services.GetRequiredService<ModalService>();
+        return Render<DynamicComponent>(p => p.Add(d => d.Type, modal.Type).Add(d => d.Parameters, modal.Parameters));
+    }
+
+    [Fact]
+    public void DeleteOpensAWarningWhoseDeleteButtonIsDisabledForFifteenSecondsAndDeletesNothingYet()
+    {
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+
+        var warning = OpenedDialog();
+        var yes = warning.Find("button.btn-primary");
+        Assert.Contains("Your account and everything you did on this server (hunts, trophies, lodges, money, photos) are deleted for good.", warning.Markup);
+        Assert.True(yes.HasAttribute("disabled"));
+        Assert.Contains("(15)", yes.TextContent);
+        yes.Click();
+        Assert.Equal(0, service.Deletes);
+    }
+
+    [Fact]
+    public void CancelOnTheWarningDeletesNothing()
+    {
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+
+        var warning = OpenedDialog();
+        Assert.Equal("Cancel", warning.Find("button.btn-inverse").TextContent.Trim());
+        warning.Find("button.btn-inverse").Click();
+
+        Assert.Equal(0, service.Deletes);
+        Assert.Null(Services.GetRequiredService<ModalService>().Type);
+    }
+
+    [Fact]
+    public void OnlyAYesOnTheWarningCallsTheDelete()
+    {
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+
+        ((TaskCompletionSource<bool>)Services.GetRequiredService<ModalService>().Parameters!["Answer"]!).SetResult(true);
+
+        cut.WaitForAssertion(() => Assert.Equal(1, service.Deletes));
+    }
 
     [Fact]
     public void ANewPlayerLandsOnStepOneAndAPlayerWithAResultOnStepThree()

@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Anlıyorum, her şeyi sil</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Verilerimi sil</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Veriler silinemedi. Tekrar deneyin.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Hesabınız ve bu sunucuda yaptığınız her şey (avlar, kupalar, kulübeler, para, fotoğraflar) sonsuza dek silinir.&#10;Bu geri alınamaz.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Eski profilinizi geri alın</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Eski avcı adınız</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Bul</value></data>

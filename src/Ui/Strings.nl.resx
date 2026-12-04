@@ -1436,6 +1436,7 @@
   <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ik begrijp het, verwijder alles</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Mijn gegevens verwijderen</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>De gegevens konden niet worden verwijderd. Probeer het opnieuw.</value></data>
+  <data name="Restore.Delete.Warn" xml:space="preserve"><value>Je account en alles wat je op deze server hebt gedaan (jachten, trofeeën, jachthutten, geld, foto’s) worden voorgoed verwijderd.&#10;Dit kan niet ongedaan worden gemaakt.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Claim je oude profiel</value></data>
   <data name="Claim.Name" xml:space="preserve"><value>Je oude jagersnaam</value></data>
   <data name="Claim.Find" xml:space="preserve"><value>Zoeken</value></data>
