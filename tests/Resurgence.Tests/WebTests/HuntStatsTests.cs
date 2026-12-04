@@ -65,6 +65,18 @@ public sealed class HuntStatsTests : UiContext
     }
 
     [Fact]
+    public void TheTaxidermyButtonSitsUnderTheKillsPictureAndAKillWithoutAPictureStillHasIt()
+    {
+        var offer = new TaxidermyOffer(DateTime.UtcNow.AddHours(40), 10, 2000);
+        var with = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer, Define: "mule_deer");
+        var without = new Kill(6, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, offer);
+        var blocks = Show(Hunt(kills: [with, without])).FindAll("section.kill");
+        Assert.Equal(["Taxidermize", "Taxidermize"], blocks.Select(b => b.QuerySelector(".pic .btn span")!.TextContent));
+        Assert.NotNull(blocks[0].QuerySelector(".pic .asset-slot"));
+        Assert.Null(blocks[1].QuerySelector(".pic .asset-slot"));
+    }
+
+    [Fact]
     public void AKillOfTheUsualCoatNamesNoCoatAndAKillWithoutADefineHasNoPicture()
     {
         var common = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer");

@@ -79,7 +79,8 @@ else
                             @if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id"><AssetSlot Name="@slot" Width="128" Height="128" /></a> }
                             else { <AssetSlot Name="@slot" Width="128" Height="128" /> }
                         }
-                                </div>
+                        @if (k.Taxidermy is { } t) { <TaxidermyButton Kill="k" Offer="t" /> }
+                    </div>
                 }
                 <dl>
                     <div><dt>@L["Stat.Score"]</dt><dd>@score</dd></div>
