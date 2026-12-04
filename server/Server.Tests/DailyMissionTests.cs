@@ -1115,7 +1115,7 @@ public class DailyMissionApiTests : StateTestBase, IAsyncLifetime
     public async Task TestTheCallsAnswerFromTheAccountsStreak()
     {
         var calendar = await Post(Replay.DAILY_CALENDAR);
-        Assert.Equal(1, (long)calendar["is_frozen"]!);
+        Assert.Equal(0, (long)calendar["is_frozen"]!);  // a new account's streak runs from its first read
         Assert.Equal(7, calendar["calendar"]!.AsArray().Count);
         Eq("""{"success": true}""", await Post(Replay.DAILY_ACTIVATE));
         Assert.Equal(0, (long)(await Post(Replay.DAILY_CALENDAR))["is_frozen"]!);

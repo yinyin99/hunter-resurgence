@@ -51,7 +51,7 @@
     {
     <section class="detail">
         @if (frozen) { <span class="ribbon">@L["Mis.Inactive"]</span> }
-        else if (m.Done) { <span class="ribbon">@L["Mis.Completed"]</span> }
+        else if (m.Done) { <span class="ribbon done">@L["Mis.Completed"]</span> }
         else { <span class="ribbon on">@L["Mis.ActiveRibbon"]</span> }
         <h2>@m.Title</h2>
         <div class="who">@if (m.Giver is not null) { <AssetSlot Name="@AssetImages.Key($"mission-giver-{m.Giver}")" Width="150" Height="150" /> }<div><h3>@L["Mis.Description"]</h3><p>@m.Description</p></div></div>

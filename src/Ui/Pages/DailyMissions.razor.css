@@ -34,6 +34,7 @@
 #activate-dm { padding: 6px 12px; font-size: 14px; line-height: 20px; }
 .ribbon { position: absolute; right: -52px; top: 28px; z-index: 1; width: 220px; padding: 4px 0; transform: rotate(45deg); background: #aaa; font-size: 24px; line-height: 40px; text-align: center; color: #fff; } /* above the species picture, which comes later and is also positioned */
 .ribbon.on { background: #4f9a1e; }
+.ribbon.done { background: #f9370d; } /* the original's Completed colour; Inactive stays grey */
 .resume .what { font-size: 12px; line-height: 16px; text-align: center; color: var(--text-2); }
 .resume .owned { font-size: 13px; line-height: 16px; color: #fff; }
 .resume .nothing { font-size: 12px; line-height: 16px; text-align: center; color: var(--text-3); }
