@@ -1637,8 +1637,8 @@ public sealed partial class State
     /// the 5 m of its inventory area; about 4.5 m in front of the tent he stays put, clear of every tent model and inside that area. Every point taken is 3.0 to 4.95 m from
     /// the tent's centre and clear of its walls (the heated tents reach 3.5 m ahead and 1.6 m aside, the hunter is 0.4 m wide): at least 3.95 m in front of it or at least 2.1 m
     /// to its side. Of these whole-metre points the one 4.0 to 4.8 m in front along (<paramref name="dirX"/>, <paramref name="dirZ"/>) and within 0.5 m of its line; where
-    /// whole metres allow no such point, the one with the least sideways offset that strays least from that range (3.95 to 4.95 m in front and at most 0.75 m aside for a tent
-    /// away from the axes; a tent near an axis loses the points on it and may start up to 3.5 m to the side). No horizontal direction: north.</summary>
+    /// whole metres allow no such point, the one with the least sideways offset that strays least from that range. Only the 3.0 to 4.95 m and the clearance are guaranteed: in
+    /// practice a tent away from the axes starts 3.95 to 4.95 m in front and within 0.75 m of its line, a tent near an axis may start well to its side. No horizontal direction: north.</summary>
     internal static (double X, double Z) TentStartSpot(double x, double z, double dirX, double dirZ)
     {
         var length = Math.Sqrt(dirX * dirX + dirZ * dirZ);

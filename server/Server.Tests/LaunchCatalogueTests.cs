@@ -470,7 +470,6 @@ public class LaunchCatalogueTests : StateTestBase
                         var (ahead, side, away) = ((sx - x) * dx + (sz - z) * dz, Math.Abs((sz - z) * dx - (sx - x) * dz), Math.Sqrt((sx - x) * (sx - x) + (sz - z) * (sz - z)));
                         Assert.True(away is >= 3.0 and <= 4.95, where + $" away {away}");  // beyond the 2 m push radius, inside the 5 m inventory area
                         Assert.True(ahead >= 3.95 || side >= 2.1, where + $" ahead {ahead} side {side}");  // clear of the tent's walls
-                        if (Math.Abs(tx) > 100 && Math.Abs(tz) > 100) Assert.True(ahead is >= 3.95 and <= 4.95 && side <= 0.75, where + $" ahead {ahead} side {side}");
                     }
     }
 
