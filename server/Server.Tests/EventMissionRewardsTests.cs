@@ -7,17 +7,23 @@ namespace Resurgence.Server.Tests;
 /// <summary>The items and the trophy of an event's personal mission (#1356): given with the gm$ and em$, once, grouped in every list, the subscription left out under `unlimited_ammo`, and the catch-up for completions before.</summary>
 public class EventMissionRewardsTests : StateTestBase
 {
-    // the reward texts of the original's mission 1201 (21 lines), here with a one-objective mission; 9001 the subscription, 9002 First Aid Kit, 9003 Camping Supplies, 9004 Scent Eliminator Mini, 9005 Wind Indicator, 9006 Face Paint
-    static readonly string Rewards = "[" + string.Join(", ", new[] { "15000 gm$", "450 em$" }.Concat(Enumerable.Repeat("First Aid Kit", 6)).Concat(Enumerable.Repeat("Unlimited Ammo Subscription", 5))
-        .Concat(Enumerable.Repeat("Camping Supplies", 3)).Concat(Enumerable.Repeat("Face Paint", 2)).Concat(["Scent Eliminator Mini", "Wind Indicator", "Halloween 2026 Mission"]).Select(t => $$"""{"text": "{{t}}"}""")) + "]";
+    // the 21 reward lines of 1201 with the repeats where they sit in the catalogue (the first appearance of each text orders the panel); 9001 the subscription, 9002 First Aid Kit, 9003 Camping Supplies, 9004 Scent Eliminator Mini,
+    // 9005 Wind Indicator, 9006 Face Paint "Shapeless" (the first of that name), 9008 Face Paint "Halloween" (the one `mission_items` names)
+    static readonly string Rewards = "[" + string.Join(", ", new[]
+    {
+        "15000 gm$", "Unlimited Ammo Subscription", "First Aid Kit", "450 em$", "Camping Supplies", "Scent Eliminator Mini", "Wind Indicator", "Face Paint", "Halloween 2026 Mission",
+        "First Aid Kit", "First Aid Kit", "Unlimited Ammo Subscription", "Camping Supplies", "Face Paint", "First Aid Kit", "Unlimited Ammo Subscription", "Camping Supplies", "First Aid Kit", "Unlimited Ammo Subscription", "First Aid Kit", "Unlimited Ammo Subscription",
+    }.Select(t => $$"""{"text": "{{t}}"}""")) + "]";
 
-    const string FactsJson = """{"format": 1, "events": {"halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [], "community": [], "mission_trophy": "Halloween 2026 Mission"}}}""";
+    const string FactsJson = """{"format": 1, "events": {"halloween_2026": {"title": "Halloween 2026", "missions": [1201], "items": [], "community": [], "mission_trophy": "Halloween 2026 Mission", "mission_items": {"Face Paint": 9008}}}}""";
 
-    State New(bool unlimitedAmmo, string? file = null)
+    const string Granted = "6× First Aid Kit, 3× Camping Supplies, Scent Eliminator Mini, Wind Indicator, 2× Face Paint, Halloween 2026 Mission";
+
+    State New(bool unlimitedAmmo, string? file = null, long firstAidLimit = 0)
     {
         var app = APP;
-        foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint"), (9007, "Test Scope") })
-            app["items"]!.AsArray().Add(O($$$"""{"id": {{{id}}}, "name": "{{{name}}}", "inventory": {"weight": 0, "capacity": 0, "slots": []}, "fit": {}}"""));
+        foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint"), (9007, "Test Scope"), (9008, "Face Paint") })
+            app["items"]!.AsArray().Add(O($$$"""{"id": {{{id}}}, "name": "{{{name}}}", "inventory": {"weight": 0, "capacity": 0, "slots": []}, "fit": {}{{{(id == 9002 && firstAidLimit > 0 ? $", \"ownLimit\": {firstAidLimit}" : "")}}}}"""));
         app["missions"] = JsonNode.Parse($$"""
             [{"id": 1201, "title": "Progressive Pursuits", "dependencies": [], "rewards": {{Rewards}}, "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]},
              {"id": 11, "title": "Regular", "dependencies": [], "rewards": [{"text": "10 gm$"}, {"text": "Test Scope"}], "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]
@@ -57,7 +63,7 @@ public class EventMissionRewardsTests : StateTestBase
         Complete();
         Assert.True(Gm() >= gm + 15000);
         Assert.Equal(em + 450, Em());
-        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9006] = 2 }, Owned());  // no subscription: every player has unlimited ammunition
+        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9008] = 2 }, Owned());  // no subscription: every player has unlimited ammunition
         var trophy = Assert.Single(Trophies());
         Eq("""["Halloween 2026 Mission", null, 1]""", T(trophy["name"], trophy["competition_id"], trophy["id"]));
         Assert.EndsWith("/content/trophies/halloween_2026_mission.png", (string)trophy["image"]!);
@@ -79,7 +85,7 @@ public class EventMissionRewardsTests : StateTestBase
         var em = Em();
         Hb(Kill(91));
         Assert.Equal(em + 450, Em());  // the money is paid at every completion (an operator's reset says so)
-        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9006] = 2 }, Owned());
+        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9008] = 2 }, Owned());
         Assert.Single(Trophies());
     }
 
@@ -89,7 +95,31 @@ public class EventMissionRewardsTests : StateTestBase
         New(unlimitedAmmo: false);
         Complete();
         Assert.Equal(5, Owned()[9001]);
-        Assert.Equal("15000 gm$, 450 em$, 6× First Aid Kit, 5× Unlimited Ammo Subscription, 3× Camping Supplies, 2× Face Paint, Scent Eliminator Mini, Wind Indicator, Halloween 2026 Mission", Reward(1201));
+        Assert.Equal("15000 gm$, 450 em$, 5× Unlimited Ammo Subscription, 6× First Aid Kit, 3× Camping Supplies, Scent Eliminator Mini, Wind Indicator, 2× Face Paint, Halloween 2026 Mission", Reward(1201));
+    }
+
+    [Fact]
+    public void TestAnItemOverItsOwnLimitIsGivenUpToTheLimitAndTheRestIsLogged()
+    {
+        New(unlimitedAmmo: true, firstAidLimit: 4);
+        var log = new StringWriter();
+        var was = Console.Out;
+        Console.SetOut(log);
+        try { Complete(); }
+        finally { Console.SetOut(was); }
+        Assert.Equal(4, Owned()[9002]);
+        Assert.Contains("2 of 6 x First Aid Kit not given", log.ToString());
+        Assert.Equal(3, Owned()[9003]);
+    }
+
+    [Fact]
+    public void TestAFaceTextTheEventNamesIsThatVariantAndAnyOtherTheFirstOfItsName()
+    {
+        New(unlimitedAmmo: true);
+        Complete();
+        Assert.Equal(2, Owned()[9008]);
+        Assert.False(Owned().ContainsKey(9006));
+        Assert.Equal(3, Owned()[9003]);
     }
 
     [Fact]
@@ -105,7 +135,7 @@ public class EventMissionRewardsTests : StateTestBase
     public void TestTheMissionsPageAndThePanelListOneGroupedRowPerReward()
     {
         New(unlimitedAmmo: true);
-        Assert.Equal("15000 gm$, 450 em$, 6× First Aid Kit, 3× Camping Supplies, 2× Face Paint, Scent Eliminator Mini, Wind Indicator, Halloween 2026 Mission", Reward(1201));
+        Assert.Equal($"15000 gm$, 450 em$, {Granted}", Reward(1201));
         Assert.Equal("10 gm$, Test Scope", Reward(11));
     }
 
@@ -128,10 +158,10 @@ public class EventMissionRewardsTests : StateTestBase
         Complete();  // ME completes after the change: already recorded
         var lines = state.MissionRewardsCatchUp(false);
         Assert.Equal(2, lines.Count);
-        Assert.StartsWith("8 second: mission 1201: would give 6× First Aid Kit, 3× Camping Supplies, 2× Face Paint, Scent Eliminator Mini, Wind Indicator, Halloween 2026 Mission", lines[0]);
+        Assert.StartsWith("8 second: mission 1201: would give " + Granted, lines[0]);
         Assert.Empty(Owned(8));  // a dry run writes nothing
         state.MissionRewardsCatchUp(true);
-        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9006] = 2 }, Owned(8));
+        Assert.Equal(new Dictionary<long, long> { [9002] = 6, [9003] = 3, [9004] = 1, [9005] = 1, [9008] = 2 }, Owned(8));
         Assert.Equal("Halloween 2026 Mission", (string)Assert.Single(Trophies(8))["name"]!);
         Assert.Empty(Owned(9));  // a restored completion is the original's
         Assert.Empty(Owned(10));  // not completed

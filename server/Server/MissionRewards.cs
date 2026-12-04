@@ -12,14 +12,15 @@ public sealed partial class State
     /// <summary>One distinct reward of a mission and how many lines of the catalogue list it: <paramref name="Kind"/> gm, em, item or trophy; for gm and em <paramref name="Amount"/> is the sum of the lines.</summary>
     sealed record RewardLine(string Kind, long? Amount, long? ItemId, string Name, string? Slot, int Count)
     {
-        public JsonObject ToJson() => new() { ["kind"] = Kind, ["amount"] = Amount, ["item_id"] = ItemId, ["name"] = Name, ["slot"] = Slot, ["count"] = Count };
+        /// <summary>`name` is the text with its count (`6× First Aid Kit`), so a launcher that does not know `count` shows it too.</summary>
+        public JsonObject ToJson() => new() { ["kind"] = Kind, ["amount"] = Amount, ["item_id"] = ItemId, ["name"] = Text, ["slot"] = Slot, ["count"] = Count };
 
         /// <summary>The line as the website's missions page shows it: `15000 gm$`, `6× First Aid Kit`, `Wind Indicator`.</summary>
         public string Text => Kind is "gm" or "em" || Count == 1 ? Name : $"{Count}× {Name}";
     }
 
-    /// <summary>A mission's reward texts, one line per distinct reward: gm$ and em$ first, the trophy last, the others in the catalogue's order. `N gm$` and `N em$` are currency (the lines' sum); a text that is a catalogue item's name
-    /// (without its parenthesis) is that item (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
+    /// <summary>A mission's reward texts, one line per distinct reward: gm$ and em$ first, the trophy last, the others in the order each first appears in the catalogue. `N gm$` and `N em$` are currency (the lines' sum); a text that is
+    /// an item the event's `mission_items` (facts: reward text to item id) names is that item, else the first catalogue item of that name (without its parenthesis; the lowest id: Camping Supplies is the 10 pack) (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
     /// anything else an item with no id and no picture. The subscription of <see cref="AmmoSubscription"/> is left out while `unlimited_ammo` is on.</summary>
     List<RewardLine> RewardLines(JsonNode? rewards, string? eventName)
     {
@@ -32,8 +33,8 @@ public sealed partial class State
                 line = new(paid.Groups[2].Value.ToLowerInvariant(), long.Parse(paid.Groups[1].Value), null, text, null, 1);
             else if (UnlimitedAmmo && string.Equals(text, AmmoSubscription, StringComparison.OrdinalIgnoreCase))
                 continue;
-            else if (items.FirstOrDefault(i => string.Equals(Py.Str(G(i.Value, "name", "")).Split(" (")[0], text, StringComparison.OrdinalIgnoreCase)) is { Value: not null } item)
-                line = new("item", null, item.Key, text, $"item-{item.Key}", 1);
+            else if (ItemOf(eventName, text) is { } itemId)
+                line = new("item", null, itemId, text, $"item-{itemId}", 1);
             else if (string.Equals(text, trophyText, StringComparison.OrdinalIgnoreCase))
                 line = new("trophy", null, null, text, $"trophy-{eventName!.Replace('_', '-')}-mission", 1);
             else
@@ -48,6 +49,15 @@ public sealed partial class State
             }
         }
         return [.. lines.OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
+    }
+
+    /// <summary>The catalogue item of a reward text: the one the event's `mission_items` names (the variant the mission means, where several items share the name), else the first of that name; null for neither.</summary>
+    long? ItemOf(string? eventName, string text)
+    {
+        if (eventName is not null && facts.EventOf(eventName)?["mission_items"] is JsonObject map
+            && map.FirstOrDefault(m => string.Equals(m.Key, text, StringComparison.OrdinalIgnoreCase)).Value is { } id && items.ContainsKey(Py.L(id)))
+            return Py.L(id);
+        return items.FirstOrDefault(i => i.Value is not null && string.Equals(Py.Str(G(i.Value, "name", "")).Split(" (")[0], text, StringComparison.OrdinalIgnoreCase)) is { Value: not null } item ? item.Key : null;
     }
 
     /// <summary>The event (of the facts file, running or not) whose personal missions list the mission; null for a regular mission.</summary>
@@ -65,8 +75,15 @@ public sealed partial class State
         if (Owed(m) is not { } owed || con.Exec("INSERT OR IGNORE INTO mission_rewards (account_id, mission_id, ts) VALUES ($a, ?, ?)", m.Id, (long)Clock()) == 0)
             return false;
         var (eventName, lines) = owed;
-        long[] ids = [.. lines.Where(l => l.ItemId is not null).SelectMany(l => Enumerable.Repeat(l.ItemId!.Value, (int)Math.Min(l.Count, Room(con, l.ItemId.Value))))];
-        if (ids.Length > 0)
+        var ids = new List<long>();
+        foreach (var l in lines.Where(l => l.ItemId is not null))
+        {
+            var room = (int)Math.Min(l.Count, Room(con, l.ItemId!.Value));
+            ids.AddRange(Enumerable.Repeat(l.ItemId.Value, room));
+            if (room < l.Count)
+                Console.WriteLine($"mission reward: account {con.Account} mission {m.Id}: {l.Count - room} of {l.Count} x {l.Name} not given, the account may not own more");
+        }
+        if (ids.Count > 0)
             Give(con, ids);
         foreach (var l in lines.Where(l => l.Kind == "trophy"))
             AddEventTrophy(con, l.Name, $"{eventName}_mission", null);

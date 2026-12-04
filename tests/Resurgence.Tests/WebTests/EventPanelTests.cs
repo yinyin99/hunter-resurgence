@@ -510,8 +510,8 @@ public sealed class EventPanelTests : UiContext
         Assert.Equal(30, cut.FindAll(".objectives li").Count);
         Assert.Equal(18, cut.FindAll(".objectives li.done").Count);
         Assert.All(cut.FindAll(".objectives li"), o => Assert.Contains("Harvest a Halloween Feral Hog.", o.TextContent));
-        Assert.Equal(["15000 gm$", "450 em$", "6× First Aid Kit", "3× Camping Supplies", "2× Face Paint", "Scent Eliminator Mini", "Wind Indicator", "Halloween 2026 Mission"], cut.FindAll(".rewards .reward").Select(r => r.TextContent.Trim()));
-        Assert.Equal(["item-122", "item-75", "item-353", "item-161", "item-0", "trophy-halloween-2026-mission"], cut.FindAll(".rewards .asset-slot").Select(s => s.GetAttribute("aria-label")));
+        Assert.Equal(["15000 gm$", "450 em$", "6× First Aid Kit", "3× Camping Supplies", "Scent Eliminator Mini", "Wind Indicator", "2× Face Paint", "Halloween 2026 Mission"], cut.FindAll(".rewards .reward").Select(r => r.TextContent.Trim()));
+        Assert.Equal(["item-122", "item-75", "item-161", "item-0", "item-366", "trophy-halloween-2026-mission"], cut.FindAll(".rewards .asset-slot").Select(s => s.GetAttribute("aria-label")));
         Assert.Single(cut.FindAll(".mission .btn"));  // an available mission is activated here
         Assert.Equal("/store/item/962", cut.Find(".items a").GetAttribute("href"));
     }

@@ -84,7 +84,7 @@
                                 {
                                     <li class="reward @r.Kind">
                                         @if (RewardSlot(r) is { } slot) { <AssetSlot Name="@slot" Width="24" Height="24" /> } else { <span class="dot" aria-hidden="true"></span> }
-                                        <span>@RewardText(r)</span>
+                                        <span>@(r.Kind is "gm" or "em" ? $"{r.Amount} {r.Kind}$" : r.Name)</span>
                                     </li>
                                 }
                             </ul>
@@ -206,9 +206,6 @@
     }
 
     static int Own(EventCampaign c) => Math.Clamp((int)Math.Round(100.0 * c.Own / c.Qualify, MidpointRounding.AwayFromZero), 1, 100);
-
-    /// <summary>One row of the reward list: `15000 gm$`, `6× First Aid Kit`, `Wind Indicator`.</summary>
-    static string RewardText(MissionReward r) => r.Kind is "gm" or "em" ? $"{r.Amount} {r.Kind}$" : r.Count > 1 ? $"{r.Count}× {r.Name}" : r.Name;
 
     /// <summary>An item is drawn with the host's own item slot (the store's and the inventory's, <see cref="HostMode.ItemSlot"/>), whatever slot the server names; the trophy has the server's.</summary>
     string? RewardSlot(MissionReward r) => r.Kind == "item" && r.ItemId is { } id ? Mode.ItemSlot(id) : r.Slot;

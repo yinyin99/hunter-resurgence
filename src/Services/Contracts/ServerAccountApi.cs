@@ -117,8 +117,8 @@ public sealed record ServerRestoreOffer(bool First);
 
 public sealed record ServerEventObjective(string Title, bool Done);
 
-/// <summary>A reward of an event mission, one per distinct reward: <c>Kind</c> is gm, em, item or trophy; <c>Amount</c> is set for gm and em (the sum of their lines), <c>ItemId</c> for an item; <c>Slot</c> is the picture slot of an item or a trophy, null for none; <c>Count</c> is how many lines of the mission list it (the 6 of "6× First Aid Kit").</summary>
-public sealed record MissionReward(string Kind, int? Amount, [property: System.Text.Json.Serialization.JsonPropertyName("item_id")] int? ItemId, string Name, string? Slot, int Count = 1);
+/// <summary>A reward of an event mission, one per distinct reward: <c>Kind</c> is gm, em, item or trophy; <c>Amount</c> is set for gm and em (the sum of their lines), <c>ItemId</c> for an item; <c>Slot</c> is the picture slot of an item or a trophy, null for none; <c>Name</c> already carries the count of a reward listed several times ("6× First Aid Kit").</summary>
+public sealed record MissionReward(string Kind, int? Amount, [property: System.Text.Json.Serialization.JsonPropertyName("item_id")] int? ItemId, string Name, string? Slot);
 
 public sealed record ServerEventMission(int Id, string Title, string State, ServerEventObjective[] Objectives, MissionReward[] Rewards, string? Desc = null);
 
