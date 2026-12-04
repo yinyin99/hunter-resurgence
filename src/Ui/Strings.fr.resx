@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Récompenses</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Accomplie</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Active</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Poursuit votre dernière série brisée.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>Vous en avez : {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Rien à reprendre</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVER</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Votre série est brisée. Appuyez sur ACTIVER pour en commencer une nouvelle, ou ACHETEZ/UTILISEZ « Reprendre la série » pour poursuivre votre dernière série.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Les missions quotidiennes resteront inactives tant que vous n’aurez pas choisi d’activer ou de reprendre une série.</value></data>

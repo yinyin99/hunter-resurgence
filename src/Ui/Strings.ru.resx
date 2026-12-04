@@ -604,6 +604,10 @@
   <data name="Mis.Rewards" xml:space="preserve"><value>Награды</value></data>
   <data name="Mis.Inactive" xml:space="preserve"><value>Неактивно</value></data>
   <data name="Mis.Completed" xml:space="preserve"><value>Выполнено</value></data>
+  <data name="Mis.ActiveRibbon" xml:space="preserve"><value>Активна</value></data>
+  <data name="Mis.ResumeWhat" xml:space="preserve"><value>Продолжает вашу последнюю прерванную серию.</value></data>
+  <data name="Mis.ResumeOwned" xml:space="preserve"><value>У вас: {0}</value></data>
+  <data name="Mis.ResumeNothing" xml:space="preserve"><value>Нечего возобновлять</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>АКТИВИРОВАТЬ</value></data>
   <data name="Mis.Broken" xml:space="preserve"><value>Ваша серия прервана. Нажмите АКТИВИРОВАТЬ, чтобы начать новую, или КУПИТЕ/ИСПОЛЬЗУЙТЕ «Возобновить серию», чтобы продолжить прежнюю.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Ежедневные миссии останутся неактивными, пока вы не решите активировать их или возобновить серию.</value></data>
