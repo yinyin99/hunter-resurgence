@@ -77,8 +77,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <summary>The command-line switch the game's crash reporter checks: with it the reporter never starts.</summary>
     public const string NoCrashReports = "-nosentry";
 
-    /// <summary>Chromium switches that ask the game's embedded browser not to run its background services (issue #1132). The browser takes all five; whether its requests to Google stop was not shown.</summary>
-    public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings";
+    /// <summary>Chromium switches for the game's embedded browser: four that ask it not to run its background services and <c>--no-pings</c> (issue #1132; whether its requests to Google stop was not shown), and <c>--disable-quic</c> (issue #1324):
+    /// the in-game pages come through the server's CDN, which offers HTTP/3 (QUIC, over UDP); with it a path that drops or delays UDP is suspected of holding a page's load for seconds (the black screen) and ending it as failed (the game's "Error!" page). Not proven; without QUIC the browser uses TCP.</summary>
+    public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic";
 
     public bool IsSteam => rest.IsSteam;
     public GameInstallInfo GameInstall => gameInstall?.Invoke() ?? rest.GameInstall;

@@ -65,6 +65,19 @@ public class RequestLogTests : IDisposable
         Assert.Single(ConsoleOf(R(404, """{"status":"expired"}"""), "/auth/link/abc").Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    [Fact]
+    public void TestTheInGamePagesLineEndsWithTheGamesCbAndTheTimeTaken()
+    {
+        static Req Page(string path, string query) => new("GET", "web.test", path, query, _ => null, [], true);
+        Assert.Equal(" cb 35686359, 12 ms", RequestLog.PageTail(Page("/client", "cb=35686359"), TimeSpan.FromMilliseconds(12.4)));
+        Assert.Equal(" cb none, 3 ms", RequestLog.PageTail(Page("/client", ""), TimeSpan.FromMilliseconds(3)));
+        Assert.Equal(" cb none", RequestLog.PageTail(Page("/client", ""), null));
+        Assert.Equal(" cb other, 3 ms", RequestLog.PageTail(Page("/client", "cb=1%0Aerror  500 GET forged"), TimeSpan.FromMilliseconds(3)));
+        Assert.Equal(" cb other", RequestLog.PageTail(Page("/client", "cb=123456789012345678901"), null));
+        Assert.Equal("", RequestLog.PageTail(Page("/client.js", "cb=1"), TimeSpan.FromMilliseconds(5)));
+        Assert.Single(ConsoleOf(R(200, "<html>"), "/client").Split('\n', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     class FailingBody : MemoryStream
     {
         public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => throw new IOException("cut");
