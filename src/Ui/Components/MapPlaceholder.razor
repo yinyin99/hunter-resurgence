@@ -40,7 +40,7 @@
             </div>
         </div>
     }
-    @if (Bg is null) { <span class="slot">@BgKey</span> }
+    @if (BgKey is not null && Bg is null) { <span class="slot">@BgKey</span> }
     @if (Zoom)
     {
     <div class="zoom">
@@ -74,7 +74,7 @@
     [Parameter] public EventCallback<MapMarker> OnPick { get; set; }
     /// <summary>Extra layer over the map (the start label, the join hint).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    /// <summary>The reserve whose map picture is drawn (<c>map-&lt;NN&gt;</c>); none: <c>map-bg</c>.</summary>
+    /// <summary>The reserve whose map picture is drawn (<c>map-&lt;NN&gt;</c>); none: a bare pane.</summary>
     [Parameter] public int? Reserve { get; set; }
 
     int? over;  // the marker under the pointer
@@ -86,12 +86,12 @@
     MapMarker? HoverTip => Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
 
     string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
-    string BgKey => Reserve is { } r ? $"map-{r:00}" : "map-bg";
-    string? Bg => Images.Url(BgKey);
+    string? BgKey => Reserve is { } r ? $"map-{r:00}" : null;
+    string? Bg => BgKey is null ? null : Images.Url(BgKey);
 
     protected override void OnParametersSet()
     {
-        if (Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
+        if (BgKey is not null && Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
         if (Reserve != shown) (shown, panX, panY) = (Reserve, 0, 0);
     }
 

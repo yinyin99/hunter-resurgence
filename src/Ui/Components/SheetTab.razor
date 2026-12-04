@@ -74,18 +74,10 @@
                 <div><dt>Hunter:</dt><dd>@Handle</dd></div>
             </dl>
             <div class="aside">
-                <button type="button" id="scoremapbutton" class="map-btn" @onclick="() => map = !map">Map</button>
                 <div class="final"><span>FINAL SCORE</span></div>
                 <p><b>Trophy score: @Fmt.Score(sheet.Score)</b><b>Harvest value: @(sheet.HarvestValue is { } v ? Fmt.Num(v, "0.000") : "N/A")</b></p>
             </div>
         </div>
-        @if (map)
-        {
-            <div class="map">
-                <button type="button" class="x" aria-label="@L["Store.Close"]" @onclick="() => map = false">&times;</button>
-                <MapPlaceholder Height="360" Zoom="false" Markers="markers" />
-            </div>
-        }
         @if (typical) { <div class="sponsor"><AssetSlot Name="sheet-sponsor" Width="116" Height="82" /></div> }
     </div>
 }
@@ -93,15 +85,13 @@
 @code {
     /// <summary>The viewer chose imperial units (<see cref="Session.Imperial"/>, cascaded by the shell).</summary>
     [CascadingParameter(Name = "Imperial")] bool Imperial { get; set; }
-    static readonly MapMarker[] markers = [new(1, MarkerKind.Interest, "Player", 42, 58), new(2, MarkerKind.Interest, "Animal", 55, 40)];
     ScoreSheet? sheet;
-    bool map;
 
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter, EditorRequired] public string Kind { get; set; } = "";
     [Parameter] public long Id { get; set; }
 
-    protected override async Task OnParametersSetAsync() { sheet = await Service.SheetAsync(Handle, Kind, Id); map = false; }
+    protected override async Task OnParametersSetAsync() => sheet = await Service.SheetAsync(Handle, Kind, Id);
 
     /// <summary>The species part of the antler guide's slot: the three deer have a guide per antler type (the full name), the wendigo one per gender, every other species one.</summary>
     internal static string GuideName(ScoreSheet s)
