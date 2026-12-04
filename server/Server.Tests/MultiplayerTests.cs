@@ -895,9 +895,11 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         Assert.Equal((500.0, 1204.0), ((double)expedition["x"]!, (double)expedition["z"]!));  // 4 m in front of it
         Assert.Equal(2L, (long)(await List())[0]!["clients_len"]!);
 
-        // the hunt history and the hunt page name that start a tent (no lodge), as for a tent of the joiner's own; a lodge start keeps its name
+        // the hunt history and the hunt page name that start a tent (no lodge, and not an unlisted place), as for a tent of the joiner's own
         Assert.Equal("", (string)state.PublicHunts(GUEST, 1)["rows"]![0]!["lodge"]!);
         Assert.Equal("", (string)state.PublicHunt(GUEST, null)!["lodge"]!);
+        Assert.Null(state.PublicHunts(GUEST, 1)["rows"]![0]!["lodgeUnknown"]);  // not the reserve's first location, which the catalogue does not list
+        Assert.Null(state.PublicHunt(GUEST, null)!["lodgeUnknown"]);
 
         // without `host_tent` a tent is the joiner's own, as before
         var own = await PageJoin(THIRD, Form("tent=601"));
