@@ -252,7 +252,6 @@ public sealed partial class State
                 var finished = doneNow.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
                 Stamp(con, m, met.Select(x => x.Objective));
-                void Pending(JsonObject u) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u));
                 if (m.Objectives.Any(o => !finished.Contains(o.Id)))
                 {
                     con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(finished)), id);
@@ -260,7 +259,7 @@ public sealed partial class State
                         Toast(con, m, o);
                 }
                 else
-                    Complete(con, m, Pending, met[^1].At);
+                    Complete(con, m, Pending(con), met[^1].At);
                 if (commitEach)
                 {
                     con.Commit();

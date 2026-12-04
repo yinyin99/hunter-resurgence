@@ -605,7 +605,7 @@ public sealed partial class State
         foreach (var (id, (state, done)) in MissionRows(con))
             if (state == 2 && done.Count > 0 && missions.TryGetValue(id, out var m) && m.SingleExpedition)
                 con.Exec("UPDATE missions SET objectives = '[]', kept = '[]', earlier = '[]' WHERE account_id = $a AND mission_id = ?", id);
-        Advance(con, Kind.Start, (rule, _) => StartsAt(rule, lodge), u => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u)), long.MaxValue);
+        Advance(con, Kind.Start, (rule, _) => StartsAt(rule, lodge), Pending(con), long.MaxValue);
     }
 
     /// <summary>Finish the first unfinished objective of this kind that `meets` accepts (`credited`, a harvest of an animal another member shot: only one whose title asks for a harvest,

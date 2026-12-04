@@ -507,9 +507,14 @@ public sealed partial class State
     }
 
     /// <summary>End the open expedition at its last heartbeat if none came for HEARTBEAT_TIMEOUT before <paramref name="now"/>, with the walk measured as its distance
-    /// (call inside a transaction); true when it closed one (credit the hunterscore after the commit).</summary>
-    public static bool CloseStale(Db con, double now) =>
-        con.Exec($"UPDATE expeditions SET end_ts = last_seen, distance = COALESCE(distance, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL AND last_seen < ?", now - HEARTBEAT_TIMEOUT) > 0;
+    /// (call inside a transaction); true when it closed one (credit the hunterscore after the commit). A daily streak that started in it has it judged (<see cref="DailyHuntEnded"/>).</summary>
+    public bool CloseStale(Db con, double now)
+    {
+        var closed = con.Exec($"UPDATE expeditions SET end_ts = last_seen, distance = COALESCE(distance, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL AND last_seen < ?", now - HEARTBEAT_TIMEOUT) > 0;
+        if (closed)
+            DailyHuntEnded(con);
+        return closed;
+    }
 
     /// <summary>Close and credit the stale hunts of every account (the timer's work: a quit through the game's menu sends no disconnect).</summary>
     public void CloseStaleHunts()
@@ -2389,6 +2394,8 @@ public sealed partial class State
         using var con = Con(account);
         con.Begin();
         var closed = con.Exec($"UPDATE expeditions SET end_ts = ?, distance = COALESCE(?, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL", Clock(), distance) > 0;
+        if (closed)
+            DailyHuntEnded(con);
         con.Commit();
         if (closed)
             UpdateHunterscore(con, account);
