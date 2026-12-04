@@ -843,20 +843,20 @@ public sealed record ConfirmScore(string ExeSha256, uint Site, (uint At, string 
 }
 
 /// <summary>
-/// The Halloween polar bear never charges: when the game senses a threat it loops over every spawned animal near the animal, and a candidate of a species in the animal's predator list, within that entry's radius, forces the threat level to the highest and skips the "stand your ground" clamp.
-/// The loop never leaves out the animal itself, and the polar bear lists its own species, so it always finds itself, counts itself as a predator and flees. The event's moose is held and charges (#1282).
-/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the first two instructions of the loop's body (the load of the candidate and the test of its skip flag) at a routine in a page of the game's memory (44 bytes).
-/// The routine takes the next animal when the candidate is the animal's own record and the animal's behaviour has the "aggressive on land" flag set (the event's animals have it); in every other case it runs the two replaced instructions and goes on as the game's code does.
-/// So only an animal with that flag that lists its own species changes: of the animals of the game, the event's polar bear. A polar bear of another animal within the entry's radius still counts as a predator. It keeps every register but eax and the flags the game's next instruction reads.
-/// The routine holds no absolute address: both jumps are relative, computed from the image base and the page, so it is built for any base. Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
-/// Not tried in the game.
+/// The Halloween polar bear never charged: when the game senses a threat it checks the animals spawned near the animal against the animal's predator list, and a match forces the highest threat level, which makes the animal flee.
+/// The check does not leave out the animal itself, and the polar bear lists its own species, so it always counted itself as a predator. The event's moose is held and charges (#1282).
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the start of that check's loop body at a routine in a page of the game's memory.
+/// The routine goes on to the next animal when the candidate is the animal's own record and the animal's behaviour has the "aggressive on land" flag set (the event's animals have it); for every other candidate it runs the replaced code and goes on as the game does.
+/// So only an animal with that flag that lists its own species changes: of the animals of the game, the event's polar bear. A polar bear of another animal within the entry's radius still counts as a predator. The routine keeps every register but the one the replaced code loads, and the flags the game's next jump reads.
+/// It holds no absolute address: its jumps are relative, computed from the image base and the page, so it is built for any base. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// On a local server the event's polar bear fled before the fix; with it, it chased and struck the player. Whether a hit on a charging bear counts for the mission was not tested.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
-/// <param name="Site">Offset from the image base of the loop body's first 9 bytes (two instructions): they are replaced by a jump to the routine and four filler bytes.</param>
-/// <param name="Back">Offset of the instruction after the two replaced ones (the game's jump to the next animal when the candidate is flagged to be skipped), where the routine jumps back.</param>
-/// <param name="Skip">Offset of the loop's own "next animal" step, which the routine jumps to for the animal itself.</param>
-/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. The first reads the threat sense configuration from the function's first argument and its flag, the second the animal's character
-/// from the function's fourth argument and the animal's own record in it, the third is the site and the jump after it, the fourth reads the same argument slot of the character inside the loop (the stack has not moved), the fifth is the next animal step (it clears the register the replaced test used).</param>
+/// <param name="Site">Offset from the image base of the loop body's start: the bytes there are replaced by a jump to the routine and filler.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back.</param>
+/// <param name="Skip">Offset of the loop's own step to the next animal, which the routine jumps to for the animal itself.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin the places the routine reads (the animal's threat sense settings with the flag, and the animal's own record),
+/// the replaced bytes with the game's jump after them, the stack slot the routine reads from inside the loop, and the next animal step the routine jumps to.</param>
 public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint Skip, (uint At, string Expected)[] Checks)
 {
     /// <summary>The same exe as the log lock.</summary>
@@ -873,13 +873,13 @@ public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint S
 
     /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
     public byte[] Code(uint image, uint page) => [
-        // mov eax, [esi+ebp*4] (the first replaced instruction: the candidate); push ecx; mov ecx, [esp+84] (the animal's character: its argument slot and the push); cmp eax, [ecx+1140] (the candidate against the animal's own record); jne to the replaced test (32)
+        // load the candidate (replaced code); compare it with the animal's own record; if it is another animal, go to the replayed test
         .. H("8B04AE 51 8B4C2454 3B8174040000 7510"),
-        // mov ecx, [esp+72] (the threat sense configuration); cmp byte [ecx+46], 0 (the aggressive on land flag); je to the replaced test (32)
+        // without the aggressive on land flag, go to the replayed test
         .. H("8B4C2448 80792E00 7406"),
-        // the animal itself with the flag: pop ecx; jmp the loop's next animal step
+        // the animal itself with the flag: restore the register and go to the next animal
         .. H("59 E9"), .. D(unchecked(image + Skip - (page + 32))),
-        // pop ecx; cmp [eax+7836], bl (the second replaced instruction, which sets the flags the game's next jump reads); jmp back to that jump
+        // restore the register, replay the rest of the replaced code (it sets the flags the game's next jump reads) and jump back to that jump
         .. H("59 38989C1E0000 E9"), .. D(unchecked(image + Back - (page + Size))),
     ];
 

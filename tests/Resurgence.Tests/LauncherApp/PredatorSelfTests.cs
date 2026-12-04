@@ -19,7 +19,7 @@ public class PredatorSelfTests
     public static IEnumerable<object[]> EveryCheckFirstAndLastByte => CheckNumbers.SelectMany(n => new[] { false, true }.Select(last => new[] { n[0], last }));
 
     [Theory]
-    // the two jumps' fields: the next animal step (offset 2167234) from the page + 32, the jump back (offset 2167017) from the page + 44; written out by hand for each base
+    // the two jump fields (to the next animal step, and back into the game's code), written out by hand for each image base and page
     [InlineData(4194304u, 67108864u, "A21161FC", "BD1061FC")]
     [InlineData(134217728u, 67108864u, "A2112104", "BD102104")] // the image above the page
     [InlineData(4194304u, 83886080u, "A21161FB", "BD1061FB")]
@@ -32,19 +32,19 @@ public class PredatorSelfTests
     }
 
     [Fact]
-    public void TheRoutineRunsTheReplacedInstructionsAndItsShortJumpsLandOnTheReplayOfTheSecond()
+    public void TheRoutineReplaysTheReplacedCodeAndItsShortJumpsLandOnTheReplay()
     {
         var known = PredatorSelf.Known;
         var code = known.Code(0, 0);
         var site = H(known.Checks[2].Expected);
-        // the two replaced instructions (mov eax, [esi+ebp*4]; cmp [eax+...], bl) are in the routine, the first at its start, the second at 33 after the pop
+        // the replaced bytes are in the routine: the first part at its start, the rest after the register is restored
         Assert.Equal(site[..3], code[..3]);
         Assert.Equal(site[3..9], code[33..39]);
-        // the jne (offset 14) and the je (offset 24) both land on the pop that precedes the replayed test (offset 32)
+        // both short jumps that keep the game's behaviour land on the restore that precedes the replayed rest
         Assert.Equal(32, 16 + code[15]);
         Assert.Equal(32, 26 + code[25]);
         Assert.Equal(89, code[32]);
-        // the routine ends with the jump back (offset 39), which the game's own jnz follows
+        // the routine ends with the jump back to the game's own jump
         Assert.Equal(233, code[39]);
     }
 
@@ -54,14 +54,14 @@ public class PredatorSelfTests
         var known = PredatorSelf.Known;
         Assert.Equal(LogLock.Known.ExeSha256, known.ExeSha256);
         Assert.Equal(known.Site, known.Checks[2].At);
-        // the jump back is the game's jnz to the next animal step, which sits 9 bytes after the site
+        // the jump back is the game's own conditional jump, right after the 9 replaced bytes of the checked site
         Assert.Equal(known.Site + 9, known.Back);
-        Assert.Equal(H("0F 85"), H(known.Checks[2].Expected)[9..11]);
-        // the next animal step is inc ebp, after the xor of the register the replaced test used
+        var site = H(known.Checks[2].Expected);
+        Assert.Equal(H("0F 85"), site[9..11]);
+        // that jump's target, read from the displacement inside the checked bytes, is the step the routine skips to
+        Assert.Equal(known.Skip, known.Back + 6 + BitConverter.ToUInt32(site, 11));
+        // and that step is the start of the last checked range after its first two bytes
         Assert.Equal(known.Skip, known.Checks[4].At + 2);
-        Assert.Equal(H("45 3B EF"), H(known.Checks[4].Expected)[2..5]);
-        // the jnz's target is the next animal step: its relative field 211 from its end
-        Assert.Equal(known.Skip, known.Back + 6 + 211);
     }
 
     [Theory]
