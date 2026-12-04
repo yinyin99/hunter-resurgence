@@ -37,7 +37,13 @@ public class SheetKeysTests
                 var e7 = O($$"""{"event": 7, "species": {{species % 100}}, "gender": 0, "weight_grams": 200000, "feature": 200000000}""");
                 var features = Scoring.Features(species, e7, e22, JsonValue.Create(1.0));
                 var sheet = Scoring.SheetData(species, features, e7["weight_grams"]);
-                sheet = sheet["worked"] as JsonObject ?? sheet;  // every kind but the typical sheet is in `worked`
+                if (sheet["worked"] is JsonObject worked)
+                {
+                    // an older launcher reads the top level only: a kind it cannot draw must leave it an empty sheet, never rows it would put in its tines table
+                    Assert.Equal("antler", (string)sheet["kind"]!);
+                    Assert.All(new[] { "facts", "rows", "abnormal", "sums" }, k => Assert.Empty(sheet[k]!.AsArray()));
+                    sheet = worked;
+                }
                 var kind = (string)sheet["kind"]!;
                 if (sheet["rows"]!.AsArray().Count == 0)
                 {
