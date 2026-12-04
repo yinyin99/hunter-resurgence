@@ -2051,7 +2051,7 @@ public sealed partial class State
         };
     }
 
-    /// <summary>The signed-in player's own items, `GET /account/inventory`: `{items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, a row per owned copy oldest first.
+    /// <summary>The signed-in player's own items, `GET /account/inventory`: `{items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, a row per owned copy oldest first, then (guid 0, no sale) a row per lodge of a lodge item that has no item row.
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
     /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
     /// ponytail: two lookups per row for `sell` (three for a restored start item); a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
@@ -2069,6 +2069,10 @@ public sealed partial class State
         if (AllLicenses)  // owned without end: the account's own license rows give way to one row of each
             rows = rows.Where(r => !IsLicense(r.Item ?? installItems.GetValueOrDefault(r.Id)))
                        .Concat(Licenses.Select(l => (Id: Py.L(l["id"]), Slot: 0L, Units: (JsonNode?)null, Expires: (JsonNode?)0L, Item: (JsonObject?)l, Guid: 0L, Meta: "{}", Raw: (object?)null)));
+        // a restore brings the lodges, not their items: a lodge with no item behind it is one more row of its item (guid 0: never sold), so the store counts it as owned (#1362); nothing is stored
+        var held = rows.ToList();
+        rows = held.Concat(LodgeTypeCounts(con).Where(t => facts.LodgeOfItem(t.Key) is not null).SelectMany(t => Enumerable.Repeat(
+            (Id: t.Key, Slot: 0L, Units: (JsonNode?)null, Expires: (JsonNode?)null, Item: items.GetValueOrDefault(t.Key), Guid: 0L, Meta: "{}", Raw: (object?)null), Math.Max(0, t.Value - held.Count(r => r.Id == t.Key)))));
         return new JsonObject
         {
             ["hunting"] = hunting,

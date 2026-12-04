@@ -15,7 +15,9 @@ public class AccountInventoryTests : StateTestBase
          "items": [
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
            {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
-           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}}],
+           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}},
+           {"id": 746, "name": "Classy Lodge", "define": "TROPHY_LODGE_CLASSY", "type": 32, "client_type": 4, "price": 50, "inventory": {"slots": [0]}, "fit": {}, "ownMultiple": true, "subcat": {"id": 87}},
+           {"id": 780, "name": "Rustic Lodge", "define": "TROPHY_LODGE_RUSTIC", "type": 32, "client_type": 4, "price": 50, "inventory": {"slots": [0]}, "fit": {}, "ownMultiple": true, "subcat": {"id": 87}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
          "bundles": []}
@@ -47,5 +49,37 @@ public class AccountInventoryTests : StateTestBase
         // a new account has its starter items only: none of the two granted to ME
         var theirs = JsonNode.Parse((await Get(("Cookie", Cookie(other)))).Body)!["items"]!.AsArray();
         Assert.DoesNotContain(theirs, i => (long)i!["id"]! is 0 or 2);
+    }
+
+    // #1362: a restore brings the lodges and no lodge items; the store counts the inventory's rows of an item, so each lodge is a row (guid 0, no sale) of its item
+    [Fact]
+    public async Task ARestoredLodgeWithNoItemIsOneOwnedCopyOfItsItem()
+    {
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false);
+        var table = new Replay.HarTable();
+        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
+        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            foreach (var (id, type) in new[] { (3, 746), (4, 780), (5, 9999) })  // 9999 is no lodge item: not counted
+            {
+                var lodge = new JsonObject { ["id"] = id, ["name"] = "lodge " + id, ["lodge_type_id"] = type, ["locked"] = false, ["style_id"] = 0 };
+                PlayerRows.AddLodge(con, State.LodgeList, id.ToString(), lodge);
+                PlayerRows.AddLodge(con, State.LodgeOne, id.ToString(), lodge.DeepClone());
+            }
+            con.Commit();
+        }
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        async Task<Dictionary<long, int>> Owned() => (await server.SendAsync("GET", "web.test", "/account/inventory", [cookie])).Body is var body
+            ? JsonNode.Parse(body)!["items"]!.AsArray().Where(i => (long)i!["id"]! is 746 or 780 or 9999).GroupBy(i => (long)i!["id"]!).ToDictionary(g => g.Key, g => g.Count()) : [];
+
+        Assert.Equal(new() { [746] = 1, [780] = 1 }, await Owned());
+        var rows = JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/inventory", [cookie])).Body)!["items"]!.AsArray().Where(i => (long)i!["id"]! is 746 or 780);
+        Assert.All(rows, i => { Assert.Equal(0, (long)i!["guid"]!); Assert.Null(i["sell"]); });
+        Assert.True(state.GrantItems(ME, 780));  // buying one more is one more lodge: the item row and its lodge, so 2
+        Assert.Equal(new() { [746] = 1, [780] = 2 }, await Owned());
+        using var after = state.Store.Open(ME);
+        Assert.Equal(1L, after.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id IN (746, 780)"));  // no item was added for the restored lodges
     }
 }
