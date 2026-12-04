@@ -243,6 +243,24 @@ public class ForwarderTests
         Assert.Equal(LogLevel.Warning, Assert.Single(log.Levels));
     }
 
+    // CodeQL cs/log-forging: a line break (or other control character) in the request must not start a second launcher.log entry
+    [Fact]
+    public async Task ARequestWithLineBreaksIsLoggedAsOneLine()
+    {
+        var dead = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        dead.Start();
+        var url = new Uri($"http://127.0.0.1:{((IPEndPoint)dead.LocalEndpoint).Port}");
+        dead.Stop();
+        var log = new GooseCallTests.Lines();
+        await using var fwd = await StartForwarder(url, log: log);
+        using var http = Client();
+        using var resp = await http.GetAsync(Forwarder.Addresses(fwd)[0] + "/a%0d%0aFORGED%01b");
+        var line = Assert.Single(log.Seen);
+        Assert.Contains(@"/a\r\nFORGED\x01b not relayed (502)", line);
+        Assert.DoesNotContain('\n', line);
+        Assert.DoesNotContain('\r', line);
+    }
+
     /// <summary>A started listener on `ip` (port 0: a free one).</summary>
     static System.Net.Sockets.TcpListener Listen(IPAddress ip, int port = 0)
     {
