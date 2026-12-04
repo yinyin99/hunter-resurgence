@@ -248,13 +248,14 @@ public class LodgeRenumberTests : StateTestBase
 
     // ---- the selector: what the account's restore history proves
 
-    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path.</summary>
-    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""")
+    /// <summary>A restore the way an upload makes it: the account takes the zip's user id (1002) and the zip is kept under restores/1002/. Returns the zip's name and path. `detail`: the zip also holds the single reply of lodge 61.</summary>
+    (string Name, string Path) Restore(string lodges = """[{"id": 61, "name": "mine", "lodge_type_id": 780}]""", bool detail = false)
     {
         var uploads = new Uploads(state, tmp) { MinFreeBytes = 0 };
         var player = state.Store.NextServerId();
         state.CreateAccount(player, "zipped", "76561190000000500");
         var zip = TestZip.Own(uid: "1002", handle: "h").Replace("Inventory_dict.json", Item).Replace("game_user_1002_lodges.json", lodges);
+        if (detail) zip.Reply("game_user_1002_lodges_61.json", "/game/user/1002/lodges/61", """{"id": 61, "name": "mine", "lodge_type_id": 780, "animal_slots": [], "weapon_slots": []}""");
         var path = zip.Write(tmp, "z.zip");
         var id = uploads.Start(player)!;
         uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(path))).GetAwaiter().GetResult();
@@ -294,6 +295,20 @@ public class LodgeRenumberTests : StateTestBase
         Assert.Contains(" of this account's restore history is missing\"", lines[0]);
         Assert.Equal(before, Dump(1002));
         Assert.Equal([61L], Ids(1002).Where(id => id < 10_000_000));
+    }
+
+    [Fact]
+    public void TestALodgeARestoreWroteIsNeverTakenForAGrantWhenNoSourceShowsIt()
+    {
+        Restore(detail: true);  // the real restore writes lodge 61's list row and single row
+        Lodge(1002, 62);  // granted the old way
+        var before = Ids(1002, State.LodgeOne);
+        var lines = state.RenumberLodges(apply: true, _ => [], out var skipped, 1002);  // sources that no longer show 61
+        Assert.Equal(1, skipped);
+        Assert.Equal(["{\"account\":1002,\"lodge\":61,\"skipped\":\"it is in none of the account's sources, but its rows are not the two a grant writes\"}",
+                      "{\"account\":1002,\"lodge\":62,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":false}", "{\"total\":1,\"skipped\":1,\"applied\":true}"], lines);
+        Assert.Equal([61L, 10_000_000], Ids(1002, State.LodgeOne));
+        Assert.Equal([61L, 62], before);
     }
 
     [Fact]
@@ -368,13 +383,15 @@ public class LodgeRenumberTests : StateTestBase
         return new Archive(ArchivePath);
     }
 
-    long ClaimedAccount(int offered = 1)
+    /// <summary>An account that claimed profile 3001 (its audit says the source offered `offered` lodge rows): the `restored` lodges as the claim of a profile whose lodge list had no single replies writes them (list rows), and lodge 2 granted.</summary>
+    long ClaimedAccount(int offered = 1, long[]? restored = null)
     {
         var account = Account();
         Run(account, "INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, 1, 'archive:3001', 'public by handle', ?)", $"stored: items 1, wallet 2, skills 0, profile 1, statistics 0, achievements 0, trophies 0, lodges {offered}, extras 0, loadouts 0");
         using var con = state.Store.Open();
         con.Exec("INSERT INTO claims (account_id, archived_uid, handle, hunterscore, state, ts, note, keep_handle) VALUES (?, 3001, 'Alpha', 500, 'restored', 1, '', 0)", account);
-        Lodge(account, 61);  // restored from the archived profile
+        foreach (var id in restored ?? [61])
+            Run(account, "INSERT INTO lodges (account_id, source, id, node) VALUES ($a, ?, ?, ?)", State.LodgeList, id.ToString(), $$"""{"id": {{id}}, "name": "Lodge"}""");
         Lodge(account, 2);  // granted
         return account;
     }
@@ -389,14 +406,22 @@ public class LodgeRenumberTests : StateTestBase
     }
 
     [Fact]
+    public void TestAnAuditThatCountedTheListAndTheSingleRowOfALodgeNeedsNothingMore()
+    {
+        var archive = MakeArchive("""[{"id": 61, "name": "Lodge"}]""", ("game_user_3001_lodges_61.json", "/game/user/3001/lodges/61", "{}", """{"id": 61, "animal_slots": []}"""));
+        var account = ClaimedAccount(offered: 2);  // one lodge, two rows: what every restore counted
+        Assert.Equal(["{\"account\":" + account + ",\"lodge\":2,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":false}", "{\"total\":1,\"skipped\":0,\"applied\":true}"], RealRenumber(archive, account));
+    }
+
+    [Fact]
     public void TestAListRowAndADetailRowOfOneLodgeDoNotStandInForAMissingOriginal()
     {
-        // the claim offered two lodges (61 and 62); the archive now lists only 62 and also has its detail reply: two rows, one lodge
+        // the claim offered two list rows (61 and 62); the archive now lists only 62 and also has its detail reply: two rows, as many as offered, one lodge
         var archive = MakeArchive("""[{"id": 62, "name": "Lodge"}]""", ("game_user_3001_lodges_62.json", "/game/user/3001/lodges/62", "{}", """{"id": 62, "animal_slots": []}"""));
-        var account = ClaimedAccount(offered: 2);
-        var before = Dump(account);
-        Assert.Contains("offered 2 lodge row(s) when it was restored and reads 1 distinct lodge id(s) now", RealRenumber(archive, account)[0]);
-        Assert.Equal(before, Dump(account));  // lodge 61 stays
+        var account = ClaimedAccount(offered: 2, restored: [61, 62]);
+        Assert.Equal(["{\"account\":" + account + ",\"lodge\":61,\"skipped\":\"it is in none of the account's sources, but its rows are not the two a grant writes\"}",
+                      "{\"account\":" + account + ",\"lodge\":2,\"newId\":10000000,\"rows\":2,\"trophies\":0,\"contents\":false}", "{\"total\":1,\"skipped\":1,\"applied\":true}"], RealRenumber(archive, account));
+        Assert.Equal([61L, 62, 10_000_000], Ids(account));  // lodge 61 stays; only the granted lodge moved
     }
 
     [Fact]

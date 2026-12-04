@@ -265,19 +265,21 @@ public sealed partial class State
     static long? ExactId(string? text) =>
         long.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n.ToString(System.Globalization.CultureInfo.InvariantCulture) == text ? n : null;
 
-    /// <summary>The lodge count a restore recorded in its audit report: `lodges N, extras` of a full or fill restore, `lodge rows X of N` of a merge (the lodge rows the source offered); null when the report has neither.</summary>
+    /// <summary>The lodge count a restore recorded in its audit report: `lodges N, extras` of a full or fill restore, `lodge rows X of N` of a merge; null when the report has neither. N is the importer's lodge rows of the source (each list row and each
+    /// single-lodge reply: a lodge with both is two), the count every version of the restore wrote.</summary>
     static int? OfferedLodges(string report) =>
         System.Text.RegularExpressions.Regex.Match(report, @"\blodges (\d+), extras|lodge rows \d+ of (\d+)") is { Success: true } m ? int.Parse(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) : null;
 
     /// <summary>The lodge ids of the account that come from an original player: the lodges of the kept zips and of the archived profiles of its restore history. Fail closed: it throws, so the account is left alone, unless every source
     /// the history names was read and is the one that was restored. Each `restore_audit` entry is a source: a kept zip (`restores/&lt;account&gt;/&lt;sha&gt;.zip`, which must exist and hash to the audited SHA-256: a replacement zip is no proof) or
     /// an `archive:&lt;uid&gt;` profile (also named by a restored claim; the archive must hold its replies, all readable). Each source must read again as the restore saw it: no lodge file read in part (missed, rejected or failed), plain whole-number ids,
-    /// and as many lodge rows as the audit report says the source offered, so a lost or reshaped lodge reply cannot pass as "the source had none". The account's own id and the user ids it restored are archive profiles too, used when the archive has
-    /// them; the other zips in its folder are read as well. A lodge the account holds below <see cref="ServerLodgeBase"/> that is in none of them was granted by the server (<see cref="RenumberLodges"/>).</summary>
+    /// and at least as many lodge rows as the audit report says the source offered (counted as the restore counted them), so a lost or reshaped lodge reply cannot pass as "the source had none". A count does not prove which lodges they were: that
+    /// is <see cref="WrittenAsGrant"/>'s. The account's own id and the user ids it restored are archive profiles too, used when the archive has them; the other zips in its folder are read as well. A lodge the account holds below
+    /// <see cref="ServerLodgeBase"/> that is in none of them, and whose rows a grant wrote, was granted by the server (<see cref="RenumberLodges"/>).</summary>
     internal static HashSet<long> OriginalLodgeIds(Store store, Archive archive, string dataDir, long account)
     {
         var ids = new HashSet<long>();
-        var read = new Dictionary<string, int>();  // source (`zip:<sha>`, `archive:<uid>`) -> the distinct lodge ids it gave
+        var read = new Dictionary<string, int>();  // source (`zip:<sha>`, `archive:<uid>`) -> the lodge rows it gave
         void Add(string key, string source, Report report, IReadOnlyList<RawRow> lodges)
         {
             if (report.Missing.Concat(report.Failed).Concat(report.Rejected).Concat(report.Warnings)
@@ -285,7 +287,7 @@ public sealed partial class State
                 throw new InvalidDataException($"{source} reads lodges only in part ({damaged})");
             foreach (var r in lodges)
                 ids.Add(ExactId(r.Id) ?? throw new InvalidDataException($"{source}: lodge id '{r.Id}' is not a whole number"));
-            read[key] = lodges.Select(r => ExactId(r.Id)).Distinct().Count();  // distinct lodge ids, not rows: a list row and a detail row of one lodge are one lodge
+            read[key] = lodges.Count;  // rows, as the restore counted them
         }
         using var con = store.Open(account);
         var history = con.Rows("SELECT zip_sha256, report FROM restore_audit WHERE account_id = $a ORDER BY id").Select(r => (Source: (string)r[0], Report: (string)r[1])).ToList();
@@ -326,8 +328,8 @@ public sealed partial class State
         {
             var key = source.StartsWith("archive:", StringComparison.Ordinal) ? source : $"zip:{source}";
             if (OfferedLodges(report) is not { } offered) throw new InvalidDataException($"the restore history entry {Short(source)} records no lodge count");
-            if (!read.TryGetValue(key, out var got) || offered > got)  // reading more than the restore saw is fine (an importer that did not yet read the lodge files, or the single lodge replies); fewer distinct lodges is doubt
-                throw new InvalidDataException($"{Short(source)} offered {offered} lodge row(s) when it was restored and reads {(read.TryGetValue(key, out var n) ? n.ToString() : "no")} distinct lodge id(s) now");
+            if (!read.TryGetValue(key, out var got) || offered > got)  // reading more than the restore saw is fine (an importer that did not yet read the lodge files); fewer is doubt
+                throw new InvalidDataException($"{Short(source)} offered {offered} lodge row(s) when it was restored and reads {(read.TryGetValue(key, out var n) ? n.ToString() : "no")} now");
         }
         return ids;
     }
@@ -343,13 +345,18 @@ public sealed partial class State
     static List<LodgeRow> LodgeRows(Db con) =>
         [.. con.Rows("SELECT n, source, id, node FROM lodges WHERE account_id = $a AND source IN (?, ?) ORDER BY n", LodgeList, LodgeOne).Select(r => new LodgeRow((long)r[0], (string)r[1], (string)r[2], (string)r[3]))];
 
+    /// <summary>The rows of one lodge are the two a grant writes: its list row, then its single row right after it (one transaction, so row numbers n and n + 1). A restore writes the single rows of its lodges before their list rows, or a list row
+    /// alone, and never moves a row; so an original that a source no longer shows is never taken for a grant, whatever the source's counts say (#1337).</summary>
+    static bool WrittenAsGrant(List<LodgeRow> rows) => rows is [{ Source: LodgeList } list, { Source: LodgeOne } one] && one.N == list.N + 1;
+
     /// <summary>`admin renumber-lodge` (#1337): the lodges the server granted that sit below <see cref="ServerLodgeBase"/> (an id the account holds that <paramref name="originals"/> does not name: before the global counter a grant took the account's highest id + 1,
     /// in the range of the original players' lodges) move to the next ids of the global counter, for every account (or `only`), ascending by account then id. One JSON line per lodge {account, lodge, newId, rows, trophies, contents}, written after the
     /// lodge's transaction committed, then a total line {total, skipped, applied}. Both rows of a lodge, the `lodge_id` of the account's stored trophy rows (as the same whole number, as number or text) and its key, and the `id` inside it, in the saved
     /// <see cref="LodgeContentsExtra"/> change; the lodge's name, slots, lock and style move with the row. Without `apply` the lodges are only listed, with the ids `apply` would give them (the same, while nobody grants a lodge meanwhile), and
     /// no write lock is taken; `apply` changes each lodge in its own short transaction that first checks that its rows, and the account's restore history, are what was judged (a restore or claim in between makes it skip the lodge: nothing is
-    /// written). Fail closed: an account whose originals cannot be read completely, or whose lodge ids are not plain whole numbers, gets a {account, skipped} line and no change; a lodge that fails its own transaction a {account, lodge, skipped}
-    /// line (the lodges moved before it stay moved: they have their lines). `skipped` counts the lines of both kinds: a run with skips is not complete. A second run lists nothing. Run it with nobody in a lodge and no restore or claim running.</summary>
+    /// written). Fail closed: an account whose originals cannot be read completely, or whose lodge ids are not plain whole numbers, gets a {account, skipped} line and no change; a lodge in none of its sources whose rows are not the two a grant
+    /// writes (<see cref="WrittenAsGrant"/>: an original a source no longer shows), or that fails its own transaction, a {account, lodge, skipped} line and no change (the lodges moved before it stay moved: they have their lines). `skipped` counts
+    /// the lines of both kinds: a run with skips is not complete. A second run lists nothing. Run it with nobody in a lodge and no restore or claim running.</summary>
     public List<string> RenumberLodges(bool apply, Func<long, HashSet<long>> originals, out int skipped, long? only = null)
     {
         var (lines, total, skips, next) = (new List<string>(), 0, 0, 0L);
@@ -376,7 +383,10 @@ public sealed partial class State
                 var low = held.Select(h => h.Id).Where(id => id is >= 1 and < ServerLodgeBase).Distinct().Order().ToList();
                 if (low.Count == 0) continue;
                 var original = originals(account);
-                granted = [.. low.Where(id => !original.Contains(id)).Select(id => (id, held.Where(h => h.Id == id).Select(h => h.Row).ToList()))];
+                var unmatched = low.Where(id => !original.Contains(id)).Select(id => (Id: id, Rows: held.Where(h => h.Id == id).Select(h => h.Row).ToList())).ToList();
+                foreach (var (id, _) in unmatched.Where(u => !WrittenAsGrant(u.Rows)))  // in no source, yet not a grant's rows: an original its sources no longer show; kept
+                    lines.Add(Skip(account, id, "it is in none of the account's sources, but its rows are not the two a grant writes"));
+                granted = [.. unmatched.Where(u => WrittenAsGrant(u.Rows))];
                 if (!apply)
                     foreach (var (id, judged) in granted)
                     {
