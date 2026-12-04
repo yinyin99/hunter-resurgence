@@ -14,11 +14,12 @@ public static class PlayerRows
     static readonly string[] GivenTables = ["mission_rewards", "event_prizes"];
 
     /// <summary>Delete the account's profile rows (<see cref="ModelTables"/>: items, wallet, skills, profile, statistics, achievements, trophies,
-    /// lodges, extras, loadouts, missions, challenges, and what was recorded as given: <see cref="GivenTables"/>) before a restore writes them again. Hunt history (events, expeditions, kills, harvests, photos,
+    /// lodges, extras, loadouts, missions, challenges, and what was recorded as given: <see cref="GivenTables"/>) before a restore writes them again. keepWallet: the wallet stays (the caller writes it again), so
+    /// `event_prizes` stays too: the em$ it paid is in that wallet, and a second `admin event-prizes --apply` must not pay it again. Hunt history (events, expeditions, kills, harvests, photos,
     /// messages, pending) and restore_audit stay, and so do the days of daily missions completed here (the calendar and streak are made again).</summary>
-    public static void ClearModel(Db con)
+    public static void ClearModel(Db con, bool keepWallet = false)
     {
-        foreach (var table in ModelTables.Concat(GivenTables))
+        foreach (var table in ModelTables.Concat(keepWallet ? GivenTables.Where(t => t != "event_prizes") : GivenTables))
             con.Exec($"DELETE FROM {table} WHERE account_id = $a");
         con.Exec("UPDATE daily_missions SET body = json_object('days', json_extract(body, '$.days')) WHERE account_id = $a");
     }

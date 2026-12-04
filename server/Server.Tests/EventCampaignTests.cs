@@ -276,6 +276,30 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
+    public void TestARevokeThatKeepsTheWalletKeepsThePrizeRowSoARunDoesNotPayTwiceAndAReplacingRestoreForgetsIt()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        Assert.Equal(em0[A] + 800, paid);
+        void Reset(bool keepWallet)
+        {
+            using var con = state.Store.Open(A);
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet);
+            con.Commit();
+        }
+        Reset(keepWallet: true);  // an archive claim's revoke: the wallet, with the prize em$ in it, stays
+        Assert.Equal(paid, Em(A));
+        Assert.Contains("to 0 accounts", state.EventPrizes(true).Last());
+        Assert.Equal(paid, Em(A));
+
+        Reset(keepWallet: false);  // a backup zip's revoke replaces the wallet: the prize is paid again
+        Assert.Contains("to 1 accounts", state.EventPrizes(true).Last());
+    }
+
+    [Fact]
     public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
     {
         state = New();  // divisor 20: the tiers are 20, 40 and 60
