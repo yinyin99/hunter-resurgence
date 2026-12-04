@@ -319,6 +319,10 @@ public class InventoryTests : StateTestBase
         var sheet = state.PublicSheet(ME, 1)!;
         Eq("""["score", "Test Deer (Typical)", 5, 10, "Total", 6, "Total", 168.8186, "Common (M)", 100]""", T(sheet["kind"], sheet["species"], sheet["facts"]![0]!["value"], sheet["rows"]!.AsArray().Count, sheet["rows"]![9]!["label"],
             sheet["abnormal"]!.AsArray().Count, sheet["sums"]![5]!["label"], sheet["sums"]![5]!["value"], sheet["type"], sheet["integrity"]));
+        // every label has the key the website translates: the facts and the sums, the row labels (F, G-1..G-4, H-1..H-4 of the deer's sheet, then the total)
+        Eq("""["score_deer_a", "score_deer_no_points_on_left_antler", "score_deer_b", "score_deer_c", "score_deer_d"]""", new JsonArray([.. sheet["facts"]!.AsArray().Select(f => f!["key"]!.DeepClone())]));
+        Eq("""["score_deer_f", "score_deer_g1", "score_deer_g2", "score_deer_g3", "score_deer_g4", "score_deer_h1", "score_deer_h2", "score_deer_h3", "score_deer_h4", "score_total"]""", new JsonArray([.. sheet["rows"]!.AsArray().Select(r => r!["key"]!.DeepClone())]));
+        Eq("""["score_column:1", "score_column:2", "score_column:3", "score_subtotal", "score_deer_subtract_column_4", "score_total"]""", new JsonArray([.. sheet["sums"]!.AsArray().Select(s => s!["key"]!.DeepClone())]));
     }
 
     static JsonObject Antler(int[] h, (int Type, int Length)[] points)  // event 22 antler: circumferences h1..h4, points
@@ -358,6 +362,9 @@ public class InventoryTests : StateTestBase
         var tines = state.PublicSheet(ME, 1)!;
         var rows = tines["rows"]!.AsArray();
         Eq("""["antler", 7, "1. Length of Main Beam", "5. Inside Span of Main Beams", null]""", T(tines["kind"], rows.Count, rows[0]!["label"], rows[^1]!["label"], rows[^1]!["a"]));
+        // a tines row has its number apart from the key of its text; the tines are numbered: the key says which
+        Eq("""[["1.", "score_length_of_main_beam"], ["2.1", "tine:1"], ["2.3", "tine:3"], ["3.", "burr"], ["4.", "beam_circumference"], ["5.", "inside_span"]]""",
+           new JsonArray([.. new[] { 0, 1, 3, 4, 5, 6 }.Select(i => (JsonNode?)T(rows[i]!["no"], rows[i]!["key"]))]));
         Eq("""["antler", 0]""", T(state.PublicSheet(ME, 2)!["kind"], state.PublicSheet(ME, 2)!["rows"]!.AsArray().Count));
     }
 

@@ -94,25 +94,29 @@ public sealed record DogSkill(string Skill, string Title, string Type, int Level
 public sealed record Dog(int Id, string Name, string Type, string? Variation, int Level, int Percent, IReadOnlyList<DogSkill> Skills, int Ribbons);
 public sealed record ProfileFriend(string Handle, int HunterScore, string Avatar = Avatars.Default);
 
-/// <summary>A line of a scoring sheet; the three values sit in the columns of the sheet kind (null stays empty).</summary>
-public sealed record SheetRow(string Label, double? A, double? B, double? C);
-public sealed record SheetFact(string Label, double Value);
+/// <summary>A line of a scoring sheet; the three values sit in the columns of the sheet kind (null stays empty). <see cref="Key"/> is the label's key (<c>Sheet.&lt;key&gt;</c> in the resx files; <c>key:n</c> for a label with a number in it),
+/// <see cref="No"/> the row's number of a tines sheet ("1.2"); a server that sends no key leaves <see cref="Label"/>, the English text, to show.</summary>
+public sealed record SheetRow(string Label, double? A, double? B, double? C, string? Key = null, string? No = null);
+/// <summary>A fact or sum of a scoring sheet with its <see cref="Key"/> as for <see cref="SheetRow"/>.</summary>
+public sealed record SheetFact(string Label, double Value, string? Key = null);
 /// <summary>One hit of a kill on the map picture of its reserve (<see cref="N"/> its number among all the kill's hits): the shooter's place and the animal's, as percent of the picture (never world coordinates).</summary>
 public sealed record SheetHit(int N, double X, double Y, double AnimalX, double AnimalY);
-/// <summary>One row of the shots table: hit <see cref="N"/> of the kill (<see cref="Scope"/> the scope's name, empty without one; the distance in metres, 0 when the hit has none).</summary>
-public sealed record SheetShot(int N, string Weapon, string Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform);
+/// <summary>One row of the shots table: hit <see cref="N"/> of the kill (<see cref="Scope"/> the scope's name, empty without one; the distance in metres, 0 when the hit has none). The labels (<see cref="State"/>, <see cref="BodyPart"/>, <see cref="Stance"/>, <see cref="Platform"/>)
+/// are English; their keys (<see cref="StateKey"/>, <see cref="PartKeys"/> and <see cref="OrganKeys"/> the body parts and the organs hit, <see cref="StanceKey"/>, <see cref="PlatformKey"/>) are what the website translates, the English text staying where the server sent none.</summary>
+public sealed record SheetShot(int N, string Weapon, string Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform,
+    string? StateKey = null, IReadOnlyList<string>? PartKeys = null, IReadOnlyList<string>? OrganKeys = null, string? StanceKey = null, string? PlatformKey = null);
 /// <summary>The sponsor of a weapon or ammunition used for a hit: the store item and the name of its picture (<c>nosler_logo.jpg</c>), which says the cell of the sponsors sprite.</summary>
 public sealed record SheetSponsor(long Item, string Name, string Image);
 /// <summary>
 /// The scoring sheet of a kill. <see cref="Kind"/> is "score" (the big-game sheet: Facts, Abnormal points, Rows in right, left and difference columns, Sums) or "antler"
 /// (Rows in left, right and points columns). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
 /// <see cref="ShotRows"/> is one row of the shots table per hit, <see cref="Sponsors"/> the sponsors of the weapons and ammunition used; <see cref="Ethical"/> false and <see cref="HasScore"/> false (a kill with no score) print "Disqualified" and "N/A" for the score;
-/// <see cref="IntegrityExact"/> is the trophy integrity as stored (<see cref="Integrity"/> is rounded; null from a server that does not send it).
+/// <see cref="IntegrityExact"/> is the trophy integrity as stored (<see cref="Integrity"/> is rounded; null from a server that does not send it); <see cref="Texture"/> is the animal's texture name (<see cref="Type"/> has it in English; "" from a server that does not send it).
 /// </summary>
 public sealed record ScoreSheet(string Kind, string Species, IReadOnlyList<SheetFact> Facts, IReadOnlyList<SheetRow> Rows, IReadOnlyList<(double Right, double Left)> Abnormal,
     IReadOnlyList<SheetFact> Sums, string Weapon, bool Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform,
     double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "", int? Reserve = null, IReadOnlyList<SheetHit>? Hits = null, string? Photo = null,
-    IReadOnlyList<SheetShot>? ShotRows = null, IReadOnlyList<SheetSponsor>? Sponsors = null, bool Ethical = true, bool HasScore = true, double? IntegrityExact = null);
+    IReadOnlyList<SheetShot>? ShotRows = null, IReadOnlyList<SheetSponsor>? Sponsors = null, bool Ethical = true, bool HasScore = true, double? IntegrityExact = null, string Texture = "");
 
 public interface IProfileService
 {

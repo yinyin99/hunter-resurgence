@@ -1940,4 +1940,111 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Donate.CryptoHint" xml:space="preserve"><value>QR kodunu cüzdanınızla tarayın veya adresi cüzdanınıza kopyalayın.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Tarayıcınızda Ko-fi sayfam üzerinden bağış yapın.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi yeni bir sekmede açılır; bağışınızı oradan gönderebilirsiniz.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Bu skor cetveli için hiçbir veri yok</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Anormal Çıkıntılar</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Sağ Boynuz</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Sol Boynuz</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Alt toplamlar</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Toplam {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>ANA BOYNUZ ARALIĞI, ANA BOYNUZ UZUNLUĞUNA EŞİT OLABİLİR AMA DAHA YÜKSEK OLAMAZ</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Sütun {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Farklılık</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Sol</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Sağ</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Puan</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Tüfek Dürbünü</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Atış Mesafesi</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Hayvanın Durumu</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Gövde Bölümü</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Duruş</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Hiçbiri</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Harita</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>NİHAİ SKOR</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Diskalifiye Edildi</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Alt toplam</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Ana Boynuz Uzunluğu</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Sağ Boynuzdaki Çıkıntı Sayısı</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Sol Boynuzdaki Çıkıntı Sayısı</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Ana Boynuz Ucu Aralığı</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. En Uzun Aralık</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Ana Boynuz İç Kıvrım Aralığı</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Ana Boynuz Uzunluğu</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>4. Sütunu Çıkart</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>Ayakta</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Çömelmiş</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Uzanıyor</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Eğer Varsa İlk Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. İkinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Eğer Varsa Üçüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Eğer Varsa Dördüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Sap ile Birinci Çıkıntı Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Birinci ve İkinci Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Ana Boynuz ile Üçüncü Çıkıntı Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. İkinci ve Dördüncü Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. İlk Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. İkinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Üçüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Eğer Varsa Dördüncü Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Eğer Varsa Beşinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Eğer Varsa Altıncı Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Eğer Varsa Yedinci Çıkıntının Uzunluğu</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Sap ile Birinci Çıkıntı Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Birinci ve İkinci Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. İkinci ve Üçüncü Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Üçüncü ve Dördüncü Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Uyuyor</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Yere uzanmış</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Oyalanıyor</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Yürüyor</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Koşuyor</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Uçuyor</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Yüzüyor</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Besleniyor</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Saldırıya geçiyor</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Yavasca Kosuyor</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Ürkmeden uçuyor</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Saklanıyor</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Entering burrow</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Exiting burrow</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Fleeing to burrow</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Baş</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Sol kulak</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Sağ kulak</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Boyun</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Gövde</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Sol bacak</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Sol ön bacak</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Sağ bacak</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Sağ ön bacak</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Kalp</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Sağ akciğer</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Sol akciğer</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Karaciğer</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Beyin</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Bağırsak</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Mide</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Omurga {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Kürek kemiği</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Kafatası</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Kalça Kemiği</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Ağırlık:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Tür:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Ölüm Süresi:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Zedelenme Oranı:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Atışlar:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Av zamanı:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Avcı:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Av Değeri:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Trofe fotoğrafı</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Trofe skoru:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>{0}. atışta avcı</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>{0}. atışta hayvan</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Tipik Çıkıntıların Uzunluğu T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Sapın Çevresi</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Ana Boynuz Çevresi</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Ana Boynuz İç Kıvrım Aralığı</value></data>
 </root>

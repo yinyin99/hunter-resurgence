@@ -70,6 +70,18 @@ public class SheetMapTests : StateTestBase
         return state.PublicSheet(ME, id)!;
     }
 
+    // each shot row has the keys of its labels next to the English texts (the website translates the keys, an older launcher shows the texts); the texture has its name
+    [Fact]
+    public void AShotRowCarriesTheKeysOfItsLabelsAndTheSheetTheTextureName()
+    {
+        var sheet = SheetOf(Boxed, """, "x": -8000, "z": 6000""");
+        var row = Assert.Single(sheet["shotRows"]!.AsArray())!;
+        Eq("""["Idle", "Neck (Right Lung, Shoulder Blade)", "Prone", "None"]""", T(row["state"], row["bodyPart"], row["stance"], row["platform"]));
+        Eq("""["animal_state_idle", ["animal_body_part_neck"], ["animal_organ_rightlung", "animal_organ_shoulder_blade"], "pose_prone", "score_none"]""",
+           T(row["stateKey"], row["partKeys"], row["organKeys"], row["stanceKey"], row["platformKey"]));
+        Eq("""["common", "Common (M)"]""", T(sheet["texture"], sheet["type"]));
+    }
+
     // the shots table has a row for every hit, also one that cannot be drawn; the sponsors are of the weapons and ammunition used, an item once
     [Fact]
     public void EveryHitIsARowOfTheShotsTableAndASponsoredItemIsListedOnce()

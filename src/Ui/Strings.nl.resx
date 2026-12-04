@@ -1940,4 +1940,111 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scan de QR-code met je wallet of kopieer het adres erin.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Geef via mijn Ko-fi-pagina, in je browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi opent in een nieuw tabblad, waar je je gift kunt versturen.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Geen gegevens beschikbaar voor deze scoresheet</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnormale punten</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Rechter Gewei</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Linker Gewei</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Subtotalen</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Totaal {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>VERSPREID KREDIET KAN GELIJK ZIJN, MAAR NIET HOGER DAN LANGERE HOOFDBOOM</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Kolom {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Verschil</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Links</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Recht</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Punten</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Richtkijker</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Schot Afstand</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Dier Status</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Lichaamsdeel</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Houding</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Geen</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Kaart</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>EINDSCORE</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Gediskwalificeerd</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Totaal</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Subtotaal</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Lengte van Hoofd Balk</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Geen. Punten voor Rechter Gewei</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Geen. Punten voor Linker Gewei</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Top tot Top Verspreiding</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Grootste Verspreiding</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Binnen Verspreiding van Hoofd Balken</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Lengte van hoofdboom</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Verminder met Kolom 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>staand</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Kruipend</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Gevoelig</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Lengte van het eerste punt, indien aanwezig</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Lengte van tweede punt</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Lengte van Derde Punt, indien aanwezig</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Lengte van vierde punt, indien aanwezig</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Omtrek bij de kleinste plaats tussen braam en de eerste punt</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Omtrek bij de kleinste plaats tussen eerste en tweede punten</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Omtrek op SMalste Punt Tussen Hoofdstang en Derde Punt</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Omtrek op de Smalste Plek Tussen het Tweede en Vierde Punt</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Lengte van eerste punt</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Lengte van tweede punt</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Lengte van derde punt</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Lengte van vierde punt, indien aanwezig</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Lengte van vijfde punt, indien aanwezig</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Lengte van zesde punt, indien aanwezig</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Lengte van de zevende punt, indien aanwezig</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Omtrek bij de kleinste plaats tussen braam en de eerste punt</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Omtrek bij de kleinste plaats tussen eerste en tweede punten</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Omtrek bij de kleinste plaats tussen de tweede en derde punten</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Omtrek bij de kleinste plaats tussen derde en vierde punten</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Slapen</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Liggend</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Nietsdoend</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Lopend</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Rennend</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Vliegend</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Zwemmend</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Etend</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Opladen</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Dravend</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Onbevreesd vliegend</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Verstoppend</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Entering burrow</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Exiting burrow</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Fleeing to burrow</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Hoofd</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Linker oor</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Rechter oor</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Nek</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Lichaam</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Linker been</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Linker voorste been</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Rechterbeen</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Rechter voorbeen</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Hart</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Rechter long</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Linker long</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Lever</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Hersenen</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Darmen</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Maag</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Wervelkolom {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Schouderblad</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Schedel</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Heup bot</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Gewicht:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Type:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Tijd gewond:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Trofee integriteit:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Schoten:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Oogsttijd:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Jager:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Oogst Waarde:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Trofeefoto</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Trofeescore:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Jager bij schot {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Dier bij schot {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Lengte van typische punten T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Omtrek van de braam</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Omtrek van de hoofdbalk</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Binnen Verspreiding van Hoofd Balken</value></data>
 </root>

@@ -1940,4 +1940,111 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scansiona il codice QR con il tuo portafoglio o copiaci l'indirizzo.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Dona tramite la mia pagina Ko-fi, nel browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi si apre in una nuova scheda, dove puoi inviare la tua donazione.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Nessun dato disponibile per questo referto</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Punti anormali</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Corno Destro</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Corno Sinistro</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Subtotali</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Totale {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>IL CREDITO DISPERSO EQUIVALE MA NON ECCEDE AL RAGGIO PRINCIPALE</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Colonna {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Differenza</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Sinistra</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Destra</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Punti</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Mirino</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Distanza di tiro</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Condizioni Animale</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Parte del corpo</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Posizione</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Piattaforma</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Nessuno</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Mappa</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>PUNTEGGIO FINALE</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Squalificato</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Totale</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Subtotale</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Lunghezza del raggio</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Numero punti: corno destro</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Numero punti: corno sinistro</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Ampiezza tra le punte</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Ampiezza massima</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Ampiezza interna delle punte principali</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Lunghezza del raggio principale</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Sottrarre colonna 4</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>In piedi</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Accovacciato</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Prona</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Lunghezza del primo punto, se presente</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Lunghezza del secondo punto</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Lunghezza del terzo punto, se presente</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Lunghezza del quarto punto, se presente</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Circonferenza della parte più piccola tra la mola e il primo punto</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Circonferenza della parte più piccola tra il primo e secondo punto</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Circonferenza del più piccolo punto tra il raggio principale e il terzo punto</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Circonferenza del corno tra il secondo e quarto punto</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Lunghezza del primo punto</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Lunghezza del secondo punto</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Lunghezza del terzo punto</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Lunghezza del quarto punto, se presente</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Lunghezza del quinto punto, se presente</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Lunghezza del sesto punto, se presente</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Lunghezza del settimo punto, se presente</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Circonferenza della parte più piccola tra la mola e il primo punto</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Circonferenza della parte più piccola tra il primo e secondo punto</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Circonferenza della parte più piccola tra il secondo e terzo punto</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Circonferenza della parte più piccola tra il terzo e quarto punto</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Dormendo</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Sdraiato</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Fermo</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>Camminando</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>Correndo</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>Volando</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Nuotando</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Mangiando</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Caricando</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Trotto</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Volando senza spaventarsi</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Nascosto</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Entrare nella tana</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Uscendo dalla tana</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>scappando nella tana</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Testa</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Orecchio sinistro</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Orecchio destro</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Collo</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Corpo</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Gamba sinistra</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Davanti gamba sinistra</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Gamba destra</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Davanti gamba destra</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Cuore</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Polmone dx</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Polmone sn</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Fegato</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Cervello</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Intestini</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Stomaco</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Colonna Vertebrale {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Scapola</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Cranio</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Osso dell'Anca</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Peso:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Tipo:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Ora di ferimento:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integrità del trofeo:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Spari:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Catturato in data:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Cacciatore:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valore della cattura:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Foto del trofeo</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Punteggio del trofeo:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Cacciatore allo sparo {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animale allo sparo {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Lunghezza dei punti tipici T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Circonferenza della mola</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circonferenza del raggio</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Ampiezza interna delle punte principali</value></data>
 </root>

@@ -1,4 +1,4 @@
-@* The scoring sheet of a kill: a light page of its own inside the profile, as the old app showed it (server-made, English only) *@
+@* The scoring sheet of a kill: a light page of its own inside the profile, as the old app showed it (the labels are resx texts of the keys the server sends, the English it sends where a key is unknown) *@
 @inject IProfileService Service
 @inject ModalService Modal
 
@@ -9,7 +9,7 @@
         @if (!sheet.HasScore)
         {
             @* a kill with no score has no worked sheet: the original says so in its place *@
-            <div class="no-data"><span class="species">@L.Term(sheet.Species)</span><h3>No data available</h3></div>
+            <div class="no-data"><span class="species">@L.Term(sheet.Species)</span><h3>@L["Sheet.score_no_data_available"]</h3></div>
         }
         else
         {
@@ -20,12 +20,12 @@
             @if (typical)
             {
                 <table class="abn">
-                    <thead><tr><th colspan="2">Abnormal Points</th></tr><tr><th>Right Antler</th><th>Left Antler</th></tr></thead>
+                    <thead><tr><th colspan="2">@L["Sheet.score_deer_abnormal_points"]</th></tr><tr><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th></tr></thead>
                     <tbody>
                         @foreach (var a in sheet.Abnormal) { <tr><td>@Fmt.Score(a.Right)</td><td>@Fmt.Score(a.Left)</td></tr> }
-                        <tr class="sub"><td colspan="2">Subtotals</td></tr>
+                        <tr class="sub"><td colspan="2">@L["Sheet.score_subtotals"]</td></tr>
                         <tr class="sub"><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right))</td><td>@Fmt.Score(sheet.Abnormal.Sum(a => a.Left))</td></tr>
-                        <tr class="sub"><td>Total E</td><td><b>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right + a.Left))</b></td></tr>
+                        <tr class="sub"><td>@L["Sheet.score_total_suffix", "E"]</td><td><b>@Fmt.Score(sheet.Abnormal.Sum(a => a.Right + a.Left))</b></td></tr>
                     </tbody>
                 </table>
             }
@@ -37,9 +37,9 @@
                 {
                     var f = sheet.Facts[i];
                     <tr>
-                        <th>@f.Label</th><td>@Fmt.Num(f.Value, f.Value % 1 == 0 ? "0" : "0.0000")</td>
-                        @if (i + 1 < sheet.Facts.Count) { var g = sheet.Facts[i + 1]; <th>@g.Label</th><td>@Fmt.Num(g.Value, g.Value % 1 == 0 ? "0" : "0.0000")</td> }
-                        else { <th>SPREAD CREDIT MAY EQUAL BUT NOT EXCEED LONGER MAIN BEAM</th><td>@Fmt.Score(sheet.Sums[0].Value)</td> }
+                        <th>@T(f.Key, f.Label)</th><td>@Fmt.Num(f.Value, f.Value % 1 == 0 ? "0" : "0.0000")</td>
+                        @if (i + 1 < sheet.Facts.Count) { var g = sheet.Facts[i + 1]; <th>@T(g.Key, g.Label)</th><td>@Fmt.Num(g.Value, g.Value % 1 == 0 ? "0" : "0.0000")</td> }
+                        else { <th>@L["Sheet.score_deer_spread_credit_info"]</th><td>@Fmt.Score(sheet.Sums[0].Value)</td> }
                     </tr>
                 }
             </tbody></table>
@@ -48,51 +48,51 @@
         {
         <table class="rows">
             <thead>
-                @if (typical) { <tr><th></th><th>Column 2</th><th>Column 3</th><th>Column 4</th></tr><tr><th></th><th>Right Antler</th><th>Left Antler</th><th>Difference</th></tr> }
-                else { <tr><th></th><th>Left</th><th>Right</th><th>Points</th></tr> }
+                @if (typical) { <tr><th></th><th>@L["Sheet.score_column", 2]</th><th>@L["Sheet.score_column", 3]</th><th>@L["Sheet.score_column", 4]</th></tr><tr><th></th><th>@L["Sheet.score_deer_right_antler"]</th><th>@L["Sheet.score_deer_left_antler"]</th><th>@L["Sheet.score_deer_difference"]</th></tr> }
+                else { <tr><th></th><th>@L["Sheet.score_side_left"]</th><th>@L["Sheet.score_side_right"]</th><th>@L["Sheet.score_cic_score_points"]</th></tr> }
             </thead>
             <tbody>
-                @foreach (var r in sheet.Rows) { <tr><th>@r.Label</th><td>@Cell(r.A)</td><td>@Cell(r.B)</td><td>@Cell(r.C)</td></tr> }
+                @foreach (var r in sheet.Rows) { <tr><th>@(T(r.Key, r.Label, r.No))</th><td>@Cell(r.A)</td><td>@Cell(r.B)</td><td>@Cell(r.C)</td></tr> }
             </tbody>
         </table>
         }
         @if (typical)
         {
             <table class="sums"><tbody>
-                @foreach (var s in sheet.Sums) { <tr><th>@s.Label</th><td>@Fmt.Score(s.Value)</td></tr> }
+                @foreach (var s in sheet.Sums) { <tr><th>@T(s.Key, s.Label)</th><td>@Fmt.Score(s.Value)</td></tr> }
             </tbody></table>
         }
         }
         <table class="shot">
-            <thead><tr><th>#</th><th>Hunter:</th><th>Weapon</th><th>Scope</th><th>Ammunition</th><th>Shot Distance</th><th>Animal State</th><th>Body Part</th><th>Stance</th><th>Platform</th></tr></thead>
+            <thead><tr><th>#</th><th>@L["Sheet.score_hunter"]</th><th>@L["Stat.Weapon"]</th><th>@L["Sheet.statistics_weapon_stats_column_scope"]</th><th>@L["Stat.Ammo"]</th><th>@L["Sheet.statistics_shot_distance"]</th><th>@L["Sheet.score_animal_state"]</th><th>@L["Sheet.score_animal_bodypart"]</th><th>@L["Sheet.score_player_stance"]</th><th>@L["Sheet.score_platform"]</th></tr></thead>
             <tbody>
                 @* every hit of the kill, as the original: the weapon, scope and ammunition each hit used *@
                 @foreach (var h in Shots(sheet))
                 {
                     <tr>
-                        <td>@h.N</td><td><a href="/profile/@Handle">@Handle</a></td><td>@Or(h.Weapon, "N/A")</td><td>@Or(h.Scope, "None")</td><td>@Or(h.Ammo, "N/A")</td>
-                        <td>@(h.DistanceM > 0 ? Fmt.ShotDistance(h.DistanceM, Imperial) : "--")</td><td>@Or(h.State, "--")</td><td>@Or(h.BodyPart, "--")</td><td>@h.Stance</td><td>@h.Platform</td>
+                        <td>@h.N</td><td><a href="/profile/@Handle">@Handle</a></td><td>@Or(h.Weapon, L["Sheet.statistics_score_not_available"])</td><td>@Or(h.Scope, L["Sheet.score_none"])</td><td>@Or(h.Ammo, L["Sheet.statistics_score_not_available"])</td>
+                        <td>@(h.DistanceM > 0 ? Fmt.ShotDistance(h.DistanceM, Imperial) : "--")</td><td>@(Text(h.StateKey) ?? Or(h.State, "--"))</td><td>@Or(Part(h), "--")</td><td>@(Text(h.StanceKey) ?? h.Stance)</td><td>@(Text(h.PlatformKey) ?? h.Platform)</td>
                     </tr>
                 }
             </tbody>
         </table>
         <div class="info">
             <dl>
-                <div><dt>Weight:</dt><dd>@Fmt.Weight(sheet.WeightKg, Imperial)</dd></div>
-                <div><dt>Type:</dt><dd>@sheet.Type</dd></div>
-                <div><dt>Wound time:</dt><dd>@Fmt.Raw(sheet.WoundTime)</dd></div>
-                <div><dt>Trophy integrity:</dt><dd>@Fmt.Raw(sheet.IntegrityExact ?? sheet.Integrity)%</dd></div>
-                <div><dt>Player's Shot Location:</dt><dd>@sheet.ShotLocation</dd></div>
-                <div><dt>Shots:</dt><dd>@sheet.Shots</dd></div>
+                <div><dt>@L["Sheet.score_weight"]</dt><dd>@Fmt.Weight(sheet.WeightKg, Imperial)</dd></div>
+                <div><dt>@L["Sheet.score_type"]</dt><dd>@TypeText(sheet)</dd></div>
+                <div><dt>@L["Sheet.statistics_wound_time"]</dt><dd>@Fmt.Raw(sheet.WoundTime)</dd></div>
+                <div><dt>@L["Sheet.statistics_trophy_integrity"]</dt><dd>@Fmt.Raw(sheet.IntegrityExact ?? sheet.Integrity)%</dd></div>
+                <div><dt>@L["Sheet.score_locality"]</dt><dd>@sheet.ShotLocation</dd></div>
+                <div><dt>@L["Sheet.statistics_weapon_stats_column_shots"]</dt><dd>@sheet.Shots</dd></div>
                 @* a kill with no hunt (expeditionId 0, a tutorial kill) has no hunt page to open *@
-                <div><dt>Harvest Time:</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@Fmt.Zoned(sheet.When, Zone)</a> } else { @Fmt.Zoned(sheet.When, Zone) }</dd></div>
-                <div><dt>Hunter:</dt><dd>@Handle</dd></div>
+                <div><dt>@L["Sheet.score_harvest_time"]</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@Fmt.Zoned(sheet.When, Zone)</a> } else { @Fmt.Zoned(sheet.When, Zone) }</dd></div>
+                <div><dt>@L["Sheet.score_hunter"]</dt><dd>@Handle</dd></div>
             </dl>
             <div class="aside">
-                @if (HasMap(sheet)) { <button type="button" id="scoremapbutton" class="map-btn" aria-expanded="@map" @onclick="() => map = !map">Map</button> }
-                @if (sheet.Photo is { } photo) { <button type="button" class="trophy" aria-label="Trophy shot" @onclick="OpenPhoto"><img src="@photo" alt="Trophy shot" /></button> }
-                <div class="final"><span>FINAL SCORE</span></div>
-                <p><b>Trophy score: @(!sheet.Ethical ? "Disqualified" : sheet.HasScore ? Fmt.Score(sheet.Score) : "N/A")</b><b>Harvest value: @(sheet.HarvestValue is { } v ? Fmt.Raw(v) : "N/A")</b></p>
+                @if (HasMap(sheet)) { <button type="button" id="scoremapbutton" class="map-btn" aria-expanded="@map" @onclick="() => map = !map">@L["Sheet.widget_mapv15"]</button> }
+                @if (sheet.Photo is { } photo) { <button type="button" class="trophy" aria-label="@L["Sheet.trophy_shot"]" @onclick="OpenPhoto"><img src="@photo" alt="@L["Sheet.trophy_shot"]" /></button> }
+                <div class="final"><span>@L["Sheet.score_final_score"]</span></div>
+                <p><b>@L["Sheet.trophy_score"] @(!sheet.Ethical ? L["Sheet.statistics_unethical"] : sheet.HasScore ? Fmt.Score(sheet.Score) : L["Sheet.statistics_score_not_available"])</b><b>@L["Sheet.statistics_harvest_value"] @(sheet.HarvestValue is { } v ? Fmt.Raw(v) : L["Sheet.statistics_score_not_available"])</b></p>
             </div>
         </div>
         @if (map && HasMap(sheet))
@@ -105,8 +105,8 @@
                     </svg>
                     @foreach (var h in sheet.Hits)
                     {
-                        <span class="dot animal" style="left:@MapPlaceholder.Pc(h.AnimalX)%;top:@MapPlaceholder.Pc(h.AnimalY)%" role="img" aria-label="Animal at shot @h.N"></span>
-                        <span class="dot hunter" style="left:@MapPlaceholder.Pc(h.X)%;top:@MapPlaceholder.Pc(h.Y)%" role="img" aria-label="Hunter at shot @h.N">@h.N</span>
+                        <span class="dot animal" style="left:@MapPlaceholder.Pc(h.AnimalX)%;top:@MapPlaceholder.Pc(h.AnimalY)%" role="img" aria-label="@L["Sheet.animal_at_shot", h.N]"></span>
+                        <span class="dot hunter" style="left:@MapPlaceholder.Pc(h.X)%;top:@MapPlaceholder.Pc(h.Y)%" role="img" aria-label="@L["Sheet.hunter_at_shot", h.N]">@h.N</span>
                     }
                 </MapPlaceholder>
             </div>
@@ -172,6 +172,29 @@
         : s.Shots > 0 ? [new(1, s.Weapon, s.Scope ? "✓" : "", s.Ammo, s.DistanceM, s.State, s.BodyPart, s.Stance, s.Platform)] : [];
 
     static string Or(string value, string none) => value.Length > 0 ? value : none;
+
+    /// <summary>The text of a sheet label's key (<c>Sheet.&lt;key&gt;</c>; <c>key:n</c> puts n in its text), null without a key or when this build has no text for it (the English the server sent stays).</summary>
+    string? Text(string? key)
+    {
+        if (key is null) return null;
+        var s = key.Split(':', 2) is [var name, var arg] ? L["Sheet." + name, arg] : L["Sheet." + key];
+        return s.ResourceNotFound ? null : s.Value;
+    }
+
+    /// <summary>A label of the worked sheet: the text of its key, after its number (a tines sheet's "1.2"), else the English the server sent (which holds the number).</summary>
+    string T(string? key, string english, string? no = null) => Text(key) is { } text ? no is null ? text : $"{no} {text}" : english;
+
+    /// <summary>The Body Part cell: the parts hit or "-", then the organs in parentheses; the English of the server when it sent no keys or one this build has no text for.</summary>
+    string Part(SheetShot h)
+    {
+        var parts = (h.PartKeys ?? []).Select(Text).ToList();
+        var organs = (h.OrganKeys ?? []).Select(Text).ToList();
+        if (h.PartKeys is null || parts.Contains(null) || organs.Contains(null)) return h.BodyPart;
+        return string.Join(", ", parts.DefaultIfEmpty("-")) + (organs.Count > 0 ? $" ({string.Join(", ", organs)})" : "");
+    }
+
+    /// <summary>The animal's type, its texture's name in the viewer's language and its gender letter; the server's English without them.</summary>
+    string TypeText(ScoreSheet s) => s.Texture.Length > 0 && s.Gender.Length > 0 && L["Tex." + s.Texture] is { ResourceNotFound: false } texture ? $"{texture.Value} ({(s.Gender == "male" ? "M" : "F")})" : s.Type;
 
     static string Cell(double? v) => v is { } x ? Fmt.Score(x) : "";
 

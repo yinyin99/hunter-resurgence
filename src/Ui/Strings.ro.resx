@@ -1940,4 +1940,111 @@ Numele:</value></data>
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scanați codul QR cu portofelul sau copiați adresa în el.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Donați prin pagina mea de Ko-fi, în browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se deschide într-o filă nouă, unde puteți trimite donația.</value></data>
+  <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Nu există date disponibile pentru acestă pagina de scor</value></data>
+  <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Puncte anormale</value></data>
+  <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Ramura dreaptă</value></data>
+  <data name="Sheet.score_deer_left_antler" xml:space="preserve"><value>Ramura stângă</value></data>
+  <data name="Sheet.score_subtotals" xml:space="preserve"><value>Subtotaluri</value></data>
+  <data name="Sheet.score_total_suffix" xml:space="preserve"><value>Total {0}</value></data>
+  <data name="Sheet.score_deer_spread_credit_info" xml:space="preserve"><value>DESCHIDEREA TROFEULUI POATE FI EGALĂ DAR NU MAI MARE DECÂT CEA MAI LUNGĂ RAMURĂ</value></data>
+  <data name="Sheet.score_column" xml:space="preserve"><value>Coloana {0}</value></data>
+  <data name="Sheet.score_deer_difference" xml:space="preserve"><value>Diferenţa</value></data>
+  <data name="Sheet.score_side_left" xml:space="preserve"><value>Stânga</value></data>
+  <data name="Sheet.score_side_right" xml:space="preserve"><value>Dreapta</value></data>
+  <data name="Sheet.score_cic_score_points" xml:space="preserve"><value>Puncte</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_scope" xml:space="preserve"><value>Lunetă</value></data>
+  <data name="Sheet.statistics_shot_distance" xml:space="preserve"><value>Distanţa de tragere</value></data>
+  <data name="Sheet.score_animal_state" xml:space="preserve"><value>Starea animalului</value></data>
+  <data name="Sheet.score_animal_bodypart" xml:space="preserve"><value>Partea corpului</value></data>
+  <data name="Sheet.score_player_stance" xml:space="preserve"><value>Poziţia</value></data>
+  <data name="Sheet.score_platform" xml:space="preserve"><value>Platforma</value></data>
+  <data name="Sheet.score_none" xml:space="preserve"><value>Nici unul(a)</value></data>
+  <data name="Sheet.statistics_score_not_available" xml:space="preserve"><value>N/A</value></data>
+  <data name="Sheet.widget_mapv15" xml:space="preserve"><value>Hartă</value></data>
+  <data name="Sheet.score_final_score" xml:space="preserve"><value>SCOR FINAL</value></data>
+  <data name="Sheet.statistics_unethical" xml:space="preserve"><value>Descalificat</value></data>
+  <data name="Sheet.score_total" xml:space="preserve"><value>Total</value></data>
+  <data name="Sheet.score_subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Sheet.score_length_of_main_beam" xml:space="preserve"><value>Lungimea ramurii principale</value></data>
+  <data name="Sheet.score_deer_a" xml:space="preserve"><value>A. Nr. puncte de pe ramura dreaptă</value></data>
+  <data name="Sheet.score_deer_no_points_on_left_antler" xml:space="preserve"><value>Nr. puncte de pe ramura stângă</value></data>
+  <data name="Sheet.score_deer_b" xml:space="preserve"><value>B. Distanța dintre vârfuri</value></data>
+  <data name="Sheet.score_deer_c" xml:space="preserve"><value>C. Cea mai mare deschidere</value></data>
+  <data name="Sheet.score_deer_d" xml:space="preserve"><value>D. Deschiderea interioară între ramurile principale</value></data>
+  <data name="Sheet.score_deer_f" xml:space="preserve"><value>F. Lungimea ramurii principale</value></data>
+  <data name="Sheet.score_deer_subtract_column_4" xml:space="preserve"><value>Coloana 4 se scade</value></data>
+  <data name="Sheet.pose_stand" xml:space="preserve"><value>În picioare</value></data>
+  <data name="Sheet.pose_crouch" xml:space="preserve"><value>Ghemuit</value></data>
+  <data name="Sheet.pose_prone" xml:space="preserve"><value>Culcat</value></data>
+  <data name="Sheet.score_deer_g1" xml:space="preserve"><value>G-1. Lungimea primului punct, dacă există</value></data>
+  <data name="Sheet.score_deer_g2" xml:space="preserve"><value>G-2. Lungime punctului doi</value></data>
+  <data name="Sheet.score_deer_g3" xml:space="preserve"><value>G-3. Lungimea punctului trei, dacă există</value></data>
+  <data name="Sheet.score_deer_g4" xml:space="preserve"><value>G-4. Lungimea punctului patru, dacă există</value></data>
+  <data name="Sheet.score_deer_h1" xml:space="preserve"><value>H-1. Circumferința în cel mai îngust loc între rozetă si primul punct</value></data>
+  <data name="Sheet.score_deer_h2" xml:space="preserve"><value>H-2. Circumferința în cel mai îngust loc între primul punct si punctul doi</value></data>
+  <data name="Sheet.score_deer_h3" xml:space="preserve"><value>H-3. Circumferința în cel mai îngust loc, între ramura principală si al treilea punct</value></data>
+  <data name="Sheet.score_deer_h4" xml:space="preserve"><value>H-4. Circumferința în cel mai îngust loc între punctele doi și patru</value></data>
+  <data name="Sheet.score_whitetail_g1" xml:space="preserve"><value>G-1. Lungimea primului punct</value></data>
+  <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Lungime punctului doi</value></data>
+  <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Lungimea punctului trei</value></data>
+  <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Lungimea punctului patru, dacă există</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Lungimea punctul cinci, dacă există</value></data>
+  <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Lungimea punctul şase, dacă există</value></data>
+  <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Lungimea punctului şapte, dacă există</value></data>
+  <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Circumferința în cel mai îngust loc între rozetă si primul punct</value></data>
+  <data name="Sheet.score_whitetail_h2" xml:space="preserve"><value>H-2. Circumferința în cel mai îngust loc între primul punct si punctul doi</value></data>
+  <data name="Sheet.score_whitetail_h3" xml:space="preserve"><value>H-3. Circumferința în cel mai îngust loc între punctele doi și trei</value></data>
+  <data name="Sheet.score_whitetail_h4" xml:space="preserve"><value>H-4. Circumferința în cel mai îngust loc între punctele trei și patru</value></data>
+  <data name="Sheet.animal_state_sleeping" xml:space="preserve"><value>Dormind</value></data>
+  <data name="Sheet.animal_state_lying_down" xml:space="preserve"><value>Culcat</value></data>
+  <data name="Sheet.animal_state_idle" xml:space="preserve"><value>Activ</value></data>
+  <data name="Sheet.animal_state_walking" xml:space="preserve"><value>În mers</value></data>
+  <data name="Sheet.animal_state_running" xml:space="preserve"><value>În alergare</value></data>
+  <data name="Sheet.animal_state_flying" xml:space="preserve"><value>În zbor</value></data>
+  <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Înot</value></data>
+  <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Mâncând</value></data>
+  <data name="Sheet.animal_state_charging" xml:space="preserve"><value>În atac</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>În trap</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Zbor neprovocat</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Ascundere</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Intra în vizuină</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Ieșea din vizuină</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>În fugă la vizuină</value></data>
+  <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Cap</value></data>
+  <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Urechea stangă</value></data>
+  <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Urechea dreaptă</value></data>
+  <data name="Sheet.animal_body_part_neck" xml:space="preserve"><value>Gât</value></data>
+  <data name="Sheet.animal_body_part_body" xml:space="preserve"><value>Corp</value></data>
+  <data name="Sheet.animal_body_part_left_leg" xml:space="preserve"><value>Picior stâng</value></data>
+  <data name="Sheet.animal_body_part_left_front_leg" xml:space="preserve"><value>Picior stâng faţă</value></data>
+  <data name="Sheet.animal_body_part_right_leg" xml:space="preserve"><value>Picior drept</value></data>
+  <data name="Sheet.animal_body_part_right_front_leg" xml:space="preserve"><value>Picior drept faţă</value></data>
+  <data name="Sheet.animal_organ_heart" xml:space="preserve"><value>Inimă</value></data>
+  <data name="Sheet.animal_organ_rightlung" xml:space="preserve"><value>Plămân drept</value></data>
+  <data name="Sheet.animal_organ_leftlung" xml:space="preserve"><value>Plămân stâng</value></data>
+  <data name="Sheet.animal_organ_liver" xml:space="preserve"><value>Ficat</value></data>
+  <data name="Sheet.animal_organ_brain" xml:space="preserve"><value>Creier</value></data>
+  <data name="Sheet.animal_organ_intestines" xml:space="preserve"><value>Intestine</value></data>
+  <data name="Sheet.animal_organ_stomach" xml:space="preserve"><value>Stomac</value></data>
+  <data name="Sheet.animal_organ_spine" xml:space="preserve"><value>Vertebră lombară {0}</value></data>
+  <data name="Sheet.animal_organ_shoulder_blade" xml:space="preserve"><value>Omoplat</value></data>
+  <data name="Sheet.animal_organ_skull" xml:space="preserve"><value>Craniu</value></data>
+  <data name="Sheet.animal_organ_hip_bone" xml:space="preserve"><value>Șold</value></data>
+  <data name="Sheet.score_weight" xml:space="preserve"><value>Greutate:</value></data>
+  <data name="Sheet.score_type" xml:space="preserve"><value>Tip:</value></data>
+  <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Durata rănirii:</value></data>
+  <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integritatea trofeului:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Focuri:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Timpul colectării:</value></data>
+  <data name="Sheet.score_hunter" xml:space="preserve"><value>Vânător:</value></data>
+  <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valoarea trofeului:</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Fotografia trofeului</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Scorul trofeului:</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vânător la focul {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal la focul {0}</value></data>
+  <data name="Sheet.tine" xml:space="preserve"><value>Lungimea punctelor tipice T-{0}</value></data>
+  <data name="Sheet.burr" xml:space="preserve"><value>Circumferința rozetei</value></data>
+  <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circumferința ramurii principale</value></data>
+  <data name="Sheet.inside_span" xml:space="preserve"><value>Deschiderea interioară între ramurile principale</value></data>
 </root>

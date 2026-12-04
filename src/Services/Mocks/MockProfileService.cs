@@ -103,27 +103,29 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
         ? (friends is null ? ["Ranger_Test", "Moss_Walker", "Hunter02"] : (await friends.FriendsAsync()).Select(f => f.Handle)).Select(h => new ProfileFriend(h, h switch { "Ranger_Test" => 100, "Moss_Walker" => 115000, "Hunter02" => 7000, _ => h.Length * 311 })).ToList()
         : Enumerable.Range(1, 45).Select(i => new ProfileFriend($"Friend_{i:00}", i * 311 % 9000)).ToList(), page, 20);
 
-    static SheetRow R(string label, double? a, double? b) => new(label, a, b, a is { } x && b is { } y ? Math.Round(Math.Abs(x - y), 4) : null);
+    static SheetRow R(string label, string key, double? a, double? b) => new(label, a, b, a is { } x && b is { } y ? Math.Round(Math.Abs(x - y), 4) : null, key);
 
     public Task<ScoreSheet?> SheetAsync(string handle, string kind, long id)
     {
         var when = new DateTime(2026, 10, 2, 13, 42, 0);
         if (kind == "antler")
             return Task.FromResult<ScoreSheet?>(new("antler", "Axis Deer", [],
-                [new("1. Length of Main Beam", 40.0, 40.0, 80.0), new("2.1 Length of Typical Tines T-1", 12.0, 12.0, 24.0), new("2.2 Length of Typical Tines T-2", 10.0, 10.0, 20.0),
-                 new("2.3 Length of Typical Tines T-3", 1.0, 1.0, 2.0), new("3. Circumference of Burr", 6.0, 6.0, 12.0), new("4. Circumference of Main Beam", 6.0, 6.0, 12.0),
-                 new("5. Inside Span of Main Beams", null, null, 45.0)], [], [], "", false, "", 0, "", "", "", "", 0, "Common (M)", 0, 100, "Place B (2000, 3000)", 0, when.AddYears(-1), 100000050, 97.5, null));
-        return Task.FromResult<ScoreSheet?>(new("score", "Mule Deer (Typical)", [new("A. No. Points on Right Antler", 5), new("No. Points on Left Antler", 5), new("B. Tip to Tip Spread", 20.0), new("C. Greatest Spread", 24.0), new("D. Inside Spread of Main Beams", 22.0)],
-            [R("F. Length of Main Beam", 22.0, 24.0), R("G-1. Length of First Point, if Present", 4.0, 4.0), R("G-2. Length of Second Point", 18.0, 17.0), R("G-3. Length of Third Point, if Present", 13.0, 13.0),
-             R("G-4. Length of Fourth Point, if Present", 14.0, 14.0), R("H-1. Circumference at Smallest Place Between Burr and First Point", 4.5, 4.5),
-             R("H-2. Circumference at Smallest Place Between First and Second Points", 4.0, 4.5), R("H-3. Circumference at Smallest Place Between Main Beam and Third Point", 4.5, 4.0),
-             R("H-4. Circumference at Smallest Place Between Second and Fourth Points", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0)],
+                [new("1. Length of Main Beam", 40.0, 40.0, 80.0, "score_length_of_main_beam", "1."), new("2.1 Length of Typical Tines T-1", 12.0, 12.0, 24.0, "tine:1", "2.1"), new("2.2 Length of Typical Tines T-2", 10.0, 10.0, 20.0, "tine:2", "2.2"),
+                 new("2.3 Length of Typical Tines T-3", 1.0, 1.0, 2.0, "tine:3", "2.3"), new("3. Circumference of Burr", 6.0, 6.0, 12.0, "burr", "3."), new("4. Circumference of Main Beam", 6.0, 6.0, 12.0, "beam_circumference", "4."),
+                 new("5. Inside Span of Main Beams", null, null, 45.0, "inside_span", "5.")], [], [], "", false, "", 0, "", "", "", "", 0, "Common (M)", 0, 100, "Place B (2000, 3000)", 0, when.AddYears(-1), 100000050, 97.5, null, Gender: "male", Texture: "common"));
+        return Task.FromResult<ScoreSheet?>(new("score", "Mule Deer (Typical)", [new("A. No. Points on Right Antler", 5, "score_deer_a"), new("No. Points on Left Antler", 5, "score_deer_no_points_on_left_antler"), new("B. Tip to Tip Spread", 20.0, "score_deer_b"),
+             new("C. Greatest Spread", 24.0, "score_deer_c"), new("D. Inside Spread of Main Beams", 22.0, "score_deer_d")],
+            [R("F. Length of Main Beam", "score_deer_f", 22.0, 24.0), R("G-1. Length of First Point, if Present", "score_deer_g1", 4.0, 4.0), R("G-2. Length of Second Point", "score_deer_g2", 18.0, 17.0), R("G-3. Length of Third Point, if Present", "score_deer_g3", 13.0, 13.0),
+             R("G-4. Length of Fourth Point, if Present", "score_deer_g4", 14.0, 14.0), R("H-1. Circumference at Smallest Place Between Burr and First Point", "score_deer_h1", 4.5, 4.5),
+             R("H-2. Circumference at Smallest Place Between First and Second Points", "score_deer_h2", 4.0, 4.5), R("H-3. Circumference at Smallest Place Between Main Beam and Third Point", "score_deer_h3", 4.5, 4.0),
+             R("H-4. Circumference at Smallest Place Between Second and Fourth Points", "score_deer_h4", 4.0, 4.0), new("Total", 88.0, 89.0, 4.0, "score_total")],
             [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)],
-            [new("Column 1", 22.0), new("Column 2", 88.0), new("Column 3", 89.0), new("Subtotal", 199.0), new("Subtract Column 4", 4.0), new("Total", 195.0)],
-            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 3, when, 100000060, 195.0, 90.0, Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot,
-            ShotRows: [new(1, "Rifle B", "", "Ammo Type 2", 58.25, "Walking", "Body (Heart)", "Standing", "None"), new(2, "Rifle A", "Scope A", "Ammo Type 1", 59.5, "Idle", "Body (Left Lung)", "Prone", "None"),
-                       new(3, "Rifle A", "Scope A", "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None")],
-            Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532));
+            [new("Column 1", 22.0, "score_column:1"), new("Column 2", 88.0, "score_column:2"), new("Column 3", 89.0, "score_column:3"), new("Subtotal", 199.0, "score_subtotal"), new("Subtract Column 4", 4.0, "score_deer_subtract_column_4"), new("Total", 195.0, "score_total")],
+            "Rifle A", true, "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", 130.0, "Common (M)", 6.0, 100, "Place A (1000, 2000)", 3, when, 100000060, 195.0, 90.0, Gender: "male", Reserve: 2, Hits: [new(1, 30, 70, 43, 58), new(2, 30, 70, 44, 57), new(3, 34, 67, 45, 56)], Photo: TrophyShot,
+            ShotRows: [new(1, "Rifle B", "", "Ammo Type 2", 58.25, "Walking", "Body (Heart)", "Standing", "None", "animal_state_walking", ["animal_body_part_body"], ["animal_organ_heart"], "pose_stand", "score_none"),
+                       new(2, "Rifle A", "Scope A", "Ammo Type 1", 59.5, "Idle", "Body (Left Lung)", "Prone", "None", "animal_state_idle", ["animal_body_part_body"], ["animal_organ_leftlung"], "pose_prone", "score_none"),
+                       new(3, "Rifle A", "Scope A", "Ammo Type 1", 60.0, "Idle", "Body (Right Lung, Shoulder Blade)", "Prone", "None", "animal_state_idle", ["animal_body_part_body"], ["animal_organ_rightlung", "animal_organ_shoulder_blade"], "pose_prone", "score_none")],
+            Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532, Texture: "common"));
     }
 
     /// <summary>The trophy shot of the mock sheet: a drawn stand-in (a data link, so it needs no file).</summary>
