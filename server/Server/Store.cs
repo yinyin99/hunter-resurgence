@@ -327,6 +327,13 @@ public sealed class Store
             PRIMARY KEY (event, account_id)) WITHOUT ROWID;
         """;
 
+    // the event missions an account was given the items and trophy of (#1356), at `ts`: one row each, so a second completion or the catch-up gives nothing; shared, not in PlayerTables
+    const string MissionRewards = $"""
+        CREATE TABLE IF NOT EXISTS mission_rewards (
+            {A}, mission_id INTEGER NOT NULL, ts INTEGER NOT NULL,
+            PRIMARY KEY (account_id, mission_id)) WITHOUT ROWID;
+        """;
+
     /// <summary>The first user id the server gives to an account of its own. A user id that comes from a backup is
     /// never this high, so the two never collide; the last one is int.MaxValue (the game's ids are 32-bit).</summary>
     // The highest server id ever handed out: an id in an old alert or log never names another player.
@@ -759,6 +766,7 @@ public sealed class Store
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        con.Script(MissionRewards);  // #1356, the same
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS events_ts ON events (account_id, event, ts)");
         Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once

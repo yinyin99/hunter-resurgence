@@ -1,0 +1,101 @@
+// The rewards of an event's personal mission beyond the gm$ and em$ (#1356): the items go into the lodge inventory and the trophy onto the trophies tab, in the transaction that completes the mission, once.
+// The panel, the website's missions page and the launcher show the reward texts grouped: one line per distinct reward with a count.
+using System.Text.Json.Nodes;
+
+namespace Resurgence.Server;
+
+public sealed partial class State
+{
+    /// <summary>The reward text of the subscription that makes ammunition unlimited: with `unlimited_ammo` on it changes nothing, so it is neither given nor shown.</summary>
+    const string AmmoSubscription = "Unlimited Ammo Subscription";
+
+    /// <summary>One distinct reward of a mission and how many lines of the catalogue list it: <paramref name="Kind"/> gm, em, item or trophy; for gm and em <paramref name="Amount"/> is the sum of the lines.</summary>
+    sealed record RewardLine(string Kind, long? Amount, long? ItemId, string Name, string? Slot, int Count)
+    {
+        public JsonObject ToJson() => new() { ["kind"] = Kind, ["amount"] = Amount, ["item_id"] = ItemId, ["name"] = Name, ["slot"] = Slot, ["count"] = Count };
+
+        /// <summary>The line as the website's missions page shows it: `15000 gm$`, `6× First Aid Kit`, `Wind Indicator`.</summary>
+        public string Text => Kind is "gm" or "em" || Count == 1 ? Name : $"{Count}× {Name}";
+    }
+
+    /// <summary>A mission's reward texts, one line per distinct reward: gm$ and em$ first, the trophy last, the others in the catalogue's order. `N gm$` and `N em$` are currency (the lines' sum); a text that is a catalogue item's name
+    /// (without its parenthesis) is that item (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
+    /// anything else an item with no id and no picture. The subscription of <see cref="AmmoSubscription"/> is left out while `unlimited_ammo` is on.</summary>
+    List<RewardLine> RewardLines(JsonNode? rewards, string? eventName)
+    {
+        var trophyText = eventName is null ? null : (string?)facts.EventOf(eventName)?["mission_trophy"];
+        var lines = new List<RewardLine>();
+        foreach (var text in Arr(rewards).OfType<JsonObject>().Select(x => Py.Str(G(x, "text", "")).Trim()))
+        {
+            RewardLine line;
+            if (Reward.Match(text) is { Success: true } paid)
+                line = new(paid.Groups[2].Value.ToLowerInvariant(), long.Parse(paid.Groups[1].Value), null, text, null, 1);
+            else if (UnlimitedAmmo && string.Equals(text, AmmoSubscription, StringComparison.OrdinalIgnoreCase))
+                continue;
+            else if (items.FirstOrDefault(i => string.Equals(Py.Str(G(i.Value, "name", "")).Split(" (")[0], text, StringComparison.OrdinalIgnoreCase)) is { Value: not null } item)
+                line = new("item", null, item.Key, text, $"item-{item.Key}", 1);
+            else if (string.Equals(text, trophyText, StringComparison.OrdinalIgnoreCase))
+                line = new("trophy", null, null, text, $"trophy-{eventName!.Replace('_', '-')}-mission", 1);
+            else
+                line = new("item", null, null, text, null, 1);
+            var at = lines.FindIndex(l => l.Kind == line.Kind && (l.Kind is "gm" or "em" || string.Equals(l.Name, line.Name, StringComparison.OrdinalIgnoreCase)));
+            if (at < 0)
+                lines.Add(line);
+            else
+            {
+                var sum = lines[at].Amount + line.Amount;
+                lines[at] = lines[at] with { Count = lines[at].Count + 1, Amount = sum, Name = sum is { } n ? $"{n} {line.Kind}$" : line.Name };
+            }
+        }
+        return [.. lines.OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
+    }
+
+    /// <summary>The event (of the facts file, running or not) whose personal missions list the mission; null for a regular mission.</summary>
+    string? EventOfMission(long id) => facts.EventNames.FirstOrDefault(n => Ids(facts.EventOf(n)?["missions"]).Contains(id));
+
+    /// <summary>The item and trophy lines an event mission gives on completion; none for any other mission.</summary>
+    (string Event, List<RewardLine> Lines)? Owed(MissionDef m) =>
+        EventOfMission(m.Id) is { } e && RewardLines(m.Rewards, e).Where(l => l.Kind is "item" or "trophy").ToList() is { Count: > 0 } lines ? (e, lines) : null;
+
+    /// <summary>An event mission's items and trophy, given once per account (`mission_rewards` records it; a mission opened again, or the catch-up after the completion, gives nothing more). Each item line is one inventory row
+    /// per line of the catalogue (6 lines of one item, 6 rows) like an admin grant, up to the item's own limit; a text that is no catalogue item is not given. The trophy is a `Trophy/list` row (<see cref="AddEventTrophy"/>).
+    /// Call inside a transaction; false when there is nothing to give or it was given.</summary>
+    bool GiveMissionRewards(Db con, MissionDef m)
+    {
+        if (Owed(m) is not { } owed || con.Exec("INSERT OR IGNORE INTO mission_rewards (account_id, mission_id, ts) VALUES ($a, ?, ?)", m.Id, (long)Clock()) == 0)
+            return false;
+        var (eventName, lines) = owed;
+        long[] ids = [.. lines.Where(l => l.ItemId is not null).SelectMany(l => Enumerable.Repeat(l.ItemId!.Value, (int)Math.Min(l.Count, Room(con, l.ItemId.Value))))];
+        if (ids.Length > 0)
+            Give(con, ids);
+        foreach (var l in lines.Where(l => l.Kind == "trophy"))
+            AddEventTrophy(con, l.Name, $"{eventName}_mission", null);
+        return true;
+    }
+
+    /// <summary>`admin mission-rewards [--apply]`: the items and trophy of the event missions an account completed before they were given (#1356: the server before it paid none), once each. A mission a restore marked
+    /// completed is the original's, whose rewards the player has: it is skipped. Without `apply` it only lists them.</summary>
+    public List<string> MissionRewardsCatchUp(bool apply)
+    {
+        var lines = new List<string>();
+        var given = 0;
+        foreach (var account in Store.AccountIds())
+        {
+            using var con = Con(account);
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
+            foreach (var id in con.Rows("SELECT mission_id FROM missions WHERE account_id = $a AND state = 3 AND COALESCE(kept, '') <> ? ORDER BY mission_id", RestoredMark).Select(r => (long)r[0]))
+            {
+                if (!missions.TryGetValue(id, out var m) || Owed(m) is not { } owed || con.Scalar("SELECT 1 FROM mission_rewards WHERE account_id = $a AND mission_id = ?", id) is not null)
+                    continue;
+                if (apply)
+                    GiveMissionRewards(con, m);
+                lines.Add($"{account} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", account)}: mission {id}: {(apply ? "gave" : "would give")} {string.Join(", ", owed.Lines.Select(l => l.Text))}");
+                given++;
+            }
+            if (apply)
+                con.Commit();
+        }
+        lines.Add($"{(apply ? "gave" : "dry run: would give")} the items and trophy of completed event missions to {given} mission rows{(apply ? "" : "; add --apply to give")}");
+        return lines;
+    }
+}
