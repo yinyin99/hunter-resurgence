@@ -88,8 +88,8 @@ public static class Fmt
     public static string Duration(this IStringLocalizer l, int seconds) =>
         Units(l, seconds / 86400, seconds / 3600 % 24, (seconds / 60 % 60).ToString(), (seconds % 60).ToString("00"));
 
-    /// <summary>A hunt's start as the original lists it: the lodge's name, "Tent" for a hunt that started without one (the server sends ""), "Unknown" for a place the server's catalogue does not list (it sends "#id").</summary>
-    public static string Lodge(this IStringLocalizer l, string lodge) => lodge == "" ? l["Stat.LodgeTent"] : lodge[0] == '#' ? l["Stat.LodgeUnknown"] : lodge;
+    /// <summary>A hunt's start as the original lists it: the lodge's name, "Tent" for a hunt that started without one or at a tent (the server sends ""), "Unknown" for a place the server's catalogue does not list (<paramref name="unknown"/>).</summary>
+    public static string Lodge(this IStringLocalizer l, string lodge, bool unknown = false) => unknown ? l["Stat.LodgeUnknown"] : lodge == "" ? l["Stat.LodgeTent"] : lodge;
 
     /// <summary>The name of an animal's coat in the player's language (Albino, Melanistic); the name itself when the language has none.</summary>
     public static string Texture(this IStringLocalizer l, string name) => l["Tex." + name] is { ResourceNotFound: false } s ? s.Value : name;

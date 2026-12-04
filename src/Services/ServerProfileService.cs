@@ -286,12 +286,12 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
                 [.. (h.Collectables ?? []).Select(p => new Pickup(p.Name, p.Score, Utc(p.Ts)))],
                 [.. (h.Achievements ?? []).Select(a => new Achievement(a.Title, a.Description, DateOnly.FromDateTime(Utc(h.End ?? h.Start)), a.Icon, a.Value))],
                 h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), [.. (h.Antlers ?? []).Select(a => new ShedAntler(a.Species, a.Double, a.Score, a.Define, a.Ts > 0 ? Utc(a.Ts) : null))],
-                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed, k.Define, k.Gender, k.Texture, k.ScoreType))])
+                [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed, k.Define, k.Gender, k.Texture, k.ScoreType))], h.LodgeUnknown)
             : null;
     /// <summary><c>GET /hunters/&lt;handle&gt;/hunts?page=n</c>: one page of 40. A failed answer is an empty page.</summary>
     public async Task<Page<HistoryRow>> HistoryAsync(string handle, int page) =>
         await GetAsync<ServerHunts>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.HuntsSuffix}?page={page}", "hunts") is { } h
-            ? new([.. (h.Rows ?? []).Select(r => new HistoryRow(r.Id, Utc(r.Start), (int)Math.Clamp(r.Seconds, 0, int.MaxValue), r.Reserve, r.Lodge, r.Collectables, r.Kills))], h.Page, h.Pages, h.Total)
+            ? new([.. (h.Rows ?? []).Select(r => new HistoryRow(r.Id, Utc(r.Start), (int)Math.Clamp(r.Seconds, 0, int.MaxValue), r.Reserve, r.Lodge, r.Collectables, r.Kills, r.LodgeUnknown))], h.Page, h.Pages, h.Total)
             : new([], 1, 1);
 
     static DateTime Utc(long seconds) => DateTimeOffset.FromUnixTimeSeconds(Math.Clamp(seconds, -62135596800, 253402300799)).UtcDateTime;

@@ -1,7 +1,7 @@
 @implements IDisposable
 @* the statistics of one expedition: the last hunt of a hunter, or one expedition of the history. A hunt in progress shows what its events have made so far, its distance empty until it ends, and is read again every minute *@
 <div class="head">
-    <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, L.Lodge(Hunt.Lodge) }.Where(n => !string.IsNullOrEmpty(n)))</span>
+    <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, L.Lodge(Hunt.Lodge, Hunt.LodgeUnknown) }.Where(n => !string.IsNullOrEmpty(n)))</span>
     <span class="when">@Hunt.Start.ToString("yyyy-MM-dd HH:mm") UTC - @(Hunt.End is { } e ? e.ToString("yyyy-MM-dd HH:mm") + " UTC" : L["Stat.Ongoing"])</span>
 </div>
 <h4>@L["Prof.Weapons"]</h4>
@@ -70,23 +70,27 @@ else
                 <span class="score">@if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id">@score</a> } else { @score }</span>
             </header>
             <div class="body">
-                @if (k.Define != "")
+                @if (k.Define != "" || k.Taxidermy is not null)
                 {
                     <div class="pic">
-                        @if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id"><AssetSlot Name="@($"animal-{k.Define}-{k.Gender}-{k.Texture}")" Width="128" Height="128" /></a> }
-                        else { <AssetSlot Name="@($"animal-{k.Define}-{k.Gender}-{k.Texture}")" Width="128" Height="128" /> }
-                    </div>
+                        @if (k.Define != "")
+                        {
+                            var slot = $"animal-{k.Define}-{k.Gender}-{k.Texture}";
+                            @if (k.Sheet) { <a href="/profile/@Handle/score/@k.Id"><AssetSlot Name="@slot" Width="128" Height="128" /></a> }
+                            else { <AssetSlot Name="@slot" Width="128" Height="128" /> }
+                        }
+                                </div>
                 }
                 <dl>
-                    <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(k.HarvestValue)</dd></div>
+                    <div><dt>@L["Stat.Score"]</dt><dd>@score</dd></div>
+                    @if (k.HarvestValue is { } harvest) { <div><dt>@L["Stat.HarvestValue"]<span class="tip" data-tip="@L["Stat.HarvestValueTip"]"><Icon Name="circle-info" /></span></dt><dd>@Fmt.Score(harvest)</dd></div> }
                     <div><dt>@L["Stat.Weight"]</dt><dd>@Fmt.Weight(k.WeightKg, Imperial)</dd></div>
                     <div><dt>@L["Stat.TimeOfHarvest"]</dt><dd>@k.When.ToString("yyyy-MM-dd HH:mm")</dd></div>
-                    <div><dt>@L["Stat.ShotsHit"]</dt><dd>@k.Shots</dd></div>
+                    @if (k.Shots is { } shots) { <div><dt>@L["Stat.ShotsHit"]</dt><dd>@shots</dd></div> }
                     <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
                     <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
                 </dl>
             </div>
-            @if (k.Taxidermy is { } t) { <TaxidermyButton Kill="k" Offer="t" /> }
         </section>
     }
 }

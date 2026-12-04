@@ -33,12 +33,16 @@ public sealed partial class State
 
     Dictionary<long, string>? startNames;
 
-    /// <summary>The name of a hunt's start as the launcher's map calls it (<see cref="LaunchCatalogue"/>); "" for none, "#id" for a place the catalogue does not list (as <see cref="ReserveName"/>).</summary>
-    string StartName(JsonNode? locationId)
+    /// <summary>Puts a hunt's start on <paramref name="o"/> as `lodge`, the name of the start as the launcher's map calls it (<see cref="LaunchCatalogue"/>); "" for no start and for a hunt started at a placed tent
+    /// (<paramref name="tent"/>: it is recorded at the reserve's first lodge), and "" with `lodgeUnknown` true for a place the catalogue does not list (an older launcher shows the "" as before).</summary>
+    void SetStart(JsonObject o, JsonNode? locationId, bool tent)
     {
         startNames ??= new(LaunchCatalogue()["reserves"]!.AsArray().SelectMany(r => r!["starts"]!.AsArray())
             .Select(s => KeyValuePair.Create((long)s!["id"]!, (string)s["name"]!)).DistinctBy(p => p.Key));
-        return !TryKey(locationId, out var id) ? "" : startNames.TryGetValue(id, out var name) ? name : "#" + id;
+        var listed = !tent && TryKey(locationId, out var id) && startNames.TryGetValue(id, out _);
+        o["lodge"] = listed ? startNames[Py.L(locationId)] : "";
+        if (!tent && !listed && TryKey(locationId, out _))
+            o["lodgeUnknown"] = true;
     }
 
     /// <summary>The name of an animal's picture on the website (`animal-&lt;define&gt;-&lt;gender&gt;-&lt;texture&gt;`): the catalogue define of a species in lower case, "" for one the catalogue does not list. A species is given by its id or, for a
@@ -55,24 +59,30 @@ public sealed partial class State
 
     /// <summary>What a profile page's hunt history shows of an account, `GET /hunters/&lt;handle&gt;/hunts?page=n`: `{page, pages, total, rows: [{id, start, seconds, reserve, lodge, collectables, kills}]}`,
     /// <see cref="HuntsPageSize"/> a page, newest first: the hunts made here, then the restored ones (as Expedition/list); `start` is Unix seconds, `seconds` the time since it started for an open hunt, `lodge` the name of the start
-    /// (<see cref="StartName"/>), "" without one and "#id" for a place the catalogue does not list.</summary>
+    /// (<see cref="SetStart"/>), "" without one, at a tent or at a place the catalogue does not list (then `lodgeUnknown` is true).</summary>
     public JsonObject PublicHunts(long account, int page)
     {
         var all = JsonNode.Parse(ExpeditionListReply(account, "{}"u8.ToArray(), []))!["expeditions"]!.AsArray();
         var pages = Math.Max(1, (all.Count + HuntsPageSize - 1) / HuntsPageSize);
         page = Math.Clamp(page, 1, pages);
         long? openId;
+        HashSet<long> tents;
         using (var con = Con(account))
+        {
             openId = con.Scalar("SELECT id FROM expeditions WHERE account_id = $a AND end_ts IS NULL ORDER BY id DESC LIMIT 1") as long?;
+            tents = [.. con.Rows("SELECT id FROM expeditions WHERE account_id = $a AND tent IS NOT NULL").Select(r => (long)r[0])];
+        }
         JsonNode? Row(JsonNode? e)
         {
             var o = e as JsonObject ?? [];
             long id = Integer(o["id"]), start = Integer(o["start_ts"]), end = Integer(o["end_ts"]);
-            return new JsonObject
+            var row = new JsonObject
             {
                 ["id"] = id, ["start"] = start, ["seconds"] = id == openId ? Math.Max(0, (long)Clock() - start) : end > start ? end - start : 0, ["reserve"] = ReserveName(o["reserve"]),
-                ["lodge"] = StartName(o["location_id"]), ["collectables"] = Count(o["collectables"]), ["kills"] = Count(o["kills"]),
+                ["collectables"] = Count(o["collectables"]), ["kills"] = Count(o["kills"]),
             };
+            SetStart(row, o["location_id"], tents.Contains(id));
+            return row;
         }
         return new JsonObject
         {
@@ -94,6 +104,7 @@ public sealed partial class State
         if (JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), id is { } i ? Encoding.UTF8.GetBytes($"expedition_id={i}") : null)) is not JsonObject reply || reply["expedition"] is not JsonObject e)
             return null;
         HashSet<long> sheets;
+        bool tentHunt;
         var collectables = new JsonArray();
         var achievements = new JsonArray();
         long start = Integer(e["start_ts"]), end = Integer(e["end_ts"]), open = 0;  // open: the seconds since a hunt made here started, while it is open
@@ -103,13 +114,14 @@ public sealed partial class State
                 achievements.Add(new JsonObject
                 {
                     ["title"] = Texted(def["title"], threshold), ["description"] = Texted(def["description"], threshold), ["value"] = long.TryParse(threshold, out var value) ? value : 0,
-                    ["icon"] = Py.IsStr(def["icon_url"]) && (string)def["icon_url"]! is { Length: > 0 } icon ? Path.ChangeExtension(icon, null) : null,
+                    ["icon"] = AchievementIcon(def),
                 });
         }
         using (var con = Con(account))
         {
             sheets = [.. con.Rows("SELECT kill_id FROM kills WHERE account_id = $a").Select(r => (long)r[0])];
             var huntId = Integer(e["id"]);
+            tentHunt = con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND id = ? AND tent IS NOT NULL", huntId) is not null;
             if (con.Rows("SELECT first_event FROM expeditions WHERE account_id = $a AND id = ?", huntId).FirstOrDefault() is { } made)  // else a restored hunt
             {
                 var next = con.Scalar("SELECT MIN(first_event) FROM expeditions WHERE account_id = $a AND id > ?", huntId) is long u ? u : long.MaxValue;
@@ -157,14 +169,16 @@ public sealed partial class State
                 kill["taxidermy"] = offer;
             return kill;
         }
-        return new JsonObject
+        var hunt = new JsonObject
         {
-            ["id"] = Integer(e["id"]), ["reserve"] = ReserveName(e["reserve"]), ["lodge"] = StartName(e["location_id"]), ["start"] = start,
+            ["id"] = Integer(e["id"]), ["reserve"] = ReserveName(e["reserve"]), ["start"] = start,
             ["end"] = Py.IsNum(e["end_ts"]) ? end : null,
             ["weapons"] = C(view?["weapons"]) ?? new JsonArray(), ["animals"] = C(view?["animals"]) ?? new JsonArray(), ["collectables"] = collectables, ["achievements"] = achievements,
             ["distanceKm"] = Real(view?["distanceKm"]), ["seconds"] = Py.IsNum(e["end_ts"]) ? (end > start ? end - start : 0) : open, ["antlers"] = antlers,
             ["kills"] = new JsonArray([.. (reply["kills"] as JsonArray ?? []).Select(Kill)]),
         };
+        SetStart(hunt, e["location_id"], tentHunt);
+        return hunt;
     }
 
     /// <summary>What a profile page's score sheet shows, `GET /hunters/&lt;handle&gt;/score/&lt;kill&gt;`: the worked sheet of <see cref="Scoring.SheetData"/> (`kind`, `facts`, `rows`, `abnormal`, `sums`) and the facts

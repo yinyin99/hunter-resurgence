@@ -9,7 +9,7 @@ public sealed class HuntStatsTests : UiContext
 {
     static readonly DateTime Start = new(2026, 10, 22, 11, 16, 0, DateTimeKind.Utc);
 
-    static Expedition Hunt(string lodge = "Lodge B", params Kill[] kills) => new(7, "Reserve A", lodge, Start, Start.AddMinutes(30), [], [], [], [], 0, 1800, [], kills);
+    static Expedition Hunt(string lodge = "Lodge B", bool unknown = false, params Kill[] kills) => new(7, "Reserve A", lodge, Start, Start.AddMinutes(30), [], [], [], [], 0, 1800, [], kills, unknown);
 
     IRenderedComponent<HuntStats> Show(Expedition hunt) => Render<HuntStats>(p => p.Add(x => x.Hunt, hunt).Add(x => x.Handle, "h"));
 
@@ -40,8 +40,8 @@ public sealed class HuntStatsTests : UiContext
         var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
         Assert.Equal("/profile/h/score/5", block.QuerySelector("header a")!.GetAttribute("href"));
         Assert.Equal("100.5000", block.QuerySelector("header a")!.TextContent);
-        Assert.Equal(["Harvest value", "Weight", "Time of Harvest", "Shots Hit", "Range", "Weapons Used"], block.QuerySelectorAll("dt").Select(e => e.TextContent));
-        Assert.Equal(["63.5000", "86.000 kg (189.6 lbs)", "2026-10-22 11:36", "2", "120.00m (393.70ft)", "Rifle A, Rifle B"], block.QuerySelectorAll("dd").Select(e => e.TextContent));
+        Assert.Equal(["Score", "Harvest value", "Weight", "Time of Harvest", "Shots Hit", "Range", "Weapons Used"], block.QuerySelectorAll("dt").Select(e => e.TextContent));
+        Assert.Equal(["100.5000", "63.5000", "86.000 kg (189.6 lbs)", "2026-10-22 11:36", "2", "120.00m (393.70ft)", "Rifle A, Rifle B"], block.QuerySelectorAll("dd").Select(e => e.TextContent));
     }
 
     [Fact]
@@ -85,9 +85,16 @@ public sealed class HuntStatsTests : UiContext
     }
 
     [Theory]
-    [InlineData("Lodge B", "Reserve A - Lodge B")]
-    [InlineData("", "Reserve A - Tent")]
-    [InlineData("#999", "Reserve A - Unknown")]
-    public void ALodgeIsItsNameTentWithoutOneAndUnknownForAPlaceTheServerDoesNotList(string lodge, string header) =>
-        Assert.Equal(header, Show(Hunt(lodge)).Find(".where").TextContent);
+    [InlineData("Lodge B", false, "Reserve A - Lodge B")]
+    [InlineData("", false, "Reserve A - Tent")]
+    [InlineData("", true, "Reserve A - Unknown")]
+    public void ALodgeIsItsNameTentWithoutOneAndUnknownForAPlaceTheServerDoesNotList(string lodge, bool unknown, string header) =>
+        Assert.Equal(header, Show(Hunt(lodge, unknown)).Find(".where").TextContent);
+
+    [Fact]
+    public void AKillOfAnOlderServerHasNoHarvestValueNorShotsRow()
+    {
+        var kill = new Kill(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start);
+        Assert.Equal(["Score", "Weight", "Time of Harvest", "Range", "Weapons Used"], Show(Hunt(kills: kill)).FindAll("section.kill dt").Select(e => e.TextContent));
+    }
 }
