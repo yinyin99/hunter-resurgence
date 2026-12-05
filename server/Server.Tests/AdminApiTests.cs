@@ -191,7 +191,10 @@ public class AdminApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = 101, group = 1 })).StatusCode);  // no connect has put it anywhere yet
         state.NoteLaunch(7, "start=100&loctype=LODGE&reserve=2"u8.ToArray());
         state.ConnectReply(7);
-        var put = state.Spawns.LastApplied.Single();
+        state.CreateAccount(8, "second");  // another player's connect, on another reserve, does not take the operator's group away
+        state.NoteLaunch(8, "start=100&loctype=LODGE&reserve=3"u8.ToArray());
+        state.ConnectReply(8);
+        var put = state.Spawns.AppliedOf(7).Single();
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = put.Group + 1 })).StatusCode);  // past the last record
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = 0 })).StatusCode);  // record 0 is no group
         Assert.Equal(HttpStatusCode.OK, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = put.Group })).StatusCode);

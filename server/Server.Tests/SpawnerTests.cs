@@ -48,7 +48,7 @@ public class SpawnerTests : StateTestBase
         Eq("""{"pos_x": -7200, "pos_z": 1200, "radius": 15, "males": 3, "females": 0, "wounded": 0, "enabled": 1, "feature": -1, "min_weight": 120, "max_weight": 120}""", groups[1]);
         Eq("1", lic[1]);
         Eq("2", lic[36]);
-        var applied = Assert.Single(state.Spawns.LastApplied);
+        var applied = Assert.Single(state.Spawns.AppliedOf(ME));
         Assert.Equal(new Spawner.Applied(entry.Id, 101, 1), applied);
     }
 
@@ -65,7 +65,7 @@ public class SpawnerTests : StateTestBase
         Eq(T(reply["expedition"]!["x"], reply["expedition"]!["z"], 2, 0), T(groups[1]!["pos_x"], groups[1]!["pos_z"], groups[1]!["males"], groups[1]!["females"]));  // the start
         Assert.Null(groups[1]!["min_weight"]);
         Eq("1", reply["spawn_licenses"]![36]);
-        Assert.Equal(1, state.Spawns.LastApplied.Single().Group);
+        Assert.Equal(1, state.Spawns.AppliedOf(ME).Single().Group);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class SpawnerTests : StateTestBase
         var gone = state.Spawns.Add(Req());
         Assert.Equal(1, state.Spawns.Remove(gone.Id));
         Assert.Single(Connect()["populations"]!.AsArray()[0]!["groups"]!.AsArray());
-        Assert.Empty(state.Spawns.LastApplied);
+        Assert.Empty(state.Spawns.AppliedOf(ME));
         Assert.Equal(1, state.Spawns.Remove(null));
     }
 
@@ -85,7 +85,7 @@ public class SpawnerTests : StateTestBase
         state.Spawns.Add(Req(dormant: true));
         var groups = Connect()["populations"]![0]!["groups"]!.AsArray();
         Eq("0", groups[1]!["enabled"]);
-        var a = state.Spawns.LastApplied.Single();
+        var a = state.Spawns.AppliedOf(ME).Single();
         state.WakeGroup(ME, a.PopulationId, a.Group);
         var update = Hb().Single(u => Py.Eq(u!["update"], 5))!;
         Eq("""{"update": 5, "population_id": 101, "group": 1}""", update);
@@ -112,6 +112,22 @@ public class SpawnerTests : StateTestBase
         state.WakeGroup(B, 101, 1);  // a guest's game builds the group active and ignores the update: the host's game wakes it
         Eq("""{"update": 5, "population_id": 101, "group": 1}""", Woken(ME)!);
         Assert.Null(Woken(B));
+        state.Disconnect(ME, "{}"u8.ToArray());  // the host leaves: the game ends for the guest, and a wake for the guest is its own again
+        state.WakeGroup(B, 101, 1);
+        Eq("""{"update": 5, "population_id": 101, "group": 1}""", Woken(B)!);
+        Assert.Null(Woken(ME));
+    }
+
+    [Fact]
+    public void AnotherPlayersConnectKeepsTheListOfTheFirst()
+    {
+        var sp = new Spawner(Path.Combine(tmp, "v.json"));
+        var mine = sp.Add(Req());
+        var reply = O("""{"populations": [{"index": 101, "animal": "mule_deer", "reserve": 2, "groups": []}], "spawn_licenses": []}""");
+        sp.Apply(ME, reply, 2);
+        sp.Apply(8, O("""{"populations": [], "spawn_licenses": []}"""), 3);  // a connect of another player, on another reserve
+        Assert.Equal([new Spawner.Applied(mine.Id, 101, 1)], sp.AppliedOf(ME));
+        Assert.Empty(sp.AppliedOf(8));
     }
 
     [Fact]
@@ -136,10 +152,10 @@ public class SpawnerTests : StateTestBase
         var sp = new Spawner(Path.Combine(tmp, "s.json"));
         foreach (var a in Spawner.Animals.Take(21)) sp.Add(Req(a));
         var reply = O("""{"populations": [], "spawn_licenses": [], "expedition": {"x": 1, "z": 1}}""");
-        sp.Apply(reply, 2);
+        sp.Apply(ME, reply, 2);
         var pops = reply["populations"]!.AsArray();
         Assert.Equal(Enumerable.Range(180, 20).Select(i => (long)i), pops.Select(p => Py.L(p!["index"])));
-        Assert.Equal(20, sp.LastApplied.Count);
+        Assert.Equal(20, sp.AppliedOf(ME).Count);
     }
 
     [Fact]
@@ -167,8 +183,8 @@ public class SpawnerTests : StateTestBase
                              {"index": -1, "animal": "z", "reserve": -1, "groups": []}],
              "spawn_licenses": []}
             """);
-        sp.Apply(reply, null);
-        Assert.Equal([new Spawner.Applied(mine.Id, 101, 1)], sp.LastApplied);  // record 0 never forms a group: a 0 / 0 dummy comes first
+        sp.Apply(ME, reply, null);
+        Assert.Equal([new Spawner.Applied(mine.Id, 101, 1)], sp.AppliedOf(ME));  // record 0 never forms a group: a 0 / 0 dummy comes first
         var groups = reply["populations"]![0]!["groups"]!.AsArray();
         Eq("[0, 0]", T(groups[0]!["males"], groups[0]!["females"]));
         Eq("3", groups[1]!["males"]);

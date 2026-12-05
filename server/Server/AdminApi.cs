@@ -152,10 +152,12 @@ public static class AdminApi
                               + "at the start). Stored in the spawn file.")
              .ProducesProblem(503);
 
-        admin.MapGet("/spawn", Results<Ok<SpawnList>, ProblemHttpResult> () => state is null
+        admin.MapGet("/spawn", Results<Ok<SpawnList>, ProblemHttpResult> ([Description(AccountDoc)] string? account) => state is null
                 ? NoState()
-                : TypedResults.Ok(new SpawnList(state.Spawns.List(), state.Spawns.LastApplied)))
-             .WithName("GetSpawns").WithSummary("Spawn entries and where the last connect put them (population id, group index)")
+                : ResolveAccount(state, account) is not { } id ? NoAccount(account!)
+                : TypedResults.Ok(new SpawnList(state.Spawns.List(), state.Spawns.AppliedOf(state.WakeTarget(id)))))
+             .WithName("GetSpawns").WithSummary("Spawn entries and where the account's last connect put them (population id, group index)")
+             .WithDescription("In a multiplayer game the host's: the hunt the account's game runs.")
              .ProducesProblem(503);
 
         admin.MapDelete("/spawn", Results<Ok<SpawnRemoved>, ProblemHttpResult> ([Description("Entry id; omitted: all")] int? id) =>
@@ -171,11 +173,12 @@ public static class AdminApi
                     return TypedResults.ValidationProblem(errors);
                 if (state is null)
                     return NoState();
-                if (!state.Spawns.LastApplied.Any(a => a.PopulationId == wake.PopulationId && a.Group == wake.Group))
-                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["group"] = ["not one the last connect put there: take populationId and group from GET /admin/spawn"] });
                 if (ResolveAccount(state, account) is not { } id)
                     return NoAccount(account!);
-                state.WakeGroup(id, wake.PopulationId!.Value, wake.Group!.Value);
+                var host = state.WakeTarget(id);
+                if (!state.Spawns.AppliedOf(host).Any(a => a.PopulationId == wake.PopulationId && a.Group == wake.Group))
+                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["group"] = ["not one the account's last connect put there: take populationId and group from GET /admin/spawn"] });
+                state.WakeGroup(host, wake.PopulationId!.Value, wake.Group!.Value);
                 return TypedResults.Ok();
             })
              .WithName("WakeSpawn").WithSummary("Wake a dormant group in the running hunt")
