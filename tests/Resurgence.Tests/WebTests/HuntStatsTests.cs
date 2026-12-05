@@ -37,6 +37,16 @@ public sealed class HuntStatsTests : UiContext
         Assert.DoesNotContain("Collectables", Show(Hunt() with { CollectableTypes = null }).FindAll("h4").Select(h => h.TextContent));
     }
 
+    // the achievements' day is the day of the hunt's end in the viewer's zone, like the header's time
+    [Fact]
+    public void AnAchievementsDayIsTheDayInTheViewersZone()
+    {
+        var late = Hunt() with { Start = new(2026, 10, 22, 22, 0, 0, DateTimeKind.Utc), End = new(2026, 10, 22, 23, 30, 0, DateTimeKind.Utc), Achievements = [new Achievement("Walker", "Walk 10 km", new DateOnly(2026, 10, 22))] };
+        var cut = Render<HuntStats>(p => p.Add(h => h.Hunt, late).Add(h => h.Handle, "Hunter01").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
+        Assert.Equal("2026-10-23", cut.Find("table.achievements .date").TextContent);
+        Assert.Contains("2026-10-23 01:30 UTC+2", cut.Find(".when").TextContent);
+    }
+
     [Fact]
     public void AnAchievementIsARowWithItsIconTitleDescriptionDateAndValue()
     {

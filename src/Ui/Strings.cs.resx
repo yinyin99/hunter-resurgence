@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Lovci online: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Hry pro více hráčů: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Hry pro více hráčů: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Údržba serveru je naplánována: {0}. Dokonči do té doby lov.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Očekávaná délka: asi {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Údržba serveru za {0} min: lov bude přerušen. Přesto začít?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Přesto začít</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Počkat</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>ZÍSKAT EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOVINKY</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>SOUTĚŽE</value></data>
@@ -1993,7 +1998,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Délka druhé výsady</value></data>
   <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Délka třetí výsady</value></data>
   <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Délka čtvrté výsady, má-li ji</value></data>
-  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Délka páte výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Délka páté výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi růží a první výsadou</value></data>
@@ -2039,7 +2044,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_type" xml:space="preserve"><value>Typ:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Doba od zásahu:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Celistvost trofeje:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Místo výstřelu hráče:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Výstřelů:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Uloveno:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Lovec:</value></data>
@@ -2059,9 +2064,9 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Délka páté výsady</value></data>
   <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
   <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
-  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Obvod na  nejužším místě mezi první a druhou výsadou</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi první a druhou výsadou</value></data>
   <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Obvod na nejužším místě mezi druhou a třetí výsadou</value></data>
-  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi třetía čtvrtou výsadou</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi třetí a čtvrtou výsadou</value></data>
   <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi čtvrtou a pátou výsadou</value></data>
   <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Výsady v koruně</value></data>
   <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Souhrnná délka abnormálních výsad</value></data>
@@ -2070,7 +2075,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Největší rozpětí</value></data>
   <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Počet abnormálních výsad na obou parozích</value></data>
   <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Počet normálních výsad</value></data>
-  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Šírka lopaty</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Šířka lopaty</value></data>
   <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Délka lopaty včetně vrcholu</value></data>
   <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Obvod lodyhy na nejužším místě</value></data>
   <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Největší rozpětí (není započítáno do výsledku)</value></data>

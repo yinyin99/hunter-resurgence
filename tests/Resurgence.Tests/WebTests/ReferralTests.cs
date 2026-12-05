@@ -36,7 +36,7 @@ public sealed class ReferralTests : UiContext
     BunitJSModuleInterop Shell()
     {
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.Mode = JSRuntimeMode.Loose; // a call that is not set up (the deadline's local time) gets no answer
+        shell.Mode = JSRuntimeMode.Loose;
         shell.SetupVoid("copy", _ => true).SetVoidResult();
         return shell;
     }
@@ -114,14 +114,17 @@ public sealed class ReferralTests : UiContext
     // ---- entering a code
 
     [Fact]
-    public void TheFormSaysUntilWhenACodeCanBeEnteredInTheBrowsersOwnTime()
+    public void TheFormSaysUntilWhenACodeCanBeEnteredInTheViewersTimeZone()
     {
         Use();
-        var shell = Shell();
-        shell.Setup<string?>("localTime", _ => true).SetResult("Dec 1, 2026, 10:00 AM");
-        var cut = Render<ReferralBlock>();
+        Shell();
+        var until = new MockReferralService().GetAsync().Result!.EnterUntil!.Value;
+        var utc = DateTimeOffset.FromUnixTimeSeconds(until).UtcDateTime;
+        var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
+        var cut = Render<ReferralBlock>(p => p.AddCascadingValue("Zone", paris));
 
-        cut.WaitForAssertion(() => Assert.Equal(T("Referral.EnterUntil", "Dec 1, 2026, 10:00 AM"), cut.Find("form .note").TextContent));
+        Assert.Equal(T("Referral.EnterUntil", Fmt.Clock(utc, paris)), cut.Find("form .note").TextContent);
+        Assert.EndsWith("UTC+1", Fmt.Clock(new DateTime(2026, 12, 1, 9, 0, 0), paris));
     }
 
     [Fact]

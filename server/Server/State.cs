@@ -2584,6 +2584,24 @@ public sealed partial class State
     /// <summary>The heartbeat events a hunt's statistics are made of: hit, harvest, spot, track, miss, pickup, shed antler.</summary>
     static readonly long[] HuntEvents = [1, 3, 11, 12, 21, 24, 36];
 
+    // the notice of an announced downtime (<see cref="Maintenance"/>) each account was last sent: the time it was for and the nearest of 30, 10, 5 and 1 minute before it
+    // ponytail: in memory: a restart forgets it, and the restart is the downtime itself
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, (long At, int Level)> maintenanceSent = new();
+
+    /// <summary>The `update 3` toast of a planned downtime the account's heartbeat has not been told of yet: one at 30, 10, 5 and 1 minute before it, and one at once for a heartbeat that comes inside the 30 minutes
+    /// (the first of a player who connects late, or of everyone when it is announced late), in the account's launch language (<see cref="PageLanguageOf"/>). Null when none is announced, it is further off than 30 minutes or this notice was sent.</summary>
+    JsonObject? MaintenanceToast(Db con, long account)
+    {
+        var now = (long)Clock();
+        if (Maintenance.Planned(con, now) is not { } plan || Maintenance.NoticeLevel(plan.At, now) is not { } level) return null;
+        if (maintenanceSent.TryGetValue(account, out var sent) && sent.At == plan.At && sent.Level <= level) return null;
+        maintenanceSent[account] = (plan.At, level);
+        return new JsonObject
+        {
+            ["text"] = Maintenance.ToastText(PageLanguageOf(account), plan.At, now), ["colour"] = COLOUR, ["destination"] = iconUrl, ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+        };
+    }
+
     public byte[] HeartbeatReply(long account, byte[] body)
     {
         JsonArray events;
@@ -2627,6 +2645,7 @@ public sealed partial class State
         foreach (var shooter in shooters.Distinct())
             using (var theirs = Con(shooter))  // the shooter's hunterscore follows its harvest (the rows are committed with this heartbeat)
                 UpdateHunterscore(theirs, shooter, closing: theirs.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND " + ClosedUnstored + " LIMIT 1") is not null);
+        if (MaintenanceToast(con, account) is { } notice) updates.Add(notice);
         CommunityPay(con, updates);
         if (con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND " + ClosedUnstored + " LIMIT 1") is not null)
             UpdateHunterscore(con, account);

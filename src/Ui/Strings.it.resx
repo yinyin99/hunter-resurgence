@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} cacciatori online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} partita multiplayer</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} partite multiplayer</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Manutenzione del server prevista: {0}. Finisci la caccia prima.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Durata prevista: circa {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenzione del server tra {0} min: la caccia verrà interrotta. Iniziare comunque?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Inizia comunque</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Aspetta</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OTTIENI EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOTIZIE</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETIZIONI</value></data>
@@ -2039,7 +2044,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_type" xml:space="preserve"><value>Tipo:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Ora di ferimento:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integrità del trofeo:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Posizione di tiro del giocatore:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Spari:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Catturato in data:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Cacciatore:</value></data>
@@ -2089,12 +2094,12 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Larghezza massima</value></data>
   <data name="Sheet.score_totals" xml:space="preserve"><value>TOTALI</value></data>
   <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Lunghezza</value></data>
-  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Circ</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Circonferenza</value></data>
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Peso totale</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Zanna sinistra</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Zanna destra</value></data>
   <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B NON CALCOLANO IL PUNTEGGIO FINALE MA SONO NECESSARI</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Ampiezza massima (spesso è l'ampiezza da punta a punta)</value></data>
   <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Sottrarre la colonna 3</value></data>
   <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. lunghezza del corno</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Misurazione</value></data>

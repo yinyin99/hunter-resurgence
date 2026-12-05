@@ -11,6 +11,8 @@ public partial class App : System.Windows.Application
         // (LauncherLanguageSwitcher) shows after the reload: assigning CurrentCulture/CurrentUICulture here would pin this thread
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
             CultureInfo.GetCultureInfo(Pick(Prefs.Load(Prefs.DefaultPath).Language, CultureInfo.CurrentUICulture.Name));
+        // the window ends the launcher itself (MainWindow.Closed), after its page and the forwarder have been cleaned up while the message loop still runs
+        ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
     }
 
     protected override void OnStartup(System.Windows.StartupEventArgs e)
@@ -20,9 +22,11 @@ public partial class App : System.Windows.Application
         if (Kit.HostsArgument(e.Args) is { } on) { Shutdown(Kit.EditHosts(on)); return; }
         started = true;
         LauncherLog.Default.WatchUi(Dispatcher);
-        LauncherLog.Default.Write(LogLevel.Information, $"Launcher {LauncherEnv.AppVersion} started");
         // no WebView2 Runtime: a plain message instead of a window that stays black
-        if (WebViewStart.RuntimeMissing(() => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString()))
+        string? webView2 = null;
+        var missing = WebViewStart.RuntimeMissing(() => webView2 = Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString());
+        LauncherLog.Default.Write(LogLevel.Information, $"Launcher {LauncherEnv.AppVersion} started, WebView2 {(missing ? "Runtime missing" : webView2)}");
+        if (missing)
         {
             WebViewStart.Report(WebViewStart.Problem.RuntimeMissing, false, null, null);
             Shutdown(1);

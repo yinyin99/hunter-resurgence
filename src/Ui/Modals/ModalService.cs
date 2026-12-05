@@ -78,6 +78,15 @@ public sealed class ModalService(RunningGame? game = null)
         return await done.Task;
     }
 
+    /// <summary>Before a hunt starts (docs/server.md#planned-downtime): in the last <see cref="PlannedMaintenance.Soon"/> before an announced downtime the player is asked to start anyway or wait. False when the start must not go on; true at once
+    /// when no downtime is that near or the server does not answer.</summary>
+    public async Task<bool> MaintenanceFirst(IMaintenanceService service, Microsoft.Extensions.Localization.IStringLocalizer l)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (await service.GetAsync() is not { } plan || !plan.IsSoon(now)) return true;
+        return await Confirm(l["Maintenance.Soon", Math.Max(1, (int)Math.Ceiling((plan.At - now).TotalMinutes))].Value, yes: l["Maintenance.StartAnyway"].Value, no: l["Maintenance.Wait"].Value);
+    }
+
     /// <summary>At the launcher's start: the setup this PC still needs (the player kit, docs/launcher.md#the-player-kit), else what stops the forwarder. The dialog answers by itself; the start does not wait for it.</summary>
     public async Task OfferKitAsync(IKitService kit, ISteamOptionService steam)
     {

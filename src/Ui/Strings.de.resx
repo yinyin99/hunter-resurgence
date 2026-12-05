@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} Jäger online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} Multiplayer-Spiel</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} Multiplayer-Spiele</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Serverwartung geplant: {0}. Beende deine Jagd bis dahin.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Erwartete Dauer: etwa {0} Min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Serverwartung in {0} Min.: Deine Jagd wird unterbrochen. Trotzdem starten?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Warten</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>EM$ KAUFEN</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NACHRICHTEN</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>WETTBEWERBE</value></data>
