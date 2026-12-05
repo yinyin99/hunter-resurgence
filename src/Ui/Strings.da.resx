@@ -2169,4 +2169,75 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Omkreds mindste sted mellem bagtak og første øverste tak</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Omkreds mindste sted mellem de to længste takker på den øverste skovl</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Sprednings værdi</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Missionsgenstande</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Tilladt ammunition</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Genstand</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Brug</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Indtjening</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Vælg nødvendige</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Nulstil genstande</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Samlet pris:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Låser op:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>missioner</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>missionspakker</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Missionspakke</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>gm$-belønninger pr. mission</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Serverens rækkefølge</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Å</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Tjent indtil nu: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Fremhæv pakker og missioner efter jagtområde:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Ingen</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Hvis en fremhævet missionspakke ingen omkransede missioner har, kan alle dens missioner klares i det valgte jagtområde.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Missionsnøgle</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Klar</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Klar, blokeret</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Delvist opfyldte behov</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Gennemført</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Nuværende mission</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Dagsorden</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>I alt: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Ingen af de missioner, du er i gang med, er i dette jagtområde.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Skjul denne pakke</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Skjulte pakker: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Vis alle pakker</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>I alt: {0} gm$</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Ejet</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>eller</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Ikke til salg</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Ubegrænset</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Ingen mission kræver en genstand.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Missionsgenstandene kunne ikke indlæses.</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Kræver:</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Vejledning</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Denne side viser de genstande fra butikken, som de almindelige missioner kræver, og hvad hvert køb indbringer, ud fra denne servers egne missioner og priser. De genstande, du ejer, er allerede regnet med; klik på en genstand for at regne den som købt og se, hvad den låser op.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Hold musen over en genstand for at få de missioner, der bruger den, til at blinke. "Brug" er deres antal. "Indtjening" er gm$ for de missioner, genstanden alene gør klar nu, også senere missioner i en pakke, den blokerede; den blinker, når den er højere end prisen.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Genstande med stjerne (*) er ikke nødvendige: de kan bruges til nogle missioner, men alle missioner kan klares uden dem.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Hver boks er en mission med sin gm$-belønning i pakkens rækkefølge. Hold musen over den, eller klik på den, for at se målene og de genstande, den kræver. En gennemført mission er dæmpet; den, du er i gang med, er understreget i hver pakke.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Hold musen over en pakkes navn for at se dens samlede gm$ og for at skjule den; skjulte pakker tæller ikke med. Klik på et navn for at vælge alle de genstande, pakken helt sikkert kræver; behov, der siger "enten denne genstand eller den", overlades til dig.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>En mission, der kun kræver en våbenklasse (fx et hvilket som helst haglgevær), nævner ingen genstand og vises som klar.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Normale dyr</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Mens eventet kører, bedømmes de dyr, det besætter, og dets væsener efter denne liste og ikke efter den normale.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Ryd ammunitionsvalg</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Tilladt ammunition:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Jagtområder:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Tilladt på:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Den ammunition, serveren tillader på hvert dyr, og de jagtområder, hvert dyr lever i. Et nedlagt dyr skudt med anden ammunition tæller ikke.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Hold musen over et jagtområde for at omkranse dets dyr. Klik for at dæmpe de andre dyr.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Hold musen over et dyr for at se dets jagtområder og tilladte ammunition; dyr med den samme tilladte ammunition omkranses. Klik for at fremhæve dets jagtområder og ammunition.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Hold musen over en ammunition for at se de dyr, den er tilladt på; ammunition med de samme tilladte dyr omkranses. Klik for at fremhæve dem.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Ikke aktiveret</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Låst</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Gennemfør først: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Aktiv (bjælke: gennemførte mål)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Ikke aktiveret</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{0} af {1} mål nået</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Næste mål: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>hvor som helst</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Du har ingen aktiv mission.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>Dine genstande og din missionsfremgang opdateres, mens siden er åben.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>Bedste næste køb: {0} (indbringer {1} gm$, koster {2} gm$)</value></data>
 </root>

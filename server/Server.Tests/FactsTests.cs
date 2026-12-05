@@ -4,6 +4,10 @@ namespace Resurgence.Server.Tests;
 
 public class FactsTests
 {
+    [Fact]
+    public void TheReservesAreListedInIdOrderWithTheirSpecies() =>
+        Assert.Equal(["2 B 3,1", "5 A "], Facts.Parse("""{"format": 1, "reserves": [{"id": 5, "name": "A", "species": []}, {"id": 2, "name": "B", "species": [3, 1]}]}""").ReserveSpecies.Select(r => $"{r.Id} {r.Name} {string.Join(",", r.Species)}"));
+
     [Theory]
     [InlineData("[]")]
     [InlineData("{}")]

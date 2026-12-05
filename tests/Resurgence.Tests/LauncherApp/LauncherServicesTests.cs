@@ -44,6 +44,7 @@ public class LauncherServicesTests
         Assert.IsType<Resurgence.Services.ServerReferralService>(live.GetRequiredService<Resurgence.Services.IReferralService>());
         Assert.IsType<Resurgence.Services.ServerWalletService>(live.GetRequiredService<Resurgence.Services.IWalletService>());
         Assert.IsType<Resurgence.Services.ServerMissionsService>(live.GetRequiredService<Resurgence.Services.IMissionsService>());
+        Assert.IsType<Resurgence.Services.ServerMissionItemsService>(live.GetRequiredService<Resurgence.Services.IMissionItemsService>());
         Assert.IsType<Resurgence.Services.ServerLeaderboardsService>(live.GetRequiredService<Resurgence.Services.ILeaderboardsService>());
         Assert.IsType<Resurgence.Services.ServerRestoreService>(live.GetRequiredService<Resurgence.Services.IRestoreService>());
         Assert.IsType<Resurgence.Services.ServerSeasonalEventsService>(live.GetRequiredService<Resurgence.Services.ISeasonalEventsService>());

@@ -2169,4 +2169,75 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. A hátsó ág és az első felső ág közötti legkisebb kerület</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. A felső lapát két leghosszabb ága közötti legkisebb kerület</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Terjedelem Értéke</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Küldetéstárgyak</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Megengedett lőszer</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Tárgy</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Használat</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Ár</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Hozam</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Szükségesek kijelölése</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Tárgyak alaphelyzetbe</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Teljes ár:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Feloldja:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>küldetés</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>küldetéscsomag</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Küldetéscsomag</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>gm$-jutalom küldetésenként</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Szerver szerinti sorrend</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Eddig megszerzett: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Csomagok és küldetések kiemelése vadászterület szerint:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Egyik sem</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Ha egy kiemelt küldetéscsomagnak nincs bekeretezett küldetése, az összes küldetése teljesíthető a kiválasztott vadászterületen.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Küldetéskulcs</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Kész</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Kész, blokkolt</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Részben teljesült igények</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Teljesítve</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Aktuális küldetés</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Terv</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Összesen: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Egyik folyamatban lévő küldetésed sincs ezen a vadászterületen.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Csomag elrejtése</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Elrejtett csomagok: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Minden csomag mutatása</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Összesen: {0} gm$</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Birtokolt</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>vagy</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Nem kapható</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Korlátlan</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Egyetlen küldetés sem kér tárgyat.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>A küldetéstárgyakat nem sikerült betölteni.</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Szükséges:</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Útmutató</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Ez az oldal a hagyományos küldetésekhez szükséges bolti tárgyakat és az egyes vásárlások hozamát mutatja, a szerver saját küldetései és árai alapján. A birtokolt tárgyakat már beleszámítja; kattints egy tárgyra, hogy megvettnek számítsa, és lásd, mit old fel.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Vidd az egérmutatót egy tárgyra, hogy villogjanak a használó küldetések. A „Használat” a számuk. A „Hozam” azoknak a küldetéseknek a gm$-ja, amelyeket a tárgy most egymaga készre tesz, a csomag későbbi, általa blokkolt küldetéseivel együtt; villog, ha meghaladja az árat.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>A csillaggal (*) jelölt tárgyak nem nélkülözhetetlenek: néhány küldetéshez használhatók, de minden küldetés teljesíthető nélkülük.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Minden mező egy küldetés a gm$-jutalmával, a csomagja sorrendjében. Vidd rá az egeret vagy kattints rá, hogy lásd a feladatait és a szükséges tárgyakat. A teljesített küldetés halvány; a folyamatban lévő csomagonként alá van húzva.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Vidd az egeret egy csomag nevére, hogy lásd az összes gm$-ját és elrejtsd; az elrejtett csomagok nem számítanak. Kattints egy névre, hogy kijelöld az összes tárgyat, amelyet a csomag biztosan igényel; a „vagy ez, vagy az a tárgy” igényeket rád hagyja.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Az a küldetés, amely csak fegyverosztályt kér (például bármilyen sörétes puskát), nem nevez meg tárgyat, és késznek látszik.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Normál állatok</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Ebben az eseményben: {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Az esemény ideje alatt a megszállt állatokat és a lényeit ez a lista szerint bírálja el, nem a normál szerint.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Lőszerválasztás törlése</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Megengedett lőszer:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Vadászterületek:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Megengedett ezeken:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nincs</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>A lőszer, amelyet a szerver az egyes állatokra megenged, és a vadászterületek, ahol az állatok élnek. A más lőszerrel ejtett zsákmány nem számít.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Vidd az egeret egy vadászterületre, hogy bekeretezd az állatait. Kattints, hogy a többi állat halvány legyen.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Vidd az egeret egy állatra, hogy lásd a vadászterületeit és a megengedett lőszerét; az azonos megengedett lőszerű állatok be vannak keretezve. Kattints, hogy kiemeld a vadászterületeit és lőszerét.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Vidd az egeret egy lőszerre, hogy lásd, mely állatokon megengedett; az ugyanazokon az állatokon megengedett lőszerek be vannak keretezve. Kattints a kiemelésükhöz.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Aktív</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Nincs aktiválva</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Zárolt</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Előbb fejezd be: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Aktív (sáv: teljesített feladatok)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Nincs aktiválva</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{0} / {1} feladat teljesítve</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Következő feladat: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>bárhol</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Nincs aktív küldetésed.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>A tárgyaid és a küldetések állása frissül, amíg az oldal nyitva van.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>Legjobb következő vásárlás: {0} (hozam {1} gm$, ára {2} gm$)</value></data>
 </root>
