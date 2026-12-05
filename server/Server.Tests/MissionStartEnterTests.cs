@@ -65,7 +65,7 @@ public class MissionStartEnterTests : MissionTestBase
     [InlineData("Start at Test Lodge.", Lodge, "leave", false)]  // a place left is no arrival
     [InlineData("Start at Test Lodge.", "TEST_RESERVE_ZUERNHUETTE", "enter", false)]  // another lodge
     [InlineData("Start at Zurnhutte in Test Reserve", "TEST_RESERVE_ZUERNHUETTE", "enter", true)]  // the title drops the umlaut, as for a hunt's start
-    [InlineData("Start at Zélan's Cairn Lodge.", "TEST_RESERVE_CAIRN_2", "enter", false)]  // a point of interest the title names (a name that ends like a lodge's: `Laurent's Rest` and `Trapper's Rest Lodge`) is no start
+    [InlineData("Start at Zélan's Cairn Lodge.", "TEST_RESERVE_CAIRN_2", "enter", false)]  // a point of interest the title names is no start: only a lodge is
     [InlineData("Start at Test Camp.", "TEST_RESERVE_CAMPSITE_1", "enter", false)]  // a campsite, no lodge
     public void TestOnlyTheLodgeTheTitleNamesIsAStartWhenEntered(string title, string place, string direction, bool met)
     {

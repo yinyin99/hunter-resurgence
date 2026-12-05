@@ -205,7 +205,7 @@ public sealed partial class State
     bool StartsAt(Rule r, Location p) => PlaceIn(r.Text, p.Name) || PlaceIn(r.Text, p.Words);
 
     /// <summary>Does entering a place (event 101) meet a start objective: the place is the catalogue lodge the title names, by the strict name a hunt's start matches by (<see cref="StartsAt(Rule, long?)"/>)? Only a lodge:
-    /// a point of interest or a tower whose name ends the way the title's does is no start (`Laurent's Rest` for `Trapper's Rest Lodge`).</summary>
+    /// a point of interest or a tower whose name's tail the title holds (<see cref="PlaceIn"/> matches the last words of a place's name) is no start.</summary>
     bool StartedBy(Rule r, Arrival a) => catalogueLocations.Values.Any(p => p.Lodge && p.Words == a.Place && StartsAt(r, p));
 
     /// <summary>An arrive objective no place the server knows can meet: no operator's place, no coordinates, and no catalogue place whose English name or define (<see cref="PlaceLike"/>) the title
