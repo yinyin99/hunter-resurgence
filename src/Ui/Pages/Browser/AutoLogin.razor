@@ -21,6 +21,9 @@
     bool done;
     Action? changed;
 
+    /// <summary>The wait before the login is made (the mock's stand-in for the old page's work).</summary>
+    [Parameter] public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(3);
+
     /// <summary>The id of the launcher login this page finishes (?id=); without one the old page makes its own.</summary>
     [SupplyParameterFromQuery(Name = "id")] public string? LoginId { get; set; }
 
@@ -40,7 +43,7 @@
     {
         // dev hook ?mock=browser:hold keeps the progress state (for the comparison)
         if (Mode.Mock == "browser:hold") return;
-        await Task.Delay(3000);
+        await Task.Delay(Pause);
         // a login that fails leaves the sign-in dialog, as the old page without a session
         if (!(await Signup.AutoLoginAsync(LoginId ?? Guid.NewGuid().ToString())).Ok) { Modal.Show<LoginDialog>(backdrop: "none"); return; }
         done = true;
