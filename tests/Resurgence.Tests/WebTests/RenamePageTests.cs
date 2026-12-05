@@ -61,6 +61,16 @@ public sealed class RenamePageTests : UiContext
         Assert.True(cut.Find("#rename").HasAttribute("disabled"));  // nothing typed yet
     }
 
+    // the date the next change is possible is on the player's clock, naming its offset (#936, Fmt.ClockLong)
+    [Fact]
+    public void TheDateOfTheNextChangeIsInThePlayersTimeZone()
+    {
+        Serve("""{"handle":"Fox","cooldownDays":30,"nextAt":1900000000,"blocked":null,"formerly":null}""");  // 2030-03-17 17:46 UTC
+        Services.GetRequiredService<HostMode>().Live = true;
+        var cut = Render<Settings>(p => p.Add(s => s.Tab, "name").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
+        cut.WaitForAssertion(() => Assert.Equal("You can change your name again on Mar 17th 2030, 18:46 UTC+1.", cut.Find("#name-wait").TextContent));
+    }
+
     [Theory]
     [InlineData("hunt", "A hunt is open and the game holds your name. Close the game first, then try again.")]
     [InlineData("banned", "This account cannot change its name.")]

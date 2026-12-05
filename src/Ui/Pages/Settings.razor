@@ -39,7 +39,7 @@
                         @if (change.Formerly is { } was) { <p class="hint" id="name-formerly">@L["Set.NameFormerly", was]</p> }
                         @if (done is not null) { <p class="done" id="name-done" role="status">@done</p> }
                         @if (change.Blocked is { } why) { <p class="error" id="name-blocked" role="alert">@L[Text(why)]</p> }
-                        else if (change.NextAt is { } next && next > DateTimeOffset.UtcNow) { <p class="hint" id="name-wait">@L["Set.NameCooldown", Fmt.UtcLong(next.UtcDateTime)]</p> }
+                        else if (change.NextAt is { } next && next > DateTimeOffset.UtcNow) { <p class="hint" id="name-wait">@L["Set.NameCooldown", Fmt.ClockLong(next.UtcDateTime, Zone)]</p> }
                         <h5><label for="new-name">@L["Set.NameNew"]</label></h5>
                         <input id="new-name" class="field" maxlength="30" autocomplete="off" value="@typed" @oninput="Typed" aria-describedby="new-name-note" aria-invalid="@(verdict is { Ok: false } ? "true" : null)" disabled="@(change.Blocked is not null || busy)" />
                         @if (verdict is { Ok: false } bad) { <p id="new-name-note" class="error" role="alert">@Problem(bad)</p> }
@@ -168,7 +168,7 @@
     async Task Rename()
     {
         var name = typed.Trim();
-        if (!await Modal.Confirm(L["Set.NameConfirm", name, Fmt.UtcLong(DateTimeOffset.UtcNow.AddDays(change!.CooldownDays).UtcDateTime)])) return;
+        if (!await Modal.Confirm(L["Set.NameConfirm", name, Fmt.ClockLong(DateTimeOffset.UtcNow.AddDays(change!.CooldownDays).UtcDateTime, Zone)])) return;
         busy = true;
         var answer = await Service.RenameAsync(name, check: false);
         busy = false;
@@ -176,7 +176,7 @@
         (typed, verdict) = ("", null);
         change = await Service.NameChangeAsync();
         handle = change?.Handle ?? name;
-        done = L["Set.NameDone", handle, Fmt.UtcLong((answer.NextAt ?? DateTimeOffset.UtcNow).UtcDateTime)];
+        done = L["Set.NameDone", handle, Fmt.ClockLong((answer.NextAt ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)];
     }
 
     // the text key of a refusal that holds before any name is typed (hunt, banned, claim) or of the check of one
@@ -186,7 +186,7 @@
         "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", _ => "Set.NameError",
     };
 
-    string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.UtcLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime)] : L[Text(o.Status)];
+    string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.ClockLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)] : L[Text(o.Status)];
 
     async Task Unban(GameBan b)
     {
