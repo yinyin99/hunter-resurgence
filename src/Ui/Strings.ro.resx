@@ -2034,15 +2034,15 @@ Numele:</value></data>
   <data name="Sheet.score_type" xml:space="preserve"><value>Tip:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Durata rănirii:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integritatea trofeului:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Locul tragerii jucătorului:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Focuri:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Timpul colectării:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Vânător:</value></data>
   <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valoarea trofeului:</value></data>
   <data name="Sheet.trophy_shot" xml:space="preserve"><value>Fotografia trofeului</value></data>
   <data name="Sheet.trophy_score" xml:space="preserve"><value>Scorul trofeului:</value></data>
-  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vânător la focul {0}</value></data>
-  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal la focul {0}</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vânător la împușcătura {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal la împușcătura {0}</value></data>
   <data name="Sheet.tine" xml:space="preserve"><value>Lungimea punctelor tipice T-{0}</value></data>
   <data name="Sheet.burr" xml:space="preserve"><value>Circumferința rozetei</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circumferința ramurii principale</value></data>
@@ -2088,8 +2088,8 @@ Numele:</value></data>
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Greutatea totală</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Colţ stânga</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Colţ dreapta</value></data>
-  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B DO NOT CALCULATE IN THE FINAL SCORE BUT ARE REQUIRED</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B NU SE CALCULEAZĂ ÎN SCORUL FINAL, DAR SUNT NECESARE</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Cea mai mare deschidere (adesea distanța dintre vârfuri)</value></data>
   <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Coloana 3 se scade</value></data>
   <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. lungimea cornului</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Măsurare</value></data>

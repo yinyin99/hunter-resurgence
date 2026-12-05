@@ -2005,7 +2005,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Mange</value></data>
   <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Charge</value></data>
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Trottant</value></data>
-  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Flying unspooked</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Vol non effarouché</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Caché</value></data>
   <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Rentre dans le terrier</value></data>
   <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Sort du terrier</value></data>
@@ -2034,13 +2034,13 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Sheet.score_type" xml:space="preserve"><value>Type :</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Durée du saignement :</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Intégrité du trophée :</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Lieu du tir du joueur :</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Tirs :</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Date de l'abattage :</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Chasseur :</value></data>
   <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valeur du prélèvement :</value></data>
   <data name="Sheet.trophy_shot" xml:space="preserve"><value>Photo du trophée</value></data>
-  <data name="Sheet.trophy_score" xml:space="preserve"><value>Score du trophée :</value></data>
+  <data name="Sheet.trophy_score" xml:space="preserve"><value>Pointage du trophée :</value></data>
   <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Chasseur au tir {0}</value></data>
   <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal au tir {0}</value></data>
   <data name="Sheet.tine" xml:space="preserve"><value>Longueur des pointes typiques T-{0}</value></data>
@@ -2089,21 +2089,21 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Défense gauche</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Défense droite</value></data>
   <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B NE SE CALCULENT PAS AU POINTAGE FINAL, MAIS SONT REQUIS</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Plus grande envergure (souvent la distance entre les extrémités)</value></data>
   <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>SOUSTRAIRE Colonne 3</value></data>
   <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Longueur des cornes</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Mesures</value></data>
   <data name="Sheet.score_average" xml:space="preserve"><value>Moyenne</value></data>
   <data name="Sheet.score_factor" xml:space="preserve"><value>Facteur</value></data>
-  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Beauty points</value></data>
+  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Points de beauté</value></data>
   <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Longueur de la corne, gauche</value></data>
   <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Longueur de la corne, droite</value></data>
   <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Circonférence de la corne, gauche</value></data>
   <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Circonférence de la corne, droite</value></data>
-  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 Points</value></data>
+  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 points</value></data>
   <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Couleur</value></data>
-  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Age rings and ridges</value></data>
-  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Horn curve</value></data>
+  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Anneaux d'âge et stries</value></data>
+  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Courbure de la corne</value></data>
   <data name="Sheet.score_column_times" xml:space="preserve"><value>Colonne {0} x {1}</value></data>
   <data name="Sheet.score_ibex_greatest_spread" xml:space="preserve"><value>La plus grande envergure</value></data>
   <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Distance entre les extrémités des cornes (ne s’additionne pas au pointage final)</value></data>
