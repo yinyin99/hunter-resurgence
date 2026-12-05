@@ -130,10 +130,12 @@ public sealed class MockStoreService(MockWalletState state, string? mock = null)
 
     public void RefreshOwned() { }
 
-    // the request takes a moment, so the pending state of the buy dialog can be seen
+    // the request takes a moment, so the pending state of the buy dialog can be seen; a test shortens it
+    public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(400);
+
     public async Task<Result> BuyAsync(int id, bool bundle, bool gms, int count = 1)
     {
-        await Task.Delay(400);
+        await Task.Delay(Delay);
         if (mock == "store:fail" || count < 1) return Result.Fail("Store.Oops");
         if (bundle)
         {

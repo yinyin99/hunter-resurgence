@@ -13,6 +13,9 @@ public sealed class MockBankService(MockWalletState state, string? mock = null) 
          new("Special Bundle B", 3, 24.99m, 3, 9, ["Rifle C", "Handgun B", "Crossbow A"], ["Heated Tent C", "Binoculars C", "Lure C", "Jacket C", "Blind C", "Bait Refill", "Scope B", "Camp Flag", "Tree Stand"])],
         [new("", 3, 11.99m, 0, 0), new("", 6, 19.99m, 0, 0), new("", 12, 34.99m, 0, 0)]);
 
+    /// <summary>How long a payment takes; a test shortens it.</summary>
+    public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(300);
+
     public Task<BankCatalog> CatalogAsync() => Task.FromResult(Catalog);
 
     BankCode? Find(string code) => code.Trim().ToUpperInvariant() switch
@@ -36,7 +39,7 @@ public sealed class MockBankService(MockWalletState state, string? mock = null) 
     // the platform call takes a moment, so a second click while it runs can be tried
     public async Task<Result> BuyAsync(string kind, int index, bool gift = false, string? code = null)
     {
-        await Task.Delay(300);
+        await Task.Delay(Delay);
         if (mock == "bank:steam206") return Result.Fail("Bank.SteamInternal");
         if (mock == "bank:steamerror") return Result.Fail("Bank.SteamError");
         var percent = code is null ? 0 : Find(code) is { Gift: false } d ? d.Percent : 0;

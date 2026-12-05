@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Niciun backup încărcat încă</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Încărcați alt backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Nu puteți încărca alt backup acum: limita de zip-uri păstrate pentru operator a fost atinsă sau încărcările sunt oprite. Încercați din nou după ce un operator le-a verificat.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Adăugați fotografiile dvs. de trofeu</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Jocul a salvat fiecare fotografie de trofeu ca imagine pe acest PC. Trimiteți-le: un operator verifică fiecare imagine înainte să apară la doborârea dvs.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Imaginile fotografiilor de trofeu</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Căutați-le pe acest PC</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Se trimit {0} din {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} din {1} imagini trimise spre verificare.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Această doborâre are deja o imagine</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Trimisă spre verificare: apare după ce un operator o aprobă</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Trimisă deja</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Nu este o fotografie de trofeu din joc</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Prea multe fișiere azi: încercați mâine</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Prea multe fișiere așteaptă deja la operator</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Serverul nu a răspuns</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Serverul nu are loc acum: încercați mai târziu</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nimic de făcut acum. Un operator verifică fiecare zip manual, deci poate dura.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nimic de făcut: profilul dvs. este pe acest cont. Un backup poate fi restaurat o singură dată.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Încărcați zip-ul creat de instrumentul dvs. de backup, așa cum este. Dacă nu aveți unul, faceți mai întâi un backup nou.</value></data>

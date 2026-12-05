@@ -60,6 +60,45 @@ public class ServerRestoreServiceTests
     }
 
     [Fact]
+    public async Task ATrophyShotIsSentAsOneRequestWithItsNameTheCookieAndTheHeaderAPageOfOursSends()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"status":"review","message":"Sent for review."}"""));
+        var name = "2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg";
+        var result = await Make(fake).UploadShotAsync(name, new MemoryStream("jpegbytes"u8.ToArray()), 9);
+        Assert.Equal(new RestoreResult("review", "Sent for review."), result);
+        var (request, body) = Assert.Single(fake.Seen);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("/account/shots", request.RequestUri!.AbsolutePath);
+        Assert.Equal(name, Uri.UnescapeDataString(request.RequestUri.Query["?name=".Length..]));
+        Assert.Equal("hr_session=abc", Assert.Single(request.Headers.GetValues("Cookie")));
+        Assert.Equal("XMLHttpRequest", Assert.Single(request.Headers.GetValues("X-Requested-With")));
+        Assert.Equal("image/jpeg", request.Content!.Headers.ContentType!.MediaType);
+        Assert.Equal(9, request.Content.Headers.ContentLength);
+        Assert.Equal("jpegbytes", body);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid","message":"The file name is not a trophy shot's."}""", "invalid")]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status":"limit","message":"At most 300 files a day."}""", "limit")]
+    [InlineData(HttpStatusCode.RequestEntityTooLarge, "", "too_large")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, """{"status":"paused","message":"The server takes no trophy shots for now."}""", "paused")]
+    [InlineData(HttpStatusCode.BadGateway, "", "unavailable")]
+    public async Task ATrophyShotsAnswerIsItsStatus(HttpStatusCode code, string body, string status)
+    {
+        var result = await Make(new Fake(_ => body == "" ? new(code) : Json(code, body))).UploadShotAsync("x.jpg", new MemoryStream([1]), 1);
+        Assert.Equal(status, result.Status);
+    }
+
+    [Fact]
+    public async Task ATrophyShotNeedsASessionAndAServerThatAnswers()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"status":"review"}"""));
+        Assert.Equal("signed_out", (await Make(fake, new ServerCookie()).UploadShotAsync("x.jpg", new MemoryStream([1]), 1)).Status);
+        Assert.Empty(fake.Seen);
+        Assert.Equal("unavailable", (await Make(new Down()).UploadShotAsync("x.jpg", new MemoryStream([1]), 1)).Status);
+    }
+
+    [Fact]
     public async Task AZipOverOnePartIsSentInPartsInOrder()
     {
         var zip = new byte[ServerAccountApi.PartBytes + 3];

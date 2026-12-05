@@ -15,6 +15,9 @@ public sealed class MockFriendsService(string? mock = null) : IFriendsService
     readonly DateTime started = DateTime.UtcNow;
     bool arrived;
 
+    /// <summary>How long after the start the "friends:incoming" request arrives; a test shortens it.</summary>
+    public TimeSpan Arrival { get; set; } = TimeSpan.FromSeconds(5);
+
     public Task<IReadOnlyList<Friend>> FriendsAsync() => Task.FromResult<IReadOnlyList<Friend>>(friends.Select(h => new Friend(h, h == "Ranger_Test")).ToList());
 
     // everyone the mock knows, whether a friend or not, and oneself, whom a search never lists
@@ -25,7 +28,7 @@ public sealed class MockFriendsService(string? mock = null) : IFriendsService
 
     public Task<IReadOnlyList<Friend>> RequestsAsync()
     {
-        if (mock == "friends:incoming" && !arrived && DateTime.UtcNow - started > TimeSpan.FromSeconds(5)) { arrived = true; requests.Add("Pine_Walker"); }
+        if (mock == "friends:incoming" && !arrived && DateTime.UtcNow - started >= Arrival) { arrived = true; requests.Add("Pine_Walker"); }
         return Task.FromResult<IReadOnlyList<Friend>>(requests.Select(h => new Friend(h, false)).ToList());
     }
 

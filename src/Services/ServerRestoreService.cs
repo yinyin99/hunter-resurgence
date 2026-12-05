@@ -64,11 +64,11 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
         }
     }
 
-    async Task<(RestoreResult Result, string? Id)> PostAsync(string path, HttpContent? content)
+    async Task<(RestoreResult Result, string? Id)> PostAsync(string path, HttpContent? content, string type = "application/zip")
     {
         using var request = Request(HttpMethod.Post, path);
         request.Content = content;
-        if (content is not null) content.Headers.ContentType = new("application/zip");
+        if (content is not null) content.Headers.ContentType = new(type);
         using var response = await http.SendAsync(request);
         ResultJson? json = null;
         try { json = await response.Content.ReadFromJsonAsync<ResultJson>(new JsonSerializerOptions(JsonSerializerDefaults.Web)); }
@@ -103,6 +103,20 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
         {
             size = length;
             return true;
+        }
+    }
+
+    public async Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length)
+    {
+        if (cookie.Value is null) return new("signed_out", "Sign in first.");
+        try
+        {
+            return (await PostAsync($"{ServerAccountApi.Shots}?name={Uri.EscapeDataString(name)}", new Part(picture, length, _ => { }), "image/jpeg")).Result;
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
+        {
+            log.LogWarning("The server did not take the trophy shot ({Reason})", e.Message);
+            return new("unavailable", "The server did not answer.");
         }
     }
 

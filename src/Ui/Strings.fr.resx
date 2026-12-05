@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Aucune sauvegarde envoyée pour l’instant</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Envoyer une autre sauvegarde</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Vous ne pouvez pas envoyer une autre sauvegarde maintenant : la limite de zips conservés pour l’opérateur est atteinte, ou les envois sont suspendus. Réessayez quand un opérateur les aura examinés.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Ajoutez vos photos de trophée</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Le jeu a enregistré chaque photo de trophée comme une image sur ce PC. Envoyez-les : un opérateur vérifie chacune avant qu’elle apparaisse sur votre prise.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Images des photos de trophée</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Les chercher sur ce PC</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Envoi de {0} sur {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} images sur {1} envoyées pour vérification.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Cette prise a déjà une image</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Envoyée pour vérification : elle apparaît dès qu’un opérateur l’approuve</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Déjà envoyée</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Pas une photo de trophée du jeu</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Trop de fichiers aujourd’hui : réessayez demain</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Trop de fichiers attendent déjà l’opérateur</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Le serveur n’a pas répondu</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Le serveur n’a plus de place : réessayez plus tard</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Rien à faire pour l’instant. Un opérateur vérifie chaque zip à la main, cela peut donc prendre un moment.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Plus rien à faire : votre profil est sur ce compte. Une sauvegarde ne peut être restaurée qu’une fois.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Envoyez tel quel le zip créé par votre outil de sauvegarde. Si vous n’en avez pas, faites d’abord une nouvelle sauvegarde.</value></data>
