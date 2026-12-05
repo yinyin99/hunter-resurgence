@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Még nem töltöttél fel mentést</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Másik mentés feltöltése</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Most nem tölthetsz fel másik mentést: elérted az üzemeltetőnek megőrzött zipek korlátját, vagy a feltöltések szünetelnek. Próbáld újra, miután egy üzemeltető átnézte őket.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Add hozzá a trófeafotóidat</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>A játék minden trófeafotót képként mentett erre a gépre. Add hozzá őket, hogy a képek visszakerüljenek az elejtett vadjaidhoz.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Trófeafotók képei</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Keresés ezen a gépen</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Küldés: {0} / {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} / {1} kép hozzáadva az elejtett vadjaidhoz.</value></data>
+  <data name="Shots.attached" xml:space="preserve"><value>Hozzáadva az elejtett vadadhoz</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Ennek a vadnak már van képe</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Egyik elejtett vadadhoz sem illik: megőrizve az üzemeltetőnek, nem látható</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Már elküldve</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Nem a játék trófeafotója</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Ma túl sok fájl: próbáld újra holnap</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Az üzemeltetőnél már túl sok fájl vár</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>A szerver nem válaszolt</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Most nincs teendőd. Egy üzemeltető kézzel ellenőrzi a zipeket, ezért ez eltarthat egy ideig.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nincs több teendőd: a profilod ezen a fiókon van. Egy mentés csak egyszer állítható vissza.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Töltsd fel a mentőeszközöd által készített zipet úgy, ahogy van. Ha nincs, előbb készíts új mentést.</value></data>

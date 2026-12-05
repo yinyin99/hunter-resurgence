@@ -10,7 +10,7 @@ public sealed partial class State
     public Action<long>? ReadAlert { get; set; }
 
     // ponytail: in memory, so a restart forgets the counts; one queue of times per account and cap, pruned as it is read
-    enum Cap { Read, Picture, Search, Rename }
+    enum Cap { Read, Picture, Search, Rename, Shot }
     readonly Dictionary<(long Account, Cap Cap), Queue<double>> readTimes = [];
     readonly Dictionary<long, double> readAlerted = [];
 

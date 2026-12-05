@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Резервных копий ещё не загружено</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Загрузить другую резервную копию</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Сейчас нельзя загрузить другую резервную копию: достигнут лимит zip-файлов, хранимых для оператора, или загрузки приостановлены. Попробуйте снова, когда оператор их проверит.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Добавьте свои снимки трофеев</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Игра сохранила каждый снимок трофея как изображение на этом ПК. Добавьте их, чтобы вернуть картинки к вашим трофеям.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Изображения снимков трофеев</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Найти на этом ПК</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Отправка {0} из {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>Добавлено изображений: {0} из {1}.</value></data>
+  <data name="Shots.attached" xml:space="preserve"><value>Добавлено к вашему трофею</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>У этого трофея уже есть изображение</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Не подходит ни к одному вашему трофею: сохранено для оператора, не показывается</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Уже отправлено</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Это не снимок трофея из игры</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Сегодня слишком много файлов: попробуйте завтра</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>У оператора уже ждёт слишком много файлов</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Сервер не ответил</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Сейчас ничего делать не нужно. Оператор проверяет каждый zip вручную, поэтому это может занять время.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Больше ничего делать не нужно: ваш профиль уже в этой учётной записи. Резервную копию можно восстановить только один раз.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Загрузите zip, созданный вашим инструментом резервного копирования, как есть. Если его нет, сначала создайте новую резервную копию.</value></data>

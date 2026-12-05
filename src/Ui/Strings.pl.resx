@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Nie przesłano jeszcze żadnej kopii zapasowej</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Prześlij kolejną kopię zapasową</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Nie możesz teraz przesłać kolejnej kopii zapasowej: osiągnięto limit zipów przechowywanych dla operatora albo przesyłanie jest wstrzymane. Spróbuj ponownie, gdy operator je sprawdzi.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Dodaj swoje zdjęcia trofeów</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Gra zapisała każde zdjęcie trofeum jako obraz na tym komputerze. Dodaj je, aby przywrócić obrazy do swoich zdobyczy.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Obrazy zdjęć trofeów</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Znajdź je na tym komputerze</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Wysyłanie {0} z {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>Dodano {0} z {1} obrazów do twoich zdobyczy.</value></data>
+  <data name="Shots.attached" xml:space="preserve"><value>Dodano do twojej zdobyczy</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Ta zdobycz ma już obraz</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Nie pasuje do żadnej z twoich zdobyczy: zachowane dla operatora, niewidoczne</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Już wysłane</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>To nie jest zdjęcie trofeum z gry</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Dziś zbyt wiele plików: spróbuj jutro</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>U operatora czeka już zbyt wiele plików</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Serwer nie odpowiedział</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Teraz nie musisz nic robić. Operator sprawdza każdy zip ręcznie, więc może to chwilę potrwać.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nie musisz już nic robić: Twój profil jest na tym koncie. Kopię zapasową można przywrócić tylko raz.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Prześlij zip utworzony przez Twoje narzędzie do kopii zapasowych, bez zmian. Jeśli go nie masz, najpierw utwórz nową kopię zapasową.</value></data>

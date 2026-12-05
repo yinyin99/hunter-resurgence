@@ -79,6 +79,15 @@ public sealed class Store
         CREATE TABLE IF NOT EXISTS own_limit_pass (done_ts INTEGER NOT NULL);
         """;
 
+    // the local trophy shots the players sent (#637, State.AddLocalShot): one row per picture (the SHA-256 of the file) per account, whatever became of it: `review` (it names no kill of the account: kept as
+    // `shots/<sha256>.jpg` for the operator, never shown), `attached` (the picture of a kill: `photo_id` is its `photos` row) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
+    // sent. Not in PlayerTables: `review shots` lists every account's rows; it goes with its account (the foreign key) and moves with it (Restorer.Adopt).
+    const string LocalShotsTable = $"""
+        CREATE TABLE IF NOT EXISTS local_shots (
+            id INTEGER PRIMARY KEY, {A}, ts INTEGER NOT NULL, sha256 TEXT NOT NULL, name TEXT NOT NULL, state TEXT NOT NULL, photo_id INTEGER, size INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS local_shots_account ON local_shots (account_id, sha256);
+        """;
+
     // the account's daily missions: one JSON row (frozen, the day of the streak and its date, the finished objectives, the broken streak, the days completed here)
     const string DailyMissions = """
         CREATE TABLE daily_missions (account_id INTEGER PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE, body TEXT NOT NULL);
@@ -724,6 +733,8 @@ public sealed class Store
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
         con.Script(OwnLimitRemovals);
         con.Script(HandleHistoryTable);  // #1268, every start and guarded by its own IF NOT EXISTS (not by the version): an older server ignores the table, so `Version` stays
+        // additive table (#637), guarded by its own IF NOT EXISTS and not by the version (every start); an older server ignores it, so `Version` stays
+        con.Script(LocalShotsTable);
         // schema 39, guarded by the columns and not by the version (every start): the seasonal event a hunt's kills are judged by; the hunts before it are decided with none ('')
         // so their kills keep their judgement
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event'")! == 0)

@@ -28,6 +28,8 @@ Open [hunter-resurgence.com](https://hunter-resurgence.com), choose **Already a 
 
 A backup zip is at most 1 GiB. "Not a usable backup" means the file is not a backup zip the server can read; "User id in use" means another account already holds that profile.
 
+**Your trophy shot pictures.** The game saved every trophy shot you accepted as a picture on your PC (in the Pictures folder, under `Screenshots`, named like `2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg`). A restored profile often has kills without their picture: on the same page, in the box **Add your trophy shots**, choose those files (the launcher can **Find them on this PC**). Each picture goes to the kill it shows, if it is yours and has no picture yet; a picture that fits none of your kills is kept for the operator and is not shown.
+
 ## 4. Wait for the operator
 
 Nothing is restored automatically: the operator (the person who runs the server) checks every backup by hand, so it can take a while. Open **Restore your backup** on the website to see where it stands. Each backup waiting for review is listed with the time it was kept and, under it, the operator's reason if the restore was refused (in English). When the operator has decided you get a message in the game's inbox (the server's notice thread) and the page says what happened: restored, with your user id and name (and whether your name stayed because the one in the backup is not allowed or belongs to another player), or rejected, with the operator's reason. Your account then has the name of your profile (and its user id, unless you had already hunted on the server), with its inventory, wallet, skills, statistics, achievements and trophies.

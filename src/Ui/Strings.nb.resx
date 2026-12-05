@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Ingen sikkerhetskopi er lastet opp ennå</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Last opp en ny sikkerhetskopi</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Du kan ikke laste opp en ny sikkerhetskopi nå: grensen for zip-filer lagret til operatøren er nådd, eller opplastinger er satt på pause. Prøv igjen når en operatør har gått gjennom dem.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Legg til trofébildene dine</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Spillet lagret hvert trofébilde som et bilde på denne PC-en. Legg dem til for å få bildene tilbake på fellingene dine.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Trofébilder</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Finn dem på denne PC-en</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Sender {0} av {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} av {1} bilder lagt til fellingene dine.</value></data>
+  <data name="Shots.attached" xml:space="preserve"><value>Lagt til fellingen din</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Denne fellingen har allerede et bilde</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Passer ikke til noen av fellingene dine: lagret for operatøren, vises ikke</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Allerede sendt</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Ikke et trofébilde fra spillet</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>For mange filer i dag: prøv igjen i morgen</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>For mange filer venter allerede hos operatøren</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Serveren svarte ikke</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Ingenting å gjøre nå. En operatør sjekker hver zip-fil manuelt, så det kan ta en stund.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Ingenting mer å gjøre: profilen din ligger på denne kontoen. En sikkerhetskopi kan bare gjenopprettes én gang.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Last opp zip-filen sikkerhetskopiverktøyet ditt laget, som den er. Hvis du ikke har noen, må du lage en ny sikkerhetskopi først.</value></data>

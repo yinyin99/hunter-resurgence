@@ -117,6 +117,12 @@ const string ReviewUsage = """
     review reports <reference> <file> copies that report's zip to <file> (it must not exist yet).
     review diagnostics <account: user id or handle> prints the account's last 30 days: crash reports (time, kind, module, top frames, message), hunts that ended
     without a disconnect, hunts under 60 s, and how many times the game said the connection to the host failed (event 30).
+
+    review shots lists the trophy shots players sent that fit none of their kills, kept for you and never shown: id, account, handle, time, state, size, file name. review shots account <user id or handle> lists every file of that account, whatever
+    became of it (review: kept; attached: the picture of a kill; removed: deleted by you).
+    review shots <id> save <file> copies a kept picture to <file> (it must not exist yet), to look at it.
+    review shots <id> attach <kill id> makes a kept picture the trophy shot of that kill of its account (a kill with no picture yet), whatever the file's name says.
+    review shots <id> delete deletes a kept picture, or a picture attached to a kill (from the gallery too); the same picture is not accepted again.
     """;
 
 const string ClaimUsage = """
@@ -823,6 +829,11 @@ void Review(string[] a)
         ReviewReports(a);
         return;
     }
+    if (a is ["shots", ..])
+    {
+        ReviewShots(a);
+        return;
+    }
     long id = 0;
     long? onlyAccount = null;
     if (Array.IndexOf(a, "--account") is var at and >= 0)
@@ -1114,6 +1125,47 @@ void ReviewReports(string[] a)
             foreach (var r in all)
                 Console.WriteLine($"{r.Reference}\taccount {r.Account}\thandle {r.Handle ?? "(deleted)"}\t{DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{r.Trigger}\t{r.Size} bytes");
             if (all.Count == 0) Console.WriteLine("no problem reports");
+            break;
+    }
+}
+
+void ReviewShots(string[] a)
+{
+    if (!(a is ["shots"] or ["shots", "account", _] or ["shots", _, "save", _] or ["shots", _, "attach", _] or ["shots", _, "delete"])) Die(ReviewUsage);
+    Directory.CreateDirectory(settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+    if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+    if (a is ["shots"] or ["shots", "account", _])
+    {
+        long? only = null;
+        if (a.Length == 3)
+        {
+            if (AdminApi.ResolveAccount(state, a[2]) is not { } account) { Die($"no account {a[2]}"); return; }
+            only = account;
+        }
+        var rows = state.ListShots(only);
+        foreach (var r in rows)
+            Console.WriteLine($"{r.Id}\taccount {r.Account}\thandle {r.Handle}\t{DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{r.State}\t{r.Size} bytes\t{r.Name}");
+        if (rows.Count == 0) Console.WriteLine("no trophy shots wait for review");
+        return;
+    }
+    if (!long.TryParse(a[1], out var id)) { Die(ReviewUsage); return; }
+    switch (a[2])
+    {
+        case "save":
+            if (state.ShotPath(id) is not { } path) { Die($"no kept picture {id}"); return; }
+            try { File.Copy(path, a[3]); }
+            catch (IOException e) { Die($"cannot write {a[3]}: {e.Message}"); }
+            Console.WriteLine($"{id} saved to {a[3]}");
+            break;
+        case "attach":
+            if (!long.TryParse(a[3], out var kill)) { Die(ReviewUsage); return; }
+            if (state.AttachShot(id, kill) is { } refused) Die($"refused: {refused}");
+            else Console.WriteLine($"{id} is the trophy shot of kill {kill} now");
+            break;
+        default:
+            if (!state.RemoveShot(id)) Die($"no picture {id}, or it is deleted already");
+            else Console.WriteLine($"{id} deleted");
             break;
     }
 }

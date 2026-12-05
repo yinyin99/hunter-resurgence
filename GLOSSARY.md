@@ -218,6 +218,9 @@ One collectable picked up; pickups count in the rank rows of their kind.
 **Trophy shot**:
 The photo a player takes of their harvest at its body.
 
+**Local trophy shot**:
+The picture of a trophy shot the game saved on the player's own PC; sent back from the restore page, it becomes the picture of one of the player's own kills that has none.
+
 **Taxidermy**:
 Turning a harvest into a trophy, full body or skull, for em$ or gm$ during its offer window, normally 72 hours after the harvest.
 

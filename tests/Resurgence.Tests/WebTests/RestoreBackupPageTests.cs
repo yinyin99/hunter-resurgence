@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
 using Resurgence.Ui.Modals;
@@ -17,6 +18,14 @@ public sealed class RestoreBackupPageTests : UiContext
 
         public Task<RestoreStatus?> StatusAsync() => Task.FromResult<RestoreStatus?>(Status);
         public Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null) => Task.FromResult(new RestoreResult("review", ""));
+        public readonly List<string> Shots = [];
+        public Func<string, string> ShotStatus = _ => "attached";
+        public async Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length)
+        {
+            await picture.CopyToAsync(Stream.Null);
+            Shots.Add(name);
+            return new(ShotStatus(name), "");
+        }
         public int Deletes;
         public Task<bool> DeleteAsync() { Deletes++; return Task.FromResult(false); }
         public Task<ArchiveStatus?> ArchiveStatusAsync() => Task.FromResult(Archive ?? new ArchiveStatus(false, null));
@@ -119,6 +128,56 @@ public sealed class RestoreBackupPageTests : UiContext
         ((TaskCompletionSource<bool>)Services.GetRequiredService<ModalService>().Parameters!["Answer"]!).SetResult(true);
 
         cut.WaitForAssertion(() => Assert.Equal(1, service.Deletes));
+    }
+
+    const string Rabbit = "2026-11-29 1852 - Test Reserve - Test Rabbit (38.0).jpg", Dog = "2026-11-29 2010 - Test Reserve - Test Dog (120.5).jpg";
+
+    static InputFileContent Picture(string name) => InputFileContent.CreateFromText("not read as a picture here", name);
+
+    [Fact]
+    public void TheTrophyShotsPanelSendsEachPickedFileOnceTheThumbnailsLeftOutAndListsWhatBecameOfEach()
+    {
+        service.ShotStatus = name => name switch { Dog => "has_picture", "holiday.jpg" => "invalid", _ => "attached" };
+        var cut = Page(Empty);
+        Assert.Equal("Add your trophy shots", cut.Find(".shots h3").TextContent);
+        Assert.Empty(cut.FindAll(".shots button"));  // a website: the player picks the files
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Rabbit), Picture(Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), Picture(Dog), Picture("holiday.jpg"));
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".shot-results tr").Count));
+        Assert.Equal([Rabbit, Dog, "holiday.jpg"], service.Shots);
+        Assert.Equal(["Added to your kill", "That kill already has a picture", "Not a trophy shot picture of the game"], cut.FindAll(".shot-results tr td:nth-child(2)").Select(td => td.TextContent));
+        Assert.Equal("1 of 3 pictures added to your kills.", cut.Find(".shots .note").TextContent);
+    }
+
+    [Fact]
+    public void ADaysLimitEndsTheSendingAndTheRestIsNotSent()
+    {
+        service.ShotStatus = name => name == Dog ? "limit" : "attached";
+        var cut = Page(Empty);
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Dog), Picture(Rabbit));
+
+        cut.WaitForAssertion(() => Assert.Contains("Too many files today", cut.Find(".shot-results").TextContent));
+        Assert.Equal([Dog], service.Shots);
+        Assert.Single(cut.FindAll(".shot-results tr"));
+    }
+
+    sealed class Folder(params LocalShotFile[] files) : ILocalShots
+    {
+        public IReadOnlyList<LocalShotFile> Find() => files;
+    }
+
+    [Fact]
+    public void WhereTheProgramCanLookItOffersToFindTheShotsAndSendsWhatItFinds()
+    {
+        Services.AddSingleton<ILocalShots>(new Folder(new(Rabbit, 3, () => new MemoryStream([1, 2, 3])), new(Dog, 3, () => new MemoryStream([1, 2, 3]))));
+        var cut = Page(Empty);
+
+        cut.Find(".shots button").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".shot-results tr").Count));
+        Assert.Equal([Rabbit, Dog], service.Shots);
     }
 
     [Fact]

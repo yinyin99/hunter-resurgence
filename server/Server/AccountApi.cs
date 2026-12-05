@@ -30,10 +30,10 @@ public static class AccountApi
     }
 
     /// <summary>A body over one request's limit is refused unread; otherwise the limit is set, so a chunked one stops there too.</summary>
-    static bool Oversized(HttpContext ctx)
+    static bool Oversized(HttpContext ctx, long max = Uploads.MaxPartBytes)
     {
-        if (ctx.Request.ContentLength > Uploads.MaxPartBytes) return true;
-        ctx.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = Uploads.MaxPartBytes;
+        if (ctx.Request.ContentLength > max) return true;
+        ctx.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = max;
         return false;
     }
 
@@ -328,6 +328,20 @@ public static class AccountApi
             .WithName("AccountGalleryZip").WithSummary("The player's own gallery as a zip of its pictures")
             .WithDescription("The pictures of `Gallery/list` (full size, one JPEG each, named by their link).")
             .Produces(200, contentType: "application/zip");
+
+        group.MapPost("/shots", Task<Reply> (HttpContext ctx) => Upload(ctx, async account =>
+            {
+                if (Oversized(ctx, State.ShotMaxBytes)) return Refuse(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB.");
+                using var body = new MemoryStream();
+                await ctx.Request.Body.CopyToAsync(body);
+                return Outcome(state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
+            }))
+            .WithName("AccountShots").WithSummary("Send one trophy shot the game saved on the player's PC (raw JPEG body, query `name`: the file's name)")
+            .WithDescription($"The body is the picture, at most {State.ShotMaxBytes >> 20} MB, one file a request; `name` is its file name, `<date> <time> - <reserve> - <animal> (<score>).jpg`. The picture is stored as the trophy shot of the player's own kill "
+                             + "it shows (the species, the reserve and a time that fits the kill's, a kill with no picture yet). Answers `{status, message}`: `attached`, `has_picture` (the kill has one: nothing stored), "
+                             + $"`review` (it fits no kill of the player: kept for the operator, never shown), `already`, `invalid` (not a name or a picture of the game's), `full` ({State.ShotReviewMax} files wait for the operator), `limit` ({State.ShotsPerDay} files a day) or `too_large`.")
+            .QueryParams(("name", "The file's name"))
+            .Produces(200, contentType: "application/json");
 
         group.MapGet("/loadouts", (HttpContext ctx) => Account(ctx) is { } account
                 ? Json(200, JsonNode.Parse(state.LoadoutsReply(account))!)

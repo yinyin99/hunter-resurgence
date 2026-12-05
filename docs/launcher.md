@@ -371,6 +371,10 @@ With `link_discord` set (the `LINK_DISCORD` variable of the website's deploy win
 
 Right after the Discord invitation is closed (or at once without `link_discord`) a dialog asks "Do you have a backup of your profile?" with "Restore my profile", which opens the restore page, and "Later" (`RestoreOfferModal`; [website.md](website.md) has the details). Once per account, not per PC: the server remembers it (`ServerRestoreOfferService`, `POST /account/restore-offer`) and never offers it to an account that has restored a backup zip or has an upload waiting (an archive claim does not stop it). It never opens over another dialog.
 
+## Trophy shots on this PC
+
+The restore page's box "Add your trophy shots" ([website.md](website.md#restore-and-your-data)) has a second button in the launcher, "Find them on this PC" (`ILocalShots`, `PicturesShots`, registered at start). It looks in every folder of the Windows Pictures folder that has a `Screenshots` folder (the game's folder needs no name here) for pictures named like the game's trophy shots, `YYYY-MM-DD HHMM - <reserve> - <animal> (<score>).jpg`, leaving out the `_croppedthumbnail` copies, an empty file, one over the server's 6 MB and one without its `_croppedthumbnail` copy beside it (the game writes both), and sends them as the page's picker would. Read-only: a file is opened only to be sent.
+
 ## Report a problem
 
 When the game fails on a player's PC (it closes, never shows a window), one zip holds what is needed to find out why, instead of questions and commands in a chat. `Diagnostics` builds it, `ProblemReporter` saves or sends it, and `LauncherBridge` watches the starts (`BuildReportAsync`, `SendReportAsync`, `SaveReport`, `ReportConsent`, `LastRun` of `ILauncherBridge`). The screens that offer it are in [website.md](website.md); the server's side (storage, limits, the review channel) is in [server.md](server.md).
