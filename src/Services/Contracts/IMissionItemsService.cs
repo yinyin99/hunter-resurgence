@@ -1,8 +1,12 @@
 namespace Resurgence.Services;
 
 /// <summary>A store item some objective needs. <paramref name="Kind"/> is weapon, ammo or sight; <paramref name="Ems"/> and <paramref name="Gms"/> are today's store prices; <paramref name="Unlimited"/> is an ammunition
-/// every player has (the server's unlimited ammunition).</summary>
-public sealed record NeedItem(int Id, string Name, string Variant, string Kind, long Ems, long Gms, bool Buyable, bool Unlimited);
+/// every player has (the server's unlimited ammunition). <paramref name="Name"/> and <paramref name="Variant"/> are in the player's language; <paramref name="Group"/> is the English name, the same in every language
+/// (null: <paramref name="Name"/>), which the finishes and variants of one item are grouped by.</summary>
+public sealed record NeedItem(int Id, string Name, string Variant, string Kind, long Ems, long Gms, bool Buyable, bool Unlimited, string? Group = null)
+{
+    public string GroupKey => Group ?? Name;
+}
 
 /// <summary>One need of an objective: the player needs one of <paramref name="Ids"/> (a weapon's finishes, an ammunition's variants).</summary>
 public sealed record Need(string Kind, IReadOnlyList<int> Ids);

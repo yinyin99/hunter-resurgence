@@ -36,10 +36,10 @@ public sealed class MissionNeeds
         Missions = missions;
         missionById = missions.ToDictionary(m => m.Id);
         byId = items.ToDictionary(i => i.Id);
-        groups = items.GroupBy(i => (i.Kind, i.Name)).ToDictionary(g => g.Key, g =>
+        groups = items.GroupBy(i => (i.Kind, i.GroupKey)).ToDictionary(g => g.Key, g =>
         {
             var sold = g.Where(i => i.Buyable).ToList();
-            return new ItemGroup(g.Key.Kind, g.Key.Name, [.. g.Alphabetical(i => i.Variant)], sold.Count > 0 ? sold.Min(i => i.Ems) : null, sold.Count > 0 ? sold.Min(i => i.Gms) : null);
+            return new ItemGroup(g.Key.Kind, g.OrderBy(i => i.Id).First().Name, [.. g.Alphabetical(i => i.Variant)], sold.Count > 0 ? sold.Min(i => i.Ems) : null, sold.Count > 0 ? sold.Min(i => i.Gms) : null);
         });
         Groups = [.. groups.Values.Alphabetical(g => g.Name)];
         needGroups = missions.ToDictionary(m => m.Id, m => Needs(m).Select(n => GroupsOf(n).ToArray()).ToArray());
@@ -57,7 +57,7 @@ public sealed class MissionNeeds
     IEnumerable<NeedItem> Of(Need n) => n.Ids.Select(i => byId.GetValueOrDefault(i)).OfType<NeedItem>();
 
     /// <summary>The items one need accepts, by name.</summary>
-    public IEnumerable<ItemGroup> GroupsOf(Need need) => Of(need).Select(i => groups[(i.Kind, i.Name)]).Distinct().Alphabetical(g => g.Name);
+    public IEnumerable<ItemGroup> GroupsOf(Need need) => Of(need).Select(i => groups[(i.Kind, i.GroupKey)]).Distinct().Alphabetical(g => g.Name);
 
     static IEnumerable<Need> Needs(NeedMission m) => m.Objectives.SelectMany(o => o.Needs);
 
@@ -67,8 +67,8 @@ public sealed class MissionNeeds
     /// <summary>Whether the mission needs the item (one of the items a need accepts).</summary>
     public bool Uses(NeedMission m, ItemGroup g) => needGroups[m.Id].Any(n => n.Contains(g));
 
-    /// <summary>The items every mission of the pack needs for sure (no "either this or that"): what clicking the pack's name selects.</summary>
-    public IReadOnlyList<ItemGroup> MustHaves(NeedPack pack) => [.. pack.Missions.Select(Mission).OfType<NeedMission>().SelectMany(Musts).Distinct().Alphabetical(g => g.Name)];
+    /// <summary>The items every mission of the pack needs for sure (no "either this or that"): what clicking the pack's name selects. A mission in <paramref name="done"/> (completed) needs nothing more.</summary>
+    public IReadOnlyList<ItemGroup> MustHaves(NeedPack pack, IReadOnlySet<int>? done = null) => [.. pack.Missions.Select(Mission).OfType<NeedMission>().Where(m => done?.Contains(m.Id) != true).SelectMany(Musts).Distinct().Alphabetical(g => g.Name)];
 
     /// <summary>The ids of every finish and variant of the items: what choosing them adds to what the player has.</summary>
     public static IEnumerable<int> Ids(IEnumerable<ItemGroup> items) => items.SelectMany(g => g.Items.Select(i => i.Id));
@@ -121,7 +121,7 @@ public sealed class MissionNeeds
                 if (n > 0) using_.Add(p);
             }
             if (uses == 0) continue;
-            var essential = using_.Any(p => MustHaves(p).Contains(g));
+            var essential = using_.Any(p => MustHaves(p, done).Contains(g));
             long earns = 0;
             if (!g.Unlimited && !g.Items.Any(i => have.Contains(i.Id)))
             {

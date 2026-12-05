@@ -77,6 +77,30 @@ public class MissionNeedsTests
     }
 
     [Fact]
+    public void ACompletedMissionNeedsNothingMoreSoItsItemsAreNoLongerEssential()
+    {
+        var data = Make();
+        Assert.False(Row(data.Evaluate(Set(), Set(), Set(12)), "Test Round").Essential);  // only mission 12 needs the round
+        Assert.True(Row(data.Evaluate(Set(), Set(), Set(12)), "Test Rifle").Essential);  // 11 still does
+        Assert.Equal(["Test Rifle"], data.MustHaves(data.Packs[0], Set(12)).Select(g => g.Name));
+        Assert.Equal([], data.MustHaves(data.Packs[0], Set(11, 12)));  // 13 is "either": nothing surely
+    }
+
+    [Fact]
+    public void TheFinishesOfAnItemAreOneWhateverTheirNamesAreInTheLanguage()
+    {
+        // the server names the finishes in the language, each on its own, and says which English name they share
+        var data = new MissionNeeds([new(1, "Pack", [1])], [Mission(1, 100, ("weapon", [1, 2]))],
+            [new(2, "Testbüchse II", "Camo", "weapon", 30, 510, true, false, "Test Rifle"), new(1, "Testbüchse", "Wood", "weapon", 20, 340, true, false, "Test Rifle")]);
+
+        var rifle = Assert.Single(data.Groups);
+        Assert.Equal("Testbüchse", rifle.Name);  // the name of its first item (the lowest id)
+        Assert.Equal([1, 2], rifle.Items.Select(i => i.Id).Order());
+        Assert.Equal(340, rifle.Gms);
+        Assert.Equal([rifle], data.GroupsOf(new Need("weapon", [1, 2])));
+    }
+
+    [Fact]
     public void AHiddenPackCountsForNothingAndTheTotalsCountCompletedMissionsAsOpen()
     {
         var data = Make();
@@ -99,8 +123,8 @@ public class MissionNeedsTests
         }
     }
 
-    static ServerMissionItemsService Service(Answer answer, string? cookie = "abc") =>
-        new(new HttpClient(answer) { BaseAddress = new Uri("http://server.test") }, new ServerCookie { Value = cookie }, NullLogger<ServerMissionItemsService>.Instance);
+    static ServerMissionItemsService Service(Answer answer, string? cookie = "abc", ServerCache<ServerMissionItems>? items = null, ServerCache<ServerPermittedAmmo>? ammo = null) =>
+        new(new HttpClient(answer) { BaseAddress = new Uri("http://server.test") }, new ServerCookie { Value = cookie }, items ?? new(), ammo ?? new(), NullLogger<ServerMissionItemsService>.Instance);
 
     [Fact]
     public async Task TheMissionsAndItemsAreTheServersInThePlayersLanguage()
@@ -129,8 +153,9 @@ public class MissionNeedsTests
             {"ammo": [{"id": 4, "name": "Test Round", "variant": "", "category": "10", "categoryName": "Rifle Ammo"}], "species": [{"id": 1, "name": "Test Deer", "ammo": [4]}],
              "reserves": [{"id": 2, "name": "Test Reserve", "species": [1]}], "event": {"name": "season", "title": "Season", "species": [{"id": 1, "name": "Test Deer", "ammo": []}]}}
             """);
+        using var culture = new CultureScope("de");
         var data = await Service(running).AmmoAsync();
-        Assert.Equal(["/catalog/permitted-ammo"], running.Paths);
+        Assert.Equal(["/catalog/permitted-ammo?lang=de"], running.Paths);  // the ammunition's names are in the language
         Assert.Equal([4], data!.Species.Single().Ammo);
         Assert.Equal("Season", data.EventTitle);
         Assert.Equal(("10", "Rifle Ammo"), (data.Ammo.Single().Category, data.Ammo.Single().CategoryName));
@@ -155,5 +180,22 @@ public class MissionNeedsTests
         readonly System.Globalization.CultureInfo before = System.Globalization.CultureInfo.CurrentUICulture;
         public CultureScope(string name) => System.Globalization.CultureInfo.CurrentUICulture = new(name);
         public void Dispose() => System.Globalization.CultureInfo.CurrentUICulture = before;
+    }
+
+    [Fact]
+    public async Task TheRepliesAreKeptPerLanguageForEveryPlayerAndAskedAgainOnlyInAnotherLanguage()
+    {
+        var answer = new Answer("""{"packs": [], "missions": [], "items": []}""");
+        ServerCache<ServerMissionItems> cache = new();
+        using (new CultureScope("de"))
+        {
+            await Service(answer, items: cache).ItemsAsync();
+            await Service(answer, "another player", cache).ItemsAsync();  // another circuit and player: the reply does not depend on him
+        }
+        Assert.Equal(["/catalog/mission-items?lang=de"], answer.Paths);
+
+        using (new CultureScope("fr")) await Service(answer, items: cache).ItemsAsync();
+
+        Assert.Equal(["/catalog/mission-items?lang=de", "/catalog/mission-items?lang=fr"], answer.Paths);
     }
 }

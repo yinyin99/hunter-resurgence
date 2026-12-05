@@ -60,7 +60,7 @@ public sealed class MockMissionItemsService(string? mock = null) : IMissionItems
     static (NeedPack[], NeedMission[]) Build()
     {
         var kinds = new (string Kind, int[] Ids)[][] { [], [W(0, 1)], [W(10), A(21)], [W(11)], [W(12), A(23)], [W(7), A(20)], [S(30)], [W(13)], [W(14), A(23)], [W(10)] };
-        var packs = Enumerable.Range(6, 20).Select(k => P(k, $"Test Pack {k:00}", (k - 1) % 7 == 0 ? 5 : 10)).ToArray();
+        var packs = Enumerable.Range(6, 20).Select(k => P(k, $"Test Pack {k:00}", k == 10 ? 14 : (k - 1) % 7 == 0 ? 5 : 10)).ToArray();
         var missions = packs.SelectMany(p => p.Missions.Select((id, i) => M(p.Id, i + 1, $"Test Pack{p.Id:00} {i + 1:00}", (i + 1) * 100 + (i > 5 ? 400 : 0), $"Reserve {(p.Id + i) % 5 + 1:00}", kinds[(p.Id + i) % kinds.Length]))).ToArray();
         return (packs, missions);
     }
