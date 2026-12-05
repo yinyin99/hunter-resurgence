@@ -419,6 +419,11 @@ public class DailyMissionTests : StateTestBase
         state.HeartbeatReply(8, Events(Easy()));
         var german = Reply(state.HeartbeatReply(8, Events()))["updates"]!.AsArray();
         Assert.StartsWith("Tägliche Mission ", (string)Update(german, 3)!["text"]!);
+        // Czech "splněna" has a letter the toast font cannot draw (#1395): the English toast
+        state.CreateAccount(9, "third");
+        state.NoteLanguage(9, "cs_CZ");
+        state.HeartbeatReply(9, Events(Easy()));
+        Assert.Equal($"Daily mission {title} completed.", (string)Update(Reply(state.HeartbeatReply(9, Events()))["updates"]!.AsArray(), 3)!["text"]!);
     }
 
     [Fact]

@@ -188,6 +188,66 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
         Assert.Equal("Mission Track and Harvest accomplie.", Pending());
     }
 
+    // #1395: the game's toast font draws the letters of most languages (Cyrillic too) but not every one: ě, ğ, ı, İ, ș and ț are drawn as nothing
+    [Theory]
+    [InlineData("Миссия \"Тест\", задача \"Ёж\" выполнена.", true)]
+    [InlineData("Misja \"Ukończona\": ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ", true)]
+    [InlineData("Küldetés teljesítve: tűz, őz, ŐŰ", true)]
+    [InlineData("Misija dokončana: čšž ČŠŽ", true)]
+    [InlineData("Tägliche Mission: Ärger, Straße, über", true)]
+    [InlineData("Misión del año: señor, ¡hola!", true)]
+    [InlineData("Missão concluída: ação, coração, à", true)]
+    [InlineData("Uppdrag slutfört: åäö, øæ, ÅÄÖ", true)]
+    [InlineData("Misiunea finalizată: ă â î, ş ţ", true)]
+    [InlineData("Line one\nLine two", true)]
+    [InlineData("", true)]
+    [InlineData("Mise splněna", false)]
+    [InlineData("Görevi tamamlandı", false)]
+    [InlineData("Yağmur", false)]
+    [InlineData("İstanbul", false)]
+    [InlineData("Misiunea întâlnire la Brașov", false)]
+    [InlineData("Cățel", false)]
+    [InlineData("¿Qué?", false)]
+    [InlineData("Hunt 狩猟", false)]
+    [InlineData("Deer 🦌", false)]
+    public void TestTheToastFontDrawsTheLettersOfMostLanguagesAndNotEveryOne(string text, bool drawn) => Assert.Equal(drawn, MissionTexts.ToastCanDraw(text));
+
+    // #1395: a toast keeps its language when the font can draw all of it, else it is the English toast with the English titles; the letters go out as they are, never as \uXXXX escapes
+    [Fact]
+    public void TestAToastTheFontCannotDrawIsEnglishWholeAndTheHeartbeatCarriesItsLettersAsTheyAre()
+    {
+        var texts = new MissionTexts(
+            new()
+            {
+                ["ru"] = new() { ["m11.title"] = "Охота на оленя" },
+                ["ro"] = new() { ["m11.title"] = "Vânătoare de cerb" },
+                ["tr"] = new() { ["m11.title"] = "Geyik avı" },
+                ["cs"] = new() { ["m11.title"] = "Lov jelena", ["m12.title"] = "Stopy a lov", ["m12.o0"] = "Najdi stopy." },
+            }, []);
+
+        string Finish(string launch, string db)
+        {
+            state = New(db, texts);
+            state.NoteLanguage(ME, launch);
+            Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=11")));
+            state.HeartbeatReply(ME, Events(Kill(71)));
+            var reply = state.HeartbeatReply(ME, Events());
+            Assert.DoesNotContain("\\u", Encoding.UTF8.GetString(reply));
+            return string.Join("|", Toasts(reply));
+        }
+
+        Assert.Equal("Миссия Охота на оленя завершена.", Finish("ru_RU", "ru.db"));
+        Assert.Equal("Misiunea Vânătoare de cerb a fost finalizată.", Finish("ro_RO", "ro.db"));
+        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("tr_TR", "tr.db"));  // "görevi tamamlandı": ı
+
+        // Czech: "splněna" has ě, so the mission's toast and the objective's are English, the titles too
+        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("cs_CZ", "cs.db"));
+        Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=12")));
+        state.HeartbeatReply(ME, Events());
+        state.HeartbeatReply(ME, Events(O("""{"event": 7, "individual": 72, "species": 1, "gender": 0, "weight_grams": 50000, "texture": 0}"""), O("""{"event": 12, "individual": 72, "track_type": 2}""")));
+        Assert.Equal("Mission \"Track and Harvest\", objective \"Locate Test Deer tracks.\" completed.", string.Join("|", Toasts(state.HeartbeatReply(ME, Events()))));
+    }
+
     [Fact]
     public void TestEveryLauncherLanguageHasItsOwnToastTextsAndTheOthersAreEnglish()
     {

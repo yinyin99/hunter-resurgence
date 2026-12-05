@@ -133,6 +133,12 @@ public sealed class MissionTexts
     /// <summary>"Community mission "{title}" completed." in the language.</summary>
     public static string CommunityDone(string? lang, string title) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Community, title);
 
+    /// <summary>Whether the game's in-game toast can draw every character of <paramref name="text"/> (#1395). Its font has Basic Latin, the Latin-1 letters, Latin Extended-A except U+011A to U+0140 and the Cyrillic
+    /// letters of Russian: Polish, Hungarian, Slovene, Nordic, German, French, Spanish, Portuguese, Italian, Dutch and Russian texts are drawn; Czech "ě", Turkish "ğ", "ı" and "İ", Romanian "ș" and "ț" (the
+    /// cedilla "ş" and "ţ" are drawn) are not: a character it lacks is drawn as nothing. A line break is the toast's own.</summary>
+    public static bool ToastCanDraw(string text) =>
+        text.All(c => c is '\n' or >= ' ' and <= '~' or >= '\u00A0' and <= '\u00BE' or >= '\u00C0' and <= '\u0119' or >= '\u0141' and <= '\u017F' or >= '\u0401' and <= '\u0451');
+
     // #1291: the Halloween 2026 event's objectives 17 and 26 of mission 1201 ask for a harvest from less than 3 m (10 ft); they ask less than 4 m (13 ft) instead. Their title says so in every
     // language, whoever wrote it (the original's, ours, the recorded English one): the 3 and the 10 are the only numbers of it that are not a percentage. Delete with the event (ends 2026-12-15).
     public static readonly (long Mission, long Objective)[] NearerObjectives = [(1201, 17), (1201, 26)];

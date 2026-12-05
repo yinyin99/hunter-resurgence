@@ -231,7 +231,7 @@ public sealed partial class State
             if (AddCurrency(con, "gm", DailyReward(day), "Reward for Daily Mission") is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = "gm", ["update"] = 15 });
             now(new JsonObject { ["update"] = 17, ["mission_id"] = d.Template.Id, ["difficulty_id"] = difficulty.Id });
-            Toast(con, MissionTexts.DailyDone(LanguageOf(con), Texts.Text(LanguageOf(con), $"d{d.Template.Id}.title", d.Template.Title)));
+            Toast(con, lang => MissionTexts.DailyDone(lang, Texts.Text(lang, $"d{d.Template.Id}.title", d.Template.Title)));
         }
         SaveDaily(con, s);
     }

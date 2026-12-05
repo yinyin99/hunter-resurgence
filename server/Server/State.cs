@@ -2632,7 +2632,7 @@ public sealed partial class State
             UpdateHunterscore(con, account);
         else if (events.OfType<JsonObject>().Any(e => HuntEvents.Any(k => Is(e["event"], k))))  // the open hunt's counts so far: the hunterscore and the profile's statistics follow each heartbeat
             UpdateHunterscore(con, account, closing: false);
-        return Py.DumpBytes(new JsonObject { ["updates"] = updates, ["err"] = 0 });
+        return Py.DumpBytes(new JsonObject { ["updates"] = updates, ["err"] = 0 }, utf8: true);  // the toasts' letters as they are: the game reads a \uXXXX escape as nothing (#1395)
     }
 
     /// <summary>Launch/start: close any open expedition and open a new one at form `start` (location) in `reserve`. With a tent's define (<see cref="TentDefine"/>) as `loctype` `start` is the guid of
