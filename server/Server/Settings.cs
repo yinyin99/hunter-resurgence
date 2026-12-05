@@ -91,6 +91,7 @@ public sealed class Settings
         };
         // scheduled gm$ multipliers for harvests (docs/server.md#harvest-gm-bonus): a list of periods, stored as Unix seconds
         cfg["harvest_gm_bonus"] = ParseHarvestGmBonus(root["harvest_gm_bonus"], DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        cfg["mission_reward_bonus"] = ParseMissionRewardBonus(root["mission_reward_bonus"], DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // the same for the rewards of missions (docs/server.md#mission-reward-bonus)
         cfg["store_sales"] = ParseStoreSales(root["store_sales"]);  // the store's sales (docs/server.md#store-sales), read again by State.LoadStoreSales and when the file changes
         cfg["referral"] = ParseReferral(root["referral"]);  // the referral codes' rules and rewards (docs/server.md#referrals), read again by State.LoadReferral and when the file changes
         // a seasonal event (docs/server.md#seasonal-events): checked here, read again from cfg by Replay.LoadState
@@ -271,12 +272,18 @@ public sealed class Settings
     /// <summary>`harvest_gm_bonus`: a list of `{"multiplier": above 0, "from": an ISO time, "until": an ISO time after it, "name": optional}`, or one such object (today's form). `from` left out:
     /// the period starts when the setting is read, `now` (<see cref="State.LoadHarvestGmBonuses"/>), so `{multiplier, until}` keeps working; one whose `until` is already past is over and is not checked against the others.
     /// A time without a zone is UTC. Periods are half open (from ≤ t &lt; until), so one may start where another ends, but not overlap. Returns them by start, as Unix seconds (`from` null when left out); absent: null.</summary>
-    public static JsonArray? ParseHarvestGmBonus(JsonNode? node, long now)
+    public static JsonArray? ParseHarvestGmBonus(JsonNode? node, long now) => ParsePeriods(node, now, "harvest_gm_bonus", false);
+
+    /// <summary>`mission_reward_bonus`: the periods of <see cref="ParseHarvestGmBonus"/> (same fields, same rules) with an optional `"community": true|false` (default false) in each: whether the event's community missions are multiplied too
+    /// (docs/server.md#mission-reward-bonus). Every returned entry has `community`.</summary>
+    public static JsonArray? ParseMissionRewardBonus(JsonNode? node, long now) => ParsePeriods(node, now, "mission_reward_bonus", true);
+
+    static JsonArray? ParsePeriods(JsonNode? node, long now, string key, bool withCommunity)
     {
         if (node is null) return null;
-        const string shape = "harvest_gm_bonus: a list of {\"multiplier\": a number above 0, \"from\": an ISO time, \"until\": an ISO time after it, \"name\": optional}; times look like \"2026-11-23T05:00:00Z\"";
+        var shape = $"{key}: a list of {{\"multiplier\": a number above 0, \"from\": an ISO time, \"until\": an ISO time after it, \"name\": optional{(withCommunity ? ", \"community\": true or false, optional" : "")}}}; times look like \"2026-11-23T05:00:00Z\"";
         var rows = node as JsonArray ?? (node is JsonObject ? [node.DeepClone()] : throw new InvalidDataException(shape));
-        var found = new List<(double Multiplier, long? From, long Until, string? Name)>();
+        var found = new List<(double Multiplier, long? From, long Until, string? Name, bool Community)>();
         foreach (var row in rows)
         {
             if (row is not JsonObject b || b["multiplier"] is not JsonValue factor || !factor.TryGetValue<double>(out var times) || !(times > 0) || !double.IsFinite(times)
@@ -288,17 +295,25 @@ public sealed class Settings
             string? name = null;
             if (b["name"] is { } n)
                 name = n is JsonValue nv && nv.TryGetValue<string>(out var nameText) && nameText.Trim() is { Length: > 0 } trimmed ? trimmed : throw new InvalidDataException(shape);
-            if (from >= until) throw new InvalidDataException($"harvest_gm_bonus: until must be after from ({untilText})");
-            found.Add((times, from, until, name));
+            var community = false;
+            if (withCommunity && b["community"] is { } c)
+                community = c is JsonValue cv && cv.TryGetValue<bool>(out var flag) ? flag : throw new InvalidDataException(shape);
+            if (from >= until) throw new InvalidDataException($"{key}: until must be after from ({untilText})");
+            found.Add((times, from, until, name, community));
         }
         // an entry without `from` starts when the file is read, so it is checked from `now`, and not at all once it is over
         var running = found.Where(b => (b.From ?? now) < b.Until).OrderBy(b => b.From ?? now).ToList();
-        string Span((double Multiplier, long? From, long Until, string? Name) b) =>
+        string Span((double Multiplier, long? From, long Until, string? Name, bool Community) b) =>
             $"x{b.Multiplier.ToString(CultureInfo.InvariantCulture)} from {(b.From is { } s ? RewardEvents.Iso(s) : "the time the file is read (no from)")} until {RewardEvents.Iso(b.Until)}";
         for (var i = 1; i < running.Count; i++)
             if (running[i - 1].Until > (running[i].From ?? now))
-                throw new InvalidDataException($"harvest_gm_bonus: the periods overlap: {Span(running[i - 1])} and {Span(running[i])}");
-        return [.. found.OrderBy(b => b.From ?? Math.Min(now, b.Until)).Select(b => new JsonObject { ["multiplier"] = b.Multiplier, ["from"] = b.From, ["until"] = b.Until, ["name"] = b.Name })];
+                throw new InvalidDataException($"{key}: the periods overlap: {Span(running[i - 1])} and {Span(running[i])}");
+        return [.. found.OrderBy(b => b.From ?? Math.Min(now, b.Until)).Select(b =>
+        {
+            var period = new JsonObject { ["multiplier"] = b.Multiplier, ["from"] = b.From, ["until"] = b.Until, ["name"] = b.Name };
+            if (withCommunity) period["community"] = b.Community;
+            return period;
+        })];
     }
 
     /// <summary>`avatar_uploads`: an https base URL (no query or fragment; a trailing `/` is dropped); absent: null.</summary>

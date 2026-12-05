@@ -516,7 +516,7 @@ public sealed partial class State
                 // the weapons each objective that names one accepts, one list per objective (empty for the others): beside `objectives`, as `objectives_done` is
                 ["objective_weapons"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonArray([.. WeaponsOnPage(o.Rule).Select(n => (JsonNode?)n)]))]),
                 ["needs"] = new JsonArray([.. missions[id].Dependencies.Where(n => !(rows.TryGetValue(n, out var done) && done.State == 3)).Select(n => (JsonNode?)(missions.TryGetValue(n, out var dep) ? T($"m{n}.title", dep.Title) : $"#{n}"))]),
-                ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id)).Select(l => l.Text)),
+                ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id), r.State != 3).Select(l => l.Text)),
                 ["reserve"] = First(d["reserves"], i => reserves.GetValueOrDefault(i)), ["species"] = First(d["species"], i => Named(species, i)),
                 ["weapon"] = First(d["weapons"], i => Named(items, i)),
             };
@@ -678,8 +678,9 @@ public sealed partial class State
     void Complete(Db con, MissionDef m, Action<JsonObject> now, long? at = null)
     {
         con.Exec("UPDATE missions SET state = 3, objectives = '[]' WHERE account_id = $a AND mission_id = ?", m.Id);
+        var paidAt = at is { } finished ? EventTime(con, finished) : Clock();  // a mission the server finishes after the fact is paid by the time of the event that finished it (the mission reward bonus)
         foreach (var (currency, amount) in new[] { ("gm", m.Gm), ("em", m.Em) })
-            if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ reward") is { } balance)
+            if (amount > 0 && PayMission(con, currency, amount, $"{currency}$ reward", paidAt) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
         GiveMissionRewards(con, m);
         Toast(con, m);

@@ -22,7 +22,7 @@ public sealed partial class State
     /// <summary>A mission's reward texts, one line per distinct reward: gm$ and em$ first, the trophy last, the others in the order each first appears in the catalogue. `N gm$` and `N em$` are currency (the lines' sum); a text that is
     /// an item the event's `mission_items` (facts: reward text to item id) names is that item, else the first catalogue item of that name (without its parenthesis; Camping Supplies is the 10 pack) (slot `item-&lt;id&gt;`); the text that is the <paramref name="eventName"/>'s `mission_trophy` (facts) is its trophy (slot `trophy-&lt;event&gt;-mission`, the event's underscores as hyphens);
     /// anything else an item with no id and no picture. The subscription of <see cref="AmmoSubscription"/> is left out while `unlimited_ammo` is on.</summary>
-    List<RewardLine> RewardLines(JsonNode? rewards, string? eventName)
+    List<RewardLine> RewardLines(JsonNode? rewards, string? eventName, bool boosted = false)
     {
         var trophyText = eventName is null ? null : (string?)facts.EventOf(eventName)?["mission_trophy"];
         var lines = new List<RewardLine>();
@@ -48,7 +48,9 @@ public sealed partial class State
                 lines[at] = lines[at] with { Count = lines[at].Count + 1, Amount = sum, Name = sum is { } n ? $"{n} {line.Kind}$" : line.Name };
             }
         }
-        return [.. lines.OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
+        var now = Clock();  // `boosted` (a mission still to be completed): the pages show what is paid now, the amount a mission bonus running now makes of it (<see cref="Boosted"/>); a completed one shows what it paid
+        return [.. lines.Select(l => boosted && l.Kind is "gm" or "em" && Boosted(l.Amount!.Value, now) is var (amount, mark) && mark.Length > 0 ? l with { Amount = amount, Name = $"{amount} {l.Kind}${mark}" } : l)
+                        .OrderBy(l => l.Kind switch { "gm" => 0, "em" => 1, "trophy" => 3, _ => 2 })];
     }
 
     /// <summary>The catalogue item of a reward text: the one the event's `mission_items` names (the variant the mission means, where several items share the name), else the first of that name in the catalogue; null for neither.</summary>

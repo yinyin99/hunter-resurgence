@@ -51,6 +51,20 @@ public class CommunityMissionTests : StateTestBase
         Eq("[41, 40]", new JsonArray([.. undivided.AsArray().Select(c => c!["target"]!.DeepClone())]));
     }
 
+    [Theory]
+    [InlineData(false, 100)]
+    [InlineData(true, 200)]
+    public void TestACommunityMissionIsMultipliedByTheMissionBonusOnlyWithItsCommunityFlag(bool community, long gm)
+    {
+        state = New();
+        state.SetMissionBonuses([new(2, state.Clock() - 60, state.Clock() + 3600, Community: community)]);
+        Assert.Equal(gm, (long)state.EventPanel(ME)!["community"]![0]!["gm"]!);  // the panel shows what is paid
+        Hb(ME, Kill(1));
+        Hb(B, Kill(2));
+        Hb(ME, Kill(3));
+        Assert.Equal([((double)gm, (double?)100, community ? "mission_bonus" : null)], MissionBonusTests.Paid(state, ME, "gm$ community reward"));
+    }
+
     [Fact]
     public void TestEveryContributorIsPaidOnceWhenTheTargetIsReached()
     {
