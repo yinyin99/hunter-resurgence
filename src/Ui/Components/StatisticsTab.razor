@@ -30,7 +30,7 @@
         {
             <table class="hist tbl">
                 <thead><tr><th class="start">@L["Stat.Start"]</th><th class="dur">@L["Stat.Dur"]</th><th class="pos">@L["Stat.Reserve"]</th><th class="pos">@L["Stat.Lodge"]</th><th>@L["Stat.CollectablesCol"]</th><th class="dur">@L["Stat.KillsCol"]</th></tr></thead>
-                <tbody>@foreach (var r in history.Rows) { <tr><td><a href="/profile/@Handle/expedition/@r.Id">@r.Start.ToString("yyyy-MM-dd HH:mm")</a></td><td>@Fmt.Duration(L, r.Seconds)</td><td>@r.Reserve</td><td>@L.Lodge(r.Lodge, r.LodgeUnknown)</td><td>@r.Collectables</td><td>@r.Kills</td></tr> }</tbody>
+                <tbody>@foreach (var r in history.Rows) { <tr><td><a href="/profile/@Handle/expedition/@r.Id">@Fmt.Zoned(r.Start, Zone)</a></td><td>@Fmt.Duration(L, r.Seconds)</td><td>@r.Reserve</td><td>@L.Lodge(r.Lodge, r.LodgeUnknown)</td><td>@r.Collectables</td><td>@r.Kills</td></tr> }</tbody>
             </table>
             <PrevNext Page="history.Number" Pages="history.Pages" Base="@("/profile/" + Handle + "/statistics/history")" />
         }
@@ -45,6 +45,8 @@
 }
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     /// <summary>The viewer chose imperial units (<see cref="Session.Imperial"/>, cascaded by the shell).</summary>
     [CascadingParameter(Name = "Imperial")] bool Imperial { get; set; }
     static readonly (string Key, string Label)[] subs = [("", "Stat.Last"), ("lifetime", "Stat.Lifetime"), ("history", "Stat.History"), ("best", "Stat.Best")];
@@ -105,7 +107,7 @@
             default:
                 <table class="hist tbl">
                     <thead><tr><th>@L["Stat.Species"]</th><th>@L["Stat.Weapon"]</th><th>@L["Stat.TimeOfHarvest"]</th><th>@L["Stat.Score"]</th><th>@L["Stat.Range"]</th></tr></thead>
-                    <tbody>@foreach (var r in best.Rows.Alphabetical(x => L.Term(x.Species))) { <tr><td>@L.Term(r.Species)</td><td>@r.Weapon</td><td>@r.When.ToString("yyyy-MM-dd HH:mm")</td><td>@if (Mode.Live) { @Fmt.Score(r.Score) } else { <a href="/profile/@Handle/score/@r.Kill">@Fmt.Score(r.Score)</a> }</td><td>@Fmt.Metres(r.Range, Imperial)</td></tr> }</tbody>
+                    <tbody>@foreach (var r in best.Rows.Alphabetical(x => L.Term(x.Species))) { <tr><td>@L.Term(r.Species)</td><td>@r.Weapon</td><td>@Fmt.Zoned(r.When, Zone)</td><td>@if (Mode.Live) { @Fmt.Score(r.Score) } else { <a href="/profile/@Handle/score/@r.Kill">@Fmt.Score(r.Score)</a> }</td><td>@Fmt.Metres(r.Range, Imperial)</td></tr> }</tbody>
                 </table>
                 break;
         }

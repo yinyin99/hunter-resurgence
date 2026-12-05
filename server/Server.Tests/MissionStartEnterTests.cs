@@ -202,4 +202,29 @@ public class MissionStartEnterTests : MissionTestBase
         Assert.Equal(1, later.ConfirmMissions());
         Assert.Equal("1", Completed(of: later));  // the harvest before the lodge finishes the last objective
     }
+
+    [Theory]
+    [InlineData("tent", false)]
+    [InlineData("tent", true)]
+    [InlineData("host_tent", false)]
+    public void TestTheStartsCheckTakesAHuntStartedFromATentForNoHuntStartedAtTheLodge(string column, bool single)
+    {
+        var extra = single ? ", \"singleExpedition\": true" : "";
+        const string Meadow = "TEST_RESERVE_TENT_MEADOW";
+        state = New($"tent-{column}-{single}.db", Travel("Start at Test Tent Meadow.", extra));
+        ActivateAll();
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();  // a hunt from a tent is recorded at the reserve's first location (100 for reserve 2), here the lodge the title names
+            con.Exec($"INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, {column}) VALUES ($a, 2, 100, 1, COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a), 0), 1)");
+            con.Commit();
+        }
+        Hb(Enter(Pond));
+        Hb(Shot(1));
+        Hb(Enter(Meadow));  // the player fast-travels to the lodge: the start is met here
+        Assert.Equal("0", Done());
+        var later = New($"tent-{column}-{single}.db", Travel("Start at Test Tent Meadow.", extra));
+        Assert.Equal(0, later.ConfirmMissions());
+        Assert.Equal("0", Done(later));
+    }
 }

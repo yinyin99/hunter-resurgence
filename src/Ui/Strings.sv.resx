@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} jägare online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} flerspelarspel</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} flerspelarspel</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Serverunderhåll planerat: {0}. Avsluta jakten före dess.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Beräknad längd: cirka {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Serverunderhåll om {0} min: din jakt avbryts. Starta ändå?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Starta ändå</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Vänta</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>SKAFFA EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NYHETER</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>TÄVLINGAR</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Kontots e-post</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Språk och tidszon</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Bannlysta spelare</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Namn</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Byt ditt namn</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andra jägare ser det här namnet. Du kan byta det en gång per {0} dagar, och det första bytet är gratis. Namnet du lämnar är reserverat för dig i {0} dagar.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Ditt namn</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Ditt gamla namn, {0}, är fortfarande reserverat för dig.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nytt namn</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Byt namn</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Byta ditt namn till {0}? Du kan byta igen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Ditt namn är nu {0}. Du kan byta igen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Det här namnet är ledigt.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Det här är redan ditt namn.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan byta ditt namn igen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>En jakt är öppen och spelet håller ditt namn. Stäng spelet först och försök sedan igen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Det här kontot kan inte byta namn.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Din gamla profil väntar på granskning. Du kan byta namn när den är avgjord.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Namnet kunde inte kontrolleras. Försök igen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>För många försök. Försök igen senare.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-inställningar</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilinställningar</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spelaravatar</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Dina uppgifter används för att driva tjänsten du ber om: inloggning, ditt konto och återställning av din säkerhetskopia. Operatören har också ett berättigat intresse av att hålla tjänsten igång och säker (loggar, kontroll av uppladdningar). Inget säljs eller används för reklam.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Hur länge det sparas</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Ditt konto och dess uppgifter finns kvar tills du använder Radera mina uppgifter.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- och proxyloggar kan innehålla IP-adresser och handles. De sparas i högst 30 dagar.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- och proxyloggar kan innehålla IP-adresser, handles och webbläsarens user agent. De sparas i högst 30 dagar.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>När ett konto raderas sparas dess Steam-id och tidpunkten för raderingen i 24 timmar och tas bort vid nästa dagliga rensning. En avstängning från operatören sparas som en post med Steam-id, tidpunkt, orsak och, när den hävts, tidpunkten för hävningen; posten finns kvar efter en hävning, så att en senare begäran om en profil kan visa att Steam-id:t varit avstängt tidigare, och den finns kvar när kontot raderas.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Radera mina uppgifter tar bort ditt Discord-id och dina token. Bara nyckelhashen av ditt Discord-id finns kvar, utan konto, namn eller datum, så att belöningen för länkningen aldrig betalas ut två gånger. Serverns hemliga nyckel behövs för att koppla den till ett Discord-id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Din webbläsare är öppen. Logga in med Steam där.</value></data>
@@ -1597,7 +1619,12 @@
 Namnen:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows frågar nu om certifikatutfärdaren ska betros. Välj Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sedan ber Windows om administratörsbehörighet för att ändra hosts-filen (en egen ruta). Välj Ja. Bara den ändringen körs som administratör.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen ändrades inte (behörighet nekades eller blockerades av ett säkerhetsprogram). Konfigurera igen för att försöka på nytt; Ta bort konfigurationen i Inställningar ångrar det som gjorts.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ändrades inte: Windows behörighetsfönster stängdes eller nekades. Försök igen och välj Ja i det.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) är skrivskyddad och kan därför inte ändras. Öppna dess Egenskaper och ta bort Skrivskyddad.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ändrades inte: ett säkerhetsprogram har troligen blockerat det. Tillåt ändringar av hosts-filen i programmet (eller stäng av dess hosts-skydd en stund).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Säkerhetsprogram på den här datorn: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Konfigurera sedan igen.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Ta sedan bort konfigurationen igen.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Klart. Låt launchern vara öppen medan du spelar: den skickar spelet till communityservern. Första gången spelet startar frågar Windows brandvägg om det: klicka på Tillåt.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blocket, certifikatutfärdaren och certifikatet har tagits bort.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spelet fortsätter att ansluta direkt till communityservern.</value></data>
@@ -1654,6 +1681,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrar start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} används av {1}; stäng det och försök igen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launchern kunde inte använda port 80 eller 443; stäng programmet som håller den och starta spelet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Äldre konfiguration hittad</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>De här äldre programmen körs. Ta bort stänger dem först:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamla uppackade mappar (Ta bort raderar varje mapp med allt i):</value></data>
@@ -1832,6 +1860,9 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Join.Banned" xml:space="preserve"><value>Du kan inte gå med i det här spelet: värden har bannlyst dig från sina spel.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spelare du bannlyser med knappen Bannlys på spelarsidan i spelet kan inte gå med i dina flerspelarspel förrän du hävt bannlysningen.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du har inte bannlyst någon spelare.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Välj bilden högst upp på din profil. Du låser upp fler genom att få prestationer.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du har inte låst upp någon rubrikbild än.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Häv bannlysning</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Är du säker på att du vill häva bannlysningen av {0} från dina spel?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Språk</value></data>

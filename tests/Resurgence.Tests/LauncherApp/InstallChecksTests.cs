@@ -32,9 +32,9 @@ public class InstallChecksTests
 
     static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, string? setup = null, bool running = false, Func<string, bool>? network = null,
         string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, Func<int, string?>? ports = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
-        ScreenProbes? screen = null, Func<bool>? startWithSteam = null) =>
+        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<bool, bool>? forwarder = null) =>
         new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), () => setup, _ => running, _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
-            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], ports, installed is { } i ? () => i : null, clean, screen, startWithSteam);
+            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], ports, installed is { } i ? () => i : null, clean, screen, startWithSteam, forwarderDown: forwarder);
 
     static readonly (int, int, int)[] Offered = [(1360, 768, 60), (1920, 1080, 60)];
     static readonly DisplayAdapter RealGpu = new("Fictional GPU", true, true, true);
@@ -407,6 +407,31 @@ public class InstallChecksTests
         Assert.Equal("Kit.NoHosts", (await Check(Make(g, setup: "Kit.NoHosts", ports: _ => "x"), "setup")).Text); // setup first
     }
 
+    // #971: the forwarder's start was refused a port and no program is named (it left, or the table does not show it): the game's first call would fail at once
+    [Fact]
+    public async Task AForwarderThatCouldNotBindBlocksTheSetupAndAStartTriesItAgainFirst()
+    {
+        using var t = new TempDir("checks-");
+        var g = Game(t);
+        var tries = new List<bool>();
+        var down = true;
+        bool Forwarder(bool again) { tries.Add(again); if (again) down = false; return down; } // the port is free again: the start's try brings it up
+        var checks = Make(g, forwarder: Forwarder);
+        var r = await checks.RunAsync(false);
+        var setup = r.Single(c => c.Id == "setup");
+        Assert.Equal(("block", "Check.Setup.Forwarder", null), (setup.Level, setup.Text, setup.Fix));
+        Assert.Equal([false], tries); // the dashboard and the report only look
+        Assert.Equal("ok", (await checks.RunAsync(false, true)).Single(c => c.Id == "setup").Level);
+        Assert.Equal([false, true], tries);
+        Assert.Equal("ok", (await checks.RunAsync(false)).Single(c => c.Id == "setup").Level); // and it stays up
+        // a program that is named comes first, then the kit's own problems; a direct start never looks
+        Assert.Equal("Check.Setup.Port", (await Check(Make(g, ports: _ => "webserver", forwarder: _ => true), "setup")).Text);
+        Assert.Equal("Kit.NoHosts", (await Check(Make(g, setup: "Kit.NoHosts", forwarder: _ => true), "setup")).Text);
+        var looked = false;
+        var direct = await Make(g, forwarder: _ => looked = true).RunAsync(false, true, true);
+        Assert.Equal(("ok", false), (direct.Single(c => c.Id == "setup").Level, looked));
+    }
+
     [Fact]
     public void TheRealPortProbeSkipsFreePortsAndThisProcess()
     {
@@ -516,6 +541,7 @@ public class InstallChecksTests
     [InlineData("exe", "Check.Exe.Other")]
     [InlineData("setup", "Kit.NoHosts")]
     [InlineData("port", "Check.Setup.Port")]
+    [InlineData("forwarder", "Check.Setup.Forwarder")]
     [InlineData("path", null)] // a warning only
     [InlineData("windows", null)]
     [InlineData("disk", null)]
@@ -531,6 +557,7 @@ public class InstallChecksTests
             "exe" => Make(Exe(g, 2275921254), Manifest(CleanDlls.Build)),
             "setup" => Make(g, setup: "Kit.NoHosts"),
             "port" => Make(g, ports: _ => "webserver"),
+            "forwarder" => Make(g, forwarder: _ => true),
             "path" => Make(g, network: _ => true),
             "windows" => Make(g, events: [@"\Device\HarddiskVolume3" + g.Folder[2..] + @"\x.dll"]),
             "disk" => Make(g, free: _ => 1),

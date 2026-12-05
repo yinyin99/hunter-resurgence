@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} hunters online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} multiplayer game</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} multiplayer games</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Server maintenance planned: {0}. Finish your hunt before then.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Expected length: about {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Server maintenance in {0} min: your hunt will be cut. Start anyway?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Start anyway</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Wait</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>GET EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NEWS</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETITIONS</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Account email</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Language &amp; time zone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer bans</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Name</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Change your name</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Other hunters see this name. You can change it once every {0} days, and your first change is free. The name you leave stays reserved for you for {0} days.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Your name</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Your old name, {0}, is still reserved for you.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>New name</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Change name</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Change your name to {0}? You will be able to change it again on {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Your name is now {0}. You can change it again on {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>This name is free.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>This is already your name.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>You can change your name again on {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>A hunt is open and the game holds your name. Close the game first, then try again.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>This account cannot change its name.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Your old profile is waiting for review. You can change your name once it is decided.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>The name could not be checked. Try again.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Too many tries. Try again later.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam settings</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profile settings</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Player avatar</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Your data is used to run the service you ask for: sign-in, your account and restoring your backup. The operator also has a legitimate interest in keeping the service working and safe (logs, checking uploads). Nothing is sold or used for advertising.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>How long it is kept</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Your account and its data stay until you use Delete my data.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server and proxy logs can contain IP addresses and handles. They are kept for at most 30 days.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server and proxy logs can contain IP addresses, handles and browser user agents. They are kept for at most 30 days.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>When an account is deleted, its Steam id and the time of the deletion are kept for 24 hours and then removed by the next daily cleanup. A ban by the operator is kept as a record of the Steam id, the time, the reason and, once lifted, the time it was lifted; the record stays after a lift, so that a later claim can show the Steam id was banned before, and it stays when the account is deleted.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Delete my data removes your Discord id and tokens. Only the keyed hash of your Discord id stays, with no account, name or date, so that the reward for linking is never paid twice. The server's secret key is needed to match it to a Discord id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Your browser is open. Sign in with Steam there.</value></data>
@@ -1597,7 +1619,12 @@ Undo all of it at any time: Settings, Remove the setup.
 The names:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows will now ask whether to trust the certificate authority. Choose Yes.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Then Windows will ask for administrator permission to edit the hosts file (a prompt of its own). Choose Yes. Only that edit runs as administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>The hosts file was not changed (permission refused, or a security program blocked it). Set up again to retry; Remove the setup in Settings undoes what was done.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>The hosts file was not changed: the Windows permission window was closed or refused. Try again and choose Yes in it.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>The hosts file ({0}) is marked read-only, so it cannot be changed. Open its Properties and clear Read-only.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>The hosts file did not change: a security program most likely blocked it. Allow changes to the hosts file in that program (or turn its hosts protection off for a minute).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Security programs on this PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Then set up again.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Then remove the setup again.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Done. Keep the launcher open while you play: it sends the game to the community server. The first time the game starts, Windows Firewall asks about it: click Allow.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Removed the hosts block, the certificate authority and the certificate.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>The game keeps connecting to the community server directly.</value></data>
@@ -1654,6 +1681,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blocks the start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} is used by {1}; close it, then try again.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>The launcher could not use port 80 or 443; close the program that holds it, then start the game again.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Older setup found</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>These older programs are running. Delete closes them first:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Old unpacked folders (Delete removes each one with everything in it):</value></data>
@@ -1832,6 +1860,9 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Join.Banned" xml:space="preserve"><value>You cannot join this game: the host banned you from their games.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Players you ban with the Ban button of the in-game players page cannot join your multiplayer games until you unban them.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>You have not banned any player.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Choose the picture at the top of your profile. You unlock more by earning achievements.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>You have not unlocked a header picture yet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Unban</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Are you sure that you want to unban {0} from your games?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Language</value></data>

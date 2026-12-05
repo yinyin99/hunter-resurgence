@@ -26,6 +26,12 @@ builder.Services.AddMockServices();
 var live = builder.Configuration["SERVER_URL"] is { Length: > 0 };
 builder.Services.AddScoped(_ => new HostMode { Live = live });
 builder.Services.AddScoped<ServerCookie>();
+// the browser behind a circuit whose render failed is named once in the journal (docs/website.md#build-and-run)
+var agents = new ClientAgents();
+builder.Logging.AddProvider(agents);
+builder.Services.AddSingleton(agents);
+builder.Services.AddScoped<ClientAgents.Client>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, ClientAgentHandler>();
 if (builder.Configuration["SERVER_URL"] is { Length: > 0 } serverUrl)
 {
     // SERVER_URL (docs/website.md#sign-in): the session is the community server's, reached by its internal address; the player's cookie is sent by hand
@@ -105,6 +111,7 @@ if (builder.Configuration["SERVER_URL"] is { Length: > 0 })
     builder.Services.Replace(ServiceDescriptor.Scoped<IReferralService>(sp => new ServerReferralService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerReferralService>>())));
     // the main page's online line: the server's public counts
     builder.Services.Replace(ServiceDescriptor.Scoped<IOnlineService>(sp => new ServerOnlineService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerOnlineService>>())));
+    builder.Services.Replace(ServiceDescriptor.Scoped<IMaintenanceService>(sp => new ServerMaintenanceService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMaintenanceService>>())));
     // the feed's posts: the server's (the pictures are on the site's own domain, which the proxy routes to the server)
     builder.Services.Replace(ServiceDescriptor.Scoped<INewsFeedService>(sp => new ServerNewsFeedService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), "", sp.GetRequiredService<ILogger<ServerNewsFeedService>>())));
     builder.Services.Replace(ServiceDescriptor.Scoped<IRestoreOfferService>(sp => new ServerRestoreOfferService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreOfferService>>())));
@@ -136,6 +143,7 @@ builder.Services.AddSingleton(images);
 builder.Services.Configure<ForwardedHeadersOptions>(o => ForwardedProxy.Configure(o, builder.Configuration["FORWARDED_TRUSTED"]));
 
 var app = builder.Build();
+agents.Out = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<ClientAgents>();
 // security headers on every response, first so static files, the 404 page and the Blazor endpoints all carry them (docs/website.md#security-headers)
 app.Use((ctx, next) =>
 {

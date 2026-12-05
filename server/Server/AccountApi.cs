@@ -37,8 +37,8 @@ public static class AccountApi
         return false;
     }
 
-    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none.</summary>
-    static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
+    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none. The store's pages (<see cref="CatalogApi"/>) ask the same way.</summary>
+    internal static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
 
     /// <summary>A state-changing request comes from our own page: a same-origin Origin, or the header a cross-site form cannot set.</summary>
     static bool OwnPost(HttpContext ctx)
@@ -337,10 +337,10 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/inventory", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.WebInventory(account))
+                ? Json(200, state.WebInventory(account, Lang(ctx)))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountInventory").WithSummary("The player's own items")
-            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back).")
+            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back). Optional query `lang` (`fr`, `pt-BR`): name and variant in that language, English where it has none (docs/server.md#item-texts).")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/bundles", (HttpContext ctx) => Account(ctx) is { } account
@@ -465,6 +465,46 @@ public static class AccountApi
             .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial` and the time zone as `timeZone` (empty: the browser's). Answers `{use_imperial, time_zone}`.")
             .Produces(200, contentType: "application/json");
 
+        group.MapGet("/rename", (HttpContext ctx) =>
+            {
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var days = state.RenameCooldownDays;
+                var next = state.Store.LastSelfRename(account) is { } last && last + days * 86400L is var at && at > (long)state.Clock() ? at : (long?)null;
+                return Json(200, new JsonObject
+                {
+                    ["handle"] = state.Store.HandleOf(account), ["cooldownDays"] = days, ["nextAt"] = next, ["blocked"] = state.RenameBlock(account),
+                    ["formerly"] = state.Store.FormerHandle(account, (long)state.Clock(), days),
+                });
+            })
+            .WithName("AccountRenameState").WithSummary("Whether the player can rename himself, and when")
+            .WithDescription("`{handle, cooldownDays, nextAt, blocked, formerly}`: the account's handle, the setting `rename_cooldown_days`, when the next rename of his own is possible (unix seconds; null: now; his first rename is free), why none is possible now "
+                             + "(`banned`, `hunt`: a hunt of his is open, `claim`: his archive claim waits for the operator; null: nothing blocks it) and the handle he left less than `cooldownDays` days ago (still reserved for him; null: none).")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/rename", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                if (!form.TryGetValue("handle", out var handle) || form.TryGetValue("check", out var check) && check[0] is not ("1" or "0"))
+                    return Refuse(400, "invalid", "This needs handle=<the new name> and, to only check it, check=1.");
+                var apply = !form.TryGetValue("check", out check) || check[0] != "1";
+                if (!state.RenameAllowed(account)) return Json(429, new JsonObject { ["status"] = "rate_limited" });
+                var old = state.Store.HandleOf(account);
+                var (status, until) = Handles.Own(state, account, handle[0], apply);
+                if (status != "ok") return Json(status == "invalid" ? 400 : 409, new JsonObject { ["status"] = status, ["until"] = status == "cooldown" ? until : (long?)null });
+                if (apply) Console.WriteLine($"rename: account {account} {old} is now {handle[0].Trim()}");
+                var days = state.RenameCooldownDays;
+                return Json(200, new JsonObject { ["status"] = "ok", ["handle"] = handle[0].Trim(), ["applied"] = apply, ["nextAt"] = apply && days > 0 ? (long)state.Clock() + days * 86400L : (long?)null });
+            })
+            .WithName("AccountRename").WithSummary("Rename the player (form `handle=<new name>`; `check=1` only checks it)")
+            .WithDescription("The new handle is checked as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and must be free in any case and not reserved for the player who left it less than `rename_cooldown_days` days ago. "
+                             + "One rename of his own per `rename_cooldown_days` days (30), the first one free; no maximum. The old handle stays reserved for him for as many days, and the game's next connect, the boards, the friends lists and the Discord linked-role name (at the next sweep) carry the new one. "
+                             + "200 `{status: ok, handle, applied, nextAt}` (`nextAt`: unix seconds the next rename is possible, null when checked only or without a cooldown); 400 `{status: invalid}` for a name that is not a handle; "
+                             + "409 `{status, until}` with `same` (his handle already), `taken` (also a name another player left lately: a check never says a name was left), `cooldown` (`until`: unix seconds), `hunt` (a hunt of his is open), `banned` or `claim` (his archive claim waits for the operator); "
+                             + "429 `{status: rate_limited}` past 60 checks or renames an hour; 401 `signed_out`.")
+            .Produces(200, contentType: "application/json");
+
         group.MapPost("/discord", (HttpContext ctx) =>
             {
                 if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
@@ -585,6 +625,27 @@ public static class AccountApi
             })
             .WithName("AccountAvatar").WithSummary("Choose the player's avatar (form `id`: a game avatar's id, or `imported`)")
             .WithDescription("The game sees it at its next start (`avatar_url`, `face`, `avatar`, `avatar_id`, and for a listed avatar `gender`; `imported` changes only the picture and keeps a `face` that is a 3D head of the account's gender). 200 like `GET /account/avatars`; 404 `invalid` for an id that is not in the game's list, a store avatar whose item the player does not own, or `imported` without an imported picture.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapGet("/headers", (HttpContext ctx) => Account(ctx) is { } account
+                ? Json(200, state.HeaderChoices(account))
+                : Refuse(401, "signed_out", "Sign in first."))
+            .WithName("AccountHeaders").WithSummary("The profile header pictures the player has unlocked and the one chosen")
+            .WithDescription("`{current, pictures}`: `current` the file name the player chose (`exploration_3.png`; null while the profile keeps its default header), `pictures` the unlocked ones `[{file, title}]` (`title` the achievement category's, `Animals`, `Weapons`, `Exploration`, `Events`), by category (docs/server.md#header-pictures).")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/header", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync(), keepBlank: true);
+                if (!form.TryGetValue("file", out var file)) return Refuse(400, "invalid", "This needs file=<a picture of GET /account/headers>, or file= for the default one.");
+                return state.SetHeaderPicture(account, file[0])
+                    ? Json(200, state.HeaderChoices(account))
+                    : Refuse(404, "invalid", "This is none of the header pictures you have unlocked.");
+            })
+            .WithName("AccountHeader").WithSummary("Choose the profile header picture (form `file`: an unlocked picture's file name, or empty for the default one)")
+            .WithDescription("The profile page of the website and the launcher, and the game's `/game/user/<id>/profile` (`background`), show it at once. 200 like `GET /account/headers`; 404 `invalid` for a file that is not among the unlocked pictures; 400 without `file`.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/messages/thread", (HttpContext ctx) => Account(ctx) is not { } account

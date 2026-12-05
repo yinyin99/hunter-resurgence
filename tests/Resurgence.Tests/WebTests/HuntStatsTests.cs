@@ -37,6 +37,16 @@ public sealed class HuntStatsTests : UiContext
         Assert.DoesNotContain("Collectables", Show(Hunt() with { CollectableTypes = null }).FindAll("h4").Select(h => h.TextContent));
     }
 
+    // the achievements' day is the day of the hunt's end in the viewer's zone, like the header's time
+    [Fact]
+    public void AnAchievementsDayIsTheDayInTheViewersZone()
+    {
+        var late = Hunt() with { Start = new(2026, 10, 22, 22, 0, 0, DateTimeKind.Utc), End = new(2026, 10, 22, 23, 30, 0, DateTimeKind.Utc), Achievements = [new Achievement("Walker", "Walk 10 km", new DateOnly(2026, 10, 22))] };
+        var cut = Render<HuntStats>(p => p.Add(h => h.Hunt, late).Add(h => h.Handle, "Hunter01").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
+        Assert.Equal("2026-10-23", cut.Find("table.achievements .date").TextContent);
+        Assert.Contains("2026-10-23 01:30 UTC+2", cut.Find(".when").TextContent);
+    }
+
     [Fact]
     public void AnAchievementIsARowWithItsIconTitleDescriptionDateAndValue()
     {
@@ -119,6 +129,15 @@ public sealed class HuntStatsTests : UiContext
         var blocks = Show(Hunt() with { Antlers = [later, earlier] }).FindAll("section.antler");
         Assert.Equal(["animal-fallow_deer-male-common", "animal-mule_deer-male-common"], blocks.Select(b => b.QuerySelector(".pic .asset-slot")!.GetAttribute("aria-label")));
         Assert.Equal(["Fallow Deer", "Single Antler", "33.2500", "2026-10-22 11:21"], blocks[0].QuerySelectorAll("dd").Select(e => e.TextContent));
+    }
+
+    // a shed antler with an id opens its sheet from its picture; one without (an older server, a backup that gave none) is a plain picture
+    [Fact]
+    public void AShedAntlerPictureLinksToItsSheetOnlyWhenItHasAnId()
+    {
+        var blocks = Show(Hunt() with { Antlers = [new("Mule Deer", true, 40.5, "mule_deer", Start.AddMinutes(25), 9), new("Fallow Deer", false, 33.25, "fallow_deer", Start.AddMinutes(5))] }).FindAll("section.antler");
+        Assert.Equal("/profile/h/antler/9", blocks[1].QuerySelector(".pic a")!.GetAttribute("href"));
+        Assert.Null(blocks[0].QuerySelector(".pic a"));
     }
 
     [Theory]

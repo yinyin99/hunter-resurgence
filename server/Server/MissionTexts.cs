@@ -1,7 +1,5 @@
 // Mission texts in the player's language (docs/server.md, "Mission texts"): titles, descriptions and objectives are display only, the rules always read the English ones.
 // A text is looked up by key in the original's own translation, then in ours (machine translated), else it stays English.
-using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -16,19 +14,18 @@ public sealed class MissionTexts
     public static MissionTexts None => new([], []);
 
     readonly Dictionary<string, Dictionary<string, string>> original, ours;
-    readonly ConditionalWeakTable<byte[], ConcurrentDictionary<string, byte[]>> localized = [];
 
     /// <summary>Texts by language code (`fr`, `pt-BR`) and key: <paramref name="original"/> is what the game's original served, <paramref name="ours"/> our translation of what it did not.</summary>
     public MissionTexts(Dictionary<string, Dictionary<string, string>> original, Dictionary<string, Dictionary<string, string>> ours) => (this.original, this.ours) = (original, ours);
 
     /// <summary>The texts of the files in <paramref name="dir"/> (setting `mission_texts_dir`, which is not in the repository: it is game text): per language `&lt;code&gt;.original.json` and `&lt;code&gt;.mt.json`.
     /// A missing folder, a missing file or a file that cannot be read as a flat JSON object of texts (broken JSON, a duplicate key, a text that is not a string) means no texts for it (English), never an error;
-    /// <paramref name="log"/> (the server's start; none for the admin commands) gets one line for it and one for what was loaded.</summary>
-    public static MissionTexts Load(string dir, TextWriter? log = null)
+    /// <paramref name="log"/> (the server's start; none for the admin commands) gets one line for it and one for what was loaded; <paramref name="what"/> names the texts in them (`item`: <see cref="ItemTexts"/> loads its folder the same way).</summary>
+    public static MissionTexts Load(string dir, TextWriter? log = null, string what = "mission")
     {
         if (!Directory.Exists(dir))
         {
-            log?.WriteLine($"mission texts: no folder {dir}: the missions stay English");
+            log?.WriteLine($"{what} texts: no folder {dir}: the {what}s stay English");
             return None;
         }
         Dictionary<string, Dictionary<string, string>> Read(string suffix)
@@ -42,14 +39,14 @@ public sealed class MissionTexts
                 try { read[lang] = ReadFile(path); }
                 catch (Exception e)  // whatever is wrong with a file of ours: the language stays English, the server starts
                 {
-                    log?.WriteLine($"mission texts: {path} is not read ({e.Message}): English for it");
+                    log?.WriteLine($"{what} texts: {path} is not read ({e.Message}): English for it");
                 }
             }
             return read;
         }
         var original = Read("original");
         var ours = Read("mt");
-        log?.WriteLine($"mission texts: {dir}: {string.Join(", ", original.Keys.Union(ours.Keys).Order())}");
+        log?.WriteLine($"{what} texts: {dir}: {string.Join(", ", original.Keys.Union(ours.Keys).Order())}");
         return new(original, ours);
     }
 
@@ -133,6 +130,45 @@ public sealed class MissionTexts
     /// <summary>"Community mission "{title}" completed." in the language.</summary>
     public static string CommunityDone(string? lang, string title) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Toast(lang).Community, title);
 
+    /// <summary>Whether the game's in-game toast can draw every character of <paramref name="text"/> (#1395). Its font has Basic Latin, the Latin-1 letters, Latin Extended-A except U+011A to U+0140 and the Cyrillic
+    /// letters of Russian: Polish, Hungarian, Slovene, Nordic, German, French, Spanish, Portuguese, Italian, Dutch and Russian texts are drawn; Czech "ě", Turkish "ğ", "ı" and "İ", Romanian "ș" and "ț" (the
+    /// cedilla "ş" and "ţ" are drawn) are not: a character it lacks is drawn as nothing. A line break is the toast's own.</summary>
+    public static bool ToastCanDraw(string text) =>
+        text.All(c => c is '\n' or >= ' ' and <= '~' or >= '\u00A0' and <= '\u00BE' or >= '\u00C0' and <= '\u0119' or >= '\u0141' and <= '\u017F' or >= '\u0401' and <= '\u0451');
+
+    /// <summary>The characters the toast font lacks that it has a look-alike for (#1395): typographic quotes and apostrophes, dashes, the ellipsis and the wide or thin spaces as their ASCII forms, Romanian comma-below
+    /// "ș" and "ț" as the cedilla "ş" and "ţ" it draws, and the Spanish inverted question mark dropped (the "?" at the end stays). Without this a French or Russian text with an apostrophe from the original's translation
+    /// would fall back to English for one character. No letter is stripped of its diacritic: Czech and Turkish keep falling back.</summary>
+    public static string ToastLetters(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        foreach (var c in text)
+            switch (c)
+            {
+                case '\u2018' or '\u2019' or '\u201A' or '\u201B' or '\u2032': sb.Append('\''); break;
+                case '\u201C' or '\u201D' or '\u201E' or '\u201F' or '\u2033': sb.Append('"'); break;
+                case >= '\u2010' and <= '\u2015' or '\u2212': sb.Append('-'); break;
+                case '\u2026': sb.Append("..."); break;
+                case '\u2116': sb.Append("No"); break;
+                case >= '\u2002' and <= '\u200A' or '\u202F' or '\u205F' or '\u3000': sb.Append(' '); break;
+                case '\u0218': sb.Append('\u015E'); break;
+                case '\u0219': sb.Append('\u015F'); break;
+                case '\u021A': sb.Append('\u0162'); break;
+                case '\u021B': sb.Append('\u0163'); break;
+                case '\u200B' or '\u00BF': break;
+                default: sb.Append(c); break;
+            }
+        return sb.ToString();
+    }
+
+    /// <summary>The text of a toast <paramref name="say"/> builds in the language (<see cref="ToastLetters"/> applied), or all of it in English (titles too) when the toast font cannot draw a character of it
+    /// (<see cref="ToastCanDraw"/>): a mixed toast would lose its translated words.</summary>
+    public static string ForToast(Func<string?, string> say, string? lang)
+    {
+        var text = ToastLetters(say(lang));
+        return ToastCanDraw(text) ? text : ToastLetters(say(null));
+    }
+
     // #1291: the Halloween 2026 event's objectives 17 and 26 of mission 1201 ask for a harvest from less than 3 m (10 ft); they ask less than 4 m (13 ft) instead. Their title says so in every
     // language, whoever wrote it (the original's, ours, the recorded English one): the 3 and the 10 are the only numbers of it that are not a percentage. Delete with the event (ends 2026-12-15).
     public static readonly (long Mission, long Objective)[] NearerObjectives = [(1201, 17), (1201, 26)];
@@ -176,18 +212,4 @@ public sealed class MissionTexts
         }
         return changed;
     }
-
-    /// <summary>A recorded catalogue reply in the language (kept for the next request of that language); the reply itself when no text of it differs: English, or a language without texts.</summary>
-    public byte[] Localize(byte[] reply, string? lang) =>
-        localized.GetOrCreateValue(reply).GetOrAdd(Code(lang) ?? "", code =>
-        {
-            try
-            {
-                return JsonNode.Parse(reply) is JsonObject catalogue && Apply(catalogue, code) ? Py.DumpBytes(catalogue) : reply;
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return reply;  // not a plain JSON reply (a callback around it): left as it is
-            }
-        });
 }

@@ -6,7 +6,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The console lines that say what set the equipped slots (#932): the loadout a launch put on, and the other writes with their source.</summary>
-[Collection("ProcessState")]  // the tests capture the console
 public class LoadoutWriteLogTests : StateTestBase
 {
     const long OWNER = 8;
@@ -62,7 +61,7 @@ public class LoadoutWriteLogTests : StateTestBase
     {
         var lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 302, "slot": 4}]}"""u8.ToArray()));
         Assert.Contains($"equipped set changed: account {OWNER} source move items 4", lines);
-        lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()));
+        lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()), mayBeEmpty: true);
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
     }
 

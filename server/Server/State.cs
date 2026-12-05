@@ -507,9 +507,14 @@ public sealed partial class State
     }
 
     /// <summary>End the open expedition at its last heartbeat if none came for HEARTBEAT_TIMEOUT before <paramref name="now"/>, with the walk measured as its distance
-    /// (call inside a transaction); true when it closed one (credit the hunterscore after the commit).</summary>
-    public static bool CloseStale(Db con, double now) =>
-        con.Exec($"UPDATE expeditions SET end_ts = last_seen, distance = COALESCE(distance, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL AND last_seen < ?", now - HEARTBEAT_TIMEOUT) > 0;
+    /// (call inside a transaction); true when it closed one (credit the hunterscore after the commit). A daily streak that started in it has it judged (<see cref="DailyHuntEnded"/>).</summary>
+    public bool CloseStale(Db con, double now)
+    {
+        var closed = con.Exec($"UPDATE expeditions SET end_ts = last_seen, distance = COALESCE(distance, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL AND last_seen < ?", now - HEARTBEAT_TIMEOUT) > 0;
+        if (closed)
+            DailyHuntEnded(con);
+        return closed;
+    }
 
     /// <summary>Close and credit the stale hunts of every account (the timer's work: a quit through the game's menu sends no disconnect).</summary>
     public void CloseStaleHunts()
@@ -781,22 +786,27 @@ public sealed partial class State
     /// <summary>settings.json `unlimited_ammo`: the connect carries the game's unlimited-ammo service, every hunt starts with every owned ammunition stack full
     /// (<see cref="RefillAmmo"/>), and no ammunition is sold (<see cref="OverOwnLimit"/>). Off: ammunition is an item like any other.</summary>
     public bool UnlimitedAmmo { get; init; }
-    /// <summary>A harvest gm$ bonus: harvests made from `From` (Unix seconds, included) until `Until` (excluded) pay `Multiplier` times their gm$. `Name` null: `Harvest gm$ x` and the multiplier.</summary>
-    public sealed record GmBonus(double Multiplier, double From, double Until, string? Name = null);
+    /// <summary>A bonus period: harvests (or, for `mission_reward_bonus`, mission completions) made from `From` (Unix seconds, included) until `Until` (excluded) pay `Multiplier` times their gm$ (a mission's gm$ and em$). `Name` null: `Harvest gm$ x` (`Mission rewards x`) and the multiplier. `Community`: the event's community missions are multiplied too (a mission bonus only).</summary>
+    public sealed record GmBonus(double Multiplier, double From, double Until, string? Name = null, bool Community = false);
 
     sealed record ScheduledBonus(GmBonus Bonus, long? Event);
 
     /// <summary>settings.json `harvest_gm_bonus`, periods that do not overlap. Setting them (at the start, and again by <see cref="GmBonusWatch"/> when the file changes) records each one that has not ended
     /// in the events log (<see cref="RewardEvents"/>) as soon as it is known, a coming one too, once per distinct bonus, so the payments made under it name it. The list is swapped whole.</summary>
-    public void SetHarvestGmBonuses(IEnumerable<GmBonus> bonuses)
+    public void SetHarvestGmBonuses(IEnumerable<GmBonus> bonuses) => scheduled = Schedule(bonuses, "Harvest gm$", RewardEvents.GmBonus, RewardEvents.HarvestGm, endedToo: false);
+
+    /// <summary>`endedToo`: a period already over is recorded too, unless it has no `from` and so no known start (a mission completion confirmed at a start pays by the time of its harvest, which may lie in a period that ended before the start).</summary>
+    ScheduledBonus[] Schedule(IEnumerable<GmBonus> bonuses, string namePrefix, string kind, string appliesTo, bool endedToo)
     {
         using var con = Store.Open();
-        scheduled = [.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && b.Until > Clock()
-            ? RewardEvents.Record(con, BonusName(b), RewardEvents.GmBonus, (long)b.From, (long)b.Until, b.Multiplier, RewardEvents.HarvestGm) : null))];
+        return [.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && b.From < b.Until && (endedToo || b.Until > Clock())
+            ? RewardEvents.Record(con, Named(b, namePrefix), kind, (long)b.From, (long)b.Until, b.Multiplier, appliesTo) : null))];
     }
 
     /// <summary>The name of a bonus: the setting's `name`, else `Harvest gm$ x` and the multiplier; what a sale's `event` calls it.</summary>
-    static string BonusName(GmBonus b) => b.Name ?? $"Harvest gm$ x{b.Multiplier.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+    static string BonusName(GmBonus b) => Named(b, "Harvest gm$");
+
+    static string Named(GmBonus b, string prefix) => b.Name ?? $"{prefix} x{b.Multiplier.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
     volatile ScheduledBonus[] scheduled = [];
 
@@ -812,9 +822,16 @@ public sealed partial class State
     /// <summary>settings.json `game_compression`: false makes GET /stats/game answer `"compression": false`, which turns the launcher's decompression patch off. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
     public volatile bool GameCompression = true;
 
+    public const int DefaultRenameCooldownDays = 30;
+
+    /// <summary>settings.json `rename_cooldown_days`: the days between two renames of a player's own, and for which the handle he left stays reserved for him (<see cref="Store.Rename"/>); 0: neither. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
+    public volatile int RenameCooldownDays = DefaultRenameCooldownDays;
+
     /// <summary>Sets the bonuses from the settings' `harvest_gm_bonus` (Settings.cs); a period with no `from` starts now.</summary>
-    public void LoadHarvestGmBonuses(JsonNode? cfg) =>
-        SetHarvestGmBonuses([.. (cfg as JsonArray ?? []).Select(n => new GmBonus(Py.D(n!["multiplier"]), n["from"] is { } start ? Py.D(start) : Clock(), Py.D(n["until"]), (string?)n["name"]))]);
+    public void LoadHarvestGmBonuses(JsonNode? cfg) => SetHarvestGmBonuses(Periods(cfg));
+
+    GmBonus[] Periods(JsonNode? cfg) =>
+        [.. (cfg as JsonArray ?? []).Select(n => new GmBonus(Py.D(n!["multiplier"]), n["from"] is { } start ? Py.D(start) : Clock(), Py.D(n["until"]), (string?)n["name"], (bool?)n["community"] ?? false))];
 
     /// <summary>The harvest gm$ bonus at `now`, from ONE lookup: the multiplier of the bonus whose period holds it (1 when none) and that bonus's events_log id (null when none, or one that multiplies by 1).
     /// A harvest takes `now` once and both values from here, so a boundary or a reload between two lookups cannot pay one bonus and log another.</summary>
@@ -1019,11 +1036,11 @@ public sealed partial class State
 
     /// <summary>Give the account back a new account's profile, inside the caller's transaction on the account's own Db (an operator's revoke of a restore): the profile rows go as before a restore
     /// (<see cref="PlayerRows.ClearModel"/>), the start kit, wallet and skills are written as <see cref="CreateAccount"/> writes them, and its `account` object is a new account's under `handle`.
-    /// keepWallet: the wallet stays as it is (an archive claim never replaced it). Hunts, kills, harvests, photos taken here, messages and tokens stay.</summary>
+    /// keepWallet: the wallet stays as it is (an archive claim never replaced it), and so do the `event_prizes` rows that paid into it. Hunts, kills, harvests, photos taken here, messages and tokens stay.</summary>
     public void ResetToStart(Db con, long id, string handle, bool keepWallet)
     {
         var wallet = keepWallet ? con.Rows("SELECT currency, amount FROM wallet WHERE account_id = $a").Select(r => ((string)r[0], Convert.ToDouble(r[1], CultureInfo.InvariantCulture))).ToList() : [];
-        PlayerRows.ClearModel(con);
+        PlayerRows.ClearModel(con, keepPrizes: keepWallet);
         Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
         foreach (var (currency, amount) in wallet) PlayerRows.SetWallet(con, currency, amount);
         con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);
@@ -1762,6 +1779,9 @@ public sealed partial class State
                 reply[k] = C(v);
         reply["inventory"] = inventory;
         reply["expedition"] = expedition;
+        var gameLanguage = LaunchLanguageOf(account);  // the item texts the game shows in its inventory and when it places an item, in the language it started in
+        ItemTexts.ApplyInfos(reply["items_locale"], gameLanguage);
+        ItemTexts.ApplyInfos(inventory["infos"], gameLanguage);
         var own = Store.AccountJson(account);
         own["use_imperial"] = Store.UsesImperial(account) ? 1 : 0;  // the game converts yards and pounds when it is non-zero
         if (AvatarSite is { } site && AvatarUrl(account, site) is { } shared) own["avatar_url"] = shared;  // the other players' Teams page draws this link: one every PC reaches
@@ -1833,8 +1853,8 @@ public sealed partial class State
                     licensed[i] = 1;
         if (tutorial is null)
             AddNamedAnimals(account, clientReserve + 1L, reply);
-        Spawns.Apply(reply, TryKey(reserve, out var launched) && reserve is not null ? launched : null);
-        return Py.DumpBytes(reply);
+        Spawns.Apply(account, reply, TryKey(reserve, out var launched) && reserve is not null ? launched : null);
+        return Py.DumpBytes(reply, utf8: true);  // the game draws item, lodge and location names from it, and reads a \uXXXX escape as nothing (#1395); the original sent UTF-8
     }
 
     /// <summary>The event's `ingame_event` and, on the reserves it covers, what the facts file has for it there: its populations (their window the event's) and, as the ammo
@@ -1943,15 +1963,16 @@ public sealed partial class State
     /// today's prices (<see cref="Price"/>; <c>was</c> and <c>gwas</c> the prices before a sale, <c>sale</c> the one that applies) and the bundles. A catalogue from the
     /// install has no categories or bundles: empty lists. No game data is made up: every name and price is the catalogue's; what belongs to one item
     /// (the inventory weight, what fits it) is <see cref="StoreItemPage"/>'s.</summary>
-    public JsonObject StoreCatalogue()
+    public JsonObject StoreCatalogue(string? lang = null)
     {
+        lang = MissionTexts.Code(lang);  // the request's language, read once: each text asks for it again
         var items = new JsonArray();
         var keys = new HashSet<string>();
         var names = new Dictionary<long, JsonNode?>();
         foreach (var i in Arr(G(application, "items", null)))
         {
             var item = i!.AsObject();
-            names[Py.L(item["id"])] = C(item["name"]);  // a bundle may list an item the store does not show
+            names[Py.L(item["id"])] = ItemTexts.Name(lang, item);  // a bundle may list an item the store does not show
             if (Py.Truthy(G(item, "hidden", null))) continue;
             var (full, gfull, now) = (Whole(G(item, "price", null)), Listed(item, "silver_price"), Clock());
             SaleHit? emSale = SaleOn(item, "price", now), gmSale = SaleOn(item, "silver_price", now);
@@ -1962,8 +1983,8 @@ public sealed partial class State
             keys.Add(key);
             items.Add(new JsonObject
             {
-                ["id"] = C(item["id"]), ["name"] = C(item["name"]), ["variant"] = C(G(item, "variationname", null)) ?? "",
-                ["description"] = C(G(item, "description", null)) ?? "", ["category"] = key,
+                ["id"] = C(item["id"]), ["name"] = ItemTexts.Name(lang, item), ["variant"] = ItemTexts.Variant(lang, item) ?? "",
+                ["description"] = ItemTexts.Description(lang, item) ?? "", ["category"] = key,
                 ["ems"] = ems, ["was"] = ems < full ? full : null,
                 ["gms"] = gms, ["gwas"] = gms < gfull ? gfull : null,
                 // a whole number (StoreSales.Pct): the website and launcher read it as an int, and 30.0 failed the whole store
@@ -1988,7 +2009,7 @@ public sealed partial class State
             var sale = emOn is not null && (gmOn is null || emOn.Percent >= gmOn.Percent) ? emOn : gmOn;  // the larger discount, as for an item
             bundles.Add(new JsonObject
             {
-                ["id"] = C(b["id"]), ["name"] = C(b["name"]), ["description"] = C(G(b.AsObject(), "description", null)) ?? "",
+                ["id"] = C(b["id"]), ["name"] = ItemTexts.BundleName(lang, b.AsObject()), ["description"] = ItemTexts.BundleDescription(lang, b.AsObject()) ?? "",
                 ["price"] = price, ["was"] = price < list ? list : null, ["gms"] = gprice, ["gwas"] = gprice < glist ? glist : null, ["buyable"] = BundleSale(b) is not null,
                 ["sale"] = sale is null ? null : new JsonObject { ["name"] = sale.Sale.Name, ["percent"] = (int)sale.Percent, ["until"] = RewardEvents.Iso(sale.Until) },
                 ["items"] = new JsonArray([.. Arr(b["items"]).Select(id => (JsonNode?)new JsonObject { ["id"] = C(id), ["name"] = names.TryGetValue(Py.L(id), out var n) ? C(n) : "" })]),
@@ -2003,8 +2024,9 @@ public sealed partial class State
     /// says whether the ammo is permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. `ethics` is the normal animals' (the species' own list, no creature), `eventEthics` the animals
     /// <see cref="Facts.Possessing"/> names, each by its own rule (<see cref="KindOf"/>: a possessed animal the event's list, a creature its own); it is null when no event runs and none owns the item (`events.<name>.items`).
     /// Neither depends on the player (#1205). Null for an item the store does not show.</summary>
-    public JsonObject? StoreItemPage(long id)
+    public JsonObject? StoreItemPage(long id, string? lang = null)
     {
+        lang = MissionTexts.Code(lang);
         if (!items.TryGetValue(id, out var item) || Py.Truthy(G(item, "hidden", null))) return null;
         var categories = new Dictionary<string, JsonNode>();
         foreach (var c in Arr(G(application, "categories", null)))
@@ -2019,7 +2041,7 @@ public sealed partial class State
                 {
                     ["title"] = C(categories.GetValueOrDefault(group)?["title"]) ?? "",
                     ["key"] = categories.GetValueOrDefault(group)?["default"] is { } key ? Py.Str(key) : "",  // the store's key of the category, as `GET /catalog/store` names it
-                    ["items"] = new JsonArray([.. shown.Select(i => (JsonNode?)new JsonObject { ["id"] = C(i["id"]), ["name"] = C(i["name"]), ["variant"] = C(G(i, "variationname", null)) ?? "" })]),
+                    ["items"] = new JsonArray([.. shown.Select(i => (JsonNode?)new JsonObject { ["id"] = C(i["id"]), ["name"] = ItemTexts.Name(lang, i), ["variant"] = ItemTexts.Variant(lang, i) ?? "" })]),
                 });
         // category 1 is the weapons, 3 the ammunition (the groups of `fit` are the categories'): a weapon lists its ammunition (group 3)
         JsonObject[] ammo = Is(item["cat"], 1) ? Fitting(fit["3"]) : Is(item["cat"], 3) ? [item] : [];
@@ -2037,7 +2059,7 @@ public sealed partial class State
             return rows;
         }
         JsonObject? Matrix(JsonArray rows) =>
-            rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]), ["species"] = rows } : null;
+            rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = ItemTexts.Name(lang, a), ["variant"] = ItemTexts.Variant(lang, a) ?? "" })]), ["species"] = rows } : null;
         // the event whose animals the second table lists: the one running, else the one that owns the item
         var eventName = Seasonal is { } now && now.Running(Clock()) ? now.Name : facts.EventNames.FirstOrDefault(n => Arr(facts.EventOf(n)?["items"]).Any(i => Py.L(i) == id));
         var weight = (item["inventory"] as JsonObject)?["weight"];
@@ -2055,8 +2077,9 @@ public sealed partial class State
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
     /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
     /// ponytail: two lookups per row for `sell` (three for a restored start item); a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
-    public JsonObject WebInventory(long account)
+    public JsonObject WebInventory(long account, string? lang = null)
     {
+        lang = MissionTexts.Code(lang);
         var titles = new Dictionary<string, JsonNode?>();
         foreach (var c in Arr(G(application, "categories", null)))
             foreach (var s in Arr(c!["subcategories"]))
@@ -2082,7 +2105,7 @@ public sealed partial class State
                 var offer = r.Guid > 0 ? SellCheck(con, r.Guid, r.Id, r.Slot, r.Meta, r.Raw, hunting).Offer : null;
                 return (JsonNode?)new JsonObject
                 {
-                    ["guid"] = r.Guid, ["id"] = r.Id, ["name"] = C(r.Item?["name"]) ?? "", ["variant"] = C(r.Item is null ? null : G(r.Item, "variationname", null)) ?? "",
+                    ["guid"] = r.Guid, ["id"] = r.Id, ["name"] = (r.Item is null ? null : ItemTexts.Name(lang, r.Item)) ?? "", ["variant"] = (r.Item is null ? null : ItemTexts.Variant(lang, r.Item)) ?? "",
                     ["category"] = key, ["categoryName"] = C(titles.GetValueOrDefault(key)) ?? "", ["units"] = r.Units, ["slot"] = r.Slot, ["equipped"] = r.Slot > 0, ["expires"] = r.Expires,
                     ["sell"] = offer is null ? null : new JsonObject { ["currency"] = offer.Currency, ["refund"] = offer.Refund },
                 };
@@ -2324,11 +2347,15 @@ public sealed partial class State
         return balance;
     }
 
+    /// <summary>The account whose game a wake-up for `account` acts on: the host of the multiplayer game it is in, else itself.</summary>
+    public long WakeTarget(long account) => games.SnapshotOf(account)?.Host ?? account;
+
     /// <summary>Heartbeat update 5: the running client activates a dormant population group (`group` = its 1-based
-    /// record index).</summary>
+    /// record index). In a multiplayer game it goes to the host: a guest's game builds every group active from the host's
+    /// population message, so the update does nothing there, and it never shows the animals of a group that slept at the start.</summary>
     public void WakeGroup(long account, long populationId, int group)
     {
-        using var con = Con(account);
+        using var con = Con(WakeTarget(account));
         con.Begin();
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)",
                  Py.Dumps(new JsonObject { ["update"] = 5, ["population_id"] = populationId, ["group"] = group }));
@@ -2389,6 +2416,8 @@ public sealed partial class State
         using var con = Con(account);
         con.Begin();
         var closed = con.Exec($"UPDATE expeditions SET end_ts = ?, distance = COALESCE(?, {WalkedMetres}) WHERE account_id = $a AND end_ts IS NULL", Clock(), distance) > 0;
+        if (closed)
+            DailyHuntEnded(con);
         con.Commit();
         if (closed)
             UpdateHunterscore(con, account);
@@ -2577,6 +2606,24 @@ public sealed partial class State
     /// <summary>The heartbeat events a hunt's statistics are made of: hit, harvest, spot, track, miss, pickup, shed antler.</summary>
     static readonly long[] HuntEvents = [1, 3, 11, 12, 21, 24, 36];
 
+    // the notice of an announced downtime (<see cref="Maintenance"/>) each account was last sent: the time it was for and the nearest of 30, 10, 5 and 1 minute before it
+    // ponytail: in memory: a restart forgets it, and the restart is the downtime itself
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, (long At, int Level)> maintenanceSent = new();
+
+    /// <summary>The `update 3` toast of a planned downtime the account's heartbeat has not been told of yet: one at 30, 10, 5 and 1 minute before it, and one at once for a heartbeat that comes inside the 30 minutes
+    /// (the first of a player who connects late, or of everyone when it is announced late), in the account's launch language (<see cref="PageLanguageOf"/>). Null when none is announced, it is further off than 30 minutes or this notice was sent.</summary>
+    JsonObject? MaintenanceToast(Db con, long account)
+    {
+        var now = (long)Clock();
+        if (Maintenance.Planned(con, now) is not { } plan || Maintenance.NoticeLevel(plan.At, now) is not { } level) return null;
+        if (maintenanceSent.TryGetValue(account, out var sent) && sent.At == plan.At && sent.Level <= level) return null;
+        maintenanceSent[account] = (plan.At, level);
+        return new JsonObject
+        {
+            ["text"] = MissionTexts.ForToast(lang => Maintenance.ToastText(lang, plan.At, now), PageLanguageOf(account)), ["colour"] = COLOUR, ["destination"] = iconUrl, ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+        };
+    }
+
     public byte[] HeartbeatReply(long account, byte[] body)
     {
         JsonArray events;
@@ -2620,12 +2667,13 @@ public sealed partial class State
         foreach (var shooter in shooters.Distinct())
             using (var theirs = Con(shooter))  // the shooter's hunterscore follows its harvest (the rows are committed with this heartbeat)
                 UpdateHunterscore(theirs, shooter, closing: theirs.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND " + ClosedUnstored + " LIMIT 1") is not null);
+        if (MaintenanceToast(con, account) is { } notice) updates.Add(notice);
         CommunityPay(con, updates);
         if (con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND " + ClosedUnstored + " LIMIT 1") is not null)
             UpdateHunterscore(con, account);
         else if (events.OfType<JsonObject>().Any(e => HuntEvents.Any(k => Is(e["event"], k))))  // the open hunt's counts so far: the hunterscore and the profile's statistics follow each heartbeat
             UpdateHunterscore(con, account, closing: false);
-        return Py.DumpBytes(new JsonObject { ["updates"] = updates, ["err"] = 0 });
+        return Py.DumpBytes(new JsonObject { ["updates"] = updates, ["err"] = 0 }, utf8: true);  // the toasts' letters as they are: the game reads a \uXXXX escape as nothing (#1395)
     }
 
     /// <summary>Launch/start: close any open expedition and open a new one at form `start` (location) in `reserve`. With a tent's define (<see cref="TentDefine"/>) as `loctype` `start` is the guid of

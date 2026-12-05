@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} vadász online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} többjátékos játék</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} többjátékos játék</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Tervezett szerverkarbantartás: {0}. Fejezd be előtte a vadászatot.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Várható időtartam: kb. {0} perc.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Szerverkarbantartás {0} perc múlva: a vadászat megszakad. Mégis indítod?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Indítás mégis</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Várok</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>EM$ SZERZÉSE</value></data>
   <data name="Menu.News" xml:space="preserve"><value>HÍREK</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>VERSENYEK</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Fiók e-mail címe</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Nyelv és időzóna</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Többjátékos kitiltások</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Név</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>A többi vadász látja ezt a nevet. {0} naponta egyszer módosíthatod, az első módosítás ingyenes. A név, amelyet elhagysz, {0} napig fenn van tartva neked.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>A neved</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>A régi neved, {0}, még mindig neked van fenntartva.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Új név</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Módosítod a nevedet erre: {0}? Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>A neved mostantól {0}. Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Ez a név szabad.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Ez már a te neved.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>A nevedet ekkor módosíthatod újra: {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Vadászat van folyamatban, és a játék tartja a neved. Előbb zárd be a játékot, majd próbáld újra.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ez a fiók nem módosíthatja a nevét.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>A régi profilod ellenőrzésre vár. A nevedet a döntés után módosíthatod.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>A nevet nem sikerült ellenőrizni. Próbáld újra.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Túl sok próbálkozás. Próbáld újra később.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-beállítások</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilbeállítások</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Játékos avatarja</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Az adataidat a kért szolgáltatás működtetéséhez használjuk: bejelentkezés, a fiókod és a mentésed visszaállítása. Az üzemeltetőnek jogos érdeke fűződik a szolgáltatás működésének és biztonságának fenntartásához is (naplók, feltöltések ellenőrzése). Semmit sem adunk el, és nem használunk reklámcélokra.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Meddig tároljuk</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>A fiókod és adatai addig maradnak meg, amíg az Adataim törlése funkciót nem használod.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>A szerver- és proxynaplók IP-címeket és felhasználóneveket tartalmazhatnak. Legfeljebb 30 napig őrizzük őket.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>A szerver- és proxynaplók IP-címeket, felhasználóneveket és a böngésző user agentjét tartalmazhatják. Legfeljebb 30 napig őrizzük őket.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Fiók törlésekor a Steam-azonosítója és a törlés ideje 24 órára megmarad, majd a következő napi takarításkor törlődik. Az üzemeltető kitiltása a Steam-azonosítóval, az idővel, az indokkal és – feloldás után – a feloldás idejével együtt marad meg; a bejegyzés a feloldás után is megmarad, hogy egy későbbi igénylésnél látszódjon, hogy a Steam-azonosító korábban ki volt tiltva, és a fiók törlése után is megmarad.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Az Adataim törlése eltávolítja a Discord-azonosítódat és a tokeneket. Csak a Discord-azonosítód kulcsos hashe marad meg, fiók, név és dátum nélkül, hogy az összekapcsolásért járó jutalmat soha ne fizessék ki kétszer. Egy Discord-azonosítóhoz rendeléséhez a szerver titkos kulcsa kell.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>A böngésződ megnyílt. Jelentkezz be ott a Steammel.</value></data>
@@ -1597,7 +1619,12 @@ Bármikor visszavonhatod az egészet: Beállítások, Beállítás eltávolítá
 A nevek:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>A Windows mindjárt megkérdezi, megbízzon-e a hitelesítésszolgáltatóban. Válaszd az Igen lehetőséget.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Ezután a Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez (külön ablak). Válaszd az Igen lehetőséget. Csak ez a szerkesztés fut rendszergazdaként.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>A hosts fájl nem változott (az engedélyt megtagadták, vagy egy biztonsági program blokkolta). Állítsd be újra a próbálkozáshoz; a Beállításokban a Beállítás eltávolítása visszavonja, ami történt.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>A hosts fájl nem változott: a Windows engedélykérő ablakát bezárták vagy elutasították. Próbáld újra, és válaszd benne az Igent.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>A hosts fájl ({0}) csak olvasható, ezért nem módosítható. Nyisd meg a Tulajdonságait, és vedd ki a Csak olvasható jelölést.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>A hosts fájl nem változott: valószínűleg egy biztonsági program blokkolta. Engedélyezd benne a hosts fájl módosítását (vagy kapcsold ki egy percre a hosts-védelmét).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Biztonsági programok ezen a gépen: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Utána állítsd be újra.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Utána távolítsd el újra a beállítást.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Kész. Hagyd nyitva az indítót játék közben: ő küldi a játékot a közösségi szerverre. Amikor a játék először elindul, a Windows tűzfal rákérdez: kattints az Engedélyezés gombra.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>A hosts blokk, a hitelesítésszolgáltató és a tanúsítvány eltávolítva.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>A játék továbbra is közvetlenül csatlakozik a közösségi szerverhez.</value></data>
@@ -1654,6 +1681,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>A launcher nem tudta használni a 80-as vagy 443-as portot; zárd be az azt foglaló programot, majd indítsd újra a játékot.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Régebbi beállítás található</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ezek a régebbi programok futnak. A Törlés előbb bezárja őket:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Régi kicsomagolt mappák (a Törlés mindegyiket a tartalmával együtt eltávolítja):</value></data>
@@ -1832,6 +1860,9 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Join.Banned" xml:space="preserve"><value>Nem csatlakozhatsz ehhez a játékhoz: a házigazda kitiltott a játékaiból.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Azok a játékosok, akiket a játék játékosoldalán a Kitiltás gombbal kitiltasz, nem csatlakozhatnak a többjátékos játékaidhoz, amíg fel nem oldod a kitiltást.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Még nem tiltottál ki senkit.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Válaszd ki a profilod tetején megjelenő képet. Többet a teljesítmények megszerzésével oldasz fel.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Alapértelmezett</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Még nem oldottál fel fejlécképet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Kitiltás feloldása</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Biztosan fel akarod oldani {0} kitiltását a játékaidból?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Nyelv</value></data>

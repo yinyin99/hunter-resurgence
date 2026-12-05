@@ -26,6 +26,26 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
 
     public Task<Result> SetAvatarAsync(string id) => PostAsync(ServerAccountApi.SetAvatar, "id", Avatars.IdOf(id) ?? "imported");
 
+    public async Task<HeaderChoices> HeaderPicturesAsync()
+    {
+        if (cookie.Value is null) return new(null, []);
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.HeaderChoices);
+            using var response = await http.SendAsync(request);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerHeaders>() is { } h)
+                return new(h.Current, [.. (h.Pictures ?? []).Select(p => new HeaderPicture(p.File, p.Title))]);
+            log.LogWarning("The server answered {Path} with {Status}: no header pictures", ServerAccountApi.HeaderChoices, (int)response.StatusCode);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason}): no header pictures", ServerAccountApi.HeaderChoices, e.Message);
+        }
+        return new(null, []);
+    }
+
+    public Task<Result> SetHeaderPictureAsync(string file) => PostAsync(ServerAccountApi.SetHeader, "file", file, announce: false);
+
     public async Task<IReadOnlyList<GameBan>> GameBansAsync()
     {
         if (cookie.Value is null) return [];
@@ -34,7 +54,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Bans);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerGameBans>() is { Bans: { } bans })
-                return [.. bans.Select(b => new GameBan(b.Handle, DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeSeconds(b.Ts).UtcDateTime), Avatars.Slot(b.Avatar)))];
+                return [.. bans.Select(b => new GameBan(b.Handle, DateTimeOffset.FromUnixTimeSeconds(b.Ts).UtcDateTime, Avatars.Slot(b.Avatar)))];
             log.LogWarning("The server answered {Path} with {Status}: no bans", ServerAccountApi.Bans, (int)response.StatusCode);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
@@ -90,6 +110,50 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             log.LogWarning("The server did not answer {Path} ({Reason}): no avatars", ServerAccountApi.AvatarChoices, e.Message);
         }
         return null;
+    }
+
+    public async Task<NameChange?> NameChangeAsync()
+    {
+        if (cookie.Value is null) return null;
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Rename);
+            using var response = await http.SendAsync(request);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerNameChange>() is { } n)
+                return new(n.Handle, n.CooldownDays, At(n.NextAt), n.Blocked, n.Formerly);
+            log.LogWarning("The server answered {Path} with {Status}: no rename state", ServerAccountApi.Rename, (int)response.StatusCode);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason}): no rename state", ServerAccountApi.Rename, e.Message);
+        }
+        return null;
+    }
+
+    static DateTimeOffset? At(long? unix) => unix is { } s ? DateTimeOffset.FromUnixTimeSeconds(s) : null;
+
+    public async Task<RenameOutcome> RenameAsync(string handle, bool check)
+    {
+        if (cookie.Value is null) return new("error");
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Post, ServerAccountApi.Rename);
+            request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            request.Content = new FormUrlEncodedContent([KeyValuePair.Create("handle", handle), .. check ? [KeyValuePair.Create("check", "1")] : Array.Empty<KeyValuePair<string, string>>()]);
+            using var response = await http.SendAsync(request);
+            if (response.StatusCode is System.Net.HttpStatusCode.OK or System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.TooManyRequests
+                && await response.Content.ReadFromJsonAsync<ServerRename>() is { Status.Length: > 0 } r)
+            {
+                if (r.Applied) Changed?.Invoke();
+                return new(r.Status, At(r.Until), r.Applied, At(r.NextAt));
+            }
+            log.LogWarning("The server refused {Path} ({Status})", ServerAccountApi.Rename, (int)response.StatusCode);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason})", ServerAccountApi.Rename, e.Message);
+        }
+        return new("error");
     }
 
     public Task<Recruiting> RecruitingAsync() => mock.RecruitingAsync();

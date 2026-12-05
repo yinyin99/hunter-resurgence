@@ -188,6 +188,91 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
         Assert.Equal("Mission Track and Harvest accomplie.", Pending());
     }
 
+    // #1395: the game's toast font draws the letters of most languages (Cyrillic too) but not every one: ě, ğ, ı, İ, ș and ț are drawn as nothing
+    [Theory]
+    [InlineData("Миссия \"Тест\", задача \"Ёж\" выполнена.", true)]
+    [InlineData("Misja \"Ukończona\": ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ", true)]
+    [InlineData("Küldetés teljesítve: tűz, őz, ŐŰ", true)]
+    [InlineData("Misija dokončana: čšž ČŠŽ", true)]
+    [InlineData("Tägliche Mission: Ärger, Straße, über", true)]
+    [InlineData("Misión del año: señor, ¡hola!", true)]
+    [InlineData("Missão concluída: ação, coração, à", true)]
+    [InlineData("Uppdrag slutfört: åäö, øæ, ÅÄÖ", true)]
+    [InlineData("Misiunea finalizată: ă â î, ş ţ", true)]
+    [InlineData("Line one\nLine two", true)]
+    [InlineData("", true)]
+    [InlineData("Mise splněna", false)]
+    [InlineData("Görevi tamamlandı", false)]
+    [InlineData("Yağmur", false)]
+    [InlineData("İstanbul", false)]
+    [InlineData("Misiunea întâlnire la Brașov", false)]
+    [InlineData("Cățel", false)]
+    [InlineData("¿Qué?", false)]
+    [InlineData("Hunt 狩猟", false)]
+    [InlineData("Deer 🦌", false)]
+    public void TestTheToastFontDrawsTheLettersOfMostLanguagesAndNotEveryOne(string text, bool drawn) => Assert.Equal(drawn, MissionTexts.ToastCanDraw(text));
+
+    // #1395: look-alikes the font draws replace the characters it lacks, so one apostrophe or dash does not turn a French or Russian toast English
+    [Theory]
+    [InlineData("l\u2019objectif \u00AB\u00A0Test\u00A0\u00BB", "l'objectif \u00AB\u00A0Test\u00A0\u00BB")]
+    [InlineData("\u201CQuoted\u201D \u2018x\u2019 \u201Ey\u201C", "\"Quoted\" 'x' \"y\"")]
+    [InlineData("A \u2013 B \u2014 C \u2212 D", "A - B - C - D")]
+    [InlineData("Wait\u2026", "Wait...")]
+    [InlineData("\u041C\u0438\u0441\u0441\u0438\u044F \u2116 5", "\u041C\u0438\u0441\u0441\u0438\u044F No 5")]
+    [InlineData("a\u2009b\u202Fc\u200Bd", "a b cd")]
+    [InlineData("\u00BFQu\u00E9?", "Qu\u00E9?")]
+    [InlineData("Mentenan\u021B\u0103 \u0218\u021A", "Mentenan\u0163\u0103 \u015E\u0162")]
+    [InlineData("Plain \u0416 text", "Plain \u0416 text")]
+    [InlineData("Mise splněna", "Mise splněna")]  // no look-alike for ě: it stays and the toast falls back
+    public void TestToastLettersReplacesWhatTheFontLacksByWhatItDraws(string text, string expected) => Assert.Equal(expected, MissionTexts.ToastLetters(text));
+
+    [Fact]
+    public void TestAToastWithATypographicApostropheOrADashStaysInItsLanguage()
+    {
+        Func<string?, string> french = l => l is null ? "Mission \"T\" completed." : "Mission \u00AB\u00A0l\u2019\u00E9l\u00E8ve\u00A0\u00BB \u2013 accomplie\u2026";
+        Assert.Equal("Mission \u00AB\u00A0l'\u00E9l\u00E8ve\u00A0\u00BB - accomplie...", MissionTexts.ForToast(french, "fr"));
+        Func<string?, string> russian = l => l is null ? "Mission \"T\" completed." : "\u041C\u0438\u0441\u0441\u0438\u044F \u201C\u041E\u0445\u043E\u0442\u0430\u201D \u2014 \u043F\u043E\u0434\u0432\u0438\u0433 \u0432 \u0434\u0435\u0440\u0435\u0432\u043D\u0435\u2019";
+        Assert.Equal("\u041C\u0438\u0441\u0441\u0438\u044F \"\u041E\u0445\u043E\u0442\u0430\" - \u043F\u043E\u0434\u0432\u0438\u0433 \u0432 \u0434\u0435\u0440\u0435\u0432\u043D\u0435'", MissionTexts.ForToast(russian, "ru"));
+        Assert.Equal("Mission \"T\" completed.", MissionTexts.ForToast(l => l is null ? "Mission \"T\" completed." : "Mise \"T\" spln\u011Bna.", "cs"));  // not drawable even after the mapping
+        Assert.Equal("Mission 'T' completed.", MissionTexts.ForToast(l => l is null ? "Mission \u2019T\u2019 completed." : "Mise \u011B", "cs"));  // the English toast is mapped too
+    }
+
+    // #1395: a toast keeps its language when the font can draw all of it, else it is the English toast with the English titles; the letters go out as they are, never as \uXXXX escapes
+    [Fact]
+    public void TestAToastTheFontCannotDrawIsEnglishWholeAndTheHeartbeatCarriesItsLettersAsTheyAre()
+    {
+        var texts = new MissionTexts(
+            new()
+            {
+                ["ru"] = new() { ["m11.title"] = "Охота на оленя" },
+                ["ro"] = new() { ["m11.title"] = "Vânătoare de cerb" },
+                ["tr"] = new() { ["m11.title"] = "Geyik avı" },
+                ["cs"] = new() { ["m11.title"] = "Lov jelena", ["m12.title"] = "Stopy a lov", ["m12.o0"] = "Najdi stopy." },
+            }, []);
+
+        string Finish(string launch, string db)
+        {
+            state = New(db, texts);
+            state.NoteLanguage(ME, launch);
+            Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=11")));
+            state.HeartbeatReply(ME, Events(Kill(71)));
+            var reply = state.HeartbeatReply(ME, Events());
+            Assert.DoesNotContain("\\u", Encoding.UTF8.GetString(reply));
+            return string.Join("|", Toasts(reply));
+        }
+
+        Assert.Equal("Миссия Охота на оленя завершена.", Finish("ru_RU", "ru.db"));
+        Assert.Equal("Misiunea Vânătoare de cerb a fost finalizată.", Finish("ro_RO", "ro.db"));
+        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("tr_TR", "tr.db"));  // "görevi tamamlandı": ı
+
+        // Czech: "splněna" has ě, so the mission's toast and the objective's are English, the titles too
+        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("cs_CZ", "cs.db"));
+        Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=12")));
+        state.HeartbeatReply(ME, Events());
+        state.HeartbeatReply(ME, Events(O("""{"event": 7, "individual": 72, "species": 1, "gender": 0, "weight_grams": 50000, "texture": 0}"""), O("""{"event": 12, "individual": 72, "track_type": 2}""")));
+        Assert.Equal("Mission \"Track and Harvest\", objective \"Locate Test Deer tracks.\" completed.", string.Join("|", Toasts(state.HeartbeatReply(ME, Events()))));
+    }
+
     [Fact]
     public void TestEveryLauncherLanguageHasItsOwnToastTextsAndTheOthersAreEnglish()
     {
@@ -257,8 +342,8 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
                 Assert.Equal(11, (long)german["missions"]![0]!["id"]!);  // the ids stay
             }
         var recorded = "{}"u8.ToArray();
-        Assert.Same(recorded, state.Texts.Localize(recorded, "fr"));  // a language without texts: the reply itself
-        var once = state.Texts.Localize(Encoding.ASCII.GetBytes("""{"missions": []}"""), "de");
+        Assert.Same(recorded, state.Localized(recorded, "fr"));  // a language without texts: the reply itself
+        var once = state.Localized(Encoding.ASCII.GetBytes("""{"missions": []}"""), "de");
         Assert.Equal("""{"missions": []}""", Encoding.ASCII.GetString(once));
     }
 

@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} caçadores online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} jogo multiplayer</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} jogos multiplayer</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Manutenção do servidor prevista: {0}. Termine sua caça antes.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Duração prevista: cerca de {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenção do servidor em {0} min: sua caça será interrompida. Iniciar mesmo assim?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Esperar</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>COMPRAR EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOTÍCIAS</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETIÇÕES</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail da conta</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Idioma e fuso horário</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Banimentos multiplayer</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nome</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Mudar seu nome</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Os outros caçadores veem este nome. Você pode mudá-lo uma vez a cada {0} dias, e a primeira mudança é grátis. O nome que você deixa fica reservado para você por {0} dias.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Seu nome</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Seu nome antigo, {0}, continua reservado para você.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo nome</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Mudar nome</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Mudar seu nome para {0}? Você poderá mudá-lo de novo em {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Seu nome agora é {0}. Você poderá mudá-lo de novo em {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Este nome está livre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Este já é o seu nome.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Você poderá mudar seu nome de novo em {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Há uma caçada aberta e o jogo está com o seu nome. Feche o jogo primeiro e tente de novo.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Esta conta não pode mudar de nome.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Seu perfil antigo está aguardando análise. Você poderá mudar de nome quando ela for decidida.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Não foi possível verificar o nome. Tente de novo.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Muitas tentativas. Tente de novo mais tarde.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Ajustes da Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Ajustes do Perfil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar do jogador</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Seus dados são usados para fazer funcionar o serviço que você pede: login, sua conta e a restauração do seu backup. O operador também tem um interesse legítimo em manter o serviço funcionando e seguro (logs, verificação de envios). Nada é vendido nem usado para publicidade.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Por quanto tempo são guardados</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Sua conta e seus dados ficam até você usar Excluir meus dados.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Os logs do servidor e do proxy podem conter endereços IP e nomes de usuário. Ficam guardados por no máximo 30 dias.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Os logs do servidor e do proxy podem conter endereços IP, nomes de usuário e o user agent do navegador. Ficam guardados por no máximo 30 dias.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Quando uma conta é excluída, seu id da Steam e o horário da exclusão ficam guardados por 24 horas e são removidos na próxima limpeza diária. Um banimento pelo operador fica guardado como um registro com o id da Steam, o horário, o motivo e, depois de levantado, o horário em que foi levantado; o registro permanece após o levantamento, para que uma reivindicação posterior mostre que o id da Steam já foi banido, e permanece quando a conta é excluída.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Excluir meus dados remove seu id do Discord e seus tokens. Só permanece o hash com chave do seu id do Discord, sem conta, nome ou data, para que a recompensa pela vinculação nunca seja paga duas vezes. É preciso a chave secreta do servidor para associá-lo a um id do Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Seu navegador está aberto. Entre lá com a Steam.</value></data>
@@ -1597,7 +1619,12 @@ Desfaça tudo a qualquer momento: Configurações, Remover a configuração.
 Os nomes:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>O Windows vai perguntar se deve confiar na autoridade de certificação. Escolha Sim.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Depois o Windows vai pedir permissão de administrador para editar o arquivo hosts (uma janela própria). Escolha Sim. Só essa edição roda como administrador.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>O arquivo hosts não foi alterado (permissão negada ou bloqueado por um programa de segurança). Configure de novo para tentar outra vez; Remover a configuração, nas Configurações, desfaz o que foi feito.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>O arquivo hosts não foi alterado: a janela de permissão do Windows foi fechada ou recusada. Tente de novo e escolha Sim nela.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>O arquivo hosts ({0}) está marcado como somente leitura, então não pode ser alterado. Abra as Propriedades dele e desmarque Somente leitura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>O arquivo hosts não mudou: provavelmente um programa de segurança o bloqueou. Permita nele as alterações do arquivo hosts (ou desligue por um minuto a proteção do arquivo hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de segurança neste PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Depois, configure de novo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Depois, remova a configuração de novo.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Pronto. Deixe o launcher aberto enquanto joga: ele envia o jogo para o servidor da comunidade. Na primeira vez que o jogo iniciar, o Firewall do Windows pergunta sobre ele: clique em Permitir.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Bloco do hosts, autoridade de certificação e certificado removidos.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>O jogo continua se conectando diretamente ao servidor da comunidade.</value></data>
@@ -1654,6 +1681,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impede a inicialização</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A porta {0} está sendo usada por {1}; feche-o e tente novamente.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>O launcher não conseguiu usar a porta 80 ou 443; feche o programa que a está usando e inicie o jogo novamente.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Configuração antiga encontrada</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Estes programas antigos estão em execução. Excluir fecha-os primeiro:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Pastas antigas descompactadas (Excluir apaga cada uma com todo o conteúdo):</value></data>
@@ -1832,6 +1860,9 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Join.Banned" xml:space="preserve"><value>Você não pode entrar neste jogo: o anfitrião baniu você dos jogos dele.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Os jogadores que você bane com o botão Banir da página de jogadores do jogo não podem entrar nos seus jogos multiplayer até você remover o banimento.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Você não baniu nenhum jogador.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Escolha a imagem no topo do seu perfil. Você desbloqueia mais conquistando conquistas.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Padrão</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Você ainda não desbloqueou nenhuma imagem de cabeçalho.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Remover banimento</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Tem certeza de que deseja remover o banimento de {0} dos seus jogos?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Idioma</value></data>

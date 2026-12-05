@@ -10,7 +10,6 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>Archive claims: a fake archive.db of two made-up players (alpha, hunterscore 500, with a full profile; bravo, 12,000, with one item),
 /// the rules of a claim and the two /account/archive endpoints (a community server, signed in with a cookie).</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class ClaimsTests : StateTestBase, IAsyncLifetime
 {
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
@@ -267,14 +266,14 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     }
 
     /// <summary>The console lines of a claim by `player`'s account, fresh.</summary>
-    List<string> ClaimLines(long player) => ConsoleLines(() => Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind));
+    List<string> ClaimLines(long player, bool mayBeEmpty = false) => ConsoleLines(() => Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind), mayBeEmpty);
 
     [Fact]
     public void TestAClaimOverABackupThatHasItemsDoesNotLogASlotWrite()
     {
         var (player, _) = SignedIn("player");
         RestoreOwnBackup(player);  // an item of its own: the claim's fill leaves the items alone
-        Assert.DoesNotContain(ClaimLines(player), l => l.StartsWith("equipped set changed"));
+        Assert.DoesNotContain(ClaimLines(player, mayBeEmpty: true), l => l.StartsWith("equipped set changed"));
     }
 
     [Fact]
@@ -506,6 +505,32 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.True(Owns(player, 9001));
     }
 
+    // #1268: a claim that gives the account the archived name reserves the name it leaves, like a rename, without starting his own cooldown
+    [Fact]
+    public void TestAClaimThatChangesTheNameReservesTheNameItLeaves()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal("Alpha", state.Store.HandleOf(player));
+        Assert.Equal("player", state.Store.FormerHandle(player, (long)state.Clock(), 30));
+        Assert.True(state.Store.Reserved("player", null, (long)state.Clock(), 30));
+        Assert.Null(state.Store.LastSelfRename(player));
+    }
+
+    // #1268: a handle another player left by a rename lately is his; the archive's name is not taken from him, and he may take it back
+    [Fact]
+    public void TestAHandleAnotherPlayerLeftByARenameIsNotTakenForTheArchivedName()
+    {
+        var (player, _) = SignedIn("player");
+        var (owner, _) = SignedIn("ALPHA");
+        Assert.Equal("ok", Handles.Own(state, owner, "Elsewhere", apply: true).Status);  // "alpha" is free now, and reserved for its owner
+        var claims = Make();
+        Assert.False(claims.Lookup(player, "alpha").NameFree);
+        Assert.True(claims.Lookup(owner, "alpha").NameFree);
+        Assert.Contains("The old name was not used", claims.Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Message);
+        Assert.Equal("player", state.Store.HandleOf(player));
+    }
+
     [Fact]
     public void TestAClaimFromTenThousandWaitsForTheOperatorWhoApprovesOrRejects()
     {
@@ -712,6 +737,23 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     List<long> Kit(long account) => [.. state.Inventory(account).Select(i => (long)i!["item_id"]!).Order()];
 
     string PhotoDir(long account) => Path.Combine(tmp, "photos", account.ToString(CultureInfo.InvariantCulture));
+
+    [Fact]
+    public void TestAClaimKeepsTheEventPrizeRowsBecauseItKeepsTheWalletAndAReplacingRestoreClearsThem()
+    {
+        var (player, _) = SignedIn("player");
+        using (var con = state.Store.Open(player))
+            con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES ('season', $a, 1, 800, 1)");  // `admin event-prizes --apply` paid it
+        Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal(1L, Count(player, "event_prizes"));  // its em$ are in the wallet the claim kept: a second run must not pay them again
+        using (var con = state.Store.Open(player))
+        {
+            con.Begin();
+            PlayerRows.ClearModel(con);  // a restore that replaces the wallet
+            con.Commit();
+        }
+        Assert.Equal(0L, Count(player, "event_prizes"));
+    }
 
     [Fact]
     public async Task TestRevokingAnArchiveRestoreFreesTheProfileResetsTheAccountRecordsRevokedAndTellsThePlayer()

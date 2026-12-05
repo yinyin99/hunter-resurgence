@@ -106,6 +106,8 @@ public sealed partial class State
         var s = kept?["frozen"] is null ? NewDaily(con, today, kept?["days"]) : kept;
         if (!Py.Truthy(s["frozen"]) && DateOf(s) is var date && date < today)
         {
+            if (s["since"] is not null)  // the hunt the account started in is still unjudged: its events of the date that is over count for it (<see cref="DailyJudge"/>)
+                DailyJudge(con, s, Pending(con));
             var done = Py.Truthy(s["done"]);
             var day = Py.L(s["day"]);
             var missed = today.DayNumber - date.DayNumber - (done ? 1 : 0);  // the dates since the last one the account read that no mission of a streak was done on
@@ -165,28 +167,61 @@ public sealed partial class State
         if (dailies.Count == 0)
             return;
         var s = DailyState(con, before: eventId);  // an account that starts at this event counts it
-        var day = Py.L(s["day"]);
-        var difficulty = DifficultyAt(day);
         if (Py.Truthy(s["frozen"]) || Py.Truthy(s["done"]) || MissionOf(s) is not { } d)
             return;
-        var finished = Ids(s["objectives"]).ToList();
-        var begun = (DateOf(s).DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0;
-        // a clue count and a sequence of harvests look back to the day's start; the day an account started by itself, to its first contact (or its running hunt's start) only
-        var from = kind is Kind.Track or Kind.Harvest || s["since"] is not null
-            ? Math.Max((long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND ts < ?", begun)!, s["from"] is { } first ? Py.L(first) : 0) : 0;
-        if (s["since"] is { } since)  // an account that started by itself in a running hunt: the hunt's events of today, this one included, are judged now
+        if (s["since"] is not null)  // an account that started by itself in a running hunt: the hunt's events of today, this one included, are judged now
         {
-            s.Remove("since");
-            var seen = RecordedOf(con, Py.L(since), spots: true).Where(h => h.Ts >= begun && h.Kind is Kind.Harvest or Kind.Spot or Kind.Track).Select(h => h with { Picked = false });  // a harvest picked up counts, as it does live
-            finished.AddRange(Replay(d.Def, finished, seen, from).Select(m => m.Objective.Id));
-            if (finished.Count == Ids(s["objectives"]).Count())
-            {
-                SaveDaily(con, s);
-                return;
-            }
-        }
-        else if (Meet(d.Def, finished, kind, meets, from).Count == 0)  // a clue count and a sequence of harvests look back to the day's start only
+            DailyJudge(con, s, now);
             return;
+        }
+        var finished = Ids(s["objectives"]).ToList();
+        // a clue count and a sequence of harvests look back to the day's start; the day an account started by itself, to its first contact (or its running hunt's start) only
+        var from = kind is Kind.Track or Kind.Harvest ? Math.Max(DayStartEvent(con, s), s["from"] is { } first ? Py.L(first) : 0) : 0;
+        if (Meet(d.Def, finished, kind, meets, from).Count > 0)
+            DailyFinish(con, s, d, finished, now);
+    }
+
+    /// <summary>The last event stored before the row's day began (0 before any).</summary>
+    static long DayStartEvent(Db con, JsonObject s) => (long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND ts < ?", BeginOf(s))!;
+
+    static double BeginOf(JsonObject s) => (DateOf(s).DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber) * 86400.0;
+
+    static Action<JsonObject> Pending(Db con) => u => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u));
+
+    /// <summary>The row's `since` (the first event of the hunt that was running when the account started by itself) is judged: the harvests, spots and clues stored since, of the row's own day, are
+    /// replayed on its mission, and the day is completed when they finish it. Run at the hunt's next event, when the hunt ends (<see cref="DailyHuntEnded"/>) and when the date changes under it
+    /// (<see cref="DailyState"/>); `since` is dropped here, so a day is judged and paid once.</summary>
+    void DailyJudge(Db con, JsonObject s, Action<JsonObject> now)
+    {
+        if (Py.Truthy(s["frozen"]) || Py.Truthy(s["done"]) || MissionOf(s) is not { } d)
+            return;
+        var (begun, since) = (BeginOf(s), Py.L(s["since"]));
+        var finished = Ids(s["objectives"]).ToList();
+        var count = finished.Count;
+        var from = Math.Max(DayStartEvent(con, s), s["from"] is { } first ? Py.L(first) : 0);
+        s.Remove("since");
+        var seen = RecordedOf(con, since, spots: true).Where(h => h.Ts >= begun && h.Ts < begun + 86400 && h.Kind is Kind.Harvest or Kind.Spot or Kind.Track).Select(h => h with { Picked = false });  // a harvest picked up counts, as it does live
+        var replayed = Replay(d.Def, finished, seen, from);
+        finished.AddRange(replayed.Select(m => m.Objective.Id));
+        if (finished.Count == count)
+            SaveDaily(con, s);
+        else
+            DailyFinish(con, s, d, finished, now, EventTime(con, replayed.Max(m => m.At)));  // paid by the time of the harvest that finished the day, not of the judging (a date change or a hunt's end, hours later)
+    }
+
+    /// <summary>A hunt ended (closed by the game, or at its last heartbeat when they stopped): an account that started by itself in it has the hunt judged now, whatever else happens that day.
+    /// A row without `since` is left as it is: this is no first contact of the account. Call inside the transaction that closes the hunt.</summary>
+    void DailyHuntEnded(Db con)
+    {
+        if (dailies.Count > 0 && con.Scalar("SELECT body FROM daily_missions WHERE account_id = $a AND json_extract(body, '$.since') IS NOT NULL") is string text)
+            DailyJudge(con, Parse(text), Pending(con));
+    }
+
+    /// <summary>`finished` objectives of the row's mission are stored; when they are all, the day is completed: its gm$ are paid (update 15 and a wallet row), the game is told (update 17) and the day is counted.</summary>
+    void DailyFinish(Db con, JsonObject s, Daily d, List<long> finished, Action<JsonObject> now, double? paidAt = null)
+    {
+        var day = Py.L(s["day"]);
+        var difficulty = DifficultyAt(day);
         s["objectives"] = List(finished);
         if (d.Def.Objectives.All(o => finished.Contains(o.Id)))
         {
@@ -194,10 +229,10 @@ public sealed partial class State
             var days = (JsonObject)s["days"]!;
             var key = difficulty.Id.ToString();
             days[key] = Py.IsNum(days[key]) ? Py.L(days[key]) + 1 : 1;
-            if (AddCurrency(con, "gm", DailyReward(day), "Reward for Daily Mission") is { } balance)
+            if (PayMission(con, "gm", DailyReward(day), "Reward for Daily Mission", paidAt ?? Clock()) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = "gm", ["update"] = 15 });
             now(new JsonObject { ["update"] = 17, ["mission_id"] = d.Template.Id, ["difficulty_id"] = difficulty.Id });
-            Toast(con, MissionTexts.DailyDone(LanguageOf(con), Texts.Text(LanguageOf(con), $"d{d.Template.Id}.title", d.Template.Title)));
+            Toast(con, lang => MissionTexts.DailyDone(lang, Texts.Text(lang, $"d{d.Template.Id}.title", d.Template.Title)));
         }
         SaveDaily(con, s);
     }
@@ -334,6 +369,8 @@ public sealed partial class State
         {
             var index = day - day % CalendarDays + number - 1;
             var difficulty = DifficultyAt(index);
+            // what a mission bonus makes of it, shown as it is paid: for today (not done yet) by the bonus running now, for a day to come by the one running when that UTC day starts; a day that is past, or done today, was paid at its time
+            var (reward, mark) = index > day ? Boosted(DailyReward(index), BeginOf(s) + (index - day) * 86400.0) : index == day && !Py.Truthy(s["done"]) ? Boosted(DailyReward(index), now) : (DailyReward(index), "");
             var entry = new JsonObject
             {
                 ["day_number"] = index + 1, ["today"] = index == day, ["protected"] = index == protectedDay, ["date"] = null, ["species"] = null, ["image"] = null,
@@ -343,7 +380,7 @@ public sealed partial class State
                 },
                 ["rewards"] = new JsonArray(new JsonObject
                 {
-                    ["id"] = difficulty.RewardId, ["root_type"] = "difficulty", ["root_id"] = difficulty.Id, ["reward_type"] = "SILVER", ["amount"] = DailyReward(index),
+                    ["id"] = difficulty.RewardId, ["root_type"] = "difficulty", ["root_id"] = difficulty.Id, ["reward_type"] = "SILVER", ["amount"] = reward,
                     ["item_id"] = null, ["bundle_id"] = null, ["trophy_define"] = null,
                 }),
                 ["rewards_translations"] = new JsonArray(), ["character"] = null, ["mission"] = null, ["objectives"] = null,
@@ -356,7 +393,7 @@ public sealed partial class State
                 var name = d.Template.GiverName ?? string.Join(' ', d.Template.GiverAlias.Split('_').Select(w => w[..1] + w[1..].ToLowerInvariant()));
                 entry["date"] = s["date"]!.DeepClone();
                 entry["species"] = animal is null ? null : Py.Str(animal["define"]);
-                entry["rewards_translations"] = new JsonArray(new JsonObject { ["text"] = $"{DailyReward(index)} gm$" });
+                entry["rewards_translations"] = new JsonArray(new JsonObject { ["text"] = $"{reward} gm${mark}" });
                 entry["character"] = new JsonObject
                 {
                     ["id"] = d.Template.Giver, ["name"] = name, ["alias"] = d.Template.GiverAlias, ["description"] = name, ["image"] = d.Template.GiverImage,

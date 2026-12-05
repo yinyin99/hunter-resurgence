@@ -42,15 +42,20 @@ static class Program
             })
             .Run();
 
+        // #1256: the launcher ends here by Windows' own TerminateProcess instead of by returning. A normal exit runs every DLL's thread clean-up, and WebView2's releases its text-input bridge, which on Windows 10 makes
+        // CoreMessaging fail fast (c0000602) after "Launcher closed"; the crashed process then holds ports 80 and 443 until Windows Error Reporting is done. Everything is closed and written by now (the files are closed after each write)
+        var code = Launch(args);
+        TerminateProcess(GetCurrentProcess(), (uint)code);
+    }
+
+    /// <summary>The launcher's run and its exit code (the elevated hosts copy's: 0 done, 1 failed).</summary>
+    static int Launch(string[] args)
+    {
         var app = new App();
         app.InitializeComponent();
 
         // the elevated hosts edit (--hosts on|off) is its own short process, started while the normal launcher is often open: no single instance for it
-        if (args is ["--hosts", _])
-        {
-            app.Run();
-            return;
-        }
+        if (args is ["--hosts", _]) return app.Run();
 
         // one launcher: a second start (the link hunter-resurgence://open, a shortcut, Steam) brings the running one forward and exits
         using var one = new Mutex(true, Instance, out var first);
@@ -61,11 +66,11 @@ static class Program
         {
             AllowSetForegroundWindow(-1); // any process: the running launcher may take the foreground
             show.Set();
-            return;
+            return 0;
         }
 
         new Thread(() => { while (show.WaitOne()) app.Dispatcher.Invoke(() => Forward(app.MainWindow)); }) { IsBackground = true }.Start();
-        app.Run();
+        return app.Run();
     }
 
     static bool TakeOver(Mutex one, int old)
@@ -100,4 +105,10 @@ static class Program
 
     [DllImport("user32.dll")]
     static extern bool AllowSetForegroundWindow(int processId);
+
+    [DllImport("kernel32.dll")]
+    static extern nint GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    static extern bool TerminateProcess(nint process, uint exitCode);
 }

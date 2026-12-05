@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Resurgence.Ui;
@@ -10,6 +11,37 @@ namespace Resurgence.Tests.WebTests;
 
 public sealed class ShellLayoutTests : UiContext
 {
+    sealed class ZoneProbe : ComponentBase
+    {
+        [CascadingParameter(Name = "Zone")] public TimeZoneInfo? Zone { get; set; }
+        protected override void BuildRenderTree(RenderTreeBuilder b) => b.AddContent(0, Zone?.Id);
+    }
+
+    // no flash of UTC: the zone the host knows (the launcher's system zone, the website's tz cookie) is on the first render, before the browser is asked
+    [Fact]
+    public void ThePagesGetTheHostsZoneAtTheFirstRenderAndUtcOnlyWhenNoneIsKnown()
+    {
+        JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").Mode = JSRuntimeMode.Loose;
+        static void Probe(RenderTreeBuilder b) { b.OpenComponent<ZoneProbe>(0); b.CloseComponent(); }
+        Services.GetRequiredService<HostMode>().Zone = "Asia/Tokyo";
+        Assert.Contains("Asia/Tokyo", Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)Probe)).Markup);
+        Services.GetRequiredService<HostMode>().Zone = null;
+        Assert.Contains("UTC", Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)Probe)).Markup);
+    }
+
+    // a browser name this machine cannot resolve (the launcher on Windows has no IANA ids in some modes) keeps the zone the host knew
+    [Fact]
+    public void ABrowserZoneTheHostCannotResolveKeepsTheHostsZone()
+    {
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.Mode = JSRuntimeMode.Loose;
+        shell.Setup<string?>("timeZone").SetResult("Not/AZone");
+        Services.GetRequiredService<HostMode>().Zone = "Asia/Tokyo";
+        var cut = Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)(b => { b.OpenComponent<ZoneProbe>(0); b.CloseComponent(); })));
+        cut.WaitForAssertion(() => shell.VerifyInvoke("timeZone"));
+        Assert.Contains("Asia/Tokyo", cut.Markup);
+    }
+
     [Fact]
     public async Task DisposingAfterAReloadDoesNotThrowWhenTheModuleIsGone()
     {

@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject ISessionService Sessions
 @inject NavigationManager Nav
 
@@ -7,8 +8,8 @@
         <div class="signin">
             @if (SignInUrl is { } url)
             {
-                @* the community server signs in: a full page load to Steam and back (Blazor's router would take a plain link for a page) *@
-                <a class="toggle" href="@url" @onclick="SignIn" @onclick:preventDefault><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Public.SignIn"]</span></a>
+                @* the community server signs in: a full page load to Steam and back. Blazor's router takes a plain link for a page and leaves it by a call the closing page cuts off (an unhandled error in the journal); target="_top" is not intercepted, so the browser itself leaves *@
+                <a class="toggle" href="@url" target="_top"><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Public.SignIn"]</span></a>
             }
             else
             {
@@ -38,8 +39,12 @@
     /// <summary>Where the community server signs in and comes back to the page the player is on; null: the e-mail panel.</summary>
     string? SignInUrl => Sessions.SignInUrl("/" + Nav.ToBaseRelativePath(Nav.Uri));
 
-    // read again at the click: the bar is not rendered again when the page changes
-    void SignIn() => Nav.NavigateTo(SignInUrl!, forceLoad: true);
+    // the bar outlives the pages: its link comes back to the page the player is on
+    protected override void OnInitialized() => Nav.LocationChanged += Moved;
+
+    void Moved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Nav.LocationChanged -= Moved;
 
     bool codeSent;
     string email = "", code = "";

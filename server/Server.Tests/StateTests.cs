@@ -9,6 +9,7 @@ namespace Resurgence.Server.Tests;
 public abstract class StateTestBase : IDisposable, IAsyncDisposable
 {
     protected readonly string tmp = Directory.CreateTempSubdirectory("state").FullName;
+
     protected string Db => Path.Combine(tmp, "state.db");
     protected State state = null!;
 
@@ -96,6 +97,20 @@ public class InventoryTests : StateTestBase
         Eq("""{"define": "TEST_LURE", "item_id": 19, "name": "Test Lure", "variationName": null}""", names[19]);
         Eq("""{"define": "TEST_SHOTGUN", "item_id": 391, "name": null, "variationName": null}""", names[391]);  // an item of the install's definitions only
         Assert.Equal(APP["items"]!.AsArray().Select(i => Py.L(i!["id"])).Concat([391L, 706L]).ToHashSet().Count, names.Count);
+    }
+
+    [Fact]
+    public void TestConnectCarriesItsLettersAsUtf8BecauseTheGameReadsAnEscapeAsNothing()  // #1395
+    {
+        var connect = CONNECT;
+        connect["items_locale"] = JsonNode.Parse("""[{"define": "OLD", "item_id": 10, "name": ".308 Anschütz Rifle", "variationName": "Côte d'Ivoire"}]""");
+        var own = new State(Path.Combine(tmp, "utf8.db"), Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, itemDefs: ITEM_DEFS);
+        var bytes = own.ConnectReply(ME);
+        var text = System.Text.Encoding.UTF8.GetString(bytes);
+        Assert.Contains("\"name\": \".308 Anschütz Rifle\"", text);
+        Assert.Contains("Côte d'Ivoire", text);
+        Assert.DoesNotContain("\\u", text);
+        Eq("""{"define": "OLD", "item_id": 10, "name": ".308 Anschütz Rifle", "variationName": "Côte d'Ivoire"}""", Reply(bytes)["items_locale"]!.AsArray().Single(n => Py.L(n!["item_id"]) == 10));
     }
 
     [Fact]

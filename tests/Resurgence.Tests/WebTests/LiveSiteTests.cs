@@ -106,9 +106,9 @@ public sealed class LiveSiteTests : UiContext
         Assert.Empty(cut.FindAll("li[aria-disabled=true]"));  // every entry works
 
         var page = Render<Settings>();
-        Assert.Equal(["Avatar", "Multiplayer bans"], page.FindAll("nav.menu li a").Select(a => a.TextContent.Trim()));  // the two that work
-        Assert.Equal(["/settings", "/settings/bans"], page.FindAll("nav.menu li a").Select(a => a.GetAttribute("href")));
-        Assert.Equal(["Account email", "Language & time zone", "Purchase History", "Steam settings", "Profile settings"], page.FindAll("nav.menu li[aria-disabled=true] > span:not(.sr)").Select(s => s.TextContent.Trim()));
+        Assert.Equal(["Avatar", "Name", "Multiplayer bans", "Profile settings"], page.FindAll("nav.menu li a").Select(a => a.TextContent.Trim()));  // the four that work
+        Assert.Equal(["/settings", "/settings/name", "/settings/bans", "/settings/profile"], page.FindAll("nav.menu li a").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["Account email", "Language & time zone", "Purchase History", "Steam settings"], page.FindAll("nav.menu li[aria-disabled=true] > span:not(.sr)").Select(s => s.TextContent.Trim()));
         Assert.DoesNotContain("Facebook", page.Markup);
     }
 
@@ -125,6 +125,17 @@ public sealed class LiveSiteTests : UiContext
         Assert.Equal(["Unban", "Unban"], page.FindAll("ul.list li button").Select(b => b.TextContent.Trim()));
         Assert.Empty(page.FindAll("p.empty"));
         Assert.Empty(page.FindAll(".avatars"));  // not the avatar page
+    }
+
+    // a ban's day is the day in the viewer's zone: Hunter04 at 2026-11-20 09:30 UTC is still the 20th in New York, Hunter02 at 14:05 UTC on the 3rd is the 4th in Tokyo
+    [Theory]
+    [InlineData("America/New_York", "2026-11-20", "2026-11-03")]
+    [InlineData("Pacific/Auckland", "2026-11-20", "2026-11-04")]
+    public void ABansDayIsTheDayInTheViewersZone(string zone, string first, string second)
+    {
+        Live(false);
+        var page = Render<Settings>(p => p.Add(s => s.Tab, "bans").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById(zone)));
+        Assert.Equal([first, second], page.FindAll("ul.list li .date").Select(d => d.TextContent.Trim()));
     }
 
     [Fact]

@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} cacciatori online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} partita multiplayer</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} partite multiplayer</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Manutenzione del server prevista: {0}. Finisci la caccia prima.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Durata prevista: circa {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenzione del server tra {0} min: la caccia verrà interrotta. Iniziare comunque?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Inizia comunque</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Aspetta</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OTTIENI EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOTIZIE</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETIZIONI</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Email dell’account</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Lingua e fuso orario</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Ban multiplayer</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nome</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Cambia il tuo nome</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Gli altri cacciatori vedono questo nome. Puoi cambiarlo una volta ogni {0} giorni e il primo cambio è gratuito. Il nome che lasci resta riservato a te per {0} giorni.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Il tuo nome</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Il tuo vecchio nome, {0}, è ancora riservato a te.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nuovo nome</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Cambia nome</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Cambiare il tuo nome in {0}? Potrai cambiarlo di nuovo il {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Il tuo nome ora è {0}. Potrai cambiarlo di nuovo il {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Questo nome è libero.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>È già il tuo nome.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Potrai cambiare di nuovo il tuo nome il {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Una caccia è aperta e il gioco tiene il tuo nome. Chiudi prima il gioco, poi riprova.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Questo account non può cambiare nome.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Il tuo vecchio profilo è in attesa di verifica. Potrai cambiare nome quando sarà deciso.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Non è stato possibile controllare il nome. Riprova.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Troppi tentativi. Riprova più tardi.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Impostazioni Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Impostazioni profilo</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar giocatore</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>I tuoi dati servono a far funzionare il servizio che richiedi: accesso, il tuo account e il ripristino del backup. Il gestore ha anche un interesse legittimo a mantenere il servizio funzionante e sicuro (log, controllo dei caricamenti). Nulla viene venduto o usato per la pubblicità.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Per quanto tempo vengono conservati</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Il tuo account e i suoi dati restano finché non usi Elimina i miei dati.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>I log del server e del proxy possono contenere indirizzi IP e nomi utente. Vengono conservati per al massimo 30 giorni.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>I log del server e del proxy possono contenere indirizzi IP, nomi utente e lo user agent del browser. Vengono conservati per al massimo 30 giorni.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Quando un account viene eliminato, il suo id Steam e l’ora dell’eliminazione restano per 24 ore e vengono rimossi alla prossima pulizia giornaliera. Un ban dell’operatore resta come registrazione con id Steam, ora, motivo e, una volta revocato, ora della revoca; la registrazione resta dopo la revoca, perché una rivendicazione successiva possa mostrare che l’id Steam era già stato bannato, e resta anche quando l’account viene eliminato.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Elimina i miei dati rimuove il tuo id Discord e i token. Resta solo l'hash con chiave del tuo id Discord, senza account, nome o data, perché la ricompensa per il collegamento non venga mai pagata due volte. Serve la chiave segreta del server per associarlo a un id Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Il tuo browser è aperto. Accedi lì con Steam.</value></data>
@@ -1597,7 +1619,12 @@ Annulla tutto in qualsiasi momento: Impostazioni, Rimuovi la configurazione.
 I nomi:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows ora chiederà se considerare attendibile l'autorità di certificazione. Scegli Sì.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poi Windows chiederà l'autorizzazione di amministratore per modificare il file hosts (una richiesta a parte). Scegli Sì. Solo quella modifica viene eseguita come amministratore.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Il file hosts non è stato modificato (autorizzazione negata o bloccato da un programma di sicurezza). Configura di nuovo per riprovare; Rimuovi la configurazione, nelle Impostazioni, annulla quanto fatto.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Il file hosts non è stato modificato: la finestra di autorizzazione di Windows è stata chiusa o rifiutata. Riprova e scegli Sì in essa.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Il file hosts ({0}) è di sola lettura, quindi non può essere modificato. Apri le sue Proprietà e togli Sola lettura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Il file hosts non è cambiato: con ogni probabilità lo ha bloccato un programma di sicurezza. Consenti in esso le modifiche al file hosts (o disattiva per un minuto la sua protezione del file hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programmi di sicurezza su questo PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Poi configura di nuovo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Poi rimuovi di nuovo la configurazione.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fatto. Tieni aperto il launcher mentre giochi: invia il gioco al server della community. La prima volta che il gioco si avvia, Windows Firewall ti chiede di lui: fai clic su Consenti.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Il gioco continua a connettersi direttamente al server della community.</value></data>
@@ -1654,6 +1681,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impedisce l'avvio</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>La porta {0} è usata da {1}; chiudilo e riprova.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Il launcher non ha potuto usare la porta 80 o 443; chiudi il programma che la occupa e riavvia il gioco.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Trovata una configurazione precedente</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Questi vecchi programmi sono in esecuzione. Elimina li chiude prima:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Vecchie cartelle estratte (Elimina rimuove ognuna con tutto il contenuto):</value></data>
@@ -1832,6 +1860,9 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Join.Banned" xml:space="preserve"><value>Non puoi unirti a questa partita: l'host ti ha bannato dalle sue partite.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>I giocatori che banni con il pulsante Banna nella pagina dei giocatori del gioco non possono unirsi alle tue partite multiplayer finché non rimuovi il ban.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Non hai bannato nessun giocatore.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Scegli l’immagine in cima al tuo profilo. Ne sblocchi altre ottenendo obiettivi.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Predefinita</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Non hai ancora sbloccato nessuna immagine di intestazione.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Rimuovi ban</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Vuoi davvero rimuovere il ban di {0} dalle tue partite?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Lingua</value></data>
@@ -2034,7 +2065,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_type" xml:space="preserve"><value>Tipo:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Ora di ferimento:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integrità del trofeo:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Posizione di tiro del giocatore:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Spari:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Catturato in data:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Cacciatore:</value></data>
@@ -2084,12 +2115,12 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Larghezza massima</value></data>
   <data name="Sheet.score_totals" xml:space="preserve"><value>TOTALI</value></data>
   <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Lunghezza</value></data>
-  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Circ</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Circonferenza</value></data>
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Peso totale</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Zanna sinistra</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Zanna destra</value></data>
   <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B NON CALCOLANO IL PUNTEGGIO FINALE MA SONO NECESSARI</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Ampiezza massima (spesso è l'ampiezza da punta a punta)</value></data>
   <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Sottrarre la colonna 3</value></data>
   <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. lunghezza del corno</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Misurazione</value></data>

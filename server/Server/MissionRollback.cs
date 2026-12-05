@@ -61,6 +61,12 @@ public sealed partial class State
     static long[] StartOf(MissionDef m, IEnumerable<long> done, Mark mark, bool confirm) =>
         [.. done.Where(d => !IsReplayed(m, d)).Concat(mark.KeptIds).Concat(confirm ? mark.EarlierIds : []).Distinct()];
 
+    /// <summary>The hunts that began at event `from` or later, in order, with the first event of each and the lodge it started at: null for a hunt started from a tent (one's own or the host's), which is recorded at the
+    /// reserve's first location, a lodge it did not start at (#1386).</summary>
+    static IEnumerable<(long At, long? Lodge)> LodgeHunts(Db con, long from) =>
+        con.Rows("SELECT first_event, CASE WHEN tent IS NULL AND host_tent IS NULL THEN location_id END FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
+            .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?));
+
     /// <summary>Does the rule wait for a `Start at ...` objective: is it ordered after one (every objective before it, or the one its `After` names)? The heartbeat holds it back until the start is met; no other objective, an
     /// unordered one or one that waits for an arrival only (`After visiting ...`), is held back by it.</summary>
     static bool WaitsForStart(MissionDef m, Rule r) =>
@@ -76,8 +82,7 @@ public sealed partial class State
             var entered = events.Where(h => h.Id > after && h.Arrival is { } a && StartedBy(o.Rule, a)).Select(h => (long?)h.Id).FirstOrDefault();
             if (entered is not { } at)
                 continue;
-            var started = con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", after)
-                .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?)).Where(x => StartsAt(o.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault();
+            var started = LodgeHunts(con, after).Where(x => StartsAt(o.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault();
             if (started is not { } hunt || at < hunt)
                 floor = Math.Max(floor, at);
         }
@@ -137,7 +142,7 @@ public sealed partial class State
         long objectives = 0, completed = 0, gm = 0, em = 0, touched = 0;
         foreach (var account in accounts)
         {
-            var report = new List<(long Mission, List<long> Objectives, bool Completes)>();
+            var report = new List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>();
             var found = new ConfirmRead();
             using (var look = Con(account))
             {
@@ -152,13 +157,10 @@ public sealed partial class State
             if (report.Count == 0)
                 continue;
             touched++;
-            foreach (var (mission, finished, completes) in report)
-            {
-                var m = missions[mission];
-                (objectives, completed, gm, em) = (objectives + finished.Count, completed + (completes ? 1 : 0), gm + (completes ? m.Gm : 0), em + (completes ? m.Em : 0));
-            }
+            foreach (var (_, finished, completes, paidGm, paidEm) in report)
+                (objectives, completed, gm, em) = (objectives + finished.Count, completed + (completes ? 1 : 0), gm + paidGm, em + paidEm);
             yield return $"account {account}: " + string.Join("; ", report.Select(r => $"mission {r.Mission} finishes objectives {string.Join(", ", r.Objectives)}"
-                + (r.Completes ? $" and completes (pays {missions[r.Mission].Gm} gm$, {missions[r.Mission].Em} em$)" : "")));
+                + (r.Completes ? $" and completes (pays {r.Gm} gm$, {r.Em} em$)" : "")));
         }
         yield return $"would finish {objectives} objectives in {touched} accounts, complete {completed} missions and pay {gm} gm$ and {em} em$; would reopen 0 (the start never reopens); dry run: nothing written";
     }
@@ -189,7 +191,7 @@ public sealed partial class State
             ? BasisOf((long)r[0], Ids(JsonNode.Parse((string)r[1])).ToList(), new Mark(null, (long)r[2], (string)r[4], (string)r[3]), hunt) : null;
 
     /// <summary>The check of one account in the caller's transaction, judging and writing as it goes, in as many rounds as the missions it finishes activate (<see cref="MoveMpHarvests"/>; the tests compare the start's passes with it).</summary>
-    internal int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null) => ConfirmAccountPass(con, report);
+    internal int ConfirmAccount(Db con, List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>? report = null) => ConfirmAccountPass(con, report);
 
     /// <summary>Check the account's active missions against the harvests, clues and places entered stored since they were activated, and finish what they meet (every start checks every open harvest, clue and arrive objective
     /// of every active mission again, whether an event met it earlier or not; a per-mission checked mark if the starts get slow, ponytail; an ordered arrive objective also counts a place entered before the objective before it
@@ -198,7 +200,7 @@ public sealed partial class State
     /// missions whose row differs from what `read` holds (or that it holds nothing of) and keeps the results in `read`; without `judgeOnly` it is the write pass: the dry run (<see cref="RecheckMissions"/>, rolled back) judges
     /// in memory what changed in its own rounds, against the events the read pass loaded; the start (`oneRound`) judges nothing and loads nothing under the lock: it writes a result only while the mission's row, read again
     /// after the transaction began, is the one it was judged on (else the mission waits for the next read pass), each mission in a transaction of its own (`commitEach`). It returns how many objectives it finished.</summary>
-    int ConfirmAccountPass(Db con, List<(long Mission, List<long> Objectives, bool Completes)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false)
+    int ConfirmAccountPass(Db con, List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -275,9 +277,10 @@ public sealed partial class State
                 }
                 (confirmed, again) = (confirmed + met.Count, true);
                 var finished = doneNow.Concat(met.Select(x => x.Objective.Id)).ToList();
-                report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
+                var completes = m.Objectives.All(o => finished.Contains(o.Id));
+                var (payGm, payEm) = report is not null && completes ? MissionPay(con, m, met[^1].At) : (0, 0);  // what the start pays, the mission bonus of its event's time included
+                report?.Add((id, [.. met.Select(x => x.Objective.Id)], completes, payGm, payEm));
                 Stamp(con, m, met.Select(x => x.Objective));
-                void Pending(JsonObject u) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u));
                 if (m.Objectives.Any(o => !finished.Contains(o.Id)))
                 {
                     con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(finished)), id);
@@ -285,7 +288,7 @@ public sealed partial class State
                         Toast(con, m, o);
                 }
                 else
-                    Complete(con, m, Pending, met[^1].At);
+                    Complete(con, m, Pending(con), met[^1].At);
                 if (commitEach)
                 {
                     con.Commit();
@@ -546,9 +549,7 @@ public sealed partial class State
                 Kind.Arrive => Entered(from).Where(e => ArrivesAt(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
                 Kind.Start => new[]  // the hunt that started at the lodge, or the lodge entered in a hunt, whichever came first
                 {
-                    con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
-                        .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
-                        .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
+                    LodgeHunts(con, from).Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
                     Entered(from).Where(e => StartedBy(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
                 }.Min(),
                 _ => null,

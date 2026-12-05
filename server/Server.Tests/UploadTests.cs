@@ -11,7 +11,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The community upload: /account/restore, /account/delete and the rules a backup zip is held to (a community server, signed in with a cookie).</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class UploadTests : StateTestBase, IAsyncLifetime
 {
     const string Steam = "76561190000000000";  // the one TestZip.Own claims
@@ -140,7 +139,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
         var id = uploads.Start(player)!;
         await uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(PublicSave())));
         Assert.Equal("review", (await uploads.Finish(player, id)).Kind);
-        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind));
+        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind), mayBeEmpty: true);
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
     }
 
@@ -447,6 +446,34 @@ public class UploadTests : StateTestBase, IAsyncLifetime
     public async Task TestAHandleThatCannotBeAdoptedIsToldAsKept()
     {
         state.CreateAccount(2, "sample");  // the backup's name belongs to another account
+        var id = await Keep(TestZip.Own(), "mine.zip", player, cookie);
+        Assert.Equal("restored", Operator.Approve(id).Kind);
+        var done = Assert.Single((await RestoreStatusOf(cookie))["decisions"]!.AsArray())!;
+        Assert.Equal(("player", true), ((string)done["handle"]!, (bool)done["handleKept"]!));
+    }
+
+    // #1268: an approved restore that gives the account the backup's name reserves the name it leaves, without starting the cooldown of a player's own rename
+    [Fact]
+    public async Task TestARestoreThatChangesTheNameReservesTheNameItLeavesAndStartsNoCooldown()
+    {
+        var id = await Keep(TestZip.Own(), "mine.zip", player, cookie);
+        Assert.Equal("restored", Operator.Approve(id).Kind);
+        var done = Assert.Single((await RestoreStatusOf(cookie))["decisions"]!.AsArray())!;
+        Assert.Equal(("sample", false), ((string)done["handle"]!, (bool)done["handleKept"]!));
+        var account = state.Store.AccountByHandle("sample")!.Value;
+        Assert.Equal("player", state.Store.FormerHandle(account, (long)state.Clock(), 30));  // the name it left is its own for 30 days
+        Assert.True(state.Store.Reserved("player", null, (long)state.Clock(), 30));  // nobody else signs up with it
+        Assert.False(state.Store.Reserved("player", account, (long)state.Clock(), 30));  // it may take it back
+        Assert.Null(state.Store.LastSelfRename(account));  // a restore is not a rename of his own: his first is still free
+        Assert.Equal("ok", Handles.Own(state, account, "Elsewhere", apply: true).Status);
+    }
+
+    // #1268: a name another player left by a rename lately is still his, so the backup's name is not adopted by someone else; the account keeps its own
+    [Fact]
+    public async Task TestABackupNameAnotherPlayerLeftByARenameLatelyIsNotAdopted()
+    {
+        state.CreateAccount(2, "sample");
+        Assert.Equal("ok", Handles.Own(state, 2, "elsewhere", apply: true).Status);  // "sample" is free now, and reserved for account 2
         var id = await Keep(TestZip.Own(), "mine.zip", player, cookie);
         Assert.Equal("restored", Operator.Approve(id).Kind);
         var done = Assert.Single((await RestoreStatusOf(cookie))["decisions"]!.AsArray())!;

@@ -13,6 +13,7 @@
 @inject IAccountService Account
 
 @* the website's page picture (slot page-bg), as the original's body:not(.client): top centre, once, black below; the launcher shows it too *@
+<CascadingValue Name="Zone" Value="zone">
 <div class="shell @(Mode.Launcher ? "launcher" : "web")" style="@(pageBg is null ? null : $"background:url('{pageBg}') no-repeat center 0 #000")">
     <WipBanner />
     <BackupButton />
@@ -26,19 +27,21 @@
         <StatusBar @key="eula" Session="session" Quick="quick" Minimal="eula" />
     }
     <div class="page @(isPublic ? "public" : "")">
+        <MaintenanceBanner />
         @* the running event's banner: under the top bar, above the menu, on every page (docs/launcher.md#seasonal-events) *@
         @* the event, like the store and the missions, is for signed-in players *@
         @if (!eula && session is not null) { <EventPanel /> }
         @if (!eula) { <MenuBar Hidden="quick && Mode.Launcher" SignedIn="session is not null" /> }
         <div class="body">
             @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
-            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)"><CascadingValue Name="Zone" Value="zone">@Body</CascadingValue></CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
+            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
         </div>
         @if (!eula) { <Footer /> }
     </div>
     <ModalHost />
     @if (Mode.Launcher) { <PatchPanel /> }
 </div>
+</CascadingValue>
 
 @code {
     IJSObjectReference? module;
@@ -46,8 +49,10 @@
     bool quick, alerted, eula, offered, loaded;
     Session? session;
     Action? changed;
-    string? pageBg, readAt, browserZone;
-    /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
+    string? pageBg, readAt;
+    /// <summary>The viewer's own zone: what the host knew at the first render (<see cref="HostMode.Zone"/>), then what the browser says.</summary>
+    string? browserZone;
+    /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
     TimeZoneInfo zone = TimeZoneInfo.Utc;
 
     /// <summary>The website without a session shows the public top bar (and the menu, as the original).</summary>
@@ -62,7 +67,7 @@
     protected override async Task OnInitializedAsync()
     {
         session = await Sessions.CurrentAsync();
-        zone = Fmt.Zone(session?.TimeZone, browserZone);
+        zone = Fmt.Zone(session?.TimeZone, browserZone = Mode.Zone);
         readAt = Nav.Uri;
         loaded = true;
         if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
@@ -95,8 +100,8 @@
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
-            // the visitor's zone: a server-side page does not know it, and the website's prerender has no browser to ask
-            if (await module.InvokeAsync<string?>("timeZone") is { Length: > 0 } local) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }
+            // the visitor's zone, when the host did not know it (a first visit has no tz cookie yet) or the browser has moved
+            if (await module.InvokeAsync<string?>("timeZone") is var local && Fmt.Known(local)) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }  // a name this host cannot resolve leaves the host's own zone
             await module.InvokeVoidAsync("watchScroll", self = DotNetObjectReference.Create(this), 200);
             if (Mode.Launcher) await module.InvokeVoidAsync("watchKeys", self);
             else await module.InvokeVoidAsync("watchLaunch");

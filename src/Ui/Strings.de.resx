@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} Jäger online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} Multiplayer-Spiel</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} Multiplayer-Spiele</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Serverwartung geplant: {0}. Beende deine Jagd bis dahin.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Erwartete Dauer: etwa {0} Min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Serverwartung in {0} Min.: Deine Jagd wird unterbrochen. Trotzdem starten?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Warten</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>EM$ KAUFEN</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NACHRICHTEN</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>WETTBEWERBE</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Konto-E-Mail</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Sprache &amp; Zeitzone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer-Banne</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Name</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Namen ändern</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andere Jäger sehen diesen Namen. Du kannst ihn alle {0} Tage einmal ändern, die erste Änderung ist kostenlos. Der Name, den du verlässt, bleibt {0} Tage für dich reserviert.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Dein Name</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Dein alter Name, {0}, ist weiterhin für dich reserviert.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Neuer Name</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Namen ändern</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Deinen Namen in {0} ändern? Du kannst ihn am {1} wieder ändern.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Dein Name ist jetzt {0}. Du kannst ihn am {1} wieder ändern.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Dieser Name ist frei.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Das ist bereits dein Name.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kannst deinen Namen am {0} wieder ändern.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Eine Jagd ist offen und das Spiel hält deinen Namen. Schließe zuerst das Spiel und versuche es dann erneut.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Dieses Konto kann seinen Namen nicht ändern.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Dein altes Profil wartet auf Prüfung. Du kannst deinen Namen ändern, sobald darüber entschieden ist.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Der Name konnte nicht geprüft werden. Versuche es erneut.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Zu viele Versuche. Versuche es später erneut.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-Einstellungen</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profileinstellungen</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spieler-Avatar</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Ihre Daten werden verwendet, um den gewünschten Dienst zu betreiben: Anmeldung, Ihr Konto und die Wiederherstellung Ihres Backups. Der Betreiber hat außerdem ein berechtigtes Interesse daran, den Dienst funktionsfähig und sicher zu halten (Logs, Prüfung von Uploads). Nichts wird verkauft oder für Werbung genutzt.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Wie lange es gespeichert wird</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Ihr Konto und seine Daten bleiben bestehen, bis Sie Meine Daten löschen verwenden.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- und Proxy-Logs können IP-Adressen und Handles enthalten. Sie werden höchstens 30 Tage aufbewahrt.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- und Proxy-Logs können IP-Adressen, Handles und den User-Agent des Browsers enthalten. Sie werden höchstens 30 Tage aufbewahrt.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Wird ein Konto gelöscht, werden seine Steam-ID und der Zeitpunkt der Löschung 24 Stunden aufbewahrt und bei der nächsten täglichen Bereinigung entfernt. Eine Sperre durch den Betreiber wird als Eintrag mit Steam-ID, Zeitpunkt, Grund und, nach der Aufhebung, dem Zeitpunkt der Aufhebung gespeichert; der Eintrag bleibt nach einer Aufhebung erhalten, damit ein späterer Antrag auf ein Profil zeigen kann, dass die Steam-ID früher gesperrt war, und er bleibt auch bestehen, wenn das Konto gelöscht wird.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Meine Daten löschen entfernt Ihre Discord-ID und die Token. Nur der Hash Ihrer Discord-ID mit Schlüssel bleibt, ohne Konto, Namen oder Datum, damit die Belohnung für die Verknüpfung nie zweimal ausgezahlt wird. Um ihn einer Discord-ID zuzuordnen, braucht man den geheimen Schlüssel des Servers.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Dein Browser ist geöffnet. Melde dich dort mit Steam an.</value></data>
@@ -1597,7 +1619,12 @@ Mach alles jederzeit rückgängig: Einstellungen, Einrichtung entfernen.
 Die Namen:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows fragt jetzt, ob der Zertifizierungsstelle vertraut werden soll. Wähle Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Danach fragt Windows nach Administratorrechten, um die Hosts-Datei zu ändern (eigene Abfrage). Wähle Ja. Nur diese Änderung läuft als Administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert (Berechtigung verweigert oder von einem Sicherheitsprogramm blockiert). Richte erneut ein, um es noch einmal zu versuchen; „Einrichtung entfernen“ in den Einstellungen macht das Getane rückgängig.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert: Das Windows-Berechtigungsfenster wurde geschlossen oder abgelehnt. Versuche es erneut und wähle darin Ja.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Die Hosts-Datei ({0}) ist schreibgeschützt und kann deshalb nicht geändert werden. Öffne ihre Eigenschaften und entferne den Schreibschutz.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert: Wahrscheinlich hat ein Sicherheitsprogramm das blockiert. Erlaube darin Änderungen an der Hosts-Datei (oder schalte seinen Hosts-Schutz kurz aus).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Sicherheitsprogramme auf diesem PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Richte danach erneut ein.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Entferne danach die Einrichtung erneut.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fertig. Lass den Launcher beim Spielen geöffnet: Er schickt das Spiel zum Community-Server. Beim ersten Start des Spiels fragt die Windows-Firewall danach: Klicke auf Zugriff zulassen.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-Block, Zertifizierungsstelle und Zertifikat entfernt.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Das Spiel verbindet sich weiterhin direkt mit dem Community-Server.</value></data>
@@ -1654,6 +1681,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warnung</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Verhindert den Start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} wird von {1} verwendet; schließen Sie es und versuchen Sie es erneut.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Der Launcher konnte Port 80 oder 443 nicht verwenden; schließen Sie das Programm, das ihn belegt, und starten Sie das Spiel erneut.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ältere Einrichtung gefunden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Diese älteren Programme laufen noch. Löschen schließt sie zuerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Alte entpackte Ordner (Löschen entfernt jeden samt Inhalt):</value></data>
@@ -1832,6 +1860,9 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Join.Banned" xml:space="preserve"><value>Du darfst diesem Spiel nicht beitreten: Der Gastgeber hat dich von seinen Spielen gebannt.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spieler, die du mit der Schaltfläche „Bannen“ auf der Spielerseite im Spiel bannst, können deinen Multiplayer-Spielen nicht beitreten, bis du den Bann aufhebst.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du hast keinen Spieler gebannt.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Wähle das Bild oben in deinem Profil. Weitere schaltest du durch Erfolge frei.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du hast noch kein Kopfbild freigeschaltet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Bann aufheben</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Möchtest du den Bann von {0} aus deinen Spielen wirklich aufheben?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Sprache</value></data>

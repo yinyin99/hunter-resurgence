@@ -10,15 +10,17 @@ public static class PlayerRows
     /// <summary>The tables <see cref="ClearModel"/> empties.</summary>
     public static readonly string[] ModelTables = ["items", "purchases", "wallet", "skills", "profile", "statistics", "achievements", "trophies", "lodges", "extras", "loadouts", "missions", "mission_prefs", "challenges"];
 
-    /// <summary>The shared tables that record what an account was given and is made again by a restore: `mission_rewards` (#1356) and `event_prizes` (#962) go with the items, wallet and trophies they gave, so a completion after the restore gives them once more.</summary>
+    /// <summary>The shared tables that record what an account was given and is made again by a restore: `mission_rewards` (#1356) and `event_prizes` (#962) go with the items, wallet and trophies they gave, so a completion after the restore gives them once more.
+    /// Except `event_prizes` when <see cref="ClearModel"/> keeps the wallet: its em$ are still in it.</summary>
     static readonly string[] GivenTables = ["mission_rewards", "event_prizes"];
 
     /// <summary>Delete the account's profile rows (<see cref="ModelTables"/>: items, wallet, skills, profile, statistics, achievements, trophies,
-    /// lodges, extras, loadouts, missions, challenges, and what was recorded as given: <see cref="GivenTables"/>) before a restore writes them again. Hunt history (events, expeditions, kills, harvests, photos,
+    /// lodges, extras, loadouts, missions, challenges, and what was recorded as given: <see cref="GivenTables"/>) before a restore writes them again. keepPrizes: the caller keeps the wallet (writes it again), so
+    /// `event_prizes` stays: the em$ it paid are in that wallet, and a second `admin event-prizes --apply` must not pay them again (it gives back a missing trophy only). Hunt history (events, expeditions, kills, harvests, photos,
     /// messages, pending) and restore_audit stay, and so do the days of daily missions completed here (the calendar and streak are made again).</summary>
-    public static void ClearModel(Db con)
+    public static void ClearModel(Db con, bool keepPrizes = false)
     {
-        foreach (var table in ModelTables.Concat(GivenTables))
+        foreach (var table in ModelTables.Concat(keepPrizes ? GivenTables.Where(t => t != "event_prizes") : GivenTables))
             con.Exec($"DELETE FROM {table} WHERE account_id = $a");
         con.Exec("UPDATE daily_missions SET body = json_object('days', json_extract(body, '$.days')) WHERE account_id = $a");
     }
@@ -126,6 +128,12 @@ public static class PlayerRows
         con.Rows("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'")
             .Select(r => (JsonNode.Parse((string)r[0]) as JsonObject)?["kills"] as JsonArray).OfType<JsonArray>().SelectMany(k => k).OfType<JsonObject>()
             .FirstOrDefault(k => Py.IsNum(k["id"]) && Py.L(k["id"]) == killId);
+
+    /// <summary>The saved hunt (`Public_user/expedition`, with its `expedition.id`) that lists the shed antler `antlerId` as an `antler_collectables` entry; null when no saved hunt has it.</summary>
+    public static JsonObject? RestoredAntlerHunt(Db con, long antlerId) =>
+        con.Rows("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'")
+            .Select(r => JsonNode.Parse((string)r[0]) as JsonObject)
+            .FirstOrDefault(h => h?["antler_collectables"] is JsonArray a && Py.IsNum(h["expedition"]?["id"]) && a.OfType<JsonObject>().Any(x => Py.IsNum(x["id"]) && Py.L(x["id"]) == antlerId));
 
     /// <summary>One row per restore of a zip (its SHA-256, hex), kept when the profile rows are replaced.</summary>
     public static void AddAudit(Db con, string zipSha256, string mode, string report) =>

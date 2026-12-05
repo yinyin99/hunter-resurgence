@@ -276,6 +276,108 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestAHuntWaitingToBeJudgedAfterAFirstPageReadIsJudgedWhenTheGameEndsItAndOnlyOnce()
+    {
+        HuntBeforeTheStart("g.db", D0);  // the page read started the streak in the running hunt, which has earned the day already
+        var before = Gm();
+        Assert.Equal(0, Days("1"));
+        state.Disconnect(ME, "{}"u8.ToArray());
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+        Assert.NotNull(Update(Hb(), 17));  // the game is told at its next heartbeat
+        state.Disconnect(ME, "{}"u8.ToArray());
+        Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestAHuntWhoseHeartbeatsStopFollowsTheSameRuleAtItsLastHeartbeat()
+    {
+        HuntBeforeTheStart("i.db", D0);
+        var before = Gm();
+        state.CloseStaleHunts();  // still running: nothing is judged
+        Assert.Equal((0, before), (Days("1"), Gm()));
+        At(D0, 43200 + 300);
+        state.CloseStaleHunts();
+        state.CloseStaleHunts();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestAHuntsEndStartsNoStreakForAnAccountWithoutADailyRow()
+    {
+        long Rows() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT COUNT(*) FROM daily_missions WHERE account_id = $a")!; }
+        Assert.Equal(0, Rows());
+        Launch();
+        state.Disconnect(ME, "{}"u8.ToArray());  // the game ends the hunt
+        Assert.Equal(0, Rows());
+        Launch();
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET last_seen = start_ts WHERE account_id = $a AND end_ts IS NULL");
+        At(D0, 43200 + 300);
+        state.CloseStaleHunts();  // the timer ends the next one at its last heartbeat
+        Assert.Equal(0, Rows());
+    }
+
+    [Fact]
+    public void TestTheDateChangingWhileARunningHuntWaitsToBeJudgedCreditsTheDayItEarned()
+    {
+        HuntBeforeTheStart("h.db", D0);
+        var before = Gm();
+        At(D0.AddDays(1), 5);  // no event and no end: the first thing after midnight is a page read
+        var calendar = Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+        Eq("[0, 2]", T(calendar["is_frozen"], TodayOf(calendar)["day_number"]));  // the streak went on at its second day
+        Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestTheDateChangingUnderAWaitingHuntDoesNotGiveTheOldDayTheEventsOfTheNewOne()
+    {
+        HuntBeforeTheStart("j.db", D0, events: [Spawn(1, 0)]);  // nothing of the day's mission yet
+        var before = Gm();
+        At(D0.AddDays(1), 5);
+        Hb(Easy());
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));  // the new day's, not both
+    }
+
+    [Theory]
+    [InlineData(true, 200, "mission_bonus")]  // the harvest was made inside the period, which is over when the day is judged
+    [InlineData(false, 100, null)]  // the period starts after the harvest and runs when the day is judged
+    public void TestADayJudgedAfterTheFactIsPaidByTheTimeOfItsHarvestNotOfTheJudging(bool harvestInside, long gm, string? bonus)
+    {
+        HuntBeforeTheStart("k.db", D0);  // the harvest at noon of D0, found at the first contact; the day is judged at the date change
+        var noon = state.Clock();
+        state.SetMissionBonuses(harvestInside ? [new(2, noon - 60, noon + 3600)] : [new(2, noon + 7200, noon + 3 * 86400)]);
+        var before = Gm();
+        At(D0.AddDays(1), 5);
+        Calendar();
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
+    [Fact]
+    public void TestAPastDayAndADoneDayShowTheCatalogueAmountAndOnlyTodayAndLaterShowTheBonus()
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses([new(2, noon - 60, noon + 3 * 86400)]);
+        state.DailyActivate(ME);
+        Hb(Easy());  // day 1 done under the bonus
+        On(D0.AddDays(1));
+        var days = Calendar()["calendar"]!.AsArray();
+        Eq("[100, 200, 200, 1000, 100, 100, 100]", new JsonArray(days.Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));  // day 1 is past, day 2 is today, the medium day 4 pays 500 x2; the period ends at noon of D0+3, so the days from the 5th start after it
+    }
+
+    [Fact]
+    public void TestADayToComeShowsTheBonusOfItsOwnDateNotTheOneRunningNow()
+    {
+        var noon = state.Clock();  // the period covers D0 and D0+1 and ends at the start of D0+2 (D0 + 2 days, 00:00)
+        state.SetMissionBonuses([new(2, noon - 60, noon + 43200 + 86400)]);
+        var amounts = Calendar()["calendar"]!.AsArray().Select(d => (long)d!["rewards"]![0]!["amount"]!).ToArray();
+        Assert.Equal([200, 200, 100, 500, 100, 100, 100], amounts);  // days 1 and 2 are covered; day 3 starts when the period is over, though the bonus runs now
+    }
+
+    [Fact]
     public void TestAFrozenBrokenStreaksEventsCountForNothingUntilItIsActivated()
     {
         state.DailyActivate(ME);
@@ -337,6 +439,23 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);  // the entry stays until the day ends
     }
 
+    [Theory]
+    [InlineData(true, 200, "200 gm$ (×2)", "mission_bonus")]
+    [InlineData(false, 100, "100 gm$", null)]
+    public void TestADailyMissionPaysAndShowsTimesTheMissionBonusOnlyWhileItRuns(bool running, long gm, string text, string? bonus)
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses(running ? [new(2, noon - 60, noon + 3600)] : [new(2, noon - 7200, noon - 3600)]);
+        var today = TodayOf(Calendar());
+        Assert.Equal((gm, text), ((long)today["rewards"]![0]!["amount"]!, (string)today["rewards_translations"]![0]!["text"]!));
+        Assert.Equal(gm, (long)state.WebDaily(ME)!["days"]![0]!["gms"]!);
+        state.DailyActivate(ME);
+        var before = Gm();
+        Hb(Easy());
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
     [Fact]
     public void TestCompletingTheDayAnnouncesItWithTheMissionToastInTheGamesLanguageAndTheLastObjectiveOnlyDoes()
     {
@@ -353,6 +472,11 @@ public class DailyMissionTests : StateTestBase
         state.HeartbeatReply(8, Events(Easy()));
         var german = Reply(state.HeartbeatReply(8, Events()))["updates"]!.AsArray();
         Assert.StartsWith("Tägliche Mission ", (string)Update(german, 3)!["text"]!);
+        // Czech "splněna" has a letter the toast font cannot draw (#1395): the English toast
+        state.CreateAccount(9, "third");
+        state.NoteLanguage(9, "cs_CZ");
+        state.HeartbeatReply(9, Events(Easy()));
+        Assert.Equal($"Daily mission {title} completed.", (string)Update(Reply(state.HeartbeatReply(9, Events()))["updates"]!.AsArray(), 3)!["text"]!);
     }
 
     [Fact]

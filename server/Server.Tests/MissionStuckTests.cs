@@ -141,13 +141,14 @@ public class MissionStuckTests : MissionTestBase
 
     /// <summary>A mission whose first objective is `first` and whose second, ordered one is a carbine harvest: 5 wrong-weapon harvests before `finish` finishes the first and 5 after it.
     /// Only the 5 after it can have finished the second.</summary>
-    void OrderedAfter(string file, string first, Action finish)
+    void OrderedAfter(string file, string first, Action finish, Action? begin = null)
     {
         state = Stucked(file, $$"""
             {"missions": [{"id": 1, "title": "Two", "dependencies": [], "rewards": [], "objectives": [
               {"id": 0, "title": "{{first}}"}, {"id": 1, "title": "Then harvest a Test Deer with the Test Carbine"}]}]}
             """);
         ActivateAll();
+        begin?.Invoke();
         WrongWeapon(5);  // before the first objective is finished: the ordered one is not open
         finish();
         WrongWeapon(5, first: 21);
@@ -167,6 +168,18 @@ public class MissionStuckTests : MissionTestBase
     [Fact]
     public void TestAnOrderedObjectiveAfterAStartCountsOnlyTheEventsAfterTheHuntStarted() =>
         OrderedAfter("afterstart.db", "Start at Test Lodge.", () => Launch());
+
+    [Theory]
+    [InlineData("tent")]
+    [InlineData("host_tent")]
+    public void TestATentStartBeforeTheLodgeStartIsNoStartAtTheLodge(string column) =>
+        OrderedAfter("aftertent-" + column + ".db", "Start at Test Tent Meadow.", () => state.NoteLaunch(ME, System.Text.Encoding.ASCII.GetBytes("start=100&reserve=2")), begin: () =>
+        {
+            using var con = state.Store.Open(ME);
+            con.Begin();  // a hunt at a tent is recorded at the reserve's first location (100 for reserve 2), here the place the title names
+            con.Exec($"INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, end_ts, {column}) VALUES ($a, 2, 100, 1, COALESCE((SELECT MAX(id) FROM events WHERE account_id = $a), 0), 2, 1)");
+            con.Commit();
+        });
 
     [Fact]
     public void TestAnOrderedObjectiveAfterAStartCountsOnlyTheEventsAfterTheLodgeWasEntered() =>

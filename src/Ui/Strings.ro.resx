@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Vânători online: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Jocuri multiplayer: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Jocuri multiplayer: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Mentenanță planificată a serverului: {0}. Termină vânătoarea înainte.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Durată estimată: aproximativ {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Mentenanță server în {0} min: vânătoarea va fi întreruptă. Începi oricum?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Începe oricum</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Așteaptă</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OBȚINEȚI EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>ȘTIRI</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETIȚII</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mailul contului</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Limbă și fus orar</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Blocări multiplayer</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nume</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Schimbă-ți numele</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Ceilalți vânători văd acest nume. Îl poți schimba o dată la {0} zile, iar prima schimbare este gratuită. Numele pe care îl lași rămâne rezervat pentru tine {0} zile.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Numele tău</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vechiul tău nume, {0}, îți rămâne rezervat.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nume nou</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Schimbă numele</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Schimbi numele în {0}? Îl vei putea schimba din nou pe {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Numele tău este acum {0}. Îl vei putea schimba din nou pe {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Acest nume este liber.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Acesta este deja numele tău.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Îți vei putea schimba din nou numele pe {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>O vânătoare este deschisă, iar jocul îți ține numele. Închide mai întâi jocul, apoi încearcă din nou.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Acest cont nu își poate schimba numele.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vechiul tău profil așteaptă verificarea. Îți vei putea schimba numele după ce se decide.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Numele nu a putut fi verificat. Încearcă din nou.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Prea multe încercări. Încearcă din nou mai târziu.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Setări Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Setări profil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatarul jucătorului</value></data>
@@ -1578,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Datele dvs. sunt folosite pentru a furniza serviciul pe care îl cereți: conectarea, contul dvs. și restaurarea backup-ului. Operatorul are și un interes legitim să mențină serviciul funcțional și sigur (jurnale, verificarea încărcărilor). Nimic nu este vândut sau folosit pentru publicitate.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Cât timp sunt păstrate</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Contul dvs. și datele sale rămân până când folosiți „Ștergeți datele mele”.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Jurnalele serverului și ale proxy-ului pot conține adrese IP și pseudonime. Sunt păstrate cel mult 30 de zile.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Jurnalele serverului și ale proxy-ului pot conține adrese IP, pseudonime și șirul user agent al browserului. Sunt păstrate cel mult 30 de zile.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Când un cont este șters, ID-ul său Steam și ora ștergerii sunt păstrate 24 de ore și eliminate la următoarea curățare zilnică. Un ban dat de operator este păstrat ca o înregistrare cu ID-ul Steam, ora, motivul și, după ridicare, ora ridicării; înregistrarea rămâne după ridicarea banului, pentru ca o revendicare ulterioară să arate că ID-ul Steam a fost banat înainte, și rămâne și după ștergerea contului.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Ștergeți datele mele elimină ID-ul dvs. Discord și tokenurile. Rămâne doar amprenta cu cheie a ID-ului dvs. Discord, fără cont, nume sau dată, pentru ca recompensa pentru conectare să nu fie plătită niciodată de două ori. Cheia secretă a serverului este necesară pentru a o asocia cu un ID Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Browserul este deschis. Conectează-te acolo cu Steam.</value></data>
@@ -1597,7 +1619,12 @@ Anulează totul oricând: Setări, Elimină configurarea.
 Numele:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows va întreba acum dacă să aibă încredere în autoritatea de certificare. Alege Da.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Apoi Windows va cere permisiunea de administrator pentru a edita fișierul hosts (o fereastră separată). Alege Da. Doar această editare rulează ca administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Fișierul hosts nu a fost modificat (permisiune refuzată sau blocat de un program de securitate). Configurează din nou pentru a reîncerca; Elimină configurarea, din Setări, anulează ce s-a făcut.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Fișierul hosts nu a fost modificat: fereastra de permisiune Windows a fost închisă sau refuzată. Încearcă din nou și alege Da în ea.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Fișierul hosts ({0}) este doar pentru citire, deci nu poate fi modificat. Deschide Proprietățile lui și debifează Doar citire.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Fișierul hosts nu s-a schimbat: cel mai probabil l-a blocat un program de securitate. Permite în el modificările fișierului hosts (sau oprește un minut protecția lui pentru hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programe de securitate pe acest PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Apoi configurează din nou.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Apoi elimină din nou configurarea.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Gata. Ține launcherul deschis cât joci: trimite jocul către serverul comunității. Prima dată când pornește jocul, Windows Firewall întreabă despre el: apasă Permite.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blocul hosts, autoritatea de certificare și certificatul au fost eliminate.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Jocul se conectează în continuare direct la serverul comunității.</value></data>
@@ -1654,6 +1681,7 @@ Numele:</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertisment</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blochează pornirea</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portul {0} este folosit de {1}; închide-l, apoi încearcă din nou.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcherul nu a putut folosi portul 80 sau 443; închide programul care îl ține ocupat, apoi pornește din nou jocul.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>S-a găsit o configurare mai veche</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Aceste programe vechi rulează. Ștergere le închide mai întâi:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Foldere vechi dezarhivate (Ștergere elimină fiecare folder cu tot conținutul):</value></data>
@@ -1832,6 +1860,9 @@ Numele:</value></data>
   <data name="Join.Banned" xml:space="preserve"><value>Nu te poți alătura acestui joc: gazda te-a blocat din jocurile sale.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Jucătorii pe care îi blochezi cu butonul Blochează din pagina jucătorilor din joc nu se pot alătura jocurilor tale multiplayer până când nu le ridici blocarea.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Nu ai blocat niciun jucător.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Alegeți imaginea din partea de sus a profilului. Deblocați altele obținând realizări.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Implicită</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Nu ați deblocat încă nicio imagine de antet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Deblochează</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Sigur vrei să deblochezi jucătorul {0} din jocurile tale?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Limba</value></data>
@@ -2007,8 +2038,8 @@ Numele:</value></data>
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>În trap</value></data>
   <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Zbor neprovocat</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Ascundere</value></data>
-  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Intra în vizuină</value></data>
-  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Ieșea din vizuină</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Intră în vizuină</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Iese din vizuină</value></data>
   <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>În fugă la vizuină</value></data>
   <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Cap</value></data>
   <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Urechea stangă</value></data>
@@ -2034,15 +2065,15 @@ Numele:</value></data>
   <data name="Sheet.score_type" xml:space="preserve"><value>Tip:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Durata rănirii:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integritatea trofeului:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Locul tragerii jucătorului:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Focuri:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Timpul colectării:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Vânător:</value></data>
   <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valoarea trofeului:</value></data>
   <data name="Sheet.trophy_shot" xml:space="preserve"><value>Fotografia trofeului</value></data>
   <data name="Sheet.trophy_score" xml:space="preserve"><value>Scorul trofeului:</value></data>
-  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vânător la focul {0}</value></data>
-  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal la focul {0}</value></data>
+  <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Vânător la împușcătura {0}</value></data>
+  <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Animal la împușcătura {0}</value></data>
   <data name="Sheet.tine" xml:space="preserve"><value>Lungimea punctelor tipice T-{0}</value></data>
   <data name="Sheet.burr" xml:space="preserve"><value>Circumferința rozetei</value></data>
   <data name="Sheet.beam_circumference" xml:space="preserve"><value>Circumferința ramurii principale</value></data>
@@ -2088,8 +2119,8 @@ Numele:</value></data>
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Greutatea totală</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Colţ stânga</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Colţ dreapta</value></data>
-  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B DO NOT CALCULATE IN THE FINAL SCORE BUT ARE REQUIRED</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B NU SE CALCULEAZĂ ÎN SCORUL FINAL, DAR SUNT NECESARE</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Cea mai mare deschidere (adesea distanța dintre vârfuri)</value></data>
   <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Coloana 3 se scade</value></data>
   <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. lungimea cornului</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Măsurare</value></data>
