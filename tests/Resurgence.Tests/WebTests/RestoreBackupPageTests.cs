@@ -165,7 +165,7 @@ public sealed class RestoreBackupPageTests : UiContext
 
     [Theory]
     [InlineData("full", "Too many files wait for the operator already")]
-    [InlineData("paused", "The server did not answer")]
+    [InlineData("paused", "The server has no room now: try again later")]
     public void AFullWaitingListOrAServerShortOfRoomEndsTheSendingToo(string status, string text)
     {
         service.ShotStatus = name => name == Dog ? status : "review";

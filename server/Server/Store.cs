@@ -81,10 +81,10 @@ public sealed class Store
 
     // the local trophy shots the players sent (#637, State.AddLocalShot): one row per picture (the SHA-256 of the file) per account, whatever became of it: `review` (every accepted file: kept as
     // `shots/<sha256>.jpg` for the operator, never shown before it is approved; `proposed` is the kill whose name it fits, exactly one), `attached` (the picture of a kill: `photo_id` is its `photos` row) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
-    // sent. Not in PlayerTables: `review shots` lists every account's rows; it goes with its account (the foreign key) and moves with it (Restorer.Adopt).
+    // sent. Not in PlayerTables: `review shots` lists every account's rows; it goes with its account (`DeleteAccount`) and moves with it (`Restorer.Adopt`). It has NO foreign key, like `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` (a restore that gives the account another user id) would fail at commit on a child row it never moved.
     const string LocalShotsTable = $"""
         CREATE TABLE IF NOT EXISTS local_shots (
-            id INTEGER PRIMARY KEY, {A}, ts INTEGER NOT NULL, sha256 TEXT NOT NULL, name TEXT NOT NULL, state TEXT NOT NULL, photo_id INTEGER, size INTEGER NOT NULL, proposed INTEGER);
+            id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, ts INTEGER NOT NULL, sha256 TEXT NOT NULL, name TEXT NOT NULL, state TEXT NOT NULL, photo_id INTEGER, size INTEGER NOT NULL, proposed INTEGER);
         CREATE INDEX IF NOT EXISTS local_shots_account ON local_shots (account_id, sha256);
         """;
 
@@ -1035,6 +1035,7 @@ public sealed class Store
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
         con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
+        con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
         con.Commit();

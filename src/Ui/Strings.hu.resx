@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Ma túl sok fájl: próbáld újra holnap</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Az üzemeltetőnél már túl sok fájl vár</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>A szerver nem válaszolt</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>A szerveren most nincs hely: próbáld később</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Most nincs teendőd. Egy üzemeltető kézzel ellenőrzi a zipeket, ezért ez eltarthat egy ideig.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nincs több teendőd: a profilod ezen a fiókon van. Egy mentés csak egyszer állítható vissza.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Töltsd fel a mentőeszközöd által készített zipet úgy, ahogy van. Ha nincs, előbb készíts új mentést.</value></data>

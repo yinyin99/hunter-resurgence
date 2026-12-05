@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Dnes příliš mnoho souborů: zkuste to zítra</value></data>
   <data name="Shots.full" xml:space="preserve"><value>U operátora už čeká příliš mnoho souborů</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Server neodpověděl</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Server nemá teď místo: zkuste to později</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Teď nemusíte nic dělat. Operátor kontroluje každý zip ručně, takže to může chvíli trvat.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Už nemusíte nic dělat: váš profil je na tomto účtu. Zálohu lze obnovit jen jednou.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Nahrajte zip vytvořený vaším zálohovacím nástrojem, tak jak je. Pokud ho nemáte, nejdřív vytvořte novou zálohu.</value></data>

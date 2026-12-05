@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Demasiados ficheiros hoje: tente novamente amanhã</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Já há demasiados ficheiros à espera do operador</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>O servidor não respondeu</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>O servidor não tem espaço agora: tente mais tarde</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nada a fazer por agora. Um operador verifica cada zip manualmente, por isso pode demorar.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nada mais a fazer: o seu perfil está nesta conta. Uma cópia de segurança só pode ser restaurada uma vez.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Envie o zip que a sua ferramenta de cópia de segurança criou, tal como está. Se não tiver nenhum, faça primeiro uma nova cópia de segurança.</value></data>

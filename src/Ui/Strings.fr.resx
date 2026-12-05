@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Trop de fichiers aujourd’hui : réessayez demain</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Trop de fichiers attendent déjà l’opérateur</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Le serveur n’a pas répondu</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Le serveur n’a plus de place : réessayez plus tard</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Rien à faire pour l’instant. Un opérateur vérifie chaque zip à la main, cela peut donc prendre un moment.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Plus rien à faire : votre profil est sur ce compte. Une sauvegarde ne peut être restaurée qu’une fois.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Envoyez tel quel le zip créé par votre outil de sauvegarde. Si vous n’en avez pas, faites d’abord une nouvelle sauvegarde.</value></data>

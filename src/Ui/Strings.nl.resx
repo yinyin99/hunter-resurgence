@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Te veel bestanden vandaag: probeer het morgen opnieuw</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Er wachten al te veel bestanden op de beheerder</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>De server antwoordde niet</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>De server heeft nu geen ruimte: probeer het later opnieuw</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nu hoef je niets te doen. Een operator controleert elke zip met de hand, dus het kan even duren.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Je hoeft niets meer te doen: je profiel staat op dit account. Een back-up kan maar één keer worden hersteld.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Upload de zip die je back-uptool heeft gemaakt, zoals hij is. Heb je er geen, maak dan eerst een nieuwe back-up.</value></data>

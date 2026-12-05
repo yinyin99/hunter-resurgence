@@ -331,7 +331,7 @@
         shotsBusy = false;
     }
 
-    string ShotText(string status) => L["Shots." + (status switch { "too_large" => "invalid", "busy" or "paused" or "signed_out" => "unavailable", _ => status })].Value;
+    string ShotText(string status) => L["Shots." + (status switch { "too_large" => "invalid", "busy" or "signed_out" => "unavailable", _ => status })].Value;
 
     int warning; // the Modal.Serial of the warning this page opened
 

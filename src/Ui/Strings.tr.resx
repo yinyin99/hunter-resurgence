@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Bugün çok fazla dosya: yarın tekrar deneyin</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Operatörde zaten çok fazla dosya bekliyor</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Sunucu yanıt vermedi</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Sunucuda şu an yer yok: daha sonra tekrar deneyin</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Şimdilik yapılacak bir şey yok. Bir operatör her zip'i elle kontrol eder, bu yüzden biraz sürebilir.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Yapılacak başka bir şey yok: profiliniz bu hesapta. Bir yedek yalnızca bir kez geri yüklenebilir.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Yedekleme aracınızın yaptığı zip'i olduğu gibi yükleyin. Hiç yoksa önce yeni bir yedek alın.</value></data>

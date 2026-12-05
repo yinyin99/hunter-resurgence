@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Heute zu viele Dateien: versuchen Sie es morgen wieder</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Beim Betreiber warten schon zu viele Dateien</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Der Server hat nicht geantwortet</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Der Server hat gerade keinen Platz: versuchen Sie es später wieder</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Jetzt ist nichts zu tun. Ein Betreiber prüft jedes Zip von Hand, daher kann es eine Weile dauern.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nichts weiter zu tun: Ihr Profil ist auf diesem Konto. Ein Backup kann nur einmal wiederhergestellt werden.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Laden Sie das Zip, das Ihr Backup-Tool erstellt hat, unverändert hoch. Falls Sie keines haben, erstellen Sie zuerst ein neues Backup.</value></data>

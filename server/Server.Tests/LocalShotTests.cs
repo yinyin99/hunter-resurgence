@@ -254,7 +254,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestTwoKillsThatFitGiveNoProposalAndEveryKillThatFitsHavingAPictureKeepsNothing()
+    public void TestTwoKillsThatFitGiveNoProposalUntilOnlyOneIsLeftWithoutAPictureAndNoneLeftKeepsNothing()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 17, Rabbit.AddSeconds(-60));
@@ -263,8 +263,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Null(Proposed(state.ListShots(null).Single()));  // the nearer kill is not picked: it fits two
         Assert.Null(Approve(1));
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));
-        Assert.Null(Proposed(state.ListShots(null).Single()));  // kill 1 has a picture, but the name still fits two kills
-        Assert.Null(Approve(2));
+        Assert.Equal(2L, Proposed(state.ListShots(null).Single()));  // kill 1 has a picture now: kill 2 is the one left
+        Assert.Null(Approve());
         Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 3)));  // both have one
         Assert.Empty(state.ListShots(null));
         Assert.Equal(2, Gallery(A).Count);
@@ -505,10 +505,9 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     public void TestAFailureWhileMakingTheProposalsAgainIsLoggedAndNeverThrows()
     {
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
-        using (var con = state.Store.Open(A))
-            con.Exec("INSERT INTO extras (account_id, path, body) VALUES ($a, 'Public_user_expedition__bad.json', 'not json')");  // the saved hunts cannot be read
+        using (var all = state.Store.Open())
+            all.Script("DROP TABLE local_shots");  // the proposals cannot be written
         state.RematchShots(A);  // after a committed restore: nothing here may fail it
-        Assert.Single(state.ListShots(null));
     }
 
     [Fact]
@@ -557,5 +556,60 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal((404, "invalid"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 7)));
         Assert.Empty(state.ListShots(null));
         Assert.False(Directory.Exists(Path.Combine(tmp, "shots")) && Directory.GetFiles(Path.Combine(tmp, "shots")).Length > 0);
+    }
+
+    [Fact]
+    public void TestTheRecordsMoveWithAnAccountThatAdoptsAnotherUserIdAndGoWithADeletedAccount()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            Restorer.Adopt(con, A, 99);
+            con.Commit();
+        }
+        Assert.Equal(99L, state.ListShots(null).Single().Account);
+        state.Store.DeleteAccount(99);
+        Assert.Empty(state.ListShots(null));
+        using var all = state.Store.Open();
+        Assert.Equal(0L, all.Scalar("SELECT COUNT(*) FROM local_shots"));  // no row is left that an account no longer owns
+    }
+
+    [Fact]
+    public void TestTheTableHasNoForeignKeySoAnOlderServerThatDoesNotKnowItCanStillGiveAnAccountAnotherId()
+    {
+        using var con = state.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_list('local_shots')"));
+    }
+
+    [Fact]
+    public void TestAFileWhoseBytesAreAStoredPhotoOfTheAccountHasAPictureWhateverItsNameAndRecordSay()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Kill(A, 2, 17, Rabbit.AddSeconds(-60));  // the name fits two kills: no proposal
+        var data = Jpeg(fill: 1);
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), data));
+        Assert.Null(Approve(1));
+        using (var all = state.Store.Open())
+            all.Exec("DELETE FROM local_shots");  // the record is gone (the picture came back with a restore): only the bytes tell
+        Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit"), data));
+        Assert.Empty(state.ListShots(null));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));  // another picture of the same name is a new file
+    }
+
+    [Fact]
+    public void TestTheListNamesEveryKillAFileFitsSoAnApprovalByHandIsInformed()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Kill(A, 2, 17, Rabbit.AddSeconds(-60));
+        Kill(A, 3, 17, Rabbit.AddMinutes(20));  // no zone makes it a candidate
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        Assert.Null(Approve(1));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));
+        var row = (JsonObject)State.ShotsJson(state.ListShots(null))[0]!;
+        var fits = row["candidates"]!.AsArray().Select(c => ((long?)c!["kill"], (string?)c["animal"], (string?)c["reserve"], (bool?)c["hasPicture"])).OrderBy(c => c.Item1).ToArray();
+        Assert.Equal([((long?)1, "Test Rabbit", "Test Reserve", (bool?)true), (2, "Test Rabbit", "Test Reserve", false)], fits);
+        Assert.Equal(2L, (long?)row["proposed"]!["kill"]);  // the only fitting kill without a picture; the candidates still list both
+        Assert.Equal("2026-11-29 17:51:01Z", (string?)row["candidates"]![1]!["time"]);
     }
 }

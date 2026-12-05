@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Liian monta tiedostoa tänään: yritä huomenna uudelleen</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Ylläpitäjällä odottaa jo liian monta tiedostoa</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Palvelin ei vastannut</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Palvelimella ei ole nyt tilaa: yritä myöhemmin uudelleen</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nyt ei tarvitse tehdä mitään. Operaattori tarkistaa jokaisen zipin käsin, joten se voi viedä hetken.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Ei tarvitse tehdä enempää: profiilisi on tällä tilillä. Varmuuskopion voi palauttaa vain kerran.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Lähetä varmuuskopiotyökalusi tekemä zip sellaisenaan. Jos sinulla ei ole sellaista, tee ensin uusi varmuuskopio.</value></data>

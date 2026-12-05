@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>För många filer i dag: försök igen i morgon</value></data>
   <data name="Shots.full" xml:space="preserve"><value>För många filer väntar redan hos operatören</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Servern svarade inte</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Servern har inte plats just nu: försök igen senare</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Inget att göra just nu. En operatör granskar varje zip för hand, så det kan ta en stund.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Inget mer att göra: din profil finns på det här kontot. En säkerhetskopia kan bara återställas en gång.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Ladda upp zip-filen som ditt verktyg för säkerhetskopiering gjorde, som den är. Har du ingen, gör först en ny säkerhetskopia.</value></data>

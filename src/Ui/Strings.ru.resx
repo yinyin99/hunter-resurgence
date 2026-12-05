@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Сегодня слишком много файлов: попробуйте завтра</value></data>
   <data name="Shots.full" xml:space="preserve"><value>У оператора уже ждёт слишком много файлов</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Сервер не ответил</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>На сервере сейчас нет места: попробуйте позже</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Сейчас ничего делать не нужно. Оператор проверяет каждый zip вручную, поэтому это может занять время.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Больше ничего делать не нужно: ваш профиль уже в этой учётной записи. Резервную копию можно восстановить только один раз.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Загрузите zip, созданный вашим инструментом резервного копирования, как есть. Если его нет, сначала создайте новую резервную копию.</value></data>

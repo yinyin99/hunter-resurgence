@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Danes preveč datotek: poskusite jutri</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Pri operaterju že čaka preveč datotek</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Strežnik ni odgovoril</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Strežnik zdaj nima prostora: poskusite pozneje</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Zdaj ni treba storiti ničesar. Operater vsak zip preveri ročno, zato lahko traja.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Ni več ničesar za storiti: vaš profil je na tem računu. Varnostno kopijo lahko obnovite samo enkrat.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Naložite zip, ki ga je naredilo vaše orodje za varnostno kopiranje, takšen, kot je. Če ga nimate, najprej naredite novo varnostno kopijo.</value></data>

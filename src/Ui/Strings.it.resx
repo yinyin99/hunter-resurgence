@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Troppi file oggi: riprova domani</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Ci sono già troppi file in attesa dell’operatore</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Il server non ha risposto</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Il server non ha spazio ora: riprova più tardi</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Per ora non devi fare nulla. Un operatore controlla ogni zip a mano, quindi può volerci un po’ di tempo.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Non devi fare altro: il tuo profilo è su questo account. Un backup può essere ripristinato una sola volta.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Carica lo zip creato dal tuo strumento di backup, così com’è. Se non ne hai uno, crea prima un nuovo backup.</value></data>

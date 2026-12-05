@@ -120,7 +120,7 @@ const string ReviewUsage = """
 
     review shots lists the trophy shots players sent, every one kept for you and shown only once approved: id, account, handle, time, state, size, file name, the kept file's path and, when exactly one of the player's kills fits the name, the proposed kill
     (its id, animal, reserve, time and score; "has a picture" when it shows one now). review shots account <user id or handle> lists every file of that account, whatever became of it (review: kept; attached: approved; removed: rejected).
-    review shots --json prints the same as one JSON array, for a script or an agent: [{id, account, handle, ts, time, name, state, size, path, proposed: {kill, animal, reserve, ts, time, score, hasPicture} or null, approve, reject}]; `approve` and `reject` are the
+    review shots --json prints the same as one JSON array, for a script or an agent: [{id, account, handle, ts, time, name, state, size, path, proposed: {kill, animal, reserve, ts, time, score, hasPicture} or null, candidates: [every kill the name fits, as proposed], approve, reject}]; `approve` and `reject` are the
     arguments of the command that does it (after `review`), `approve` is null without a proposed kill. --json also goes with `account`.
     review shots <id> save <file> copies a kept picture to <file> (it must not exist yet), to look at it.
     review shots <id> approve [<kill id>] makes a kept picture the trophy shot of the proposed kill, or of that kill of its account (one that shows no picture yet), whatever the file's name says; it shows at once.
@@ -1156,7 +1156,8 @@ void ReviewShots(string[] a)
         }
         foreach (var r in rows)
             Console.WriteLine($"{r.Id}\taccount {r.Account}\thandle {r.Handle}\t{Time(r.Ts)}\t{r.State}\t{r.Size} bytes\t{r.Name}\t{r.Path ?? "-"}\t"
-                              + (r.Proposed is { } p ? $"proposed kill {p.Kill}: {p.Animal}, {p.Reserve}, {Time(p.Time)}, score {p.Score}{(p.HasPicture ? ", has a picture" : "")}" : "no proposed kill"));
+                              + (r.Proposed is { } p ? $"proposed kill {p.Kill}: {p.Animal}, {p.Reserve}, {Time(p.Time)}, score {p.Score}{(p.HasPicture ? ", has a picture" : "")}" : "no proposed kill")
+                              + (r.Candidates.Count > 0 ? "\tfits: " + string.Join("; ", r.Candidates.Select(c => $"kill {c.Kill} ({c.Animal}, {c.Reserve}, {Time(c.Time)}{(c.HasPicture ? ", has a picture" : "")})")) : ""));
         if (rows.Count == 0) Console.WriteLine("no trophy shots wait for review");
         return;
     }

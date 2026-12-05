@@ -1537,6 +1537,7 @@
   <data name="Shots.limit" xml:space="preserve"><value>Prea multe fișiere azi: încercați mâine</value></data>
   <data name="Shots.full" xml:space="preserve"><value>Prea multe fișiere așteaptă deja la operator</value></data>
   <data name="Shots.unavailable" xml:space="preserve"><value>Serverul nu a răspuns</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Serverul nu are loc acum: încercați mai târziu</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nimic de făcut acum. Un operator verifică fiecare zip manual, deci poate dura.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nimic de făcut: profilul dvs. este pe acest cont. Un backup poate fi restaurat o singură dată.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Încărcați zip-ul creat de instrumentul dvs. de backup, așa cum este. Dacă nu aveți unul, faceți mai întâi un backup nou.</value></data>
