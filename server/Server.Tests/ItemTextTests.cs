@@ -44,6 +44,12 @@ public class ItemTextTests : StateTestBase
 
     static string Cookie(State s) => $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}";
 
+    /// <summary>The problems of the German files, the texts still to translate left out.</summary>
+    static List<string> Check(string dir) => [.. Everything(dir).Where(p => !p.EndsWith(": no translation", StringComparison.Ordinal))];
+
+    /// <summary>The problems of the German files, the texts still to translate included.</summary>
+    static List<string> Everything(string dir) => [.. ItemTextsTool.Check(dir).Where(p => p.StartsWith("de ", StringComparison.Ordinal))];
+
     static JsonNode Item(JsonObject store, int id) => store["items"]!.AsArray().Single(i => (long)i!["id"]! == id)!;
 
     [Fact]
@@ -292,12 +298,14 @@ public class ItemTextTests : StateTestBase
         Assert.Equal(9, MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Count);  // a language with no reply: everything
         Assert.Equal(new Dictionary<string, string> { ["Test Deer"] = "Testhirsch", ["Test Rifle"] = "Testbüchse", ["Test Bullet"] = "Test Bullet" }, MissionTexts.ReadFile(Path.Combine(dir, "names", "de.json")));  // the names the texts mention; an item's own name only for a weapon or ammunition (or where the reply translates it): the scope stays out
         Assert.False(File.Exists(Path.Combine(dir, "en_US.original.json")));
-        Assert.Empty(ItemTextsTool.Check(dir));
+        Assert.Equal(["de i2.name: no translation", "de i3.name: no translation"], Everything(dir));  // what neither file has
         File.WriteAllText(Path.Combine(dir, "de.mt.json"), """{"i3.name": "Zielfernrohr"}""");
-        Assert.Empty(ItemTextsTool.Check(dir));
+        Assert.Equal(["de i2.name: no translation"], Everything(dir));
         var output = new StringWriter();
         Assert.Equal(0, ItemTextsTool.Run([dir, "todo"], output, output));
-        Assert.Equal(["i2.name"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "de.json")).Keys);
+        Assert.Equal(["i2.name", "i3.name"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "de.json")).Keys);  // the whole set to translate: it does not shrink as the file fills
+        File.WriteAllText(Path.Combine(dir, "de.mt.json"), """{"i2.name": "Test Bullet", "i3.name": "Zielfernrohr"}""");
+        Assert.Empty(Everything(dir));
         Assert.Equal(1, ItemTextsTool.Run([dir], output, output));  // no command
     }
 
@@ -329,15 +337,15 @@ public class ItemTextTests : StateTestBase
         var dir = BuiltItems(English);
         void Write(string json) => File.WriteAllText(Path.Combine(dir, "de.mt.json"), json);
         Write("""{"i2.name": "Test Bullet", "i2.desc": "<b>Munition</b>.", "i3.name": "Zielfernrohr"}""");
-        Assert.Empty(ItemTextsTool.Check(dir));  // the scope is no weapon or ammunition and the game left it English: the translator names it; a tag and a line stay
+        Assert.Empty(Check(dir));  // the scope is no weapon or ammunition and the game left it English: the translator names it; a tag and a line stay
         Write("""{"i2.name": "Testgeschoss"}""");
-        Assert.Equal(["de i2.name: protected name lost: Test Bullet"], ItemTextsTool.Check(dir));  // ammunition the game left English stays English
+        Assert.Equal(["de i2.name: protected name lost: Test Bullet"], Check(dir));  // ammunition the game left English stays English
         Write("""{"i2.desc": "Munition.", "i1.desc": "Ein Gewehr.\nEigenschaften:\n* Reichweite: 100", "i3.name": "", "i9.name": "x"}""");
-        Assert.Equal(["de i2.desc: lines or tags differ from the English text's", "de i1.desc: lines or tags differ from the English text's", "de i3.name: empty", "de i9.name: no such text"], ItemTextsTool.Check(dir));
+        Assert.Equal(["de i2.desc: lines or tags differ from the English text's", "de i1.desc: lines or tags differ from the English text's", "de i3.name: empty", "de i9.name: no such text"], Check(dir));
         Write("""{"i1.desc": "Ein Hirsch-Gewehr.\n\nEigenschaften:\n* Reichweite: 100"}""");
-        Assert.Equal(["de i1.desc: protected name lost: Test Deer"], ItemTextsTool.Check(dir));  // the description names the game's word for it
+        Assert.Equal(["de i1.desc: protected name lost: Test Deer"], Check(dir));  // the description names the game's word for it
         Write("""{"i1.desc": "Ein Testhirsch-Gewehr.\n\nEigenschaften:\n* Reichweite: 100"}""");
-        Assert.Empty(ItemTextsTool.Check(dir));
+        Assert.Empty(Check(dir));
     }
 
     [Fact]
@@ -349,10 +357,10 @@ public class ItemTextTests : StateTestBase
         File.WriteAllText(Path.Combine(dir, "names", "de.json"), "{}");
         void Write(string json) => File.WriteAllText(Path.Combine(dir, "de.mt.json"), json);
         Write("""{"i1.name": ".308 Testbüchse", "i2.desc": "Passt zu 9,3 x 62 und 2-6×32 mm. Kein 12/76."}""");
-        Assert.Empty(ItemTextsTool.Check(dir));  // a decimal comma, spaces, the multiplication sign and the unit are spellings
+        Assert.Empty(Check(dir));  // a decimal comma, spaces, the multiplication sign and the unit are spellings
         Write("""{"i1.name": ".300 Testbüchse", "i2.desc": "Passt zu 9.3x62. Kein 12 GA."}""");
-        Assert.Equal(["de i1.name: calibre figures differ from the English text's: .308 / .300", "de i2.desc: calibre figures differ from the English text's: 2-6x32 9.3x62 / 9.3x62"], ItemTextsTool.Check(dir));
+        Assert.Equal(["de i1.name: calibre figures differ from the English text's: .308 / .300", "de i2.desc: calibre figures differ from the English text's: 2-6x32 9.3x62 / 9.3x62"], Check(dir));
         Write("""{"i1.name": "308 Testbüchse"}""");
-        Assert.Equal(["de i1.name: calibre figures differ from the English text's: .308 / "], ItemTextsTool.Check(dir));  // the lost point
+        Assert.Equal(["de i1.name: calibre figures differ from the English text's: .308 / "], Check(dir));  // the lost point
     }
 }

@@ -16,7 +16,7 @@ public static partial class ItemTextsTool
         install folder (the game's, `install_dir`) also those of its items the catalogue lacks, which the game shows in its inventory: no reply in another language has them),
         <lang>.original.json (the original's texts that differ from the English one), names/<lang>.json (the names the texts mention, as the game shows them) and, where missing, an empty <lang>.mt.json;
         then it does todo. When the second folder also holds app-en_US.json, a text of the original counts only where that English reply says what the catalogue says (a changed English text is not
-        the original's translation any more). todo writes todo/<lang>.json: the English texts that neither the original nor <lang>.mt.json has. check verifies every <lang>.mt.json (keys that exist, texts
+        the original's translation any more). todo writes todo/<lang>.json: the English texts the original does not translate, all of them to translate (the file does not shrink as <lang>.mt.json fills). check lists every text that neither the original nor <lang>.mt.json has (`no translation`) and verifies every <lang>.mt.json (keys that exist, texts
         that are not empty, the lines and tags of the English text kept, its calibre figures (`.308`, `9.3x62`) kept, protected names kept); it prints one line per problem and exits 1 when there is one.
         """;
 
@@ -31,7 +31,7 @@ public static partial class ItemTextsTool
                     Build(dir, english, folder, install.FirstOrDefault(), output);
                     return 0;
                 case [var dir, "todo"]:
-                    MissionTextsTool.Todo(dir, output);
+                    Todo(dir, output);
                     return 0;
                 case [var dir, "check"]:
                     var problems = Check(dir);
@@ -47,6 +47,20 @@ public static partial class ItemTextsTool
         {
             error.WriteLine(e.Message);
             return 1;
+        }
+    }
+
+    /// <summary>Writes <c>todo/&lt;lang&gt;.json</c>: the English texts the original's reply does not translate, the whole set to translate whatever <c>&lt;lang&gt;.mt.json</c> already holds (it does not shrink as
+    /// texts get done: <see cref="Check"/> reports the ones still missing).</summary>
+    static void Todo(string dir, TextWriter output)
+    {
+        var english = MissionTexts.ReadFile(Path.Combine(dir, MissionTextsTool.English));
+        foreach (var lang in MissionTexts.Languages)
+        {
+            var original = MissionTextsTool.ReadOrEmpty(MissionTextsTool.FileOf(dir, lang, "original"));
+            var all = english.Where(e => !original.ContainsKey(e.Key)).ToList();
+            MissionTextsTool.WriteFlat(Path.Combine(dir, "todo", $"{lang}.json"), all);
+            output.WriteLine($"todo/{lang}.json: {all.Count} texts");
         }
     }
 
@@ -103,7 +117,7 @@ public static partial class ItemTextsTool
             MissionTextsTool.WriteFlat(Path.Combine(dir, "names", $"{lang}.json"), names.OrderBy(n => n.Key, StringComparer.Ordinal));
             output.WriteLine($"{lang}: {original.Count} original texts, {names.Count} names");
         }
-        MissionTextsTool.Todo(dir, output);
+        Todo(dir, output);
     }
 
     [GeneratedRegex("<[^>]+>")]
@@ -112,7 +126,7 @@ public static partial class ItemTextsTool
     // what a translation keeps of its English text: the number of lines (real and written `\n`) and the tags, in order
     static string Shape(string text) => $"{text.Count(c => c == '\n')}|{text.Split("\\n").Length}|{string.Concat(Tag().Matches(text).Select(m => m.Value))}";
 
-    /// <summary>Every problem of the <c>&lt;lang&gt;.mt.json</c> files: a key the English texts lack, an empty text, lines or tags that differ from the English text's, calibre figures that differ (<see cref="Calibres"/>), a protected name that is not kept.
+    /// <summary>Every problem of the <c>&lt;lang&gt;.mt.json</c> files: a text of <c>en.json</c> that neither <c>&lt;lang&gt;.original.json</c> nor the file has (`no translation`: the check passes only when every text is translated), a key the English texts lack, an empty text, lines or tags that differ from the English text's, calibre figures that differ (<see cref="Calibres"/>), a protected name that is not kept.
     /// Every text, a name too, keeps the protected names of <c>names/&lt;lang&gt;.json</c> its English text holds, as the mission texts do (<see cref="MissionTextsTool.NameMatcher"/>): species, reserves and places, weapons and
     /// ammunition and an item the language's own catalogue translates are the game's word (unchanged where the game left it English); any other item is the translator's to name.</summary>
     public static List<string> Check(string dir)
@@ -126,6 +140,8 @@ public static partial class ItemTextsTool
             try
             {
                 ours = MissionTextsTool.ReadOrEmpty(MissionTextsTool.FileOf(dir, lang, "mt"));
+                var original = MissionTextsTool.ReadOrEmpty(MissionTextsTool.FileOf(dir, lang, "original"));
+                problems.AddRange(english.Keys.Where(k => !original.ContainsKey(k) && !ours.ContainsKey(k)).Select(k => $"{lang} {k}: no translation"));
                 if (ours.Count == 0)
                     continue;
                 var namesFile = Path.Combine(dir, "names", $"{lang}.json");
