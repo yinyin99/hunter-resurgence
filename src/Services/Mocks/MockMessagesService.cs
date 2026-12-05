@@ -14,6 +14,9 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
     readonly DateTime started = DateTime.UtcNow;
     bool onlyFriends, arrived;
 
+    /// <summary>How long after the start the "messages:incoming" message arrives; a test shortens it.</summary>
+    public TimeSpan Arrival { get; set; } = TimeSpan.FromSeconds(5);
+
     public event Action? Changed;
 
     // a hunter who is not a conversation yet shows the same sample thread as the first two
@@ -21,7 +24,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
 
     void Arrive()
     {
-        if (mock != "messages:incoming" || arrived || DateTime.UtcNow - started < TimeSpan.FromSeconds(5)) return;
+        if (mock != "messages:incoming" || arrived || DateTime.UtcNow - started < Arrival) return;
         arrived = true;
         Thread("Ranger_Test").Insert(0, new(false, "Are you coming tonight?", TimeSpan.Zero));
         Replace("Ranger_Test", c => c with { Last = "Are you coming tonight?", When = DateTime.Now, Unread = true });

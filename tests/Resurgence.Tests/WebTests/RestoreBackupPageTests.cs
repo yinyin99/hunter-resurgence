@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
 using Resurgence.Ui.Modals;
@@ -17,6 +18,14 @@ public sealed class RestoreBackupPageTests : UiContext
 
         public Task<RestoreStatus?> StatusAsync() => Task.FromResult<RestoreStatus?>(Status);
         public Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null) => Task.FromResult(new RestoreResult("review", ""));
+        public readonly List<string> Shots = [];
+        public Func<string, string> ShotStatus = _ => "review";
+        public async Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length)
+        {
+            await picture.CopyToAsync(Stream.Null);
+            Shots.Add(name);
+            return new(ShotStatus(name), "");
+        }
         public int Deletes;
         public bool Deleted;
         public Task<bool> DeleteAsync() { Deletes++; return Task.FromResult(Deleted); }
@@ -120,6 +129,70 @@ public sealed class RestoreBackupPageTests : UiContext
         ((TaskCompletionSource<bool>)Services.GetRequiredService<ModalService>().Parameters!["Answer"]!).SetResult(true);
 
         cut.WaitForAssertion(() => Assert.Equal(1, service.Deletes));
+    }
+
+    const string Rabbit = "2026-11-29 1852 - Test Reserve - Test Rabbit (38.0).jpg", Dog = "2026-11-29 2010 - Test Reserve - Test Dog (120.5).jpg";
+
+    static InputFileContent Picture(string name) => InputFileContent.CreateFromText("not read as a picture here", name);
+
+    [Fact]
+    public void TheTrophyShotsPanelSendsEachPickedFileOnceTheThumbnailsLeftOutAndListsWhatBecameOfEach()
+    {
+        service.ShotStatus = name => name switch { Dog => "has_picture", "holiday.jpg" => "invalid", _ => "review" };
+        var cut = Page(Empty);
+        Assert.Equal("Add your trophy shots", cut.Find(".shots h3").TextContent);
+        Assert.Empty(cut.FindAll(".shots button"));  // a website: the player picks the files
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Rabbit), Picture(Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), Picture(Dog), Picture("holiday.jpg"));
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".shot-results tr").Count));
+        Assert.Equal([Rabbit, Dog, "holiday.jpg"], service.Shots);
+        Assert.Equal(["Sent for review: it shows once an operator approves it", "That kill already has a picture", "Not a trophy shot picture of the game"], cut.FindAll(".shot-results tr td:nth-child(2)").Select(td => td.TextContent));
+        Assert.Equal("1 of 3 pictures sent for review.", cut.Find(".shots .note").TextContent);
+    }
+
+    [Fact]
+    public void ADaysLimitEndsTheSendingAndTheRestIsNotSent()
+    {
+        service.ShotStatus = name => name == Dog ? "limit" : "review";
+        var cut = Page(Empty);
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Dog), Picture(Rabbit));
+
+        cut.WaitForAssertion(() => Assert.Contains("Too many files today", cut.Find(".shot-results").TextContent));
+        Assert.Equal([Dog], service.Shots);
+        Assert.Single(cut.FindAll(".shot-results tr"));
+    }
+
+    [Theory]
+    [InlineData("full", "Too many files wait for the operator already")]
+    [InlineData("paused", "The server has no room now: try again later")]
+    public void AFullWaitingListOrAServerShortOfRoomEndsTheSendingToo(string status, string text)
+    {
+        service.ShotStatus = name => name == Dog ? status : "review";
+        var cut = Page(Empty);
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Dog), Picture(Rabbit));
+
+        cut.WaitForAssertion(() => Assert.Contains(text, cut.Find(".shot-results").TextContent));
+        Assert.Equal([Dog], service.Shots);
+    }
+
+    sealed class Folder(params LocalShotFile[] files) : ILocalShots
+    {
+        public IReadOnlyList<LocalShotFile> Find() => files;
+    }
+
+    [Fact]
+    public void WhereTheProgramCanLookItOffersToFindTheShotsAndSendsWhatItFinds()
+    {
+        Services.AddSingleton<ILocalShots>(new Folder(new(Rabbit, 3, () => new MemoryStream([1, 2, 3])), new(Dog, 3, () => new MemoryStream([1, 2, 3]))));
+        var cut = Page(Empty);
+
+        cut.Find(".shots button").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".shot-results tr").Count));
+        Assert.Equal([Rabbit, Dog], service.Shots);
     }
 
     // a full page load by a call that takes a closed page for what it is (#450), not NavigateTo(forceLoad), which the framework logs as an unhandled error
