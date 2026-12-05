@@ -2169,4 +2169,75 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Circonferenza della parte più piccola tra il punto posteriore e il primo punto superiore</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Circonferenza della parte più piccola tra i due punti più lunghi del palmo superiore</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Diffusione Credito</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Oggetti delle missioni</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Munizioni consentite</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Oggetto</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Usi</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Costo</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Guadagno</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Scegli gli essenziali</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Azzera gli oggetti</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Costo totale:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Sblocca:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>missioni</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>pacchetti di missioni</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Pacchetto di missioni</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>ricompense in gm$ per missione</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Ordine del server</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Guadagnato finora: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Evidenzia pacchetti e missioni per riserva:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Nessuna</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Se un pacchetto evidenziato non ha missioni cerchiate, tutte le sue missioni si possono fare nella riserva scelta.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Legenda delle missioni</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Pronta</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Pronta, bloccata</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Requisiti in parte soddisfatti</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Completata</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Missione attuale</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Totale: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Nessuna delle missioni in corso è in questa riserva.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Nascondi questo pacchetto</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Pacchetti nascosti: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Mostra tutti i pacchetti</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Totale: {0} gm$</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Posseduto</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>o</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Non in vendita</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Illimitate</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Nessuna missione richiede un oggetto.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Non è stato possibile caricare gli oggetti delle missioni.</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Richiede:</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Guida</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Questa pagina mostra gli oggetti del negozio richiesti dalle missioni regolari e quanto rende ogni acquisto, in base alle missioni e ai prezzi di questo server. Gli oggetti che possiedi sono già contati; fai clic su un oggetto per contarlo come acquistato e vedere cosa sblocca.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Passa il cursore su un oggetto per far lampeggiare le missioni che lo usano. «Usi» è il loro numero. «Guadagno» sono i gm$ delle missioni che l'oggetto rende pronte da solo ora, comprese quelle successive di un pacchetto che bloccava; lampeggia quando supera il costo.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Gli oggetti con asterisco (*) non sono essenziali: servono per alcune missioni, ma tutte le missioni si possono fare senza.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Ogni casella è una missione con la sua ricompensa in gm$, nell'ordine del suo pacchetto. Passaci il cursore o fai clic per vedere i suoi obiettivi e gli oggetti che richiede. Una missione completata è attenuata; quella in corso è sottolineata in ogni pacchetto.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Passa il cursore sul nome di un pacchetto per vedere i suoi gm$ totali e nasconderlo; i pacchetti nascosti non contano. Fai clic su un nome per scegliere tutti gli oggetti che il pacchetto richiede di sicuro; i requisiti del tipo «questo oggetto o quello» restano a te.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Una missione che richiede solo una classe di armi (ad esempio un fucile a canna liscia qualsiasi) non nomina alcun oggetto e appare come pronta.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Animali normali</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Durante {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Mentre l'evento è in corso, gli animali posseduti e le sue creature sono giudicati con questo elenco, non con quello normale.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Cancella la selezione delle munizioni</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Munizioni consentite:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Riserve:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Consentita per:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nessuna</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Le munizioni che il server consente su ogni animale e le riserve in cui vive ogni animale. Un abbattimento con altre munizioni non conta.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Passa il cursore su una riserva per cerchiare i suoi animali. Fai clic per attenuare gli altri animali.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Passa il cursore su un animale per vedere le sue riserve e le munizioni consentite; gli animali con le stesse munizioni consentite sono cerchiati. Fai clic per evidenziare le sue riserve e munizioni.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Passa il cursore su una munizione per vedere gli animali su cui è consentita; le munizioni consentite sugli stessi animali sono cerchiate. Fai clic per evidenziarli.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Attiva</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Non attivata</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Bloccata</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Prima completa: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Attiva (barra: obiettivi completati)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Non attivata</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{0} obiettivi su {1} completati</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Prossimo obiettivo: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>ovunque</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Non hai nessuna missione attiva.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>I tuoi oggetti e i progressi delle missioni si aggiornano finché questa pagina è aperta.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>Prossimo acquisto migliore: {0} (guadagna {1} gm$, costa {2} gm$)</value></data>
 </root>

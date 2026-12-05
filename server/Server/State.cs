@@ -1989,7 +1989,7 @@ public sealed partial class State
                 ["gms"] = gms, ["gwas"] = gms < gfull ? gfull : null,
                 // a whole number (StoreSales.Pct): the website and launcher read it as an int, and 30.0 failed the whole store
                 ["sale"] = sale is null ? null : new JsonObject { ["name"] = sale.Sale.Name, ["percent"] = (int)sale.Percent, ["until"] = RewardEvents.Iso(sale.Until) },
-                ["buyable"] = !IsUnlimitedAmmo(item) && !IsUnlimitedFuel(Py.L(item["id"])) && (StoreSells(item, "price") || StoreSells(item, "silver_price")),
+                ["buyable"] = Buyable(item),
                 ["unlimited"] = IsUnlimitedAmmo(item), ["fuel"] = IsUnlimitedFuel(Py.L(item["id"])), ["limit"] = LimitOf(item) ?? 0,
             });
         }
@@ -2016,6 +2016,19 @@ public sealed partial class State
             });
         }
         return new JsonObject { ["categories"] = categories, ["items"] = items, ["bundles"] = bundles };
+    }
+
+    /// <summary>The species that have a permitted-ammunition list and the list, by the rule the kills are judged by (<see cref="Allowed"/>, <see cref="KindOf"/>): the normal animals' (<paramref name="eventName"/> null; no creature) or, for an event, the
+    /// animals <see cref="Facts.Possessing"/> names, each by its own rule. A species with no list (the dogs) is left out. The store's item pages and the permitted-ammunition page read it.</summary>
+    IEnumerable<(JsonNode Species, JsonArray Allowed)> Allowances(string? eventName)
+    {
+        foreach (var sp in Arr(G(application, "species", null)))
+        {
+            facts.Proves(sp!["id"], null, out var creature);
+            if (eventName is null ? creature : facts.Possessing(sp["id"], eventName) is null) continue;
+            if (Allowed(sp["id"], KindOf(sp["id"], null, new HuntRule(eventName)).Event) is { } allowed)
+                yield return (sp, allowed);
+        }
     }
 
     /// <summary>What an item's page shows beyond the list (GET /catalog/item/{id}): `capacity` (the catalogue's inventory weight divided by 1000, the number the store shows as the capacity cost, which has no unit; 0 for none), `contents` (`{count, name}` of an item the catalogue gives units, else null),
@@ -2045,19 +2058,8 @@ public sealed partial class State
                 });
         // category 1 is the weapons, 3 the ammunition (the groups of `fit` are the categories'): a weapon lists its ammunition (group 3)
         JsonObject[] ammo = Is(item["cat"], 1) ? Fitting(fit["3"]) : Is(item["cat"], 3) ? [item] : [];
-        JsonArray Table(string? eventName)
-        {
-            var rows = new JsonArray();
-            if (ammo.Length == 0) return rows;
-            foreach (var sp in Arr(G(application, "species", null)))
-            {
-                facts.Proves(sp!["id"], null, out var creature);
-                if (eventName is null ? creature : facts.Possessing(sp["id"], eventName) is null) continue;
-                if (Allowed(sp["id"], KindOf(sp["id"], null, new HuntRule(eventName)).Event) is { } allowed)
-                    rows.Add(new JsonObject { ["id"] = C(sp["id"]), ["name"] = C(sp["name"]), ["permitted"] = new JsonArray([.. ammo.Select(a => (JsonNode?)Permits(allowed, a["id"]))]) });
-            }
-            return rows;
-        }
+        JsonArray Table(string? eventName) => ammo.Length == 0 ? [] : new JsonArray([.. Allowances(eventName).Select(a =>
+            (JsonNode?)new JsonObject { ["id"] = C(a.Species["id"]), ["name"] = C(a.Species["name"]), ["permitted"] = new JsonArray([.. ammo.Select(x => (JsonNode?)Permits(a.Allowed, x["id"]))]) })]);
         JsonObject? Matrix(JsonArray rows) =>
             rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = ItemTexts.Name(lang, a), ["variant"] = ItemTexts.Variant(lang, a) ?? "" })]), ["species"] = rows } : null;
         // the event whose animals the second table lists: the one running, else the one that owns the item
@@ -2140,6 +2142,9 @@ public sealed partial class State
 
     /// <summary>What the website's store sells of the items for a price (<c>price</c> for em$, <c>silver_price</c> for gm$): shown, with that price of at least 1, and sellable.</summary>
     static bool StoreSells(JsonObject item, string key) => !Py.Truthy(G(item, "hidden", null)) && Listed(item, key) > 0 && Sellable(item, key);
+
+    /// <summary>Whether the store offers the item for sale: not an unlimited ammunition or fuel, and sold for em$ or gm$.</summary>
+    bool Buyable(JsonObject item) => !IsUnlimitedAmmo(item) && !IsUnlimitedFuel(Py.L(item["id"])) && (StoreSells(item, "price") || StoreSells(item, "silver_price"));
 
     /// <summary>The items a bundle gives, or null when the store does not sell it: a price of at least 1 and only items of the catalogue,
     /// none of them a license while `all_licenses` is on (every player owns it) or an ammunition while `unlimited_ammo` is on.</summary>

@@ -18,7 +18,14 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     {
         var done = id % 5 == 3;
         return new(id, name, done ? total : 0, total, false, $"Complete every mission of {name} to finish the pack.",
-            Enumerable.Range(1, total).Select(n => Make(1000 + id * 20 + n, $"{name} {n:00}", done ? "completed" : n == 1 ? "available" : "locked", id + n, species)).ToList());
+            Enumerable.Range(1, total).Select(n => id is 1 or 2 && n == 2 ? Active(1000 + id * 20 + n, $"{name} {n:00}", id + n, species) : Make(1000 + id * 20 + n, $"{name} {n:00}", done ? "completed" : n == 1 ? "available" : "locked", id + n, species)).ToList());
+    }
+
+    // the second mission of the first two packs is under way, its first objective done (the mission items page shows the progress)
+    static Mission Active(int id, string name, int i, string? species)
+    {
+        var m = Make(id, name, "active", i, species);
+        return m with { Objectives = [new(m.Objectives[0].Title, true), new($"Harvest a second {species ?? "animal"}", false)] };
     }
 
     readonly List<Mission> missions =
