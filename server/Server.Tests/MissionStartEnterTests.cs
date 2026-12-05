@@ -9,9 +9,9 @@ public class MissionStartEnterTests : MissionTestBase
 {
     const string Lodge = "TEST_RESERVE_LODGE", Pond = "TEST_RESERVE_TEST_POND";
 
-    static string Travel(string start = "Start at Test Lodge.", string extra = "") => $$"""
+    static string Travel(string start = "Start at Test Lodge.", string extra = "", string arrive = "the Test Pond") => $$"""
         {"missions": [{"id": 1, "title": "Travel", "dependencies": [], "rewards": [{"text": "10 gm$"}]{{extra}}, "objectives": [
-          {"id": 0, "title": "{{start}}"}, {"id": 1, "title": "Then arrive at the Test Pond"}, {"id": 2, "title": "At any point during the same hunt, harvest a Test Deer"}]}]}
+          {"id": 0, "title": "{{start}}"}, {"id": 1, "title": "Then arrive at {{arrive}}"}, {"id": 2, "title": "At any point during the same hunt, harvest a Test Deer"}]}]}
         """;
 
     /// <summary>The hunt starts at the lodge Zürnhütte (103): the player fast-travels to the Test Lodge from there.</summary>
@@ -153,14 +153,34 @@ public class MissionStartEnterTests : MissionTestBase
     }
 
     [Fact]
-    public void TestTheStartsCheckAfterAHuntStartedAtTheLodgeStillCountsTheWholeHunt()
+    public void TestTheStartsCheckAfterAHuntStartedAtTheLodgeCountsTheWholeHuntEvenAfterALaterEnter()
     {
-        state = New("held-hunt.db", Travel(extra: ", \"singleExpedition\": true"));
+        state = New("held-hunt.db", Travel(arrive: "the Gully", extra: ", \"singleExpedition\": true"));  // the pond is no place this catalogue reads
         ActivateAll();
-        Launch();  // the hunt starts at the lodge
-        Hb(Enter(Pond));  // met by the lodge's own start of the hunt: the row holds the start and the arrival ahead of the later check
+        Launch();  // the hunt starts at the lodge: the start is met then
+        Hb(Enter(Pond));
+        Hb(Enter(Lodge));  // the lodge entered after the pond: it must not floor the pond
+        Assert.Equal("0", Done());
         var later = New("held-hunt.db", Travel(extra: ", \"singleExpedition\": true"));
-        Assert.Equal(0, later.ConfirmMissions());
+        Assert.Equal(1, later.ConfirmMissions());
+        Assert.Equal("0,1", Done(later));
+    }
+
+    [Fact]
+    public void TestTheStartsCheckCountsAnObjectiveThatIsNotOrderedFromTheActivationWhateverTheLodge()
+    {
+        string Mission(string harvest) => $$"""
+            {"missions": [{"id": 1, "title": "Travel", "dependencies": [], "rewards": [{"text": "10 gm$"}], "objectives": [
+              {"id": 0, "title": "Start at Test Lodge."}, {"id": 1, "title": "{{harvest}}"}, {"id": 2, "title": "Then arrive at the Test Pond"}]}]}
+            """;
+        state = New("unordered.db", Mission("Then harvest a Test Deer"));
+        StartElsewhere();
+        ActivateAll();
+        Hb(Shot(1));  // before the lodge: the ordered harvest waits for the start
+        Hb(Enter(Lodge));
+        Assert.Equal("0", Done());
+        var later = New("unordered.db", Mission("Harvest a Test Deer"));  // a later version reads the harvest as not ordered: the shot counts, as live would
+        Assert.Equal(1, later.ConfirmMissions());
         Assert.Equal("0,1", Done(later));
     }
 }

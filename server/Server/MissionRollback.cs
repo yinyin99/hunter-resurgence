@@ -45,13 +45,13 @@ public sealed partial class State
     static bool IsReplayed(MissionDef m, long objective) => m.Objectives.FirstOrDefault(o => o.Id == objective)?.Rule.Kind is Kind.Harvest or Kind.Track;
 
     /// <summary>The harvest and clue objectives of `m` that `events` meet, in order, each with the event that met it. `start` are the objectives counted as done before the first
-    /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest another member picked up never meets an objective that asks for a harvest.</summary>
-    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after)
+    /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest another member picked up never meets an objective that asks for a harvest. `floor` (<see cref="StartFloor"/>): an ordered objective counts the events after it only; one that is not ordered counts from `after`.</summary>
+    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after, long floor = 0)
     {
         var (done, met) = (start.Distinct().ToList(), new List<(Objective, long)>());
         foreach (var h in events)
             foreach (var kind in h.Arrival is null ? [h.Kind] : new[] { Kind.Start, Kind.Arrive })  // a place entered is a start too when it is a lodge (#1380), first: an ordered arrival after it counts from the same event
-                foreach (var o in Meet(m, done, kind, (r, last) => r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
+                foreach (var o in Meet(m, done, kind, (r, last) => (h.Id > floor || !r.Ordered) && (r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last)), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
                     met.Add((o, h.Id));
         return met;
     }
@@ -62,7 +62,7 @@ public sealed partial class State
         [.. done.Where(d => !IsReplayed(m, d)).Concat(mark.KeptIds).Concat(confirm ? mark.EarlierIds : []).Distinct()];
 
     /// <summary>The event after which the objectives of `m` count, when its `Start at ...` is held and was met by a lodge entered in a hunt (#1380): the first lodge entered after `after`, unless the hunt that started at
-    /// the lodge came first (0 then: every event of the hunt counts, as before). The row keeps no event for a start, so it is estimated as the stuck report does (<see cref="FinishedBefore"/>). `events` hold the places entered.</summary>
+    /// the lodge came first (0 then: every event of the hunt counts, as before). The row keeps no event for a start, so it is estimated as the stuck report does (<see cref="FinishedBefore"/>). `events` hold the places entered. Only an ordered objective is held back by it (<see cref="Replay"/>): the heartbeat counts the others from the activation.</summary>
     long StartFloor(Db con, MissionDef m, List<long> done, List<Recorded> events, long after)
     {
         long floor = 0;
@@ -253,8 +253,8 @@ public sealed partial class State
                     met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
-                    var floor = Math.Max(after, StartFloor(con, m, done, events, after));  // once, not per event
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > floor), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
+                    var floor = StartFloor(con, m, done, events, after);  // once, not per event
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after, floor).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
                     if (read is not null)
                     {
                         read.Met[id] = met;
