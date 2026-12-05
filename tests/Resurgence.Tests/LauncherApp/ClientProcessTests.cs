@@ -1,0 +1,148 @@
+using System.Diagnostics;
+using Resurgence.Launcher;
+using Resurgence.Services;
+
+namespace Resurgence.Tests.LauncherApp;
+
+/// <summary>What the launcher does with the game's process, on a stand-in process of its own name (<see cref="ProbeProcess"/>): looking it up, ending it, ending the error-reporting window that holds it, starting and finding it.</summary>
+public sealed class ClientProcessTests : IDisposable
+{
+    readonly List<ProbeProcess> probes = [];
+
+    ProbeProcess Probe(string? name = null, string? folder = null) { var p = new ProbeProcess(name, folder); probes.Add(p); return p; }
+
+    public void Dispose() { foreach (var p in probes) p.Dispose(); }
+
+    static bool Gone(int id)
+    {
+        try { using var p = Process.GetProcessById(id); return p.HasExited; }
+        catch (ArgumentException) { return true; }
+    }
+
+    [Fact]
+    public void ProcessesNamedLikeTheClientExeAreListedWithTheirIdAndStartTimeAndEndedOnesAreNot()
+    {
+        var probe = Probe();
+        Assert.Empty(GameFiles.ClientProcesses(probe.Exe));
+        Assert.False(GameFiles.ClientRunning(probe.Exe));
+        Assert.Empty(GameFiles.ClientProcesses(null));
+        Assert.Empty(GameFiles.ClientProcesses(""));
+
+        using var p = probe.Start();
+        var found = Assert.Single(GameFiles.ClientProcesses(probe.Exe));
+        Assert.Equal((p.Id, (nint)0), (found.Id, found.Window)); // a console process has no main window
+        Assert.InRange(found.Started!.Value, DateTime.UtcNow.AddMinutes(-2), DateTime.UtcNow.AddMinutes(1));
+        Assert.True(GameFiles.ClientRunning(probe.Exe));
+
+        p.Kill();
+        p.WaitForExit(5000);
+        Assert.Empty(GameFiles.ClientProcesses(probe.Exe));
+    }
+
+    [Fact]
+    public async Task StoppingTheClientEndsEveryProcessOfThatNameAndNothingElse()
+    {
+        var probe = Probe();
+        var other = Probe();
+        using var a = probe.Start();
+        using var b = probe.Start();
+        using var bystander = other.Start();
+        var log = new GooseCallTests.Lines();
+
+        Assert.False(await GameFiles.StopClientAsync(probe.Exe, TimeSpan.FromMilliseconds(300), log));
+
+        Assert.True(Gone(a.Id) && Gone(b.Id));
+        Assert.False(Gone(bystander.Id));
+        Assert.Contains($"Close the game: killed {a.Id}", log.Seen);
+        Assert.False(await GameFiles.StopClientAsync(null, TimeSpan.Zero)); // no exe: nothing to stop
+        Assert.False(await GameFiles.StopClientAsync(probe.Exe, TimeSpan.Zero)); // none left
+    }
+
+    // #1325: a crashed client stays alive behind Windows' error-reporting window (WerFault.exe -p <id>); the window goes first, then the client
+    [Fact]
+    public async Task AClientHeldByAnErrorReportingWindowIsEndedWithThatWindowAndAnotherClientIsLeftAlone()
+    {
+        var client = Probe();
+        var free = Probe();
+        var reporter = Probe("WerFault"); // found by the name WerFault.exe, as Windows' own
+        using var held = client.Start();
+        using var running = free.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var log = new GooseCallTests.Lines();
+
+        var ended = await GameFiles.EndHeldByErrorReportingAsync([held.Id, running.Id], TimeSpan.FromMilliseconds(300), log);
+
+        Assert.Equal(new[] { held.Id }, ended);
+        Assert.True(Gone(held.Id));
+        Assert.True(Gone(window.Id));
+        Assert.False(Gone(running.Id));
+        Assert.Contains(log.Seen, l => l == $"Ended the error-reporting window {window.Id}");
+    }
+
+    [Fact]
+    public async Task NoClientsOrNoErrorReportingWindowEndsNothing()
+    {
+        var client = Probe();
+        using var p = client.Start();
+        Assert.Empty(await GameFiles.EndHeldByErrorReportingAsync([], TimeSpan.Zero));
+        Assert.Empty(await GameFiles.EndHeldByErrorReportingAsync([p.Id], TimeSpan.Zero));
+        Assert.False(Gone(p.Id));
+    }
+
+    [Fact]
+    public async Task StoppingTheClientAlsoEndsTheErrorReportingWindowThatHoldsIt()
+    {
+        var client = Probe();
+        var reporter = Probe("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+
+        Assert.False(await GameFiles.StopClientAsync(client.Exe, TimeSpan.FromMilliseconds(300)));
+
+        Assert.True(Gone(held.Id));
+        Assert.True(Gone(window.Id));
+    }
+
+    [Fact]
+    public void AnUnknownExeIsStartedAsItIsAndItsProcessCanBeReadAndFoundByName()
+    {
+        var probe = Probe();
+        var log = new GooseCallTests.Lines();
+        using var game = GameProcess.Start(probe.Info(), false, log)!;
+        Assert.True(game.Id > 0);
+        Assert.False(game.WindowVisible());
+        Assert.Null(game.ExitCode());
+        Assert.False(game.Gone);
+        Assert.True(game.Memory!()!.Value.Private > 0);
+        Assert.Contains(log.Seen, l => l.StartsWith("The game's patches are not applied, the game starts without them: not the known exe"));
+
+        using var found = GameProcess.Find(probe.Exe)!;
+        Assert.False(found.WindowVisible());
+        Assert.Null(found.ExitCode());
+        Assert.True(found.Memory!()!.Value.Virtual > 0);
+
+        using (var ended = Process.GetProcessById(game.Id)) { ended.Kill(); ended.WaitForExit(5000); }
+        Assert.NotNull(game.ExitCode());
+        Assert.NotNull(found.ExitCode()); // read through the handle held since the look-up
+        Assert.True(game.Gone);
+        found.Dispose();
+        Assert.True(found.Gone);
+        Assert.Null(GameProcess.Find(probe.Exe));
+    }
+
+    [Fact]
+    public void AnExeThatCannotStartGivesNoProcessAndTheWindowsError()
+    {
+        var log = new GooseCallTests.Lines();
+        GameProcess.StartError = 0;
+        Assert.Null(GameProcess.Start(new ProcessStartInfo(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".exe")), false, log));
+        Assert.Equal(2, GameProcess.StartError); // ERROR_FILE_NOT_FOUND
+        Assert.Contains(log.Seen, l => l.StartsWith("Process.Start failed: Windows error 2"));
+
+        using var dir = new TempDir("notexe-");
+        var text = Path.Combine(dir.Path, "client.exe");
+        File.WriteAllText(text, "this is not a program");
+        Assert.Null(GameProcess.Start(new ProcessStartInfo(text), false, log));
+        Assert.Contains(GameProcess.StartError, new[] { 193, 216 }); // a bad exe format: Windows says which of its two errors
+    }
+}
