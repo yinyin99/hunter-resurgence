@@ -41,7 +41,7 @@
         }
         else
         {
-        <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" />@if (deer) { <AssetSlot Name="sheet-medal" Width="84" Height="84" Class="medal" /> }</div>
+        <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" /></div>
         <div class="guide @(deer ? "" : "big")">
             <span class="species">@L.Term(sheet.Species)</span>
             <AssetSlot Name="@Slot(sheet)" Width="@(deer ? 380 : 560)" Height="@(deer ? 220 : 460)" />
