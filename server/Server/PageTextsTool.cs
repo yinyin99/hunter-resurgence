@@ -58,7 +58,7 @@ public static class PageTextsTool
     static Dictionary<string, string> Served(string folder, string code)
     {
         var path = Path.Combine(folder, code + ".js");
-        try { return PageTexts.ReadScript(Replay.TimerFix.Labelled(code, File.ReadAllText(path, System.Text.Encoding.Latin1))).ToDictionary(p => p.Key, p => PageTexts.Repaired(p.Value) ?? p.Value); }
+        try { return PageTexts.ReadScript(Replay.TimerFix.Labelled(code, File.ReadAllText(path, System.Text.Encoding.UTF8))); }  // not all ASCII: the Russian script holds UTF-8 text
         catch (InvalidDataException e) { throw new InvalidDataException($"{path}: {e.Message}", e); }
     }
 

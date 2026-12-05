@@ -114,21 +114,21 @@ public class PageTextTests : IDisposable
     }
 
     [Fact]
-    public void TestATextTheOriginalWroteAsMojibakeIsRepairedAndOursStillWins()
+    public void TestAScriptWithUtf8TextIsServedAsItIsAndTheToolReadsItAsUtf8()
     {
-        string Mojibake(string text) => Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(text));
-        string Escaped(string text) => string.Concat(text.Select(c => c > '~' ? $"\\u{(int)c:x4}" : c.ToString()));
-        var script = $"hunterSetLocale({{\n\"a\": \"{Escaped(Mojibake("Доступные"))}\",\n\"b\": \"{Escaped(Mojibake("Скрыты"))}\",\n\"c\": \"Caf\\u00e9\"\n}});\n";
-        Assert.Equal("Доступные", PageTexts.Repaired(Mojibake("Доступные")));
-        Assert.Null(PageTexts.Repaired("Caf\u00e9"));  // Latin-1 that is no UTF-8
-        Assert.Null(PageTexts.Repaired("Доступные"));
+        var script = "hunterSetLocale({\n\"a\": \"Доступные\",\n\"b\": \"Hidden\"\n});\n";  // the original's Russian script holds raw UTF-8 text
         var dir = Path.Combine(tmp, "ru");
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "en.json"), """{"a": "Available", "b": "Hidden", "c": "Cafe"}""");
-        File.WriteAllText(Path.Combine(dir, "ru.mt.json"), "{\"b\": \"Скрытые\"}");
-        var parsed = PageTexts.ReadScript(PageTexts.Load(dir).Merge("ru_ru", script));
-        Assert.Equal(["Доступные", "Скрытые", "Caf\u00e9"], parsed.Values);  // repaired, ours, and the Latin-1 text untouched
-        Assert.Same(script, PageTexts.None.Merge("ru_ru", script));
+        Directory.CreateDirectory(Path.Combine(dir, "locale"));
+        File.WriteAllText(Path.Combine(dir, "locale", "en_us.js"), "hunterSetLocale({\n\"a\": \"Available\",\n\"b\": \"Hidden\"\n});\n");
+        File.WriteAllText(Path.Combine(dir, "locale", "ru_ru.js"), script);
+        var output = new StringWriter();
+        Assert.Equal(0, PageTextsTool.Run([Path.Combine(dir, "texts"), "build", Path.Combine(dir, "locale")], output, output));
+        Assert.Equal("Доступные", MissionTexts.ReadFile(Path.Combine(dir, "texts", "ru.original.json"))["a"]);  // not "Ð\u0094Ð¾…"
+        File.WriteAllText(Path.Combine(dir, "texts", "ru.mt.json"), """{"b": "Скрытые"}""");
+        var texts = PageTexts.Load(Path.Combine(dir, "texts"));
+        var served = Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(script));  // the server's view: the bytes as Latin-1
+        Assert.Contains("\"b\": \"\\u0421\\u043a\\u0440\\u044b\\u0442\\u044b\\u0435\"", texts.Merge("ru_ru", served));
+        Assert.Contains(Encoding.Latin1.GetString(Encoding.UTF8.GetBytes("Доступные")), texts.Merge("ru_ru", served));  // the original's bytes stay
     }
 
     [Fact]

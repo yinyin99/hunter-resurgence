@@ -64,13 +64,11 @@ public sealed class PageTexts
     }
 
     /// <summary>The script with our texts: each key whose text is the English one (<c>en.json</c>) gets ours in place, each of ours the script lacks (and <c>en.json</c> has) is added after the opening line. Any other text is the
-    /// original's and stays, except one the original wrote as mojibake (<see cref="Repaired"/>: three Russian texts), which gets ours, else its repair. The keys, their order and the wrapper stay. The script itself (the same string)
-    /// when nothing changes: no folder, or a script that is not one line an entry.</summary>
+    /// original's and stays, and so do the keys, their order and the wrapper. The script itself (the same string) when nothing changes: no texts for the language, or a script that is not one line an entry.</summary>
     public string Merge(string code, string script)
     {
-        if (english.Count == 0 || !script.StartsWith(Opening + "\n", StringComparison.Ordinal))
+        if (!ours.TryGetValue(code, out var mine) || !script.StartsWith(Opening + "\n", StringComparison.Ordinal))
             return script;
-        var mine = ours.GetValueOrDefault(code) ?? [];
         var lines = script.Split('\n');
         HashSet<string> seen = [];
         var changed = false;
@@ -80,25 +78,13 @@ public sealed class PageTexts
                 continue;
             var key = JsonSerializer.Deserialize<string>(m.Groups[1].Value)!;
             seen.Add(key);
-            var served = JsonSerializer.Deserialize<string>(m.Groups[2].Value)!;
-            var fixedText = Repaired(served);
-            var text = mine.TryGetValue(key, out var t) && (fixedText is not null || english.TryGetValue(key, out var en) && served == en) ? t : fixedText;
-            if (text is not null && text != served)
+            if (mine.TryGetValue(key, out var text) && english.TryGetValue(key, out var en) && JsonSerializer.Deserialize<string>(m.Groups[2].Value) == en && text != en)
                 (lines[i], changed) = ($"{m.Groups[1].Value}: {Quote(text)}{m.Groups[3].Value}", true);
         }
         var added = mine.Where(p => !seen.Contains(p.Key) && english.ContainsKey(p.Key)).Select(p => $"{Quote(p.Key)}: {Quote(p.Value)},").ToList();
         if (!changed && added.Count == 0)
             return script;
         return string.Join('\n', [lines[0], .. added, .. lines[1..]]);
-    }
-
-    /// <summary>A text whose characters are all Latin-1 and whose Latin-1 bytes are valid UTF-8 with a non-ASCII character is UTF-8 that was read as Latin-1 (the original's Russian "Available" is `Ð\u0094Ð¾Ñ…`): its repair; else null.</summary>
-    public static string? Repaired(string text)
-    {
-        if (!text.Any(c => c >= 0x80) || text.Any(c => c > 0xFF))
-            return null;
-        try { return new UTF8Encoding(false, true).GetString(Encoding.Latin1.GetBytes(text)); }
-        catch (DecoderFallbackException) { return null; }
     }
 
     readonly ConcurrentDictionary<string, (byte[] From, byte[]? To)> served = [];
