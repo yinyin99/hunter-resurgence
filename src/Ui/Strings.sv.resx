@@ -1681,6 +1681,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrar start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} används av {1}; stäng det och försök igen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launchern kunde inte använda port 80 eller 443; stäng programmet som håller den och starta spelet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Äldre konfiguration hittad</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>De här äldre programmen körs. Ta bort stänger dem först:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamla uppackade mappar (Ta bort raderar varje mapp med allt i):</value></data>

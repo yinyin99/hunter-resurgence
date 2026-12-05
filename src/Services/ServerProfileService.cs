@@ -138,9 +138,13 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
         }
         return new([], [], [], 0, 0);
     }
-    /// <summary><c>GET /hunters/&lt;handle&gt;/score/&lt;kill&gt;</c>: the score sheet of a kill (the server decides its <paramref name="kind"/>, score or antler); null when the kill has none or the server does not answer.</summary>
+    /// <summary><c>GET /hunters/&lt;handle&gt;/score/&lt;kill&gt;</c>: the score sheet of a kill (the server decides its kind, score or antler), or for <paramref name="kind"/> antler <c>GET /hunters/&lt;handle&gt;/antler/&lt;id&gt;</c>: the short sheet of a shed antler;
+    /// null when there is none or the server does not answer.</summary>
     public async Task<ScoreSheet?> SheetAsync(string handle, string kind, long id) =>
-        await GetAsync<ServerSheet>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.ScoreSuffix}/{id}", "score sheet") is { } s
+        kind == "antler" ? await GetAsync<ServerAntler>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.AntlerSuffix}/{id}", "shed antler sheet") is { } a
+            ? new("shed", a.Species, [], [], [], [], "", false, "", 0, "", "", "", "", 0, "", 0, 0, "", 0, Utc(a.Ts), a.ExpeditionId, a.Score, null, Define: a.Define, Double: a.Double)
+            : null
+        : await GetAsync<ServerSheet>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.ScoreSuffix}/{id}", "score sheet") is { } s
             ? new(s.Worked?.Kind ?? s.Kind, s.Species, s.Worked?.Facts ?? s.Facts ?? [], s.Worked?.Rows ?? s.Rows ?? [], [.. (s.Worked?.Abnormal ?? s.Abnormal ?? []).Select(a => (a.Right, a.Left))], s.Worked?.Sums ?? s.Sums ?? [], s.Weapon, s.Scope, s.Ammo, s.DistanceM, s.State, s.BodyPart, s.Stance, s.Platform,
                 s.WeightKg, s.Type, s.WoundTime, s.Integrity, s.ShotLocation, s.Shots, Utc(s.When), s.ExpeditionId, s.Score, s.HarvestValue, s.Gender ?? "", s.Reserve, s.Hits ?? [], s.Photo, s.ShotRows ?? [], s.Sponsors ?? [], s.Ethical ?? true, s.HasScore ?? true, s.IntegrityExact, s.Texture ?? "", (s.Worked?.Crown ?? s.Crown) is { } crown ? [.. crown.Select(a => (a.Right, a.Left))] : null)
             : null;
@@ -285,7 +289,7 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
             ? new(h.Id, h.Reserve, h.Lodge, Utc(h.Start), h.End is { } end ? Utc(end) : null, h.Weapons ?? [], h.Animals ?? [],
                 [.. (h.Collectables ?? []).Select(p => new Pickup(p.Name, p.Score, Utc(p.Ts)))],
                 [.. (h.Achievements ?? []).Select(a => new Achievement(a.Title, a.Description, DateOnly.FromDateTime(Utc(h.End ?? h.Start)), a.Icon, a.Value))],
-                h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), [.. (h.Antlers ?? []).Select(a => new ShedAntler(a.Species, a.Double, a.Score, a.Define, a.Ts > 0 ? Utc(a.Ts) : null))],
+                h.DistanceKm, (int)Math.Clamp(h.Seconds, 0, int.MaxValue), [.. (h.Antlers ?? []).Select(a => new ShedAntler(a.Species, a.Double, a.Score, a.Define, a.Ts > 0 ? Utc(a.Ts) : null, a.Id))],
                 [.. (h.Kills ?? []).Select(k => new Kill(k.Id, k.Species, k.Weapon, k.Ammo, k.DistanceM, k.Score, k.WeightKg, Utc(k.When), k.Taxidermy is { } t ? new(t.End.ToUniversalTime(), t.Ems, t.Gms, t.Skull, t.Done) : null, k.Sheet, k.HarvestValue, k.Shots, k.WeaponsUsed, k.Define, k.Gender, k.Texture, k.ScoreType))], h.LodgeUnknown, h.CollectableTypes)
             : null;
     /// <summary><c>GET /hunters/&lt;handle&gt;/hunts?page=n</c>: one page of 40. A failed answer is an empty page.</summary>
