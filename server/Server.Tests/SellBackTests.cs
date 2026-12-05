@@ -176,6 +176,23 @@ public class SellBackTests : StateTestBase
         Refused(mounted, "placed");
     }
 
+    /// <summary>A rack id that is no whole number the game could mean (1e20, a decimal, a text, null) names no copy: the inventory and a single sale still answer, and the copy beside it sells (#1290).</summary>
+    [Fact]
+    public void ARackWeaponIdThatIsNoWholeNumberKeepsNoCopyAndBreaksNoRead()
+    {
+        var (mounted, spare) = (Bought(7), Bought(13));
+        using (var con = state.Store.Open(ME))
+        {
+            con.Exec("DELETE FROM lodges WHERE account_id = $a");
+            PlayerRows.AddLodge(con, "/game/user/lodge", "1", (JsonObject)JsonNode.Parse($$"""{"id": 1, "animal_slots": [], "weapon_slots": [{"slot_id": 0, "weapon_id": 1e20}, {"slot_id": 1, "weapon_id": 5.5}, {"slot_id": 2, "weapon_id": "{{spare}}"}, {"slot_id": 3, "weapon_id": null}, {"slot_id": 4, "weapon_id": {{mounted}}.0}]}""")!);
+        }
+        var offers = state.WebInventory(ME)["items"]!.AsArray().ToDictionary(i => (long)i!["guid"]!, i => i!["sell"]);
+        Assert.Null(offers[mounted]);  // a whole real names the copy, as in SQL
+        Assert.NotNull(offers[spare]);  // a text names nothing
+        Refused(mounted, "placed");
+        Assert.NotNull(state.WebSell(ME, spare).Offer);
+    }
+
     [Fact]
     public void AnOfferNeedsTheWalletOfItsCurrencyAndSaysSoInsteadOfUnknown()
     {
