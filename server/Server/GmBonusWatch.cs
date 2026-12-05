@@ -95,9 +95,9 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
         }
     }
 
-    public async Task Run(CancellationToken stop)
+    public async Task Run(CancellationToken stop, TimeSpan? every = null)
     {
-        using var timer = new PeriodicTimer(Every);
+        using var timer = new PeriodicTimer(every ?? Every);
         string? pickError = null;
         try
         {
