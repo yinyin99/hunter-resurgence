@@ -87,6 +87,10 @@ public static class ServerAccountApi
     /// <summary>GET with the cookie: 200 <see cref="ServerPlaced"/>, the player's own placed tents, callers, blinds, stands, tripods, towers and climbing ropes.</summary>
     public const string Placed = "/account/placed";
     public const long MaxZipBytes = 1L << 30;
+    /// <summary>POST with <c>X-Requested-With</c> and <c>?name=</c> (the file's name): the body is one trophy shot the game saved on the player's PC, at most <see cref="ShotMaxBytes"/>; <c>{status, message}</c>, status
+    /// <c>review</c> (kept for an operator, shown on the kill only once approved), <c>has_picture</c>, <c>already</c>, <c>invalid</c>, <c>full</c>, <c>limit</c>, <c>busy</c>, <c>paused</c> (the server's disk is nearly full) or <c>too_large</c>.</summary>
+    public const string Shots = "/account/shots";
+    public const int ShotMaxBytes = 6 << 20;
     /// <summary>One request's body at most, under a proxy's 100 MB.</summary>
     public const int PartBytes = 90 << 20;
 

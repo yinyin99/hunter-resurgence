@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Ingen backup uploadet endnu</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Upload endnu en backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Du kan ikke uploade endnu en backup nu: grænsen for zips gemt til operatøren er nået, eller uploads er sat på pause. Prøv igen, når en operatør har gennemgået dem.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Tilføj dine trofæbilleder</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Spillet gemte hvert trofæbillede som et billede på denne pc. Send dem: en operatør tjekker hvert enkelt, før det vises på dit nedlagte dyr.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Trofæbilleder</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Find dem på denne pc</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Sender {0} af {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} af {1} billeder sendt til kontrol.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Dyret har allerede et billede</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Sendt til kontrol: vises, når en operatør har godkendt det</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Allerede sendt</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Ikke et trofæbillede fra spillet</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>For mange filer i dag: prøv igen i morgen</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>For mange filer venter allerede hos operatøren</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Serveren svarede ikke</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Serveren har ikke plads lige nu: prøv igen senere</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Intet at gøre nu. En operatør tjekker hver zip manuelt, så det kan tage et stykke tid.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Intet mere at gøre: din profil er på denne konto. En backup kan kun gendannes én gang.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Upload den zip, dit backupværktøj har lavet, som den er. Hvis du ikke har nogen, så lav en ny backup først.</value></data>
