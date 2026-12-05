@@ -62,7 +62,7 @@ public sealed partial class State
             if (con.Exec("UPDATE community_progress SET paid = 1 WHERE event = ? AND mission_id = ? AND account_id = ? AND paid = 0 AND count > 0", e.Name, c.Id, con.Account) == 0)
                 continue;
             foreach (var (currency, amount) in new[] { ("gm", c.Gm), ("em", c.Em) })
-                if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ community reward") is { } balance)
+                if (amount > 0 && PayMission(con, currency, amount, $"{currency}$ community reward", Clock(), community: true) is { } balance)
                     if (updates.OfType<JsonObject>().LastOrDefault(x => Is(x["update"], 15) && Py.Str(x["type"]) == currency) is { } same)
                         same["amount"] = balance.DeepClone();
                     else
@@ -96,9 +96,11 @@ public sealed partial class State
         con.BeginRead();  // a read: it never waits for a heartbeat or a harvest that holds the write lock (#1156)
         lap?.Invoke("lock");
         var rows = MissionRows(con);
+        var shownAt = Clock();
         var shared = community.Select(c => new JsonObject
         {
-            ["id"] = c.Id, ["title"] = Texts.Text(lang, $"c{e.Name}.{c.Id}.title", c.Title), ["progress"] = Math.Min(Progress(con, e.Name, c), Needed(c)), ["target"] = Needed(c), ["gm"] = c.Gm, ["em"] = c.Em,
+            ["id"] = c.Id, ["title"] = Texts.Text(lang, $"c{e.Name}.{c.Id}.title", c.Title), ["progress"] = Math.Min(Progress(con, e.Name, c), Needed(c)), ["target"] = Needed(c),
+            ["gm"] = Boosted(c.Gm, shownAt, community: true).Amount, ["em"] = Boosted(c.Em, shownAt, community: true).Amount,  // the amount paid now: multiplied only when the running bonus has `community`
         }).ToList();
         var contributors = con.Rows("SELECT a.handle, SUM(p.count) AS n FROM community_progress p JOIN accounts a ON a.id = p.account_id"
                                     + " WHERE p.event = ? AND a.banned = 0 GROUP BY p.account_id ORDER BY n DESC, a.handle LIMIT 10", e.Name)
@@ -116,7 +118,7 @@ public sealed partial class State
                 ["desc"] = Unmarked(Texts.Text(lang, $"m{id}.desc", defs.TryGetValue(id, out var def) ? Py.Str(G(def, "desc", "")) : "")),
                 ["state"] = done.State == 3 ? "completed" : done.State == 2 ? "active" : available.Contains(id) ? "available" : "locked",
                 ["objectives"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonObject { ["title"] = Texts.Text(lang, $"m{id}.o{o.Id}", o.Title), ["done"] = done.State == 3 || done.Done.Contains(o.Id) })]),
-                ["rewards"] = RewardList(defs.GetValueOrDefault(id)?["rewards"], e.Name),
+                ["rewards"] = RewardList(defs.GetValueOrDefault(id)?["rewards"], e.Name, done.State != 3),
             };
         }).ToList();
         var storeItems = Ids(content?["items"]).Where(items.ContainsKey).Select(id => new JsonObject { ["id"] = id, ["name"] = Py.Str(G(items[id], "name", "")).Split(" (")[0] }).ToList();
