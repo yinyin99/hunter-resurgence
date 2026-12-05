@@ -12,6 +12,9 @@ public sealed class MockRestoreService : IRestoreService
     long? restoredId;
     ArchiveClaim? claim;
 
+    /// <summary>How long each of the five steps of an upload takes; a test shortens it.</summary>
+    public TimeSpan Step { get; set; } = TimeSpan.FromMilliseconds(250);
+
     static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     public Task<RestoreStatus?> StatusAsync() => Task.FromResult<RestoreStatus?>(new(restoredId, [.. review], [.. decisions], review.Count < 3));
@@ -30,7 +33,7 @@ public sealed class MockRestoreService : IRestoreService
         {
             return new("unavailable", "Restoring a backup needs the community server.");
         }
-        for (var i = 1; i <= 5; i++) { await Task.Delay(250); progress?.Report(length * i / 5); }
+        for (var i = 1; i <= 5; i++) { await Task.Delay(Step); progress?.Report(length * i / 5); }
         bool Has(string end) => names.Any(n => n.EndsWith(end));
         const string choose = "Choose the zip your backup tool made, as it is: not a folder, not a zip you made yourself.";
         string? why = Has(".zip") ? "Your backup is inside another folder or zip. " + choose
