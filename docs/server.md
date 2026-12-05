@@ -83,6 +83,8 @@ dotnet run --project server/Server -c Release -- [--settings <file>] serve | adm
 
 `admin message --account <user id or handle> "<text>"` and `admin message --all [--yes] "<text>"` write an inbox message from the server to one player or to everyone, `admin messages [--account <user id or handle>] [--sent]` lists the players' replies or what was sent; the admin API has `POST /admin/accounts/<account>/message` and `POST /admin/message`, see [Messages](#messages).
 
+`admin maintenance --at <UTC time> [--minutes <expected length>] [--note "<text>"]` announces a planned downtime and `admin maintenance --cancel` takes it back; the players in a hunt get an in-game notice before it and the website and the launcher show a banner ([Planned downtime](#planned-downtime)).
+
 `admin backfill-lodges [--apply] [--account <user id or handle>]` fills the lodges of the accounts that a section save restored before `lodge_contents` was read as lodges ([Restore](restore.md)): that save's contents sit whole in the account's `extras` (`json_lodge_contents.json`) and the lodge list names the lodges, but no `/game/user/lodge` row exists, so `GET /game/user/<uid>/lodges/<id>` has no answer of its own and the game does not open the lodge. For each listed lodge without contents it writes the saved contents as that row (the animals it mounts are shown as trophies when read, as for any restored lodge). It prints one line per account and lodge, `account <id> lodge <id>: would add|added, N slots`; a lodge that has contents is never touched, so a second run adds nothing, and without `--apply` nothing is written (take a `backup` before `--apply`).
 
 `admin ammo-fit [--apply] [--account <user id or handle>]` (#1009; once, with the server stopped, after `backup`) finds the ammunition stacks that sit in an equipped ammunition slot (8 to 10) beside a weapon (the slot 6 below) that does not fit them, as a restore could leave them ([Restore](restore.md), [Equipped ammunition](#equipped-ammunition-must-fit-its-weapon)), and moves each, whole, to the lodge (slot 0): nothing is lost, the player can equip it under a weapon it fits. A stack beside two weapons in one slot (a restore's merge could leave two) is listed once, when one of them refuses it. It prints one line per stack, `account <id> slot <n>: weapon <id> (<name>), ammunition <id> (<name>) stack <guid>: would move|moved to the lodge`, then a total line. Without `--apply` nothing is written; a second `--apply` finds none. Only stacks move: two weapons in one slot stay as they are.
@@ -899,6 +901,24 @@ The website and the launcher read the same through `GET /account/messages` and `
 `admin messages --sent [--account <user id or handle>]` lists what was sent, newest first: time, recipient (`account <id> <handle>`, or `all (N accounts)` for `--all`: one line per message, not per account) and text; with `--account` the messages to that account and those to everyone. The log is the `admin_messages` table (schema 33); a line to one account goes with that account when it is deleted.
 
 **Replies.** `admin messages [--account <user id or handle>]` lists the replies of players to the server, newest first: time, account, handle and text, from every row of the player's `messages` that does not come from the notice sender. **No client can write one today:** the game's `Chat/message` is answered with an error (and `Chat/get_message_settings` says the player takes no private messages), and the launcher and the website only read the inbox, so the list stays empty until a client can. A message that asks a question must therefore say where the answer goes (the Discord server): write that into the text.
+
+## Planned downtime
+
+Before a restart the operator announces the time once, so the players who are out hunting are told in the game and can finish. It is a row of the table `maintenance` (at most one: the time in Unix seconds, the expected length in minutes and a note, the last two optional). The table is made at every start with `IF NOT EXISTS`, so it needs no schema step and an older server ignores it. Online only for the banner; the notices go to any heartbeat.
+
+**The command** (`state.db` in the data folder; a running server shows the change at its next heartbeat, with no restart):
+
+```
+admin maintenance --at <UTC time> [--minutes <expected length>] [--note "<text>"]
+admin maintenance --cancel
+admin maintenance
+```
+
+`--at` is an ISO time (`2026-12-10T11:05:00Z`, no zone means UTC) or `HH:mm` for today in UTC. A time that is not in the future is refused with a message and nothing changes. `--minutes` is a whole number from 1 to 1440 and `--note` at most 200 characters; both go on the banners (the note in the operator's own language). A new `--at` replaces the announced one and its notices are sent again; `--cancel` deletes it. Without options the command says what is announced.
+
+**The notices.** The heartbeat reply of a player in a hunt carries an `update 3` toast (the welcome toast's and the mission notices' kind) of two lines, `Server maintenance in <n> min` and `Finish your hunt: it will be cut at <HH:mm> UTC`, at 30, 10, 5 and 1 minute before the time. Each is sent once per player and announced time: the heartbeat that first finds the time within 30, 10, 5 or 1 minutes gets that notice, with the minutes left rounded up, and a heartbeat that comes inside a nearer threshold gets only that one (a downtime announced 12 minutes ahead gives one toast at once, then 10, 5 and 1; a player whose hunt starts 3 minutes before gets one at once, then the 1 minute one). So a hunt that starts in the last 5 minutes is warned by its first heartbeat. The text is in the language of the player's launch (`State.PageLanguageOf`, the one the mission toasts use), English when it has none of the 18 translations. The sent notices are kept in memory only: the restart is the downtime. After the time nothing more is sent.
+
+**`GET /maintenance`** (the website's host, public, no cookie; the reverse proxy routes it here, [deploy.md](deploy.md#the-community-server)): `{at, minutes, note}` (`at` in Unix seconds; `minutes` and `note` null when not given), or `{}` when nothing is announced or its time has passed. The server reads the row at most every 30 seconds (as `GET /stats/online` counts) and sends `Cache-Control: public, max-age=30`, so a change shows within a minute. The website and the launcher read it for their banner ([website.md](website.md#sign-in)); the launcher asks "Start anyway" or "Wait" before it starts a hunt, joins a game or starts a tutorial in the last 5 minutes before the time.
 
 ## Gallery
 

@@ -1,0 +1,35 @@
+@implements IDisposable
+@inject IMaintenanceService Service
+@inject NavigationManager Nav
+
+@* the announced downtime (docs/server.md#planned-downtime): one line under the top bar on every page of the website and the launcher until its time comes. Nothing while none is announced. *@
+@if (plan is { } p && p.Pending(DateTimeOffset.UtcNow))
+{
+    <div id="maintenance-banner" class="maintenance" role="status">
+        <span class="text">@L["Maintenance.Banner", Fmt.Clock(p.At.UtcDateTime, Zone)]</span>
+        @if (p.Minutes is { } minutes) { <span>@L["Maintenance.Length", minutes]</span> }
+        @if (p.Note is { } note) { <span class="note">@note</span> }
+    </div>
+}
+
+@code {
+    /// <summary>The zone the time is shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+
+    PlannedMaintenance? plan;
+
+    protected override async Task OnInitializedAsync()
+    {
+        plan = await Service.GetAsync();
+        Nav.LocationChanged += Moved;
+    }
+
+    // the shell outlives the pages: asked again on every page (the server answers from a 30 s cache), so a new announcement, a cancelled one or an elapsed one shows at the next page
+    async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        plan = await Service.GetAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Nav.LocationChanged -= Moved;
+}

@@ -702,6 +702,7 @@ public sealed class Store
         }
         // every start, whatever the version: schema steps of the batch may be deployed in any order, so this one is not gated on a number (IF NOT EXISTS makes it idempotent)
         con.Script(AdminMessagesTable);
+        con.Script(Maintenance.Table);  // docs/server.md#planned-downtime: no schema number
         CreateNews(con);  // schema 36, and not a `version <` step: see CreateNews
         // schema 37, guarded by the column and not by the version (every start): 1 when the player chose imperial units (yards, pounds) in the game's settings
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'use_imperial'")! == 0)
