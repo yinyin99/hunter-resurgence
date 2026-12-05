@@ -646,6 +646,26 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAHostAndAJoinerFromTheStartPageKeepTheirLauncherVersion()
+    {
+        async Task<Reply> Page(long who, string form, string agent) => await server.SendAsync("POST", "web.test", "/auth/launch",
+            [("Content-Type", "application/x-www-form-urlencoded"), ("X-Requested-With", "XMLHttpRequest"), ("User-Agent", agent),
+             ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(who, TimeSpan.FromHours(1))}")], Encoding.UTF8.GetBytes(form));
+        string? Launcher(long who)
+        {
+            using var con = state.Store.Open(who);
+            return con.Scalar("SELECT launcher FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
+        }
+        var hosted = await Page(HOST, "mp=host&reserve=2&lodge=101&time=540&loadout=0&name=Camp&max_players=2", "HunterResurgence-Launcher/0.50.1");
+        Assert.Equal(200, hosted.Status);
+        Assert.Equal("0.50.1", Launcher(HOST));
+        await Beat(Regex.Match((string)Json(hosted)["url"]!, "/([0-9a-f]{40})/lang/").Groups[1].Value, HOST, Port(Guid1));
+        var joined = await Page(GUEST, $"mp=join&network_id={(long)(await Listed(GUEST))["id"]!}&lodge=101&loadout=0", "HunterResurgence-Launcher/0.50.2-test.9");
+        Assert.Equal(200, joined.Status);
+        Assert.Equal("0.50.2", Launcher(GUEST));
+    }
+
+    [Fact]
     public async Task TestTheStartPageHostsWithALanguage()
     {
         var cookie = $"{SignIn.SessionCookie}={state.Store.CreateWebSession(HOST, TimeSpan.FromHours(1))}";

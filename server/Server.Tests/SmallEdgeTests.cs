@@ -77,6 +77,13 @@ public class SmallEdgeTests : IDisposable
     }
 
     [Fact]
+    public void TheDiagnosticsReportNamesTheLauncherThatStartedAHunt()
+    {
+        var at = new DateTimeOffset(2026, 12, 1, 8, 30, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        Assert.Contains("  hunt 4\t2026-12-01 08:30:00Z\t900 s\tlauncher 0.50.1", new Diagnostics([], [new(4, at, 900, "0.50.1")], [], 0).Lines());
+    }
+
+    [Fact]
     public void ARestoredReplyTakesEveryOtherKeyOfTheRecordedOneEmptyOfItsKind()
     {
         var recorded = O("""{"kept": 1, "list": [1], "flag": true, "off": false, "nothing": null, "map": {"x": 1}, "text": "t", "number": 4.5}""");
