@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Kontots e-post</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Språk och tidszon</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Bannlysta spelare</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Namn</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Byt ditt namn</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andra jägare ser det här namnet. Du kan byta det en gång per {0} dagar, och det första bytet är gratis. Namnet du lämnar är reserverat för dig i {0} dagar.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Ditt namn</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Ditt gamla namn, {0}, är fortfarande reserverat för dig.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nytt namn</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Byt namn</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Byta ditt namn till {0}? Du kan byta igen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Ditt namn är nu {0}. Du kan byta igen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Det här namnet är ledigt.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Det här är redan ditt namn.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan byta ditt namn igen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>En jakt är öppen och spelet håller ditt namn. Stäng spelet först och försök sedan igen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Det här kontot kan inte byta namn.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Din gamla profil väntar på granskning. Du kan byta namn när den är avgjord.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Namnet kunde inte kontrolleras. Försök igen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>För många försök. Försök igen senare.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-inställningar</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilinställningar</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spelaravatar</value></data>
