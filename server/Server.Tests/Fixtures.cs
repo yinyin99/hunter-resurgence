@@ -30,13 +30,14 @@ sealed class ConsoleRouter(TextWriter real) : TextWriter
     /// <summary>The calling test's capture, made by its first `ConsoleText`.</summary>
     internal static readonly AsyncLocal<Sink?> Slot = new();
 
-    static int installed;
+    /// <summary>How many routers were put in place: one for the run, however often `PinScoring` runs.</summary>
+    internal static int Installed;
 
-    /// <summary>Put the router in place, once for the run.</summary>
+    /// <summary>Put the router in place, once for the run (a second one would write every line through the first).</summary>
     internal static void Install()
     {
-        if (Interlocked.Exchange(ref installed, 1) == 0)
-            ConsoleRouter.Install();
+        if (Interlocked.Exchange(ref Installed, 1) == 0)
+            Console.SetOut(new ConsoleRouter(Console.Out));
     }
 
     void Out(string? text)
@@ -70,7 +71,7 @@ public static class Fixtures
         Scoring.StaticHost = "static.test";
         Scoring.OwnLogo = "testlogo";
         Scoring.Variants = new() { [1] = (30, 260, 1.1), [6] = (15, 200, 1.2), [101] = (70, 355, 1.5), [17] = (600, 1800, 0.9), [40] = (15, 450, 1.3), [54] = (25, 180, 1.1) };
-        Console.SetOut(new ConsoleRouter(Console.Out));
+        ConsoleRouter.Install();
     }
 
     /// <summary>Delete a test folder: the pooled connections to its database files go first, or Windows keeps them locked.</summary>

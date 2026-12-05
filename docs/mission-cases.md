@@ -1,6 +1,6 @@
 # Mission cases
 
-Every mission objective is a title in English; the server turns it into a rule ([server.md](server.md#missions)). A **case** says, from the title's wording alone, what must finish the objective and what must not. `MissionCaseChunk0Tests` to `MissionCaseChunk7Tests` play every case through the server's real mission engine and the real rules, and fails when the server disagrees with the wording.
+Every mission objective is a title in English; the server turns it into a rule ([server.md](server.md#missions)). A **case** says, from the title's wording alone, what must finish the objective and what must not. `MissionCaseChunk0Tests` to `MissionCaseChunk7Tests` play every case through the server's real mission engine and the real rules, and fail when the server disagrees with the wording.
 
 Write the cases from the title, **never from the rule the server prints** (`coverage --rules`): the point is to catch the rules that read the title wrong.
 
