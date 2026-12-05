@@ -2,6 +2,8 @@
 /* room for the fixed work-in-progress banner (WipBanner), so it never covers the end of the page */
 .shell.web { padding-bottom: 48px; }
 .page { max-width: var(--w-container); margin: 0 auto; }
+/* a page that marks itself page-wide (the mission items tool) takes the window from 1500 px: the status bar, the menu and the page share one wider column */
+@media (min-width: 1500px) { .shell:has(.page-wide) { --w-container: min(calc(100vw - 32px), 2400px); } }
 .body { display: flex; align-items: stretch; margin-top: 10px; }
 
 /* isolation: a page's own z-indexes stay inside it and never compete with the shell's menus (--z-menu) */

@@ -3,8 +3,7 @@
 .tool { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; font-size: 14px; color: var(--text-2); }
 .panel { grid-column: 2; }
 @media (max-width: 900px) { .tool { grid-template-columns: minmax(0, 1fr); } .panel { grid-column: 1; } }
-/* the page takes the window: out of the shell's 1220 px column, the item list as tall as the window, the panel (reserves, key, agenda) in a third column */
-.wide { margin: -20px 0; box-sizing: border-box; padding: 20px; background: var(--bg-column); position: relative; left: 50%; width: min(calc(100vw - 32px), 2400px); min-height: 0; transform: translateX(-50%); }
+/* from 1500 px the page takes the window (the shell widens its column for a page-wide: ShellLayout.razor.css): the item list as tall as the window, the panel (reserves, key, agenda) in a third column */
 
 .head, .item { display: grid; grid-template-columns: minmax(0, 1fr) 40px 62px 62px; gap: 0 6px; align-items: center; }
 .head { padding: 0 10px 6px; font-weight: 700; color: #fff; }
@@ -90,9 +89,9 @@ li.ok { color: #8a8; }
 .where { display: block; font-size: 13px; color: #ffb74d; }
 @media (min-width: 1500px) {
     .tool { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr) minmax(320px, 400px); gap: 0 32px; }
-    .panel { grid-column: 3; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .panel { grid-column: 3; position: sticky; top: calc(var(--h-statusbar) + 8px); max-height: calc(100vh - var(--h-statusbar) - 16px); overflow-y: auto; }
     .list { max-height: calc(100vh - 360px); }
-    .items { position: sticky; top: 16px; }
+    .items { position: sticky; top: calc(var(--h-statusbar) + 8px); }
     .box { width: auto; height: 32px; font-size: 14px; line-height: 30px; }
     .pack { grid-template-columns: 200px minmax(0, 1fr); min-height: 34px; margin-bottom: 4px; }
     .packhead { grid-template-columns: 200px 1fr auto; }

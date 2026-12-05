@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Mis.Items"]</PageTitle>
 
-<div class="page-min wide">
+<div class="page-min page-wide">
 <Tabs Items="MissionTabs.Of(L)" Active="/missions/items" />
 @if (!loaded) { <div class="skeleton skeleton-page"></div> }
 else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
