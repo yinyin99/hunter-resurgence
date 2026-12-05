@@ -42,10 +42,11 @@ public class BoardCheckRunTests : SeasonTestBase
     [Fact]
     public void ABoardShowsAPlayerBeyondItsTop100OnlyWithinTheWindowAroundTheCallersPlace()
     {
-        for (var i = 1; i <= 130; i++)  // account 1000 + i scores i: place 131 - i
+        using var con = state.Store.Open();
+        for (var i = 1; i <= 130; i++)  // account 1000 + i holds the score i on the Deer board of the season: place 131 - i
         {
             state.CreateAccount(1000 + i, "h" + i);
-            Harvest(1000 + i, 1, Deer, i.ToString(), Second + i, cm: 100 * i);
+            con.Exec("INSERT INTO bests (account_id, season, species, kind, value, kill, ts, weapon, animal) VALUES (?, 2, ?, 0, ?, ?, ?, NULL, 0)", 1000 + i, Deer, i, i, Second + i);
         }
         Assert.True(state.Boards.Shows(1010, 1030));  // place 121 sees place 101: 20 away
         Assert.True(state.Boards.Shows(1010, 1130));  // the top
