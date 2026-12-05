@@ -1,0 +1,114 @@
+"""Shrink the operator's picture folder (docs/images.md#smaller-pictures, #1290).
+
+    python tools/images/shrink.py <pictures-dir> <out-dir> [--quality 85] [--scale 2]
+
+Reads <pictures-dir> and never changes it. For each .png/.jpg/.jpeg it works out the largest size the pages draw that slot at (every
+`<AssetSlot Name=... Width=... Height=...>` of src/Ui/**/*.razor, a name built from data counting as a prefix), keeps `scale` times that
+size at most (2: for screens of double density), and writes <out-dir>/<key>.webp when that saves at least 10 %. A picture with no known
+place, the maps and the markers (they zoom) are only re-encoded, never made smaller. `report.tsv` lists every file; `replace.txt` lists
+the originals the new files replace: the website takes the first file of a slot in name order, so a `.png` would still win over its
+`.webp` until it is deleted. Needs Pillow.
+"""
+import argparse
+import io
+import os
+import re
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+KEEP_SIZE = ("map-", "marker-", "reserve-")  # drawn zoomed and panned: the file is the detail
+FIXED = {"page-bg": None}  # a CSS background, drawn as wide as the window: re-encoded only
+MIN_SAVING = 0.10
+
+
+def key_of(name):
+    """AssetImages.Key: lower case, every run outside a-z0-9 one '-', none at either end."""
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", name.lower())).strip("-")
+
+
+def slot_sizes():
+    """(exact key -> (w, h), [(prefix, (w, h))]) from the pages: the largest drawn size of each name."""
+    exact, prefix = {}, {}
+    tag = re.compile(r"<AssetSlot\s+Name=\"(?P<name>.*?)\"\s+(?P<rest>(?:Width|Height|Class)=.*?)/>", re.S)
+    for razor in (ROOT / "src" / "Ui").rglob("*.razor"):
+        for m in tag.finditer(razor.read_text(encoding="utf-8")):
+            w, h = re.search(r'Width="(\d+)"', m["rest"]), re.search(r'Height="(\d+)"', m["rest"])
+            if not (w and h):
+                continue
+            size, name = (int(w[1]), int(h[1])), m["name"]
+            if "@" not in name and "{" not in name:
+                table, k = exact, key_of(name)
+            else:
+                lit = re.search(r"\"([A-Za-z0-9][^\"{}]*)", name) or re.match(r"@\(?\$\"([^{\"]*)", name)
+                if not lit:
+                    continue
+                table, k = prefix, key_of(lit[1]) + "-"
+            old = table.get(k, (0, 0))
+            table[k] = (max(old[0], size[0]), max(old[1], size[1]))
+    return exact, prefix
+
+
+def target(key, exact, prefix):
+    """The largest size to draw `key` at, or None when it is not known (or must keep its size)."""
+    if key.startswith(KEEP_SIZE) or key in FIXED:
+        return None
+    sizes = [exact[key]] if key in exact else []
+    sizes += [s for p, s in prefix.items() if key.startswith(p)]
+    return (max(s[0] for s in sizes), max(s[1] for s in sizes)) if sizes else None
+
+
+def convert(path, size, scale, quality):
+    im = Image.open(path)
+    im.load()
+    if getattr(im, "is_animated", False):
+        return None
+    w, h = im.size
+    if size:
+        limit = min(1.0, scale * size[0] / w, scale * size[1] / h)
+        if limit < 1:
+            im = im.resize((max(1, round(w * limit)), max(1, round(h * limit))), Image.LANCZOS)
+    if im.mode not in ("RGB", "RGBA"):
+        im = im.convert("RGBA" if "transparency" in im.info or im.mode in ("LA", "PA", "P") else "RGB")
+    out = io.BytesIO()
+    im.save(out, "WEBP", quality=quality, method=4)
+    return out.getvalue(), (w, h), im.size
+
+
+def one(job):
+    f, out, size, scale, quality = job
+    orig = f.stat().st_size
+    done = convert(f, size, scale, quality)
+    if done and len(done[0]) <= orig * (1 - MIN_SAVING):
+        (out / (key_of(f.stem) + ".webp")).write_bytes(done[0])
+        return (f.name, orig, len(done[0]), "%dx%d" % done[1], "%dx%d" % done[2], "written")
+    return (f.name, orig, orig, "", "", "kept")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("src")
+    ap.add_argument("out")
+    ap.add_argument("--quality", type=int, default=85)
+    ap.add_argument("--scale", type=float, default=2.0)
+    a = ap.parse_args()
+    src, out = Path(a.src), Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    exact, prefix = slot_sizes()
+    files = [f for f in sorted(src.iterdir()) if f.suffix.lower() in (".png", ".jpg", ".jpeg") and not f.name.startswith(".")]
+    jobs = [(f, out, target(key_of(f.stem), exact, prefix), a.scale, a.quality) for f in files]
+    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+        rows = list(pool.map(one, jobs, chunksize=8))
+    replaced = [r[0] for r in rows if r[5] == "written"]
+    before = sum(r[1] for r in rows if r[5] == "written")
+    after = sum(r[2] for r in rows if r[5] == "written")
+    (out / "report.tsv").write_text("file\tbefore\tafter\tsize before\tsize after\tresult\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
+    (out / "replace.txt").write_text("\n".join(replaced) + "\n")
+    print(f"{len(replaced)} of {len(rows)} pictures replaced: {before} -> {after} bytes")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
