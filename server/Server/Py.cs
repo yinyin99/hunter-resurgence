@@ -27,16 +27,19 @@ namespace Resurgence.Server;
 
 public static class Py
 {
-    public static string Dumps(JsonNode? n, bool compact = false)
+    /// <summary>json.dumps text: ASCII only (a letter outside it is a `\uXXXX` escape, as Python's default), or with <paramref name="utf8"/> the letters themselves (see <see cref="DumpBytes"/>).</summary>
+    public static string Dumps(JsonNode? n, bool compact = false, bool utf8 = false)
     {
         var sb = new StringBuilder();
-        Write(sb, n, compact ? "," : ", ", compact ? ":" : ": ");
+        Write(sb, n, compact ? "," : ", ", compact ? ":" : ": ", utf8);
         return sb.ToString();
     }
 
-    public static byte[] DumpBytes(JsonNode? n) => Encoding.ASCII.GetBytes(Dumps(n));
+    /// <summary>json.dumps(x).encode(). With <paramref name="utf8"/> the letters outside ASCII go out as UTF-8 bytes instead of `\uXXXX` escapes: the game reads an escape as nothing, so text it draws itself
+    /// (the heartbeat's toasts) must not carry one (#1395). The pages and the launcher read both the same.</summary>
+    public static byte[] DumpBytes(JsonNode? n, bool utf8 = false) => utf8 ? Encoding.UTF8.GetBytes(Dumps(n, utf8: true)) : Encoding.ASCII.GetBytes(Dumps(n));
 
-    static void Write(StringBuilder sb, JsonNode? n, string item, string key)
+    static void Write(StringBuilder sb, JsonNode? n, string item, string key, bool utf8)
     {
         switch (n)
         {
@@ -50,9 +53,9 @@ public static class Py
                 {
                     if (!first) sb.Append(item);
                     first = false;
-                    Quote(sb, k);
+                    Quote(sb, k, utf8);
                     sb.Append(key);
-                    Write(sb, v, item, key);
+                    Write(sb, v, item, key, utf8);
                 }
                 sb.Append('}');
                 break;
@@ -61,7 +64,7 @@ public static class Py
                 for (var i = 0; i < a.Count; i++)
                 {
                     if (i > 0) sb.Append(item);
-                    Write(sb, a[i], item, key);
+                    Write(sb, a[i], item, key, utf8);
                 }
                 sb.Append(']');
                 break;
@@ -69,7 +72,7 @@ public static class Py
                 var raw = Raw((JsonValue)n);
                 switch (raw)
                 {
-                    case string s: Quote(sb, s); break;
+                    case string s: Quote(sb, s, utf8); break;
                     case bool b: sb.Append(b ? "true" : "false"); break;
                     case double d: sb.Append(Num(d)); break;
                     case string[] digits: sb.Append(digits[0]); break;
@@ -106,7 +109,7 @@ public static class Py
         };
     }
 
-    static void Quote(StringBuilder sb, string s)
+    static void Quote(StringBuilder sb, string s, bool utf8)
     {
         sb.Append('"');
         foreach (var c in s)
@@ -121,7 +124,7 @@ public static class Py
                 case '\b': sb.Append("\\b"); break;
                 case '\f': sb.Append("\\f"); break;
                 default:
-                    if (c >= 0x20 && c <= 0x7E) sb.Append(c);
+                    if (c >= 0x20 && c <= 0x7E || utf8 && c >= 0x80) sb.Append(c);
                     else sb.Append("\\u").Append(((int)c).ToString("x4"));
                     break;
             }

@@ -394,9 +394,11 @@ public static class Replay
             UnlimitedAmmo = (bool?)cfg["unlimited_ammo"] ?? false, UnlimitedFuel = (bool?)cfg["unlimited_fuel"] ?? false, InventoryCapacity = cfg["default_inventory_capacity"] is { } capacity ? Py.L(capacity) : State.DefaultInventoryCapacity,
             Collectables = Install.CollectableDefinitions(S(cfg, "install_dir")), AvatarUploads = (string?)cfg["avatar_uploads"], AvatarSite = offline ? null : $"https://{S(cfg, "web_host")}",
             PlaytimeSince = cfg["playtime_since"] is { } since ? Py.L(since) : State.DefaultPlaytimeSince, GameDirect = (bool?)cfg["game_direct"] ?? false,
-            GameDirectMinLauncher = (string?)cfg["game_direct_min_launcher"] is { } min ? Version.Parse(min) : null, GameCompression = (bool?)cfg["game_compression"] ?? true, Donation = Donate.Of(cfg)
+            GameDirectMinLauncher = (string?)cfg["game_direct_min_launcher"] is { } min ? Version.Parse(min) : null, GameCompression = (bool?)cfg["game_compression"] ?? true, Donation = Donate.Of(cfg),
+            RenameCooldownDays = (int?)cfg["rename_cooldown_days"] ?? State.DefaultRenameCooldownDays
         };
         state.LoadHarvestGmBonuses(cfg["harvest_gm_bonus"]);
+        state.LoadMissionBonuses(cfg["mission_reward_bonus"]);
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings

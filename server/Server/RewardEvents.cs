@@ -11,6 +11,8 @@ public static class RewardEvents
     public const string GmBonus = "gm_bonus", MissionBonus = "mission_bonus", Seasonal = "seasonal";
     /// <summary>`applies_to` of an event whose multiplier is on harvest gm$ (`CSS Reward` payments).</summary>
     public const string HarvestGm = "harvest_gm";
+    /// <summary>`applies_to` of an event whose multiplier is on the gm$ and em$ of completed missions (`mission_reward_bonus`).</summary>
+    public const string MissionReward = "mission_reward";
 
     const string HarvestPayment = "CSS Reward (Animal Id: %";
 

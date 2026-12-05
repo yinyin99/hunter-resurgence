@@ -84,4 +84,14 @@ public class PyTests
         Assert.Equal([""], q["a"]);
         Assert.Equal([""], q["b"]);
     }
+
+    // #1395: the game reads a \uXXXX escape as nothing; a reply it draws text from carries the letters, every other reply keeps json.dumps' escapes
+    [Fact]
+    public void DumpBytesEscapesLettersLikeJsonDumpsUnlessUtf8IsAsked()
+    {
+        var n = new JsonObject { ["text"] = "Миссия é \"q\"\n🦌", ["Ж"] = 1 };
+        Assert.Equal("{\"text\": \"\\u041c\\u0438\\u0441\\u0441\\u0438\\u044f \\u00e9 \\\"q\\\"\\n\\ud83e\\udd8c\", \"\\u0416\": 1}", System.Text.Encoding.ASCII.GetString(Py.DumpBytes(n)));
+        Assert.Equal("{\"text\": \"Миссия é \\\"q\\\"\\n🦌\", \"Ж\": 1}", System.Text.Encoding.UTF8.GetString(Py.DumpBytes(n, utf8: true)));
+        Assert.Equal(Py.Dumps(n), Py.Dumps(JsonNode.Parse(System.Text.Encoding.UTF8.GetString(Py.DumpBytes(n, utf8: true)))));  // the same data either way
+    }
 }

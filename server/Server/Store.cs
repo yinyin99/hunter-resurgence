@@ -240,6 +240,16 @@ public sealed class Store
         CREATE INDEX IF NOT EXISTS host_bans_banned ON host_bans (banned_id);
         """;
 
+    // every rename (#1268): the account, the handle it left and the one it took, when, and by whom (`self` the player, `admin` the operator). The handle left is reserved for that account for `rename_cooldown_days` (Reserved),
+    // so nobody else takes it at once. Like friends, no foreign keys (an older server that does not know the table can still delete or re-id the account): DeleteAccount drops the rows, Restorer.Adopt moves them. Not in
+    // PlayerTables: the reservation is looked up across accounts.
+    const string HandleHistoryTable = """
+        CREATE TABLE IF NOT EXISTS handle_history (
+            id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, old_handle TEXT NOT NULL COLLATE NOCASE, new_handle TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS handle_history_account ON handle_history (account_id, id);
+        CREATE INDEX IF NOT EXISTS handle_history_old ON handle_history (old_handle);
+        """;
+
     // Discord Linked Roles (LinkedRoles.cs, docs/server.md#discord-linked-roles). discord_links: one row per account and per Discord id (both UNIQUE), the user's two OAuth tokens sealed (AES-GCM, the key
     // derived from the secret key file; both null once Discord refused the refresh token), when the access token ends, and the hunterscore last pushed (null: none yet). It goes with its account (and moves
     // with it: Restorer.Adopt). discord_rewards: the reward ledger, one row per Discord id ever paid: `hash` is its keyed hash (never the id), `account_id` the account that was paid (UNIQUE: one reward per
@@ -379,6 +389,7 @@ public sealed class Store
         {CommunityProgress}
         {Loadouts}
         {OwnLimitRemovals}
+        {HandleHistoryTable}
 
         CREATE TABLE items (
             {A}, guid INTEGER NOT NULL, item_id INTEGER NOT NULL, slot INTEGER NOT NULL, metadata TEXT NOT NULL, units INTEGER,
@@ -715,6 +726,7 @@ public sealed class Store
             con.Script("ALTER TABLE accounts ADD COLUMN header_picture TEXT NOT NULL DEFAULT ''");
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
         con.Script(OwnLimitRemovals);
+        con.Script(HandleHistoryTable);  // #1268, every start and guarded by its own IF NOT EXISTS (not by the version): an older server ignores the table, so `Version` stays
         // schema 39, guarded by the columns and not by the version (every start): the seasonal event a hunt's kills are judged by; the hunts before it are decided with none ('')
         // so their kills keep their judgement
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'event'")! == 0)
@@ -865,14 +877,19 @@ public sealed class Store
         return con.Scalar("SELECT handle FROM accounts WHERE id = ?", id) as string;
     }
 
-    /// <summary>An operator's rename of an existing account (the caller has checked the handle's form): `accounts.handle` and the handle in the two stored copies the reads use, the connect `account` object
-    /// and the restored profile (<see cref="Retitle"/>), in one transaction. False: another account has the handle (any case), nothing is written. Without <paramref name="apply"/> the transaction only reads.</summary>
-    public bool Rename(long id, string handle, bool apply)
+    /// <summary>The rename of an existing account (the caller has checked the handle's form), by the player (<paramref name="self"/>) or the operator: `accounts.handle` and the handle in the two stored copies the reads use, the connect `account`
+    /// object and the restored profile (<see cref="Retitle"/>), and a `handle_history` row, in one transaction. Refusal, with nothing written: `taken` (another account has the handle, any case), `reserved` (another account left it
+    /// less than <paramref name="days"/> days ago) or, for a player's own rename only, `cooldown` (his last own rename was less than <paramref name="days"/> days ago; Until is when the next is possible; the first is free, and the operator's
+    /// renames neither start nor wait for it). Without <paramref name="apply"/> the transaction only reads. <paramref name="now"/> is Unix seconds.</summary>
+    public (string? Refusal, long Until) Rename(long id, string handle, bool apply, bool self, long now, int days)
     {
         using var con = Open(id);
         con.Begin(apply);
-        if (con.Scalar("SELECT 1 FROM accounts WHERE handle = ? AND id <> $a", handle) is not null) return false;
-        if (!apply) return true;
+        if (con.Scalar("SELECT 1 FROM accounts WHERE handle = ? AND id <> $a", handle) is not null) return ("taken", 0);
+        if (Reserved(con, handle, id, now, days)) return ("reserved", 0);
+        if (self && con.Scalar("SELECT MAX(ts) FROM handle_history WHERE account_id = $a AND kind = 'self'") is long last && last + days * 86400L > now) return ("cooldown", last + days * 86400L);
+        if (!apply) return (null, 0);
+        var old = (string)con.Scalar("SELECT handle FROM accounts WHERE id = $a")!;
         var account = JsonNode.Parse((string)con.Scalar("SELECT account FROM accounts WHERE id = $a")!)!.AsObject();
         Retitle(account, handle);
         con.Exec("UPDATE accounts SET handle = ?, account = ? WHERE id = $a", handle, Py.Dumps(account));
@@ -881,8 +898,33 @@ public sealed class Store
             Retitle(me, handle);
             PlayerRows.SetProfile(con, me);
         }
+        con.Exec("INSERT INTO handle_history (account_id, old_handle, new_handle, ts, kind) VALUES ($a, ?, ?, ?, ?)", old, handle, now, self ? "self" : "admin");
         con.Commit();
-        return true;
+        return (null, 0);
+    }
+
+    static bool Reserved(Db con, string handle, long? except, long now, int days) =>
+        con.Scalar("SELECT 1 FROM handle_history WHERE old_handle = ? AND account_id IS NOT ? AND ts + ? > ?", handle, except, days * 86400L, now) is not null;
+
+    /// <summary>Is the handle reserved: an account other than <paramref name="except"/> left it less than <paramref name="days"/> days ago (a sign-up cannot take it, <see cref="Rename"/> refuses it).</summary>
+    public bool Reserved(string handle, long? except, long now, int days)
+    {
+        using var con = Open();
+        return Reserved(con, handle, except, now, days);
+    }
+
+    /// <summary>The handle the account left last, while it is still reserved for him; null when it left none in the last <paramref name="days"/> days.</summary>
+    public string? FormerHandle(long id, long now, int days)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT old_handle FROM handle_history WHERE account_id = ? AND ts + ? > ? ORDER BY id DESC LIMIT 1", id, days * 86400L, now) as string;
+    }
+
+    /// <summary>When the player's own last rename was (Unix seconds); null when he made none (his first is free of the cooldown).</summary>
+    public long? LastSelfRename(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT MAX(ts) FROM handle_history WHERE account_id = ? AND kind = 'self'", id) as long?;
     }
 
     /// <summary>Make a stored copy of an account's Me/me or `account` object name <paramref name="handle"/>; its `hostname` follows when it was the old handle in lower case (a restored one that is another text stays).</summary>
@@ -997,6 +1039,7 @@ public sealed class Store
         con.Exec("INSERT OR REPLACE INTO steam_deletions (steam_id64, ts) SELECT steam_id64, ?2 FROM accounts WHERE id = ?1 AND steam_id64 IS NOT NULL", id, at ?? Now());
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
+        con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
         con.Commit();

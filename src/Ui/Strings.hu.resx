@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Fiók e-mail címe</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Nyelv és időzóna</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Többjátékos kitiltások</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Név</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>A többi vadász látja ezt a nevet. {0} naponta egyszer módosíthatod, az első módosítás ingyenes. A név, amelyet elhagysz, {0} napig fenn van tartva neked.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>A neved</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>A régi neved, {0}, még mindig neked van fenntartva.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Új név</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Módosítod a nevedet erre: {0}? Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>A neved mostantól {0}. Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Ez a név szabad.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Ez már a te neved.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>A nevedet ekkor módosíthatod újra: {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Vadászat van folyamatban, és a játék tartja a neved. Előbb zárd be a játékot, majd próbáld újra.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ez a fiók nem módosíthatja a nevét.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>A régi profilod ellenőrzésre vár. A nevedet a döntés után módosíthatod.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>A nevet nem sikerült ellenőrizni. Próbáld újra.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Túl sok próbálkozás. Próbáld újra később.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-beállítások</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilbeállítások</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Játékos avatarja</value></data>

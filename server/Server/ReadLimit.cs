@@ -1,16 +1,16 @@
 // Per-account caps on the reads that could walk the players: profile and hunt reads (ReadAllowed), pictures (PictureAllowed: one gallery page loads
-// a picture per tile, so they have their own, larger cap) and the friend search (SearchAllowed).
+// a picture per tile, so they have their own, larger cap), the friend search (SearchAllowed) and the rename checks (RenameAllowed).
 namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    public const int ReadsPerMinute = 120, PicturesPerMinute = 600, SearchesPerHour = 30;
+    public const int ReadsPerMinute = 120, PicturesPerMinute = 600, SearchesPerHour = 30, RenamesPerHour = 60;
 
     /// <summary>Called with the account when it keeps hitting a cap (at most once an hour per account): the server alerts the review channel.</summary>
     public Action<long>? ReadAlert { get; set; }
 
     // ponytail: in memory, so a restart forgets the counts; one queue of times per account and cap, pruned as it is read
-    enum Cap { Read, Picture, Search }
+    enum Cap { Read, Picture, Search, Rename }
     readonly Dictionary<(long Account, Cap Cap), Queue<double>> readTimes = [];
     readonly Dictionary<long, double> readAlerted = [];
 
@@ -23,6 +23,9 @@ public sealed partial class State
 
     /// <summary>Count one friend search of the account: false, nothing counted, past <see cref="SearchesPerHour"/> in the last hour.</summary>
     public bool SearchAllowed(long account) => Take(account, Cap.Search, SearchesPerHour, 3600) || Refused(account);
+
+    /// <summary>Count one rename or check of a name of the account (`POST /account/rename`, #1268; the page checks as the player types): false, nothing counted, past <see cref="RenamesPerHour"/> in the last hour. A probe of names is what it stops.</summary>
+    public bool RenameAllowed(long account) => Take(account, Cap.Rename, RenamesPerHour, 3600) || Refused(account);
 
     bool Take(long account, Cap cap, int max, double seconds)
     {
