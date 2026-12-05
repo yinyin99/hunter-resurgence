@@ -329,24 +329,39 @@ public static class AccountApi
             .WithDescription("The pictures of `Gallery/list` (full size, one JPEG each, named by their link).")
             .Produces(200, contentType: "application/zip");
 
-        group.MapPost("/shots", Task<Reply> (HttpContext ctx) => Upload(ctx, async account =>
+        // one line per trophy shot not accepted (the reason only: never the file's name, which is the player's); an accepted one writes nothing, the request line has no account or kind
+        Reply Shot(long account, UploadOutcome o)
+        {
+            if (o.Kind is not ("review" or "has_picture" or "already")) Console.WriteLine($"shot of account {account}: {o.Kind}: {o.Message.ReplaceLineEndings(" ")}");
+            return Outcome(o);
+        }
+
+        group.MapPost("/shots", async Task<Reply> (HttpContext ctx) =>
             {
+                NoBody(ctx);
+                var signedIn = Account(ctx);
+                if (!OwnPost(ctx))
+                {
+                    var notOwn = new UploadOutcome(400, "invalid", "This request is not from a page of this server.");
+                    return signedIn is { } who ? Shot(who, notOwn) : Outcome(notOwn);  // signed out: no account to name
+                }
+                if (signedIn is not { } account) return Refuse(401, "signed_out", "Sign in first.");
                 // the limits come before the body is read: a refused request costs no memory
-                if (Oversized(ctx, State.ShotMaxBytes)) return Refuse(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB.");
-                if (!state.ShotRoom(account)) return Refuse(429, "limit", $"At most {State.ShotsPerDay} files a day. Send the rest tomorrow.");
-                if (!state.ShotDiskRoom(State.ShotMaxBytes)) return Outcome(State.ShotPaused);
-                if (!state.EnterShot(account)) return Refuse(429, "busy", "Send one file at a time.");
+                if (Oversized(ctx, State.ShotMaxBytes)) return Shot(account, new(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB."));
+                if (!state.ShotRoom(account)) return Shot(account, new(429, "limit", $"At most {State.ShotsPerDay} files a day. Send the rest tomorrow."));
+                if (!state.ShotDiskRoom(State.ShotMaxBytes)) return Shot(account, State.ShotPaused);
+                if (!state.EnterShot(account)) return Shot(account, new(429, "busy", "Send one file at a time."));
                 try
                 {
                     using var body = new MemoryStream();
                     await ctx.Request.Body.CopyToAsync(body);
-                    return Outcome(state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
+                    return Shot(account, state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
                 }
                 finally
                 {
                     state.LeaveShot(account);
                 }
-            }))
+            })
             .WithName("AccountShots").WithSummary("Send one trophy shot the game saved on the player's PC (raw JPEG body, query `name`: the file's name)")
             .WithDescription($"The body is the picture, at most {State.ShotMaxBytes >> 20} MB, one file a request; `name` is its file name, `<date> <time> - <reserve> - <animal> (<score>).jpg`. The picture must be one the game's encoder wrote "
                              + "(a filter, not a proof). It is never shown by itself: it is kept for an operator, with the player's own kill it looks like the picture of when exactly one kill fits (the animal, the reserve and a time that fits) and that has no picture yet. "

@@ -8,6 +8,7 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>The trophy shots a player sends from the game's folder on the PC (#637): the file's name and picture are checked, a file is the picture of one of the player's own kills with no picture, and everything else is kept for the operator or refused.
 /// The players, kills and files are invented: the rabbit and the dog of the test catalogue, in its one reserve.</summary>
+[Collection("ProcessState")]  // a test captures the console, which every log line goes to
 public class LocalShotTests : StateTestBase, IAsyncLifetime
 {
     const long A = 2_000_000_101, B = 2_000_000_102;
@@ -430,6 +431,43 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Single(state.ListShots(null));
         free = 0;
         Assert.Equal((503, "paused"), ((await Post(name, Jpeg(fill: 6))).Reply.Status, (string?)(await Post(name, Jpeg(fill: 6))).Body["status"]));  // before the body is read
+    }
+
+    /// <summary>What the server prints while <paramref name="act"/> runs.</summary>
+    static async Task<string> Logged(Func<Task> act)
+    {
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);
+        try { await act(); }
+        finally { Console.SetOut(old); }
+        return output.ToString();
+    }
+
+    [Fact]
+    public async Task TestEachRefusedFileIsOneLogLineWithItsReasonAndNeverItsNameAndAnAcceptedOneWritesNone()
+    {
+        Kill(A, 1, 17, Rabbit);
+        const string secret = "my private holiday";
+        var good = Name(Rabbit, "Test Rabbit");
+        var badName = secret + ".jpg";
+        var badPicture = Name(Dog, "Test Dog", reserve: secret);  // a name of the game's shape, with the secret in it, and a body that is not its picture
+        var log = await Logged(async () =>
+        {
+            Assert.Equal("review", (string?)(await Post(good, Jpeg())).Body["status"]);
+            Assert.Equal("already", (string?)(await Post(good, Jpeg())).Body["status"]);
+            Assert.Equal(400, (await Post(badName, Jpeg(fill: 2))).Reply.Status);
+            Assert.Equal(400, (await Post(badPicture, [1, 2, 3])).Reply.Status);
+            Assert.Equal(400, (await Post(good, Jpeg(fill: 3), own: false)).Reply.Status);
+            Assert.Equal(401, (await Post(good, Jpeg(fill: 3), session: "nope")).Reply.Status);  // signed out: no account to name
+            Assert.Equal(400, (await Post(good, Jpeg(fill: 3), session: "nope", own: false)).Reply.Status);
+        });
+        var lines = log.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).ToList();
+        Assert.Equal(3, lines.Count);
+        Assert.Equal($"shot of account {A}: invalid: The file name is not a trophy shot's: `date time - reserve - animal (score).jpg`.", lines[0]);
+        Assert.Equal($"shot of account {A}: invalid: It is not a trophy shot picture of the game.", lines[1]);
+        Assert.Equal($"shot of account {A}: invalid: This request is not from a page of this server.", lines[2]);
+        Assert.DoesNotContain(secret, log);
+        Assert.DoesNotContain("Test Rabbit", log);
     }
 
     [Fact]
