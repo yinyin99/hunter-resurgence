@@ -1,0 +1,420 @@
+using System.Text.Json.Nodes;
+using Resurgence.Server;
+using static Resurgence.Server.Tests.Fixtures;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The command-line tools of Program.cs, run through the real entry point against a data folder of their own (ProgramHost, an invented install and settings): what they print, their exit code and what they store.</summary>
+[Collection("ProcessState")]  // the entry point swaps the console, the exit hook and Scoring's config
+public class ProgramCommandTests : IDisposable
+{
+    const long Alice = 2000000001, Bob = 2000000002;
+    const string AliceSteam = "76561190000000011";
+
+    readonly ProgramHost host = new();
+
+    public void Dispose() => host.Dispose();
+
+    /// <summary>Two accounts on the data folder, made the way the sign-in makes them.</summary>
+    State Seed()
+    {
+        var state = host.Open();
+        state.CreateAccount(Alice, "alice", AliceSteam);
+        state.CreateAccount(Bob, "bob", "76561190000000012");
+        return state;
+    }
+
+    /// <summary>A command that must succeed: what it printed (the start-up lines of the state, `bests: filled ...`, are left out).</summary>
+    List<string> Ok(params string[] words)
+    {
+        var (code, output, err) = host.Run(words);
+        Assert.True(code == 0, $"exit {code}: {err}{output}");
+        return Lines(output);
+    }
+
+    /// <summary>A command that must fail with exit 1: its error output.</summary>
+    string Fails(params string[] words)
+    {
+        var (code, output, err) = host.Run(words);
+        Assert.True(code == 1, $"exit {code}: {err}{output}");
+        return err.Trim();
+    }
+
+    static List<string> Lines(string text) =>
+        [.. text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Where(l => !l.StartsWith("bests: ") && !l.StartsWith("event_counts: ") && !l.StartsWith("daily missions: "))];
+
+    /// <summary>The wallet of an account as stored (a connect would start a hunt, which a revoke counts as play).</summary>
+    JsonNode Wallet(long account)
+    {
+        using var con = host.Open().Store.Open(account);
+        return new JsonObject { ["em"] = Convert.ToDouble(con.Scalar("SELECT amount FROM wallet WHERE currency = 'em' AND account_id = $a")), ["gm"] = Convert.ToDouble(con.Scalar("SELECT amount FROM wallet WHERE currency = 'gm' AND account_id = $a")) };
+    }
+
+    [Fact]
+    public void AnUnknownCommandAndMissingWordsStopWithExit1AndTheirUsage()
+    {
+        Assert.Equal("unknown command bogus: serve | admin | import | review | claim | coverage | backup | check-hosts | mission-texts", Fails("bogus"));
+        Assert.Equal("usage: backup <folder> [keep, default 7]", Fails("backup"));
+        Assert.Equal("usage: check-hosts [--allow <host name or source>]...", Fails("check-hosts", "--bogus"));
+        Assert.StartsWith("Server-side admin: give the player items or currency", Fails("admin", "nonsense"));
+        Assert.StartsWith("Restore a backup zip into an account of state.db", Fails("import"));
+        Assert.StartsWith("The backup zips and the archive claims players sent", Fails("review", "approve"));
+        Assert.StartsWith("Restore an archived public profile onto an account at once", Fails("claim", "alice"));
+    }
+
+    [Fact]
+    public void TheSettingsFileIsTheOptionsThenTheEnvironmentsThenSettingsJsonOfTheCurrentFolder()
+    {
+        Assert.Equal("--settings needs a file", host.RunBare("backup", "--settings").Err.Trim());
+        var (code, _, err) = host.RunBare("--settings", Path.Combine(host.Root, "none.json"), "backup", Path.Combine(host.Root, "bk"));
+        Assert.Equal(1, code);
+        Assert.Contains("none.json", err);
+        File.WriteAllText(host.SettingsFile, host.Config.ToJsonString());
+        var old = Environment.GetEnvironmentVariable("SERVER_SETTINGS");
+        Environment.SetEnvironmentVariable("SERVER_SETTINGS", host.SettingsFile);
+        try
+        {
+            Directory.CreateDirectory(host.Data);
+            host.Open();  // makes state.db
+            var (code2, output, _) = host.RunBare("backup", Path.Combine(host.Root, "bk"));
+            Assert.Equal(0, code2);
+            Assert.StartsWith("backup: ", output);
+        }
+        finally { Environment.SetEnvironmentVariable("SERVER_SETTINGS", old); }
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void AdminGivesMoneyAndItemsToTheAccountByHandleAndByUserIdAndTheBalanceIsStored()
+    {
+        Seed();
+        Assert.Equal(["em balance: 1005.0"], Ok("admin", "em", "5", "--account", "alice"));
+        Assert.Equal(["gm balance: 14997.0"], Ok("admin", "gm", "-3", "--account", Bob.ToString()));
+        Assert.Equal(["granted 2 x Test Shells (14)"], Ok("admin", "item", "14", "2", "--account", "bob"));
+        Eq("""[1005.0, 15000.0]""", T(Wallet(Alice)["em"], Wallet(Alice)["gm"]));
+        Eq("""[1000.0, 14997.0]""", T(Wallet(Bob)["em"], Wallet(Bob)["gm"]));
+        using var con = host.Open().Store.Open(Bob);
+        var stacks = Convert.ToInt32(con.Scalar("SELECT COUNT(*) FROM items WHERE item_id = 14 AND account_id = $a"));
+        Assert.Equal(3, stacks);  // the start kit's own and the two granted
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void AdminRefusesWhatCannotBeGivenAndChangesNothing()
+    {
+        Seed();
+        Assert.Equal("item 999: unknown, bad count (1 to 1000) or more than the account may own of it", Fails("admin", "item", "999", "--account", "bob"));
+        Assert.Equal("gm unchanged: balance would drop below 0", Fails("admin", "gm", "-99999", "--account", "bob"));
+        Assert.Equal("no account nobody", Fails("admin", "em", "5", "--account", "nobody"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "em", "abc"));
+        Eq("[1000.0, 15000.0]", T(Wallet(Bob)["em"], Wallet(Bob)["gm"]));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void TheEventsLogTakesAPeriodAndListsIt()
+    {
+        Assert.Empty(Ok("admin", "event", "list"));
+        Assert.Equal(["event 1: Bonus (seasonal), 2030-01-01T00:00:00Z .. 2030-02-01T00:00:00Z"], Ok("admin", "event", "add", "Bonus", "2030-01-01", "2030-02-01"));
+        Assert.Equal(["1 | Bonus | seasonal | 2030-01-01T00:00:00Z .. 2030-02-01T00:00:00Z | no multiplier"], Ok("admin", "event", "list"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "event", "add", "Backwards", "2030-02-01", "2030-01-01"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void BanAndUnbanSetAndLiftTheSteamIdsBanAndItsAccounts()
+    {
+        Seed();
+        Assert.Equal([$"banned Steam id {AliceSteam} and its account {Alice}"], Ok("admin", "ban", "alice", "cheated"));
+        Assert.True(host.Open().Store.IsBanned(AliceSteam));
+        Assert.Equal([$"lifted the ban of Steam id {AliceSteam} and of its account {Alice}"], Ok("admin", "unban", AliceSteam));
+        Assert.False(host.Open().Store.IsBanned(AliceSteam));
+        Assert.Equal("no account nobody", Fails("admin", "ban", "nobody"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ANoticeSentToOneAccountOrToAllIsListedNewestFirst()
+    {
+        Seed();
+        Assert.Equal(["no message sent"], Ok("admin", "messages", "--sent"));
+        Assert.Equal([$"sent to account {Alice}"], Ok("admin", "message", "--account", "alice", "hello"));
+        Assert.Equal(["sent to 3 accounts"], Ok("admin", "message", "--all", "--yes", "to everyone"));  // alice, bob and the local account
+        var sent = Ok("admin", "messages", "--sent");
+        Assert.Equal(2, sent.Count);
+        Assert.EndsWith("all (3 accounts)\tto everyone", sent[0]);
+        Assert.EndsWith($"account {Alice} alice\thello", sent[1]);
+        Assert.Equal(["no reply"], Ok("admin", "messages"));
+        Assert.Equal("--all asks for confirmation: add --yes to send without it", Fails("admin", "message", "--all", "x"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ARenameIsADryRunUntilApplyAndThenTheHandleIsTheNewOne()
+    {
+        var state = Seed();
+        Assert.Equal([$"Dry run: nothing was written. Add --apply to rename account {Alice} from alice to carol."], Ok("admin", "rename", "alice", "carol"));
+        Assert.Equal("alice", state.Store.HandleOf(Alice));
+        Assert.Equal([$"admin rename: account {Alice} alice is now carol"], Ok("admin", "rename", "alice", "carol", "--apply"));
+        Assert.Equal("carol", host.Open().Store.HandleOf(Alice));
+        Assert.Equal("A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.", Fails("admin", "rename", "carol", "x", "--apply"));
+        Assert.Equal("carol", host.Open().Store.HandleOf(Alice));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void EthicsListsTheKillAChangedRuleNowPermitsAndApplyScoresAndPaysItOnce()
+    {
+        var state = Seed();
+        state.NoteLaunch(Alice, "start=0&reserve=1"u8.ToArray());
+        state.HeartbeatReply(Alice, ProgramHost.Events(ProgramHost.RabbitKill(81, ammo: 10)));  // ammunition 10 is not permitted on a rabbit
+        Assert.Equal(["{\"changes\":{},\"flags\":{},\"reasons\":{},\"lostScore\":0,\"boards\":0,\"boardRows\":0,\"top10\":0,\"unscored\":0,\"gmsKept\":0,\"gmsPaid\":0,\"recountHunts\":0,\"recountAccounts\":0,\"applied\":false}",
+                      "dry run: nothing written; add --apply to write"], Ok("admin", "ethics"));
+
+        File.WriteAllText(host.SampleFile, File.ReadAllText(host.SampleFile).Replace("[14, 15]]", "[14, 15, 10]]"));
+        var dry = Ok("admin", "ethics");
+        Assert.Equal(3, dry.Count);
+        Assert.StartsWith($"{{\"account\":{Alice},\"kill\":1,\"species\":17,\"change\":\"requalify\"", dry[0]);
+        Assert.Contains("\"score\":1200,", dry[0]);
+        Assert.Contains("\"changes\":{\"requalify\":1}", dry[1]);
+        Assert.Equal("dry run: nothing written; add --apply to write", dry[2]);
+        Eq("15000.0", Wallet(Alice)["gm"]);
+
+        var applied = Ok("admin", "ethics", "--apply");
+        Assert.Equal("applied (the boards of a running server show it at once)", applied[^1]);
+        Eq("15024.0", Wallet(Alice)["gm"]);
+        Assert.Contains("\"changes\":{}", Ok("admin", "ethics", "--apply")[0]);  // a second run changes nothing
+        Eq("15024.0", Wallet(Alice)["gm"]);
+        Assert.Equal(["{\"total\":0,\"kinds\":{},\"reasons\":{}}"], Ok("admin", "ethics", "list"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "ethics", "list", "--species", "x"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void RescoreReportsHowFarTheScoresAreOutsideTheBoundsAndWritesNothingWithoutApply()
+    {
+        var state = Seed();
+        state.NoteLaunch(Alice, "start=0&reserve=1"u8.ToArray());
+        state.HeartbeatReply(Alice, ProgramHost.Events(ProgramHost.RabbitKill(81)));
+        var dry = Ok("admin", "rescore");
+        Assert.Equal(["dry run: nothing written; add --apply to write"], dry);
+        Assert.Equal("applied (the boards of a running server show it at once)", Ok("admin", "rescore", "--apply", "--account", "alice")[^1]);
+        Assert.Equal("no account nobody", Fails("admin", "rescore", "--account", "nobody"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "rescore", "--kill", "1"));  // a kill id is per account
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void SpawnAddsAGroupToSpawnJsonAndAnInvalidOneIsRefused()
+    {
+        Assert.Equal(["spawn entry 1 added: the next hunt has it"], Ok("admin", "spawn", "1", "deer", "3", "2"));
+        Assert.Contains("deer", File.ReadAllText(Path.Combine(host.Data, "spawn.json")));
+        Assert.Equal("males: males + females: 1 to 200", Fails("admin", "spawn", "1", "deer", "-3"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "spawn", "x", "deer", "3"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void BackupCopiesTheDatabaseAndTheBoardsAndCampaignChecksRunOnThatCopyOnly()
+    {
+        Seed();
+        var folder = Path.Combine(host.Root, "bk");
+        var copy = Ok("backup", folder, "2").Single();
+        var file = Directory.GetFiles(folder).Single();
+        Assert.Equal("backup: " + file, copy);
+        Assert.True(new Store(file).AccountExists(Alice));
+
+        var boards = Ok("admin", "boards-check", file);
+        Assert.Contains("every board from the players' data (before schema 54): ", string.Join('\n', boards));
+        Assert.Equal("0 rows before, 0 in bests, 0 differ", boards[^1]);
+        Assert.Equal($"no database at {Path.Combine(folder, "none.db")}", Fails("admin", "boards-check", Path.Combine(folder, "none.db")));
+
+        var (code, output, _) = host.Run(["admin", "campaign-check", file, "1"]);
+        Assert.Equal(1, code);  // the settings have no event with a campaign: nothing to check
+        Assert.Contains("the event of settings.json has no campaign: nothing to check", output);
+        Assert.Equal(file, Directory.GetFiles(folder).Single());  // the scratch copy it made is gone
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void TheReportsOfAFreshServerSayThereIsNothingToDoAndAnApplyChangesNothing()
+    {
+        Seed();
+        Assert.Equal(["no store_sales"], Ok("admin", "sales"));
+        Assert.Equal(["no referral"], Ok("admin", "referral", "list"));
+        Assert.Equal(["0 stack(s) to move: dry run, nothing written; add --apply to write"], Ok("admin", "ammo-fit"));
+        Assert.Equal(["0 stack(s) moved"], Ok("admin", "ammo-fit", "--apply"));
+        Assert.Equal(["0 account(s) to change, 0 family(ies): dry run, nothing written; add --apply to write"], Ok("admin", "weapon-skills"));
+        Assert.Equal(["0 account(s) changed, 0 family(ies)"], Ok("admin", "weapon-skills", "--apply", "--account", "bob"));
+        Assert.Equal(["would move 0 harvests (gm$ 0 stay with the harvesters, none are moved), would reopen 0 mission objectives; kept 0 second harvests (dry run: nothing written, --apply writes)"], Ok("admin", "mp-harvests"));
+        Assert.Equal(["no event with a campaign is set: nothing to give"], Ok("admin", "event-prizes"));
+        Assert.Equal(["dry run: would give the items and trophy of completed event missions to 0 mission rows; add --apply to give"], Ok("admin", "mission-rewards"));
+        Assert.Equal(["{\"total\":0,\"skipped\":0,\"applied\":false}"], Ok("admin", "renumber-lodge"));
+        Assert.Equal(["dry run: 0 to pay; add --apply to pay"], Ok("admin", "referral", "pay-qualified"));
+        Assert.Equal(["would fix: 0 archive-restored account(s) with the restore's female body"], Ok("admin", "body-fix"));
+        Assert.Equal(["dry run: nothing written; add --apply to write"], Ok("admin", "backfill-lodges"));
+        Assert.Empty(Ok("admin", "gallery-details"));
+        Assert.Equal(["no missions: no recorded catalogue, or a local server"], Ok("admin", "missions-audit"));
+        Assert.Equal(["no missions: no recorded catalogue, or a local server"], Ok("admin", "missions-stuck"));
+        Assert.Equal("account 2000000001 entered no code", Fails("admin", "referral", "revoke", "alice"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void FacesAreFixedOnlyWithApply()
+    {
+        Seed();
+        Assert.Equal(["would fix: 0 body(ies) of another gender than their face, 1 face(s) that are no 3D face of their body"], Ok("admin", "faces"));
+        Assert.Equal(["fixed: 0 body(ies) of another gender than their face, 1 face(s) that are no 3D face of their body"], Ok("admin", "faces", "--apply"));
+        Assert.Equal(["would fix: 0 body(ies) of another gender than their face, 0 face(s) that are no 3D face of their body"], Ok("admin", "faces"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void WeaponFamiliesPrintsTheCatalogueTableAndTheMissionWeaponTablesNeedMissions()
+    {
+        var table = Ok("admin", "weapon-families");
+        Assert.Contains("| 257 | Test Shotgun |  | 257 | alone |", table);
+        Assert.Equal("1 weapons, 1 families, 0 with several members.", table[^1]);
+        Assert.Equal("no missions: they need a recorded catalogue and offline_mode false", Fails("admin", "mission-weapons", Path.Combine(host.Root, "tables")));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void TheMissionToolsReadTheRecordedCatalogueOfACommunityServer()
+    {
+        host.RecordMissions("Harvest a Test Rabbit");
+        Seed();
+        var tables = Path.Combine(host.Root, "tables");
+        Assert.Empty(Ok("admin", "mission-weapons", tables));
+        Assert.Equal(["mission-objectives.md", "weapon-missions.md"], Directory.GetFiles(tables).Select(Path.GetFileName).Order());
+        Assert.Equal(["missions audit, the last 24 h: 0 objectives completed by 0 accounts", "borderline 0, unmet 0, rule changed 0, fast 0, shared 0, spike 0"], Ok("admin", "missions-audit"));
+        Assert.Equal(["missions stuck, the last 7 days: 0 objectives listed of 0 with candidates among 0 open on 0 accounts"], Ok("admin", "missions-stuck", "--days", "7", "--min-candidates", "1"));
+        Assert.Equal(["would finish 0 objectives in 0 accounts, complete 0 missions and pay 0 gm$ and 0 em$; would reopen 0 (the start never reopens); dry run: nothing written"], Ok("admin", "missions-recheck"));
+        Assert.Equal(["would reopen 0 objectives in 0 missions; kept: not understood 0 finished objectives (dry run: nothing written, --apply writes)"], Ok("admin", "missions-rollback"));
+        Assert.Contains("| 1 | 0 | Harvest a Test Rabbit | none | |", File.ReadAllLines(Path.Combine(tables, "mission-objectives.md")));
+        Assert.Contains("| 257 | Test Shotgun |  | 257 | none |", File.ReadAllLines(Path.Combine(tables, "weapon-missions.md")));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "missions-audit", "--hours", "0"));
+        Assert.StartsWith("Server-side admin:", Fails("admin", "missions-stuck", "--days", "x"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ANewsPostIsReadFromTheStandardInputAndListed()
+    {
+        Seed();
+        var (code, output, err) = host.Run(["admin", "news", "add", "--title", "Opening day", "--body-file", "-"], input: "The server is open.");
+        Assert.True(code == 0, err + output);
+        var post = host.Run(["admin", "news", "list"]).Out;
+        Assert.Contains("Opening day", post);
+        Assert.Equal(1, host.Run(["admin", "news", "add", "--title", "No body"]).Code);
+        Assert.StartsWith("Usage: admin news add", host.Run(["admin", "news", "bogus"]).Err);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ABackupZipIsRestoredIntoTheNamedAccountAndRevokeUndoesIt()
+    {
+        Seed();
+        var zip = TestZip.Own().Hunts().Write(host.Root);
+        var report = host.Run(["import", "backup", zip, "--account", Alice.ToString()]);
+        Assert.True(report.Code == 0, report.Err + report.Out);
+        Eq("[1000.0, 20000.25]", T(Wallet(Alice)["em"], Wallet(Alice)["gm"]));  // the backup's gm$; the em$ are not restored
+        Eq("[1000.0, 15000.0]", T(Wallet(Bob)["em"], Wallet(Bob)["gm"]));  // another account is not touched
+
+        var dry = Ok("admin", "revoke", Alice.ToString());
+        Assert.Contains(dry, l => l.StartsWith("items: "));
+        Eq("20000.25", Wallet(Alice)["gm"]);  // a dry run
+        Assert.NotEmpty(Ok("admin", "revoke", Alice.ToString(), "--apply", "a wrong restore"));
+        Eq("[1000.0, 15000.0]", T(Wallet(Alice)["em"], Wallet(Alice)["gm"]));  // back to the starting profile
+        Assert.Equal("refused: This account has no restore to revoke.", Fails("admin", "revoke", "bob"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ImportRefusesWhatItCannotReadAndAnUnknownAccount()
+    {
+        Seed();
+        Assert.StartsWith("cannot read: ", Fails("import", "backup", Path.Combine(host.Root, "none.zip")));
+        var notZip = Path.Combine(host.Root, "not.zip");
+        File.WriteAllText(notZip, "not a zip");
+        Assert.StartsWith("refused: ", Fails("import", "backup", notZip, "--account", Alice.ToString()));
+        Assert.StartsWith("refused: ", Fails("import", "pictures", notZip, "--account", Alice.ToString()));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ReviewSaysNothingWaitsAndRefusesWhatIsNotThere()
+    {
+        Seed();
+        Assert.Equal(["nothing waits for review"], Ok("review", "list"));
+        Assert.Equal(["no problem reports"], Ok("review", "reports"));
+        Assert.Equal("no kept zip 5", Fails("review", "reject", "5"));
+        Assert.Equal("no waiting claim c5", Fails("review", "reject", "c5"));
+        Assert.Equal("no refused zip r1-abcd1234", Fails("review", "reject", "r1-abcd1234"));
+        Assert.Equal("refused: No kept zip 5.", Fails("review", "approve", "5"));
+        Assert.Equal("no problem report p1-abcd1234", Fails("review", "reports", "p1-abcd1234", Path.Combine(host.Root, "out.zip")));
+        Assert.Equal("no account nobody", Fails("review", "diagnostics", "nobody"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void DiagnosticsListsTheHuntsThatEndedTooSoon()
+    {
+        var state = Seed();
+        state.NoteLaunch(Alice, "start=0&reserve=1"u8.ToArray());
+        state.Disconnect(Alice, """{"distance_travelled": 466}"""u8.ToArray());
+        var lines = Ok("review", "diagnostics", "alice");
+        Assert.Equal("crash reports, last 30 days: 0", lines[0]);
+        Assert.Equal("hunts under 60 s: 1", lines[2]);
+        Assert.StartsWith("  hunt 1\t", lines[3]);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void ClaimNeedsAnArchiveAndAnAccount()
+    {
+        Seed();
+        Assert.Equal("refused: There is no archive on this server.", Fails("claim", "alice", "ghost"));
+        Assert.Equal("no account nobody", Fails("claim", "nobody", "ghost"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void CheckHostsCountsHowTheGameHostIsRewrittenAndWritesNothing()
+    {
+        Seed();
+        var report = Ok("check-hosts");
+        Assert.StartsWith("game_web.test: the game web host, rewritten to (game_direct_host unset)", report[0]);
+        Assert.Contains("http:// addresses on a game host: none", report);
+        Assert.Equal(report, Ok("check-hosts", "--allow", "x"));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void CoverageReplaysTheRecordingsAndListsWhatTheServerCannotAnswerAndTheMissionsItReads()
+    {
+        host.RecordMissions("Harvest a Test Rabbit", "Harvest a Test Mystery");
+        var lines = Ok("coverage", "--rules");
+        Assert.Equal(["answers:", "  har 1", "unanswered (weak/miss):"], lines[..3]);  // the one recorded reply is answered from the recording
+        Assert.Contains("  missions: 2, objectives: 2", lines);
+        Assert.Contains("  understood: 1, not understood: 1 (never met until a version reads them)", lines);
+        Assert.Contains("  mission 1 objective 0: Harvest a Test Rabbit => harvest; species: Test Rabbit", lines);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void CoverageWithoutRecordingsServesWhatTheInstallGivesAndNamesNoMissions()
+    {
+        var lines = Ok("coverage", "--no-recordings").Where(l => !l.StartsWith("table: ") && !l.StartsWith("archives: "));
+        Assert.Equal(["answers:", "unanswered (weak/miss):", "replies that differ from the recording (volatile data or wrong variant):", "missions:", "  missions: none (no recorded catalogue, or a local server)"], lines);
+    }
+
+    [Fact]
+    public void MissionTextsNeedsNoSettingsAndPrintsItsUsage()
+    {
+        var (code, _, err) = host.RunBare("mission-texts", Path.Combine(host.Root, "texts"));
+        Assert.Equal(1, code);
+        Assert.StartsWith("Usage (repo root):", err);
+    }
+}
