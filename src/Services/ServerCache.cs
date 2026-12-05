@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 namespace Resurgence.Services;
 
 /// <summary>A public reply of the community server (the store, the news), shared by every visitor: the website asks again only after <see cref="Lifetime"/>, and after a
-/// failure not before <see cref="Pause"/> (a page reads it several times, and a server that hangs would cost a time-out each).</summary>
+/// failure of the server not before <see cref="Pause"/> (a page reads it several times, and a server that hangs would cost a time-out each).</summary>
 public sealed class ServerCache<T> where T : class
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
@@ -38,7 +38,7 @@ public sealed class ServerCache<T> where T : class
     /// signed-in players: the caller asks only with one). Null when the server does not
     /// answer, answers an error, or sends a reply that is not <paramref name="complete"/> (it would break every page until it expires): the caller shows nothing, never the mock.
     /// <paramref name="force"/> reads again at once, whatever is held and without waiting out the <see cref="Pause"/> (a player's "Try again").
-    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): a 401 is the asking player's own session, so it never pauses this shared cache.</summary>
+    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): a 4xx (a 401 of the asking player's own session, a 404 of a Host the server does not know) is that request's own, so it never pauses this shared cache: only no answer, a 5xx and an incomplete reply do.</summary>
     public async Task<(T? Value, int Status)> ReadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null, bool force = false)
     {
         var now = DateTime.UtcNow;
@@ -70,7 +70,7 @@ public sealed class ServerCache<T> where T : class
         {
             log.LogWarning("The server did not answer {Path} ({Reason}): nothing is shown", path, e.Message);
         }
-        if (status != (int)System.Net.HttpStatusCode.Unauthorized) Fail(now);
+        if (status is 0 or >= 500) Fail(now);  // an answer below 500 (a 401, a 404) comes of this request's own Host or cookie: it must not pause the readers of everyone else
         return (null, status);
     }
 
