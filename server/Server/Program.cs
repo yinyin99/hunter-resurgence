@@ -179,7 +179,7 @@ return 0;
 static void Die(string message)
 {
     Console.Error.WriteLine(message);
-    Environment.Exit(1);
+    CliHooks.Exit(1);
 }
 
 Replay.HarTable Table(out List<string> hars)
@@ -197,7 +197,7 @@ void Admin(string[] a)
         var path = Path.Combine(settings.DataDir, "state.db");
         if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
         var code = NewsCommand.Run(a[1..], new News(new Store(path, null, upkeep: false), settings.DataDir), settings.Cfg, Console.Out, Console.Error, Console.In);
-        if (code != 0) Environment.Exit(code);
+        if (code != 0) CliHooks.Exit(code);
         return;
     }
     if (a.Length > 0 && a[0] == "maintenance")
@@ -205,7 +205,7 @@ void Admin(string[] a)
         var path = Path.Combine(settings.DataDir, "state.db");
         if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
         var code = Maintenance.Run(a[1..], new Store(path, null, upkeep: false), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Console.Out, Console.Error);
-        if (code != 0) Environment.Exit(code);
+        if (code != 0) CliHooks.Exit(code);
         return;
     }
     if (a.Length > 0 && a[0] == "rescore")
@@ -235,7 +235,7 @@ void Admin(string[] a)
         if (!File.Exists(a[1])) { Die($"no database at {a[1]}"); return; }
         var local = a.Length == 4 ? long.Parse(a[3]) : Replay.RecordedAccount(settings.Cfg, Table(out _)) ?? -1;
         Console.WriteLine($"opening {a[1]}: it is migrated and filled if its schema is older than {Store.Version}, so this writes to it");
-        if (BoardCheck.Run(a[1], local, Console.Out) != 0) Environment.Exit(1);
+        if (BoardCheck.Run(a[1], local, Console.Out) != 0) CliHooks.Exit(1);
         return;
     }
     if (a.Length > 0 && a[0] == "campaign-check")
@@ -263,7 +263,7 @@ void Admin(string[] a)
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             Directory.Delete(scratch, true);
         }
-        if (different != 0) Environment.Exit(1);
+        if (different != 0) CliHooks.Exit(1);
         return;
     }
     if (a.Length > 0 && a[0] == "ethics")
@@ -517,7 +517,7 @@ void Admin(string[] a)
         var archive = new Archive((string)settings.Cfg["archive_db"]!);
         var lines = loaded.RenumberLodges(apply, id => State.OriginalLodgeIds(loaded.Store, archive, settings.DataDir, id), out var skipped, only);
         foreach (var line in lines) Console.WriteLine(line);
-        if (skipped > 0) Environment.Exit(1);  // some account or lodge was left alone: the run is not complete
+        if (skipped > 0) CliHooks.Exit(1);  // some account or lodge was left alone: the run is not complete
         return;
     }
     if (a.Length > 0 && a[0] == "ammo-fit")
@@ -1087,7 +1087,7 @@ async Task Serve()
                 catch (Exception e) { Console.WriteLine($"start passes: stopped, they run again at the next start: {e}"); }  // the log review looks for this line
                 finally { state.LiveReferrals = true; }  // the passes never pay a referral reward themselves (Referrals.cs); a recruit's change meanwhile settles at his next one
             });
-        try { await app.WaitForShutdownAsync(); }
+        try { await app.WaitForShutdownAsync(CliHooks.Stop); }
         finally { await app.DisposeAsync(); }
     }
     finally
