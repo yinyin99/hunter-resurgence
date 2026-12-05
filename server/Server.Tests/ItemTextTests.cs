@@ -175,7 +175,7 @@ public class ItemTextTests : StateTestBase
     }
 
     [Fact]
-    public async Task TestTheGamesCatalogueHasTheItemTextsOnEveryRouteAndInTheMissionLanguageToo()
+    public async Task TestTheGamesCatalogueHasTheItemTextsOnEveryRoute()
     {
         // the recorded reply on the api host (the old build's POST, the current build's GET and POST: three wirings) and, with no recording, the player state's own reply
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = German };
