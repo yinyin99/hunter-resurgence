@@ -37,7 +37,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
 
     /// <summary>A picture with what the game's encoder writes (a JFIF 1.1 header at 72 dpi, its two quantization tables, a 4:2:0 frame of the size, four Huffman tables in its order, the scan of three components) around scan data that no decoder
     /// would show; each other argument is one way a picture of another program differs: `before` and `after` are segments put before and after the JFIF header, `trailing` bytes after the end marker.</summary>
-    static byte[] Jpeg(int width = 1600, int height = 900, byte fill = 1, byte[]? jfif = null, byte[]? luma = null, byte[]? chroma = null, byte[]? components = null, byte[]? before = null, byte[]? after = null,
+    internal static byte[] Jpeg(int width = 1600, int height = 900, byte fill = 1, byte[]? jfif = null, byte[]? luma = null, byte[]? chroma = null, byte[]? components = null, byte[]? before = null, byte[]? after = null,
                        byte[]? trailing = null, byte frame = 0xC0, byte[]? huffmanIds = null)
     {
         var ids = huffmanIds ?? [0x00, 0x10, 0x01, 0x11];
@@ -414,6 +414,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Category", "Integration")]
     public async Task TestTheRouteTakesOneFileForTheSignedInPlayerFromOurOwnPagesOnlyAndKeepsItForAnApproval()
     {
         Kill(A, 1, 17, Rabbit);
@@ -523,6 +524,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Category", "Integration")]
     public async Task TestTheRouteAsksTheDaysLimitBeforeItReadsTheBodyAndTakesTwoFilesAtOnce()
     {
         for (var i = 0; i < State.ShotsPerDay; i++) Assert.Equal(400, state.AddLocalShot(A, "x.jpg", []).Status);
