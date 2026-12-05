@@ -47,6 +47,10 @@ public sealed class LauncherEnv
     /// <summary>The PC's clock against the server's, measured by the install check's request (<see cref="Checks"/>).</summary>
     public ServerClock Clock { get; } = new();
 
+    LauncherKit? kit;
+    /// <summary>The player kit of this launcher, one instance: its forwarder runs in this process and the install check asks whether a port keeps it down.</summary>
+    public LauncherKit Kit => kit ??= new(Settings.ServerUrl, LauncherLog.Default.CreateLogger(typeof(LauncherKit).FullName!), DirectNextAsync);
+
     InstallChecks? checks;
     /// <summary>The install check of this PC (one instance: it remembers the server's build for a few minutes).</summary>
     public InstallChecks Checks => checks ??= InstallChecks.For(this);

@@ -9,6 +9,7 @@ namespace Resurgence.Server.Tests;
 public abstract class StateTestBase : IDisposable, IAsyncDisposable
 {
     protected readonly string tmp = Directory.CreateTempSubdirectory("state").FullName;
+
     protected string Db => Path.Combine(tmp, "state.db");
     protected State state = null!;
 

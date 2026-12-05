@@ -178,6 +178,14 @@ public static class HuntersApi
                              + "never world coordinates) place the kill on the map; `photo` is the kill's trophy shot as the viewer's keyed link on the website's host (null for a kill without one). "
                              + "404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
+
+        group.MapGet("/{handle}/antler/{antler}", (string handle, string antler) => state.PublicAccount(handle) is { } id && long.TryParse(antler, out var antlerId) && state.PublicAntler(id, antlerId) is { } shed
+                ? Json(200, shed)
+                : Json(404, new JsonObject { ["error"] = "not found" }))
+            .WithName("HunterAntler").WithSummary("The short sheet of a shed antler")
+            .WithDescription("`{id, species, define, double, score, ts, expeditionId}` of a shed antler of a hunt (`id` one of a hunt's `antlers`, made here or restored): `species`, `define` (the name of its picture), `double` (a pair, else a single one), `score`, "
+                             + "`ts` (Unix seconds, when it was picked up) and `expeditionId`, the hunt it was found in. It has no measured tines, so no table. 404 for a handle that is unknown or banned, and for an id that is no shed antler of the hunter.")
+            .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
         Reply Refuse(int status, string kind, string message) => Json(status, new JsonObject { ["status"] = kind, ["message"] = message, ["report"] = null });
         group.MapGet("/{handle}/gallery", (string handle, HttpContext ctx) => SignedIn(ctx) is not { } viewer ? SignedOut
                 : state.PublicAccount(handle) is { } id ? Json(200, state.PublicGallery(id, int.TryParse(ctx.Request.Query["page"], out var p) ? p : 1, $"https://{game.Web}", viewer))

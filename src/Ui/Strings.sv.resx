@@ -1600,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Dina uppgifter används för att driva tjänsten du ber om: inloggning, ditt konto och återställning av din säkerhetskopia. Operatören har också ett berättigat intresse av att hålla tjänsten igång och säker (loggar, kontroll av uppladdningar). Inget säljs eller används för reklam.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Hur länge det sparas</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Ditt konto och dess uppgifter finns kvar tills du använder Radera mina uppgifter.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- och proxyloggar kan innehålla IP-adresser och handles. De sparas i högst 30 dagar.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- och proxyloggar kan innehålla IP-adresser, handles och webbläsarens user agent. De sparas i högst 30 dagar.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>När ett konto raderas sparas dess Steam-id och tidpunkten för raderingen i 24 timmar och tas bort vid nästa dagliga rensning. En avstängning från operatören sparas som en post med Steam-id, tidpunkt, orsak och, när den hävts, tidpunkten för hävningen; posten finns kvar efter en hävning, så att en senare begäran om en profil kan visa att Steam-id:t varit avstängt tidigare, och den finns kvar när kontot raderas.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Radera mina uppgifter tar bort ditt Discord-id och dina token. Bara nyckelhashen av ditt Discord-id finns kvar, utan konto, namn eller datum, så att belöningen för länkningen aldrig betalas ut två gånger. Serverns hemliga nyckel behövs för att koppla den till ett Discord-id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Din webbläsare är öppen. Logga in med Steam där.</value></data>
@@ -1681,6 +1681,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrar start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} används av {1}; stäng det och försök igen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launchern kunde inte använda port 80 eller 443; stäng programmet som håller den och starta spelet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Äldre konfiguration hittad</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>De här äldre programmen körs. Ta bort stänger dem först:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamla uppackade mappar (Ta bort raderar varje mapp med allt i):</value></data>
@@ -1859,6 +1860,9 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Join.Banned" xml:space="preserve"><value>Du kan inte gå med i det här spelet: värden har bannlyst dig från sina spel.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spelare du bannlyser med knappen Bannlys på spelarsidan i spelet kan inte gå med i dina flerspelarspel förrän du hävt bannlysningen.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du har inte bannlyst någon spelare.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Välj bilden högst upp på din profil. Du låser upp fler genom att få prestationer.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du har inte låst upp någon rubrikbild än.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Häv bannlysning</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Är du säker på att du vill häva bannlysningen av {0} från dina spel?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Språk</value></data>

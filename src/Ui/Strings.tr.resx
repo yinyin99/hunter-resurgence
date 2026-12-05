@@ -1600,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Verileriniz, istediğiniz hizmeti sunmak için kullanılır: oturum açma, hesabınız ve yedeğinizin geri yüklenmesi. Operatörün ayrıca hizmetin çalışır ve güvenli kalmasında meşru bir menfaati vardır (günlükler, yüklemelerin kontrolü). Hiçbir şey satılmaz veya reklam için kullanılmaz.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Ne kadar süre saklanır</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Hesabınız ve verileri, “Verilerimi sil” özelliğini kullanana kadar kalır.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Sunucu ve proxy günlükleri IP adresleri ve kullanıcı adları içerebilir. En fazla 30 gün saklanır.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Sunucu ve proxy günlükleri IP adresleri, kullanıcı adları ve tarayıcının user agent bilgisini içerebilir. En fazla 30 gün saklanır.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Bir hesap silindiğinde Steam id'si ve silme zamanı 24 saat saklanır ve bir sonraki günlük temizlikte kaldırılır. Operatörün yasağı; Steam id, zaman, neden ve kaldırıldıysa kaldırılma zamanından oluşan bir kayıt olarak saklanır; kayıt yasak kaldırıldıktan sonra da kalır, böylece sonraki bir sahiplenme isteği Steam id'nin daha önce yasaklandığını gösterebilir, ve hesap silindiğinde de kalır.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Verilerimi sil, Discord kimliğinizi ve belirteçleri kaldırır. Yalnızca Discord kimliğinizin anahtarlı özeti kalır; hesap, ad veya tarih içermez, böylece bağlama ödülü asla iki kez ödenmez. Onu bir Discord kimliğiyle eşleştirmek için sunucunun gizli anahtarı gerekir.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Tarayıcın açık. Orada Steam ile oturum aç.</value></data>
@@ -1681,6 +1681,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Check.Level.Warn" xml:space="preserve"><value>Uyarı</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Başlatmayı engeller</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>{0} numaralı bağlantı noktasını {1} kullanıyor; kapatın ve tekrar deneyin.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Başlatıcı 80 veya 443 numaralı bağlantı noktasını kullanamadı; onu tutan programı kapatın ve oyunu tekrar başlatın.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Eski bir kurulum bulundu</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Bu eski programlar çalışıyor. Sil önce bunları kapatır:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Eski açılmış klasörler (Sil her birini içindekilerle birlikte kaldırır):</value></data>
@@ -1859,6 +1860,9 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Join.Banned" xml:space="preserve"><value>Bu oyuna katılamazsın: ev sahibi seni oyunlarından yasakladı.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Oyun içi oyuncular sayfasındaki Yasakla düğmesiyle yasakladığın oyuncular, yasağı kaldırana kadar çok oyunculu oyunlarına katılamaz.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Hiçbir oyuncuyu yasaklamadın.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Profilinizin üstündeki resmi seçin. Başarımlar kazanarak daha fazlasının kilidini açarsınız.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Henüz bir başlık resminin kilidini açmadınız.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Yasağı kaldır</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>{0} adlı oyuncunun oyunlarından yasağını kaldırmak istediğinden emin misin?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Dil</value></data>

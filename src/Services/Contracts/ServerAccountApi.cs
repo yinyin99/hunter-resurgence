@@ -46,6 +46,10 @@ public static class ServerAccountApi
     public const string AvatarChoices = "/account/avatars";
     /// <summary>POST with <c>X-Requested-With</c> and the form <c>id</c> (an id of <see cref="ServerAvatars.Ids"/>, or <c>imported</c>): chooses the player's avatar, 200 <see cref="ServerAvatars"/>, or 404 for an id that is none of the choices.</summary>
     public const string SetAvatar = "/account/avatar";
+    /// <summary>GET with the cookie: 200 <see cref="ServerHeaders"/>, the profile header pictures the player has unlocked and the one chosen.</summary>
+    public const string HeaderChoices = "/account/headers";
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>file</c> (a <see cref="ServerHeaderPicture.File"/>, or empty for the default one): chooses the profile header picture, 200 <see cref="ServerHeaders"/>, or 404 for a file that is not unlocked.</summary>
+    public const string SetHeader = "/account/header";
     /// <summary>GET with the cookie: <c>/ems</c> and <c>/gms</c> (query <c>offset</c>) 200 a page of <see cref="ServerWalletRow"/>, newest first, 50 at most; <c>/spent</c> 200 <see cref="ServerSpent"/>.</summary>
     public const string Wallet = "/account/wallet";
     /// <summary><c>/account/harvests/&lt;kill&gt;/taxidermize</c>: POST with <c>X-Requested-With</c> and the JSON <c>{"product": "taxidermy"|"skull", "currency": "ems"|"gms"}</c> buys the taxidermy or the skull
@@ -86,10 +90,13 @@ public static class ServerAccountApi
     /// <summary>One request's body at most, under a proxy's 100 MB.</summary>
     public const int PartBytes = 90 << 20;
 
-    /// <summary>The path of a page whose mission texts the server translates (<see cref="Missions"/>, <see cref="DailyMissions"/>, <see cref="EventPanel"/>) with <c>?lang=</c> the reader's language, as the news feed
-    /// gets it (<c>de</c>, <c>pt-BR</c>; the server falls back to English where it has no text); the path as it is without a culture.</summary>
-    public static string InLanguage(string path) =>
-        System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } language ? $"{path}?lang={Uri.EscapeDataString(language)}" : path;
+    /// <summary>The reader's language, as the server takes it (<c>de</c>, <c>pt-BR</c>); empty without a culture.</summary>
+    public static string Language => System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    /// <summary>The path of a page whose texts the server translates (the mission pages <see cref="Missions"/>, <see cref="DailyMissions"/>, <see cref="EventPanel"/>; the item names, variants and descriptions of
+    /// <see cref="Inventory"/>, <see cref="ServerCatalogApi.Store"/> and <see cref="ServerCatalogApi.Item"/>) with <c>?lang=</c> the reader's <see cref="Language"/>, as the news feed gets it (the server falls back to English
+    /// where it has no text); the path as it is without a culture.</summary>
+    public static string InLanguage(string path) => Language is { Length: > 0 } language ? $"{path}?lang={Uri.EscapeDataString(language)}" : path;
 }
 
 /// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds.</summary>
@@ -199,6 +206,12 @@ public sealed record ServerLockedAvatar(long Id, long? Item, string? Name);
 public sealed record ServerGameBan(string Handle, string? Avatar, long Ts);
 
 public sealed record ServerGameBans(ServerGameBan[] Bans);
+
+/// <summary><see cref="ServerAccountApi.HeaderChoices"/>: <c>Current</c> the file name the player chose (null for the default header), <c>Pictures</c> the unlocked ones.</summary>
+public sealed record ServerHeaders(string? Current, ServerHeaderPicture[]? Pictures);
+
+/// <summary>A header picture of <see cref="ServerHeaders"/>: its <c>File</c> name (<c>exploration_3.png</c>) and the <c>Title</c> of its achievement category.</summary>
+public sealed record ServerHeaderPicture(string File, string Title);
 
 /// <summary>The state of <see cref="ServerAccountApi.Rename"/>: the <c>handle</c>, the <c>cooldownDays</c>, <c>nextAt</c> unix seconds (null: now), <c>blocked</c> and <c>formerly</c>.</summary>
 public sealed record ServerNameChange(string Handle, int CooldownDays, long? NextAt, string? Blocked, string? Formerly);

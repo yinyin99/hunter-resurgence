@@ -5,7 +5,7 @@
 
 <PageTitle>@L["Set.Title"]</PageTitle>
 
-@* the avatar, the name and the multiplayer bans are the account settings the community server has (docs/website.md#sign-in); the others could be built later and show disabled *@
+@* the avatar, the name, the profile header picture and the multiplayer bans are the account settings the community server has (docs/website.md#sign-in); the others could be built later and show disabled *@
 <div class="page-min">
     <h2 class="page-title">@(L["Set.Title"].Value.ToUpper(System.Globalization.CultureInfo.CurrentCulture))</h2>
     <div class="cols">
@@ -14,9 +14,9 @@
             <ul>
                 @foreach (var (key, label) in tabs)
                 {
-                    @if (key is "avatar" or "name" or "bans")
+                    @if (key is "avatar" or "name" or "bans" or "profile")
                     {
-                        <li class="@(key == (onBans ? "bans" : onName ? "name" : "avatar") ? "on" : null)"><a href="@(key == "avatar" ? "/settings" : "/settings/" + key)" data-keep-scroll>@L[label]</a></li>
+                        <li class="@(key == current ? "on" : null)"><a href="@(key == "avatar" ? "/settings" : "/settings/" + key)" data-keep-scroll>@L[label]</a></li>
                     }
                     else
                     {
@@ -77,6 +77,33 @@
                 </div>
             </section>
         }
+        else if (onProfile)
+        {
+            <section class="panel">
+                <h4 class="bar">@L["Set.TabProfile"]</h4>
+                <div class="pane">
+                    <p class="info">@L["Set.HeaderInfo"]</p>
+                    <div class="heads">
+                        <button type="button" class="@("pick head default" + (headers.Current is null ? " on" : ""))" aria-pressed="@(headers.Current is null ? "true" : "false")" @onclick='() => PickHeader("")'>@L["Set.HeaderDefault"]</button>
+                    </div>
+                    @if (headers.Pictures.Count == 0)
+                    {
+                        <p class="hint">@L["Set.HeaderEmpty"]</p>
+                    }
+                    @foreach (var group in headers.Pictures.GroupBy(Category))
+                    {
+                        <h5>@group.Key</h5>
+                        <div class="heads">
+                            @foreach (var p in group)
+                            {
+                                var on = p.File == headers.Current;
+                                <button type="button" class="@("pick head" + (on ? " on" : ""))" title="@Named(p)" aria-label="@Named(p)" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickHeader(p.File)"><AssetSlot Name="@p.Slot" Width="282" Height="60" /></button>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
         else
         {
             <section class="panel">
@@ -120,11 +147,13 @@
         ("steam", "Set.TabSteam"), ("profile", "Set.TabProfile"),
     ];
 
-    /// <summary>"bans" shows the multiplayer bans, "name" the rename; anything else, the avatar.</summary>
+    /// <summary>"bans" shows the multiplayer bans, "name" the rename, "profile" the header picture choice; anything else, the avatar.</summary>
     [Parameter] public string? Tab { get; set; }
 
     bool onBans => Tab == "bans";
     bool onName => Tab == "name";
+    bool onProfile => Tab == "profile";
+    string current => onName ? "name" : onBans ? "bans" : onProfile ? "profile" : "avatar";
     NameChange? change;
     RenameOutcome? verdict;
     string typed = "";
@@ -134,6 +163,7 @@
     Account? account;
     IReadOnlyList<AvatarChoice> avatars = [];
     IReadOnlyList<GameBan> bans = [];
+    HeaderChoices headers = new(null, []);
     string handle = "";
 
     protected override async Task OnInitializedAsync() => handle = (await Sessions.CurrentAsync())?.Handle ?? "";
@@ -142,7 +172,26 @@
     {
         if (onName) change = await Service.NameChangeAsync();
         else if (onBans) bans = await Service.GameBansAsync();
+        else if (onProfile) headers = await Service.HeaderPicturesAsync();
         else (account, avatars) = (await Service.AccountAsync(), await Service.AvatarsAsync());
+    }
+
+    /// <summary>The category of a header picture in the player's language: the profile's own tab names for the three achievement categories (the file names tell them), "Seasonal events" for the events' banner, else the server's title.</summary>
+    string Category(HeaderPicture p) => p.File switch
+    {
+        var f when f.StartsWith("species_", StringComparison.Ordinal) => L["Prof.Animals"].Value,
+        var f when f.StartsWith("weapons_", StringComparison.Ordinal) => L["Prof.Weapons"].Value,
+        var f when f.StartsWith("exploration_", StringComparison.Ordinal) => L["Prof.Exploration"].Value,
+        _ => p.Title == "Events" ? L["Settings.SeasonalEvents"].Value : p.Title,
+    };
+
+    /// <summary>What a picture's button is called to a screen reader: its category and its level, "Weapons 5" (a picture with no level, the events' banner, only the category).</summary>
+    string Named(HeaderPicture p) => System.Text.RegularExpressions.Regex.Match(p.File, @"_(\d+)\.[a-z]+$") is { Success: true } n ? $"{Category(p)} {n.Groups[1].Value}" : Category(p);
+
+    async Task PickHeader(string file)
+    {
+        await Service.SetHeaderPictureAsync(file);
+        headers = await Service.HeaderPicturesAsync();
     }
 
     async Task Pick(string id)

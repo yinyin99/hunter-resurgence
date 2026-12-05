@@ -37,8 +37,8 @@ public static class AccountApi
         return false;
     }
 
-    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none.</summary>
-    static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
+    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none. The store's pages (<see cref="CatalogApi"/>) ask the same way.</summary>
+    internal static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
 
     /// <summary>A state-changing request comes from our own page: a same-origin Origin, or the header a cross-site form cannot set.</summary>
     static bool OwnPost(HttpContext ctx)
@@ -337,10 +337,10 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/inventory", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.WebInventory(account))
+                ? Json(200, state.WebInventory(account, Lang(ctx)))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountInventory").WithSummary("The player's own items")
-            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back).")
+            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back). Optional query `lang` (`fr`, `pt-BR`): name and variant in that language, English where it has none (docs/server.md#item-texts).")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/bundles", (HttpContext ctx) => Account(ctx) is { } account
@@ -625,6 +625,27 @@ public static class AccountApi
             })
             .WithName("AccountAvatar").WithSummary("Choose the player's avatar (form `id`: a game avatar's id, or `imported`)")
             .WithDescription("The game sees it at its next start (`avatar_url`, `face`, `avatar`, `avatar_id`, and for a listed avatar `gender`; `imported` changes only the picture and keeps a `face` that is a 3D head of the account's gender). 200 like `GET /account/avatars`; 404 `invalid` for an id that is not in the game's list, a store avatar whose item the player does not own, or `imported` without an imported picture.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapGet("/headers", (HttpContext ctx) => Account(ctx) is { } account
+                ? Json(200, state.HeaderChoices(account))
+                : Refuse(401, "signed_out", "Sign in first."))
+            .WithName("AccountHeaders").WithSummary("The profile header pictures the player has unlocked and the one chosen")
+            .WithDescription("`{current, pictures}`: `current` the file name the player chose (`exploration_3.png`; null while the profile keeps its default header), `pictures` the unlocked ones `[{file, title}]` (`title` the achievement category's, `Animals`, `Weapons`, `Exploration`, `Events`), by category (docs/server.md#header-pictures).")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/header", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync(), keepBlank: true);
+                if (!form.TryGetValue("file", out var file)) return Refuse(400, "invalid", "This needs file=<a picture of GET /account/headers>, or file= for the default one.");
+                return state.SetHeaderPicture(account, file[0])
+                    ? Json(200, state.HeaderChoices(account))
+                    : Refuse(404, "invalid", "This is none of the header pictures you have unlocked.");
+            })
+            .WithName("AccountHeader").WithSummary("Choose the profile header picture (form `file`: an unlocked picture's file name, or empty for the default one)")
+            .WithDescription("The profile page of the website and the launcher, and the game's `/game/user/<id>/profile` (`background`), show it at once. 200 like `GET /account/headers`; 404 `invalid` for a file that is not among the unlocked pictures; 400 without `file`.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/messages/thread", (HttpContext ctx) => Account(ctx) is not { } account

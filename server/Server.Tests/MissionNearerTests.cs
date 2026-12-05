@@ -59,8 +59,12 @@ public class MissionNearerTests : MissionTestBase
         var texts = new MissionTexts(new() { ["de"] = new() { ["m1201.o17"] = "Erlege aus weniger als 3 m (ca. 10 ft) mit 100 % Erntewert.", ["m1201.o16"] = "Aus weniger als 5 m (ca. 16 ft)." } },
                                      new() { ["tr"] = new() { ["m1201.o26"] = "3m'den (yaklaşık 10ft) yakın mesafeden." } });
         var recorded = Encoding.UTF8.GetBytes(Event());
-        string Title(string? lang, int objective) =>
-            Py.Str(JsonNode.Parse(texts.Localize(recorded, lang))!["missions"]![0]!["objectives"]!.AsArray().Single(o => (long)o!["id"]! == objective)!["title"]);
+        string Title(string? lang, int objective)
+        {
+            var catalogue = JsonNode.Parse(recorded)!.AsObject();
+            texts.Apply(catalogue, lang);
+            return Py.Str(catalogue["missions"]![0]!["objectives"]!.AsArray().Single(o => (long)o!["id"]! == objective)!["title"]);
+        }
         Assert.Equal(("Erlege aus weniger als 4 m (ca. 13 ft) mit 100 % Erntewert.", "Aus weniger als 5 m (ca. 16 ft)."), (Title("de", 17), Title("de", 16)));
         Assert.Equal("3m'den (yaklaşık 13ft) yakın mesafeden.".Replace("3m", "4m"), Title("tr", 26));
         Assert.Equal("Harvest any charging Halloween Test Rabbit on any map from less than 4m (approx. 13ft) while standing upright.", Title(null, 26));

@@ -422,7 +422,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         using (var con = state.Store.Open())
             con.Exec("UPDATE accounts SET banned = 1 WHERE handle = 'banned'");
         state.NoteLaunch(9, "start=101&reserve=2"u8.ToArray());
-        state.HeartbeatReply(9, Events(AccountIsolationTests.Harvest(81, 72270)));
+        state.HeartbeatReply(9, Events([.. AccountIsolationTests.Harvest(81, 72270), O("""{"event": 36, "collectable_id": 78, "species_id": 1, "double_antler": 1, "x": 1, "y": 2, "z": 3}""")]));
         state.Disconnect(9, """{"distance_travelled": 466}"""u8.ToArray());
 
         var list = await Get("web.test", "/hunters/THIRD/hunts");
@@ -438,6 +438,10 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var kill = hunt["kills"]!.AsArray().Single()!;
         Eq("""["Test Deer (Typical)", "Test Rifle", "Test Bullet", 96.14, 72.27, true]""", T(kill["species"], kill["weapon"], kill["ammo"], kill["distanceM"], kill["weightKg"], kill["sheet"]));
         Assert.Equal(id, (long)JsonNode.Parse((await Get("web.test", "/hunters/third/hunts/latest")).Body)!["id"]!);
+        var antler = await Get("web.test", $"/hunters/THIRD/antler/{(long)hunt["antlers"]!.AsArray().Single()!["id"]!}");
+        Assert.Equal(200, antler.Status);
+        var shed = JsonNode.Parse(antler.Body)!;
+        Eq($$"""["Test Deer (Typical)", true, {{id}}]""", T(shed["species"], shed["double"], shed["expeditionId"]));
 
         var sheet = await Get("web.test", $"/hunters/THIRD/score/{(long)kill["id"]!}");
         Assert.Equal(200, sheet.Status);
@@ -446,7 +450,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Eq("""[96.14, 72.27, 97, "Test Reserve (-9593, 8198)"]""", T(s["distanceM"], s["weightKg"], s["integrity"], s["shotLocation"]));
 
         foreach (var path in new[] { "/hunters/nobody/hunts", "/hunters/banned/hunts", "/hunters/third/hunts/999", "/hunters/third/hunts/x", "/hunters/banned/hunts/1", "/hunters/nobody/score/1",
-                                     "/hunters/banned/score/1", "/hunters/third/score/999", "/hunters/third/score/x" })
+                                     "/hunters/banned/score/1", "/hunters/third/score/999", "/hunters/third/score/x", "/hunters/nobody/antler/1", "/hunters/banned/antler/1", "/hunters/third/antler/999", "/hunters/third/antler/x" })
             Assert.Equal((404, path), ((await Get("web.test", path)).Status, path));
     }
 
@@ -1079,7 +1083,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal("Hunter_One", (string)JsonNode.Parse(connect.Body)!["account"]!["handle"]!);
         var start = await server.SendAsync("POST", "api.test", LAUNCH_START, Form, Encoding.ASCII.GetBytes($"start=100&reserve=2&oauth_access_token={session}"));
         Assert.Equal("state", start.Source);
-        var beat = await game(HEARTBEAT, Events(AccountIsolationTests.Harvest(81, 72270)));
+        var beat = await game(HEARTBEAT, Events([.. AccountIsolationTests.Harvest(81, 72270), O("""{"event": 36, "collectable_id": 78, "species_id": 1, "double_antler": 1, "x": 1, "y": 2, "z": 3}""")]));
         Assert.Equal("state", beat.Source);
         Eq("""{"err": 0}""", JsonNode.Parse((await game(DISCONNECT, "{}"u8.ToArray())).Body));
 
@@ -1091,13 +1095,15 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(200, (await server.SendAsync("GET", "web.test", "/user/Hunter_One/score/?id=1", [("X-Hun-Session", session)])).Status);
         Assert.Equal(200, (await server.SendAsync("GET", "web.test", "/user/Hunter_One/score/?id=1&oauth_access_token=" + session, [])).Status);
         Assert.Equal(200, (await server.SendAsync("GET", "web.test", "/user/Hunter_One/score/?id=1", [Ck("hr_session", cookie)])).Status);
+        var latest = await server.SendAsync("GET", "web.test", "/hunters/Hunter_One/hunts/latest", [Ck("hr_session", cookie)]);
+        var antlerId = (long)JsonNode.Parse(latest.Body)!["antlers"]!.AsArray().Single()!["id"]!;
         foreach (var path in new[] { "/hunters/Hunter_One", "/hunters/Hunter_One/statistics", "/hunters/Hunter_One/skills", "/hunters/Hunter_One/trophies", "/hunters/Hunter_One/dogs",
                                      "/hunters/Hunter_One/ranks", "/hunters/Hunter_One/achievements", "/hunters/Hunter_One/best", "/hunters/Hunter_One/hunts", "/hunters/Hunter_One/hunts/latest",
-                                     "/hunters/Hunter_One/score/1", "/hunters/nobody" })
+                                     "/hunters/Hunter_One/score/1", $"/hunters/Hunter_One/antler/{antlerId}", "/hunters/nobody" })
         {
             SignedOut(await server.SendAsync("GET", "web.test", path, []));
             SignedOut(await server.SendAsync("GET", "web.test", path, [Ck("hr_session", "0000")]));  // a cookie the server does not know
-            Assert.Equal(path.EndsWith("nobody") ? 404 : 200, (await server.SendAsync("GET", "web.test", path, [Ck("hr_session", cookie)])).Status);
+            Assert.Equal((path.EndsWith("nobody") ? 404 : 200, path), ((await server.SendAsync("GET", "web.test", path, [Ck("hr_session", cookie)])).Status, path));
         }
         var hunter = JsonNode.Parse((await Get("web.test", "/hunters/Hunter_One")).Body)!;
         var me = (await Me(cookie, "signup.test"))!;

@@ -5,7 +5,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The items and the trophy of an event's personal mission (#1356): given with the gm$ and em$, once, grouped in every list, the subscription left out under `unlimited_ammo`, and the catch-up for completions before.</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class EventMissionRewardsTests : StateTestBase
 {
     // the 21 reward lines of 1201 with the repeats where they sit in the catalogue (the first appearance of each text orders the panel); 9001 the subscription, 9002 First Aid Kit, 9003 Camping Supplies, 9004 Scent Eliminator Mini,

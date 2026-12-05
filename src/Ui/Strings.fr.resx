@@ -1600,7 +1600,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Vos données servent à faire fonctionner le service demandé : connexion, votre compte et la restauration de votre sauvegarde. L’opérateur a aussi un intérêt légitime à maintenir le service en marche et sûr (journaux, vérification des envois). Rien n’est vendu ni utilisé pour la publicité.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Combien de temps elles sont conservées</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Votre compte et ses données restent jusqu’à ce que vous utilisiez Supprimer mes données.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Les journaux du serveur et du proxy peuvent contenir des adresses IP et des pseudos. Ils sont conservés 30 jours au plus.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Les journaux du serveur et du proxy peuvent contenir des adresses IP, des pseudos et le user agent du navigateur. Ils sont conservés 30 jours au plus.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Quand un compte est supprimé, son id Steam et l’heure de la suppression sont gardés 24 heures puis effacés au prochain nettoyage quotidien. Un bannissement par l’opérateur est conservé sous forme d’enregistrement : id Steam, heure, motif et, une fois levé, heure de la levée ; l’enregistrement reste après la levée, pour qu’une réclamation ultérieure montre que l’id Steam a déjà été banni, et il reste quand le compte est supprimé.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Supprimer mes données efface votre identifiant Discord et vos jetons. Seule reste l'empreinte à clé de votre identifiant Discord, sans compte, nom ni date, pour que la récompense de liaison ne soit jamais versée deux fois. Il faut la clé secrète du serveur pour la rapprocher d'un identifiant Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Votre navigateur est ouvert. Connectez-vous-y avec Steam.</value></data>
@@ -1681,6 +1681,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertissement</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Bloque le démarrage</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Le port {0} est utilisé par {1} ; fermez-le, puis réessayez.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Le launcher n’a pas pu utiliser le port 80 ou 443 ; fermez le programme qui l’occupe, puis relancez le jeu.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ancienne configuration trouvée</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ces anciens programmes sont en cours d'exécution. Supprimer les ferme d'abord :</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Anciens dossiers décompressés (Supprimer efface chacun avec tout son contenu) :</value></data>
@@ -1859,6 +1860,9 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Join.Banned" xml:space="preserve"><value>Vous ne pouvez pas rejoindre cette partie : l'hôte vous a banni de ses parties.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Les joueurs que vous bannissez avec le bouton Bannir de la page des joueurs du jeu ne peuvent pas rejoindre vos parties multijoueur tant que vous ne levez pas le bannissement.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Vous n'avez banni aucun joueur.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Choisissez l’image en haut de votre profil. Vous en débloquez d’autres en obtenant des succès.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Vous n’avez pas encore débloqué d’image d’en-tête.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Lever le bannissement</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Voulez-vous vraiment lever le bannissement de {0} de vos parties ?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Langue</value></data>
