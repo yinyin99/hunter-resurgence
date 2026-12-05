@@ -85,8 +85,11 @@ public static class Fmt
     /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC); no zone named, for the times of a table or a sheet.</summary>
     public static string Zoned(DateTime utc, TimeZoneInfo? zone) => Local(utc, zone).ToString("yyyy-MM-dd HH:mm", English);
 
-    /// <summary>2026-08-19 15:26:35: a UTC time on the clock of <paramref name="zone"/> (null: UTC).</summary>
-    public static string Stamp(DateTime utc, TimeZoneInfo? zone) => Local(utc, zone).ToString("yyyy-MM-dd HH:mm:ss", English);
+    /// <summary>2026-08-19 15:26:35 UTC+2: a UTC time on the clock of <paramref name="zone"/> (null: UTC), with its zone.</summary>
+    public static string Stamp(DateTime utc, TimeZoneInfo? zone) => Local(utc, zone).ToString("yyyy-MM-dd HH:mm:ss", English) + " " + ZoneName(utc, zone);
+
+    /// <summary>The name is a zone this machine knows.</summary>
+    public static bool Known(string? name) => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out _);
 
     /// <summary>The days an item is owned for: "< 1" up to a day, else rounded.</summary>
     public static string DaysLeft(double d) => d is > 0 and < 1 ? "< 1" : Math.Round(d).ToString();

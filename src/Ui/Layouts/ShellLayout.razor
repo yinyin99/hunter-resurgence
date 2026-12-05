@@ -13,6 +13,7 @@
 @inject IAccountService Account
 
 @* the website's page picture (slot page-bg), as the original's body:not(.client): top centre, once, black below; the launcher shows it too *@
+<CascadingValue Name="Zone" Value="zone">
 <div class="shell @(Mode.Launcher ? "launcher" : "web")" style="@(pageBg is null ? null : $"background:url('{pageBg}') no-repeat center 0 #000")">
     <WipBanner />
     <BackupButton />
@@ -32,13 +33,14 @@
         @if (!eula) { <MenuBar Hidden="quick && Mode.Launcher" SignedIn="session is not null" /> }
         <div class="body">
             @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
-            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)"><CascadingValue Name="Zone" Value="zone">@Body</CascadingValue></CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
+            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
         </div>
         @if (!eula) { <Footer /> }
     </div>
     <ModalHost />
     @if (Mode.Launcher) { <PatchPanel /> }
 </div>
+</CascadingValue>
 
 @code {
     IJSObjectReference? module;
@@ -98,7 +100,7 @@
         {
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
             // the visitor's zone, when the host did not know it (a first visit has no tz cookie yet) or the browser has moved
-            if (await module.InvokeAsync<string?>("timeZone") is { Length: > 0 } local) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }
+            if (await module.InvokeAsync<string?>("timeZone") is var local && Fmt.Known(local)) { browserZone = local; zone = Fmt.Zone(session?.TimeZone, local); StateHasChanged(); }  // a name this host cannot resolve leaves the host's own zone
             await module.InvokeVoidAsync("watchScroll", self = DotNetObjectReference.Create(this), 200);
             if (Mode.Launcher) await module.InvokeVoidAsync("watchKeys", self);
             else await module.InvokeVoidAsync("watchLaunch");

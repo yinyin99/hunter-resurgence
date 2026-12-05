@@ -26,7 +26,7 @@ else
             <tr>
                 <td class="icon">@if (a.Icon is { } icon) { <AssetSlot Name="@("ach-icon-" + icon)" Width="90" Height="90" /> }</td>
                 <td><b>@a.Title</b><br />@a.Description</td>
-                <td class="date">@a.Date.ToString("yyyy-MM-dd")</td>
+                <td class="date">@Fmt.Local(Hunt.End ?? Hunt.Start, Zone).ToString("yyyy-MM-dd")</td>
                 <td class="val">@(a.Value > 0 ? a.Value : "")</td>
             </tr>
         }

@@ -39,6 +39,7 @@ public class FmtTests
         Assert.Equal("Oct 21st 07:00 UTC", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), null));
         Assert.Equal("Oct 21st 2026, 12:30 UTC+5:30", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Asia/Kolkata", null)));
         Assert.Equal("Oct 20th 2026, 21:00 UTC-10", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Pacific/Honolulu", null)));  // the date moves with the zone
+        Assert.Equal("2026-10-02 15:42:09 UTC+2", Fmt.Stamp(new DateTime(2026, 10, 2, 13, 42, 9), paris));
         Assert.Equal("2026-10-02 15:42 UTC+2", Fmt.Named(new DateTime(2026, 10, 2, 13, 42, 0), paris));
     }
 

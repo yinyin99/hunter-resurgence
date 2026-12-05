@@ -29,6 +29,19 @@ public sealed class ShellLayoutTests : UiContext
         Assert.Contains("UTC", Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)Probe)).Markup);
     }
 
+    // a browser name this machine cannot resolve (the launcher on Windows has no IANA ids in some modes) keeps the zone the host knew
+    [Fact]
+    public void ABrowserZoneTheHostCannotResolveKeepsTheHostsZone()
+    {
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.Mode = JSRuntimeMode.Loose;
+        shell.Setup<string?>("timeZone").SetResult("Not/AZone");
+        Services.GetRequiredService<HostMode>().Zone = "Asia/Tokyo";
+        var cut = Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)(b => { b.OpenComponent<ZoneProbe>(0); b.CloseComponent(); })));
+        cut.WaitForAssertion(() => shell.VerifyInvoke("timeZone"));
+        Assert.Contains("Asia/Tokyo", cut.Markup);
+    }
+
     [Fact]
     public async Task DisposingAfterAReloadDoesNotThrowWhenTheModuleIsGone()
     {
