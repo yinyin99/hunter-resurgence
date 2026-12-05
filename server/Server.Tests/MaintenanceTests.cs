@@ -147,11 +147,15 @@ public class MaintenanceTests : IAsyncLifetime
         now = At - 3600;
         Assert.Equal("{}", (await Get()).Body.ToJsonString());
         Admin("--at", "11:05", "--minutes", "20", "--note", "New release");
+        Assert.Equal("{}", (await Get()).Body.ToJsonString());  // read once in 30 s: the new row shows after that
+        now += State.OnlineCacheSeconds;
         var (body, cache) = await Get();
         Assert.Equal(($"{{\"at\":{At},\"minutes\":20,\"note\":\"New release\"}}", "public, max-age=30"), (body.ToJsonString(), cache));
         Admin("--at", "11:05");  // no length and no note: they are null
+        Assert.Equal(20, (int)(await Get()).Body["minutes"]!);  // still the cached row
+        now += State.OnlineCacheSeconds;
         Assert.Equal($"{{\"at\":{At},\"minutes\":null,\"note\":null}}", (await Get()).Body.ToJsonString());
-        now = At;
+        now = At;  // the cached row's time has come: gone at once
         Assert.Equal("{}", (await Get()).Body.ToJsonString());
     }
 }
