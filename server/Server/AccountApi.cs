@@ -331,15 +331,25 @@ public static class AccountApi
 
         group.MapPost("/shots", Task<Reply> (HttpContext ctx) => Upload(ctx, async account =>
             {
+                // the limits come before the body is read: a refused request costs no memory
                 if (Oversized(ctx, State.ShotMaxBytes)) return Refuse(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB.");
-                using var body = new MemoryStream();
-                await ctx.Request.Body.CopyToAsync(body);
-                return Outcome(state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
+                if (!state.ShotRoom(account)) return Refuse(429, "limit", $"At most {State.ShotsPerDay} files a day. Send the rest tomorrow.");
+                if (!state.EnterShot(account)) return Refuse(429, "busy", "Send one file at a time.");
+                try
+                {
+                    using var body = new MemoryStream();
+                    await ctx.Request.Body.CopyToAsync(body);
+                    return Outcome(state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
+                }
+                finally
+                {
+                    state.LeaveShot(account);
+                }
             }))
             .WithName("AccountShots").WithSummary("Send one trophy shot the game saved on the player's PC (raw JPEG body, query `name`: the file's name)")
             .WithDescription($"The body is the picture, at most {State.ShotMaxBytes >> 20} MB, one file a request; `name` is its file name, `<date> <time> - <reserve> - <animal> (<score>).jpg`. The picture is stored as the trophy shot of the player's own kill "
                              + "it shows (the species, the reserve and a time that fits the kill's, a kill with no picture yet). Answers `{status, message}`: `attached`, `has_picture` (the kill has one: nothing stored), "
-                             + $"`review` (it fits no kill of the player: kept for the operator, never shown), `already`, `invalid` (not a name or a picture of the game's), `full` ({State.ShotReviewMax} files wait for the operator), `limit` ({State.ShotsPerDay} files a day) or `too_large`.")
+                             + $"`review` (it fits no kill of the player: kept for the operator, never shown), `already`, `invalid` (not a name or a picture of the game's), `busy` (more than 2 files at once), `full` ({State.ShotReviewMax} files wait for the operator), `limit` ({State.ShotsPerDay} files a day) or `too_large`.")
             .QueryParams(("name", "The file's name"))
             .Produces(200, contentType: "application/json");
 

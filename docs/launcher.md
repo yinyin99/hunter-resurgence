@@ -373,7 +373,7 @@ Right after the Discord invitation is closed (or at once without `link_discord`)
 
 ## Trophy shots on this PC
 
-The restore page's box "Add your trophy shots" ([website.md](website.md#restore-and-your-data)) has a second button in the launcher, "Find them on this PC" (`ILocalShots`, `PicturesShots`, registered at start). It looks in every folder of the Windows Pictures folder that has a `Screenshots` folder (the game's folder needs no name here) for pictures named like the game's trophy shots, `YYYY-MM-DD HHMM - <reserve> - <animal> (<score>).jpg`, leaving out the `_croppedthumbnail` copies, an empty file, one over the server's 6 MB and one without its `_croppedthumbnail` copy beside it (the game writes both), and sends them as the page's picker would. Read-only: a file is opened only to be sent.
+The restore page's box "Add your trophy shots" ([website.md](website.md#restore-and-your-data)) has a second button in the launcher, "Find them on this PC" (`ILocalShots`, `PicturesShots`, registered at start). It looks in every folder of the Windows Pictures folder that has a `Screenshots` folder (the game's folder needs no name here) for pictures named like the game's trophy shots, `YYYY-MM-DD HHMM - <reserve> - <animal> (<score>).jpg`, leaving out the `_croppedthumbnail` copies, an empty file, one over the server's 6 MB and one without its `_croppedthumbnail` copy beside it (the game writes both), and sends them as the page's picker would. Read-only: a file is opened only to be sent. A junction, a symbolic link or another reparse point, as a game folder, its `Screenshots` folder or a file, is not followed.
 
 ## Report a problem
 

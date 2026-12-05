@@ -375,4 +375,97 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal("invalid", (string?)(await Post("holiday.jpg", Jpeg(fill: 5))).Body["status"]);
         Assert.Single(Stored(A));
     }
+
+    [Fact]
+    public void TestAPhotoIdTheNewestDeletedPhotoLeavesIsReusedAndAShotsRecordStillNamesItsOwnPicture()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Kill(A, 2, 0, Dog);
+        var first = Jpeg(fill: 1);
+        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));
+        var rowOfFirst = state.ListShots(A).Single().Id;
+        var photo = (long)Assert.Single(Gallery(A))!["id"]!;
+        Assert.True(state.DeletePhoto(A, photo));  // the newest photo: its id is the next one's
+        Assert.Equal((200, "attached"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
+        Assert.Equal(photo, (long)Assert.Single(Gallery(A))!["id"]!);  // the other kill's picture took the id
+
+        Assert.True(state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that has its id now
+        Assert.Single(Gallery(A));
+        Assert.Single(Stored(A));
+        Assert.Equal((200, "has_picture"), Send(A, Name(Dog.AddMinutes(1), "Test Dog", zoneMinutes: -300), Jpeg(fill: 3)));  // the dog kill has its picture
+    }
+
+    [Fact]
+    public void TestAResentShotWhoseIdWasReusedIsNotAlreadyAndTakesItsKillAgain()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Kill(A, 2, 0, Dog);
+        var first = Jpeg(fill: 1);
+        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));
+        Assert.True(state.DeletePhoto(A, (long)Assert.Single(Gallery(A))!["id"]!));
+        Assert.Equal((200, "attached"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));  // takes the id the first one had
+        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));  // not "already": the id now holds another picture
+        Assert.Equal(2, Gallery(A).Count);
+        Assert.Equal(2, Stored(A).Length);
+    }
+
+    [Fact]
+    public void TestAShotKeptForReviewTakesItsKillOnceTheKillIsThere()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: 2)));  // fits nothing yet and nothing later
+        Assert.Equal(2, state.ListShots(null).Count);
+        state.RematchShots(A);
+        Assert.Equal(2, state.ListShots(null).Count);  // nothing changed: nothing is attached
+        Kill(A, 1, 17, Rabbit);
+        state.RematchShots(A);
+        var row = Assert.Single(Gallery(A))!;
+        Assert.Equal("Test Rabbit", (string?)row["animal"]);
+        var kept = Assert.Single(state.ListShots(null));  // the dog's file stays
+        Assert.Equal(Name(Dog, "Test Dog"), kept.Name);
+        Assert.Single(Directory.GetFiles(Path.Combine(tmp, "shots")));  // the matched one's kept file is gone
+        Assert.Equal((200, "already"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+    }
+
+    [Fact]
+    public void TestARestoreBringsTheKillsAndTheShotsKeptBeforeItFindThem()
+    {
+        state.CreateAccount(1001, "restored");
+        var killAt = DateTimeOffset.FromUnixTimeSeconds(1700000600).UtcDateTime;  // kill 778 of TestZip.Pictures: no picture in its zip
+        Assert.Equal((200, "review"), Send(1001, Name(killAt, "Test Deer"), Jpeg(fill: 4)));
+        Restorer.Import(state, TestZip.Own().Pictures().Write(tmp, "backup.zip"), null, tmp);
+        Assert.Empty(state.ListShots(null));
+        Assert.Contains(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");  // the shot is kill 778's picture (score 80; the gallery's other rows are 777's)
+        Assert.Contains(Directory.GetFiles(Path.Combine(tmp, "photos", "1001")), f => Path.GetFileName(f).Contains("-2-"));
+    }
+
+    [Fact]
+    public void TestDeletingWhenNoShotsFolderWasEverMadeDoesNotThrowAndAnAccountGoneAnswersInvalid()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
+        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")));
+        Assert.True(state.RemoveShot(state.ListShots(A).Single().Id));
+        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")));
+        Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 6)));
+        Directory.Delete(Path.Combine(tmp, "shots"), true);  // the folder is gone (a restore of the volume, a clean-up)
+        Assert.True(state.RemoveShot(state.ListShots(B).Single().Id));
+        new Uploads(state, tmp).Delete(B);  // and an account delete finds nothing to delete either
+    }
+
+    [Fact]
+    public async Task TestTheRouteAsksTheDaysLimitBeforeItReadsTheBodyAndTakesTwoFilesAtOnce()
+    {
+        for (var i = 0; i < State.ShotsPerDay; i++) Assert.Equal(400, state.AddLocalShot(A, "x.jpg", []).Status);
+        var (limited, body) = await Post("anything.jpg", Jpeg());
+        Assert.Equal((429, "limit"), (limited.Status, (string?)body["status"]));
+        Assert.True(state.EnterShot(B));
+        Assert.True(state.EnterShot(B));
+        Assert.False(state.EnterShot(B));  // a third at once
+        state.LeaveShot(B);
+        Assert.True(state.EnterShot(B));
+        state.LeaveShot(B);
+        state.LeaveShot(B);
+        Assert.True(state.EnterShot(B));
+    }
 }

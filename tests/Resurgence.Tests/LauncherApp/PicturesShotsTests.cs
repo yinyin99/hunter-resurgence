@@ -46,4 +46,40 @@ public class PicturesShotsTests
         Assert.Empty(new PicturesShots(temp.Path).Find());
         Assert.Empty(new PicturesShots(Path.Combine(temp.Path, "missing")).Find());
     }
+
+    /// <summary>A directory junction (no privilege needed); false where the PC refuses to make one.</summary>
+    static bool Junction(string link, string target)
+    {
+        using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true });
+        p!.WaitForExit();
+        return Directory.Exists(link);
+    }
+
+    [Fact]
+    public void AJunctionInThePicturesFolderIsNotFollowedWhetherItIsTheGamesFolderOrItsScreenshotsFolder()
+    {
+        using var temp = new TempDir("resurgence-shots-");
+        var elsewhere = Path.Combine(temp.Path, "Elsewhere", "Screenshots");
+        Write(Path.Combine(elsewhere, Rabbit), "private");
+        Write(Path.Combine(elsewhere, Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), "thumb");
+        var pictures = Path.Combine(temp.Path, "Pictures");
+        Directory.CreateDirectory(Path.Combine(pictures, "Real"));
+        Directory.CreateDirectory(pictures);
+        if (!Junction(Path.Combine(pictures, "Linked"), Path.GetDirectoryName(elsewhere)!)) return;
+        if (!Junction(Path.Combine(pictures, "Real", "Screenshots"), elsewhere)) return;
+        Assert.Empty(new PicturesShots(pictures).Find());
+    }
+
+    [Fact]
+    public void AFileThatIsALinkIsNotOffered()
+    {
+        using var temp = new TempDir("resurgence-shots-");
+        var shots = Path.Combine(temp.Path, "G", "Screenshots");
+        var target = Path.Combine(temp.Path, "outside.jpg");
+        Write(target, "private");
+        Write(Path.Combine(shots, Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), "thumb");
+        try { File.CreateSymbolicLink(Path.Combine(shots, Rabbit), target); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }  // a PC that allows no symbolic link for this user has none to refuse
+        Assert.Empty(new PicturesShots(temp.Path).Find());
+    }
 }

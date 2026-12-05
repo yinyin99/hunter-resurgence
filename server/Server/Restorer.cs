@@ -106,6 +106,7 @@ public static class Restorer
             throw;
         }
         state.Unpack(id, kept, PicturesZip(kept), pictures);
+        state.RematchShots(id);  // the trophy shots kept for the operator may fit the kills the zip brought
         return (pictures.Report, avatar);
     }
 
@@ -239,6 +240,7 @@ public static class Restorer
             Directory.Delete(reports);
         }
         state.Unpack(finalId, zipPath is null ? null : kept, zipPath is null ? linksZip : PicturesZip(kept), pictures!);  // last: the files follow the committed rows, and a failure here (the disk) leaves the account restored, its hunterscore updated and its zips under its id; a restore again replaces them
+        state.RematchShots(finalId);  // the trophy shots kept for the operator may fit the kills the restore brought
         return new(finalId, !exists, sha, report);
     }
 

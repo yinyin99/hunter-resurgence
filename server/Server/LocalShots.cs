@@ -74,8 +74,8 @@ public sealed partial class State
 {
     /// <summary>The largest file taken: the game's pictures are a few hundred KB, a 4K one under 2 MB.</summary>
     public const int ShotMaxBytes = 6 << 20;
-    /// <summary>The files one account may send in a day, whatever became of them (in memory: <see cref="ShotAllowed"/>), and the files it may have waiting for the operator at once.</summary>
-    public const int ShotsPerDay = 300, ShotReviewMax = 30;
+    /// <summary>The files one account may send in a day, whatever became of them (in memory: <see cref="ShotAllowed"/>), the files it may have waiting for the operator, and the files it may be sending at the same moment.</summary>
+    public const int ShotsPerDay = 300, ShotReviewMax = 30, ShotsAtOnce = 2;
     // the time of a file's name (the PC's clock) against the kill's (UTC): the file is named when the player accepts the picture, a few minutes at most after the kill, and the kill's own time can be
     // a little later than the picture's; the zone is any a PC can have (whole hours, and the half and three-quarter hours of a few countries), which is all the time tells apart
     const int ShotBefore = 180, ShotAfter = 600;
@@ -177,6 +177,52 @@ public sealed partial class State
                || (k.Photo is not null && Importer.MediaPath("kills", k.Photo) is { } path && File.Exists(Path.Combine(AccountPhotos(account), Importer.CleanName(path))));
     }
 
+    /// <summary>The photo a record `attached` names, when it is still that picture: the row exists and its file is the very bytes the record holds (the SHA-256). A photo id is reused once the newest photo is deleted, so the id alone
+    /// proves nothing; the bytes do. Null for a photo that is gone, replaced by a restore, or another picture under the same id.</summary>
+    long? ShotPhoto(Db con, long account, object? photo, string sha)
+    {
+        if (photo is not long id || con.Scalar("SELECT file FROM photos WHERE account_id = $a AND id = ?", id) is not string file) return null;
+        var path = Path.Combine(AccountPhotos(account), file);
+        return File.Exists(path) && Restorer.Sha256(path) == sha ? id : null;
+    }
+
+    /// <summary>The kill a file named `shot` is the picture of: the nearest of the account's kills (same animal, same reserve, a fitting time) that has no picture; Kill is null with the reason in Why: it fits none, it fits two equally, or the kill it fits has a picture
+    /// (`HasPicture`).</summary>
+    (ShotKill? Kill, bool HasPicture, string Why) FitShot(Db con, long account, ShotName shot)
+    {
+        var wanted = ShotSpecies(shot.Species);
+        var fits = ShotKills(con, account).Select(k => (Kill: k, Delay: ShotDelay(shot.Local, k.Ts)))
+            .Where(c => c.Delay is not null && c.Kill.Reserve == ShotKey(shot.Reserve) && c.Kill.Species.Intersect(wanted).Any()).ToList();
+        var free = fits.Where(c => !HasShotPicture(con, account, c.Kill)).OrderBy(c => Math.Abs(c.Delay!.Value)).ToList();
+        if (fits.Count > 0 && free.Count == 0) return (null, true, "");
+        if (free.Count > 0 && (free.Count == 1 || Math.Abs(free[0].Delay!.Value) != Math.Abs(free[1].Delay!.Value))) return (free[0].Kill, false, "");
+        return (null, false, free.Count > 0 ? "It fits two of your kills equally." : "It fits none of your kills.");
+    }
+
+    /// <summary>The room for one more file today, without counting it: the route asks before it reads the body.</summary>
+    public bool ShotRoom(long account) => Room(account, Cap.Shot, ShotsPerDay, 86400);
+
+    readonly Dictionary<long, int> shotsInFlight = [];
+
+    /// <summary>One more file of the account is being received: false at <see cref="ShotsAtOnce"/>. <see cref="LeaveShot"/> ends it.</summary>
+    public bool EnterShot(long account)
+    {
+        lock (shotsInFlight)
+        {
+            var n = shotsInFlight.GetValueOrDefault(account);
+            if (n >= ShotsAtOnce) return false;
+            shotsInFlight[account] = n + 1;
+            return true;
+        }
+    }
+
+    public void LeaveShot(long account)
+    {
+        lock (shotsInFlight)
+            if (shotsInFlight.GetValueOrDefault(account) is var n and > 1) shotsInFlight[account] = n - 1;
+            else shotsInFlight.Remove(account);
+    }
+
     /// <summary>One file of the player's folder: its name and its bytes. The answer is the outcome of that file, kind `attached` (it is the picture of one of the player's kills now), `has_picture` (the kill it names has one: nothing is stored),
     /// `review` (it names no kill of the account, or two the same: kept for the operator, never shown), `already` (the same picture was sent before), `invalid` (not a name or a picture the game makes), `too_large`,
     /// `full` (too many files wait for the operator) or `limit` (too many files today).</summary>
@@ -186,47 +232,77 @@ public sealed partial class State
         if (data.Length > ShotMaxBytes) return new(413, "too_large", $"A trophy shot is at most {ShotMaxBytes >> 20} MB.");
         if (ParseShotName(name) is not { } shot) return new(400, "invalid", "The file name is not a trophy shot's: `date time - reserve - animal (score).jpg`.");
         if (ShotJpeg.Refuse(data) is { } why) return new(400, "invalid", why);
-        var clean = data;  // every byte of it is the game's encoder's: it is stored as it is
-        var sha = Convert.ToHexStringLower(SHA256.HashData(clean));
+        var sha = Convert.ToHexStringLower(SHA256.HashData(data));  // every byte of it is the game's encoder's: it is stored as it is
         lock (ShotLock(account))
         {
             using var con = Con(account);
-            // the same picture twice is one; a picture whose photo is gone (deleted, or replaced by a restore) is sent again like a new one, but not one the operator removed
-            if (con.Scalar("SELECT state FROM local_shots s WHERE account_id = ?1 AND sha256 = ?2 AND (state <> 'attached' OR EXISTS (SELECT 1 FROM photos p WHERE p.account_id = $a AND p.id = s.photo_id)) LIMIT 1", account, sha) is string known)
-                return known == "removed" ? new(400, "invalid", "The operator removed this picture.") : new(200, "already", "This picture was sent already.");
-            con.Exec("DELETE FROM local_shots WHERE account_id = ?1 AND sha256 = ?2 AND state = 'attached'", account, sha);
-            var wanted = ShotSpecies(shot.Species);
-            var fits = ShotKills(con, account).Select(k => (Kill: k, Delay: ShotDelay(shot.Local, k.Ts)))
-                .Where(c => c.Delay is not null && c.Kill.Reserve == ShotKey(shot.Reserve) && c.Kill.Species.Intersect(wanted).Any()).ToList();
-            var free = fits.Where(c => !HasShotPicture(con, account, c.Kill)).OrderBy(c => Math.Abs(c.Delay!.Value)).ToList();
-            if (fits.Count > 0 && free.Count == 0)
-                return new(200, "has_picture", "The kill this picture shows has a picture already.");
-            if (free.Count > 0 && (free.Count == 1 || Math.Abs(free[0].Delay!.Value) != Math.Abs(free[1].Delay!.Value)))
-                return Attach(con, account, free[0].Kill, clean, sha, name, null) ? new(200, "attached", $"It is the picture of your {free[0].Kill.Name} kill.")
-                                                                              : new(200, "has_picture", "The kill this picture shows has a picture already.");
-            return Keep(con, account, clean, sha, name, free.Count > 0 ? "It fits two of your kills equally." : "It fits none of your kills.");
+            try
+            {
+                // the same picture twice is one; a picture whose photo is gone (deleted, or replaced by a restore) is sent again like a new one, but not one the operator removed
+                var known = con.Rows("SELECT state, photo_id FROM local_shots WHERE account_id = ? AND sha256 = ?", account, sha).FirstOrDefault(r => (string)r[0] != "attached" || ShotPhoto(con, account, r[1], sha) is not null);
+                if (known is not null)
+                    return (string)known[0] == "removed" ? new(400, "invalid", "The operator removed this picture.") : new(200, "already", "This picture was sent already.");
+                con.Exec("DELETE FROM local_shots WHERE account_id = ? AND sha256 = ? AND state = 'attached'", account, sha);
+                var (kill, hasPicture, reason) = FitShot(con, account, shot);
+                if (hasPicture) return new(200, "has_picture", "The kill this picture shows has a picture already.");
+                if (kill is null) return Keep(con, account, data, sha, name, reason);
+                return Attach(con, account, kill, data, sha, name, null) ? new(200, "attached", $"It is the picture of your {kill.Name} kill.")
+                                                                         : new(200, "has_picture", "The kill this picture shows has a picture already.");
+            }
+            catch (Microsoft.Data.Sqlite.SqliteException e) when (e.SqliteErrorCode == 19)  // a constraint: the account was deleted while its file was being stored
+            {
+                return new(404, "invalid", "The account is gone.");
+            }
         }
     }
 
-    /// <summary>Make `clean` the trophy shot of the kill, in one transaction that sees the kill has none yet; the row `at` (a kept file) becomes the record of it, else a new row is written. False: the kill has one.</summary>
+    /// <summary>After a restore or a claim (the account has kills now it had not): each file kept for the operator is matched again, and the one that fits a kill with no picture becomes its picture. A file that fits none stays kept.</summary>
+    public void RematchShots(long account)
+    {
+        lock (ShotLock(account))
+        {
+            lock (shotKills) shotKills.Remove(account);
+            using var con = Con(account);
+            foreach (var r in con.Rows("SELECT id, sha256, name FROM local_shots WHERE account_id = ? AND state = 'review' ORDER BY id", account))
+            {
+                var (id, sha, name) = ((long)r[0], (string)r[1], (string)r[2]);
+                var path = Path.Combine(ShotsDir, sha + ".jpg");
+                if (!File.Exists(path) || ParseShotName(name) is not { } shot || FitShot(con, account, shot).Kill is not { } kill) continue;
+                if (Attach(con, account, kill, File.ReadAllBytes(path), sha, name, id)) DropShotFile(sha);
+            }
+        }
+    }
+
+    /// <summary>Make `clean` the trophy shot of the kill, in one transaction that sees the kill has none yet; the row `at` (a kept file) becomes the record of it, else a new row is written. False: the kill has one.
+    /// A file written for a transaction that does not commit is deleted again.</summary>
     bool Attach(Db con, long account, ShotKill kill, byte[] clean, string sha, string name, long? at)
     {
         con.Begin();
-        if (HasShotPicture(con, account, kill))
+        string? written = null;
+        try
         {
-            con.Rollback();
-            return false;
+            if (HasShotPicture(con, account, kill))
+            {
+                con.Rollback();
+                return false;
+            }
+            var saved = kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
+            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill.Played ? (long?)kill.Id : null, saved);
+            var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
+            con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
+            Directory.CreateDirectory(AccountPhotos(account));
+            written = Path.Combine(AccountPhotos(account), file);
+            File.WriteAllBytes(written, clean);
+            if (at is { } row) con.Exec("UPDATE local_shots SET state = 'attached', photo_id = ? WHERE id = ?", photo, row);
+            else con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, photo_id, size) VALUES (?, ?, ?, ?, 'attached', ?, ?)", account, (long)Clock(), sha, name, photo, clean.Length);
+            con.Commit();
+            return true;
         }
-        var saved = kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
-        var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill.Played ? (long?)kill.Id : null, saved);
-        var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
-        con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
-        Directory.CreateDirectory(AccountPhotos(account));
-        File.WriteAllBytes(Path.Combine(AccountPhotos(account), file), clean);
-        if (at is { } row) con.Exec("UPDATE local_shots SET state = 'attached', photo_id = ? WHERE id = ?", photo, row);
-        else con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, photo_id, size) VALUES (?, ?, ?, ?, 'attached', ?, ?)", account, (long)Clock(), sha, name, photo, clean.Length);
-        con.Commit();
-        return true;
+        catch
+        {
+            if (written is not null) File.Delete(written);
+            throw;  // the connection's dispose rolls the transaction back
+        }
     }
 
     /// <summary>Keep a file that names no kill for the operator: `shots/&lt;sha&gt;.jpg` and a `review` row. The same picture of two accounts is one file.</summary>
@@ -277,7 +353,11 @@ public sealed partial class State
         using var row = Store.Open();
         if (row.Rows("SELECT account_id, sha256, state, photo_id FROM local_shots WHERE id = ? AND state <> 'removed'", id).FirstOrDefault() is not { } r) return false;
         var (account, sha, state) = ((long)r[0], (string)r[1], (string)r[2]);
-        if (state == "attached" && r[3] is long photo) DeletePhoto(account, photo);
+        if (state == "attached")
+        {
+            using var mine = Con(account);
+            if (ShotPhoto(mine, account, r[3], sha) is { } photo) DeletePhoto(account, photo);  // the picture the record holds, never another one that took the id after it
+        }
         row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ?", id);
         DropShotFile(sha);
         return true;
@@ -288,7 +368,14 @@ public sealed partial class State
     {
         using var con = Store.Open();
         if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review'", sha) is null)
-            File.Delete(Path.Combine(ShotsDir, sha + ".jpg"));
+            DeleteKept(sha);
+    }
+
+    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete.</summary>
+    void DeleteKept(string sha)
+    {
+        var path = Path.Combine(ShotsDir, sha + ".jpg");
+        if (File.Exists(path)) File.Delete(path);
     }
 
     /// <summary>A kept file of the operator's for `review shots <id> <file>`: its path; null for none.</summary>
@@ -305,6 +392,6 @@ public sealed partial class State
         var mine = con.Rows("SELECT sha256 FROM local_shots WHERE account_id = ? AND state = 'review'", account).Select(r => (string)r[0]).ToList();
         foreach (var sha in mine)
             if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND account_id <> ?", sha, account) is null)
-                File.Delete(Path.Combine(ShotsDir, sha + ".jpg"));
+                DeleteKept(sha);
     }
 }
