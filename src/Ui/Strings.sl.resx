@@ -2136,36 +2136,63 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Točke razpona</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Predmeti misij</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Dovoljeno strelivo</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>Predmeti, ki jih zahtevajo redne misije, z njihovimi cenami v tej trgovini. Misija, ki zahteva samo razred orožja (na primer katero koli sačmarico), ni navedena.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>S predmeti, ki jih imate, lahko opravite {0} od {1} misij.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Najboljši naslednji nakup</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Noben posamezen nakup ne odklene nove misije.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Odklene</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>Po predmetu</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>Po misiji</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Samo misije, ki jih zmorem</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Orožje</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Strelivo</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Optika</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Misije</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Naloge</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Plača</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Cena</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Predmet</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Uporabe</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Cena</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Zaslužek</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Izberi nujne</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Ponastavi predmete</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Skupna cena:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Odklene:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>misij</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>paketov misij</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Paket misij</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>nagrade v gm$ na misijo</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Vrstni red strežnika</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Doslej zasluženo: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Poudari pakete in misije po rezervatu:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Brez</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Če poudarjen paket nima obrobljenih misij, je mogoče vse njegove misije opraviti v izbranem rezervatu.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Legenda misij</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Pripravljena</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Pripravljena, blokirana</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Delno izpolnjene zahteve</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Opravljena</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Trenutna misija</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Izberite rezervat, da vidite misije, ki jih tam opravljate.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Skupaj: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Nobena od misij, ki jih opravljate, ni v tem rezervatu.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Skrij ta paket</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Skriti paketi: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Pokaži vse pakete</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Skupaj: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>V lasti</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>To misijo lahko opravite</value></data>
   <data name="MI.Or" xml:space="preserve"><value>ali</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Ni naprodaj</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Neomejeno</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Nobena misija ne zahteva predmeta.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Predmetov misij ni bilo mogoče naložiti.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Strelivo, ki ga strežnik dovoli na posamezni živali. Ulov z drugim strelivom se ne šteje.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>Po živali</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>Po strelivu</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Žival</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Strelivo</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Dovoljeno strelivo</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Dovoljeno za</value></data>
-  <data name="MA.None" xml:space="preserve"><value>nobeno</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Zahteva:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Predmet ni potreben.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Navodila</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Ta stran prikazuje predmete iz trgovine, ki jih zahtevajo redne misije, in koliko prinese vsak nakup, po misijah in cenah tega strežnika. Predmeti, ki jih imate, so že všteti; kliknite predmet, da ga štejete za kupljenega in vidite, kaj odklene.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Z miško se premaknite na predmet, da zasvetijo misije, ki ga uporabljajo. »Uporabe« je njihovo število. »Zaslužek« so gm$ misij, ki jih predmet zdaj sam pripravi, vključno s poznejšimi misijami paketa, ki jih je blokiral; utripa, ko je večji od cene.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Predmeti z zvezdico (*) niso nujni: uporabni so za nekatere misije, vendar je vse misije mogoče opraviti brez njih.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Vsako polje je misija z nagrado v gm$, v vrstnem redu njenega paketa. Premaknite se nanj ali kliknite, da vidite njene naloge in potrebne predmete. Opravljena misija je zatemnjena; tista, ki jo opravljate, je v vsakem paketu podčrtana.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Z miško se premaknite na ime paketa, da vidite njegove skupne gm$ in ga skrijete; skriti paketi se ne štejejo. Kliknite ime, da izberete vse predmete, ki jih paket zagotovo potrebuje; zahteve tipa »ta predmet ali oni« so prepuščene vam.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Misija, ki zahteva samo razred orožja (na primer katero koli sačmarico), ne navaja predmeta in je prikazana kot pripravljena.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Običajne živali</value></data>
   <data name="MA.Event" xml:space="preserve"><value>Med dogodkom {0}</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Dokler dogodek poteka, se obsedene živali in njegova bitja presojajo po tem seznamu, ne po spodnjem.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Dokler dogodek poteka, se obsedene živali in njegova bitja presojajo po tem seznamu, ne po običajnem.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Počisti izbiro streliva</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Dovoljeno strelivo:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Rezervati:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Dovoljeno za:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nobeno</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Strelivo, ki ga strežnik dovoli na posamezni živali, in rezervati, v katerih posamezna žival živi. Ulov z drugim strelivom se ne šteje.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Premaknite se na rezervat, da obrobite njegove živali. Kliknite, da zatemnite druge živali.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Premaknite se na žival, da vidite njene rezervate in dovoljeno strelivo; živali z enakim dovoljenim strelivom so obrobljene. Kliknite, da poudarite njene rezervate in strelivo.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Premaknite se na strelivo, da vidite živali, na katerih je dovoljeno; strelivo, dovoljeno na istih živalih, je obrobljeno. Kliknite, da jih poudarite.</value></data>
 </root>

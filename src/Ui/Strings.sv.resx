@@ -2136,36 +2136,63 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Utläggspoäng</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Uppdragsföremål</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Tillåten ammunition</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>De föremål som de vanliga uppdragen kräver, med deras priser i den här butiken. Ett uppdrag som bara kräver en vapenklass (till exempel vilken hagelbössa som helst) visas inte.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>Med de föremål du äger kan du klara {0} av {1} uppdrag.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Bästa nästa köp</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Inget enskilt köp låser upp ett nytt uppdrag.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Låser upp</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>Efter föremål</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>Efter uppdrag</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Bara uppdrag jag kan klara</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Vapen</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Ammunition</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Sikten</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Uppdrag</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Mål</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Ger</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Föremål</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Användning</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Intjäning</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Välj nödvändiga</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Återställ föremål</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Totalt pris:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Låser upp:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>uppdrag</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>uppdragspaket</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Uppdragspaket</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>gm$-belöningar per uppdrag</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Serverns ordning</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Ö</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Intjänat hittills: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Markera paket och uppdrag efter jaktområde:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Inget</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Om ett markerat uppdragspaket saknar inramade uppdrag kan alla dess uppdrag göras i det valda jaktområdet.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Uppdragsnyckel</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Redo</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Redo, blockerat</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Delvis uppfyllda behov</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Slutfört</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Aktuellt uppdrag</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Välj ett jaktområde för att se uppdragen du pågår med där.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Totalt: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Inget av uppdragen du pågår med finns i det här jaktområdet.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Dölj det här paketet</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Dolda paket: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Visa alla paket</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Totalt: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Ägs</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>Du kan klara det här uppdraget</value></data>
   <data name="MI.Or" xml:space="preserve"><value>eller</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Säljs inte</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Obegränsad</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Inget uppdrag kräver ett föremål.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Uppdragsföremålen kunde inte läsas in.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Den ammunition servern tillåter på varje djur. Ett fällt djur med annan ammunition räknas inte.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>Efter djur</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>Efter ammunition</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Djur</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Ammunition</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Tillåten ammunition</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Tillåten på</value></data>
-  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Kräver:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Inget föremål behövs.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Guide</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Den här sidan visar de föremål i butiken som de vanliga uppdragen kräver och vad varje köp ger, utifrån den här serverns egna uppdrag och priser. Föremålen du äger är redan medräknade; klicka på ett föremål för att räkna det som köpt och se vad det låser upp.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Håll muspekaren över ett föremål så blinkar uppdragen som använder det. ”Användning” är deras antal. ”Intjäning” är gm$ för de uppdrag som föremålet ensamt gör redo nu, även senare uppdrag i ett paket som det blockerade; det blinkar när det är högre än priset.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Föremål med stjärna (*) är inte nödvändiga: de kan användas för vissa uppdrag, men alla uppdrag går att göra utan dem.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Varje ruta är ett uppdrag med sin gm$-belöning, i paketets ordning. Håll muspekaren över den eller klicka för att se målen och föremålen den kräver. Ett slutfört uppdrag är dämpat; det du pågår med är understruket i varje paket.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Håll muspekaren över ett paketnamn för att se dess totala gm$ och dölja det; dolda paket räknas inte. Klicka på ett namn för att välja alla föremål paketet säkert kräver; behov som säger ”antingen det här föremålet eller det där” lämnas åt dig.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Ett uppdrag som bara kräver en vapenklass (till exempel vilken hagelbössa som helst) nämner inget föremål och visas som redo.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Vanliga djur</value></data>
   <data name="MA.Event" xml:space="preserve"><value>Under {0}</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Medan eventet pågår bedöms de djur det besatt och dess varelser efter den här listan, inte efter den nedanför.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Medan eventet pågår bedöms de djur det besatt och dess varelser efter den här listan, inte efter den vanliga.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Rensa ammunitionsval</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Tillåten ammunition:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Jaktområden:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Tillåten på:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Den ammunition servern tillåter på varje djur och de jaktområden där varje djur lever. Ett fällt djur med annan ammunition räknas inte.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Håll muspekaren över ett jaktområde för att rama in dess djur. Klicka för att dämpa de andra djuren.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Håll muspekaren över ett djur för att se dess jaktområden och tillåtna ammunition; djur med samma tillåtna ammunition ramas in. Klicka för att markera dess jaktområden och ammunition.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Håll muspekaren över en ammunition för att se djuren den är tillåten på; ammunition som är tillåten på samma djur ramas in. Klicka för att markera dem.</value></data>
 </root>

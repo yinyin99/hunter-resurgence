@@ -2136,36 +2136,63 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Spread Credit</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Mission Items</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Permitted Ammo</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>The items the regular missions need, with their prices in this store. A mission that asks only for a class of weapons (such as any shotgun) is not listed.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>With the items you own you can do {0} of {1} missions.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Best next purchase</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>No single purchase unlocks another mission.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Unlocks</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>By item</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>By mission</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Only missions I can do</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Weapons</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Ammunition</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Sights</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Missions</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Objectives</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Pays</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Price</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Item</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Uses</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Earns</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Select Essentials</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Reset Items</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Total Cost:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Unlocks:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>missions</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>mission packs</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Mission Pack</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>gm$ rewards per mission</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Server order</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Earned so far: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Highlight packs &amp; missions by reserve:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>None</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>If a highlighted mission pack has no outlined missions, all its missions can be done in the chosen reserve.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Mission Key</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Ready, blocked</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Partly met needs</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Completed</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Current mission</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Choose a reserve to see the missions you are on there.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Total: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>None of the missions you are on is in this reserve.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Hide this pack</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Hidden packs: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Show all packs</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Total: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Owned</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>You can do this mission</value></data>
   <data name="MI.Or" xml:space="preserve"><value>or</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Not sold</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Unlimited</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>No mission needs an item.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>The mission items could not be loaded.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>The ammunition the server permits on each animal. A kill made with any other ammunition does not count.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>By animal</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>By ammunition</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Animal</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Ammunition</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Permitted ammunition</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Permitted on</value></data>
-  <data name="MA.None" xml:space="preserve"><value>none</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Needs:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>No item needed.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Guide</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>This page shows the store items the regular missions need and what buying each one earns you, from this server's own missions and prices. The items you own are already counted; click an item to count it as bought and see what it unlocks.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Hover over an item to make the missions that use it flash. "Uses" is their number. "Earns" is the gm$ of the missions the item makes ready by itself now, including later missions of a pack that it was blocking; it flashes when it is more than the cost.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Asterisked (*) items are not essential: they can be used for some missions, but every mission can be done without them.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Each box is a mission with its gm$ reward, in the order of its pack. Hover over it or click it to see its objectives and the items it needs. A completed mission is dimmed; the one you are on in each pack is underlined.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Hover over a pack name to see its total gm$ and to hide it; hidden packs count for nothing. Click a name to select every item the pack surely needs; needs that say "either this item or that" are left to you.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>A mission that asks only for a class of weapons (such as any shotgun) names no item and shows as ready.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Normal animals</value></data>
   <data name="MA.Event" xml:space="preserve"><value>During {0}</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>While the event runs, the animals it possesses and its creatures are judged by this list, not by the one below.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>While the event runs, the animals it possesses and its creatures are judged by this list, not by the normal one.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Clear Ammo Selection</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Permitted ammunition:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Reserves:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Permitted on:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>none</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>The ammunition the server permits on each animal, and the reserves each animal lives in. A kill made with any other ammunition does not count.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Hover over a reserve to outline its animals. Click it to dim the other animals.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Hover over an animal to see its reserves and permitted ammunition; animals with the same permitted ammunition are outlined. Click it to highlight its reserves and ammunition.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Hover over an ammunition to see its permitted animals; ammunition with the same permitted animals is outlined. Click it to highlight them.</value></data>
 </root>

@@ -2136,36 +2136,63 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Ana Boynuz Aralığı</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Görev eşyaları</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>İzin verilen cephane</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>Normal görevlerin istediği eşyalar ve bu mağazadaki fiyatları. Yalnızca bir silah sınıfı isteyen görev (örneğin herhangi bir av tüfeği) listelenmez.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>Sahip olduğunuz eşyalarla {1} görevden {0} tanesini yapabilirsiniz.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>En iyi sonraki alım</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Tek bir alım başka bir görevin kilidini açmaz.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Açar</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>Eşyaya göre</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>Göreve göre</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Yalnızca yapabileceğim görevler</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Silahlar</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Mühimmat</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Nişangahlar</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Görevler</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Hedefler</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Ödül</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Fiyat</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Eşya</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Kullanım</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Maliyet</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Kazanç</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Gerekli olanları seç</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Eşyaları sıfırla</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Toplam maliyet:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Açar:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>görev</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>görev paketi</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Görev paketi</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>görev başına gm$ ödülleri</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Sunucu sırası</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Şimdiye kadar kazanılan: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Paketleri ve görevleri rezerve göre vurgula:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Yok</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Vurgulanan bir paketin çerçeveli görevi yoksa, tüm görevleri seçilen rezervde yapılabilir.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Görev anahtarı</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Hazır</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Hazır, engelli</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Kısmen karşılanan ihtiyaçlar</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Şu anki görev</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Gündem</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Oradaki görevlerinizi görmek için bir rezerv seçin.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Toplam: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Devam eden görevlerinizin hiçbiri bu rezervde değil.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Bu paketi gizle</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Gizli paketler: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Tüm paketleri göster</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Toplam: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Sahip</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>Bu görevi yapabilirsiniz</value></data>
   <data name="MI.Or" xml:space="preserve"><value>veya</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Satılmıyor</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Sınırsız</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Hiçbir görev eşya istemiyor.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Görev eşyaları yüklenemedi.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Sunucunun her hayvan için izin verdiği mühimmat. Başka mühimmatla yapılan av sayılmaz.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>Hayvana göre</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>Mühimmata göre</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Hayvan</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Mühimmat</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>İzin verilen mühimmat</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>İzin verilen hayvanlar</value></data>
-  <data name="MA.None" xml:space="preserve"><value>yok</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Gerekli:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Eşya gerekmiyor.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Kılavuz</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Bu sayfa, normal görevlerin istediği mağaza eşyalarını ve her alımın ne kazandırdığını bu sunucunun kendi görevleri ve fiyatlarına göre gösterir. Sahip olduğunuz eşyalar zaten sayılır; bir eşyaya tıklayarak onu satın alınmış sayın ve neyi açtığını görün.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Bir eşyanın üzerine gelince onu kullanan görevler yanıp söner. „Kullanım“ onların sayısıdır. „Kazanç“, eşyanın şimdi tek başına hazır hale getirdiği görevlerin gm$ tutarıdır; engellediği sonraki paket görevleri de dahildir; maliyetten yüksekse yanıp söner.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Yıldızlı (*) eşyalar şart değildir: bazı görevlerde kullanılabilir, ama her görev onlarsız da yapılabilir.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Her kutu, paketinin sırasında gm$ ödülüyle bir görevdir. Hedeflerini ve gereken eşyaları görmek için üzerine gelin veya tıklayın. Tamamlanan görev soluktur; her pakette devam ettiğiniz görev altı çizilidir.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Toplam gm$ tutarını görmek ve paketi gizlemek için paket adının üzerine gelin; gizli paketler sayılmaz. Paketin kesinlikle istediği tüm eşyaları seçmek için bir ada tıklayın; „şu eşya veya bu eşya“ türü ihtiyaçlar size bırakılır.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Yalnızca bir silah sınıfı isteyen görev (örneğin herhangi bir av tüfeği) eşya belirtmez ve hazır görünür.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Normal hayvanlar</value></data>
   <data name="MA.Event" xml:space="preserve"><value>{0} sırasında</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Etkinlik sürerken ele geçirdiği hayvanlar ve yaratıkları, aşağıdaki liste yerine bu listeye göre değerlendirilir.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Etkinlik sürerken ele geçirdiği hayvanlar ve yaratıkları, normal liste yerine bu listeye göre değerlendirilir.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Mühimmat seçimini temizle</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>İzin verilen mühimmat:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Rezervler:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>İzin verilen hayvanlar:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>yok</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Sunucunun her hayvan için izin verdiği mühimmat ve her hayvanın yaşadığı rezervler. Başka mühimmatla yapılan av sayılmaz.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Hayvanlarını çerçevelemek için bir rezervin üzerine gelin. Diğer hayvanları soluklaştırmak için tıklayın.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Rezervlerini ve izin verilen mühimmatını görmek için bir hayvanın üzerine gelin; aynı mühimmata izin verilen hayvanlar çerçevelenir. Rezervleri ve mühimmatı vurgulamak için tıklayın.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>İzin verilen hayvanları görmek için bir mühimmatın üzerine gelin; aynı hayvanlara izin verilen mühimmat çerçevelenir. Vurgulamak için tıklayın.</value></data>
 </root>

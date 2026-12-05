@@ -2136,36 +2136,63 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Spennvidde</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Oppdragsgjenstander</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Tillatt ammunisjon</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>Gjenstandene de vanlige oppdragene krever, med prisene i denne butikken. Et oppdrag som bare krever en våpenklasse (for eksempel et hvilket som helst hagle) er ikke med.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>Med gjenstandene du eier, kan du gjøre {0} av {1} oppdrag.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Beste neste kjøp</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Ingen enkeltkjøp låser opp et nytt oppdrag.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Låser opp</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>Etter gjenstand</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>Etter oppdrag</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Bare oppdrag jeg kan gjøre</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Våpen</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Ammunisjon</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Siktemidler</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Oppdrag</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Mål</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Gir</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Gjenstand</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Bruk</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Inntjening</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Velg nødvendige</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Nullstill gjenstander</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Total pris:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Låser opp:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>oppdrag</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>oppdragspakker</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Oppdragspakke</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>gm$-belønninger per oppdrag</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Serverens rekkefølge</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Å</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Tjent så langt: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Fremhev pakker og oppdrag etter reservat:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Ingen</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Hvis en fremhevet oppdragspakke ikke har noen innrammede oppdrag, kan alle oppdragene i den gjøres i det valgte reservatet.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Oppdragsnøkkel</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Klar</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Klar, blokkert</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Delvis oppfylte behov</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Fullført</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Gjeldende oppdrag</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Velg et reservat for å se oppdragene du holder på med der.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Totalt: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Ingen av oppdragene du holder på med, er i dette reservatet.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Skjul denne pakken</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Skjulte pakker: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Vis alle pakker</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Totalt: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Eid</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>Du kan gjøre dette oppdraget</value></data>
   <data name="MI.Or" xml:space="preserve"><value>eller</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Ikke til salgs</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Ubegrenset</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Ingen oppdrag krever en gjenstand.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Oppdragsgjenstandene kunne ikke lastes.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Ammunisjonen serveren tillater på hvert dyr. Et felt dyr med annen ammunisjon teller ikke.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>Etter dyr</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>Etter ammunisjon</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Dyr</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Ammunisjon</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Tillatt ammunisjon</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Tillatt på</value></data>
-  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Krever:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Ingen gjenstand nødvendig.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Veiledning</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Denne siden viser gjenstandene fra butikken som de vanlige oppdragene krever, og hva hvert kjøp gir, ut fra denne serverens egne oppdrag og priser. Gjenstandene du eier, er allerede regnet med; klikk på en gjenstand for å regne den som kjøpt og se hva den låser opp.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Hold musen over en gjenstand for å få oppdragene som bruker den til å blinke. «Bruk» er antallet. «Inntjening» er gm$ for oppdragene gjenstanden alene gjør klare nå, også senere oppdrag i en pakke som den blokkerte; den blinker når den er høyere enn prisen.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Gjenstander med stjerne (*) er ikke nødvendige: de kan brukes til noen oppdrag, men alle oppdrag kan gjøres uten dem.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Hver boks er et oppdrag med gm$-belønningen sin, i pakkens rekkefølge. Hold musen over den eller klikk på den for å se målene og gjenstandene den krever. Et fullført oppdrag er dempet; det du holder på med, er understreket i hver pakke.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Hold musen over et pakkenavn for å se de totale gm$ og skjule den; skjulte pakker teller ikke. Klikk på et navn for å velge alle gjenstandene pakken helt sikkert krever; behov som sier «enten denne gjenstanden eller den» overlates til deg.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Et oppdrag som bare krever en våpenklasse (for eksempel et hvilket som helst hagle), nevner ingen gjenstand og vises som klart.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Vanlige dyr</value></data>
   <data name="MA.Event" xml:space="preserve"><value>Under {0}</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Mens eventet pågår, bedømmes dyrene det har besatt, og skapningene dets, etter denne listen og ikke den under.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Mens eventet pågår, bedømmes dyrene det har besatt, og skapningene dets, etter denne listen og ikke den vanlige.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Fjern ammunisjonsvalg</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Tillatt ammunisjon:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Reservater:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Tillatt på:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Ammunisjonen serveren tillater på hvert dyr, og reservatene hvert dyr lever i. Et felt dyr med annen ammunisjon teller ikke.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Hold musen over et reservat for å ramme inn dyrene. Klikk for å dempe de andre dyrene.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Hold musen over et dyr for å se reservatene og den tillatte ammunisjonen; dyr med samme tillatte ammunisjon rammes inn. Klikk for å fremheve reservatene og ammunisjonen.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Hold musen over en ammunisjon for å se dyrene den er tillatt på; ammunisjon som er tillatt på de samme dyrene, rammes inn. Klikk for å fremheve dem.</value></data>
 </root>

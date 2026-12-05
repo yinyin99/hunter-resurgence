@@ -119,9 +119,11 @@ public sealed record ServerEthical(ServerFit[] Ammo, ServerEthicalSpecies[] Spec
 public sealed record ServerEthicalSpecies(int Id, string Name, bool[] Permitted);
 
 /// <summary>The JSON of <see cref="ServerCatalogApi.MissionItems"/>: the regular missions that need an item and every item they name with today's prices.</summary>
-public sealed record ServerMissionItems(ServerNeedMission[]? Missions, ServerNeedItem[]? Items);
+public sealed record ServerMissionItems(ServerNeedPack[]? Packs, ServerNeedMission[]? Missions, ServerNeedItem[]? Items);
 
-public sealed record ServerNeedMission(int Id, string Title, long Gms, long Ems, ServerNeedObjective[] Objectives);
+public sealed record ServerNeedPack(int Id, string Title, int[] Missions);
+
+public sealed record ServerNeedMission(int Id, string Title, long Gms, long Ems, string[] Reserves, ServerNeedObjective[] Objectives);
 
 public sealed record ServerNeedObjective(int Id, string Title, ServerNeed[] Needs);
 
@@ -132,9 +134,11 @@ public sealed record ServerNeed(string Kind, int[] Ids);
 public sealed record ServerNeedItem(int Id, string Name, string Variant, string Kind, long Ems, long Gms, bool Buyable, bool Unlimited);
 
 /// <summary>The JSON of <see cref="ServerCatalogApi.PermittedAmmo"/>.</summary>
-public sealed record ServerPermittedAmmo(ServerAmmo[]? Ammo, ServerAmmoSpecies[]? Species, ServerAmmoEvent? Event);
+public sealed record ServerPermittedAmmo(ServerAmmo[]? Ammo, ServerAmmoSpecies[]? Species, ServerAmmoEvent? Event, ServerAmmoReserve[]? Reserves = null);
 
-public sealed record ServerAmmo(int Id, string Name, string Variant);
+public sealed record ServerAmmoReserve(int Id, string Name, int[] Species);
+
+public sealed record ServerAmmo(int Id, string Name, string Variant, string? Category = null, string? CategoryName = null);
 
 public sealed record ServerAmmoSpecies(int Id, string Name, int[] Ammo);
 

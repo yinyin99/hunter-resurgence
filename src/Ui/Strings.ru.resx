@@ -2136,36 +2136,63 @@
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Общая длина</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Предметы для миссий</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Разрешённые боеприпасы</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>Предметы, которые нужны для обычных миссий, и их цены в этом магазине. Миссия, которая требует лишь класс оружия (например, любое дробовое ружьё), в списке не показана.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>С предметами, которыми вы владеете, можно выполнить миссий: {0} из {1}.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Лучшая следующая покупка</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Ни одна отдельная покупка не открывает ещё одну миссию.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Открывает</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>По предмету</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>По миссии</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Только миссии, которые я могу выполнить</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Оружие</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Боеприпасы</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Прицелы</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Миссии</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Задачи</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Награда</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Цена</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Предмет</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Миссии</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Цена</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Прибыль</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Выбрать необходимое</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Сбросить предметы</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Общая цена:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Открывает:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>миссий</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>пакетов миссий</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Пакет миссий</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>награды в gm$ за миссию</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Порядок сервера</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>А-Я</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Заработано: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Выделить пакеты и миссии по охотугодью:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Нет</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Если у выделенного пакета нет миссий в рамке, все его миссии можно выполнить в выбранном охотугодье.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Обозначения миссий</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Готова</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Готова, заблокирована</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Требования выполнены частично</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Выполнена</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Текущая миссия</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>План</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Выберите охотугодье, чтобы увидеть ваши текущие миссии в нём.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Всего: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Ни одна из ваших текущих миссий не в этом охотугодье.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Скрыть этот пакет</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Скрытых пакетов: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Показать все пакеты</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Всего: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Есть</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>Вы можете выполнить эту миссию</value></data>
   <data name="MI.Or" xml:space="preserve"><value>или</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Не продаётся</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Без ограничений</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Ни одна миссия не требует предмета.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Не удалось загрузить предметы для миссий.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Боеприпасы, которые сервер разрешает для каждого животного. Добыча, полученная другими боеприпасами, не засчитывается.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>По животному</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>По боеприпасам</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Животное</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Боеприпасы</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Разрешённые боеприпасы</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Разрешено для</value></data>
-  <data name="MA.None" xml:space="preserve"><value>нет</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Требуется:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Предметы не нужны.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Руководство</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Эта страница показывает предметы из магазина, нужные для обычных миссий, и то, сколько приносит каждая покупка, по миссиям и ценам этого сервера. Предметы, которыми вы владеете, уже учтены; нажмите на предмет, чтобы считать его купленным и увидеть, что он открывает.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Наведите курсор на предмет, чтобы замигали миссии, которые его используют. «Миссии» — их число. «Прибыль» — gm$ за миссии, которые предмет сам делает готовыми сейчас, включая последующие миссии пакета, которые он блокировал; мигает, когда больше цены.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Предметы со звёздочкой (*) не обязательны: они подходят для некоторых миссий, но любую миссию можно выполнить и без них.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Каждая ячейка — миссия с наградой в gm$ в порядке её пакета. Наведите курсор или нажмите, чтобы увидеть её задачи и нужные предметы. Выполненная миссия затемнена; текущая в каждом пакете подчёркнута.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Наведите курсор на название пакета, чтобы увидеть его сумму в gm$ и скрыть его; скрытые пакеты не учитываются. Нажмите на название, чтобы выбрать все предметы, которые пакету точно нужны; требования вида «этот предмет или тот» оставлены вам.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Миссия, которая требует лишь класс оружия (например, любое дробовое ружьё), не называет предмета и показана как готовая.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Обычные животные</value></data>
   <data name="MA.Event" xml:space="preserve"><value>Во время события «{0}»</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Пока идёт событие, одержимые им животные и его существа оцениваются по этому списку, а не по списку ниже.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Пока идёт событие, одержимые им животные и его существа оцениваются по этому списку, а не по обычному.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Сбросить выбор боеприпасов</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Разрешённые боеприпасы:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Охотугодья:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Разрешено для:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>нет</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Боеприпасы, которые сервер разрешает для каждого животного, и охотугодья, где оно живёт. Добыча, полученная другими боеприпасами, не засчитывается.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Наведите курсор на охотугодье, чтобы обвести его животных. Нажмите, чтобы затемнить остальных.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Наведите курсор на животное, чтобы увидеть его охотугодья и разрешённые боеприпасы; животные с теми же разрешёнными боеприпасами обводятся. Нажмите, чтобы выделить его охотугодья и боеприпасы.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Наведите курсор на боеприпас, чтобы увидеть животных, для которых он разрешён; боеприпасы, разрешённые для тех же животных, обводятся. Нажмите, чтобы выделить их.</value></data>
 </root>

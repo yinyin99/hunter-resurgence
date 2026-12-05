@@ -4,24 +4,37 @@ namespace Resurgence.Services;
 public sealed record ItemGroup(string Kind, string Name, IReadOnlyList<NeedItem> Items, long? Ems, long? Gms)
 {
     public bool Buyable => Gms is not null || Ems is not null;
+
+    public bool Unlimited => Items.Any(i => i.Unlimited);
 }
 
-/// <summary>The purchase that unlocks missions: <paramref name="Item"/> is the one finish or variant to buy, <paramref name="Unlocks"/> the missions that become doable with it.</summary>
-public sealed record Purchase(NeedItem Item, IReadOnlyList<NeedMission> Unlocks)
-{
-    public long Gms => Unlocks.Sum(m => m.Gms);
-}
+/// <summary>What a mission is, given the items: <see cref="Ready"/> every need is met, <see cref="Blocked"/> they are met but an earlier mission of the pack is not, <see cref="PartlyLocked"/> some are, <see cref="Locked"/> none, <see cref="Done"/> completed.</summary>
+public enum MissionState { Ready, Blocked, PartlyLocked, Locked, Done }
 
-/// <summary>The regular missions' item needs, from the server: which missions need which item, what each pays, and, for the items a player owns, which missions are doable and which purchase unlocks the most.
-/// An objective needs one of the ids of each of its <see cref="Need"/>s, so a mission is doable when every need of every objective has an owned (or unlimited) item.</summary>
+/// <param name="Uses">The missions of the shown packs that need it.</param>
+/// <param name="Essential">Some mission needs this item and no other (not an "either this or that"): the missions cannot all be done without it.</param>
+/// <param name="Earns">The gm$ of the missions it makes ready by itself, now; 0 for an item the player has.</param>
+public sealed record ItemRow(ItemGroup Group, int Uses, bool Essential, long Earns);
+
+/// <summary>What the items open: <see cref="Gms"/> of <see cref="GmsAll"/> gm$, missions, packs, all counting a completed mission as open.</summary>
+public sealed record Unlocks(long Gms, long GmsAll, int Missions, int MissionsAll, int Packs, int PacksAll);
+
+public sealed record Evaluation(IReadOnlyDictionary<int, MissionState> States, IReadOnlyList<ItemRow> Rows, Unlocks Unlocks);
+
+/// <summary>The regular missions' item needs, from the server: the packs, their missions in order, what each mission needs and what the items cost. <see cref="Evaluate"/> says, for the items the player has (owned, or tried), which missions
+/// are ready and what each item would earn. An objective needs one of the ids of each of its <see cref="Need"/>s, so a mission is ready when every need of every objective has an item the player has; an unlimited ammunition is everyone's.</summary>
 public sealed class MissionNeeds
 {
     readonly Dictionary<int, NeedItem> byId;
     readonly Dictionary<(string, string), ItemGroup> groups;
+    readonly Dictionary<int, NeedMission> missionById;
+    readonly Dictionary<int, ItemGroup[][]> needGroups;  // per mission, per need: the items it accepts by name
 
-    public MissionNeeds(IReadOnlyList<NeedMission> missions, IReadOnlyList<NeedItem> items)
+    public MissionNeeds(IReadOnlyList<NeedPack> packs, IReadOnlyList<NeedMission> missions, IReadOnlyList<NeedItem> items)
     {
+        Packs = packs;
         Missions = missions;
+        missionById = missions.ToDictionary(m => m.Id);
         byId = items.ToDictionary(i => i.Id);
         groups = items.GroupBy(i => (i.Kind, i.Name)).ToDictionary(g => g.Key, g =>
         {
@@ -29,58 +42,103 @@ public sealed class MissionNeeds
             return new ItemGroup(g.Key.Kind, g.Key.Name, [.. g.Alphabetical(i => i.Variant)], sold.Count > 0 ? sold.Min(i => i.Ems) : null, sold.Count > 0 ? sold.Min(i => i.Gms) : null);
         });
         Groups = [.. groups.Values.Alphabetical(g => g.Name)];
+        needGroups = missions.ToDictionary(m => m.Id, m => Needs(m).Select(n => GroupsOf(n).ToArray()).ToArray());
     }
+
+    public IReadOnlyList<NeedPack> Packs { get; }
 
     public IReadOnlyList<NeedMission> Missions { get; }
 
-    /// <summary>Every item a mission needs, by name.</summary>
+    /// <summary>Every item a mission needs, by name, A to Z.</summary>
     public IReadOnlyList<ItemGroup> Groups { get; }
 
+    public NeedMission? Mission(int id) => missionById.GetValueOrDefault(id);
+
     IEnumerable<NeedItem> Of(Need n) => n.Ids.Select(i => byId.GetValueOrDefault(i)).OfType<NeedItem>();
-
-    static IEnumerable<Need> Needs(NeedMission m) => m.Objectives.SelectMany(o => o.Needs);
-
-    /// <summary>The items a mission needs, by name, weapons first (then ammunition, sights).</summary>
-    public IEnumerable<ItemGroup> GroupsOf(NeedMission mission) =>
-        Needs(mission).SelectMany(Of).Select(i => groups[(i.Kind, i.Name)]).Distinct().OrderBy(g => g.Kind switch { "weapon" => 0, "ammo" => 1, _ => 2 }).ThenAlphabetical(g => g.Name);
 
     /// <summary>The items one need accepts, by name.</summary>
     public IEnumerable<ItemGroup> GroupsOf(Need need) => Of(need).Select(i => groups[(i.Kind, i.Name)]).Distinct().Alphabetical(g => g.Name);
 
-    bool Uses(Need n, ItemGroup g) => Of(n).Any(i => i.Kind == g.Kind && i.Name == g.Name);
+    static IEnumerable<Need> Needs(NeedMission m) => m.Objectives.SelectMany(o => o.Needs);
 
-    public IEnumerable<NeedMission> MissionsOf(ItemGroup g) => Missions.Where(m => Needs(m).Any(n => Uses(n, g))).Alphabetical(m => m.Title);
+    /// <summary>The items a mission needs that nothing else can stand in for, by name.</summary>
+    IEnumerable<ItemGroup> Musts(NeedMission m) => needGroups[m.Id].Where(g => g.Length == 1).Select(g => g[0]);
 
-    /// <summary>The objectives of <paramref name="mission"/> that need the item.</summary>
-    public IEnumerable<NeedObjective> ObjectivesOf(NeedMission mission, ItemGroup g) => mission.Objectives.Where(o => o.Needs.Any(n => Uses(n, g)));
+    /// <summary>Whether the mission needs the item (one of the items a need accepts).</summary>
+    public bool Uses(NeedMission m, ItemGroup g) => needGroups[m.Id].Any(n => n.Contains(g));
 
-    /// <summary>How many objectives, over all missions, need the item.</summary>
-    public int ObjectiveCount(ItemGroup g) => Missions.Sum(m => ObjectivesOf(m, g).Count());
+    /// <summary>The items every mission of the pack needs for sure (no "either this or that"): what clicking the pack's name selects.</summary>
+    public IReadOnlyList<ItemGroup> MustHaves(NeedPack pack) => [.. pack.Missions.Select(Mission).OfType<NeedMission>().SelectMany(Musts).Distinct().Alphabetical(g => g.Name)];
 
-    bool Has(NeedItem i, IReadOnlySet<int> owned) => i.Unlimited || owned.Contains(i.Id);
+    /// <summary>The ids of every finish and variant of the items: what choosing them adds to what the player has.</summary>
+    public static IEnumerable<int> Ids(IEnumerable<ItemGroup> items) => items.SelectMany(g => g.Items.Select(i => i.Id));
 
-    public bool Owns(ItemGroup g, IReadOnlySet<int> owned) => g.Items.Any(i => Has(i, owned));
+    bool Met(Need n, IReadOnlySet<int> have) => Of(n).Any(i => i.Unlimited || have.Contains(i.Id));
 
-    /// <summary>Whether the player has what every objective of the mission needs.</summary>
-    public bool Doable(NeedMission mission, IReadOnlySet<int> owned) => Needs(mission).All(n => Of(n).Any(i => Has(i, owned)));
-
-    /// <summary>The missions the player can do with the items he owns, those in <paramref name="done"/> (already completed) left out.</summary>
-    public IReadOnlyList<NeedMission> DoableNow(IReadOnlySet<int> owned, IReadOnlySet<int>? done = null) =>
-        [.. Missions.Where(m => done?.Contains(m.Id) != true && Doable(m, owned)).Alphabetical(m => m.Title)];
-
-    /// <summary>The purchases that unlock at least one more mission, best first: most missions, then the most gm$ they pay, then the lowest gm$ price. One entry per item name, its best finish or variant (the one that
-    /// unlocks the most, then the cheapest). Only items the store sells and the player does not own; missions in <paramref name="done"/> count for nothing.</summary>
-    public IReadOnlyList<Purchase> Best(IReadOnlySet<int> owned, IReadOnlySet<int>? done = null)
+    // the states of a pack's missions in order: after a mission whose needs are not all met the rest can only be Blocked (or worse), a completed one blocks nothing
+    Dictionary<int, MissionState> PackStates(NeedPack pack, IReadOnlySet<int> have, IReadOnlySet<int> done)
     {
-        var open = Missions.Where(m => done?.Contains(m.Id) != true && !Doable(m, owned)).ToList();
-        Purchase With(NeedItem i)
+        var states = new Dictionary<int, MissionState>();
+        var blocked = false;
+        foreach (var m in pack.Missions.Select(Mission).OfType<NeedMission>())
         {
-            var after = new HashSet<int>(owned) { i.Id };
-            return new(i, [.. open.Where(m => Doable(m, after))]);
+            if (done.Contains(m.Id)) { states[m.Id] = MissionState.Done; continue; }
+            var needs = Needs(m).ToList();
+            var met = needs.Count(n => Met(n, have));
+            if (met == needs.Count) states[m.Id] = blocked ? MissionState.Blocked : MissionState.Ready;
+            else
+            {
+                states[m.Id] = met == 0 ? MissionState.Locked : MissionState.PartlyLocked;
+                blocked = true;
+            }
         }
-        return [.. groups.Values.Where(g => g.Buyable && !Owns(g, owned))
-            .Select(g => g.Items.Where(i => i.Buyable).Select(i => With(i)).MaxBy(p => (p.Unlocks.Count, -p.Item.Gms))!)
-            .Where(p => p.Unlocks.Count > 0)
-            .OrderByDescending(p => p.Unlocks.Count).ThenByDescending(p => p.Gms).ThenBy(p => p.Item.Gms).ThenBy(p => p.Item.Name, StringComparer.Ordinal)];
+        return states;
+    }
+
+    static bool Open(MissionState s) => s is MissionState.Ready or MissionState.Done;
+
+    /// <summary>The state of every mission of the packs not in <paramref name="hidden"/>, the items they need with their uses and earnings, and the totals, for the items <paramref name="have"/> (ids) and the completed missions
+    /// <paramref name="done"/>. An item's earnings are the gm$ of the missions that become ready when it is added, in the packs that use it: the missions it needs and the ones after them it was blocking.</summary>
+    public Evaluation Evaluate(IReadOnlySet<int> hidden, IReadOnlySet<int> have, IReadOnlySet<int> done)
+    {
+        var shown = Packs.Where(p => !hidden.Contains(p.Id)).ToList();
+        var states = new Dictionary<int, MissionState>();
+        var perPack = new Dictionary<int, Dictionary<int, MissionState>>();
+        foreach (var p in shown)
+        {
+            perPack[p.Id] = PackStates(p, have, done);
+            foreach (var (id, s) in perPack[p.Id]) states[id] = s;
+        }
+        var rows = new List<ItemRow>();
+        foreach (var g in Groups)
+        {
+            var uses = 0;
+            var using_ = new List<NeedPack>();
+            foreach (var p in shown)
+            {
+                var n = p.Missions.Select(Mission).OfType<NeedMission>().Count(m => Uses(m, g));
+                uses += n;
+                if (n > 0) using_.Add(p);
+            }
+            if (uses == 0) continue;
+            var essential = using_.Any(p => MustHaves(p).Contains(g));
+            long earns = 0;
+            if (!g.Unlimited && !g.Items.Any(i => have.Contains(i.Id)))
+            {
+                var after = new HashSet<int>(have);
+                after.UnionWith(g.Items.Select(i => i.Id));
+                foreach (var p in using_)
+                {
+                    var now = perPack[p.Id];
+                    foreach (var (id, s) in PackStates(p, after, done))
+                        if (s == MissionState.Ready && now[id] != MissionState.Ready) earns += Mission(id)!.Gms;
+                }
+            }
+            rows.Add(new ItemRow(g, uses, essential, earns));
+        }
+        var all = shown.SelectMany(p => p.Missions.Select(Mission).OfType<NeedMission>()).ToList();
+        var unlocks = new Unlocks(all.Where(m => Open(states[m.Id])).Sum(m => m.Gms), all.Sum(m => m.Gms), all.Count(m => Open(states[m.Id])), all.Count,
+            shown.Count(p => p.Missions.All(id => Open(states[id]))), shown.Count);
+        return new Evaluation(states, rows, unlocks);
     }
 }

@@ -2136,36 +2136,63 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Potrącenia</value></data>
   <data name="Mis.Items" xml:space="preserve"><value>Przedmioty misji</value></data>
   <data name="Mis.Ammo" xml:space="preserve"><value>Dozwolona amunicja</value></data>
-  <data name="MI.Intro" xml:space="preserve"><value>Przedmioty, których wymagają zwykłe misje, z cenami w tym sklepie. Misja, która wymaga tylko klasy broni (na przykład dowolnej strzelby), nie jest wymieniona.</value></data>
-  <data name="MI.Own" xml:space="preserve"><value>Z przedmiotami, które posiadasz, możesz wykonać {0} z {1} misji.</value></data>
-  <data name="MI.Best" xml:space="preserve"><value>Najlepszy następny zakup</value></data>
-  <data name="MI.BestNone" xml:space="preserve"><value>Żaden pojedynczy zakup nie odblokowuje kolejnej misji.</value></data>
-  <data name="MI.Unlocks" xml:space="preserve"><value>Odblokowuje</value></data>
-  <data name="MI.ByItem" xml:space="preserve"><value>Według przedmiotu</value></data>
-  <data name="MI.ByMission" xml:space="preserve"><value>Według misji</value></data>
-  <data name="MI.OnlyDoable" xml:space="preserve"><value>Tylko misje, które mogę wykonać</value></data>
-  <data name="MI.Kind.weapon" xml:space="preserve"><value>Bronie</value></data>
-  <data name="MI.Kind.ammo" xml:space="preserve"><value>Amunicja</value></data>
-  <data name="MI.Kind.sight" xml:space="preserve"><value>Celowniki</value></data>
-  <data name="MI.Missions" xml:space="preserve"><value>Misje</value></data>
-  <data name="MI.Objectives" xml:space="preserve"><value>Cele</value></data>
-  <data name="MI.Pays" xml:space="preserve"><value>Nagroda</value></data>
-  <data name="MI.Price" xml:space="preserve"><value>Cena</value></data>
+  <data name="MI.Item" xml:space="preserve"><value>Przedmiot</value></data>
+  <data name="MI.Uses" xml:space="preserve"><value>Użycia</value></data>
+  <data name="MI.Cost" xml:space="preserve"><value>Koszt</value></data>
+  <data name="MI.Earns" xml:space="preserve"><value>Zysk</value></data>
+  <data name="MI.SelectEssentials" xml:space="preserve"><value>Wybierz niezbędne</value></data>
+  <data name="MI.ResetItems" xml:space="preserve"><value>Zresetuj przedmioty</value></data>
+  <data name="MI.TotalCost" xml:space="preserve"><value>Koszt łączny:</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Odblokowuje:</value></data>
+  <data name="MI.UnlockMissions" xml:space="preserve"><value>misji</value></data>
+  <data name="MI.UnlockPacks" xml:space="preserve"><value>pakietów misji</value></data>
+  <data name="MI.Pack" xml:space="preserve"><value>Pakiet misji</value></data>
+  <data name="MI.Rewards" xml:space="preserve"><value>nagrody w gm$ za misję</value></data>
+  <data name="MI.OrderCatalogue" xml:space="preserve"><value>Kolejność serwera</value></data>
+  <data name="MI.OrderAlpha" xml:space="preserve"><value>A-Z</value></data>
+  <data name="MI.Earned" xml:space="preserve"><value>Dotychczas zarobiono: {0} gm$</value></data>
+  <data name="MI.Reserve" xml:space="preserve"><value>Wyróżnij pakiety i misje według rezerwatu:</value></data>
+  <data name="MI.NoReserve" xml:space="preserve"><value>Brak</value></data>
+  <data name="MI.ReserveNote" xml:space="preserve"><value>Jeśli wyróżniony pakiet nie ma obwiedzionych misji, wszystkie jego misje można wykonać w wybranym rezerwacie.</value></data>
+  <data name="MI.Key" xml:space="preserve"><value>Legenda misji</value></data>
+  <data name="MI.KeyReady" xml:space="preserve"><value>Gotowa</value></data>
+  <data name="MI.KeyBlocked" xml:space="preserve"><value>Gotowa, zablokowana</value></data>
+  <data name="MI.KeyPartly" xml:space="preserve"><value>Częściowo spełnione wymagania</value></data>
+  <data name="MI.KeyDone" xml:space="preserve"><value>Ukończona</value></data>
+  <data name="MI.KeyNext" xml:space="preserve"><value>Bieżąca misja</value></data>
+  <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
+  <data name="MI.AgendaChoose" xml:space="preserve"><value>Wybierz rezerwat, aby zobaczyć misje, które tam wykonujesz.</value></data>
+  <data name="MI.AgendaTotal" xml:space="preserve"><value>Razem: {0} gm$</value></data>
+  <data name="MI.AgendaNone" xml:space="preserve"><value>Żadna z wykonywanych misji nie jest w tym rezerwacie.</value></data>
+  <data name="MI.Hide" xml:space="preserve"><value>Ukryj ten pakiet</value></data>
+  <data name="MI.Hidden" xml:space="preserve"><value>Ukryte pakiety: {0}</value></data>
+  <data name="MI.UnhideAll" xml:space="preserve"><value>Pokaż wszystkie pakiety</value></data>
+  <data name="MI.PackTotal" xml:space="preserve"><value>Razem: {0} gm$</value></data>
   <data name="MI.Owned" xml:space="preserve"><value>Posiadane</value></data>
-  <data name="MI.Doable" xml:space="preserve"><value>Możesz wykonać tę misję</value></data>
   <data name="MI.Or" xml:space="preserve"><value>lub</value></data>
   <data name="MI.NotSold" xml:space="preserve"><value>Niedostępne w sprzedaży</value></data>
   <data name="MI.Unlimited" xml:space="preserve"><value>Nieograniczona</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Żadna misja nie wymaga przedmiotu.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Nie udało się wczytać przedmiotów misji.</value></data>
-  <data name="MA.Intro" xml:space="preserve"><value>Amunicja, którą serwer dopuszcza na każde zwierzę. Upolowanie inną amunicją się nie liczy.</value></data>
-  <data name="MA.ByAnimal" xml:space="preserve"><value>Według zwierzęcia</value></data>
-  <data name="MA.ByAmmo" xml:space="preserve"><value>Według amunicji</value></data>
-  <data name="MA.Animal" xml:space="preserve"><value>Zwierzę</value></data>
-  <data name="MA.Ammo" xml:space="preserve"><value>Amunicja</value></data>
-  <data name="MA.Permitted" xml:space="preserve"><value>Dozwolona amunicja</value></data>
-  <data name="MA.PermittedOn" xml:space="preserve"><value>Dozwolona dla</value></data>
-  <data name="MA.None" xml:space="preserve"><value>brak</value></data>
+  <data name="MI.Needs" xml:space="preserve"><value>Wymaga:</value></data>
+  <data name="MI.NoNeeds" xml:space="preserve"><value>Nie trzeba żadnego przedmiotu.</value></data>
+  <data name="MI.GuideTitle" xml:space="preserve"><value>Przewodnik</value></data>
+  <data name="MI.Guide.1" xml:space="preserve"><value>Ta strona pokazuje przedmioty ze sklepu wymagane przez zwykłe misje i to, ile przynosi każdy zakup, na podstawie misji i cen tego serwera. Przedmioty, które posiadasz, są już policzone; kliknij przedmiot, aby uznać go za kupiony i zobaczyć, co odblokowuje.</value></data>
+  <data name="MI.Guide.2" xml:space="preserve"><value>Najedź na przedmiot, aby zamigały misje, które go używają. „Użycia” to ich liczba. „Zysk” to gm$ za misje, które przedmiot sam teraz uczyni gotowymi, także późniejsze misje pakietu, które blokował; miga, gdy przekracza koszt.</value></data>
+  <data name="MI.Guide.3" xml:space="preserve"><value>Przedmioty z gwiazdką (*) nie są niezbędne: można ich użyć w niektórych misjach, ale każdą misję da się wykonać bez nich.</value></data>
+  <data name="MI.Guide.4" xml:space="preserve"><value>Każde pole to misja z nagrodą w gm$, w kolejności jej pakietu. Najedź na nie lub kliknij, aby zobaczyć jej cele i wymagane przedmioty. Ukończona misja jest przyciemniona; ta, którą wykonujesz, jest w każdym pakiecie podkreślona.</value></data>
+  <data name="MI.Guide.5" xml:space="preserve"><value>Najedź na nazwę pakietu, aby zobaczyć jego sumę gm$ i go ukryć; ukryte pakiety się nie liczą. Kliknij nazwę, aby wybrać wszystkie przedmioty, których pakiet na pewno wymaga; wymagania typu „ten przedmiot albo tamten” zostawia tobie.</value></data>
+  <data name="MI.Guide.6" xml:space="preserve"><value>Misja, która wymaga tylko klasy broni (na przykład dowolnej strzelby), nie wskazuje przedmiotu i jest pokazana jako gotowa.</value></data>
+  <data name="MA.Normal" xml:space="preserve"><value>Zwykłe zwierzęta</value></data>
   <data name="MA.Event" xml:space="preserve"><value>Podczas wydarzenia {0}</value></data>
-  <data name="MA.EventNote" xml:space="preserve"><value>Gdy wydarzenie trwa, zwierzęta, które opętało, i jego stworzenia są oceniane według tej listy, a nie tej poniżej.</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Gdy wydarzenie trwa, zwierzęta, które opętało, i jego stworzenia są oceniane według tej listy, a nie zwykłej.</value></data>
+  <data name="MA.Clear" xml:space="preserve"><value>Wyczyść wybór amunicji</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Dozwolona amunicja:</value></data>
+  <data name="MA.Reserves" xml:space="preserve"><value>Rezerwaty:</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Dozwolona dla:</value></data>
+  <data name="MA.None" xml:space="preserve"><value>brak</value></data>
+  <data name="MA.Guide.1" xml:space="preserve"><value>Amunicja, którą serwer dopuszcza na każde zwierzę, i rezerwaty, w których każde zwierzę żyje. Upolowanie inną amunicją się nie liczy.</value></data>
+  <data name="MA.Guide.2" xml:space="preserve"><value>Najedź na rezerwat, aby obwieść jego zwierzęta. Kliknij, aby przyciemnić pozostałe zwierzęta.</value></data>
+  <data name="MA.Guide.3" xml:space="preserve"><value>Najedź na zwierzę, aby zobaczyć jego rezerwaty i dozwoloną amunicję; zwierzęta z tą samą dozwoloną amunicją są obwiedzione. Kliknij, aby wyróżnić jego rezerwaty i amunicję.</value></data>
+  <data name="MA.Guide.4" xml:space="preserve"><value>Najedź na amunicję, aby zobaczyć zwierzęta, dla których jest dozwolona; amunicja dozwolona dla tych samych zwierząt jest obwiedziona. Kliknij, aby je wyróżnić.</value></data>
 </root>

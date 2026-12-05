@@ -8,14 +8,15 @@ namespace Resurgence.Services;
 public sealed class ServerMissionItemsService(HttpClient http, ServerCookie cookie, ILogger<ServerMissionItemsService> log) : IMissionItemsService
 {
     public async Task<MissionNeeds?> ItemsAsync() =>
-        await GetAsync<ServerMissionItems>(ServerAccountApi.InLanguage(ServerCatalogApi.MissionItems)) is { Missions: { } missions, Items: { } items }
-            ? new([.. missions.Select(m => new NeedMission(m.Id, m.Title, m.Gms, m.Ems, [.. m.Objectives.Select(o => new NeedObjective(o.Id, o.Title, [.. o.Needs.Select(n => new Need(n.Kind, n.Ids))]))]))],
+        await GetAsync<ServerMissionItems>(ServerAccountApi.InLanguage(ServerCatalogApi.MissionItems)) is { Packs: { } packs, Missions: { } missions, Items: { } items }
+            ? new([.. packs.Select(p => new NeedPack(p.Id, p.Title, p.Missions))], [.. missions.Select(m => new NeedMission(m.Id, m.Title, m.Gms, m.Ems, m.Reserves, [.. m.Objectives.Select(o => new NeedObjective(o.Id, o.Title, [.. o.Needs.Select(n => new Need(n.Kind, n.Ids))]))]))],
                   [.. items.Select(i => new NeedItem(i.Id, i.Name, i.Variant, i.Kind, i.Ems, i.Gms, i.Buyable, i.Unlimited))])
             : null;
 
     public async Task<PermittedAmmo?> AmmoAsync() =>
         await GetAsync<ServerPermittedAmmo>(ServerCatalogApi.PermittedAmmo) is { Ammo: { } ammo, Species: { } species } read
-            ? new([.. ammo.Select(a => new AmmoItem(a.Id, a.Name, a.Variant))], [.. species.Select(Row)], read.Event is { } e ? [.. e.Species.Select(Row)] : null, read.Event?.Title)
+            ? new([.. ammo.Select(a => new AmmoItem(a.Id, a.Name, a.Variant, a.Category ?? "", a.CategoryName ?? ""))], [.. species.Select(Row)], read.Event is { } e ? [.. e.Species.Select(Row)] : null, read.Event?.Title,
+                  [.. (read.Reserves ?? []).Select(r => new AmmoReserve(r.Id, r.Name, r.Species))])
             : null;
 
     static AmmoSpecies Row(ServerAmmoSpecies s) => new(s.Id, s.Name, s.Ammo);

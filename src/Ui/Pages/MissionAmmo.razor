@@ -9,32 +9,80 @@
 else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
 else
 {
-    <p class="line">@L["MA.Intro"]</p>
-    <div class="bar">
-        <div class="pills" role="group">
-            <button type="button" class="@(byAnimal ? "on" : "")" aria-pressed="@(byAnimal ? "true" : "false")" @onclick="() => byAnimal = true">@L["MA.ByAnimal"]</button>
-            <button type="button" class="@(byAnimal ? "" : "on")" aria-pressed="@(byAnimal ? "false" : "true")" @onclick="() => byAnimal = false">@L["MA.ByAmmo"]</button>
-        </div>
-        <label class="search"><span class="sr">@L["Mis.Search"]</span><input class="field-light" type="text" id="ammo-search" placeholder="@L["Mis.Search"]" @bind="search" @bind:event="oninput" /></label>
-    </div>
-    @if (data.Event is { } running)
+    @if (data.Event is not null)
     {
-        <section class="box event">
-            <h4>@L["MA.Event", data.EventTitle ?? ""]</h4>
-            <p class="line">@L["MA.EventNote"]</p>
-            @Table(running)
-        </section>
+        <div class="modes" role="group">
+            <label><input type="radio" name="mode" checked="@(!eventView)" @onchange="() => SetMode(false)" /> @L["MA.Normal"]</label>
+            <label><input type="radio" name="mode" checked="@eventView" @onchange="() => SetMode(true)" /> @L["MA.Event", data.EventTitle ?? ""]</label>
+        </div>
+        @if (eventView) { <p class="note">@L["MA.EventNote"]</p> }
     }
-    <section class="box">
-        @Table(data.Species)
+    @if (data.Reserves is { Count: > 0 } reserves)
+    {
+        <div class="reserves" @onmouseleave="() => hoverReserve = null">
+            @foreach (var r in reserves)
+            {
+                <button type="button" class="reserve @(selReserve == r.Id ? "selected" : "") @(HoverLit(r) ? "lit" : "")" aria-pressed="@(selReserve == r.Id ? "true" : "false")" title="@r.Name"
+                        @onmouseenter="() => hoverReserve = r.Id" @onfocus="() => hoverReserve = r.Id" @onclick="() => selReserve = selReserve == r.Id ? null : r.Id">
+                    <AssetSlot Name="@($"reserve-{r.Id:00}")" Width="60" Height="60" />
+                    <span>@r.Name</span>
+                </button>
+            }
+        </div>
+    }
+    <div class="body">
+        <div class="animals" @onmouseleave="() => hoverAnimal = null">
+            @foreach (var (s, name) in Animals())
+            {
+                <div class="cell">
+                    <button type="button" class="animal @(Lit(s) ? "lit" : "") @(InAmmo(s) ? "inammo" : "") @(selAnimal == s.Id ? "selected" : "") @(Sibling(s) ? "sibling" : "") @(Dim(s) ? "dim" : "")"
+                            aria-pressed="@(selAnimal == s.Id ? "true" : "false")" @onmouseenter="() => hoverAnimal = s.Id" @onfocus="() => hoverAnimal = s.Id" @onclick="() => selAnimal = selAnimal == s.Id ? null : s.Id">
+                        <AssetSlot Name="@AssetImages.SpeciesSlot(s.Name)" Width="75" Height="75" />
+                        <span>@name</span>
+                    </button>
+                    @if (hoverAnimal == s.Id)
+                    {
+                        <div class="tip">
+                            <b>@name</b>
+                            <div>@L["MA.Reserves"] <span>@Names(ReservesOf(s))</span></div>
+                            <div>@L["MA.Permitted"] <span>@Names(s.Ammo.Select(AmmoName))</span></div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="ammo" @onmouseleave="() => hoverAmmo = null">
+            @foreach (var group in data.Ammo.GroupBy(a => a.Category).OrderBy(g => int.TryParse(g.Key, out var n) ? n : int.MaxValue))
+            {
+                <div class="type">
+                    <b>@Category(group.First())</b>
+                    @foreach (var a in group.Alphabetical(AmmoLabel))
+                    {
+                        <div class="cell">
+                            <button type="button" class="ammoitem @(AmmoLit(a) ? "lit" : "") @(selAmmo.Contains(a.Id) ? "selected" : "") @(AmmoSibling(a) ? "sibling" : "")" aria-pressed="@(selAmmo.Contains(a.Id) ? "true" : "false")"
+                                    @onmouseenter="() => hoverAmmo = a.Id" @onfocus="() => hoverAmmo = a.Id" @onclick="() => ToggleAmmo(a.Id)">@AmmoLabel(a)</button>
+                            @if (hoverAmmo == a.Id)
+                            {
+                                <div class="tip"><b>@AmmoLabel(a)</b><div>@L["MA.PermittedOn"] <span>@Names(Dataset().Where(s => s.Ammo.Contains(a.Id)).Select(s => L.Term(s.Name)))</span></div></div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <button type="button" class="btn clear" @onclick="() => selAmmo.Clear()">@L["MA.Clear"]</button>
+        </div>
+    </div>
+    <section class="guide">
+        <ul><li>@L["MA.Guide.1"]</li><li>@L["MA.Guide.2"]</li><li>@L["MA.Guide.3"]</li><li>@L["MA.Guide.4"]</li></ul>
     </section>
 }
 </div>
 
 @code {
     PermittedAmmo? data;
-    bool loaded, byAnimal = true;
-    string search = "";
+    bool loaded, eventView;
+    int? hoverAnimal, hoverAmmo, hoverReserve, selAnimal, selReserve;
+    readonly HashSet<int> selAmmo = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -42,30 +90,44 @@ else
         loaded = true;
     }
 
-    bool Found(string text) => search.Length == 0 || text.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+    void SetMode(bool events) { eventView = events; hoverAnimal = hoverAmmo = selAnimal = null; selAmmo.Clear(); }
 
-    string Name(AmmoItem a) => a.Variant.Length > 0 ? $"{a.Name} ({a.Variant})" : a.Name;
+    void ToggleAmmo(int id) { if (!selAmmo.Remove(id)) selAmmo.Add(id); }
 
-    string Names(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : L["MA.None"];
+    // the animals of the shown list: a non-typical variant (an id of 100 and up) is drawn with its species
+    IEnumerable<AmmoSpecies> Dataset() => (eventView ? data!.Event! : data!.Species).Where(s => s.Id < 100);
 
-    // by animal: the animal and its ammunition; by ammunition: the ammunition and the animals it is permitted on; both A to Z by the name shown
-    RenderFragment Table(IReadOnlyList<AmmoSpecies> species) => @<table>
-        <thead><tr><th>@L[byAnimal ? "MA.Animal" : "MA.Ammo"]</th><th>@L[byAnimal ? "MA.Permitted" : "MA.PermittedOn"]</th></tr></thead>
-        <tbody>
-            @if (byAnimal)
-            {
-                @foreach (var s in species.Select(s => (Species: s, Name: L.Term(s.Name))).Where(s => Found(s.Name)).Alphabetical(s => s.Name))
-                {
-                    <tr><th scope="row">@s.Name</th><td>@Names(data!.Ammo.Where(a => s.Species.Ammo.Contains(a.Id)).Alphabetical(Name).Select(Name))</td></tr>
-                }
-            }
-            else
-            {
-                @foreach (var a in data!.Ammo.Where(a => Found(Name(a))).Alphabetical(Name))
-                {
-                    <tr><th scope="row">@Name(a)</th><td>@Names(species.Where(s => s.Ammo.Contains(a.Id)).Select(s => L.Term(s.Name)).Alphabetical(n => n))</td></tr>
-                }
-            }
-        </tbody>
-    </table>;
+    IEnumerable<(AmmoSpecies Species, string Name)> Animals() => Dataset().Select(s => (s, L.Term(s.Name))).Alphabetical(x => x.Item2);
+
+    AmmoSpecies? Animal(int? id) => id is null ? null : Dataset().FirstOrDefault(s => s.Id == id);
+
+    IEnumerable<string> ReservesOf(AmmoSpecies s) => (data!.Reserves ?? []).Where(r => r.Species.Contains(s.Id)).Select(r => r.Name);
+
+    string AmmoLabel(AmmoItem a) => a.Variant.Length > 0 ? $"{a.Name} ({a.Variant})" : a.Name;
+
+    string AmmoName(int id) => data!.Ammo.FirstOrDefault(a => a.Id == id) is { } a ? AmmoLabel(a) : "";
+
+    string Names(IEnumerable<string> names) => names.Any() ? string.Join(", ", names.Order(StringComparer.Ordinal)) : L["MA.None"];
+
+    // the store's name of an ammunition's sub-category, translated like the store does
+    string Category(AmmoItem a) => L["Store.Sub." + a.Category] is { ResourceNotFound: false } s ? s.Value : L["Store.Cat." + a.Category] is { ResourceNotFound: false } c ? c.Value : a.CategoryName;
+
+    bool HoverLit(AmmoReserve r) => hoverReserve == r.Id || (Animal(hoverAnimal ?? selAnimal) is { } a && r.Species.Contains(a.Id));
+
+    // an animal is outlined by the reserve or the ammunition under the pointer, and green for the ammunition selected
+    bool Lit(AmmoSpecies s) =>
+        hoverReserve is { } r && data!.Reserves!.FirstOrDefault(x => x.Id == r)?.Species.Contains(s.Id) == true || hoverAmmo is { } a && s.Ammo.Contains(a);
+
+    bool InAmmo(AmmoSpecies s) => selAmmo.Any(s.Ammo.Contains);
+
+    // the animals permitted the very same ammunition as the one under the pointer
+    bool Sibling(AmmoSpecies s) => Animal(hoverAnimal) is { } h && h.Id != s.Id && h.Ammo.Order().SequenceEqual(s.Ammo.Order());
+
+    bool Dim(AmmoSpecies s) => selReserve is { } r && data!.Reserves!.FirstOrDefault(x => x.Id == r)?.Species.Contains(s.Id) != true;
+
+    bool AmmoLit(AmmoItem a) => Animal(hoverAnimal ?? selAnimal) is { } s && s.Ammo.Contains(a.Id);
+
+    bool AmmoSibling(AmmoItem a) => hoverAmmo is { } h && h != a.Id && Same(h, a.Id);
+
+    bool Same(int x, int y) => Dataset().Where(s => s.Ammo.Contains(x)).Select(s => s.Id).Order().SequenceEqual(Dataset().Where(s => s.Ammo.Contains(y)).Select(s => s.Id).Order());
 }
