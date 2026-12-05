@@ -8,15 +8,15 @@ namespace Resurgence.Tests.LauncherApp;
 /// <summary>#1256: the window closes after its clean-up, also when the clean-up is done at once (no page, no forwarder: the restart without hardware acceleration) or hangs.</summary>
 public class CleanCloseTests
 {
-    /// <summary>Closes a window with a <see cref="CleanClose"/> on a UI thread of its own and returns what happened: how often the clean-up ran, whether the window closed, the exception the dispatcher saw.</summary>
-    static (int Runs, bool Closed, Exception? Error) Run(Func<Task> cleanUp, TimeSpan timeout, int closes = 1)
+    /// <summary>Closes a window with a <see cref="CleanClose"/> on a UI thread of its own and returns what happened: how often the clean-up ran, whether the window closed, the exception the dispatcher saw, how deep the Closing event was nested at most.</summary>
+    static (int Runs, bool Closed, Exception? Error, int MaxClosingDepth) Run(Func<Task> cleanUp, TimeSpan timeout, int closes = 1)
     {
-        var (runs, closed, error) = (0, false, (Exception?)null);
+        var (runs, closed, error, depth, maxDepth) = (0, false, (Exception?)null, 0, 0);
         var thread = new Thread(() =>
         {
             var w = new Window { ShowActivated = false, Left = -10000, Top = -10000, Width = 50, Height = 50 };
             var clean = new CleanClose(w, () => { runs++; return cleanUp(); }, timeout, NullLogger.Instance);
-            w.Closing += (_, e) => clean.OnClosing(e);
+            w.Closing += (_, e) => { maxDepth = Math.Max(maxDepth, ++depth); clean.OnClosing(e); depth--; };
             w.Closed += (_, _) => { closed = true; w.Dispatcher.InvokeShutdown(); };
             w.Dispatcher.UnhandledException += (_, e) => { error = e.Exception; e.Handled = true; w.Dispatcher.InvokeShutdown(); };
             w.Show();
@@ -32,7 +32,7 @@ public class CleanCloseTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)));
-        return (runs, closed, error);
+        return (runs, closed, error, maxDepth);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -41,7 +41,7 @@ public class CleanCloseTests
     [Fact]
     public void ACleanUpThatIsDoneAtOnceStillClosesTheWindow()
     {
-        var (runs, closed, error) = Run(() => Task.CompletedTask, TimeSpan.FromSeconds(5));
+        var (runs, closed, error, _) = Run(() => Task.CompletedTask, TimeSpan.FromSeconds(5));
         Assert.Null(error);
         Assert.True(closed);
         Assert.Equal(1, runs);
@@ -50,7 +50,7 @@ public class CleanCloseTests
     [Fact]
     public void ACleanUpThatFailsStillClosesTheWindow()
     {
-        var (_, closed, error) = Run(() => throw new InvalidOperationException("no page"), TimeSpan.FromSeconds(5));
+        var (_, closed, error, _) = Run(() => throw new InvalidOperationException("no page"), TimeSpan.FromSeconds(5));
         Assert.Null(error);
         Assert.True(closed);
     }
@@ -58,7 +58,7 @@ public class CleanCloseTests
     [Fact]
     public void ACleanUpThatHangsIsGivenUpAfterTheTimeout()
     {
-        var (_, closed, error) = Run(() => new TaskCompletionSource().Task, TimeSpan.FromMilliseconds(200));
+        var (_, closed, error, _) = Run(() => new TaskCompletionSource().Task, TimeSpan.FromMilliseconds(200));
         Assert.Null(error);
         Assert.True(closed);
     }
@@ -66,8 +66,28 @@ public class CleanCloseTests
     [Fact]
     public void ASecondCloseWhileCleaningUpRunsTheCleanUpOnce()
     {
-        var (runs, closed, _) = Run(async () => await Task.Delay(300), TimeSpan.FromSeconds(5), closes: 3);
+        var (runs, closed, _, _) = Run(async () => await Task.Delay(300), TimeSpan.FromSeconds(5), closes: 3);
         Assert.True(closed);
         Assert.Equal(1, runs);
     }
+
+    // a clean-up that is already done must not close the window from inside its Closing event (WPF would raise Closing again, nested)
+    [Fact]
+    public void TheFinalCloseComesAfterTheClosingEventHasReturned()
+    {
+        var (_, closed, error, depth) = Run(() => Task.CompletedTask, TimeSpan.FromSeconds(5));
+        Assert.Null(error);
+        Assert.True(closed);
+        Assert.Equal(1, depth);
+    }
+
+    // #1256: a game that starts while the page is being cleaned up must not bring the question over the hidden window
+    [Theory]
+    [InlineData(false, false, false, true, true)]   // a running game, nothing begun: ask
+    [InlineData(true, false, false, true, false)]   // answered
+    [InlineData(false, true, false, true, false)]   // cleaning up, the game started meanwhile: no question
+    [InlineData(false, false, true, true, false)]   // Windows shutdown or sign-out
+    [InlineData(false, false, false, false, false)] // no game
+    public void TheQuestionIsAskedOnlyBeforeTheCleanUp(bool closing, bool cleaning, bool ending, bool gameRunning, bool asks) =>
+        Assert.Equal(asks, MainWindow.Asks(closing, cleaning, ending, () => gameRunning));
 }

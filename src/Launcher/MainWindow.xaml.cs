@@ -69,7 +69,7 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
-            if (!closing && NeedsAnswer(ending, GameRunning))
+            if (Asks(closing, clean.Cleaning, ending, GameRunning))
             {
                 e.Cancel = true;
                 // the dialog opens after this event: a window cannot own a dialog while it is closing
@@ -275,6 +275,9 @@ public partial class MainWindow : Window
 
     /// <summary>Only a running game and no Windows shutdown or sign-out call for a question.</summary>
     public static bool NeedsAnswer(bool sessionEnding, Func<bool> gameRunning) => !sessionEnding && gameRunning();
+
+    /// <summary>Whether a close opens the question: not after the player's answer (<paramref name="closing"/>), and not once the clean-up has begun (<paramref name="cleaning"/>): the window is hidden then, and a game that started meanwhile must not put the question over it.</summary>
+    public static bool Asks(bool closing, bool cleaning, bool sessionEnding, Func<bool> gameRunning) => !closing && !cleaning && NeedsAnswer(sessionEnding, gameRunning);
 
     /// <summary>Exit at once when there is nothing to ask; else the player's answer: Yes closes the game and then the launcher, No minimizes the launcher and leaves the game running.</summary>
     public static CloseChoice Decide(bool sessionEnding, Func<bool> gameRunning, Func<bool> closeBoth) =>
