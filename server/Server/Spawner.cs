@@ -86,7 +86,7 @@ public sealed class Spawner(string path)
         var applied = new List<Applied>();
         foreach (var e in entries.Where(e => e.Reserve == reserve))
         {
-            var r0 = e.Reserve - 1;
+            var (r0, id) = (e.Reserve - 1, Array.IndexOf(Animals, e.Animal));
             var row = pops.OfType<JsonObject>().FirstOrDefault(p => (string?)p["animal"] == e.Animal && Py.L(p["index"]) / 100 == r0);
             if (row is null)
             {
@@ -100,6 +100,11 @@ public sealed class Spawner(string path)
                     ["reserve"] = e.Reserve, ["random_groups"] = null, ["groups"] = new JsonArray(),
                 };
                 pops.Add(row);
+                // a species the reserve lacks has no forbidden-area map there, and the game's shed placement reads it for the species'
+                // antler collectable (2000 + id): a crash seconds into the hunt. No shed of a species without a population is placed.
+                foreach (var c in (reply["collectables"] as JsonArray ?? []).OfType<JsonObject>())
+                    if (Py.IsNum(c["id"]) && Py.L(c["id"]) == 2000 + id && c["extra"] is JsonObject x)
+                        x["count_per_area"] = 0;
             }
             var groups = (JsonArray)row["groups"]!;
             if (groups.Count == 0)  // the client never applies record 0 (its counts become loners): a 0 / 0 dummy keeps the real group at >= 1
@@ -108,7 +113,6 @@ public sealed class Spawner(string path)
             applied.Add(new(e.Id, Py.L(row["index"]), groups.Count - 1));
             if (reply["spawn_licenses"] is JsonArray lic)
             {
-                var id = Array.IndexOf(Animals, e.Animal);
                 while (lic.Count <= id) lic.Add(2);
                 lic[id] = 1;
             }

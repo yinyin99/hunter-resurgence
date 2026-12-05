@@ -15,11 +15,19 @@ public class SpawnerTests : StateTestBase
          "species_ammo": []}
         """;
 
+    // antler collectables 2000 + the animal's catalogue id: whitetail deer (0) and mule deer (1), plus one that is no antler
+    const string Antlers = """
+        [{"id": 2000, "define": "ANTLER_WHITETAIL_DEER", "extra": {"count_per_area": 75}},
+         {"id": 2001, "define": "ANTLER_MULE_DEER", "extra": {"count_per_area": 75}},
+         {"id": 5, "define": "OTHER", "extra": {"count_per_area": 9}}]
+        """;
+
     public SpawnerTests()
     {
         var connect = CONNECT;
         connect["spawn"] = new JsonArray();
         connect["spawn_licenses"] = new JsonArray(Enumerable.Range(0, 59).Select(i => (JsonNode?)(i is 1 or 36 ? 2 : 1)).ToArray());
+        connect["collectables"] = JsonNode.Parse(Antlers);
         state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES,
                           reserveConnects: new() { [2] = Encoding.ASCII.GetBytes(RESERVE) });
         state.NoteLaunch(ME, "start=100&loctype=LODGE&reserve=2"u8.ToArray());
@@ -66,6 +74,27 @@ public class SpawnerTests : StateTestBase
         Assert.Null(groups[1]!["min_weight"]);
         Eq("1", reply["spawn_licenses"]![36]);
         Assert.Equal(1, state.Spawns.AppliedOf(ME).Single().Group);
+    }
+
+    [Fact]
+    public void ASpeciesTheReserveLacksPlacesNoShedsOfItsAntler()
+    {
+        // whitetail deer is not on the reserve: the game has no map of it there and crashes placing its sheds
+        state.Spawns.Add(Req("deer"));
+        var expected = JsonNode.Parse(Antlers)!;
+        expected[0]!["extra"]!["count_per_area"] = 0;
+        Eq(expected, Connect()["collectables"]);
+    }
+
+    [Fact]
+    public void ANativeSpeciesAndOneWithoutAnAntlerLeaveTheCollectablesAndNoSpawnLeavesTheReplyAlone()
+    {
+        var before = Connect();
+        state.Spawns.Add(Req());  // mule deer has its row
+        state.Spawns.Add(Req("wolf"));  // new row, no antler collectable
+        Eq(Antlers, Connect()["collectables"]);
+        state.Spawns.Remove(null);
+        Eq(before, Connect());
     }
 
     [Fact]
