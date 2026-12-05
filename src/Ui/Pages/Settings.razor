@@ -43,7 +43,7 @@
                                 <li>
                                     <AssetSlot Name="@b.Avatar" Width="48" Height="48" />
                                     <a href="/profile/@b.Handle" class="handle">@b.Handle</a>
-                                    <span class="date">@b.Date.ToString("yyyy-MM-dd")</span>
+                                    <span class="date">@Fmt.Local(b.When, Zone).ToString("yyyy-MM-dd")</span>
                                     <span class="buttons"><button type="button" class="btn btn-inverse" @onclick="() => Unban(b)">@L["Set.BansUnban"]</button></span>
                                 </li>
                             }
@@ -87,6 +87,8 @@
 </div>
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     static readonly (string Key, string Label)[] tabs =
     [
         ("email", "Set.TabEmail"), ("avatar", "Set.TabAvatar"), ("language", "Set.TabLocale"), ("purchases", "Wal.History"), ("bans", "Set.TabBans"),

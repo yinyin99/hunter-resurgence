@@ -11,7 +11,7 @@ public sealed record Recruit(string Handle, DateOnly Joined, string Reward);
 /// <summary>The recruit page: the player's referral link, the reward table and the friends who joined.</summary>
 public sealed record Recruiting(string Link, IReadOnlyList<RewardRow> Rewards, IReadOnlyList<Recruit> Recruits);
 /// <summary>A player the signed-in player banned from their multiplayer games (the game's Ban button): the avatar slot or link (<see cref="Avatars.Slot"/>) and the day of the ban.</summary>
-public sealed record GameBan(string Handle, DateOnly Date, string Avatar = Avatars.Default);
+public sealed record GameBan(string Handle, DateTime When, string Avatar = Avatars.Default);
 
 public interface IAccountService
 {

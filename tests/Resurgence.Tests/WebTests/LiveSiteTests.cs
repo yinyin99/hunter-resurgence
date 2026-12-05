@@ -127,6 +127,17 @@ public sealed class LiveSiteTests : UiContext
         Assert.Empty(page.FindAll(".avatars"));  // not the avatar page
     }
 
+    // a ban's day is the day in the viewer's zone: Hunter04 at 2026-11-20 09:30 UTC is still the 20th in New York, Hunter02 at 14:05 UTC on the 3rd is the 4th in Tokyo
+    [Theory]
+    [InlineData("America/New_York", "2026-11-20", "2026-11-03")]
+    [InlineData("Pacific/Auckland", "2026-11-20", "2026-11-04")]
+    public void ABansDayIsTheDayInTheViewersZone(string zone, string first, string second)
+    {
+        Live(false);
+        var page = Render<Settings>(p => p.Add(s => s.Tab, "bans").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById(zone)));
+        Assert.Equal([first, second], page.FindAll("ul.list li .date").Select(d => d.TextContent.Trim()));
+    }
+
     [Fact]
     public void UnbanningAsksFirstAndTheLastOneLeavesTheEmptyText()
     {
