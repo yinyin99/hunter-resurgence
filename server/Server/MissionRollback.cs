@@ -46,12 +46,13 @@ public sealed partial class State
 
     /// <summary>The harvest and clue objectives of `m` that `events` meet, in order, each with the event that met it. `start` are the objectives counted as done before the first
     /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest another member picked up never meets an objective that asks for a harvest.</summary>
-    static List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after)
+    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after)
     {
         var (done, met) = (start.Distinct().ToList(), new List<(Objective, long)>());
         foreach (var h in events)
-            foreach (var o in Meet(m, done, h.Kind, (r, last) => h.Meets(r, last), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
-                met.Add((o, h.Id));
+            foreach (var kind in h.Arrival is null ? [h.Kind] : new[] { Kind.Start, Kind.Arrive })  // a place entered is a start too when it is a lodge (#1380), first: an ordered arrival after it counts from the same event
+                foreach (var o in Meet(m, done, kind, (r, last) => r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
+                    met.Add((o, h.Id));
         return met;
     }
 
@@ -151,6 +152,7 @@ public sealed partial class State
     {
         public readonly Dictionary<long, List<(Objective Objective, long At)>> Met = [];
         public readonly Dictionary<long, string> Basis = [];
+        public readonly Dictionary<long, long> Floors = [];  // a mission's `Start at ...` met by a lodge entered: the event, which the events after it are replayed from (the row keeps none)
         public List<Recorded> Events = [];
         public long From = long.MaxValue;
     }
@@ -178,13 +180,13 @@ public sealed partial class State
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
-        var confirmed = 0;
+        var (confirmed, floors) = (0, read?.Floors ?? []);
         for (var again = true; again;)  // a completed mission may activate another, whose events are then checked too
         {
             again = false;
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
-                                       && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
+                                       && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive or Kind.Start && !r.Value.Done.Contains(o.Id))).ToList();
             // is the result `read` holds of the mission judged on the row it has now? The judging passes compare with the rows they have just read; the start's write pass reads the row again, under the lock.
             // It compares the mission's row and, for a single-hunt mission, the latest hunt (its `after`), so a hunt a player starts while the start's passes run on a listening server (#1308) never finishes an objective on the
             // events of the hunt before. It does not compare the events stored after the read snapshot: a heartbeat judges them as it stores them, and what it finishes changes the row, which the check sees; a dry run judges what it saw.
@@ -234,7 +236,9 @@ public sealed partial class State
                     met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > Math.Max(after, floors.GetValueOrDefault(id))), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
+                    if (met.Where(x => x.Objective.Rule.Kind == Kind.Start).Select(x => (long?)x.At).Max() is { } entered)  // the objectives after it count from the lodge entered, in the rounds that follow too
+                        floors[id] = Math.Max(entered, floors.GetValueOrDefault(id));
                     if (read is not null)
                     {
                         read.Met[id] = met;
@@ -508,6 +512,8 @@ public sealed partial class State
     /// ponytail: the first matching event, which is not the one that finished it when an earlier objective of the mission took that event; the candidates then begin a little early.</summary>
     long? FinishedBefore(Db con, MissionDef m, int i, long since, List<Recorded> events, List<(Objective Objective, long At)> judged)
     {
+        IEnumerable<(long Id, Arrival Arrival)> Entered(long from) => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from)
+            .Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1])))).Where(e => e.Arrival is not null).Select(e => (e.Id, Arrival: e.Arrival!));
         var floor = since;
         foreach (var p in Before(m, i))
         {
@@ -516,11 +522,14 @@ public sealed partial class State
             {
                 Kind.Harvest or Kind.Track => judged.Where(x => x.Objective.Id == p.Id).Select(x => (long?)x.At).FirstOrDefault(),
                 Kind.Spot => events.FirstOrDefault(e => e.Kind == Kind.Spot && e.Id > from && e.Meets(p.Rule, since))?.Id,
-                Kind.Arrive => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from).Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1]))))
-                    .Where(e => e.Arrival is { } a && ArrivesAt(p.Rule, a)).Select(e => (long?)e.Id).FirstOrDefault(),
-                Kind.Start => con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
-                    .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
-                    .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
+                Kind.Arrive => Entered(from).Where(e => ArrivesAt(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
+                Kind.Start => new[]  // the hunt that started at the lodge, or the lodge entered in a hunt, whichever came first
+                {
+                    con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
+                        .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
+                        .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
+                    Entered(from).Where(e => StartedBy(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
+                }.Min(),
                 _ => null,
             };
             if (at is not { } last)

@@ -81,8 +81,8 @@ public sealed partial class State
     readonly Dictionary<long, MissionDef> missions = [];
     readonly Dictionary<long, long[]> missionGroups = [];  // group id → its mission ids
     /// <summary>A place of the catalogue (a lodge, a campsite, a tower, a point of interest): its reserve, its English name and the define the game sends when the player enters it (`Words`: that
-    /// define <see cref="Normalise"/>d, as an arrival carries it).</summary>
-    sealed record Location(long Reserve, string Name, string Define, string Words);
+    /// define <see cref="Normalise"/>d, as an arrival carries it); `Lodge`: the place is a lodge, the only kind a hunt starts at and a `Start at ...` objective names.</summary>
+    sealed record Location(long Reserve, string Name, string Define, string Words, bool Lodge);
 
     readonly Dictionary<long, Location> catalogueLocations = [];  // location id → the place; the name is <see cref="Normalise"/>d
 
@@ -200,7 +200,13 @@ public sealed partial class State
         : PlaceIn(r.Text, a.Place) || r.Zone is { } z && (z.Places.Any(p => Normalise(p) == a.Place) || (z.Point is null ? InReserves(z, a) && PlaceLike(r.Text, a.Place) : NearPoint(z, a)));
 
     /// <summary>Does an objective with this rule begin at the start place `lodge` (a catalogue location id)? Its name or its define is in the title.</summary>
-    bool StartsAt(Rule r, long? lodge) => lodge is { } l && catalogueLocations.TryGetValue(l, out var p) && (PlaceIn(r.Text, p.Name) || PlaceIn(r.Text, p.Words));
+    bool StartsAt(Rule r, long? lodge) => lodge is { } l && catalogueLocations.TryGetValue(l, out var p) && StartsAt(r, p);
+
+    bool StartsAt(Rule r, Location p) => PlaceIn(r.Text, p.Name) || PlaceIn(r.Text, p.Words);
+
+    /// <summary>Does entering a place (event 101) meet a start objective: the place is the catalogue lodge the title names, by the strict name a hunt's start matches by (<see cref="StartsAt(Rule, long?)"/>)? Only a lodge:
+    /// a point of interest or a tower whose name ends the way the title's does is no start (`Laurent's Rest` for `Trapper's Rest Lodge`).</summary>
+    bool StartedBy(Rule r, Arrival a) => catalogueLocations.Values.Any(p => p.Lodge && p.Words == a.Place && StartsAt(r, p));
 
     /// <summary>An arrive objective no place the server knows can meet: no operator's place, no coordinates, and no catalogue place whose English name or define (<see cref="PlaceLike"/>) the title
     /// holds. The game names more places than the catalogue (its areas): an arrival at one of those is met by the title's words and is reported here all the same.</summary>
@@ -211,7 +217,7 @@ public sealed partial class State
     {
         foreach (var loc in Arr(G(application, "locations", null)).OfType<JsonObject>().Where(l => TryKey(l["id"], out _)))
             if (Py.Str(G(loc, "name", "")) is var placeName && Py.Str(G(loc, "define", "")) is var define && Normalise(placeName + define).Length > 0)
-                catalogueLocations[Py.L(loc["id"])] = new(TryKey(loc["reserve"], out _) ? Py.L(loc["reserve"]) : -1, Normalise(placeName), define, Normalise(define));
+                catalogueLocations[Py.L(loc["id"])] = new(TryKey(loc["reserve"], out _) ? Py.L(loc["reserve"]) : -1, Normalise(placeName), define, Normalise(define), Py.Str(G(loc, "type", "")) == "LODGE");
         var names = species.Where(s => s.Key < 100 && Py.IsStr(s.Value["name"]))  // a variant (100 and up) is its species'
             .Select(s => (Id: s.Key, Name: Normalise(((string)s.Value["name"]!).Split(" (")[0]))).Where(s => s.Name.Length > 0)
             .OrderByDescending(s => s.Name.Length).ToList();  // the longest name wins: "mule deer" before "deer"
@@ -554,6 +560,8 @@ public sealed partial class State
             kill = kind == Kind.Harvest ? KillOf(con, e, eventId, animal) : kind == Kind.Spot ? SpotOf(con, e, eventId, animal) : ClueOf(con, eventId, e, animal);
         }
         var arrival = ArrivalOf(con, eventId, e);
+        if (arrival is not null)  // a lodge entered meets a `Start at ...` objective as the hunt's start does (#1380), before the arrivals: an objective ordered after it counts from here
+            Advance(con, Kind.Start, (rule, _) => StartedBy(rule, arrival), Into(updates), eventId, missionsOnly: true);
         Advance(con, kind, (rule, after) =>
             kind == Kind.Arrive ? arrival is not null && ArrivesAt(rule, arrival)
             : (rule.Species is null || rule.Species == animalSpecies) && (rule.Gender is null || rule.Gender == gender) && (kill is null || Meets(rule, kill, after)),
@@ -596,7 +604,7 @@ public sealed partial class State
     }
 
     /// <summary>A hunt starts at location `lodge` (Launch/start, inside its transaction): what a single-hunt mission had done is forgotten, then the
-    /// `Start at ...` objectives of the lodge are met. update 15 goes into `pending`.</summary>
+    /// `Start at ...` objectives of the lodge are met (also by entering the lodge in a hunt: <see cref="StartedBy"/>). update 15 goes into `pending`.</summary>
     void MissionLaunch(Db con, long? lodge)
     {
         if (missions.Count == 0 && dailies.Count == 0 && community.Count == 0)
@@ -635,8 +643,8 @@ public sealed partial class State
 
     /// <summary>For each active mission that was activated before the event `eventId`, finish its first unfinished objective of this kind that `meets` accepts (and the ones it finishes together with it); then the same
     /// for today's daily mission, and the community missions count it. `credited`: a harvest of an animal another member shot (<see cref="HarvesterEvent"/>): only the missions, only objectives whose title
-    /// asks for a harvest, each kept (<see cref="Mark"/>). `picked`: a harvest another member picked up, credited to the shooter (<see cref="MissionEvent"/>): not the objectives whose title asks for a harvest.</summary>
-    void Advance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now, long eventId, bool credited = false, bool picked = false)
+    /// asks for a harvest, each kept (<see cref="Mark"/>). `picked`: a harvest another member picked up, credited to the shooter (<see cref="MissionEvent"/>): not the objectives whose title asks for a harvest. `missionsOnly`: the missions only, not the daily mission and the community missions (a lodge entered: <see cref="StartedBy"/>).</summary>
+    void Advance(Db con, Kind kind, Func<Rule, long, bool> meets, Action<JsonObject> now, long eventId, bool credited = false, bool picked = false, bool missionsOnly = false)
     {
         var marks = Marks(con);
         foreach (var (id, (state, done)) in MissionRows(con))
@@ -658,7 +666,7 @@ public sealed partial class State
             else
                 Complete(con, m, now);
         }
-        if (credited)
+        if (credited || missionsOnly)  // a start entered is no hunt start: the daily mission and the community missions count the hunt's starts only
             return;
         DailyAdvance(con, kind, meets, now, eventId);
         CommunityCount(con, kind, rule => meets(rule, 0), eventId);
