@@ -162,8 +162,8 @@ public class LaunchCatalogueTests : StateTestBase
         await Launch("reserve=1&lodge=11");
         Assert.Null(Stored());
         using var con = state.Store.Open(ME);  // the query docs/server.md gives, for one account (the connection insists on it)
-        var rows = con.Rows("SELECT date(start_ts, 'unixepoch') AS day, COALESCE(launcher, 'none') AS launcher, COUNT(*) AS starts, SUM(last_seen IS NULL) AS failed_at_load FROM expeditions WHERE account_id = $a GROUP BY day, launcher ORDER BY day DESC, launcher");
-        Assert.Equal(["0.50.1:1:1", "none:2:2"], rows.Select(r => $"{r[1]}:{r[2]}:{r[3]}"));
+        var rows = con.Rows("SELECT date(start_ts, 'unixepoch') AS day, COALESCE(launcher, 'none') AS launcher, COUNT(*) AS starts, SUM(end_ts IS NOT NULL AND last_seen IS NULL) AS failed_at_load FROM expeditions WHERE account_id = $a GROUP BY day, launcher ORDER BY day DESC, launcher");
+        Assert.Equal(["0.50.1:1:1", "none:2:1"], rows.Select(r => $"{r[1]}:{r[2]}:{r[3]}"));  // the last start is still open: no heartbeat yet is no failure
     }
 
     [Fact]
