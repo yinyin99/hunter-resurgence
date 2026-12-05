@@ -239,12 +239,12 @@ public sealed partial class State : ICampaignCount
         {
             using var con = Con(n.Account);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
-            if (con.Rows("SELECT level, ts FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account).FirstOrDefault() is { } paidRow)
+            if (con.Rows("SELECT level FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account).FirstOrDefault() is { } paidRow)
             {
                 // paid already (a claim or a revoke keeps the row with the wallet, but the profile's trophies went): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
-                // the community lantern is the row the run marked (`prize`), or one an earlier run wrote unmarked: the same name within seconds of the prize's time; the original's trophy of that name is neither
+                // the community lantern is the row the run marked (`prize`); the original's trophy of the same name is not it
                 if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidRow[0]!) is not { } paid
-                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND (json_extract(node, '$.prize') = ?1 OR (json_extract(node, '$.prize') IS NULL AND json_extract(node, '$.name') = ?2 AND abs(json_extract(node, '$.ts') - ?3) <= 5))", e.Name, paid.Name, (long)paidRow[1]!) is not null)
+                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND json_extract(node, '$.prize') = ?", e.Name) is not null)
                     continue;
                 lines.Add($"{n.Account} {n.Handle}: {n.Count}: {(apply ? "gave back" : "would give back")} {paid.Name} (the em$ were paid)");
                 backed++;
