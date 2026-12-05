@@ -63,7 +63,8 @@ public class ProgramCommandTests : IDisposable
     }
 
     [Fact]
-    public void TheSettingsFileIsTheOptionsThenTheEnvironmentsThenSettingsJsonOfTheCurrentFolder()
+    [Trait("Category", "Integration")]
+    public void TheSettingsFileIsTheOptionsFileThenTheEnvironmentsAndAMissingOneStopsTheCommand()
     {
         Assert.Equal("--settings needs a file", host.RunBare("backup", "--settings").Err.Trim());
         var (code, _, err) = host.RunBare("--settings", Path.Combine(host.Root, "none.json"), "backup", Path.Combine(host.Root, "bk"));
@@ -191,7 +192,7 @@ public class ProgramCommandTests : IDisposable
 
     [Fact]
     [Trait("Category", "Integration")]
-    public void RescoreReportsHowFarTheScoresAreOutsideTheBoundsAndWritesNothingWithoutApply()
+    public void RescoreIsADryRunUntilApplyAndRefusesAnUnknownAccountAndAKillWithoutAnAccount()
     {
         var state = Seed();
         state.NoteLaunch(Alice, "start=0&reserve=1"u8.ToArray());
@@ -423,7 +424,8 @@ public class ProgramCommandTests : IDisposable
     public void AMaintenanceIsAnnouncedAndCancelled()
     {
         Seed();
-        Assert.StartsWith("announced: 2030-01-01 10:00:00 UTC (in ", Ok("admin", "maintenance", "--at", "2030-01-01T10:00:00Z", "--minutes", "30", "--note", "Update").Single());
+        var at = DateTime.UtcNow.AddDays(30);
+        Assert.StartsWith($"announced: {at:yyyy-MM-dd HH:mm:ss} UTC (in ", Ok("admin", "maintenance", "--at", at.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"), "--minutes", "30", "--note", "Update").Single());
         Assert.Equal(["maintenance cancelled: no more notices"], Ok("admin", "maintenance", "--cancel"));
     }
 

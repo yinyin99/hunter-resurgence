@@ -206,6 +206,9 @@ sealed class ProgramHost : IDisposable
         /// <summary>Shut the server down as the operator does and wait for `serve` to return: its exit code.</summary>
         public async Task<int> StopAsync()
         {
+            // the start passes run on a task nobody waits for: let them finish (their last line), or they write into the next test's console and hold the database
+            for (var waited = 0; waited < 60_000 && !stdout.ToString().Contains("start passes: missions checked", StringComparison.Ordinal) && !stdout.ToString().Contains("start passes: nothing they read changed", StringComparison.Ordinal) && !stdout.ToString().Contains("start passes: stopped", StringComparison.Ordinal); waited += 20)
+                await Task.Delay(20);
             await stop.CancelAsync();
             return await run;
         }
@@ -218,16 +221,22 @@ sealed class ProgramHost : IDisposable
         }
     }
 
-    /// <summary>`serve`: started on the listener of the settings; returns once the server says it listens.</summary>
+    async Task<bool> Listens()
+    {
+        try { using var probe = new TcpClient(); await probe.ConnectAsync(IPAddress.Loopback, Port); return true; }
+        catch (SocketException) { return false; }
+    }
+
+    /// <summary>`serve`: started on the listener of the settings; returns once its port accepts connections.</summary>
     public async Task<Serving> ServeAsync()
     {
         File.WriteAllText(SettingsFile, Config.ToJsonString());
         Lines stdout = new(), stderr = new();
         var stop = new CancellationTokenSource();
         var run = Task.Run(() => Swapped(stdout, stderr, () => Task.FromResult(Invoke(["--settings", SettingsFile])), stop.Token));
-        for (var waited = 0; !stdout.ToString().Contains("listening on", StringComparison.Ordinal); waited += 50)
+        for (var waited = 0; !await Listens(); waited += 50)
         {
-            if (run.IsCompleted || waited > 60_000) { await stop.CancelAsync(); throw new InvalidOperationException($"serve did not start: {stdout}{stderr}"); }
+            if (run.IsCompleted || waited > 60_000) { await stop.CancelAsync(); await run; throw new InvalidOperationException($"serve did not start: {stdout}{stderr}"); }
             await Task.Delay(50);
         }
         var http = new HttpClient(new SocketsHttpHandler { UseProxy = false, UseCookies = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
