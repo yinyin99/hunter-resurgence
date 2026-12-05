@@ -1664,6 +1664,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Poort {0} wordt gebruikt door {1}; sluit het af en probeer het opnieuw.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Poort 80 of 443 wordt gebruikt door een programma dat de launcher niet kan benoemen; sluit webservers en vergelijkbare programma's af en probeer het opnieuw.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Oudere instelling gevonden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Deze oude programma's draaien nog. Verwijderen sluit ze eerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Oude uitgepakte mappen (Verwijderen wist elke map met alles erin):</value></data>

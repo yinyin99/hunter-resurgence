@@ -22,6 +22,27 @@ public class KitTests
     [InlineData("C:\\game\\client.exe")]
     public void EveryOtherCommandLineIsNotTheHostsEdit(params string[] args) => Assert.Null(Kit.HostsArgument(args));
 
+    // #971: a port that another program holds refuses the forwarder's start (the real bind failure, on a port Windows chose); the state ends when the program lets go and the start is made again
+    [Fact]
+    public async Task AForwarderThatCouldNotBindIsDownUntilItsPortIsFree()
+    {
+        var holder = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        holder.Start();
+        var kit = new LauncherKit(new Uri("https://example.test"));
+        var settings = new KitSettings(new Uri("https://example.test"), ["example.test"]);
+        kit.Ports = (0, ((System.Net.IPEndPoint)holder.LocalEndpoint).Port); // no certificate: no HTTPS listener, only the busy one
+        try
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => kit.Run(settings));
+            Assert.True(kit.PortHeld(false));
+            holder.Stop();
+            Assert.True(kit.PortHeld(false)); // only looking changes nothing
+            await kit.Run(settings);
+            Assert.False(kit.PortHeld(false));
+        }
+        finally { holder.Stop(); await kit.Stop(); }
+    }
+
     // #654: the forwarder has started (or failed, with its Problem) before this is asked; a direct start needs no setup, so none is offered, and a failed read offers it as before
     [Fact]
     public async Task ADirectStartOffersNoSetup()

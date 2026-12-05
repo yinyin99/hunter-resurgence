@@ -1664,6 +1664,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varování</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokuje spuštění</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} používá {1}; zavřete jej a zkuste to znovu.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Port 80 nebo 443 používá program, který launcher nedokáže pojmenovat; zavřete webové servery a podobné programy a zkuste to znovu.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Nalezeno starší nastavení</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Tyto starší programy běží. Smazat je nejdřív zavře:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Staré rozbalené složky (Smazat odstraní každou i s obsahem):</value></data>

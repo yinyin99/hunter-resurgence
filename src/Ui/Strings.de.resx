@@ -1664,6 +1664,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warnung</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Verhindert den Start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} wird von {1} verwendet; schließen Sie es und versuchen Sie es erneut.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Port 80 oder 443 wird von einem Programm verwendet, das der Launcher nicht benennen kann; schließen Sie Webserver und ähnliche Programme und versuchen Sie es erneut.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ältere Einrichtung gefunden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Diese älteren Programme laufen noch. Löschen schließt sie zuerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Alte entpackte Ordner (Löschen entfernt jeden samt Inhalt):</value></data>

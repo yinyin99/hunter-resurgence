@@ -14,6 +14,9 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
 {
     WebApplication? app;
     X509Certificate2? leaf;
+    volatile bool portHeld;
+    /// <summary>The ports the forwarder listens on (HTTPS, HTTP); a test lets Windows choose.</summary>
+    internal (int Https, int Http) Ports = (443, 80);
 
     public bool Available => server?.Scheme == Uri.UriSchemeHttps;
 
@@ -92,16 +95,33 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         catch (Exception e) when (e is not OutOfMemoryException) { return false; }
     }
 
-    async Task Run(KitSettings s)
+    /// <summary>Whether the forwarder is down because another program holds its port (its last start was refused one). With <paramref name="again"/> (a game start) the start is tried once more first: the player may have closed that program, as the message said.
+    /// Never while a start or setup runs (<c>app</c> is set then).</summary>
+    internal bool PortHeld(bool again)
     {
-        app = Forwarder.Build(s.ServerUrl, leaf!, 443, 80, log);
+        if (again && portHeld && app is null)
+        {
+            try
+            {
+                leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow);
+                Run(KitSettings.Load()).GetAwaiter().GetResult();
+            }
+            catch (Exception e) when (e is not OutOfMemoryException) { log?.LogWarning("The forwarder did not start again: {Problem}", e.Message); }
+        }
+        return portHeld && app is null;
+    }
+
+    internal async Task Run(KitSettings s)
+    {
+        app = Forwarder.Build(s.ServerUrl, leaf, Ports.Https, Ports.Http, log);
         try { await app.StartAsync(); }
         catch (IOException e)
         {
             await Release();
+            portHeld = true;
             throw new InvalidOperationException(Kit.F("Kit.PortBusy", e.Message), e); // the log keeps the inner exception
         }
-        Problem = null;
+        (portHeld, Problem) = (false, null);
         log?.LogInformation("The forwarder runs on {Addresses}", string.Join(", ", Forwarder.Addresses(app)));
     }
 

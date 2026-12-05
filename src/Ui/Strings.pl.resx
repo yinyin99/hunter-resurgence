@@ -1664,6 +1664,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Check.Level.Warn" xml:space="preserve"><value>Ostrzeżenie</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokuje start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} jest używany przez {1}; zamknij go i spróbuj ponownie.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Port 80 lub 443 jest używany przez program, którego launcher nie potrafi nazwać; zamknij serwery WWW i podobne programy i spróbuj ponownie.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Znaleziono starszą konfigurację</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Te starsze programy są uruchomione. Usuń najpierw je zamknie:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Stare rozpakowane foldery (Usuń kasuje każdy wraz z zawartością):</value></data>

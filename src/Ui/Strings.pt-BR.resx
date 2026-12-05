@@ -1664,6 +1664,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impede a inicialização</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A porta {0} está sendo usada por {1}; feche-o e tente novamente.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>A porta 80 ou 443 está sendo usada por um programa que o launcher não sabe nomear; feche servidores web e programas semelhantes e tente novamente.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Configuração antiga encontrada</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Estes programas antigos estão em execução. Excluir fecha-os primeiro:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Pastas antigas descompactadas (Excluir apaga cada uma com todo o conteúdo):</value></data>
