@@ -183,4 +183,23 @@ public class MissionStartEnterTests : MissionTestBase
         Assert.Equal(1, later.ConfirmMissions());
         Assert.Equal("0,1", Done(later));
     }
+
+    [Fact]
+    public void TestTheStartsCheckCountsAnObjectiveThatWaitsForAnArrivalOnlyFromTheActivation()
+    {
+        string Mission(string harvest) => $$"""
+            {"missions": [{"id": 1, "title": "Travel", "dependencies": [], "rewards": [{"text": "10 gm$"}], "objectives": [
+              {"id": 0, "title": "Start at Test Lodge."}, {"id": 1, "title": "Arrive at the Test Pond"}, {"id": 2, "title": "After visiting the Test Pond, {{harvest}}"}]}]}
+            """;
+        state = New("visiting.db", Mission("harvest a Test Deer with the Test Shotgun"));
+        StartElsewhere();
+        ActivateAll();
+        Hb(Enter(Pond));
+        Hb(Shot(1));  // the carbine: not what the old title asked for; it waits for the pond, not for the start
+        Hb(Enter(Lodge));
+        Assert.Equal("1,0", Done());
+        var later = New("visiting.db", Mission("harvest a Test Deer"));
+        Assert.Equal(1, later.ConfirmMissions());
+        Assert.Equal("1", Completed(of: later));  // the harvest before the lodge finishes the last objective
+    }
 }
