@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Vaše ime je zdaj {0}. Znova ga boste lahko spremenili {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>To ime je prosto.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>To je že vaše ime.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Drug igralec je to ime pred kratkim zapustil in je nekaj časa rezervirano zanj.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Svoje ime boste lahko znova spremenili {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Lov je odprt in igra drži vaše ime. Najprej zaprite igro, nato poskusite znova.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Ta račun ne more spremeniti imena.</value></data>

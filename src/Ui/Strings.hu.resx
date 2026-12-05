@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>A neved mostantól {0}. Legközelebb ekkor módosíthatod újra: {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Ez a név szabad.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Ez már a te neved.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Egy másik játékos nemrég elhagyta ezt a nevet, és egy ideig neki van fenntartva.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>A nevedet ekkor módosíthatod újra: {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Vadászat van folyamatban, és a játék tartja a neved. Előbb zárd be a játékot, majd próbáld újra.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Ez a fiók nem módosíthatja a nevét.</value></data>

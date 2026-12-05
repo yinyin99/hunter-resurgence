@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Je naam is nu {0}. Je kunt hem op {1} opnieuw wijzigen.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Deze naam is vrij.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Dit is al je naam.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Een andere speler heeft deze naam onlangs verlaten en hij blijft een tijdje voor hem gereserveerd.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Je kunt je naam op {0} opnieuw wijzigen.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Er is een jacht geopend en het spel houdt je naam vast. Sluit eerst het spel en probeer het dan opnieuw.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Dit account kan zijn naam niet wijzigen.</value></data>

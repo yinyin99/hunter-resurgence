@@ -909,7 +909,7 @@ public sealed class Store
         return Reserved(con, handle, except, now, days);
     }
 
-    /// <summary>The handle the account left last, while it is still reserved (the profile says "formerly"); null when it left none in the last <paramref name="days"/> days.</summary>
+    /// <summary>The handle the account left last, while it is still reserved for him; null when it left none in the last <paramref name="days"/> days.</summary>
     public string? FormerHandle(long id, long now, int days)
     {
         using var con = Open();

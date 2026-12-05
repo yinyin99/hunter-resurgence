@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Numele tău este acum {0}. Îl vei putea schimba din nou pe {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Acest nume este liber.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Acesta este deja numele tău.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Un alt jucător a părăsit recent acest nume și îi este rezervat o vreme.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Îți vei putea schimba din nou numele pe {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>O vânătoare este deschisă, iar jocul îți ține numele. Închide mai întâi jocul, apoi încearcă din nou.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Acest cont nu își poate schimba numele.</value></data>

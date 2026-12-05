@@ -453,6 +453,18 @@ public class UploadTests : StateTestBase, IAsyncLifetime
         Assert.Equal(("player", true), ((string)done["handle"]!, (bool)done["handleKept"]!));
     }
 
+    // #1268: a name another player left by a rename lately is still his, so the backup's name is not adopted by someone else; the account keeps its own
+    [Fact]
+    public async Task TestABackupNameAnotherPlayerLeftByARenameLatelyIsNotAdopted()
+    {
+        state.CreateAccount(2, "sample");
+        Assert.Equal("ok", Handles.Own(state, 2, "elsewhere", apply: true).Status);  // "sample" is free now, and reserved for account 2
+        var id = await Keep(TestZip.Own(), "mine.zip", player, cookie);
+        Assert.Equal("restored", Operator.Approve(id).Kind);
+        var done = Assert.Single((await RestoreStatusOf(cookie))["decisions"]!.AsArray())!;
+        Assert.Equal(("player", true), ((string)done["handle"]!, (bool)done["handleKept"]!));
+    }
+
     [Fact]
     public async Task TestABackupNameTheAccountAlreadyHasIsToldAsTheBackupsNotAsKept()
     {

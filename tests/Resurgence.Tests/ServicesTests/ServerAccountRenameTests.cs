@@ -78,7 +78,7 @@ public class ServerAccountRenameTests
     [Theory]
     [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid"}""", "invalid")]
     [InlineData(HttpStatusCode.Conflict, """{"status":"taken"}""", "taken")]
-    [InlineData(HttpStatusCode.Conflict, """{"status":"reserved"}""", "reserved")]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status":"rate_limited"}""", "error")]
     [InlineData(HttpStatusCode.Conflict, """{"status":"hunt"}""", "hunt")]
     public async Task AReasonOfTheServerIsTheStatusAndNothingChanges(HttpStatusCode code, string reply, string status)
     {
@@ -100,7 +100,7 @@ public class ServerAccountRenameTests
     public async Task TheMockRefusesLikeTheServerAndTheFirstRenameIsFreeThenOneEveryThirtyDays()
     {
         var mock = new MockAccountService();
-        Assert.Equal(["invalid", "same", "taken", "reserved", "ok"], new[] { "x", "Hunter01", "taken1", "oldie", "Wolf" }.Select(n => mock.RenameAsync(n, check: true).Result.Status));
+        Assert.Equal(["invalid", "same", "taken", "ok"], new[] { "x", "Hunter01", "taken1", "Wolf" }.Select(n => mock.RenameAsync(n, check: true).Result.Status));
         Assert.Null((await mock.NameChangeAsync())!.NextAt);
         var done = await mock.RenameAsync("Wolf", check: false);
         Assert.True(done.Applied);

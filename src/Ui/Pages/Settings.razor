@@ -180,7 +180,7 @@
     // the text key of a refusal that holds before any name is typed (hunt, banned, claim) or of the check of one
     static string Text(string status) => status switch
     {
-        "invalid" => "SignInPage.Handle.Invalid", "taken" => "SignInPage.Handle.Taken", "same" => "Set.NameSame", "reserved" => "Set.NameReserved",
+        "invalid" => "SignInPage.Handle.Invalid", "taken" => "SignInPage.Handle.Taken", "same" => "Set.NameSame",
         "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", _ => "Set.NameError",
     };
 

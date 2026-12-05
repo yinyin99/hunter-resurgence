@@ -17,7 +17,7 @@ public sealed class MockAccountService : IAccountService
     public Task<Result> SetImperialAsync(bool imperial) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
     public Task<Result> SetTimeZoneAsync(string zone) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
 
-    // the rename control: a name starting with "taken" is in use, one starting with "old" is reserved for its former owner, anything not 3 to 30 letters, digits, - or _ is invalid; the first rename is free, the next waits 30 days
+    // the rename control: a name starting with "taken" is in use, anything not 3 to 30 letters, digits, - or _ is invalid; the first rename is free, the next waits 30 days
     string name = "Hunter01";
     string? formerly;
     DateTimeOffset? renamed;
@@ -32,7 +32,6 @@ public sealed class MockAccountService : IAccountService
         var status = !System.Text.RegularExpressions.Regex.IsMatch(handle, @"\A[A-Za-z0-9][A-Za-z0-9_-]{2,29}\z") ? "invalid"
             : handle == name ? "same"
             : handle.StartsWith("taken", StringComparison.OrdinalIgnoreCase) ? "taken"
-            : handle.StartsWith("old", StringComparison.OrdinalIgnoreCase) ? "reserved"
             : NextAt is { } next && next > DateTimeOffset.UtcNow ? "cooldown" : "ok";
         if (status != "ok") return Task.FromResult(new RenameOutcome(status, status == "cooldown" ? NextAt : null));
         if (check) return Task.FromResult(new RenameOutcome("ok"));

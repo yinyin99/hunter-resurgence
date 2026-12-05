@@ -41,7 +41,7 @@ public static class Handles
         Valid.IsMatch(handle) ? null : "A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.";
 
     /// <summary>A player's own rename (`POST /account/rename`, #1268), the operator's code path (<see cref="Store.Rename"/>) with the cooldown: `ok` (done, or with <paramref name="apply"/> false, possible), or why not: `invalid` (not a handle as at sign-up),
-    /// `banned`, `hunt` (a hunt of his is open: the game holds the handle), `claim` (his archive claim waits for the operator), `same`, `taken` (any case), `reserved` (another player left it less than `rename_cooldown_days` days ago) or `cooldown`
+    /// `banned`, `hunt` (a hunt of his is open), `claim` (his archive claim waits for the operator), `same`, `taken` (any case; also a handle another player left less than `rename_cooldown_days` days ago, so a probe never learns that a name was left lately) or `cooldown`
     /// (Until: Unix seconds, when his next own rename is possible). The first rename is free of the cooldown.</summary>
     public static (string Status, long Until) Own(State state, long account, string handle, bool apply)
     {
@@ -50,7 +50,7 @@ public static class Handles
         if (state.RenameBlock(account) is { } blocked) return (blocked, 0);
         if (state.Store.HandleOf(account) == handle) return ("same", 0);
         var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, (long)state.Clock(), state.RenameCooldownDays);
-        return (refusal ?? "ok", until);
+        return (refusal == "reserved" ? "taken" : refusal ?? "ok", until);
     }
 }
 

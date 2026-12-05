@@ -77,7 +77,6 @@ public sealed class RenamePageTests : UiContext
     [Theory]
     [InlineData(HttpStatusCode.OK, """{"status":"ok","handle":"Wolf","applied":false}""", "This name is free.", false)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"taken"}""", "This name is taken.", true)]
-    [InlineData(HttpStatusCode.Conflict, """{"status":"reserved"}""", "Another player left this name lately and it is kept for him for a while.", true)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"same"}""", "This is already your name.", true)]
     [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid"}""", "A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.", true)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"cooldown","until":1900000000}""", "You can change your name again on Mar 17th 2030, 17:46 UTC.", true)]
@@ -115,6 +114,7 @@ public sealed class RenamePageTests : UiContext
         cut.WaitForAssertion(() => Assert.False(cut.Find("#rename").HasAttribute("disabled")), TimeSpan.FromSeconds(5));
 
         cut.Find("#rename").Click();
+        cut.WaitForAssertion(() => Assert.NotNull(modal.Parameters));  // the question opens after the click handler runs
         var text = (string)modal.Parameters!["Text"]!;
         Assert.StartsWith("Change your name to Wolf? You will be able to change it again on ", text);
         Assert.DoesNotContain(fake.Seen, s => s.Method == HttpMethod.Post && !s.Body.EndsWith("&check=1"));  // nothing is renamed before the answer
@@ -137,6 +137,7 @@ public sealed class RenamePageTests : UiContext
         cut.Find("#new-name").Input("Wolf");
         cut.WaitForAssertion(() => Assert.False(cut.Find("#rename").HasAttribute("disabled")), TimeSpan.FromSeconds(5));
         cut.Find("#rename").Click();
+        cut.WaitForAssertion(() => Assert.NotNull(modal.Parameters));  // the question opens after the click handler runs
         ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(false);
         Assert.Equal(["handle=Wolf&check=1"], fake.Seen.Where(s => s.Method == HttpMethod.Post).Select(s => s.Body));
         Assert.Equal("Fox", cut.Find("#name-current").TextContent);
@@ -153,6 +154,7 @@ public sealed class RenamePageTests : UiContext
         cut.Find("#new-name").Input("Wolf");
         cut.WaitForAssertion(() => Assert.False(cut.Find("#rename").HasAttribute("disabled")), TimeSpan.FromSeconds(5));
         cut.Find("#rename").Click();
+        cut.WaitForAssertion(() => Assert.NotNull(modal.Parameters));  // the question opens after the click handler runs
         ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
         cut.WaitForAssertion(() => Assert.Equal("This name is taken.", cut.Find("#new-name-note").TextContent));
         Assert.Equal("Fox", cut.Find("#name-current").TextContent);

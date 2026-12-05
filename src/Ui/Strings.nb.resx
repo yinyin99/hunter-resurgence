@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Navnet ditt er nå {0}. Du kan endre det igjen {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Dette navnet er ledig.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Dette er allerede navnet ditt.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>En annen spiller forlot nylig dette navnet, og det er reservert for ham en stund.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan endre navnet ditt igjen {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>En jakt er åpen, og spillet holder på navnet ditt. Lukk spillet først, og prøv igjen.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Denne kontoen kan ikke endre navn.</value></data>

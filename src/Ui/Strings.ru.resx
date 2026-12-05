@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Теперь вас зовут {0}. Снова сменить имя можно будет {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Это имя свободно.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Это уже ваше имя.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Другой игрок недавно оставил это имя, и оно на время зарезервировано за ним.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Снова сменить имя можно будет {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Охота открыта, и игра держит ваше имя. Сначала закройте игру, затем повторите.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Этот аккаунт не может сменить имя.</value></data>

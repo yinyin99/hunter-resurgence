@@ -72,8 +72,8 @@ public class SelfRenameTests : StateTestBase
     public void AHandleANewOwnerLeftIsReservedForHimForTheCooldownAndThenFree()
     {
         Assert.Equal(("ok", 0), Own(8, "Alpha"));
-        Assert.Equal(("reserved", 0), Own(9, "second"));
-        Assert.Equal(("reserved", 0), Own(9, "SECOND"));  // any case
+        Assert.Equal(("taken", 0), Own(9, "second"));  // reserved for 8, and said as taken: a check never tells that a name was left lately
+        Assert.Equal(("taken", 0), Own(9, "SECOND"));  // any case
         Assert.Equal(409, AdminApi.Rename(state, "9", "second", apply: true).Status);  // the operator's rename respects it
         Assert.True(state.Store.Reserved("Second", null, now, state.RenameCooldownDays));  // a sign-up cannot take it
         Assert.False(state.Store.Reserved("Second", 8, now, state.RenameCooldownDays));  // its owner can
@@ -82,7 +82,7 @@ public class SelfRenameTests : StateTestBase
         Assert.Equal("ninth", state.Store.HandleOf(9));
 
         now = T0 + 30 * Day - 1;
-        Assert.Equal(("reserved", 0), Own(9, "second"));
+        Assert.Equal(("taken", 0), Own(9, "second"));
         Assert.Equal("second", state.Store.FormerHandle(8, now, 30));
         now = T0 + 30 * Day;  // exactly the period: free
         Assert.False(state.Store.Reserved("second", null, now, 30));
@@ -160,10 +160,39 @@ public class SelfRenameTests : StateTestBase
         }
         Assert.Equal("second", state.Store.FormerHandle(88, now, 30));
         Assert.Null(state.Store.FormerHandle(8, now, 30));
-        Assert.Equal(("reserved", 0), Own(9, "second"));  // still reserved for him under the new id
+        Assert.Equal(("taken", 0), Own(9, "second"));  // still reserved for him under the new id
 
         state.Store.DeleteAccount(88);
         Assert.False(state.Store.Reserved("second", null, now, 30));  // gone with the account
+    }
+
+    [Fact]
+    public void ARenameOutsideAHuntLeavesTheRunningGamesTokensWorkingAndItsNextConnectNamesTheNewHandle()
+    {
+        var token = state.Store.CreateToken(8);  // the game was started (a lodge, the store): no hunt is open
+        Assert.Equal(8L, state.Store.ResolveToken(token));
+        Assert.Equal(("ok", 0), Own(8, "Alpha"));
+        Assert.Equal(8L, state.Store.ResolveToken(token));  // tokens name the account by id, not by handle
+        Assert.Equal("Alpha", (string?)JsonNode.Parse(state.ConnectReply(8))!["account"]!["handle"]);
+        Assert.NotNull(JsonNode.Parse(state.HeartbeatReply(8, "{\"events\": []}"u8.ToArray()))!["updates"]);  // the game's next calls are answered as before
+    }
+
+    [Fact]
+    public async Task TheRenameRouteIsLimitedPerAccountAndAProbeOfNamesGetsOnlyTakenForAReservedOne()
+    {
+        var table = new Replay.HarTable();
+        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
+        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        Assert.Equal(("ok", 0), Own(8, "Alpha"));  // "second" is reserved for 8
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(9, TimeSpan.FromHours(1))}");
+        Task<Reply> Check(string name) => server.SendAsync("POST", "web.test", "/account/rename", [cookie, ("X-Requested-With", "XMLHttpRequest")], Encoding.ASCII.GetBytes($"handle={name}&check=1"));
+        Assert.Equal("taken", (string)JsonNode.Parse((await Check("second")).Body)!["status"]!);  // the same word as for a name in use
+        for (var i = 1; i < State.RenamesPerHour; i++) Assert.Equal(409, (await Check("second")).Status);
+        var limited = await Check("second");
+        Assert.Equal((429, "rate_limited"), (limited.Status, (string)JsonNode.Parse(limited.Body)!["status"]!));
+        Assert.Equal("ninth", state.Store.HandleOf(9));
+        now += 3600;  // the hour is over
+        Assert.Equal(409, (await Check("second")).Status);
     }
 
     [Fact]
@@ -222,7 +251,7 @@ public class SelfRenameTests : StateTestBase
         // the old handle is no profile, and another player cannot take it
         Assert.Equal(404, (await server.SendAsync("GET", "web.test", "/hunters/second", [viewer])).Status);
         var reserved = await Post("handle=second", viewer, own);
-        Assert.Equal((409, "reserved"), (reserved.Status, (string)JsonNode.Parse(reserved.Body)!["status"]!));
+        Assert.Equal((409, "taken"), (reserved.Status, (string)JsonNode.Parse(reserved.Body)!["status"]!));
         now = T0 + 31 * Day;
         Assert.Null((string?)(await Info())["formerly"]);  // the period is over
     }

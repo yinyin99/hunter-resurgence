@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Nimesi on nyt {0}. Voit vaihtaa sen uudelleen {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Tämä nimi on vapaa.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Tämä on jo nimesi.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Toinen pelaaja jätti tämän nimen äskettäin, ja se on varattu hänelle jonkin aikaa.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Voit vaihtaa nimesi uudelleen {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Metsästys on käynnissä ja peli pitää nimeäsi. Sulje peli ensin ja yritä uudelleen.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Tämä tili ei voi vaihtaa nimeään.</value></data>

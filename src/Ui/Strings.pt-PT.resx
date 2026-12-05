@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>O seu nome é agora {0}. Poderá alterá-lo novamente em {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Este nome está livre.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Este já é o seu nome.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Outro jogador deixou este nome há pouco e fica-lhe reservado durante algum tempo.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Poderá alterar o seu nome novamente em {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Há uma caçada aberta e o jogo tem o seu nome. Feche primeiro o jogo e tente novamente.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Esta conta não pode alterar o nome.</value></data>

@@ -489,6 +489,7 @@ public static class AccountApi
                 if (!form.TryGetValue("handle", out var handle) || form.TryGetValue("check", out var check) && check[0] is not ("1" or "0"))
                     return Refuse(400, "invalid", "This needs handle=<the new name> and, to only check it, check=1.");
                 var apply = !form.TryGetValue("check", out check) || check[0] != "1";
+                if (!state.RenameAllowed(account)) return Json(429, new JsonObject { ["status"] = "rate_limited" });
                 var old = state.Store.HandleOf(account);
                 var (status, until) = Handles.Own(state, account, handle[0], apply);
                 if (status != "ok") return Json(status == "invalid" ? 400 : 409, new JsonObject { ["status"] = status, ["until"] = status == "cooldown" ? until : (long?)null });
@@ -497,10 +498,11 @@ public static class AccountApi
                 return Json(200, new JsonObject { ["status"] = "ok", ["handle"] = handle[0].Trim(), ["applied"] = apply, ["nextAt"] = apply && days > 0 ? (long)state.Clock() + days * 86400L : (long?)null });
             })
             .WithName("AccountRename").WithSummary("Rename the player (form `handle=<new name>`; `check=1` only checks it)")
-            .WithDescription("The new handle is checked as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and is free in any case and not reserved for the player who left it less than `rename_cooldown_days` days ago. "
-                             + "One rename of his own per `rename_cooldown_days` days (30), the first one free; no maximum. The old handle stays reserved for him for as many days, the profile says `formerly`, and the game's next connect, the boards, the friends lists and the Discord linked-role name (at the next sweep) carry the new one. "
+            .WithDescription("The new handle is checked as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and must be free in any case and not reserved for the player who left it less than `rename_cooldown_days` days ago. "
+                             + "One rename of his own per `rename_cooldown_days` days (30), the first one free; no maximum. The old handle stays reserved for him for as many days, and the game's next connect, the boards, the friends lists and the Discord linked-role name (at the next sweep) carry the new one. "
                              + "200 `{status: ok, handle, applied, nextAt}` (`nextAt`: unix seconds the next rename is possible, null when checked only or without a cooldown); 400 `{status: invalid}` for a name that is not a handle; "
-                             + "409 `{status, until}` with `same` (his handle already), `taken`, `reserved`, `cooldown` (`until`: unix seconds), `hunt` (a hunt of his is open), `banned` or `claim` (his archive claim waits for the operator); 401 `signed_out`.")
+                             + "409 `{status, until}` with `same` (his handle already), `taken` (also a name another player left lately: a check never says a name was left), `cooldown` (`until`: unix seconds), `hunt` (a hunt of his is open), `banned` or `claim` (his archive claim waits for the operator); "
+                             + "429 `{status: rate_limited}` past 60 checks or renames an hour; 401 `signed_out`.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/discord", (HttpContext ctx) =>

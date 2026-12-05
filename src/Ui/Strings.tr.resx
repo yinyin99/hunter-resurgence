@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Adın artık {0}. Tekrar {1} tarihinde değiştirebilirsin.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Bu ad boş.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Bu zaten senin adın.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Başka bir oyuncu bu adı yakın zamanda bıraktı ve bir süre onun için ayrılmış durumda.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Adını tekrar {0} tarihinde değiştirebilirsin.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Bir av açık ve oyun adını tutuyor. Önce oyunu kapat, sonra tekrar dene.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Bu hesap adını değiştiremez.</value></data>

@@ -908,7 +908,6 @@
   <data name="Set.NameDone" xml:space="preserve"><value>Vaše jméno je nyní {0}. Znovu ho můžete změnit dne {1}.</value></data>
   <data name="Set.NameFree" xml:space="preserve"><value>Toto jméno je volné.</value></data>
   <data name="Set.NameSame" xml:space="preserve"><value>Toto už je vaše jméno.</value></data>
-  <data name="Set.NameReserved" xml:space="preserve"><value>Jiný hráč toto jméno nedávno opustil a nějakou dobu je pro něj vyhrazeno.</value></data>
   <data name="Set.NameCooldown" xml:space="preserve"><value>Své jméno můžete znovu změnit dne {0}.</value></data>
   <data name="Set.NameHunt" xml:space="preserve"><value>Probíhá lov a hra drží vaše jméno. Nejdřív hru zavřete a zkuste to znovu.</value></data>
   <data name="Set.NameBanned" xml:space="preserve"><value>Tento účet nemůže změnit své jméno.</value></data>
