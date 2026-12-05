@@ -3,7 +3,7 @@
 
 <PageTitle>@L["Mis.Ammo"]</PageTitle>
 
-<div class="page-min">
+<div class="page-min page-wide">
 <Tabs Items="MissionTabs.Of(L)" Active="/missions/ammo" />
 @if (!loaded) { <div class="skeleton skeleton-page"></div> }
 else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
@@ -52,10 +52,12 @@ else
             }
         </div>
         <div class="ammo" @onmouseleave="() => hoverAmmo = null">
+            <div class="types">
             @foreach (var group in data.Ammo.GroupBy(a => a.Category).OrderBy(g => int.TryParse(g.Key, out var n) ? n : int.MaxValue))
             {
                 <div class="type">
                     <b>@Category(group.First())</b>
+                    <div class="alist">
                     @foreach (var a in group.Alphabetical(AmmoLabel))
                     {
                         <div class="cell">
@@ -67,8 +69,10 @@ else
                             }
                         </div>
                     }
+                    </div>
                 </div>
             }
+            </div>
             <button type="button" class="btn clear" @onclick="() => selAmmo.Clear()">@L["MA.Clear"]</button>
         </div>
     </div>
