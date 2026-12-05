@@ -29,7 +29,7 @@ else
             @* signed out, in the launcher too: no dropdown, only the website's link that opens the launcher; without it (or without JavaScript) the download page, see shell.js launch *@
             <a href="/download" class="hunt" data-launch="hunter-resurgence://open">@L["Menu.HuntNow"] <Icon Name="chevron-right" /></a>
         }
-        @if (SignedIn) { <a class="store" href="/store"><AssetSlot Name="icon-store" Width="46" Height="46" Class="coin" /><span>@L["Menu.Store"]</span></a> }
+        @if (SignedIn) { <a class="store" href="/store"><AssetSlot Name="icon-store" Width="46" Height="46" Eager Class="coin" /><span>@L["Menu.Store"]</span></a> }
         <ul class="items">
             @if (Mode.Launcher)
             {
