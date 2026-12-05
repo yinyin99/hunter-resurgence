@@ -5,9 +5,9 @@
 .reserve { display: flex; flex-direction: column; align-items: center; width: 84px; padding: 4px; border: 0; border-radius: 10px; background: none; font-size: 12px; line-height: 14px; text-align: center; color: var(--text-2); cursor: pointer; }
 .reserve.lit { outline: 2px solid gold; }
 .reserve.selected { outline: 3px solid #ff8c00; }
-/* the tooltips are positioned in .body, so they can be kept inside it */
-/* the columns of the mission items tool: the animals in a narrow one, the ammunition in the rest; the shell gives a page-wide the window from 1500 px (ShellLayout.razor.css) */
-.body { position: relative; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+/* the page is the tooltips' containing block (an anchored tooltip stays inside the content area); the columns of the mission items tool: the animals in a narrow one, the ammunition in the rest; the shell gives a page-wide the window from 1500 px (ShellLayout.razor.css) */
+.page-min { position: relative; }
+.body { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
 @media (max-width: 900px) { .body { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
 .animals { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 6px; }
 .cell { position: relative; }
@@ -22,7 +22,7 @@
 /* one box per ammunition category, as wide as its names need, never stretched with the window; a long one scrolls like the items list */
 .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: 10px 20px; align-items: start; margin: 0 0 10px; }
 .type { display: flex; flex-direction: column; gap: 3px; }
-.alist { display: flex; flex-direction: column; gap: 3px; max-height: 70vh; padding: 3px; overflow-y: auto; }
+.alist { display: flex; flex-direction: column; gap: 3px; padding: 3px; }
 .type b { line-height: 30px; text-align: right; color: #fff; }
 .ammoitem { padding: 0 6px; border: 0; border-radius: 6px; background: none; font: inherit; line-height: 22px; text-align: left; color: var(--text-2); cursor: pointer; anchor-name: --item; overflow-wrap: anywhere; }
 .ammoitem:hover { color: #fff; outline: 2px solid #fff; }
@@ -31,13 +31,15 @@
 .ammoitem.sibling { outline: 2px inset gold; }
 .clear { padding: 4px 12px; font-size: 14px; }
 .tip { position: absolute; left: 0; top: 100%; z-index: 10; display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: 320px; padding: 8px 12px; border-radius: 8px; background: #2b2b2b; color: #eee; font-size: 13px; line-height: 17px; box-shadow: 0 4px 16px rgba(0, 0, 0, .6); text-align: left; }
-/* where anchor positioning exists, the tooltip hangs under its animal or ammunition, moved left as far as it takes to stay inside .body */
-@supports (position-anchor: --item) {
-    .cell { position: static; }
-    .tip { position-anchor: --item; position-area: bottom span-right; inset: auto; }
+.ammo .tip { max-width: min(320px, 100%); }  /* without anchor positioning the tooltip opens under its item and wraps inside the category's box */
+/* where anchor positioning exists (anchor-scope: each cell is its own anchor scope, so a tooltip finds its own item), the tooltip hangs under its animal or ammunition, moved left as far as it takes to stay inside the page, or above the item when there is no room below, and a long category scrolls in its box (the page is the tooltip's containing block, so the box does not clip it) */
+@supports (anchor-scope: --item) {
+    .cell { position: static; anchor-scope: --item; }
+    .tip, .ammo .tip { position-anchor: --item; position-area: bottom span-right; position-try-fallbacks: flip-block; inset: auto; max-width: 320px; }
+    .alist { max-height: 70vh; overflow-y: auto; }
+    @media (min-width: 1500px) { .alist { max-height: calc(100vh - 360px); } }
 }
 .tip b { line-height: inherit; text-align: left; }
 .tip span { color: #fff; font-weight: 700; }
 .guide { max-width: 760px; margin: 28px 0; color: var(--text-3); font-size: 14px; }
 .guide li { margin: 0 0 8px; line-height: 20px; }
-@media (min-width: 1500px) { .alist { max-height: calc(100vh - 360px); } }
