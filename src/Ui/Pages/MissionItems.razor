@@ -27,7 +27,7 @@ else
                 {
                     var g = row.Group;
                     var own = Owned(g);
-                    var on = own || selected.Contains(Key(g));
+                    var on = own || selected.Contains(g.Key);
                     <li>
                         <button type="button" class="item @(own ? "owned" : on ? "bought" : "") @(hovered == g ? "last" : "")" aria-pressed="@(on ? "true" : "false")" disabled="@own" title="@Variants(g)"
                                 @onclick="() => Toggle(g)" @onmouseenter="() => hovered = g" @onfocus="() => hovered = g">
@@ -182,6 +182,9 @@ else
     /// <summary>How often the player's items and missions are read again while the page is open.</summary>
     [Parameter] public TimeSpan Refresh { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>The clock of that period; a test's own fires the ticks when it says.</summary>
+    [Parameter] public TimeProvider? Clock { get; set; }
+
     // read again on every open, so an item just bought shows; what the player owns and has done is the start of the figures and the page works without it
     protected override async Task OnInitializedAsync()
     {
@@ -210,13 +213,16 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (timer is not null || !loaded || data is null) return;
-        timer = new(Refresh);
-        while (await timer.WaitForNextTickAsync())
-        {
-            if (Modal.GameRunning) continue;
-            await ReadPlayer();
-            StateHasChanged();
-        }
+        timer = new(Refresh, Clock ?? TimeProvider.System);
+        while (await timer.WaitForNextTickAsync()) await Tick();
+    }
+
+    /// <summary>One period: the player's items and missions are read again, unless a game the launcher started is running.</summary>
+    public async Task Tick()
+    {
+        if (Modal.GameRunning) return;
+        await ReadPlayer();
+        StateHasChanged();
     }
 
     void GameChanged()
@@ -255,35 +261,33 @@ else
     // the item that earns the most now, when it earns anything: the one to buy next
     ItemRow? BestNext() => ev.Rows.Where(r => r.Earns > 0 && !Owned(r.Group) && r.Group.Gms is not null).OrderByDescending(r => r.Earns).ThenBy(r => r.Group.Gms).FirstOrDefault();
 
-    static string Key(ItemGroup g) => $"{g.Kind}:{g.Name}";
-
     bool Owned(ItemGroup g) => g.Items.Any(i => owned.Contains(i.Id));
 
     void Recalc()
     {
         var have = new HashSet<int>(owned);
-        have.UnionWith(MissionNeeds.Ids(data!.Groups.Where(g => selected.Contains(Key(g)))));
+        have.UnionWith(MissionNeeds.Ids(data!.Groups.Where(g => selected.Contains(g.Key))));
         ev = data.Evaluate(hidden, have, done);
     }
 
     void Toggle(ItemGroup g)
     {
         if (Owned(g)) return;
-        if (!selected.Remove(Key(g))) selected.Add(Key(g));
+        if (!selected.Remove(g.Key)) selected.Add(g.Key);
         Recalc();
     }
 
     void ResetOrEssentials()
     {
         if (selected.Count > 0) selected.Clear();
-        else foreach (var r in ev.Rows.Where(r => r.Essential && !Owned(r.Group))) selected.Add(Key(r.Group));
+        else foreach (var r in ev.Rows.Where(r => r.Essential && !Owned(r.Group))) selected.Add(r.Group.Key);
         Recalc();
     }
 
     // clicking a pack's name selects the items it surely needs, or deselects them when all are selected
     void Musts(NeedPack pack)
     {
-        var must = data!.MustHaves(pack, done).Where(g => !Owned(g)).Select(Key).ToList();
+        var must = data!.MustHaves(pack, done).Where(g => !Owned(g)).Select(g => g.Key).ToList();
         if (must.All(selected.Contains)) selected.ExceptWith(must);
         else selected.UnionWith(must);
         Recalc();
@@ -313,7 +317,7 @@ else
 
     string Cost(ItemGroup g) => g.Unlimited ? L["MI.Unlimited"] : g.Gms is { } gms ? gms.ToString() : L["MI.NotSold"];
 
-    long TotalCost() => data!.Groups.Where(g => selected.Contains(Key(g)) && !Owned(g)).Sum(g => g.Gms ?? 0);
+    long TotalCost() => data!.Groups.Where(g => selected.Contains(g.Key) && !Owned(g)).Sum(g => g.Gms ?? 0);
 
     static string Variants(ItemGroup g) => string.Join(", ", g.Items.Select(i => i.Variant.Length > 0 ? $"{g.Name} ({i.Variant})" : g.Name).Distinct());
 

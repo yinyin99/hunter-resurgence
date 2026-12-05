@@ -142,51 +142,76 @@ public sealed class MissionItemsPageTests : UiContext
         public Task<PermittedAmmo?> AmmoAsync() => inner.AmmoAsync();
     }
 
-    static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(40), Wait = TimeSpan.FromSeconds(10);
+    // the loop runs on its own thread without rendering: poll what it did, up to a generous limit (the wait ends as soon as it holds)
+    static void Until(Func<bool> done, string what) => Assert.True(SpinWait.SpinUntil(done, TimeSpan.FromSeconds(10)), what);
 
-    // a page whose catalogue comes late (the real server) with a short refresh period; the missions service counts its reads
-    (IRenderedComponent<MissionItems> Cut, Counting Missions) Open()
+    /// <summary>A clock whose timer ticks when the test fires it.</summary>
+    sealed class ManualTime : TimeProvider
+    {
+        public ManualTimer? Timer;  // set when the page's loop has started
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) => Timer = new(callback, state);
+    }
+
+    sealed class ManualTimer(TimerCallback callback, object? state) : ITimer
+    {
+        public void Fire() => callback(state);
+        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
+        public void Dispose() { }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    // a page whose catalogue comes late (the real server) and whose refresh ticks are the test's; the missions service counts its reads
+    (IRenderedComponent<MissionItems> Cut, Counting Missions, ManualTime Time) Open()
     {
         var counting = new Counting(new MockMissionsService());
+        var time = new ManualTime();
         Services.AddSingleton<IMissionsService>(counting);
         Services.AddSingleton<IMissionItemsService>(new Slow(new MockMissionItemsService()));
-        return (Render<MissionItems>(p => p.Add(x => x.Refresh, Tick)), counting);
+        var cut = Render<MissionItems>(p => p.Add(x => x.Clock, time));
+        Until(() => time.Timer is not null, "the refresh loop started");  // it starts once the data is there, whenever the server answers
+        return (cut, counting, time);
     }
 
     [Fact]
-    public void TheProgressIsReadAgainWhileThePageIsOpenEvenWhenTheServerAnswersLate()
+    public void TheProgressIsReadAgainOnEveryTickEvenWhenTheServerAnsweredLate()
     {
-        var (cut, counting) = Open();
+        var (cut, counting, time) = Open();
+        Assert.Equal(1, counting.Reads);  // the page's own
 
-        cut.WaitForAssertion(() => Assert.True(counting.Reads >= 4, $"{counting.Reads} reads"), Wait);  // the first and then the ticks
+        time.Timer!.Fire();
+        Until(() => counting.Reads == 2, $"{counting.Reads} reads, not 2");
+        time.Timer.Fire();
+        Until(() => counting.Reads == 3, $"{counting.Reads} reads, not 3");
     }
 
     [Fact]
-    public void AGameTheLauncherStartedKeepsThePageStillAndItsEndReadsAgainAtOnce()
+    public async Task AGameTheLauncherStartedKeepsThePageStillAndItsEndReadsAgain()
     {
-        var (cut, counting) = Open();
-        cut.WaitForAssertion(() => Assert.True(counting.Reads >= 2), Wait);
+        var (cut, counting, _) = Open();
         var game = Services.GetRequiredService<RunningGame>();
+        var before = counting.Reads;
 
         var run = game.Started();
-        Thread.Sleep(150);  // a read in flight lands
-        var during = counting.Reads;
-        Thread.Sleep(400);  // ten periods
-        Assert.Equal(during, counting.Reads);
+        await cut.InvokeAsync(cut.Instance.Tick);  // a period while the game runs reads nothing
+        Assert.Equal(before, counting.Reads);
 
-        game.Ended(run);
-        cut.WaitForAssertion(() => Assert.True(counting.Reads > during), Wait);
+        game.Ended(run);  // the end reads once
+        Until(() => counting.Reads == before + 1, "the game's end read the progress");
+        await cut.InvokeAsync(cut.Instance.Tick);  // and the periods are back
+        Assert.Equal(before + 2, counting.Reads);
     }
 
     [Fact]
     public void ARefreshTheServerDoesNotAnswerKeepsTheLastProgress()
     {
-        var (cut, counting) = Open();
-        cut.WaitForAssertion(() => Assert.Contains("act", Box(cut, "Test Deer 02").ClassList), Wait);  // the active mission's bar
-        var reads = counting.Reads;
+        var (cut, counting, time) = Open();
+        Assert.Contains("act", Box(cut, "Test Deer 02").ClassList);  // the active mission's bar
         counting.Fail = true;
 
-        cut.WaitForAssertion(() => Assert.True(counting.Reads >= reads + 3), Wait);  // three refreshes that fail
+        time.Timer!.Fire();
+        Until(() => counting.Reads == 2, $"{counting.Reads} reads, not 2");
+        time.Timer.Fire();  // a loop that reads again has finished the failed read before
+        Until(() => counting.Reads == 3, $"{counting.Reads} reads, not 3");
 
         Assert.Contains("act", Box(cut, "Test Deer 02").ClassList);  // still there
         Assert.Contains("done", Box(cut, "Test Fox 01").ClassList);
