@@ -87,5 +87,8 @@ public class LinkedRolesEdgeTests : StateTestBase, IAsyncLifetime
         Assert.Equal(0, await Roles.SweepAsync());
         Assert.Contains(log, l => l.StartsWith("discord roles of account 8: ", StringComparison.Ordinal));
         Assert.Contains(log, l => l.StartsWith("discord push of account 8: ", StringComparison.Ordinal));
+        Assert.Empty(discord.Puts);  // nothing was pushed to Discord, and the guild's roles were not touched
+        using var con = state.Store.Open();
+        Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM discord_links WHERE account_id = 8"));  // the link stays
     }
 }

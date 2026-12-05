@@ -33,7 +33,7 @@ public class DbEdgeTests : IDisposable
         first.Exec("COMMIT");  // the transaction is over; the wrapper still believes it is in one
         first.Dispose();
         using var second = store.Open();
-        second.Begin();  // the write lock was given up
+        second.Begin();  // and the database takes a new writer
         second.Rollback();
     }
 

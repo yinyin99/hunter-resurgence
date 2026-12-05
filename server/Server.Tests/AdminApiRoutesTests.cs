@@ -105,15 +105,43 @@ public class AdminApiRoutesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RescoreNeedsTheAccountForAKillAndReportsADryRunWhileItIsNotAskedToApply()
+    public async Task RescoreNeedsTheAccountForAKill()
     {
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/admin/rescore?kill=3")).StatusCode);
-        var dry = JsonNode.Parse(await (await Post(server, "/admin/rescore?account=hunter")).Content.ReadAsStringAsync())!.AsArray();
-        Assert.Equal((ME, 0), ((long)dry[0]!["account"]!, (int)dry[0]!["rescored"]!));
-        var all = JsonNode.Parse(await (await Post(server, "/admin/rescore?dry_run=true")).Content.ReadAsStringAsync())!.AsArray();
-        Assert.Contains(all, r => (long)r!["account"]! == ME);
-        var one = await Post(server, $"/admin/rescore?account={ME}&kill=3&dry_run=true");
-        Assert.Equal(HttpStatusCode.OK, one.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post(server, $"/admin/rescore?account={ME}&kill=3&dry_run=true")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ABareRescoreIsADryRunThatReportsTheStaleHarvestAndWritesNothingUntilItIsToldTo()
+    {
+        // a harvest made before the scoring fix: no score, no gm$
+        state.NoteLaunch(ME, "start=101&reserve=2"u8.ToArray());
+        var events = new JsonArray(
+            O("""{"event": 7, "individual": 9, "species": 17, "gender": 1, "weight_grams": 700, "feature": 700000}"""),
+            O("""{"event": 1, "individual": 9, "ammunition_id": 241, "weapon_id": 5, "animal_state": 3}"""),
+            O("""{"event": 3, "individual": 9, "extended_species": 17}"""));
+        state.HeartbeatReply(ME, System.Text.Encoding.ASCII.GetBytes(new JsonObject { ["events"] = events }.ToJsonString()));
+        using (var con = state.Store.Open(ME))
+        {
+            Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM harvests WHERE account_id = $a"));
+            con.Exec("UPDATE harvests SET body = json_set(body, '$.score', 0, '$.score_type', '') WHERE account_id = $a");
+            con.Exec("DELETE FROM wallet_log WHERE account_id = $a AND summary LIKE 'CSS Reward%'");
+        }
+        string Pages() { using var con = state.Store.Open(ME); return string.Join("|", con.Rows("SELECT body FROM harvests WHERE account_id = $a ORDER BY kill_id").Select(r => (string)r[0])); }
+        var (pages, gm) = (Pages(), state.Wallet(ME)["gm"]!.GetValue<double>());
+
+        var bare = JsonNode.Parse(await (await Post(server, "/admin/rescore")).Content.ReadAsStringAsync())!.AsArray();
+        var mine = Assert.Single(bare, r => (long)r!["account"]! == ME)!;
+        Assert.Equal((1, 1), ((int)mine["rescored"]!, (int)mine["paid"]!));
+        Assert.True(pages == Pages() && gm == state.Wallet(ME)["gm"]!.GetValue<double>(), "a bare rescore wrote");
+
+        var named = JsonNode.Parse(await (await Post(server, $"/admin/rescore?account=hunter")).Content.ReadAsStringAsync())!.AsArray();
+        Assert.Equal(1, (int)Assert.Single(named)!["rescored"]!);
+        Assert.True(pages == Pages() && gm == state.Wallet(ME)["gm"]!.GetValue<double>(), "a rescore of one account wrote");
+
+        await Post(server, "/admin/rescore?dry_run=false");  // asked to write: now the page and the wallet change
+        Assert.NotEqual(pages, Pages());
+        Assert.True(state.Wallet(ME)["gm"]!.GetValue<double>() > gm);
     }
 
     [Fact]
@@ -154,6 +182,9 @@ public class AdminApiRoutesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/admin/accounts/second/message", new { text = "" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(server, "/admin/message", new { text = new string('x', 2001) })).StatusCode);
         Assert.Equal("""{"sent":2}""", await (await Post(server, "/admin/message", new { text = "To all" })).Content.ReadAsStringAsync());
+        var thread = (JsonNode.Parse(state.ConversationReply(9, System.Text.Encoding.UTF8.GetBytes($"user_id={State.SYSTEM_SENDER}")))!["messages"]!.AsArray()).Select(m => (string)m!["content"]!).ToList();
+        Assert.Equal(["To all", "Hello second"], thread);  // newest first; the refused ones were never stored
+        Assert.Equal(["To all"], JsonNode.Parse(state.ConversationReply(ME, System.Text.Encoding.UTF8.GetBytes($"user_id={State.SYSTEM_SENDER}")))!["messages"]!.AsArray().Select(m => (string)m!["content"]!));
     }
 
     [Fact]
