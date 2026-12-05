@@ -51,6 +51,7 @@ public sealed class Settings
         cfg["game_direct"] = ParseGameDirect(root);  // whether GET /stats/game announces it, read again by GmBonusWatch
         cfg["game_direct_min_launcher"] = ParseGameDirectMinLauncher(root)?.ToString(3);  // the oldest launcher it is announced to, read again by GmBonusWatch; unset: every requester
         cfg["game_compression"] = ParseGameCompression(root);  // false: GET /stats/game turns the launcher's decompression patch off, read again by GmBonusWatch
+        cfg["rename_cooldown_days"] = ParseRenameCooldown(root);  // days between a player's own renames and for which the handle he left stays his, read again by GmBonusWatch
         cfg["geoip_file"] = Text(root, "geoip_file") is { } geoip ? Path.GetFullPath(geoip, baseDir) : null;  // optional: the offline city-level IP database (MMDB) behind the multiplayer list's distance dots (HostDistance.cs); unset or missing: no dots
         cfg["natpt_clients_file"] = Text(root, "natpt_clients_file") is { } clients ? Path.GetFullPath(clients, baseDir) : null;  // optional: the punch-through server's list of connected clients (NatClients.cs): an IPv6 host's IPv4 address; unset: an IPv6 host is not joinable
         cfg["install_dir"] = Path_("install_dir");
@@ -253,6 +254,15 @@ public sealed class Settings
         null => true,
         JsonValue v when v.TryGetValue<bool>(out var on) => on,
         _ => throw new InvalidDataException("game_compression: true or false"),
+    };
+
+    /// <summary>`rename_cooldown_days`: the days between two renames of a player's own, and for which the handle he left stays reserved for him (absent: <see cref="State.DefaultRenameCooldownDays"/>; 0: no cooldown and no reservation). A whole number from 0 to 3650.
+    /// Read at the start and again by <see cref="GmBonusWatch"/>; InvalidDataException says what is wrong.</summary>
+    public static int ParseRenameCooldown(JsonObject root) => root["rename_cooldown_days"] switch
+    {
+        null => State.DefaultRenameCooldownDays,
+        JsonValue v when v.TryGetValue<int>(out var days) && days is >= 0 and <= 3650 => days,
+        _ => throw new InvalidDataException("rename_cooldown_days: a whole number of days from 0 to 3650"),
     };
 
     /// <summary>`referral`: checked as <see cref="ReferralConfig.Parse"/> does (InvalidDataException says what is wrong; the item ids are checked by <see cref="State.LoadReferral"/>); returns the setting as it is, absent: null.</summary>

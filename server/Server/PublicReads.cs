@@ -70,6 +70,15 @@ public sealed partial class State
     bool HuntAlive(Db con) =>
         con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND end_ts IS NULL AND COALESCE(last_seen, start_ts) >= ?", Clock() - HEARTBEAT_TIMEOUT) is not null;
 
+    /// <summary>Why the player cannot rename himself now (#1268): `banned`, `hunt` (a hunt of his is open and had a heartbeat lately: the game holds the handle) or `claim` (his archive claim, or a backup zip he sent, waits for the operator: the decision may give him another name); null when nothing blocks it.</summary>
+    public string? RenameBlock(long account)
+    {
+        using var con = Store.Open(account);
+        return con.Scalar("SELECT banned FROM accounts WHERE id = $a") is long banned and not 0 ? "banned"
+            : HuntAlive(con) ? "hunt"
+            : con.Scalar("SELECT 1 FROM claims WHERE account_id = $a AND state = 'waiting'") is not null || con.Scalar("SELECT 1 FROM uploads WHERE account_id = $a LIMIT 1") is not null ? "claim" : null;
+    }
+
     /// <summary>Seconds <see cref="OnlineCounts"/> is kept (and the `max-age` of `GET /stats/online`).</summary>
     public const int OnlineCacheSeconds = 30;
 
