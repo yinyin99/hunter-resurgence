@@ -3,7 +3,7 @@
 
 <div class="su-dialog tutorial" role="dialog" aria-labelledby="su-dlg">
     <h2 id="su-dlg">@L["Dialog.Tutorial.Title"]</h2>
-    @if (settings is not null)
+    @if (settings is { Error: null })
     {
         <form class="su-form" @onsubmit="Save" novalidate>
             <label>@L["Dialog.Tutorial.Preset"]<select id="graphics-preset-select" value="@preset" @onchange="Preset">
