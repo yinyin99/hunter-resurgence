@@ -9,6 +9,9 @@ public sealed partial class State
     /// <summary>The restored reply of the original's `/game/user/backgrounds`: the pictures the account had been granted there (`url` is the file name).</summary>
     const string RestoredHeaders = "game_user_backgrounds.json";
 
+    /// <summary>The header picture the account chose, read on the connection of the account's read (<see cref="Store.HeaderPictureOf"/> opens its own); empty for none.</summary>
+    static string ChosenHeader(Db con) => con.Scalar("SELECT header_picture FROM accounts WHERE id = $a") as string ?? "";
+
     /// <summary>The header pictures of the catalogue (`achievement_categories` of the application: per category its `title` and `backgrounds`, trigger number to file name; the trigger is the position,
     /// from 1, in the thresholds of the category's achievements) as (category, title, trigger, file), by category then trigger; empty without them.</summary>
     List<(long Category, string Title, long Trigger, string File)> HeaderCatalogue()
@@ -24,7 +27,7 @@ public sealed partial class State
     }
 
     /// <summary>The header pictures the account has unlocked, each file once, by category then trigger: a picture of the catalogue whose trigger every achievement of its category has reached (the thresholds,
-    /// in order, of each achievement: its trigger-th one has an earn time; a category with no achievement unlocks nothing this way), and those the account was granted on the original, which a restore brought. A picture stays unlocked
+    /// in order, of each achievement: its trigger-th one has an earn time; a category with no achievement unlocks nothing this way), and those the account was granted on the original, which a restore brought: its `/game/user/backgrounds` list and the header its restored profile shows (some show a picture whose thresholds the account no longer reaches). A picture stays unlocked
     /// once earned, as the earn times are kept.</summary>
     List<(string File, string Title)> UnlockedHeaders(long account)
     {
@@ -38,6 +41,7 @@ public sealed partial class State
             var thresholds = Arr(def["triggers"]).Where(Py.IsNum).ToList();
             return trigger >= 1 && trigger <= thresholds.Count && times.GetValueOrDefault(Py.L(def["id"]))?[Py.Str(thresholds[(int)trigger - 1])] is { } time && Py.IsNum(time) && Py.D(time) > 0;
         }
+        if (RestoredProfile(con)?["background"] is { } shown && Py.IsStr(shown)) granted.Add((string)shown!);  // the header the restored profile shows is unlocked too, whatever its thresholds say now
         var seen = new HashSet<string>();
         return [.. HeaderCatalogue().Where(p => (granted.Contains(p.File) || achievements[p.Category].ToList() is { Count: > 0 } defs && defs.All(d => Reached(d, p.Trigger))) && seen.Add(p.File))
             .Select(p => (p.File, p.Title))];

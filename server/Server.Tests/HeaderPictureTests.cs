@@ -95,6 +95,20 @@ public class HeaderPictureTests : StateTestBase
     }
 
     [Fact]
+    public async Task TheHeaderARestoredProfileShowsIsUnlockedEvenWhenTheThresholdsAreNotReachedNow()
+    {
+        await using var server = await Start();
+        Extra("game_user_8_profile.json", """{"background": "species_3.png"}""");
+        Eq("""[{"file": "species_3.png", "title": "Animals"}]""", state.HeaderChoices(B)["pictures"]);  // no achievement earned, the profile shows it
+        Assert.True(state.SetHeaderPicture(B, "species_3.png"));
+        Assert.Equal("species_3.png", (string?)state.HeaderChoices(B)["current"]);
+        Extra("game_user_8_profile.json", """{"background": "exploration_3.png"}""");  // a picture the catalogue lacks is not offered
+        Assert.Empty(Files(state.HeaderChoices(B)));
+        Extra("game_user_8_profile.json", """{"background": 3}""");
+        Assert.Empty(Files(state.HeaderChoices(B)));
+    }
+
+    [Fact]
     public void AServerWithoutTheCatalogueOffersNothing()
     {
         state = new State(Db, Py.DumpBytes(Connect()), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);

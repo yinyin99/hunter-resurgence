@@ -269,8 +269,8 @@ public sealed partial class State
     /// when that is a string; null when it has neither.</summary>
     public JsonNode? ProfileBackground(long account)
     {
-        if (Store.HeaderPictureOf(account) is { Length: > 0 } chosen) return chosen;
         using var con = Con(account);
+        if (ChosenHeader(con) is { Length: > 0 } chosen) return chosen;
         return RestoredProfile(con)?["background"] is { } b && Py.IsStr(b) ? C(b) : null;
     }
 
@@ -318,7 +318,7 @@ public sealed partial class State
         var restored = RestoredProfile(con);
         return Py.DumpBytes(new JsonObject
         {
-            ["background"] = Store.HeaderPictureOf(account) is { Length: > 0 } chosen ? chosen : C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = C(MeOf(con, account)["hunterscore"]),
+            ["background"] = ChosenHeader(con) is { Length: > 0 } chosen ? chosen : C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = C(MeOf(con, account)["hunterscore"]),
             ["earned_achievements"] = (long)con.Scalar("SELECT COUNT(*) FROM achievements, json_each(triggers) WHERE account_id = $a AND json_each.value > 0")!,
         });
     }

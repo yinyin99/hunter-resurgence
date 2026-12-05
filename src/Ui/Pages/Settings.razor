@@ -90,14 +90,14 @@
                     {
                         <p class="hint">@L["Set.HeaderEmpty"]</p>
                     }
-                    @foreach (var group in headers.Pictures.GroupBy(p => p.Title))
+                    @foreach (var group in headers.Pictures.GroupBy(Category))
                     {
                         <h5>@group.Key</h5>
                         <div class="heads">
                             @foreach (var p in group)
                             {
                                 var on = p.File == headers.Current;
-                                <button type="button" class="@("pick head" + (on ? " on" : ""))" title="@p.Title" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickHeader(p.File)"><AssetSlot Name="@p.Slot" Width="282" Height="60" /></button>
+                                <button type="button" class="@("pick head" + (on ? " on" : ""))" title="@Named(p)" aria-label="@Named(p)" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickHeader(p.File)"><AssetSlot Name="@p.Slot" Width="282" Height="60" /></button>
                             }
                         </div>
                     }
@@ -175,6 +175,18 @@
         else if (onProfile) headers = await Service.HeaderPicturesAsync();
         else (account, avatars) = (await Service.AccountAsync(), await Service.AvatarsAsync());
     }
+
+    /// <summary>The category of a header picture in the player's language: the profile's own tab names for the three achievement categories (the file names tell them), "Seasonal events" for the events' banner, else the server's title.</summary>
+    string Category(HeaderPicture p) => p.File switch
+    {
+        var f when f.StartsWith("species_", StringComparison.Ordinal) => L["Prof.Animals"].Value,
+        var f when f.StartsWith("weapons_", StringComparison.Ordinal) => L["Prof.Weapons"].Value,
+        var f when f.StartsWith("exploration_", StringComparison.Ordinal) => L["Prof.Exploration"].Value,
+        _ => p.Title == "Events" ? L["Settings.SeasonalEvents"].Value : p.Title,
+    };
+
+    /// <summary>What a picture's button is called to a screen reader: its category and its level, "Weapons 5" (a picture with no level, the events' banner, only the category).</summary>
+    string Named(HeaderPicture p) => System.Text.RegularExpressions.Regex.Match(p.File, @"_(\d+)\.[a-z]+$") is { Success: true } n ? $"{Category(p)} {n.Groups[1].Value}" : Category(p);
 
     async Task PickHeader(string file)
     {

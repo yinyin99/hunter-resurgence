@@ -82,6 +82,26 @@ public sealed class HeaderPictureSettingsTests : UiContext
     }
 
     [Fact]
+    public void EachPictureIsNamedByItsCategoryAndLevelInThePlayersLanguage()
+    {
+        Services.AddSingleton<IAccountService>(Make(new Fake(_ => Json("""{"current":null,"pictures":[{"file":"weapons_5.png","title":"Weapons"},{"file":"exploration_1.png","title":"Exploration"},{"file":"holiday_2017_banner.png","title":"Events"}]}"""))));
+        Services.GetRequiredService<HostMode>().Live = true;
+        var cut = Render<Settings>(p => p.Add(s => s.Tab, "profile"));
+        cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll("button.head").Count));
+        Assert.Equal(["Weapons 5", "Exploration 1", "Seasonal events"], cut.FindAll("button.head:not(.default)").Select(b => b.GetAttribute("aria-label")));
+        Assert.Equal(["Weapons", "Exploration", "Seasonal events"], cut.FindAll("h5").Select(h => h.TextContent.Trim()));
+        var old = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new("fr");
+            var fr = Render<Settings>(p => p.Add(s => s.Tab, "profile"));
+            fr.WaitForAssertion(() => Assert.Equal(4, fr.FindAll("button.head").Count));
+            Assert.Equal(["Armes 5", "Exploration 1", "Événements saisonniers"], fr.FindAll("button.head:not(.default)").Select(b => b.GetAttribute("aria-label")));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = old; }
+    }
+
+    [Fact]
     public void ThePageSaysSoWhenNothingIsUnlockedYetAndTheDefaultStaysTheChoice()
     {
         Services.AddSingleton<IAccountService>(Make(new Fake(_ => Json("""{"current":null,"pictures":[]}"""))));
