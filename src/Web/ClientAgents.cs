@@ -27,9 +27,9 @@ public sealed class ClientAgents : ILoggerProvider
 
     public static string? Clean(string? agent) => string.IsNullOrWhiteSpace(agent) ? null : new string(agent.Take(MaxAgent).Where(c => !char.IsControl(c)).ToArray());
 
-    internal void Add(string circuit, Client client) => clients[circuit] = client;
+    public void Add(string circuit, Client client) => clients[circuit] = client;
 
-    internal void Remove(string circuit) => clients.TryRemove(circuit, out _);
+    public void Remove(string circuit) => clients.TryRemove(circuit, out _);
 
     public ILogger CreateLogger(string category) => category == CircuitHost ? new Watch(this) : NullLogger.Instance;
 
