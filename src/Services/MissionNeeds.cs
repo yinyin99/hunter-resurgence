@@ -5,6 +5,9 @@ public sealed record ItemGroup(string Kind, string Name, IReadOnlyList<NeedItem>
 {
     public bool Buyable => Gms is not null || Ems is not null;
 
+    /// <summary>What identifies the item whatever the language: its kind and the English name its finishes share.</summary>
+    public string Key => $"{Kind}:{Items[0].GroupKey}";
+
     public bool Unlimited => Items.Any(i => i.Unlimited);
 }
 

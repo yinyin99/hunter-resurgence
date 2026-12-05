@@ -95,6 +95,7 @@ public class MissionNeedsTests
 
         var rifle = Assert.Single(data.Groups);
         Assert.Equal("Testbüchse", rifle.Name);  // the name of its first item (the lowest id)
+        Assert.Equal("weapon:Test Rifle", rifle.Key);  // what the page keys a tried item by: the same in every language
         Assert.Equal([1, 2], rifle.Items.Select(i => i.Id).Order());
         Assert.Equal(340, rifle.Gms);
         Assert.Equal([rifle], data.GroupsOf(new Need("weapon", [1, 2])));
@@ -110,6 +111,18 @@ public class MissionNeedsTests
         Assert.Equal(new Unlocks(100, 1000, 1, 4, 0, 1), one.Unlocks);
         Assert.DoesNotContain(one.Rows, r => r.Group.Name == "Test Scope");  // no shown mission uses it
         Assert.Equal(1, Row(one, "Test Bow").Uses);
+    }
+
+    /// <summary>The same reply for every path but the session's, which answers `me`.</summary>
+    sealed class Routed(string body, HttpStatusCode me) : HttpMessageHandler
+    {
+        public List<string> Paths { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Paths.Add(request.RequestUri!.PathAndQuery);
+            return Task.FromResult(new HttpResponseMessage(request.RequestUri.AbsolutePath == "/auth/me" ? me : HttpStatusCode.OK) { Content = new StringContent(request.RequestUri.AbsolutePath == "/auth/me" ? "{}" : body, System.Text.Encoding.UTF8, "application/json") });
+        }
     }
 
     sealed class Answer(string body, HttpStatusCode code = HttpStatusCode.OK) : HttpMessageHandler
@@ -192,10 +205,32 @@ public class MissionNeedsTests
             await Service(answer, items: cache).ItemsAsync();
             await Service(answer, "another player", cache).ItemsAsync();  // another circuit and player: the reply does not depend on him
         }
-        Assert.Equal(["/catalog/mission-items?lang=de"], answer.Paths);
+        Assert.Equal(["/catalog/mission-items?lang=de", "/auth/me"], answer.Paths);  // one download; the second player's session was asked, not the reply
 
         using (new CultureScope("fr")) await Service(answer, items: cache).ItemsAsync();
 
-        Assert.Equal(["/catalog/mission-items?lang=de", "/catalog/mission-items?lang=fr"], answer.Paths);
+        Assert.Equal(["/catalog/mission-items?lang=de", "/auth/me", "/catalog/mission-items?lang=fr"], answer.Paths);
+    }
+
+    [Fact]
+    public async Task AHeldReplyIsNotServedOnceTheServerRefusesTheSession()
+    {
+        const string Body = """{"packs": [], "missions": [], "items": []}""";
+        ServerCache<ServerMissionItems> cache = new();
+        using var culture = new CultureScope("de");
+        var first = new Answer(Body);
+        Assert.NotNull(await Service(first, items: cache).ItemsAsync());  // filled by a player whose session is good
+
+        var expired = new Routed(Body, HttpStatusCode.Unauthorized);
+        var cookie = new ServerCookie { Value = "gone" };
+        var service = new ServerMissionItemsService(new HttpClient(expired) { BaseAddress = new Uri("http://server.test") }, cookie, cache, new(), NullLogger<ServerMissionItemsService>.Instance);
+
+        Assert.Null(await service.ItemsAsync());  // not from the cache
+        Assert.Equal(["/auth/me"], expired.Paths);  // the session was asked, the reply was not
+        Assert.Null(cookie.Value);  // and the session is dropped, as any refusal does
+
+        var good = new Routed(Body, HttpStatusCode.OK);
+        Assert.NotNull(await new ServerMissionItemsService(new HttpClient(good) { BaseAddress = new Uri("http://server.test") }, new ServerCookie { Value = "fine" }, cache, new(), NullLogger<ServerMissionItemsService>.Instance).ItemsAsync());
+        Assert.Equal(["/auth/me"], good.Paths);  // a good session gets the held reply: one small question, no second download
     }
 }

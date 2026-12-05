@@ -20,7 +20,29 @@ public sealed class ServerMissionItemsService(HttpClient http, ServerCookie cook
 
     static AmmoSpecies Row(ServerAmmoSpecies s) => new(s.Id, s.Name, s.Ammo);
 
-    // the replies do not depend on the player: one per language for everyone, kept as the store's (ServerCache) and, for the prices, until the earliest sale on them ends
-    async Task<T?> GetAsync<T>(ServerCache<T> cache, string path, Func<T, bool> complete, Func<T, DateTimeOffset?>? until) where T : class =>
-        cookie.Value is not { } sent ? null : (await cache.ReadAsync(http, cookie.Host, path, complete, log, sent, until)).Value;
+    // the replies do not depend on the player: one per language for everyone, kept as the store's (ServerCache) and, for the prices, until the earliest sale on them ends.
+    // They are for signed-in players, and a held one is served without asking the server, so the session is checked first: an expired one is dropped and gets nothing
+    async Task<T?> GetAsync<T>(ServerCache<T> cache, string path, Func<T, bool> complete, Func<T, DateTimeOffset?>? until) where T : class
+    {
+        if (cookie.Value is not { } sent) return null;
+        if (cache.Get(DateTime.UtcNow) is not null && !await SessionHeldAsync(sent)) return null;
+        return (await cache.ReadAsync(http, cookie.Host, path, complete, log, sent, until)).Value;
+    }
+
+    // a server that cannot be asked does not end the session (and a held reply holds nothing private)
+    async Task<bool> SessionHeldAsync(string sent)
+    {
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Get, ServerSessionApi.Me, sent);
+            using var response = await http.SendAsync(request);
+            cookie.Refused(response, sent);
+            return response.StatusCode != System.Net.HttpStatusCode.Unauthorized;
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason}): the held reply is shown", ServerSessionApi.Me, e.Message);
+            return true;
+        }
+    }
 }
