@@ -38,7 +38,7 @@ def bump(table, key, size):
 def slot_sizes():
     """(exact key -> (w, h), prefix -> (w, h)): the largest size any page draws each name at.
 
-    Three places count: every `<AssetSlot Name=... Width=... Height=...>` of src/Ui (a name built from data is a prefix), the sizes of
+    Three places count (a name with "avatar" in its expression is the avatar family): every `<AssetSlot Name=... Width=... Height=...>` of src/Ui (a name built from data is a prefix), the sizes of
     the manifest (src/Ui/AssetSlots.cs), and a slot drawn under a name that is a variable (the video window: 900 x 506) for every name
     that is handed to it (`["Slot"] = $"video-{id}"`). The largest wins, so a picture drawn big in one place is never made smaller."""
     exact, prefix, variable = {}, {}, (0, 0)
@@ -56,6 +56,9 @@ def slot_sizes():
             lit = re.search(r"\"([A-Za-z0-9][^\"{}]*)", name) or re.match(r"@\(?\$\"([^{\"]*)", name)
             if lit:
                 bump(prefix, key_of(lit[1]) + "-", size)
+            elif re.search("avatar", name, re.I):  # `@f.Avatar`, `@avatar`, `@r.Avatar`: the names of Avatars.Slot, avatar-<id> and avatar-default
+                bump(prefix, "avatar-", size)
+                bump(exact, "avatar-default", size)
             else:
                 variable = (max(variable[0], size[0]), max(variable[1], size[1]))
     manifest = (ui / "AssetSlots.cs").read_text(encoding="utf-8")
@@ -84,6 +87,9 @@ def convert(path, size, scale, quality):
     if getattr(im, "is_animated", False):
         return None
     w, h = im.size
+    icc = im.info.get("icc_profile")
+    if im.mode == "CMYK":  # the profile describes the inks, not the RGB the conversion makes
+        im, icc = im.convert("RGB"), None
     if size:
         limit = min(1.0, scale * size[0] / w, scale * size[1] / h)
         if limit < 1:
@@ -91,13 +97,15 @@ def convert(path, size, scale, quality):
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA" if "transparency" in im.info or im.mode in ("LA", "PA", "P") else "RGB")
     out = io.BytesIO()
-    im.save(out, "WEBP", quality=quality, method=4)
+    im.save(out, "WEBP", quality=quality, method=4, icc_profile=icc)  # the colour profile travels with the picture, so the colours do not shift
     return out.getvalue(), (w, h), im.size
 
 
 def one(job):
-    f, out, size, scale, quality = job
+    f, out, size, scale, quality, skip = job
     orig = f.stat().st_size
+    if skip:
+        return (f.name, orig, orig, "", "", skip)
     done = convert(f, size, scale, quality)
     if done and len(done[0]) <= orig * (1 - MIN_SAVING):
         (out / (key_of(f.stem) + ".webp")).write_bytes(done[0])
@@ -116,7 +124,13 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     exact, prefix = slot_sizes()
     files = [f for f in sorted(src.iterdir()) if f.suffix.lower() in (".png", ".jpg", ".jpeg") and not f.name.startswith(".")]
-    jobs = [(f, out, target(key_of(f.stem), exact, prefix), a.scale, a.quality) for f in files]
+    # the website serves the first file of a key in name order: a key that already has a .webp, or an earlier file, is left as it is
+    taken = {key_of(f.stem) for f in src.iterdir() if f.suffix.lower() == ".webp"}
+    jobs = []
+    for f in files:
+        key = key_of(f.stem)
+        jobs.append((f, out, target(key, exact, prefix), a.scale, a.quality, "kept: the key has a .webp or an earlier file" if key in taken else ""))
+        taken.add(key)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
         rows = list(pool.map(one, jobs, chunksize=8))
     replaced = [r[0] for r in rows if r[5] == "written"]

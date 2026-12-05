@@ -33,6 +33,14 @@ class Sizes(unittest.TestCase):
     def test_a_small_slot_gets_twice_its_size(self):
         self.assertEqual(self.size("trophy-x"), (147, 147))
 
+    def test_an_avatar_is_not_made_smaller_than_the_place_it_is_drawn_biggest_in(self):
+        # the profile draws it at 171 px, the boards at 160, the settings at 150: all by a variable name (`@avatar`), never a literal
+        for key in ("avatar-1000001", "avatar-default"):
+            w, h = self.size(key)
+            self.assertGreaterEqual((w, h), (171, 171))
+        _, before, after = shrink.convert(Convert.make(Convert, (256, 256)), self.size("avatar-12"), 2, 85)
+        self.assertEqual(before, after)
+
     def test_a_name_nobody_draws_has_no_size(self):
         self.assertIsNone(self.size("never-drawn-key"))
 
@@ -51,9 +59,37 @@ class Convert(unittest.TestCase):
         _, before, after = shrink.convert(self.make((800, 400)), (100, 100), 2, 85)
         self.assertEqual(after, (200, 100))
 
+    def test_the_colour_profile_is_kept(self):
+        from PIL import ImageCms
+        icc = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        f = Path(tempfile.mkdtemp()) / "p.png"
+        Image.new("RGB", (300, 300), (10, 120, 200)).save(f, icc_profile=icc)
+        data, _, _ = shrink.convert(f, None, 2, 85)
+        import io
+        self.assertEqual(Image.open(io.BytesIO(data)).info.get("icc_profile"), icc)
+
     def test_an_unknown_size_keeps_the_pixels(self):
         _, before, after = shrink.convert(self.make((800, 400)), None, 2, 85)
         self.assertEqual(before, after)
+
+
+class Run(unittest.TestCase):
+    def test_a_key_with_a_webp_or_an_earlier_file_is_left_alone(self):
+        src, out = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        grad = Image.linear_gradient("L").resize((400, 400)).convert("RGB")
+        for name in ("a.jpg", "a.png", "b.png"):
+            grad.save(src / name)
+        grad.save(src / "b.webp")
+        argv, sys.argv = sys.argv, ["shrink.py", str(src), str(out)]
+        try:
+            shrink.main()
+        finally:
+            sys.argv = argv
+        rows = {r.split("\t")[0]: r.split("\t") for r in (out / "report.tsv").read_text().splitlines()[1:]}
+        self.assertEqual(rows["a.jpg"][5], "written")
+        self.assertTrue(rows["a.png"][5].startswith("kept"))  # a.jpg is served first, and now a.webp stands in for it
+        self.assertTrue(rows["b.png"][5].startswith("kept"))
+        self.assertEqual(sorted(p.name for p in out.glob("*.webp")), ["a.webp"])
 
 
 if __name__ == "__main__":
