@@ -55,9 +55,11 @@ public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunnin
     public bool ApplyAndRestart()
     {
         if (downloaded is null || gameRunning()) return false;
-        // the process ends in the next call, without closing its window: the log says that this stop is planned, not a crash
+        // the updater waits for this process to end; it ends through the window's clean close and Program's TerminateProcess (#1256), not through Velopack's Environment.Exit, which would run the DLL clean-up that crashes on Windows 10.
+        // The log says that this stop is planned, not a crash
         LauncherLog.Default.Write(Microsoft.Extensions.Logging.LogLevel.Information, $"The launcher restarts to install version {downloaded.TargetFullRelease.Version}");
-        manager.ApplyUpdatesAndRestart(downloaded.TargetFullRelease, WebViewStart.ForwardedArgs(Environment.GetCommandLineArgs().Skip(1))); // the restart keeps the arguments (Steam's %command%), but not the stale --wait-for of an earlier restart
+        manager.WaitExitThenApplyUpdates(downloaded.TargetFullRelease, false, true, WebViewStart.ForwardedArgs(Environment.GetCommandLineArgs().Skip(1))); // the restart keeps the arguments (Steam's %command%), but not the stale --wait-for of an earlier restart
+        MainWindow.CloseForUpdate();
         return true;
     }
 }
