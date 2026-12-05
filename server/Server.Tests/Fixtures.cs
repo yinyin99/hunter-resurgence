@@ -8,13 +8,14 @@ using Resurgence.Server;
 namespace Resurgence.Server.Tests;
 
 // Test classes run in parallel (one collection per class). A test that sets process-wide state (an environment variable, the current directory, the console,
-// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed. A test that only reads the console's lines
-// does not need it: `ConsoleLines` captures the lines of the calling test alone.
+// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed. A test that only reads the lines its own
+// code writes (a direct call, not a request to a `Loopback` server) does not need it: `ConsoleLines` captures the lines of the calling test alone.
 [CollectionDefinition("ProcessState", DisableParallelization = true)]
 public sealed class ProcessStateCollection;
 
 /// <summary>`Console.Out` for the whole run: a line goes to the console the run started with, unless the writing test has a capture open (`Fixtures.ConsoleLines`), which then takes it. The test is
-/// found by its execution context, which the servers and the tasks it starts inherit; a parallel test's lines never reach another test's capture.</summary>
+/// found by its execution context, which the tasks it starts inherit. A `Loopback` server's request threads do not inherit it: their lines go to the real console, never into a capture, so a test
+/// that reads what a server writes swaps `Console.Out` and is in `ProcessState`. A parallel test's lines never reach another test's capture.</summary>
 sealed class ConsoleRouter(TextWriter real) : TextWriter
 {
     /// <summary>A test's capture: its lines while one is open.</summary>
@@ -26,8 +27,17 @@ sealed class ConsoleRouter(TextWriter real) : TextWriter
         public bool TryAdd(string? text) { lock (this) { lines?.Append(text); return lines is not null; } }
     }
 
-    /// <summary>Made in a test's constructor (before its servers start, so they inherit the same holder) or by its first capture.</summary>
+    /// <summary>The calling test's capture, made by its first `ConsoleText`.</summary>
     internal static readonly AsyncLocal<Sink?> Slot = new();
+
+    static int installed;
+
+    /// <summary>Put the router in place, once for the run.</summary>
+    internal static void Install()
+    {
+        if (Interlocked.Exchange(ref installed, 1) == 0)
+            ConsoleRouter.Install();
+    }
 
     void Out(string? text)
     {
@@ -70,10 +80,8 @@ public static class Fixtures
         Directory.Delete(dir, true);
     }
 
-    /// <summary>Make the calling test's console capture before it starts a server, so the server writes to it (a capture opened later finds the holder through the servers' inherited context).</summary>
-    public static void OpenConsole() => ConsoleRouter.Slot.Value = new();
-
-    /// <summary>What the calling test (its code and the servers it started) writes to the console while `act` runs. Other tests' lines are not in it.</summary>
+    /// <summary>What the calling test's own code (and the tasks it starts) writes to the console while `act` runs; other tests' lines are not in it. A `Loopback` server's lines are not either, so an
+    /// empty capture fails the test: a check that a line is absent would pass without having looked.</summary>
     public static string ConsoleText(Action act)
     {
         var sink = ConsoleRouter.Slot.Value ??= new();
@@ -81,17 +89,7 @@ public static class Fixtures
         sink.Open();
         try { act(); }
         finally { text = sink.Close(); }
-        return text;
-    }
-
-    public static async Task<string> ConsoleTextAsync(Func<Task> act)
-    {
-        var sink = ConsoleRouter.Slot.Value ??= new();
-        string text;
-        sink.Open();
-        try { await act(); }
-        finally { text = sink.Close(); }
-        return text;
+        return text.Length > 0 ? text : throw new InvalidOperationException("the capture holds no line: what a Loopback server writes never reaches it (a test of those lines swaps Console.Out and is in the \"ProcessState\" collection)");
     }
 
     public static List<string> ConsoleLines(Action act) => Lines(ConsoleText(act));

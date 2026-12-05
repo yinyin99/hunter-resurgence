@@ -10,9 +10,6 @@ public abstract class StateTestBase : IDisposable, IAsyncDisposable
 {
     protected readonly string tmp = Directory.CreateTempSubdirectory("state").FullName;
 
-    /// <summary>The test's console capture is made here, before any server it starts (`Fixtures.ConsoleLines`).</summary>
-    protected StateTestBase() => OpenConsole();
-
     protected string Db => Path.Combine(tmp, "state.db");
     protected State state = null!;
 
