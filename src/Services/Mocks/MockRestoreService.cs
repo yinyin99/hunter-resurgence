@@ -49,6 +49,18 @@ public sealed class MockRestoreService : IRestoreService
         return new("review", "Received. An operator will check it. Nothing was restored yet.");
     }
 
+    readonly HashSet<string> shots = [];
+
+    /// <summary>A name like the game's (<c>2026-11-29 1852 - Reserve - Animal (38.0).jpg</c>) is kept for review, except a Rabbit's (the kill has a picture); the same name twice is <c>already</c>.</summary>
+    public async Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length)
+    {
+        await picture.CopyToAsync(Stream.Null);
+        if (!System.Text.RegularExpressions.Regex.IsMatch(name, @"\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{4} - .+ - .+ \(.*\)\.jpe?g\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            return new("invalid", "The file name is not a trophy shot's.");
+        if (!shots.Add(name)) return new("already", "This picture was sent already.");
+        return name.Contains("Rabbit") ? new("has_picture", "The kill has a picture already.") : new("review", "Sent for review.");
+    }
+
     public Task<bool> DeleteAsync() => Task.FromResult(false);
 
     public Task<ArchiveStatus?> ArchiveStatusAsync() => Task.FromResult<ArchiveStatus?>(new(true, claim));

@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Noch kein Backup hochgeladen</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Weiteres Backup hochladen</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Sie können jetzt kein weiteres Backup hochladen: Das Limit der für den Betreiber aufbewahrten Zips ist erreicht, oder Uploads sind pausiert. Versuchen Sie es erneut, sobald ein Betreiber sie geprüft hat.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Trophäenfotos hinzufügen</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Das Spiel hat jedes Trophäenfoto als Bild auf diesem PC gespeichert. Senden Sie sie: Ein Operator prüft jedes, bevor es an Ihrem Abschuss erscheint.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Bilder der Trophäenfotos</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Auf diesem PC suchen</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Sende {0} von {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} von {1} Bildern zur Prüfung gesendet.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Dieser Abschuss hat schon ein Bild</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Zur Prüfung gesendet: erscheint, sobald ein Operator es freigibt</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Schon gesendet</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Kein Trophäenfoto des Spiels</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Heute zu viele Dateien: versuchen Sie es morgen wieder</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Beim Betreiber warten schon zu viele Dateien</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Der Server hat nicht geantwortet</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Der Server hat gerade keinen Platz: versuchen Sie es später wieder</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Jetzt ist nichts zu tun. Ein Betreiber prüft jedes Zip von Hand, daher kann es eine Weile dauern.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nichts weiter zu tun: Ihr Profil ist auf diesem Konto. Ein Backup kann nur einmal wiederhergestellt werden.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Laden Sie das Zip, das Ihr Backup-Tool erstellt hat, unverändert hoch. Falls Sie keines haben, erstellen Sie zuerst ein neues Backup.</value></data>

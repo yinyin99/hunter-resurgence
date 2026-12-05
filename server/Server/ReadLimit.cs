@@ -10,7 +10,7 @@ public sealed partial class State
     public Action<long>? ReadAlert { get; set; }
 
     // ponytail: in memory, so a restart forgets the counts; one queue of times per account and cap, pruned as it is read
-    enum Cap { Read, Picture, Search, Rename }
+    enum Cap { Read, Picture, Search, Rename, Shot }
     readonly Dictionary<(long Account, Cap Cap), Queue<double>> readTimes = [];
     readonly Dictionary<long, double> readAlerted = [];
 
@@ -26,6 +26,18 @@ public sealed partial class State
 
     /// <summary>Count one rename or check of a name of the account (`POST /account/rename`, #1268; the page checks as the player types): false, nothing counted, past <see cref="RenamesPerHour"/> in the last hour. A probe of names is what it stops.</summary>
     public bool RenameAllowed(long account) => Take(account, Cap.Rename, RenamesPerHour, 3600) || Refused(account);
+
+    /// <summary>Whether <see cref="Take"/> would count one more now; nothing is counted.</summary>
+    bool Room(long account, Cap cap, int max, double seconds)
+    {
+        lock (readTimes)
+        {
+            var now = Clock();
+            if (!readTimes.TryGetValue((account, cap), out var times)) return true;
+            while (times.Count > 0 && now - times.Peek() >= seconds) times.Dequeue();
+            return times.Count < max;
+        }
+    }
 
     bool Take(long account, Cap cap, int max, double seconds)
     {

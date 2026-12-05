@@ -47,6 +47,10 @@ public interface IRestoreService
     /// <summary>Send the backup zip. Never throws for a refusal or a network failure: the result says. <paramref name="progress"/> gets the bytes of the zip sent so far.</summary>
     Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null);
 
+    /// <summary>Send one trophy shot the game saved on the player's PC (<see cref="ServerAccountApi.Shots"/>); <paramref name="name"/> is the file's name. Never throws for a refusal or a network failure: the result's status says
+    /// (<c>review</c>: kept for an operator, shown only once approved; <c>has_picture</c>, <c>already</c>, <c>invalid</c>, <c>full</c>, <c>limit</c>, <c>busy</c>, <c>paused</c>, <c>too_large</c>, <c>signed_out</c> or <c>unavailable</c>).</summary>
+    Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length);
+
     /// <summary>Delete the account and all its data. True when the server did.</summary>
     Task<bool> DeleteAsync();
 
@@ -58,4 +62,14 @@ public interface IRestoreService
 
     /// <summary>Claim the old profile. The result's status: <c>restored</c>, <c>review</c>, <c>refused</c>, <c>unknown</c>, <c>limit</c>, <c>confirm</c>, <c>signed_out</c> or <c>unavailable</c>.</summary>
     Task<RestoreResult> ClaimArchivedAsync(string oldName, bool useOldName);
+}
+
+/// <summary>A trophy shot found on the player's PC: its file name (the server reads the time, the reserve and the animal from it), its size, and a way to read it.</summary>
+public sealed record LocalShotFile(string Name, long Length, Func<Stream> Open);
+
+/// <summary>The trophy shots the game saved on this PC, where the program can look (the launcher: the Pictures folder); a website has none, and the player picks the files.</summary>
+public interface ILocalShots
+{
+    /// <summary>The files that look like a game's trophy shot (its name), up to the size the server takes; empty when there is none.</summary>
+    IReadOnlyList<LocalShotFile> Find();
 }

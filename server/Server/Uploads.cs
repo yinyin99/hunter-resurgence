@@ -644,6 +644,7 @@ public sealed class Uploads(State state, string dataDir)
     {
         lock (decide)
         {
+            state.DropShotFiles(account);
             Store.DeleteAccount(account, (long)state.Clock());
             foreach (var dir in new[] { "restores", "photos", "refused", "reports" })
             {

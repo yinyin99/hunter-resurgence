@@ -1,0 +1,481 @@
+// Local trophy shots (#637): the pictures the game saved on the player's own PC, sent back to put the kill pictures on the profile again. Nothing in a file proves the game made it: the fingerprint of
+// <see cref="ShotJpeg"/> is a filter that keeps other programs' pictures out, not a proof. So no file is ever shown on its own: every accepted file waits for an operator (or an agent working for one),
+// who approves it for a kill (`review shots`). A file whose name fits exactly one of the account's own kills (its animal, its reserve and a time that fits the kill's under some time zone) that has no picture
+// yet is kept with that kill as the proposal; any other is kept without one. A kill that has a picture is never given another. docs/server.md#local-trophy-shots.
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Resurgence.Restore;
+
+namespace Resurgence.Server;
+
+/// <summary>The one picture the game saves, recognised by what its encoder always writes: the segments in one order (a JFIF 1.1 header at 72 dpi with no thumbnail, two quantization tables, the frame, four Huffman tables, the scan), the
+/// quantization tables of one quality (75), 8-bit 4:2:0 samples, the tables' ids and layout, well-formed entropy-coded data and nothing after the end marker: no Exif, no comment, no other application segment, no restart interval.
+/// **It is a filter, not a proof of origin.** Every picture the game wrote that was checked, a trophy shot or a camera photo, a folder of them and thousands of gallery pictures that backups held, has it; the pictures of a camera, a phone, a paint
+/// program, a browser or a screenshot tool do not. But a picture, of the game or not, that any program saves again at quality 75 with a 72 dpi JFIF header and 4:2:0 samples passes it too (the encoder's settings are common), and the scan's data is not
+/// decoded (the server has no image library). A file that has it is stored as it is: no byte lies outside the encoder's segments and the scan's data, so there is no metadata to strip. What keeps a picture that is not a trophy shot off the site is the
+/// operator's approval, never this check. The pixels are not decoded.</summary>
+public static class ShotJpeg
+{
+    /// <summary>The window sizes the game's pictures have (the ones found are 640x480 to 1920x1080, 4:3 to 16:9): width 640 to 7680, height 360 to 4320, from 6:5 to 12:5.</summary>
+    public const int MinWidth = 640, MinHeight = 360, MaxWidth = 7680, MaxHeight = 4320;
+    const string NotGame = "It is not a trophy shot picture of the game.";
+
+    static readonly byte[] Jfif = [0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 1, 0, 72, 0, 72, 0, 0];  // JFIF 1.1, dots per inch, 72 x 72, no thumbnail
+    internal static readonly byte[] Luma = [0, 8, 6, 6, 7, 6, 5, 8, 7, 7, 7, 9, 9, 8, 10, 12, 20, 13, 12, 11, 11, 12, 25, 18, 19, 15, 20, 29, 26, 31, 30, 29, 26, 28, 28, 32, 36, 46, 39, 32, 34, 44, 35, 28, 28, 40, 55, 41, 44, 48, 49, 52, 52, 52, 31, 39, 57, 61, 56, 50, 60, 46, 51, 52, 50];
+    internal static readonly byte[] Chroma = [1, 9, 9, 9, 12, 11, 12, 24, 13, 13, 24, 50, 33, 28, 33, 50, .. Enumerable.Repeat((byte)50, 49)];
+    static readonly byte[] Components = [3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1];  // three components: Y 2x2 with table 0, Cb and Cr 1x1 with table 1
+    static readonly byte[] Scan = [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0];  // the three components, DC and AC tables 0, 1 and 1, the whole spectrum
+    static readonly byte[] Order = [0xE0, 0xDB, 0xDB, 0xC0, 0xC4, 0xC4, 0xC4, 0xC4, 0xDA];
+    static readonly byte[] HuffmanIds = [0x00, 0x10, 0x01, 0x11];  // DC and AC of the luma, DC and AC of the chroma
+
+    /// <summary>Null when `b` is a picture the game wrote; else why not.</summary>
+    public static string? Refuse(byte[] b)
+    {
+        if (b.Length < 4 || b[0] != 0xFF || b[1] != 0xD8) return NotGame;
+        var pos = 2;
+        for (var n = 0; n < Order.Length; n++)
+        {
+            if (pos + 4 > b.Length || b[pos] != 0xFF || b[pos + 1] != Order[n]) return NotGame;
+            var len = b[pos + 2] << 8 | b[pos + 3];
+            if (len < 2 || pos + 2 + len > b.Length) return NotGame;
+            var body = b.AsSpan(pos + 4, len - 2);
+            if (n switch
+            {
+                0 => !body.SequenceEqual(Jfif),
+                1 => !body.SequenceEqual(Luma),
+                2 => !body.SequenceEqual(Chroma),
+                3 => body.Length != 15 || body[0] != 8 || !body[5..].SequenceEqual(Components),
+                < 8 => body.Length < 17 || body[0] != HuffmanIds[n - 4] || body.Length != 17 + body[1..17].ToArray().Sum(c => c),
+                _ => !body.SequenceEqual(Scan),
+            }) return NotGame;
+            if (n == 3)
+            {
+                int height = body[1] << 8 | body[2], width = body[3] << 8 | body[4];
+                if (width is < MinWidth or > MaxWidth || height is < MinHeight or > MaxHeight || width * 5 < height * 6 || width * 5 > height * 12)
+                    return $"The picture is {width} x {height}: a trophy shot has the size of a game window.";
+            }
+            pos += 2 + len;
+        }
+        // the entropy-coded data of the scan, then the end marker as the file's last two bytes
+        var start = pos;
+        while (pos < b.Length)
+        {
+            if (b[pos] != 0xFF) { pos++; continue; }
+            var next = pos + 1 < b.Length ? b[pos + 1] : -1;
+            if (next == 0 || next is >= 0xD0 and <= 0xD7) pos += 2;
+            else if (next == 0xFF) pos++;
+            else break;
+        }
+        return pos > start && pos + 2 == b.Length && b[pos + 1] == 0xD9 ? null : NotGame;
+    }
+}
+
+public sealed partial class State
+{
+    /// <summary>The largest file taken: the game's pictures are a few hundred KB, a 4K one under 2 MB.</summary>
+    public const int ShotMaxBytes = 6 << 20;
+    /// <summary>The files one account may send in a day, whatever became of them (in memory: <see cref="ShotAllowed"/>), the files it may have waiting for the operator, and the files it may be sending at the same moment.</summary>
+    public const int ShotsPerDay = 50, ShotReviewMax = 100, ShotsAtOnce = 2;
+    /// <summary>No file is taken while the data volume has less than this free (with the file).</summary>
+    public const long ShotMinFreeBytes = 2L << 30;
+
+    /// <summary>The free bytes of the data volume; the tests replace it.</summary>
+    internal Func<long>? ShotFreeBytes { get; set; }
+
+    long ShotFree() => ShotFreeBytes?.Invoke() ?? new DriveInfo(Path.GetFullPath(Path.GetDirectoryName(photosDir) is { Length: > 0 } dir ? dir : ".")).AvailableFreeSpace;
+
+    /// <summary>Whether the data volume can take a file of `add` bytes and still keep <see cref="ShotMinFreeBytes"/> free: the route asks before it reads the body, with the most a body can be.</summary>
+    public bool ShotDiskRoom(long add) => ShotFree() - add >= ShotMinFreeBytes;
+    // the time of a file's name (the PC's clock) against the kill's (UTC): the file is named when the player accepts the picture, a few minutes at most after the kill, and the kill's own time can be
+    // a little later than the picture's; the zone is any a PC can have (whole hours, and the half and three-quarter hours of a few countries), which is all the time tells apart
+    const int ShotBefore = 180, ShotAfter = 600;
+    static readonly int[] ShotZones = [.. Enumerable.Range(-12, 27).Select(h => h * 60), -570, -210, 210, 270, 330, 345, 390, 525, 570, 630, 765];
+    static readonly TimeSpan ShotCacheFor = TimeSpan.FromSeconds(60);
+
+    /// <summary>What a file's name says: `YYYY-MM-DD HHMM - &lt;reserve&gt; - &lt;species&gt; (&lt;score&gt;).jpg`, the PC's local time to the minute. The score is not kept: it is the game's own figure, not the kill's stored score.</summary>
+    public sealed record ShotName(DateTime Local, string Reserve, string Species);
+
+    static readonly Regex ShotFile = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2})([0-9]{2}) - ([^\\/:*?""<>|\p{Cc}]+?) - ([^\\/:*?""<>|\p{Cc}]+) \([^()]*\)\.jpe?g\z",
+                                         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>The name without its format characters (zero width and direction marks, which can make a name read as another) and line or paragraph separators; letters, digits and the rest stay.</summary>
+    internal static string CleanShotName(string name) => string.Concat(name.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)));
+
+    public static ShotName? ParseShotName(string name) =>
+        name.Length <= 200 && ShotFile.Match(name) is { Success: true } m
+        && DateTime.TryParseExact($"{m.Groups[1].Value} {m.Groups[2].Value}:{m.Groups[3].Value}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local)
+            ? new(local, m.Groups[4].Value.Trim(), m.Groups[5].Value.Trim()) : null;
+
+    /// <summary>A name as the two sides are compared: its letters and digits, lower case (an apostrophe or a space of the file may differ from the catalogue's).</summary>
+    static string ShotKey(string s) => string.Concat(s.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+    /// <summary>The species a name can mean: all of it, and without a trailing bracket ("Mule Deer (Typical)" is "Mule Deer" in a file's name).</summary>
+    static string[] ShotSpecies(string name) => name.IndexOf('(') is > 0 and var cut && ShotKey(name[..cut]) is { Length: > 0 } plain ? [ShotKey(name), plain] : [ShotKey(name)];
+
+    /// <summary>The seconds from a kill (Unix seconds, UTC) to the picture of a file named `local`, when the two fit under a time zone; null when they fit under none.</summary>
+    internal static long? ShotDelay(DateTime local, long killTs)
+    {
+        var secs = new DateTimeOffset(DateTime.SpecifyKind(local, DateTimeKind.Utc)).ToUnixTimeSeconds() - killTs;
+        foreach (var zone in ShotZones)
+            if (secs - zone * 60L is var d and >= -ShotBefore and <= ShotAfter) return d;
+        return null;
+    }
+
+    /// <summary>A kill the account has: made here (`Played`, its `individual` and harvest as <see cref="KillPhoto"/> takes them) or saved in a restored hunt (`Photo` as saved, `Label` its score).</summary>
+    sealed record ShotKill(long Id, string Name, string[] Species, string Reserve, long Ts, bool Played, object? Individual, string Harvest, string? Photo, string Label, string ReserveText);
+
+    readonly Dictionary<long, (double At, string Sig, List<ShotKill> Kills)> shotKills = [];
+    readonly Dictionary<long, object> shotLocks = [];
+
+    object ShotLock(long account)
+    {
+        lock (shotLocks)
+            return shotLocks.TryGetValue(account, out var l) ? l : shotLocks[account] = new();
+    }
+
+    string ShotsDir => Path.Combine(Path.GetDirectoryName(photosDir) ?? "", "shots");
+
+    /// <summary>Count one file of the account: false, nothing counted, past <see cref="ShotsPerDay"/> in the last day.</summary>
+    public bool ShotAllowed(long account) => Take(account, Cap.Shot, ShotsPerDay, 86400);
+
+    /// <summary>The kills the account has with their times and names, made here (the harvests) and saved in the hunts a restore stored (the kill of a hunt the backup did not save is not here). A kill made here wins over a saved one of the same id.</summary>
+    List<ShotKill> ShotKills(Db con, long account)
+    {
+        // read again when the minute has passed or the account has another number of kills or saved hunts (a game played, a restore)
+        var counts = con.Rows("SELECT (SELECT COUNT(*) FROM kills WHERE account_id = $a), (SELECT COUNT(*) FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!')")[0];
+        var sig = $"{counts[0]}/{counts[1]}";
+        lock (shotKills)
+        {
+            var now = Clock();
+            foreach (var old in shotKills.Where(e => now - e.Value.At >= ShotCacheFor.TotalSeconds).Select(e => e.Key).ToList()) shotKills.Remove(old);
+            if (shotKills.TryGetValue(account, out var cached) && cached.Sig == sig) return cached.Kills;
+        }
+        var kills = new List<ShotKill>();
+        var reserves = con.Rows("SELECT id, reserve FROM expeditions WHERE account_id = $a AND reserve IS NOT NULL").ToDictionary(r => (long)r[0], r => Convert.ToInt64(r[1]));
+        foreach (var r in con.Rows("SELECT k.kill_id, k.individual, k.harvest, h.body FROM kills k JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id WHERE k.account_id = $a"))
+        {
+            var (e3, page) = (Parse(r[2]), Parse(r[3]));
+            if (!Py.IsStr(page["timestamp"]) || !DateTime.TryParseExact((string)page["timestamp"]!, "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture,
+                                                                         DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at)) continue;
+            var name = BoardName(Py.IsNum(e3["extended_species"]) ? e3["extended_species"] : page["species"]);
+            var reserve = page["reserve_id"];
+            if (reserve is null && Py.IsNum(page["expedition_id"]) && reserves.TryGetValue(Py.L(page["expedition_id"]), out var rid)) reserve = JsonValue.Create(rid);
+            kills.Add(new((long)r[0], name, ShotSpecies(name), ShotKey(ReserveName(reserve)), new DateTimeOffset(at).ToUnixTimeSeconds(), true, Py.FromSql(r[1]), (string)r[2], null, Py.Str(page["score"]), ReserveName(reserve)));
+        }
+        var seen = kills.Select(k => k.Id).ToHashSet();
+        foreach (var body in con.Rows("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'"))
+        {
+            if (TryParse((string)body[0]) is not JsonObject reply || reply["kills"] is not JsonArray saved) continue;  // a saved reply that cannot be read has no kill to offer
+            foreach (var k in saved.OfType<JsonObject>())
+            {
+                var info = k["kill"] as JsonObject;
+                var (id, ts) = (Integer(k["id"]), Integer(info?["confirmTs"]));
+                if (id <= 0 || ts <= 0 || !Py.IsStr(k["speciesName"]) || !seen.Add(id)) continue;
+                var hunt = (k["expedition"] as JsonArray)?.FirstOrDefault() as JsonObject ?? reply["expedition"] as JsonObject;
+                var name = (string)k["speciesName"]!;
+                kills.Add(new(id, name, ShotSpecies(name), ShotKey(ReserveName(hunt?["reserve"])), ts > 100_000_000_000 ? ts / 1000 : ts, false, null, "",
+                              Py.IsStr(info?["photo"]) ? (string)info!["photo"]! : null, Py.IsNum(info?["score"]) ? Py.Str(info!["score"]) : "", ReserveName(hunt?["reserve"])));
+            }
+        }
+        lock (shotKills)
+            shotKills[account] = (Clock(), sig, kills);
+        return kills;
+    }
+
+    static JsonNode? TryParse(string text)
+    {
+        try { return JsonNode.Parse(text); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>Whether the kill shows a picture now: a trophy shot of this account (made here, or restored with the kill's id), or a kill photo the backup brought. Read at each decision, never cached.</summary>
+    bool HasShotPicture(Db con, long account, ShotKill k)
+    {
+        if (k.Played) return KillPhoto(con, account, k.Individual, k.Harvest, k.Id) is not null;
+        return con.Scalar($"SELECT 1 FROM photos WHERE account_id = $a AND file IS NOT NULL AND photo_type = {TrophyShot} AND CAST(json_extract(saved, '$.kill_id') AS TEXT) = ?", k.Id.ToString(CultureInfo.InvariantCulture)) is not null
+               || (k.Photo is not null && Importer.MediaPath("kills", k.Photo) is { } path && File.Exists(Path.Combine(AccountPhotos(account), Importer.CleanName(path))));
+    }
+
+    /// <summary>The photo a record `attached` names, when it is still that picture: the row exists and its file is the very bytes the record holds (the SHA-256). A photo id is reused once the newest photo is deleted, so the id alone
+    /// proves nothing; the bytes do. Null for a photo that is gone, replaced by a restore, or another picture under the same id.</summary>
+    long? ShotPhoto(Db con, long account, object? photo, string sha)
+    {
+        if (photo is not long id || con.Scalar("SELECT file FROM photos WHERE account_id = $a AND id = ?", id) is not string file) return null;
+        var path = Path.Combine(AccountPhotos(account), file);
+        return File.Exists(path) && Restorer.Sha256(path) == sha ? id : null;
+    }
+
+    /// <summary>The kill a file named `shot` is proposed for: the one of the account's kills that fits (the same animal, the same reserve, a time that fits under a time zone) and has no picture, when it is the only such kill (the others it fits
+    /// show a picture already). Kill is null with the reason in Why otherwise: it fits none, or more than one without a picture; `HasPicture` is true when every kill it fits already has a picture (nothing to propose, nothing to keep).</summary>
+    (ShotKill? Kill, bool HasPicture, string Why) FitShot(Db con, long account, ShotName shot)
+    {
+        var fits = FittingKills(con, account, shot);
+        var free = fits.Where(k => !HasShotPicture(con, account, k)).ToList();
+        if (fits.Count > 0 && free.Count == 0) return (null, true, "");
+        if (free.Count == 1) return (free[0], false, "");
+        return (null, false, free.Count > 1 ? "It fits more than one of your kills." : "It fits none of your kills.");
+    }
+
+    /// <summary>Every kill of the account a file named `shot` fits: the same animal, the same reserve, a time that fits under a time zone, whether it has a picture or not.</summary>
+    List<ShotKill> FittingKills(Db con, long account, ShotName shot)
+    {
+        var wanted = ShotSpecies(shot.Species);
+        return [.. ShotKills(con, account).Where(k => ShotDelay(shot.Local, k.Ts) is not null && k.Reserve == ShotKey(shot.Reserve) && k.Species.Intersect(wanted).Any())];
+    }
+
+    /// <summary>Whether the account already has this very picture among its stored photos (same bytes): only the photos of the size of the file are read, so it costs a few reads however many photos there are.</summary>
+    bool HasStoredPicture(Db con, long account, int length, string sha)
+    {
+        foreach (var r in con.Rows("SELECT file FROM photos WHERE account_id = $a AND file IS NOT NULL"))
+            if (Path.Combine(AccountPhotos(account), (string)r[0]) is var path && File.Exists(path) && new FileInfo(path).Length == length && Restorer.Sha256(path) == sha) return true;
+        return false;
+    }
+
+    /// <summary>The room for one more file today, without counting it: the route asks before it reads the body.</summary>
+    public bool ShotRoom(long account) => Room(account, Cap.Shot, ShotsPerDay, 86400);
+
+    readonly Dictionary<long, int> shotsInFlight = [];
+
+    /// <summary>One more file of the account is being received: false at <see cref="ShotsAtOnce"/>. <see cref="LeaveShot"/> ends it.</summary>
+    public bool EnterShot(long account)
+    {
+        lock (shotsInFlight)
+        {
+            var n = shotsInFlight.GetValueOrDefault(account);
+            if (n >= ShotsAtOnce) return false;
+            shotsInFlight[account] = n + 1;
+            return true;
+        }
+    }
+
+    public void LeaveShot(long account)
+    {
+        lock (shotsInFlight)
+            if (shotsInFlight.GetValueOrDefault(account) is var n and > 1) shotsInFlight[account] = n - 1;
+            else shotsInFlight.Remove(account);
+    }
+
+    /// <summary>One file of the player's folder: its name and its bytes. The answer is the outcome of that file, kind `review` (accepted and kept for an operator, with a proposed kill or without one: never shown before it is approved),
+    /// `has_picture` (the kill it names has one: nothing is kept), `already` (the same picture was sent before), `invalid` (not a name or a picture the game makes), `too_large`, `full` (too many files wait for the operator),
+    /// `limit` (too many files today) or `paused` (the data volume is nearly full).</summary>
+    public UploadOutcome AddLocalShot(long account, string name, byte[] data)
+    {
+        if (!ShotAllowed(account)) return new(429, "limit", $"At most {ShotsPerDay} files a day. Send the rest tomorrow.");
+        if (data.Length > ShotMaxBytes) return new(413, "too_large", $"A trophy shot is at most {ShotMaxBytes >> 20} MB.");
+        name = CleanShotName(name);  // the name is shown to the operator: no character that hides or reorders text
+        if (ParseShotName(name) is not { } shot) return new(400, "invalid", "The file name is not a trophy shot's: `date time - reserve - animal (score).jpg`.");
+        if (ShotJpeg.Refuse(data) is { } why) return new(400, "invalid", why);
+        if (!ShotDiskRoom(data.Length)) return ShotPaused;
+        var sha = Convert.ToHexStringLower(SHA256.HashData(data));  // its segments are the game's encoder's: it is stored as it is
+        lock (ShotLock(account))
+        {
+            using var con = Con(account);
+            // the same picture twice is one; a picture whose photo is gone (deleted, or replaced by a restore) is sent again like a new one, but not one the operator removed
+            var known = con.Rows("SELECT state, photo_id FROM local_shots WHERE account_id = ? AND sha256 = ?", account, sha).FirstOrDefault(r => (string)r[0] != "attached" || ShotPhoto(con, account, r[1], sha) is not null);
+            if (known is not null)
+                return (string)known[0] == "removed" ? new(400, "invalid", "The operator removed this picture.") : new(200, "already", "This picture was sent already.");
+            con.Exec("DELETE FROM local_shots WHERE account_id = ? AND sha256 = ? AND state = 'attached'", account, sha);
+            if (HasStoredPicture(con, account, data.Length, sha)) return new(200, "has_picture", "You have this picture already.");  // a restore or the game brought it: nothing to keep, however its name reads
+            var (kill, hasPicture, reason) = FitShot(con, account, shot);
+            return hasPicture ? new(200, "has_picture", "The kill this picture shows has a picture already.") : Keep(con, account, data, sha, name, kill, reason);
+        }
+    }
+
+    internal static readonly UploadOutcome ShotPaused = new(503, "paused", "The server takes no trophy shots for now, try again later.");
+
+    /// <summary>After a restore or a claim (the account has kills now it had not): the proposal of each file kept for the operator is made again. Nothing is attached and no file is read: only an operator approves a picture.
+    /// It runs after the restore has committed, so a failure is logged and never makes the restore fail.</summary>
+    public void RematchShots(long account)
+    {
+        try
+        {
+            lock (ShotLock(account))
+            {
+                lock (shotKills) shotKills.Remove(account);
+                using var con = Con(account);
+                foreach (var r in con.Rows("SELECT id, name FROM local_shots WHERE account_id = ? AND state = 'review' ORDER BY id", account))
+                {
+                    var proposed = ParseShotName((string)r[1]) is { } shot && FitShot(con, account, shot) is { Kill: { } kill } ? (long?)kill.Id : null;
+                    con.Exec("UPDATE local_shots SET proposed = ? WHERE id = ?", proposed, r[0]);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"local shots of account {account}: the proposals are not made again: {e.Message}");
+        }
+    }
+
+    /// <summary>Make `clean` the trophy shot of the kill, in one transaction that sees the kill has none yet; the row `at` (a kept file) becomes the record of it. False: the kill has one.
+    /// A file written for a transaction that does not commit is deleted again.</summary>
+    bool Attach(Db con, long account, ShotKill kill, byte[] clean, string sha, long at)
+    {
+        con.Begin();
+        string? written = null;
+        try
+        {
+            if (HasShotPicture(con, account, kill))
+            {
+                con.Rollback();
+                return false;
+            }
+            var saved = kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
+            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill.Played ? (long?)kill.Id : null, saved);
+            var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
+            con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
+            Directory.CreateDirectory(AccountPhotos(account));
+            written = Path.Combine(AccountPhotos(account), file);
+            File.WriteAllBytes(written, clean);
+            con.Exec("UPDATE local_shots SET state = 'attached', photo_id = ?, proposed = NULL WHERE id = ?", photo, at);
+            con.Commit();
+            return true;
+        }
+        catch
+        {
+            if (written is not null) File.Delete(written);
+            throw;  // the connection's dispose rolls the transaction back
+        }
+    }
+
+    /// <summary>Keep an accepted file for the operator: `shots/&lt;sha&gt;.jpg` and a `review` row with the proposed kill, if any. The same picture of two accounts is one file.</summary>
+    UploadOutcome Keep(Db con, long account, byte[] clean, string sha, string name, ShotKill? proposal, string why)
+    {
+        if ((long)con.Scalar("SELECT COUNT(*) FROM local_shots WHERE account_id = ? AND state = 'review'", account)! >= ShotReviewMax)
+            return new(429, "full", $"{ShotReviewMax} of your files wait for the operator already. Send more once he has looked at them.");
+        if (!Store.AccountExists(account)) return new(404, "invalid", "The account is gone.");  // the account was deleted while the file came in
+        var row = con.Insert("INSERT INTO local_shots (account_id, ts, sha256, name, state, size, proposed) VALUES (?, ?, ?, ?, 'review', ?, ?)", account, (long)Clock(), sha, name, clean.Length, proposal?.Id);
+        try
+        {
+            Directory.CreateDirectory(ShotsDir);
+            File.WriteAllBytes(Path.Combine(ShotsDir, sha + ".jpg"), clean);
+        }
+        catch
+        {
+            con.Exec("DELETE FROM local_shots WHERE id = ?", row);  // a file that cannot be written takes its record with it
+            throw;
+        }
+        if (!Store.AccountExists(account))  // deleted after the check: its record and file go (Uploads.Delete had passed this file already)
+        {
+            con.Exec("DELETE FROM local_shots WHERE id = ?", row);
+            DropShotFile(sha);
+            return new(404, "invalid", "The account is gone.");
+        }
+        return new(200, "review", proposal is null ? $"{why} It is kept for the operator and is not shown." : $"Sent for review. It looks like the picture of your {proposal.Name} kill; it shows once an operator approves it.");
+    }
+
+    /// <summary>The kill a kept file is proposed for, as the operator reads it: its id, animal, reserve, time (Unix seconds, UTC), score as saved, and whether it shows a picture now (then approving it is refused).</summary>
+    public sealed record ShotProposal(long Kill, string Animal, string Reserve, long Time, string Score, bool HasPicture);
+
+    /// <summary>A file kept for the operator, or a picture the operator can remove (`State`: review, attached or removed); `Path` is the kept file (review only), `Proposed` the kill it is proposed for, `Candidates` every kill its name fits (with whether each shows a picture), so an approval by hand is informed.</summary>
+    public sealed record ShotRow(long Id, long Account, string? Handle, long Ts, string Name, string State, long Size, string? Path, ShotProposal? Proposed, List<ShotProposal> Candidates);
+
+    /// <summary>The files waiting for review of every account, oldest first; with `account` all its rows, whatever their state.</summary>
+    public List<ShotRow> ListShots(long? account)
+    {
+        using var all = Store.Open();
+        object?[] args = account is { } a ? [a] : [];
+        var rows = all.Rows($"SELECT s.id, s.account_id, a.handle, s.ts, s.name, s.state, s.size, s.sha256, s.proposed FROM local_shots s JOIN accounts a ON a.id = s.account_id WHERE {(account is null ? "s.state = 'review'" : "s.account_id = ?1")} ORDER BY s.id", args);
+        var list = new List<ShotRow>();
+        foreach (var r in rows)
+        {
+            var (who, state) = ((long)r[1], (string)r[5]);
+            ShotProposal? proposal = null;
+            List<ShotProposal> candidates = [];
+            if (state == "review")
+            {
+                using var con = Con(who);
+                ShotProposal Of(ShotKill k) => new(k.Id, k.Name, k.ReserveText, k.Ts, k.Label, HasShotPicture(con, who, k));
+                if (r[8] is long kill && ShotKills(con, who).FirstOrDefault(k => k.Id == kill) is { } k) proposal = Of(k);
+                if (ParseShotName((string)r[4]) is { } shot) candidates = [.. FittingKills(con, who, shot).Select(Of)];
+            }
+            var path = Path.Combine(ShotsDir, (string)r[7] + ".jpg");
+            list.Add(new((long)r[0], who, (string)r[2], (long)r[3], (string)r[4], state, (long)r[6], state == "review" && File.Exists(path) ? path : null, proposal, candidates));
+        }
+        return list;
+    }
+
+    /// <summary>The rows as `review shots --json` prints them, for a script or an agent: each with the kept file's path, the proposed kill's animal, reserve and time, and the arguments (after `review`) of the commands that approve
+    /// (null without a proposed kill, or when it shows a picture now), and `candidates`, every kill the name fits (the proposal is the one without a picture when it is the only one) and reject it (null once rejected).</summary>
+    public static JsonArray ShotsJson(IEnumerable<ShotRow> rows)
+    {
+        static string Time(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("u");
+        return new JsonArray([.. rows.Select(r => (JsonNode?)new JsonObject
+        {
+            ["id"] = r.Id, ["account"] = r.Account, ["handle"] = r.Handle, ["ts"] = r.Ts, ["time"] = Time(r.Ts), ["name"] = r.Name, ["state"] = r.State, ["size"] = r.Size, ["path"] = r.Path,
+            ["proposed"] = r.Proposed is { } p ? new JsonObject { ["kill"] = p.Kill, ["animal"] = p.Animal, ["reserve"] = p.Reserve, ["ts"] = p.Time, ["time"] = Time(p.Time), ["score"] = p.Score, ["hasPicture"] = p.HasPicture } : null,
+            ["candidates"] = new JsonArray([.. r.Candidates.Select(c => (JsonNode?)new JsonObject { ["kill"] = c.Kill, ["animal"] = c.Animal, ["reserve"] = c.Reserve, ["ts"] = c.Time, ["time"] = Time(c.Time), ["score"] = c.Score, ["hasPicture"] = c.HasPicture })]),
+            ["approve"] = r.State == "review" && r.Proposed is { HasPicture: false } ? $"shots {r.Id} approve" : null,
+            ["reject"] = r.State == "removed" ? null : $"shots {r.Id} reject",
+        })]);
+    }
+
+    /// <summary>The operator approves a kept file for a kill of its account: `killId`, else the proposed one (a kill the account has that shows no picture). The picture is published at once. Null: done; else the reason it is not.</summary>
+    public string? AttachShot(long id, long? killId)
+    {
+        using var row = Store.Open();
+        if (row.Rows("SELECT account_id, sha256, name, proposed FROM local_shots WHERE id = ? AND state = 'review'", id).FirstOrDefault() is not { } r) return $"no file waits for review as {id}";
+        var account = (long)r[0];
+        if ((killId ?? r[3] as long?) is not { } wanted) return "no kill is proposed for it: say which kill it is the picture of";
+        var path = Path.Combine(ShotsDir, (string)r[1] + ".jpg");
+        if (!File.Exists(path)) return "the kept file is gone";
+        lock (ShotLock(account))
+        {
+            using var con = Con(account);
+            lock (shotKills) shotKills.Remove(account);
+            if (ShotKills(con, account).FirstOrDefault(k => k.Id == wanted) is not { } kill) return $"account {account} has no kill {wanted}";
+            if (!Attach(con, account, kill, File.ReadAllBytes(path), (string)r[1], id)) return $"kill {wanted} has a picture already";
+        }
+        DropShotFile((string)r[1]);
+        return null;
+    }
+
+    /// <summary>The operator rejects a file: a kept one is deleted, a published one is deleted from the gallery too; the row stays as `removed`, so the same picture is not sent again. False: no such row, or removed already.</summary>
+    public bool RemoveShot(long id)
+    {
+        using var row = Store.Open();
+        if (row.Rows("SELECT account_id, sha256, state, photo_id FROM local_shots WHERE id = ? AND state <> 'removed'", id).FirstOrDefault() is not { } r) return false;
+        var (account, sha, state) = ((long)r[0], (string)r[1], (string)r[2]);
+        if (state == "attached")
+        {
+            using var mine = Con(account);
+            if (ShotPhoto(mine, account, r[3], sha) is { } photo) DeletePhoto(account, photo);  // the picture the record holds, never another one that took the id after it
+        }
+        row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ?", id);
+        DropShotFile(sha);
+        return true;
+    }
+
+    /// <summary>The kept file of a picture no review row names any more is deleted.</summary>
+    void DropShotFile(string sha)
+    {
+        using var con = Store.Open();
+        if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review'", sha) is null)
+            DeleteKept(sha);
+    }
+
+    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete.</summary>
+    void DeleteKept(string sha)
+    {
+        var path = Path.Combine(ShotsDir, sha + ".jpg");
+        if (File.Exists(path)) File.Delete(path);
+    }
+
+    /// <summary>A kept file of the operator's for `review shots <id> <file>`: its path; null for none.</summary>
+    public string? ShotPath(long id)
+    {
+        using var con = Store.Open();
+        return con.Scalar("SELECT sha256 FROM local_shots WHERE id = ? AND state = 'review'", id) is string sha && Path.Combine(ShotsDir, sha + ".jpg") is var path && File.Exists(path) ? path : null;
+    }
+
+    /// <summary>With the account (<see cref="Uploads.Delete"/>, before its rows go): the kept files only it had are deleted.</summary>
+    internal void DropShotFiles(long account)
+    {
+        using var con = Store.Open();
+        var mine = con.Rows("SELECT sha256 FROM local_shots WHERE account_id = ? AND state = 'review'", account).Select(r => (string)r[0]).ToList();
+        foreach (var sha in mine)
+            if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND account_id <> ?", sha, account) is null)
+                DeleteKept(sha);
+    }
+}

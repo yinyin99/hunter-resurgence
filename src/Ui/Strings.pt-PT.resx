@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Ainda nenhuma cópia de segurança enviada</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Enviar outra cópia de segurança</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Não pode enviar outra cópia de segurança agora: o limite de zips guardados para o operador foi atingido, ou os envios estão em pausa. Tente novamente depois de um operador os ter revisto.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Adicione as suas fotos de troféu</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>O jogo guardou cada foto de troféu como imagem neste PC. Envie-as: um operador verifica cada uma antes de aparecer no seu abate.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Imagens das fotos de troféu</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Procurar neste PC</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>A enviar {0} de {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} de {1} imagens enviadas para revisão.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Este abate já tem uma imagem</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Enviada para revisão: aparece quando um operador a aprovar</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Já enviada</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Não é uma foto de troféu do jogo</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Demasiados ficheiros hoje: tente novamente amanhã</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Já há demasiados ficheiros à espera do operador</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>O servidor não respondeu</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>O servidor não tem espaço agora: tente mais tarde</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nada a fazer por agora. Um operador verifica cada zip manualmente, por isso pode demorar.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nada mais a fazer: o seu perfil está nesta conta. Uma cópia de segurança só pode ser restaurada uma vez.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Envie o zip que a sua ferramenta de cópia de segurança criou, tal como está. Se não tiver nenhum, faça primeiro uma nova cópia de segurança.</value></data>

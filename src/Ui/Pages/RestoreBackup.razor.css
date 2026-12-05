@@ -59,6 +59,9 @@ pre { max-height: 280px; overflow: auto; margin: 8px 0 0; font-size: 12px; line-
 .tbl td { padding: 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
 .tbl td:first-child { white-space: nowrap; color: var(--text-3); }
 .tbl td:nth-child(2) { white-space: nowrap; }
+.shot-results td:first-child { white-space: normal; color: var(--text-2); }
+.shot-results td:nth-child(2) { white-space: normal; }
+.shots .tbl { margin-top: 12px; }
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border: 1px solid var(--tone-line); border-radius: var(--r-pill); background: var(--tone-bg); color: var(--tone); font-size: 12px; line-height: 18px; white-space: nowrap; }
 .data { margin: 22px 0 0; }
 
@@ -71,6 +74,7 @@ pre { max-height: 280px; overflow: auto; margin: 8px 0 0; font-size: 12px; line-
     .tbl td { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 3px 0; border: 0; }
     .tbl td::before { content: attr(data-label); color: var(--text-4); }
     .tbl td:first-child, .tbl td:nth-child(2) { white-space: normal; }
+    .shot-results td { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* the claim and the upload forms */
