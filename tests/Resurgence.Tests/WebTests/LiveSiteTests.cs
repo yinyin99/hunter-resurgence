@@ -106,9 +106,9 @@ public sealed class LiveSiteTests : UiContext
         Assert.Empty(cut.FindAll("li[aria-disabled=true]"));  // every entry works
 
         var page = Render<Settings>();
-        Assert.Equal(["Avatar", "Multiplayer bans"], page.FindAll("nav.menu li a").Select(a => a.TextContent.Trim()));  // the two that work
-        Assert.Equal(["/settings", "/settings/bans"], page.FindAll("nav.menu li a").Select(a => a.GetAttribute("href")));
-        Assert.Equal(["Account email", "Language & time zone", "Purchase History", "Steam settings", "Profile settings"], page.FindAll("nav.menu li[aria-disabled=true] > span:not(.sr)").Select(s => s.TextContent.Trim()));
+        Assert.Equal(["Avatar", "Multiplayer bans", "Profile settings"], page.FindAll("nav.menu li a").Select(a => a.TextContent.Trim()));  // the three that work
+        Assert.Equal(["/settings", "/settings/bans", "/settings/profile"], page.FindAll("nav.menu li a").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["Account email", "Language & time zone", "Purchase History", "Steam settings"], page.FindAll("nav.menu li[aria-disabled=true] > span:not(.sr)").Select(s => s.TextContent.Trim()));
         Assert.DoesNotContain("Facebook", page.Markup);
     }
 

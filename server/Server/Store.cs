@@ -710,6 +710,9 @@ public sealed class Store
         // additive column (#1336), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the time zone the player chose for the times the pages show ('' follows the browser's)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'time_zone'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN time_zone TEXT NOT NULL DEFAULT ''");
+        // additive column (#938), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the profile header picture the player chose ('' keeps the default one)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'header_picture'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN header_picture TEXT NOT NULL DEFAULT ''");
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
         con.Script(OwnLimitRemovals);
         // schema 39, guarded by the columns and not by the version (every start): the seasonal event a hunt's kills are judged by; the hunts before it are decided with none ('')
@@ -954,6 +957,19 @@ public sealed class Store
     {
         using var con = Open();
         con.Exec("UPDATE accounts SET time_zone = ? WHERE id = ?", zone, id);
+    }
+
+    /// <summary>The file name of the profile header picture the account chose (<see cref="State.SetHeaderPicture"/>); empty for the default one.</summary>
+    public string HeaderPictureOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT header_picture FROM accounts WHERE id = ?", id) as string ?? "";
+    }
+
+    public void SetHeaderPicture(long id, string file)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET header_picture = ? WHERE id = ?", file, id);
     }
 
     /// <summary>True the first time it is asked for the account, false after: the one-time Discord invite of the website and the launcher.</summary>

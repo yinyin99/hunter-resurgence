@@ -11,6 +11,24 @@ public sealed class MockAccountService : IAccountService
     public Task<IReadOnlyList<AvatarChoice>> AvatarsAsync() =>
         Task.FromResult<IReadOnlyList<AvatarChoice>>([.. Enumerable.Range(1, 54).Select(i => new AvatarChoice($"avatar-{i:00}", $"Avatar {i}", false)), new("avatar-locked", "Locked Avatar", true, 224)]);
 
+    // what an account that played a while has unlocked; the choice is the visitor's own, as the avatar is
+    string? header;
+    static readonly HeaderPicture[] headers =
+    [
+        .. Enumerable.Range(1, 3).Select(i => new HeaderPicture($"species_{i}.png", "Animals")),
+        .. Enumerable.Range(1, 2).Select(i => new HeaderPicture($"weapons_{i}.png", "Weapons")),
+        .. Enumerable.Range(1, 4).Select(i => new HeaderPicture($"exploration_{i}.png", "Exploration")),
+    ];
+
+    public Task<HeaderChoices> HeaderPicturesAsync() => Task.FromResult(new HeaderChoices(header, headers));
+
+    public Task<Result> SetHeaderPictureAsync(string file)
+    {
+        if (file.Length > 0 && !headers.Any(h => h.File == file)) return Task.FromResult(Result.Fail("Store.Oops"));
+        header = file.Length > 0 ? file : null;
+        return Task.FromResult(Result.Success);
+    }
+
     public Task<Result> SetAvatarAsync(string id) { avatar = id; Changed?.Invoke(); return Task.FromResult(Result.Success); }
 
     // the mock session (MockSessionService) is metric: only the call and the change event are the real ones
