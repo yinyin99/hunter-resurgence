@@ -6,8 +6,10 @@
 .reserve.lit { outline: 2px solid gold; }
 .reserve.selected { outline: 3px solid #ff8c00; }
 /* the tooltips are positioned in .body, so they can be kept inside it */
-.body { position: relative; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: flex-start; }
-.animals { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 6px; flex: 2 1 400px; }
+/* the columns of the mission items tool: the animals in a narrow one, the ammunition in the rest; the shell gives a page-wide the window from 1500 px (ShellLayout.razor.css) */
+.body { position: relative; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+@media (max-width: 900px) { .body { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
+.animals { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 6px; }
 .cell { position: relative; }
 .animal { anchor-name: --item; display: flex; flex-direction: column; align-items: center; width: 92px; padding: 6px 4px; border: 0; border-radius: 10px 20px; background: none; font-size: 12px; line-height: 14px; text-align: center; color: var(--text-2); cursor: pointer; transition: opacity 200ms, background-color 200ms, outline 200ms, filter 200ms; }
 .animal:hover { filter: brightness(1.3); outline: 3px solid #fff; }
@@ -16,9 +18,11 @@
 .animal.selected { outline: 3px solid #ff8c00; }
 .animal.sibling { outline: 2px inset gold; }
 .animal.dim { opacity: .12; }
-.ammo { flex: 3 1 620px; font-size: 14px; }
-.types { columns: 200px; column-gap: 10px; }
-.type { display: flex; flex-direction: column; gap: 3px; margin: 0 0 10px; break-inside: avoid; }
+.ammo { font-size: 14px; }
+/* one box per ammunition category, as wide as its names need, never stretched with the window; a long one scrolls like the items list */
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: 10px 20px; align-items: start; margin: 0 0 10px; }
+.type { display: flex; flex-direction: column; gap: 3px; }
+.alist { display: flex; flex-direction: column; gap: 3px; max-height: 70vh; padding: 3px; overflow-y: auto; }
 .type b { line-height: 30px; text-align: right; color: #fff; }
 .ammoitem { padding: 0 6px; border: 0; border-radius: 6px; background: none; font: inherit; line-height: 22px; text-align: left; color: var(--text-2); cursor: pointer; anchor-name: --item; overflow-wrap: anywhere; }
 .ammoitem:hover { color: #fff; outline: 2px solid #fff; }
@@ -36,3 +40,4 @@
 .tip span { color: #fff; font-weight: 700; }
 .guide { max-width: 760px; margin: 28px 0; color: var(--text-3); font-size: 14px; }
 .guide li { margin: 0 0 8px; line-height: 20px; }
+@media (min-width: 1500px) { .alist { max-height: calc(100vh - 360px); } }
