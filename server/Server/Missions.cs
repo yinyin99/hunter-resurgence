@@ -715,15 +715,11 @@ public sealed partial class State
         return o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title));
     });
 
-    /// <summary>A toast in the account's launch language, or all of it in English (titles too) when the game's toast font cannot draw a character of it (<see cref="MissionTexts.ToastCanDraw"/>, #1395).</summary>
-    void Toast(Db con, Func<string?, string> say)
-    {
-        var text = say(LanguageOf(con));
-        Toast(con, MissionTexts.ToastCanDraw(text) ? text : say(null));
-    }
+    /// <summary>A toast in the account's launch language, or all of it in English (titles too) when the game's toast font cannot draw a character of it (<see cref="MissionTexts.ForToast"/>, #1395).</summary>
+    void Toast(Db con, Func<string?, string> say) => Toast(con, MissionTexts.ForToast(say, LanguageOf(con)));
 
     void Toast(Db con, string text) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject
     {
-        ["text"] = text, ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+        ["text"] = MissionTexts.ToastLetters(text), ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
     }));
 }

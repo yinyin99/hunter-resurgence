@@ -1839,7 +1839,7 @@ public sealed partial class State
         if (tutorial is null)
             AddNamedAnimals(account, clientReserve + 1L, reply);
         Spawns.Apply(reply, TryKey(reserve, out var launched) && reserve is not null ? launched : null);
-        return Py.DumpBytes(reply);
+        return Py.DumpBytes(reply, utf8: true);  // the game draws item, lodge and location names from it, and reads a \uXXXX escape as nothing (#1395); the original sent UTF-8
     }
 
     /// <summary>The event's `ingame_event` and, on the reserves it covers, what the facts file has for it there: its populations (their window the event's) and, as the ammo
@@ -2598,7 +2598,7 @@ public sealed partial class State
         maintenanceSent[account] = (plan.At, level);
         return new JsonObject
         {
-            ["text"] = Maintenance.ToastText(PageLanguageOf(account), plan.At, now), ["colour"] = COLOUR, ["destination"] = iconUrl, ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+            ["text"] = MissionTexts.ForToast(lang => Maintenance.ToastText(lang, plan.At, now), PageLanguageOf(account)), ["colour"] = COLOUR, ["destination"] = iconUrl, ["update"] = 3, ["timer"] = -1, ["type"] = 100,
         };
     }
 

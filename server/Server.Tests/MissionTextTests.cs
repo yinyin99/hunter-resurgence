@@ -212,6 +212,30 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
     [InlineData("Deer 🦌", false)]
     public void TestTheToastFontDrawsTheLettersOfMostLanguagesAndNotEveryOne(string text, bool drawn) => Assert.Equal(drawn, MissionTexts.ToastCanDraw(text));
 
+    // #1395: look-alikes the font draws replace the characters it lacks, so one apostrophe or dash does not turn a French or Russian toast English
+    [Theory]
+    [InlineData("l\u2019objectif \u00AB\u00A0Test\u00A0\u00BB", "l'objectif \u00AB\u00A0Test\u00A0\u00BB")]
+    [InlineData("\u201CQuoted\u201D \u2018x\u2019 \u201Ey\u201C", "\"Quoted\" 'x' \"y\"")]
+    [InlineData("A \u2013 B \u2014 C \u2212 D", "A - B - C - D")]
+    [InlineData("Wait\u2026", "Wait...")]
+    [InlineData("a\u2009b\u202Fc\u200Bd", "a b cd")]
+    [InlineData("\u00BFQu\u00E9?", "Qu\u00E9?")]
+    [InlineData("Mentenan\u021B\u0103 \u0218\u021A", "Mentenan\u0163\u0103 \u015E\u0162")]
+    [InlineData("Plain \u0416 text", "Plain \u0416 text")]
+    [InlineData("Mise splněna", "Mise splněna")]  // no look-alike for ě: it stays and the toast falls back
+    public void TestToastLettersReplacesWhatTheFontLacksByWhatItDraws(string text, string expected) => Assert.Equal(expected, MissionTexts.ToastLetters(text));
+
+    [Fact]
+    public void TestAToastWithATypographicApostropheOrADashStaysInItsLanguage()
+    {
+        Func<string?, string> french = l => l is null ? "Mission \"T\" completed." : "Mission \u00AB\u00A0l\u2019\u00E9l\u00E8ve\u00A0\u00BB \u2013 accomplie\u2026";
+        Assert.Equal("Mission \u00AB\u00A0l'\u00E9l\u00E8ve\u00A0\u00BB - accomplie...", MissionTexts.ForToast(french, "fr"));
+        Func<string?, string> russian = l => l is null ? "Mission \"T\" completed." : "\u041C\u0438\u0441\u0441\u0438\u044F \u201C\u041E\u0445\u043E\u0442\u0430\u201D \u2014 \u043F\u043E\u0434\u0432\u0438\u0433 \u0432 \u0434\u0435\u0440\u0435\u0432\u043D\u0435\u2019";
+        Assert.Equal("\u041C\u0438\u0441\u0441\u0438\u044F \"\u041E\u0445\u043E\u0442\u0430\" - \u043F\u043E\u0434\u0432\u0438\u0433 \u0432 \u0434\u0435\u0440\u0435\u0432\u043D\u0435'", MissionTexts.ForToast(russian, "ru"));
+        Assert.Equal("Mission \"T\" completed.", MissionTexts.ForToast(l => l is null ? "Mission \"T\" completed." : "Mise \"T\" spln\u011Bna.", "cs"));  // not drawable even after the mapping
+        Assert.Equal("Mission 'T' completed.", MissionTexts.ForToast(l => l is null ? "Mission \u2019T\u2019 completed." : "Mise \u011B", "cs"));  // the English toast is mapped too
+    }
+
     // #1395: a toast keeps its language when the font can draw all of it, else it is the English toast with the English titles; the letters go out as they are, never as \uXXXX escapes
     [Fact]
     public void TestAToastTheFontCannotDrawIsEnglishWholeAndTheHeartbeatCarriesItsLettersAsTheyAre()
