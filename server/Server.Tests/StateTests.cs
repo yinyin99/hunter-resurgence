@@ -701,7 +701,7 @@ public class InventoryTests : StateTestBase
     /// <summary>A weapon finish newer than the recorded definitions (#1242): the recorded ammunition and scope name only the older finish, and the game's inventory offers an item beside a weapon
     /// only when the item's own `fitItems` names it, so the catalogue's `fit` completes them: every finish gets the same ammunition and scopes.</summary>
     [Fact]
-    public void TestNewerWeaponFinishGetsTheAmmunitionAndScopesOfItsFamily()
+    public void TestNewerWeaponFinishGetsTheAmmunitionAndScopesTheCatalogueFits()
     {
         var app = APP;
         JsonObject Weapon(int id) => O($$$"""
