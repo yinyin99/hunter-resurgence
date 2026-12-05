@@ -1,0 +1,128 @@
+using System.Text;
+using Resurgence.Server;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>Page texts (docs/server.md, "Page texts"): the tool's files and check, and the merge into a served locale script. Invented texts only.</summary>
+public class PageTextTests : IDisposable
+{
+    readonly string tmp = Directory.CreateTempSubdirectory("pagetexts").FullName;
+    public void Dispose() => Directory.Delete(tmp, true);
+
+    const string English = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose\"\n});\n";
+    const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"ok\": \"OK\",\n\"link\": \"Link\",\n\"num\": \"12\",\n\"kit\": \"Trousse\"\n});\n";
+
+    const string Catalogue = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Test Deer"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Test Pose", "cat": 17}], "reserves": [], "locations": []}""";
+    const string CatalogueFr = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Cerf test"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Pose test", "cat": 17}], "reserves": [], "locations": []}""";
+
+    string Built()
+    {
+        var locales = Path.Combine(tmp, "locale");
+        var apps = Path.Combine(tmp, "apps");
+        Directory.CreateDirectory(locales);
+        Directory.CreateDirectory(apps);
+        File.WriteAllText(Path.Combine(locales, "en_us.js"), English);
+        File.WriteAllText(Path.Combine(locales, "fr_fr.js"), French);
+        File.WriteAllText(Path.Combine(tmp, "en-catalogue.json"), Catalogue);
+        File.WriteAllText(Path.Combine(apps, "app-fr_FR.json"), CatalogueFr);
+        var dir = Path.Combine(tmp, "texts");
+        var output = new StringWriter();
+        Assert.Equal(0, PageTextsTool.Run([dir, "build", locales, Path.Combine(tmp, "en-catalogue.json"), apps], output, output));
+        return dir;
+    }
+
+    [Fact]
+    public void TestBuildWritesTheEnglishTheOriginalsTheNamesAndTheTodoOfTextsWithALetterThatStayEnglish()
+    {
+        var dir = Built();
+        var english = MissionTexts.ReadFile(Path.Combine(dir, "en.json"));
+        Assert.Equal(["hun_web_gui_hide", "hr_players_lodges", "filter", "done", "ok", "link", "num", "avail", "kit"], english.Keys);  // the served English script: the labels the server adds come first
+        Assert.Equal("Hide", english["hun_web_gui_hide"]);
+        Assert.Equal(["hr_players_lodges", "done", "link", "kit"], MissionTexts.ReadFile(Path.Combine(dir, "fr.original.json")).Keys);  // the original's French differs here; the label is the server's own French
+        Assert.Equal(["hun_web_gui_hide", "filter", "ok", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);  // "12" has no letter
+        Assert.Equal([("Test Deer", "Cerf test"), ("Test Pose", "Pose test"), ("Test Rifle", "Test Rifle")], MissionTexts.ReadFile(Path.Combine(dir, "names", "fr.json")).OrderBy(n => n.Key, StringComparer.Ordinal).Select(n => (n.Key, n.Value)));  // not Test Mount: an item that is no weapon, left English by the game
+        Assert.Equal("{}\n", File.ReadAllText(Path.Combine(dir, "fr.mt.json")));
+        Assert.False(File.Exists(Path.Combine(dir, "todo", "de.json")));  // no script for German
+
+        File.WriteAllText(Path.Combine(dir, "fr.mt.json"), """{"filter": "Filtre", "ok": "OK"}""");
+        var output = new StringWriter();
+        Assert.Equal(0, PageTextsTool.Run([dir, "todo"], output, output));
+        Assert.Equal(["hun_web_gui_hide", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);
+    }
+
+    [Fact]
+    public void TestCheckReportsAnUnknownKeyAnEmptyTextALostPlaceholderOrMarkupAndALostName()
+    {
+        var dir = Built();
+        string[] Problems(string mt)
+        {
+            File.WriteAllText(Path.Combine(dir, "fr.mt.json"), mt);
+            return [.. PageTextsTool.Check(dir)];
+        }
+        Assert.Empty(Problems("{}"));
+        Assert.Empty(Problems("""{"filter": "Filtre", "link": "{name}<br>Voir <a href=\"%s\">la page du Cerf test</a>"}"""));  // the order of the words is the translator's
+        Assert.Equal(["fr nope: no such text"], Problems("""{"nope": "x"}"""));
+        Assert.Equal(["fr filter: empty"], Problems("""{"filter": " "}"""));
+        Assert.Equal(["fr link: placeholders or markup differ: expected </a> <a href=\"%s\"> <br> {name}, found </a> <a href=\"%s\"> {name}"], Problems("""{"link": "Voir <a href=\"%s\">le Cerf test</a> {name}"}"""));  // <br> lost
+        Assert.Equal(["fr link: placeholders or markup differ: expected </a> <a href=\"%s\"> <br> {name}, found </a> <a href=\"%d\"> <br> {nom}"], Problems("""{"link": "Voir <a href=\"%d\">le Cerf test</a> {nom}<br>"}"""));
+        Assert.Equal(["fr link: protected name lost: Test Deer"], Problems("""{"link": "Voir <a href=\"%s\">le cerf d'essai</a> {name}<br>"}"""));
+        File.Delete(Path.Combine(dir, "names", "fr.json"));
+        Assert.Contains("names", Assert.Single(Problems("""{"filter": "Filtre"}""")));  // the names file is needed once there are texts
+        var output = new StringWriter();
+        Assert.Equal(1, PageTextsTool.Run([dir, "check"], output, output));
+        Assert.Equal(1, PageTextsTool.Run([dir], output, output));  // no command
+    }
+
+    PageTexts Texts(string mt)
+    {
+        var dir = Path.Combine(tmp, "served");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "en.json"), """{"hun_web_gui_hide": "Hide", "filter": "Filter", "done": "Hide completed", "ok": "OK", "avail": "Available"}""");
+        File.WriteAllText(Path.Combine(dir, "fr.mt.json"), mt);
+        return PageTexts.Load(dir);
+    }
+
+    [Fact]
+    public void TestMergeFillsWhatTheOriginalLeftEnglishOrLackedKeepsItsOwnTextsTheKeysAndTheWrapper()
+    {
+        var texts = Texts("""{"filter": "Filtre \u00e0 l'\u00e9t\u00e9 \"x\"", "done": "Masqu\u00e9s", "avail": "Disponible", "hun_web_gui_hide": "Masquer", "unknown": "no"}""");
+        var served = texts.Merge("fr_fr", French);
+        Assert.StartsWith("hunterSetLocale({\n\"avail\": \"Disponible\",\n\"hun_web_gui_hide\": \"Masquer\",\n\"filter\": \"Filtre \\u00e0 l'\\u00e9t\\u00e9 \\\"x\\\"\",\n\"done\": \"Cach\\u00e9s\",\n", served);  // the original's French stays; the lacked keys come first
+        Assert.EndsWith("\"kit\": \"Trousse\"\n});\n", served);
+        Assert.True(served.All(c => c is '\n' or (>= ' ' and <= '~')));  // Latin-1 safe
+        var parsed = PageTexts.ReadScript(served);
+        Assert.Equal("Filtre \u00e0 l'\u00e9t\u00e9 \"x\"", parsed["filter"]);
+        Assert.Equal("Cach\u00e9s", parsed["done"]);
+        Assert.Equal("OK", parsed["ok"]);
+        Assert.Equal(["avail", "hun_web_gui_hide", "filter", "done", "ok", "link", "num", "kit"], parsed.Keys);  // the recorded keys in order, plus the lacked ones of ours that the English has
+        Assert.Equal("Cach\u00e9s", PageTexts.ReadScript(French)["done"]);
+        // the server's labels come after the merge: ours for the hide label, the server's French for the players tab
+        var reply = Replay.TimerFix.Labelled("fr_fr", served);
+        Assert.Equal("Masquer", PageTexts.ReadScript(reply)["hun_web_gui_hide"]);
+        Assert.Equal("Les loges des joueurs", PageTexts.ReadScript(reply)["hr_players_lodges"]);
+    }
+
+    [Fact]
+    public void TestWithoutTextsForTheLanguageTheScriptIsTheSameString()
+    {
+        Assert.Same(French, PageTexts.None.Merge("fr_fr", French));
+        Assert.Same(French, Texts("{}").Merge("fr_fr", French));  // an empty file
+        var texts = Texts("""{"filter": "Filtre"}""");
+        Assert.Same(English, texts.Merge("de_de", English));  // another language
+        Assert.Same("something else", texts.Merge("fr_fr", "something else"));
+        Assert.Same(French, Texts("""{"done": "Autre", "nope": "x"}""").Merge("fr_fr", French));  // the original's text, and a key the English lacks
+    }
+
+    [Fact]
+    public void TestAFileThatCannotBeReadMeansNoTextsAndALogLine()
+    {
+        var log = new StringWriter();
+        Assert.Same(French, PageTexts.Load(Path.Combine(tmp, "missing"), log).Merge("fr_fr", French));
+        var dir = Path.Combine(tmp, "broken");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "en.json"), """{"filter": "Filter"}""");
+        File.WriteAllText(Path.Combine(dir, "fr.mt.json"), """{"filter": "a", "filter": "b"}""");
+        Assert.Same(French, PageTexts.Load(dir, log).Merge("fr_fr", French));
+        Assert.Contains("fr.mt.json", log.ToString());
+    }
+}
