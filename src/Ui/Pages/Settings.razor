@@ -5,7 +5,7 @@
 
 <PageTitle>@L["Set.Title"]</PageTitle>
 
-@* the avatar and the multiplayer bans are the account settings the community server has (docs/website.md#sign-in); the others could be built later and show disabled *@
+@* the avatar, the name and the multiplayer bans are the account settings the community server has (docs/website.md#sign-in); the others could be built later and show disabled *@
 <div class="page-min">
     <h2 class="page-title">@(L["Set.Title"].Value.ToUpper(System.Globalization.CultureInfo.CurrentCulture))</h2>
     <div class="cols">
@@ -14,9 +14,9 @@
             <ul>
                 @foreach (var (key, label) in tabs)
                 {
-                    @if (key is "avatar" or "bans")
+                    @if (key is "avatar" or "name" or "bans")
                     {
-                        <li class="@(key == (onBans ? "bans" : "avatar") ? "on" : null)"><a href="@(key == "bans" ? "/settings/bans" : "/settings")" data-keep-scroll>@L[label]</a></li>
+                        <li class="@(key == (onBans ? "bans" : onName ? "name" : "avatar") ? "on" : null)"><a href="@(key == "avatar" ? "/settings" : "/settings/" + key)" data-keep-scroll>@L[label]</a></li>
                     }
                     else
                     {
@@ -25,7 +25,32 @@
                 }
             </ul>
         </nav>
-        @if (onBans)
+        @if (onName)
+        {
+            <section class="panel">
+                <h4 class="bar">@L["Set.NameTitle"]</h4>
+                <div class="pane">
+                    @if (change is null) { <p class="empty">@L["Set.NameError"]</p> }
+                    else
+                    {
+                        <p class="info">@L["Set.NameInfo", change.CooldownDays]</p>
+                        <h5>@L["Set.NameCurrent"]</h5>
+                        <p class="current" id="name-current">@change.Handle</p>
+                        @if (change.Formerly is { } was) { <p class="hint" id="name-formerly">@L["Set.NameFormerly", was]</p> }
+                        @if (done is not null) { <p class="done" id="name-done" role="status">@done</p> }
+                        @if (change.Blocked is { } why) { <p class="error" id="name-blocked" role="alert">@L[Text(why)]</p> }
+                        else if (change.NextAt is { } next && next > DateTimeOffset.UtcNow) { <p class="hint" id="name-wait">@L["Set.NameCooldown", Fmt.ClockLong(next.UtcDateTime, Zone)]</p> }
+                        <h5><label for="new-name">@L["Set.NameNew"]</label></h5>
+                        <input id="new-name" class="field" maxlength="30" autocomplete="off" value="@typed" @oninput="Typed" aria-describedby="new-name-note" aria-invalid="@(verdict is { Ok: false } ? "true" : null)" disabled="@(change.Blocked is not null || busy)" />
+                        @if (verdict is { Ok: false } bad) { <p id="new-name-note" class="error" role="alert">@Problem(bad)</p> }
+                        else if (verdict is { Ok: true }) { <p id="new-name-note" class="note ok">@L["Set.NameFree"]</p> }
+                        else { <p id="new-name-note" class="note">@L["SignInPage.Handle.Rule"]</p> }
+                        <button type="button" class="btn btn-primary" id="rename" disabled="@(verdict is not { Ok: true } || busy)" @onclick="Rename">@L["Set.NameButton"]</button>
+                    }
+                </div>
+            </section>
+        }
+        else if (onBans)
         {
             <section class="panel">
                 <h4 class="bar">@L["Set.TabBans"]</h4>
@@ -43,7 +68,7 @@
                                 <li>
                                     <AssetSlot Name="@b.Avatar" Width="48" Height="48" />
                                     <a href="/profile/@b.Handle" class="handle">@b.Handle</a>
-                                    <span class="date">@b.Date.ToString("yyyy-MM-dd")</span>
+                                    <span class="date">@Fmt.Local(b.When, Zone).ToString("yyyy-MM-dd")</span>
                                     <span class="buttons"><button type="button" class="btn btn-inverse" @onclick="() => Unban(b)">@L["Set.BansUnban"]</button></span>
                                 </li>
                             }
@@ -87,16 +112,25 @@
 </div>
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     static readonly (string Key, string Label)[] tabs =
     [
-        ("email", "Set.TabEmail"), ("avatar", "Set.TabAvatar"), ("language", "Set.TabLocale"), ("purchases", "Wal.History"), ("bans", "Set.TabBans"),
+        ("email", "Set.TabEmail"), ("avatar", "Set.TabAvatar"), ("name", "Set.TabName"), ("language", "Set.TabLocale"), ("purchases", "Wal.History"), ("bans", "Set.TabBans"),
         ("steam", "Set.TabSteam"), ("profile", "Set.TabProfile"),
     ];
 
-    /// <summary>"bans" shows the multiplayer bans; anything else, the avatar.</summary>
+    /// <summary>"bans" shows the multiplayer bans, "name" the rename; anything else, the avatar.</summary>
     [Parameter] public string? Tab { get; set; }
 
     bool onBans => Tab == "bans";
+    bool onName => Tab == "name";
+    NameChange? change;
+    RenameOutcome? verdict;
+    string typed = "";
+    string? done;
+    bool busy;
+    CancellationTokenSource? checking;
     Account? account;
     IReadOnlyList<AvatarChoice> avatars = [];
     IReadOnlyList<GameBan> bans = [];
@@ -106,7 +140,8 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (onBans) bans = await Service.GameBansAsync();
+        if (onName) change = await Service.NameChangeAsync();
+        else if (onBans) bans = await Service.GameBansAsync();
         else (account, avatars) = (await Service.AccountAsync(), await Service.AvatarsAsync());
     }
 
@@ -115,6 +150,43 @@
         await Service.SetAvatarAsync(id);
         (account, avatars) = (await Service.AccountAsync(), await Service.AvatarsAsync());  // the in-game head is marked only while the own picture is selected
     }
+
+    // the sign-up rule and the server's checks of the typed name, a moment after the last key
+    async Task Typed(ChangeEventArgs e)
+    {
+        typed = (string?)e.Value ?? "";
+        (done, verdict) = (null, null);
+        checking?.Cancel();
+        var mine = checking = new CancellationTokenSource();
+        if (typed.Trim().Length == 0) return;
+        try { await Task.Delay(400, mine.Token); }
+        catch (TaskCanceledException) { return; }
+        var answer = await Service.RenameAsync(typed, check: true);
+        if (!mine.IsCancellationRequested) verdict = answer;
+    }
+
+    async Task Rename()
+    {
+        var name = typed.Trim();
+        if (!await Modal.Confirm(L["Set.NameConfirm", name, Fmt.ClockLong(DateTimeOffset.UtcNow.AddDays(change!.CooldownDays).UtcDateTime, Zone)])) return;
+        busy = true;
+        var answer = await Service.RenameAsync(name, check: false);
+        busy = false;
+        if (!answer.Applied) { verdict = answer; return; }
+        (typed, verdict) = ("", null);
+        change = await Service.NameChangeAsync();
+        handle = change?.Handle ?? name;
+        done = L["Set.NameDone", handle, Fmt.ClockLong((answer.NextAt ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)];
+    }
+
+    // the text key of a refusal that holds before any name is typed (hunt, banned, claim) or of the check of one
+    static string Text(string status) => status switch
+    {
+        "invalid" => "SignInPage.Handle.Invalid", "taken" => "SignInPage.Handle.Taken", "same" => "Set.NameSame",
+        "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", "rate_limited" => "Set.NameLimited", _ => "Set.NameError",
+    };
+
+    string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.ClockLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)] : L[Text(o.Status)];
 
     async Task Unban(GameBan b)
     {

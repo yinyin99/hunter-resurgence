@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} jegere pålogget</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} flerspillerspill</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} flerspillerspill</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Servervedlikehold er planlagt: {0}. Avslutt jakten før det.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Forventet varighet: ca. {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Servervedlikehold om {0} min: jakten din avbrytes. Starte likevel?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Start likevel</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Vent</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>FÅ EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NYHETER</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>KONKURRANSER</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Kontoens e-post</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Språk og tidssone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Utestengte spillere</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Navn</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Endre navnet ditt</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andre jegere ser dette navnet. Du kan endre det én gang per {0} dager, og den første endringen er gratis. Navnet du forlater, er reservert for deg i {0} dager.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Navnet ditt</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Det gamle navnet ditt, {0}, er fortsatt reservert for deg.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nytt navn</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Endre navn</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Vil du endre navnet ditt til {0}? Du kan endre det igjen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Navnet ditt er nå {0}. Du kan endre det igjen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Dette navnet er ledig.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Dette er allerede navnet ditt.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan endre navnet ditt igjen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>En jakt er åpen, og spillet holder på navnet ditt. Lukk spillet først, og prøv igjen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Denne kontoen kan ikke endre navn.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Den gamle profilen din venter på gjennomgang. Du kan endre navn når den er avgjort.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Navnet kunne ikke kontrolleres. Prøv igjen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>For mange forsøk. Prøv igjen senere.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-innstillinger</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilinnstillinger</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spilleravatar</value></data>
@@ -1597,7 +1619,12 @@ Angre alt når som helst: Innstillinger, Fjern oppsettet.
 Navnene:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows spør nå om sertifikatutstederen skal stoles på. Velg Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Deretter ber Windows om administratortillatelse for å endre hosts-filen (en egen dialog). Velg Ja. Bare den endringen kjører som administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen ble ikke endret (tillatelse nektet, eller et sikkerhetsprogram blokkerte den). Sett opp på nytt for å prøve igjen; Fjern oppsettet i Innstillinger angrer det som er gjort.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ble ikke endret: Windows' tillatelsesvindu ble lukket eller avvist. Prøv igjen og velg Ja i det.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) er skrivebeskyttet og kan derfor ikke endres. Åpne Egenskaper for den og fjern Skrivebeskyttet.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ble ikke endret: et sikkerhetsprogram har mest sannsynlig blokkert det. Tillat endringer i hosts-filen i programmet (eller slå av hosts-beskyttelsen en stund).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Sikkerhetsprogrammer på denne PC-en: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Sett deretter opp på nytt.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Fjern deretter oppsettet på nytt.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Ferdig. La launcheren være åpen mens du spiller: den sender spillet til community-serveren. Første gang spillet starter, spør Windows-brannmuren om det: klikk Tillat.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blokken, sertifikatutstederen og sertifikatet er fjernet.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spillet fortsetter å koble direkte til fellesskapsserveren.</value></data>

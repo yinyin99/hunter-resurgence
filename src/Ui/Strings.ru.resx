@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Охотники онлайн: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Запланировано обслуживание сервера: {0}. Закончите охоту до этого.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Ожидаемая длительность: около {0} мин.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Обслуживание сервера через {0} мин: охота прервётся. Всё равно начать?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Всё равно начать</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Подождать</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>ПОЛУЧИТЬ EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>НОВОСТИ</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>СОРЕВНОВАНИЯ</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Эл. почта аккаунта</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Язык и часовой пояс</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Блокировки в мультиплеере</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Имя</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Смена имени</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Другие охотники видят это имя. Менять его можно раз в {0} дн., первая смена бесплатна. Имя, которое вы оставляете, остаётся зарезервированным за вами на {0} дн.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Ваше имя</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Ваше прежнее имя {0} всё ещё зарезервировано за вами.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Новое имя</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Сменить имя</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Сменить имя на {0}? Снова сменить его можно будет {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Теперь вас зовут {0}. Снова сменить имя можно будет {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Это имя свободно.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Это уже ваше имя.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Снова сменить имя можно будет {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Охота открыта, и игра держит ваше имя. Сначала закройте игру, затем повторите.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Этот аккаунт не может сменить имя.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Ваш прежний профиль ждёт проверки. Сменить имя можно будет после решения.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Не удалось проверить имя. Повторите попытку.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Слишком много попыток. Повторите позже.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Настройки Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Настройки профиля</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Аватар игрока</value></data>
@@ -1597,7 +1619,12 @@
 Имена:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Сейчас Windows спросит, доверять ли центру сертификации. Выберите «Да».</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Файл hosts не изменён (отказано в доступе или заблокировано программой безопасности). Повторите настройку; «Удалить настройку» в Настройках отменяет сделанное.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Повторите попытку и выберите в нём «Да».</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Файл hosts ({0}) помечен «только чтение», поэтому его нельзя изменить. Откройте его свойства и снимите «Только чтение».</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Программы безопасности на этом ПК: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Затем повторите настройку.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Затем снова удалите настройку.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Готово. Не закрывайте лаунчер, пока играете: он отправляет игру на сервер сообщества. При первом запуске игры брандмауэр Windows спросит про неё: нажмите «Разрешить».</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Игра продолжит подключаться к серверу сообщества напрямую.</value></data>

@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} hunters online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} multiplayer game</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} multiplayer games</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Server maintenance planned: {0}. Finish your hunt before then.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Expected length: about {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Server maintenance in {0} min: your hunt will be cut. Start anyway?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Start anyway</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Wait</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>GET EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NEWS</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETITIONS</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Account email</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Language &amp; time zone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer bans</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Name</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Change your name</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Other hunters see this name. You can change it once every {0} days, and your first change is free. The name you leave stays reserved for you for {0} days.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Your name</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Your old name, {0}, is still reserved for you.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>New name</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Change name</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Change your name to {0}? You will be able to change it again on {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Your name is now {0}. You can change it again on {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>This name is free.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>This is already your name.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>You can change your name again on {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>A hunt is open and the game holds your name. Close the game first, then try again.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>This account cannot change its name.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Your old profile is waiting for review. You can change your name once it is decided.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>The name could not be checked. Try again.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Too many tries. Try again later.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam settings</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profile settings</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Player avatar</value></data>
@@ -1597,7 +1619,12 @@ Undo all of it at any time: Settings, Remove the setup.
 The names:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows will now ask whether to trust the certificate authority. Choose Yes.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Then Windows will ask for administrator permission to edit the hosts file (a prompt of its own). Choose Yes. Only that edit runs as administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>The hosts file was not changed (permission refused, or a security program blocked it). Set up again to retry; Remove the setup in Settings undoes what was done.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>The hosts file was not changed: the Windows permission window was closed or refused. Try again and choose Yes in it.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>The hosts file ({0}) is marked read-only, so it cannot be changed. Open its Properties and clear Read-only.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>The hosts file did not change: a security program most likely blocked it. Allow changes to the hosts file in that program (or turn its hosts protection off for a minute).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Security programs on this PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Then set up again.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Then remove the setup again.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Done. Keep the launcher open while you play: it sends the game to the community server. The first time the game starts, Windows Firewall asks about it: click Allow.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Removed the hosts block, the certificate authority and the certificate.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>The game keeps connecting to the community server directly.</value></data>

@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} cazadores en línea</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} partida multijugador</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} partidas multijugador</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Mantenimiento del servidor previsto: {0}. Termina tu caza antes.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Duración prevista: unos {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Mantenimiento del servidor en {0} min: tu caza se cortará. ¿Empezar de todos modos?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Empezar de todos modos</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Esperar</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>CONSIGUE EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOTICIAS</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETICIONES</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Email de la cuenta</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Idioma y zona horaria</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Expulsiones multijugador</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Cambiar tu nombre</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Los demás cazadores ven este nombre. Puedes cambiarlo una vez cada {0} días y el primer cambio es gratis. El nombre que dejes queda reservado para ti durante {0} días.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Tu nombre</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Tu nombre anterior, {0}, sigue reservado para ti.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nombre nuevo</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Cambiar nombre</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>¿Cambiar tu nombre a {0}? Podrás volver a cambiarlo el {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Tu nombre ahora es {0}. Podrás volver a cambiarlo el {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Este nombre está libre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Este ya es tu nombre.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Podrás volver a cambiar tu nombre el {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Hay una cacería abierta y el juego tiene tu nombre. Cierra primero el juego y vuelve a intentarlo.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Esta cuenta no puede cambiar su nombre.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Tu perfil antiguo está pendiente de revisión. Podrás cambiar tu nombre cuando se resuelva.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>No se pudo comprobar el nombre. Inténtalo de nuevo.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Demasiados intentos. Inténtalo más tarde.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Configuración de Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Configuración del perfil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar del jugador</value></data>
@@ -1597,7 +1619,12 @@ Deshaz todo en cualquier momento: Ajustes, Quitar la configuración.
 Los nombres:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows preguntará ahora si confiar en la autoridad de certificación. Elige Sí.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Después Windows pedirá permiso de administrador para editar el archivo hosts (una ventana aparte). Elige Sí. Solo esa edición se ejecuta como administrador.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>No se modificó el archivo hosts (permiso denegado o bloqueado por un programa de seguridad). Configura de nuevo para reintentar; Quitar la configuración, en Ajustes, deshace lo hecho.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>No se modificó el archivo hosts: la ventana de permiso de Windows se cerró o se rechazó. Inténtalo de nuevo y elige Sí en ella.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>El archivo hosts ({0}) está marcado como de solo lectura, así que no se puede modificar. Abre sus Propiedades y quita Solo lectura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>El archivo hosts no cambió: lo más probable es que un programa de seguridad lo bloqueara. Permite en él los cambios del archivo hosts (o desactiva un minuto su protección del archivo hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de seguridad en este PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Después, configura de nuevo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Después, quita la configuración de nuevo.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Listo. Deja el launcher abierto mientras juegas: envía el juego al servidor de la comunidad. La primera vez que se inicie el juego, el Firewall de Windows preguntará por él: pulsa Permitir.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Se quitaron el bloque de hosts, la autoridad de certificación y el certificado.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>El juego sigue conectándose directamente al servidor de la comunidad.</value></data>

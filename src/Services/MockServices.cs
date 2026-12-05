@@ -28,6 +28,7 @@ public static class MockServices
         .AddSingleton<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>()))
         .AddSingleton<IReferralService, MockReferralService>()
         .AddSingleton<IOnlineService, MockOnlineService>()
+        .AddSingleton<IMaintenanceService, MockMaintenanceService>()
         .AddSingleton<IRestoreOfferService, MockRestoreOfferService>()
         .AddSingleton<INewsService, MockNewsService>()
         .AddSingleton<INewsFeedService, MockNewsFeedService>()

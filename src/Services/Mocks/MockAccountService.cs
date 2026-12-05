@@ -17,8 +17,31 @@ public sealed class MockAccountService : IAccountService
     public Task<Result> SetImperialAsync(bool imperial) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
     public Task<Result> SetTimeZoneAsync(string zone) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
 
+    // the rename control: a name starting with "taken" is in use, anything not 3 to 30 letters, digits, - or _ is invalid; the first rename is free, the next waits 30 days
+    string name = "Hunter01";
+    string? formerly;
+    DateTimeOffset? renamed;
+
+    DateTimeOffset? NextAt => renamed?.AddDays(30);
+
+    public Task<NameChange?> NameChangeAsync() => Task.FromResult<NameChange?>(new(name, 30, NextAt, null, formerly));
+
+    public Task<RenameOutcome> RenameAsync(string handle, bool check)
+    {
+        handle = handle.Trim();
+        var status = !System.Text.RegularExpressions.Regex.IsMatch(handle, @"\A[A-Za-z0-9][A-Za-z0-9_-]{2,29}\z") ? "invalid"
+            : handle == name ? "same"
+            : handle.StartsWith("taken", StringComparison.OrdinalIgnoreCase) ? "taken"
+            : NextAt is { } next && next > DateTimeOffset.UtcNow ? "cooldown" : "ok";
+        if (status != "ok") return Task.FromResult(new RenameOutcome(status, status == "cooldown" ? NextAt : null));
+        if (check) return Task.FromResult(new RenameOutcome("ok"));
+        (formerly, name, renamed) = (name, handle, DateTimeOffset.UtcNow);
+        Changed?.Invoke();
+        return Task.FromResult(new RenameOutcome("ok", Applied: true, NextAt: NextAt));
+    }
+
     // two bans to lift; the list is the visitor's own, as the avatar is
-    readonly List<GameBan> bans = [new("Hunter04", new(2026, 11, 20), "avatar-12"), new("Hunter02", new(2026, 11, 3), "avatar-31")];
+    readonly List<GameBan> bans = [new("Hunter04", new(2026, 11, 20, 9, 30, 0, DateTimeKind.Utc), "avatar-12"), new("Hunter02", new(2026, 11, 3, 14, 5, 0, DateTimeKind.Utc), "avatar-31")];
 
     public Task<IReadOnlyList<GameBan>> GameBansAsync() => Task.FromResult<IReadOnlyList<GameBan>>([.. bans]);
 

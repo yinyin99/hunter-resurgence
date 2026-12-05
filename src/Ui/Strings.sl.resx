@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Lovci na spletu: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Skupinski lovi: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Skupinski lovi: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Načrtovano vzdrževanje strežnika: {0}. Končajte lov pred tem.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Pričakovano trajanje: približno {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Vzdrževanje strežnika čez {0} min: lov bo prekinjen. Vseeno začeti?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Vseeno začni</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Počakaj</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>KUPI EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOVICE</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>TEKMOVANJA</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-naslov računa</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Jezik in časovni pas</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Večigralske prepovedi</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Ime</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Spremeni svoje ime</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Drugi lovci vidijo to ime. Spremenite ga lahko enkrat na {0} dni, prva sprememba je brezplačna. Ime, ki ga zapustite, ostane {0} dni rezervirano za vas.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Vaše ime</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vaše staro ime, {0}, je še vedno rezervirano za vas.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo ime</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Spremeni ime</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Želite spremeniti ime v {0}? Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Vaše ime je zdaj {0}. Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>To ime je prosto.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>To je že vaše ime.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Svoje ime boste lahko znova spremenili {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Lov je odprt in igra drži vaše ime. Najprej zaprite igro, nato poskusite znova.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ta račun ne more spremeniti imena.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vaš stari profil čaka na pregled. Ime boste lahko spremenili po odločitvi.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Imena ni bilo mogoče preveriti. Poskusite znova.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Preveč poskusov. Poskusite znova pozneje.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavitve za Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavitve profila</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar igralca</value></data>
@@ -1597,7 +1619,12 @@ Vse lahko kadar koli razveljavite: Nastavitve, Odstrani nastavitev.
 Imena:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows bo zdaj vprašal, ali naj zaupa overitelju potrdil. Izberite Da.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Nato bo Windows zahteval skrbniško dovoljenje za urejanje datoteke hosts (ločeno okno). Izberite Da. Kot skrbnik se izvede samo to urejanje.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena (dovoljenje zavrnjeno ali jo je blokiral varnostni program). Nastavite znova, da poskusite še enkrat; Odstrani nastavitev v Nastavitvah razveljavi, kar je bilo narejeno.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena: okno za dovoljenje sistema Windows je bilo zaprto ali zavrnjeno. Poskusite znova in v njem izberite Da.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Datoteka hosts ({0}) je samo za branje, zato je ni mogoče spremeniti. Odprite njene Lastnosti in odznačite Samo za branje.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Datoteka hosts se ni spremenila: najverjetneje jo je blokiral varnostni program. V njem dovolite spremembe datoteke hosts (ali mu za minuto izklopite zaščito datoteke hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Varnostni programi v tem računalniku: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Nato nastavite znova.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Nato znova odstranite nastavitev.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Končano. Naj bo launcher med igranjem odprt: igro pošilja na skupnostni strežnik. Ob prvem zagonu igre vas bo Windows Firewall vprašal zanjo: kliknite Dovoli.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Igra se še naprej neposredno povezuje s strežnikom skupnosti.</value></data>
@@ -2005,11 +2032,11 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Hranjenje</value></data>
   <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Napadanje</value></data>
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>V kasu</value></data>
-  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Flying unspooked</value></data>
-  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Hiding</value></data>
-  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Entering burrow</value></data>
-  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Exiting burrow</value></data>
-  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Fleeing to burrow</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Nesplašeno letenje</value></data>
+  <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Skrivanje</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Vstopanje v jazbino</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Zapuščanje jazbine</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Beg v jazbino</value></data>
   <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Glava</value></data>
   <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Levi uhelj</value></data>
   <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Desni uhelj</value></data>
@@ -2034,12 +2061,12 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_type" xml:space="preserve"><value>Tip:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Čas ranjenosti:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Celovitost trofeje:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Mesto strela igralca:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Streli:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Čas odstrela:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Lovec:</value></data>
   <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Vrednost odstrela:</value></data>
-  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Slika trofeje</value></data>
+  <data name="Sheet.trophy_shot" xml:space="preserve"><value>Fotografija trofeje</value></data>
   <data name="Sheet.trophy_score" xml:space="preserve"><value>Rezultat trofeje:</value></data>
   <data name="Sheet.hunter_at_shot" xml:space="preserve"><value>Lovec ob strelu {0}</value></data>
   <data name="Sheet.animal_at_shot" xml:space="preserve"><value>Žival ob strelu {0}</value></data>
@@ -2060,7 +2087,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Najmanjši obseg med 4. in 5. točko</value></data>
   <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Točke krone</value></data>
   <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Skupna dolžina nenormalnih točk</value></data>
-  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Add line E. Total</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>Dodaj vrstico E. Skupaj</value></data>
   <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Število točk</value></data>
   <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. največji razpon</value></data>
   <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Število nenormalnih točk na obeh rogovih</value></data>
@@ -2068,17 +2095,17 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Širina šape</value></data>
   <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Dolžina šape skupaj s čelom šape</value></data>
   <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Najmanjši obseg roga</value></data>
-  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (not added to score)</value></data>
-  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Tip to Tip Spread (not added to score)</value></data>
-  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Length of Horn</value></data>
-  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Circumference at Base</value></data>
-  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Circumference at First Quarter</value></data>
-  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Circumference at Second Quarter</value></data>
-  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Circumference at Third Quarter</value></data>
-  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Location:</value></data>
-  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Right Horn</value></data>
-  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Left Horn</value></data>
-  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Subtract Column 3</value></data>
+  <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Največji razpon (se ne prišteje k rezultatu)</value></data>
+  <data name="Sheet.score_bison_tip_spread" xml:space="preserve"><value>B. Razpon od konice do konice (se ne prišteje k rezultatu)</value></data>
+  <data name="Sheet.score_bison_length" xml:space="preserve"><value>C. Dolžina roga</value></data>
+  <data name="Sheet.score_bison_horn_circumference_base" xml:space="preserve"><value>D-1. Obseg pri dnu</value></data>
+  <data name="Sheet.score_bison_horn_circumference_two" xml:space="preserve"><value>D-2. Obseg na prvi četrtini</value></data>
+  <data name="Sheet.score_bison_horn_circumference_three" xml:space="preserve"><value>D-3. Obseg na drugi četrtini</value></data>
+  <data name="Sheet.score_bison_horn_circumference_four" xml:space="preserve"><value>D-4. Obseg na tretji četrtini</value></data>
+  <data name="Sheet.score_bison_horn_location" xml:space="preserve"><value>Lokacija:</value></data>
+  <data name="Sheet.score_horn_right" xml:space="preserve"><value>Desni rog</value></data>
+  <data name="Sheet.score_horn_left" xml:space="preserve"><value>Levi rog</value></data>
+  <data name="Sheet.score_subtract_column_three" xml:space="preserve"><value>Odštevanje v stolpcu 3</value></data>
   <data name="Sheet.score_measurements" xml:space="preserve"><value>MERE</value></data>
   <data name="Sheet.score_bear_a" xml:space="preserve"><value>A. Največja dolžina brez spodnje čeljusti</value></data>
   <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Največja širina</value></data>
@@ -2088,26 +2115,26 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Skupna teža</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Levi čekan</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Desni čekan</value></data>
-  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B DO NOT CALCULATE IN THE FINAL SCORE BUT ARE REQUIRED</value></data>
-  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Greatest Spread (Is Often Tip to Tip Spread)</value></data>
-  <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Subtract Column 3</value></data>
-  <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Length of Horn</value></data>
+  <data name="Sheet.score_sheep_not_counted" xml:space="preserve"><value>A &amp; B SE NE ŠTEJETA V KONČNI REZULTAT, STA PA OBVEZNA</value></data>
+  <data name="Sheet.score_sheep_greatest_spread" xml:space="preserve"><value>A. Največji razpon (pogosto razpon od konice do konice)</value></data>
+  <data name="Sheet.score_sheep_subtract_column_3" xml:space="preserve"><value>Odštevanje v stolpcu 3</value></data>
+  <data name="Sheet.score_horn_length" xml:space="preserve"><value>C. Dolžina roga</value></data>
   <data name="Sheet.score_measurement" xml:space="preserve"><value>Mera</value></data>
   <data name="Sheet.score_average" xml:space="preserve"><value>Povprečje</value></data>
   <data name="Sheet.score_factor" xml:space="preserve"><value>Faktor</value></data>
-  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Beauty points</value></data>
-  <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Length of horn, left</value></data>
-  <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Length of horn, right</value></data>
-  <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Circumference of horn, left</value></data>
-  <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Circumference of horn, right</value></data>
-  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 Points</value></data>
-  <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Colour</value></data>
-  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Age rings and ridges</value></data>
-  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Horn curve</value></data>
+  <data name="Sheet.score_horn_beauty" xml:space="preserve"><value>Točke za lepoto</value></data>
+  <data name="Sheet.score_horn_left_length" xml:space="preserve"><value>Dolžina roga, levo</value></data>
+  <data name="Sheet.score_horn_right_length" xml:space="preserve"><value>Dolžina roga, desno</value></data>
+  <data name="Sheet.score_horn_circumference_left" xml:space="preserve"><value>Obseg roga, levo</value></data>
+  <data name="Sheet.score_horn_circumference_right" xml:space="preserve"><value>Obseg roga, desno</value></data>
+  <data name="Sheet.score_horn_points" xml:space="preserve"><value>0-3 točke</value></data>
+  <data name="Sheet.score_horn_colour" xml:space="preserve"><value>Barva</value></data>
+  <data name="Sheet.score_horn_ridges" xml:space="preserve"><value>Letnice in grebeni</value></data>
+  <data name="Sheet.score_horn_curve" xml:space="preserve"><value>Ukrivljenost roga</value></data>
   <data name="Sheet.score_column_times" xml:space="preserve"><value>Stolpec {0} x {1}</value></data>
   <data name="Sheet.score_ibex_greatest_spread" xml:space="preserve"><value>Največji razpon</value></data>
-  <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Tip to Tip Spread (not added to score)</value></data>
-  <data name="Sheet.score_reindeer_b" xml:space="preserve"><value>B. Greatest Spread (not added to score)</value></data>
+  <data name="Sheet.score_reindeer_a" xml:space="preserve"><value>A. Razpon od konice do konice (se ne prišteje k rezultatu)</value></data>
+  <data name="Sheet.score_reindeer_b" xml:space="preserve"><value>B. Največji razpon (se ne prišteje k rezultatu)</value></data>
   <data name="Sheet.score_reindeer_c" xml:space="preserve"><value>C. Notranji razpon glavnim rogovjem</value></data>
   <data name="Sheet.score_reindeer_e" xml:space="preserve"><value>E. Dolžina glavnega roka</value></data>
   <data name="Sheet.score_reindeer_d" xml:space="preserve"><value>D. Število točk na vsakem rogovju brez obrvnih</value></data>

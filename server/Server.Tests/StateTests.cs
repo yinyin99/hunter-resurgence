@@ -100,6 +100,20 @@ public class InventoryTests : StateTestBase
     }
 
     [Fact]
+    public void TestConnectCarriesItsLettersAsUtf8BecauseTheGameReadsAnEscapeAsNothing()  // #1395
+    {
+        var connect = CONNECT;
+        connect["items_locale"] = JsonNode.Parse("""[{"define": "OLD", "item_id": 10, "name": ".308 Anschütz Rifle", "variationName": "Côte d'Ivoire"}]""");
+        var own = new State(Path.Combine(tmp, "utf8.db"), Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, itemDefs: ITEM_DEFS);
+        var bytes = own.ConnectReply(ME);
+        var text = System.Text.Encoding.UTF8.GetString(bytes);
+        Assert.Contains("\"name\": \".308 Anschütz Rifle\"", text);
+        Assert.Contains("Côte d'Ivoire", text);
+        Assert.DoesNotContain("\\u", text);
+        Eq("""{"define": "OLD", "item_id": 10, "name": ".308 Anschütz Rifle", "variationName": "Côte d'Ivoire"}""", Reply(bytes)["items_locale"]!.AsArray().Single(n => Py.L(n!["item_id"]) == 10));
+    }
+
+    [Fact]
     public void TestMovePersistsAcrossRestart()
     {
         Assert.Equal("null"u8.ToArray(), state.MoveMultiple2Reply(ME, Form(JsonNode.Parse("""[{"item_guid": 100, "slot_id": 12}]""")!)));

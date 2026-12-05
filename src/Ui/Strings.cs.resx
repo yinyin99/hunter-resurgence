@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Lovci online: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Hry pro více hráčů: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Hry pro více hráčů: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Údržba serveru je naplánována: {0}. Dokonči do té doby lov.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Očekávaná délka: asi {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Údržba serveru za {0} min: lov bude přerušen. Přesto začít?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Přesto začít</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Počkat</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>ZÍSKAT EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOVINKY</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>SOUTĚŽE</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail účtu</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Jazyk a časové pásmo</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Blokace hráčů</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Jméno</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Změna jména</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Ostatní lovci vidí toto jméno. Změnit ho můžete jednou za {0} dní a první změna je zdarma. Jméno, které opustíte, zůstane {0} dní vyhrazené pro vás.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Vaše jméno</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vaše staré jméno, {0}, je pro vás stále vyhrazeno.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nové jméno</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Změnit jméno</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Změnit své jméno na {0}? Znovu ho budete moci změnit dne {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Vaše jméno je nyní {0}. Znovu ho můžete změnit dne {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Toto jméno je volné.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Toto už je vaše jméno.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Své jméno můžete znovu změnit dne {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Probíhá lov a hra drží vaše jméno. Nejdřív hru zavřete a zkuste to znovu.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Tento účet nemůže změnit své jméno.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Váš starý profil čeká na kontrolu. Jméno budete moci změnit po rozhodnutí.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Jméno se nepodařilo ověřit. Zkuste to znovu.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Příliš mnoho pokusů. Zkuste to později.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavení Steamu</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavení profilu</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar hráče</value></data>
@@ -1597,7 +1619,12 @@ Vše můžete kdykoli vrátit zpět: Nastavení, Odebrat nastavení.
 Názvy:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows se nyní zeptá, zda důvěřovat certifikační autoritě. Zvolte Ano.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poté Windows požádá o oprávnění správce k úpravě souboru hosts (samostatné okno). Zvolte Ano. Jako správce běží jen tato úprava.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Soubor hosts nebyl změněn (oprávnění odepřeno nebo jej zablokoval bezpečnostní program). Nastavte znovu a zkuste to ještě jednou; Odebrat nastavení v Nastavení vrátí zpět, co bylo provedeno.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Soubor hosts nebyl změněn: okno s oprávněním Windows bylo zavřeno nebo zamítnuto. Zkuste to znovu a zvolte v něm Ano.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Soubor hosts ({0}) je označen jako jen pro čtení, proto jej nelze změnit. Otevřete jeho Vlastnosti a zrušte Jen pro čtení.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Soubor hosts se nezměnil: nejspíš jej zablokoval bezpečnostní program. Povolte v něm změny souboru hosts (nebo na minutu vypněte jeho ochranu souboru hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Bezpečnostní programy na tomto PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Poté nastavte znovu.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Poté odeberte nastavení znovu.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Hotovo. Nechte launcher otevřený, dokud hrajete: posílá hru na komunitní server. Při prvním spuštění hry se na ni Windows Firewall zeptá: klikněte na Povolit.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, certifikační autorita a certifikát byly odebrány.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Hra se dál připojuje ke komunitnímu serveru přímo.</value></data>
@@ -1988,7 +2015,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_whitetail_g2" xml:space="preserve"><value>G-2. Délka druhé výsady</value></data>
   <data name="Sheet.score_whitetail_g3" xml:space="preserve"><value>G-3. Délka třetí výsady</value></data>
   <data name="Sheet.score_whitetail_g4" xml:space="preserve"><value>G-4. Délka čtvrté výsady, má-li ji</value></data>
-  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Délka páte výsady, má-li ji</value></data>
+  <data name="Sheet.score_whitetail_g5" xml:space="preserve"><value>G-5. Délka páté výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
   <data name="Sheet.score_whitetail_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi růží a první výsadou</value></data>
@@ -2034,7 +2061,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_type" xml:space="preserve"><value>Typ:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Doba od zásahu:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Celistvost trofeje:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Místo výstřelu hráče:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Výstřelů:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Uloveno:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Lovec:</value></data>
@@ -2054,9 +2081,9 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_elk_g5" xml:space="preserve"><value>G-5. Délka páté výsady</value></data>
   <data name="Sheet.score_elk_g6" xml:space="preserve"><value>G-6. Délka šesté výsady, má-li ji</value></data>
   <data name="Sheet.score_elk_g7" xml:space="preserve"><value>G-7. Délka sedmé výsady, má-li ji</value></data>
-  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Obvod na  nejužším místě mezi první a druhou výsadou</value></data>
+  <data name="Sheet.score_elk_h1" xml:space="preserve"><value>H-1. Obvod na nejužším místě mezi první a druhou výsadou</value></data>
   <data name="Sheet.score_elk_h2" xml:space="preserve"><value>H-2. Obvod na nejužším místě mezi druhou a třetí výsadou</value></data>
-  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi třetía čtvrtou výsadou</value></data>
+  <data name="Sheet.score_elk_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi třetí a čtvrtou výsadou</value></data>
   <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi čtvrtou a pátou výsadou</value></data>
   <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Výsady v koruně</value></data>
   <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Souhrnná délka abnormálních výsad</value></data>
@@ -2065,7 +2092,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. Největší rozpětí</value></data>
   <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Počet abnormálních výsad na obou parozích</value></data>
   <data name="Sheet.score_moose_c" xml:space="preserve"><value>C. Počet normálních výsad</value></data>
-  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Šírka lopaty</value></data>
+  <data name="Sheet.score_moose_d" xml:space="preserve"><value>D. Šířka lopaty</value></data>
   <data name="Sheet.score_moose_e" xml:space="preserve"><value>E. Délka lopaty včetně vrcholu</value></data>
   <data name="Sheet.score_moose_f" xml:space="preserve"><value>F. Obvod lodyhy na nejužším místě</value></data>
   <data name="Sheet.score_bison_greatest_spread" xml:space="preserve"><value>A. Největší rozpětí (není započítáno do výsledku)</value></data>

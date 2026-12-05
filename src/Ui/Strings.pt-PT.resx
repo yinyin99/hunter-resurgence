@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} caçadores online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} jogo multijogador</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} jogos multijogador</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Manutenção do servidor prevista: {0}. Termine a sua caçada antes.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Duração prevista: cerca de {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Manutenção do servidor dentro de {0} min: a sua caçada será interrompida. Iniciar mesmo assim?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Iniciar mesmo assim</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Esperar</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>OBTER EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NOTÍCIAS</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>COMPETIÇÕES</value></data>
@@ -897,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail da conta</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Idioma e fuso horário</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Banimentos multijogador</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nome</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Alterar o seu nome</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Os outros caçadores veem este nome. Pode alterá-lo uma vez por período de {0} dias, e a primeira alteração é gratuita. O nome que deixa fica reservado para si durante {0} dias.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>O seu nome</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>O seu nome antigo, {0}, continua reservado para si.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo nome</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Alterar nome</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Alterar o seu nome para {0}? Poderá alterá-lo novamente em {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>O seu nome é agora {0}. Poderá alterá-lo novamente em {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Este nome está livre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Este já é o seu nome.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Poderá alterar o seu nome novamente em {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Há uma caçada aberta e o jogo tem o seu nome. Feche primeiro o jogo e tente novamente.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Esta conta não pode alterar o nome.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>O seu perfil antigo aguarda análise. Poderá alterar o nome quando for decidido.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Não foi possível verificar o nome. Tente novamente.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Demasiadas tentativas. Tente novamente mais tarde.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Definições da Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Definições do perfil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar do jogador</value></data>
@@ -1597,7 +1619,12 @@ Desfaça tudo a qualquer momento: Definições, Remover a configuração.
 Os nomes:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>O Windows vai perguntar se deve confiar na autoridade de certificação. Escolha Sim.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Depois o Windows vai pedir permissão de administrador para editar o ficheiro hosts (uma janela própria). Escolha Sim. Só essa edição corre como administrador.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>O ficheiro hosts não foi alterado (permissão recusada ou bloqueado por um programa de segurança). Configure de novo para tentar outra vez; Remover a configuração, nas Definições, desfaz o que foi feito.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>O ficheiro hosts não foi alterado: a janela de permissão do Windows foi fechada ou recusada. Tente de novo e escolha Sim nela.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>O ficheiro hosts ({0}) está marcado como só de leitura, por isso não pode ser alterado. Abra as Propriedades dele e desmarque Só de leitura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>O ficheiro hosts não mudou: provavelmente um programa de segurança bloqueou-o. Permita nele as alterações ao ficheiro hosts (ou desligue por um minuto a proteção do ficheiro hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de segurança neste PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Depois, configure de novo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Depois, remova a configuração de novo.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Concluído. Deixe o launcher aberto enquanto joga: envia o jogo para o servidor da comunidade. Na primeira vez que o jogo iniciar, a Firewall do Windows pergunta por ele: clique em Permitir.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Bloco do hosts, autoridade de certificação e certificado removidos.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>O jogo continua a ligar-se diretamente ao servidor da comunidade.</value></data>
