@@ -1,0 +1,34 @@
+using Resurgence.Services;
+
+namespace Resurgence.Tests.ServicesTests;
+
+/// <summary>A launcher bridge with only the members every bridge has to give, so a test sees what the interface's own defaults answer; a started game is only noted.</summary>
+public sealed class BareBridge : ILauncherBridge
+{
+    public List<string> Started { get; } = [];
+    public bool IsSteam => false;
+    public Result OpenFolder(string kind) => Result.Success;
+    public Result ShowFile(string path) => Result.Success;
+    public GameInstallInfo GameInstall => new(null, null, []);
+    public Result ChooseGameFolder() => Result.Success;
+    public void UseAutomaticGameFolder() { }
+    public Result ClearCache(string kind) => Result.Success;
+    public void OpenExternal(string url) { }
+    public Result StartGame(string url) { Started.Add(url); return Result.Success; }
+    public Task<Result> CloseGameAsync() => Task.FromResult(Result.Success);
+    public Task<GameExit?> WhenGameExitsAsync() => Task.FromResult<GameExit?>(null);
+    public Result RunGameRuntimes() => Result.Success;
+    public void ToggleDevTools() { }
+    public void RestartLauncher() { }
+    public GameRun? LastRun => null;
+    public bool WaitingForSteam => false;
+    public void StartWithoutSteam() { }
+    public event Action? StartStateChanged { add { } remove { } }
+    public string? LastStartMode => null;
+    public Task<ProblemReport> BuildReportAsync(string trigger) => Task.FromResult(new ProblemReport("", [], [], 0, trigger));
+    public Task<ReportSent> SendReportAsync(ProblemReport report) => Task.FromResult(new ReportSent(null, null));
+    public string SaveReport(ProblemReport report) => "";
+    public string ReportConsent { get; set; } = "unset";
+    public Task<IReadOnlyList<InstallCheck>> CheckInstallAsync() => Task.FromResult<IReadOnlyList<InstallCheck>>([]);
+    public Result FixDisplay() => Result.Success;
+}
