@@ -62,6 +62,26 @@ public class ClientAgentsTests
     }
 
     [Fact]
+    public void TheBrowsersMessageIsOneCleanLine()
+    {
+        var (_, watch, output) = Make("c1", "A");
+
+        Entry(watch, "c1", BrowserFailure("TypeError: bad\r\u001b[31m thing\nsecond line"));
+
+        Assert.Contains("(TypeError: bad[31m thing)", Assert.Single(output.Written));
+    }
+
+    [Fact]
+    public void ALevelBelowErrorIsIgnored()
+    {
+        var (_, watch, output) = Make("c1", "A");
+
+        watch.Log(LogLevel.Warning, 111, State("c1"), BrowserFailure(), (_, _) => "");
+
+        Assert.Empty(output.Written);
+    }
+
+    [Fact]
     public void ACircuitWithoutAnAgentSaysSo()
     {
         var (_, watch, output) = Make("c1", null);

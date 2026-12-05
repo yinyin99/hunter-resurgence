@@ -25,7 +25,8 @@ public sealed class ClientAgents : ILoggerProvider
     /// <summary>Where the line goes: the host's logger, set once the host is built.</summary>
     public ILogger? Out { get; set; }
 
-    public static string? Clean(string? agent) => string.IsNullOrWhiteSpace(agent) ? null : new string(agent.Take(MaxAgent).Where(c => !char.IsControl(c)).ToArray());
+    /// <summary>Text the browser sent, cut and free of control characters: it goes into one journal line.</summary>
+    public static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : new string(text.Take(MaxAgent).Where(c => !char.IsControl(c)).ToArray());
 
     public void Add(string circuit, Client client) => clients[circuit] = client;
 
@@ -44,11 +45,11 @@ public sealed class ClientAgents : ILoggerProvider
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             // the browser's report reaches the circuit as an AggregateException of an InvalidOperationException carrying its message; a cancelled call, a timeout or a closed script runtime is another type
-            if (eventId.Id != UnhandledExceptionInCircuit || exception is not AggregateException { InnerException: InvalidOperationException reason }) return;
+            if (!IsEnabled(logLevel) || eventId.Id != UnhandledExceptionInCircuit || exception is not AggregateException { InnerException: InvalidOperationException reason }) return;
             if (state is not IEnumerable<KeyValuePair<string, object?>> values || values.FirstOrDefault(v => v.Key == "CircuitId").Value?.ToString() is not { } circuit) return; // the framework's CircuitId prints as the id the circuit is known by
             if (!owner.clients.TryGetValue(circuit, out var client) || client.Reported) return;
             client.Reported = true;
-            owner.Out?.LogWarning("The browser of circuit '{CircuitId}' reported a failed render ({Reason}); its user agent: {Agent}", circuit, reason.Message.Split('\n')[0], client.Agent ?? "unknown");
+            owner.Out?.LogWarning("The browser of circuit '{CircuitId}' reported a failed render ({Reason}); its user agent: {Agent}", circuit, Clean(reason.Message.Split('\n')[0]), client.Agent ?? "unknown");
         }
     }
 }
