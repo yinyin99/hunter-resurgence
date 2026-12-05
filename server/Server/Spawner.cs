@@ -100,8 +100,8 @@ public sealed class Spawner(string path)
                     ["reserve"] = e.Reserve, ["random_groups"] = null, ["groups"] = new JsonArray(),
                 };
                 pops.Add(row);
-                // a species the reserve lacks has no forbidden-area map there, and the game's shed placement reads it for the species'
-                // antler collectable (2000 + id): a crash seconds into the hunt. No shed of a species without a population is placed.
+                // the game has no shed-antler placement data for a species the reserve lacks, and reading it for the species'
+                // antler collectable (2000 + id) crashes the hunt seconds in. No shed of a species without a population is placed.
                 foreach (var c in (reply["collectables"] as JsonArray ?? []).OfType<JsonObject>())
                     if (Py.IsNum(c["id"]) && Py.L(c["id"]) == 2000 + id && c["extra"] is JsonObject x)
                         x["count_per_area"] = 0;

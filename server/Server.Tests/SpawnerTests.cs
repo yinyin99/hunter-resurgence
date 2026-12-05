@@ -89,12 +89,12 @@ public class SpawnerTests : StateTestBase
     [Fact]
     public void ANativeSpeciesAndOneWithoutAnAntlerLeaveTheCollectablesAndNoSpawnLeavesTheReplyAlone()
     {
-        var before = Connect();
+        var before = state.ConnectReply(ME);
         state.Spawns.Add(Req());  // mule deer has its row
         state.Spawns.Add(Req("wolf"));  // new row, no antler collectable
         Eq(Antlers, Connect()["collectables"]);
         state.Spawns.Remove(null);
-        Eq(before, Connect());
+        Assert.Equal(before, state.ConnectReply(ME));  // the same bytes
     }
 
     [Fact]
