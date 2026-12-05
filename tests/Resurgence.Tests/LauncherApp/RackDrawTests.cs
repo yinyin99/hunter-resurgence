@@ -68,6 +68,22 @@ public class RackDrawTests
         Assert.Equal(known.Site + 9, known.Back);
     }
 
+    [Fact]
+    public void TheFiveCheckedPlacesAreOneChainOfCallsAndJumps()
+    {
+        var checks = RackDraw.Known.Checks.Select(c => (c.At, Bytes: H(c.Expected))).ToArray();
+        // the call after the replaced bytes (check 2) lands on the start of the function that check 3 shows: the 15 bytes before it are that function's start
+        Assert.Equal(232, checks[1].Bytes[15]);
+        Assert.Equal(checks[2].At - 15, checks[1].At + 20 + BitConverter.ToUInt32(checks[1].Bytes, 16));
+        // the call inside that function (check 3) lands on the start of check 4
+        Assert.Equal(232, checks[2].Bytes[14]);
+        Assert.Equal(checks[3].At, checks[2].At + 19 + BitConverter.ToUInt32(checks[2].Bytes, 15));
+        // the short jump in check 4 lands on the instruction of check 5 that clears the flag
+        Assert.Equal(117, checks[3].Bytes[5]);
+        Assert.Equal(checks[4].At + 6, checks[3].At + 7 + checks[3].Bytes[6]);
+        Assert.Equal(H("C6 47 28 00"), checks[4].Bytes[6..10]);
+    }
+
     [Theory]
     [InlineData(Image)]
     [InlineData(134217728u)]
@@ -113,6 +129,8 @@ public class RackDrawTests
         Assert.Equal(0, other.Allocated);
         var tooShort = new FakeGame(Image, new byte[8192]);
         Assert.Equal("check 1 could not be read", RackDraw.Known.Apply(tooShort));
+        Assert.Empty(tooShort.Writes);
+        Assert.Equal(0, tooShort.Allocated);
         var unknownImage = new FakeGame(0, new byte[8192]);
         Assert.Equal("the game's memory could not be read", RackDraw.Known.Apply(unknownImage));
         Assert.Empty(unknownImage.Writes);
