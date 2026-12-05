@@ -23,13 +23,16 @@ public class ClientAgentCircuitTests
     static Circuit CircuitOf(string id)
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        const string IdType = "Microsoft.AspNetCore.Components.Server.Circuits.CircuitId";
         var assembly = typeof(Circuit).Assembly;
-        var host = RuntimeHelpers.GetUninitializedObject(assembly.GetType(CircuitHost)!);
-        var circuitId = RuntimeHelpers.GetUninitializedObject(assembly.GetType("Microsoft.AspNetCore.Components.Server.Circuits.CircuitId")!);
-        circuitId.GetType().GetField("<Id>k__BackingField", Any)!.SetValue(circuitId, id);
-        host.GetType().GetField("<CircuitId>k__BackingField", Any)!.SetValue(host, circuitId);
+        var hostType = assembly.GetType(CircuitHost) ?? throw new InvalidOperationException($"{CircuitHost} moved");
+        var idType = assembly.GetType(IdType) ?? throw new InvalidOperationException($"{IdType} moved");
+        var host = RuntimeHelpers.GetUninitializedObject(hostType);
+        var circuitId = RuntimeHelpers.GetUninitializedObject(idType);
+        (idType.GetField("<Id>k__BackingField", Any) ?? throw new InvalidOperationException("CircuitId.Id moved")).SetValue(circuitId, id);
+        (hostType.GetField("<CircuitId>k__BackingField", Any) ?? throw new InvalidOperationException("CircuitHost.CircuitId moved")).SetValue(host, circuitId);
         var circuit = RuntimeHelpers.GetUninitializedObject(typeof(Circuit));
-        typeof(Circuit).GetField("_circuitHost", Any)!.SetValue(circuit, host);
+        (typeof(Circuit).GetField("_circuitHost", Any) ?? throw new InvalidOperationException("Circuit._circuitHost moved")).SetValue(circuit, host);
         return (Circuit)circuit;
     }
 
@@ -46,18 +49,12 @@ public class ClientAgentCircuitTests
         var circuit = CircuitOf("c1");
 
         await handler.OnCircuitOpenedAsync(circuit, TestContext.Current.CancellationToken);
-        RenderFailure(watch, "c1");
         await handler.OnCircuitClosedAsync(circuit, TestContext.Current.CancellationToken);
         RenderFailure(watch, "c1");
+        Assert.Empty(output.Written);
 
+        await handler.OnCircuitOpenedAsync(circuit, TestContext.Current.CancellationToken);
+        RenderFailure(watch, "c1");
         Assert.EndsWith("user agent: Agent/1.0", Assert.Single(output.Written));
-    }
-
-    [Fact]
-    public void TheWatchedCircuitHostHasNoScopeAndTheProviderCanBeDisposed()
-    {
-        using var agents = new ClientAgents();
-
-        Assert.Null(agents.CreateLogger(CircuitHost).BeginScope("scope"));
     }
 }

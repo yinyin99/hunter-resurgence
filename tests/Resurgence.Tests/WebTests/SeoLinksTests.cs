@@ -16,13 +16,14 @@ public class SeoLinksTests : UiContext
         nav.NavigateTo("http://localhost/help");
         var head = Render<HeadOutlet>();
         var links = Render<SeoLinks>();
-        head.WaitForAssertion(() => Assert.NotEmpty(head.FindAll("link[rel=canonical]")));
+        head.WaitForAssertion(() => Assert.NotEmpty(head.FindAll("link[rel=alternate]")));
 
         nav.NotFound();
-        head.WaitForAssertion(() => Assert.Empty(head.FindAll("link[rel=canonical]")));
+        head.WaitForAssertion(() => Assert.Empty(head.FindAll("link[rel=canonical], link[rel=alternate]")));
 
         nav.NavigateTo("http://localhost/help?page=2&ref=news");
         links.Render(p => p.Add(c => c.Route, new RouteData(typeof(SeoLinks), new Dictionary<string, object?>())));  // the router passes the new page
         head.WaitForAssertion(() => Assert.Equal("http://localhost/help?page=2", head.Find("link[rel=canonical]").GetAttribute("href")));
+        Assert.Contains(head.FindAll("link[rel=alternate]"), l => l.GetAttribute("hreflang") == "fr" && l.GetAttribute("href") == "http://localhost/help?page=2&lang=fr");
     }
 }
