@@ -17,7 +17,7 @@ public sealed class GalleryTabTests : UiPageContext
     void Profile() => Services.AddSingleton(ServiceSpy<IProfileService>.Wrap(new MockProfileService("profile:photos", new MockFriendsService(), new MockWalletState()), out spy));
 
     // a click on an element of a page that renders again while the click is on its way: find and click in one go on the page's own thread
-    static Task Click(IRenderedComponent<GalleryTab> cut, string selector, int i = 0) => cut.InvokeAsync(() => cut.FindAll(selector)[i].Click());
+    static Task ClickNth(IRenderedComponent<GalleryTab> cut, string selector, int i = 0) => cut.InvokeAsync(() => cut.FindAll(selector)[i].Click());
 
     void Answer(bool yes) => Modal.Parameters!.Values.OfType<TaskCompletionSource<bool>>().Single().SetResult(yes);
 
@@ -89,12 +89,12 @@ public sealed class GalleryTabTests : UiPageContext
         Profile();
         var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
 
-        await Click(cut, "button.del");
+        await ClickNth(cut, "button.del");
         Assert.Equal(T("Prof.GalleryDelete"), AlertText);
         Answer(false);
         Assert.DoesNotContain(spy!.Calls, c => c.StartsWith("DeleteGalleryImageAsync"));
 
-        await Click(cut, "button.del");
+        await ClickNth(cut, "button.del");
         Answer(true);
 
         cut.WaitForAssertion(() => Assert.Contains("DeleteGalleryImageAsync(5000000)", spy.Calls), Wait);
@@ -108,7 +108,7 @@ public sealed class GalleryTabTests : UiPageContext
         Profile();
         spy!.Replace["DeleteGalleryImageAsync"] = _ => Task.FromResult(Result.Fail("x"));
         var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
-        await Click(cut, "button.del");
+        await ClickNth(cut, "button.del");
         Answer(true);
         cut.WaitForAssertion(() => Assert.Equal(T("Mis.Failed"), AlertText), Wait);
     }
@@ -122,13 +122,13 @@ public sealed class GalleryTabTests : UiPageContext
         Assert.Equal(6, cut.FindAll("ul.grid > li").Count);
         for (var left = 5; left >= 1; left--)
         {
-            await Click(cut, "button.del");
+            await ClickNth(cut, "button.del");
             Answer(true);
             cut.WaitForAssertion(() => Assert.Equal(left, cut.FindAll("ul.grid > li").Count), Wait);
         }
         Assert.DoesNotContain("/gallery", Nav.Uri); // still here: nobody sent the page anywhere
 
-        await Click(cut, "button.del");
+        await ClickNth(cut, "button.del");
         Answer(true);
 
         // the service answers page 2 with the last page it has: the one before
@@ -148,7 +148,7 @@ public sealed class GalleryTabTests : UiPageContext
         Assert.Equal(T("Prof.GalleryKeepOpen"), cut.Find("p.small").TextContent);
         cut.WaitForAssertion(() => Assert.Equal(T("Prof.GalleryReady"), cut.Find("div.empty p").TextContent), Wait);
 
-        cut.Find("div.empty button").Click();
+        Click(cut, "div.empty button");
 
         cut.WaitForAssertion(() => Assert.Equal("Hunter01-gallery.zip", shell.VerifyInvoke("save").Arguments[0]), Wait);
         Assert.Contains("GalleryZipAsync(Hunter01)", spy!.Calls);
@@ -160,7 +160,8 @@ public sealed class GalleryTabTests : UiPageContext
         Profile();
         spy!.Replace["GalleryZipAsync"] = _ => Task.FromResult(Array.Empty<byte>());
         var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true).Add(g => g.Sub, "download"));
-        cut.WaitForElement("div.empty button", Wait).Click();
+        cut.WaitForElement("div.empty button", Wait);
+        Click(cut, "div.empty button");
         cut.WaitForAssertion(() => Assert.Equal(T("Mis.Failed"), AlertText), Wait);
     }
 

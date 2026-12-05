@@ -20,6 +20,14 @@ public abstract class UiPageContext : UiContext
     /// <summary>The text an alert dialog was opened with (null when another dialog or none is open).</summary>
     protected string? AlertText => Modal.Type == typeof(AlertDialog) ? (string?)Modal.Parameters!["Text"] : null;
 
+    /// <summary>A click found and made on the renderer's own thread, so it never meets a render that is still on its way (after a wait for an async result).</summary>
+    protected static void Click<T>(IRenderedComponent<T> cut, string selector) where T : Microsoft.AspNetCore.Components.IComponent =>
+        cut.InvokeAsync(() => cut.Find(selector).Click()).GetAwaiter().GetResult();
+
+    /// <summary>Like <see cref="Click{T}"/> for a changed field.</summary>
+    protected static void Change<T>(IRenderedComponent<T> cut, string selector, object value) where T : Microsoft.AspNetCore.Components.IComponent =>
+        cut.InvokeAsync(() => cut.Find(selector).Change(value)).GetAwaiter().GetResult();
+
     /// <summary>Runs <paramref name="assertion"/> until it passes: for something that happens with no render of the component to wake a bUnit wait.</summary>
     protected static async Task Eventually(Action assertion, int milliseconds = 8000)
     {

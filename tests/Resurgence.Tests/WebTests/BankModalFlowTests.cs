@@ -94,12 +94,12 @@ public sealed class BankModalFlowTests : UiPageContext
         Assert.Contains("BuyAsync(ems, 0, True, )", spy!.Calls);
         Assert.Equal(before, Ems()); // a gift does not credit the buyer
 
-        cut.Find("#redeem-code").Click();
+        Click(cut, "#redeem-code");
         cut.Find("#code").Input(" save20 ");
         cut.Find("form.code").Submit();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("#remove-code")), Wait);
-        cut.Find("#is_gift_steam").Change(false);
-        cut.Find(".pack .buy").Click();
+        Change(cut, "#is_gift_steam", false);
+        Click(cut, ".pack .buy");
 
         cut.WaitForAssertion(() => Assert.Contains("BuyAsync(ems, 0, False, SAVE20)", spy.Calls), Wait);
     }
@@ -137,7 +137,7 @@ public sealed class BankModalFlowTests : UiPageContext
         Assert.Equal(3.99m.ToString("0.00"), price.QuerySelector("b")!.TextContent);
         Assert.Empty(cut.FindAll("form.code"));
 
-        cut.Find("#remove-code").Click();
+        Click(cut, "#remove-code");
         Assert.Empty(cut.FindAll(".pack .price s"));
         Assert.Single(cut.FindAll("#redeem-code"));
     }
@@ -177,12 +177,12 @@ public sealed class BankModalFlowTests : UiPageContext
         Assert.Equal("500 em$", cut.FindAll("section.redeem h2")[1].TextContent);
         Assert.Empty(cut.FindAll(".pack, .card"));
 
-        cut.Find("button.redeem-code").Click();
+        Click(cut, "button.redeem-code");
 
         cut.WaitForAssertion(() => Assert.Equal(T("Bank.Redeemed"), cut.Find("section.redeem h2").TextContent), Wait);
         Assert.Equal(before + 500, Ems());
         Assert.Contains("RedeemAsync(GIFT)", spy!.Calls);
-        cut.Find("button.redeem-reset").Click(); // OK closes the dialog and goes home
+        Click(cut, "button.redeem-reset"); // OK closes the dialog and goes home
         Assert.Null(Modal.Type);
         Assert.EndsWith("/", Nav.Uri);
 
@@ -203,7 +203,7 @@ public sealed class BankModalFlowTests : UiPageContext
         cut.Find("form.code").Submit();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("section.redeem")), Wait);
 
-        cut.Find("button.back").Click();
+        Click(cut, "button.back");
 
         Assert.Empty(cut.FindAll("section.redeem"));
         Assert.Equal(5, cut.FindAll(".pack").Count);

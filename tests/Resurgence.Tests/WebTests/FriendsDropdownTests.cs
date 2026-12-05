@@ -48,7 +48,7 @@ public sealed class FriendsDropdownTests : UiPageContext
         var cut = Render<FriendsDropdown>();
         for (var left = 2; left >= 0; left--)
         {
-            cut.Find("ul.list > li button.btn-inverse").Click();
+            Click(cut, "ul.list > li button.btn-inverse");
             Modal.Parameters!.Values.OfType<TaskCompletionSource<bool>>().Single().SetResult(true);
             cut.WaitForAssertion(() => Assert.Equal(T("Friends.Title", left), cut.Find("div.top:not(.cycle-bar) .title").TextContent), Wait);
         }
@@ -129,7 +129,7 @@ public sealed class FriendsDropdownTests : UiPageContext
         cut.Find("input.field").Input("Pine");
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".results li")), Wait);
 
-        cut.Find(".results li button.btn-primary").Click();
+        Click(cut, ".results li button.btn-primary");
 
         Assert.Contains("SendRequestAsync(Pine_Walker)", spy!.Calls);
         var sent = cut.Find(".results li button");
@@ -178,7 +178,7 @@ public sealed class FriendsDropdownTests : UiPageContext
         Assert.DoesNotContain(spy!.Calls, c => c.StartsWith("RemoveAsync"));
         Assert.Equal(3, cut.FindAll("ul.list > li").Count);
 
-        cut.Find("ul.list > li button.btn-inverse").Click();
+        Click(cut, "ul.list > li button.btn-inverse");
         Modal.Parameters!.Values.OfType<TaskCompletionSource<bool>>().Single().SetResult(true); // Yes
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("ul.list > li").Count), Wait);
