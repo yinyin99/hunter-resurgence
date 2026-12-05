@@ -8,9 +8,54 @@ using Resurgence.Server;
 namespace Resurgence.Server.Tests;
 
 // Test classes run in parallel (one collection per class). A test that sets process-wide state (an environment variable, the current directory, the console,
-// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed.
+// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed. A test that only reads the lines its own
+// code writes (a direct call, not a request to a `Loopback` server) does not need it: `ConsoleLines` captures the lines of the calling test alone.
 [CollectionDefinition("ProcessState", DisableParallelization = true)]
 public sealed class ProcessStateCollection;
+
+/// <summary>`Console.Out` for the whole run: a line goes to the console the run started with, unless the writing test has a capture open (`Fixtures.ConsoleLines`), which then takes it. The test is
+/// found by its execution context, which the tasks it starts inherit. A `Loopback` server's request threads do not inherit it: their lines go to the real console, never into a capture, so a test
+/// that reads what a server writes swaps `Console.Out` and is in `ProcessState`. A parallel test's lines never reach another test's capture.</summary>
+sealed class ConsoleRouter(TextWriter real) : TextWriter
+{
+    /// <summary>A test's capture: its lines while one is open.</summary>
+    internal sealed class Sink
+    {
+        StringBuilder? lines;
+        public void Open() { lock (this) lines = new(); }
+        public string Close() { lock (this) { var text = lines!.ToString(); lines = null; return text; } }
+        public bool TryAdd(string? text) { lock (this) { lines?.Append(text); return lines is not null; } }
+    }
+
+    /// <summary>The calling test's capture, made by its first `ConsoleText`.</summary>
+    internal static readonly AsyncLocal<Sink?> Slot = new();
+
+    /// <summary>How many routers were put in place: one for the run, however often `PinScoring` runs.</summary>
+    internal static int Installed;
+
+    /// <summary>Put the router in place, once for the run (a second one would write every line through the first).</summary>
+    internal static void Install()
+    {
+        if (Interlocked.Exchange(ref Installed, 1) == 0)
+            Console.SetOut(new ConsoleRouter(Console.Out));
+    }
+
+    void Out(string? text)
+    {
+        if (Slot.Value?.TryAdd(text) != true)
+            real.Write(text);
+    }
+
+    public override Encoding Encoding => real.Encoding;
+    public override void Write(char value) => Out(value.ToString());
+    public override void Write(string? value) => Out(value);
+    public override void Write(char[] buffer, int index, int count) => Out(new string(buffer, index, count));
+    public override void Write(ReadOnlySpan<char> buffer) => Out(new string(buffer));
+    public override void WriteLine() => Out(NewLine);
+    public override void WriteLine(string? value) => Out(value + NewLine);
+    public override void WriteLine(ReadOnlySpan<char> buffer) => Out(new string(buffer) + NewLine);
+    public override void Flush() => real.Flush();
+}
 
 /// <summary>Player-state test fixtures; fresh nodes on every access (a node has one parent).</summary>
 public static class Fixtures
@@ -26,6 +71,7 @@ public static class Fixtures
         Scoring.StaticHost = "static.test";
         Scoring.OwnLogo = "testlogo";
         Scoring.Variants = new() { [1] = (30, 260, 1.1), [6] = (15, 200, 1.2), [101] = (70, 355, 1.5), [17] = (600, 1800, 0.9), [40] = (15, 450, 1.3), [54] = (25, 180, 1.1) };
+        ConsoleRouter.Install();
     }
 
     /// <summary>Delete a test folder: the pooled connections to its database files go first, or Windows keeps them locked.</summary>
@@ -35,15 +81,21 @@ public static class Fixtures
         Directory.Delete(dir, true);
     }
 
-    /// <summary>The console lines `act` writes (the console is process-wide: the calling class is in the "ProcessState" collection).</summary>
-    public static List<string> ConsoleLines(Action act)
+    /// <summary>What the calling test's own code (and the tasks it starts) writes to the console while `act` runs; other tests' lines are not in it. A `Loopback` server's lines are not either, so an
+    /// empty capture fails the test: a check that a line is absent would pass without having looked. `mayBeEmpty`: the test calls the code directly (no server) and asserts that a line is absent.</summary>
+    public static string ConsoleText(Action act, bool mayBeEmpty = false)
     {
-        var (old, output) = (Console.Out, new StringWriter());
-        Console.SetOut(output);
+        var sink = ConsoleRouter.Slot.Value ??= new();
+        string text;
+        sink.Open();
         try { act(); }
-        finally { Console.SetOut(old); }
-        return [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
+        finally { text = sink.Close(); }
+        return text.Length > 0 || mayBeEmpty ? text : throw new InvalidOperationException("the capture holds no line: what a Loopback server writes never reaches it (a test of those lines swaps Console.Out and is in the \"ProcessState\" collection)");
     }
+
+    public static List<string> ConsoleLines(Action act, bool mayBeEmpty = false) => Lines(ConsoleText(act, mayBeEmpty));
+
+    static List<string> Lines(string text) => [.. text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
 
     public static JsonObject TEST_LURE => O("""
         {"id": 19, "name": "Test Lure", "description": "Draws deer.", "define": "TEST_LURE",

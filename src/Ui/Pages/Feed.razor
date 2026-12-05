@@ -14,7 +14,7 @@
 {
     <section class="hero">
         <AssetSlot Name="bg-hero" Width="980" Height="550" Class="hero-bg" />
-        <AssetSlot Name="logo-hero" Width="485" Height="120" Class="hero-logo" />
+        <AssetSlot Name="logo-hero" Width="485" Height="120" Eager Class="hero-logo" />
         @* a friend's invitation (?ref=<handle>) and the trailer link: texts hard-coded in English in the old page; the trailer is shown when settings.json has link_trailer *@
         @if (!string.IsNullOrWhiteSpace(Ref))
         {

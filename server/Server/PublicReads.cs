@@ -609,6 +609,7 @@ public sealed partial class State
     /// each, items, reserves, locations; the missions only when the catalogue has them, their texts in the language `lang` names).</summary>
     public byte[] ClientApplicationReply(string? lang = null)
     {
+        lang = MissionTexts.Code(lang);  // the request's language, read once: each of the thousands of texts asks for it again
         var reply = new JsonObject();
         foreach (var key in (string[])["items", "locale", "locations", "mission_groups", "missions", "reserves", "season", "species"])
             reply[key] = C(application[key]) ?? key switch { "locale" => JsonValue.Create("en_us"), "season" => JsonValue.Create(0), _ => new JsonArray() };
@@ -621,6 +622,7 @@ public sealed partial class State
                 if (TryKey(dependencies[i], out _) && Beginner.Contains(Py.L(dependencies[i])))
                     dependencies.RemoveAt(i);
         Texts.Apply(reply, lang);  // the missions' texts in the game's language
+        ItemTexts.Apply(reply, lang);  // and the items' and bundles'
         ShowMissionBonus(reply["missions"]);  // the gm$ and em$ of a mission under a running mission reward bonus
         return Py.DumpBytes(reply);
     }

@@ -11,7 +11,8 @@
     }
     else
     {
-        <a href="@url" class="@Class" title="@Title">@ChildContent</a>
+        @* the server's page, not one of the site's: the browser leaves itself (target="_top": Blazor's router does not take the link and leave by a call the closing page cuts off) *@
+        <a href="@url" class="@Class" title="@Title" target="_top">@ChildContent</a>
     }
 }
 

@@ -56,7 +56,8 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
             }
             return (await PostAsync($"{ServerAccountApi.Restore}/{id}/finish", null)).Result;
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
+        // TimeoutException: the browser stopped sending the file (the page closed or stalled), which Blazor's file stream reports as one
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException or TimeoutException)
         {
             log.LogWarning("The server did not take the upload ({Reason})", e.Message);
             return new("unavailable", "The server did not answer.");

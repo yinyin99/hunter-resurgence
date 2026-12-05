@@ -4,13 +4,13 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The species boards by season (docs/server.md#leaderboards-and-seasons): the season of a harvest, what is left out, the pages, the Hall of Fame and the season start. Invented data, written to the tables.</summary>
-public class SeasonTests : StateTestBase, IAsyncLifetime
+/// <summary>The fixtures of the season tests: a server over invented data, written to the tables. The tests are in several classes, which xUnit runs in parallel.</summary>
+public abstract class SeasonTestBase : StateTestBase, IAsyncLifetime
 {
-    static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
-    static readonly long Second = Store.SecondSeasonStart;  // 2026-11-12 00:00:00 UTC
-    const long Deer = 1, Rabbit = 17, DeerNonTypical = 101, NonTypical = DeerNonTypical;
-    Loopback server = null!;
+    protected static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
+    protected static readonly long Second = Store.SecondSeasonStart;  // 2026-11-12 00:00:00 UTC
+    protected const long Deer = 1, Rabbit = 17, DeerNonTypical = 101, NonTypical = DeerNonTypical;
+    protected Loopback server = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -25,10 +25,10 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    static string Iso(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+    protected static string Iso(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
     /// <summary>An account whose backup was restored: its saved all-time bests for a species (one kill for the score and the range), killed at `ts`.</summary>
-    void Restored(long id, string handle, long species, string score, long mm, long ts)
+    protected void Restored(long id, string handle, long species, string score, long mm, long ts)
     {
         state.CreateAccount(id, handle);
         var rec = $$"""{"distance": {{mm}}, "confirm_ts": {{ts}}, "weapon_id": 5, "animal_id": 900, "gender": 0, "texture": 0, "score": "{{score}}", "species": {{species}}}""";
@@ -40,7 +40,7 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
     }
 
     /// <summary>A harvest of this server (the kill, its last hit `cm` centimetres away with the rifle 5, the page with its score and time).</summary>
-    void Harvest(long id, long kill, long species, string score, long ts, long cm = 0, bool hidden = false)
+    protected void Harvest(long id, long kill, long species, string score, long ts, long cm = 0, bool hidden = false)
     {
         var e3 = $$"""{"event": 3, "individual": {{kill}}, "extended_species": {{species}}}""";
         using var con = state.Store.Open(id);
@@ -53,29 +53,29 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
     }
 
     /// <summary>A GET on the website's host; without a cookie it goes as a signed-in visitor, the first account: the boards and the profiles are for signed-in players only.</summary>
-    async Task<Reply> Get(string path, params (string, string)[] headers) => await server.SendAsync("GET", "web.test", path,
+    protected async Task<Reply> Get(string path, params (string, string)[] headers) => await server.SendAsync("GET", "web.test", path,
         !headers.Any(h => h.Item1 == "Cookie") ? [.. headers, Visitor()] : headers);
 
-    (string, string) Visitor()
+    protected (string, string) Visitor()
     {
         using var con = state.Store.Open();
         return ("Cookie", "hr_session=" + state.Store.CreateWebSession((long)con.Scalar("SELECT id FROM accounts WHERE banned = 0 ORDER BY id LIMIT 1")!, TimeSpan.FromHours(1)));
     }
 
     /// <summary>A GET without a session.</summary>
-    async Task<Reply> Anon(string path) => await server.SendAsync("GET", "web.test", path, []);
+    protected async Task<Reply> Anon(string path) => await server.SendAsync("GET", "web.test", path, []);
 
-    (string, string) Session(long id) => ("Cookie", "hr_session=" + state.Store.CreateWebSession(id, TimeSpan.FromHours(1)));
+    protected (string, string) Session(long id) => ("Cookie", "hr_session=" + state.Store.CreateWebSession(id, TimeSpan.FromHours(1)));
 
-    async Task<JsonNode> Json(string path, params (string, string)[] headers) => JsonNode.Parse((await Get(path, headers)).Body)!;
+    protected async Task<JsonNode> Json(string path, params (string, string)[] headers) => JsonNode.Parse((await Get(path, headers)).Body)!;
 
     /// <summary>The handles of a species' board in rank order, "handle:value".</summary>
-    async Task<string> Board(string kind, long species, long? season = null) =>
+    protected async Task<string> Board(string kind, long species, long? season = null) =>
         string.Join(" ", (await Json($"/leaderboards/{kind}/{species}" + (season is { } s ? $"?season={s}" : "")))["rows"]!.AsArray()
             .Select(r => $"{r!["handle"]}:{r["value"]!.GetValue<double>().ToString(System.Globalization.CultureInfo.InvariantCulture)}"));
 
     /// <summary>Four hunters of the same species: a restored one of 2025, a restored one on the last second of Season 1, a hunter of this server on the first second of Season 2, and the left out ones.</summary>
-    void Scene()
+    protected void Scene()
     {
         Restored(20, "alpha", Deer, "60.0000", 120000, new DateTimeOffset(2025, 6, 1, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds());
         Restored(21, "bravo", Deer, "50.0000", 80000, Second - 1);
@@ -92,6 +92,40 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Aggregates.Rebuild(con, 25);  // as Store.Ban does
     }
 
+    /// <summary>A claimed account: no saved bests, a trophy list and a lodge that mounts the animals `mounted` (id, species, score, time).</summary>
+    protected void Claimed(long id, string handle, (long Id, long Species, double Score, long Ts)[] listed, (long Id, long Species, double Score, long Ts)[] mounted)
+    {
+        state.CreateAccount(id, handle);
+        static string Num(double d) => d.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        static string Details((long Id, long Species, double Score, long Ts) t) => $$"""{"species": {{t.Species}}, "score": {{Num(t.Score)}}, "timestamp": {{t.Ts}}}""";
+        using var con = state.Store.Open(id);
+        con.Begin();
+        foreach (var t in listed) PlayerRows.AddTrophy(con, "/game/user/trophies", t.Id.ToString(), JsonNode.Parse($$"""{"id": {{t.Id}}, "hidden": false, "species": {{t.Species}}, "score": {{Num(t.Score)}}, "timestamp": {{t.Ts}}}"""));
+        var slots = string.Join(",", mounted.Select((t, i) => $$"""{"slot_id": {{i}}, "trophy_id": {{t.Id}}, "pose_id": 1, "trophy_details": {{Details(t)}}}"""));
+        PlayerRows.AddLodge(con, "/game/user/lodges", "3", JsonNode.Parse($$"""{"id": 3, "name": "three", "animal_slots": [{{slots}}], "weapon_slots": []}"""));
+        con.Commit();
+        Aggregates.Rebuild(con, id);  // as a restore does
+    }
+
+    protected Task<Reply> Post(string path, string body) => server.SendAsync("POST", "api.test", path, [("Content-Type", "application/x-www-form-urlencoded")], System.Text.Encoding.ASCII.GetBytes(body));
+
+    /// <summary>A call of the original's pages with the token of the first account: the boards need a player's.</summary>
+    protected async Task<JsonNode> Call(string path, string body)
+    {
+        long first;
+        using (var con = state.Store.Open())
+            first = (long)con.Scalar("SELECT id FROM accounts WHERE banned = 0 ORDER BY id LIMIT 1")!;
+        return JsonNode.Parse((await Post(path, (body == "" ? "" : body + "&") + "oauth_access_token=" + state.Store.CreateToken(first))).Body)!;
+    }
+
+    protected static long[] Ranks(JsonNode? rows) => [.. rows!.AsArray().Select(r => (long)r!["rank"]!)];
+
+    protected static long[] Places(int from, int count) => [.. Enumerable.Range(from, count).Select(n => (long)n)];
+}
+
+/// <summary>The species boards by season (docs/server.md#leaderboards-and-seasons): the season of a harvest, what is left out, the pages, the Hall of Fame and the season start.</summary>
+public class SeasonTests : SeasonTestBase
+{
     [Fact]
     public void TestAHarvestIsInTheSeasonItsKillTimeFallsIn()
     {
@@ -122,21 +156,6 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Assert.Equal(404, (await Get("/leaderboards/score/1?season=9")).Status);
         Assert.Equal(404, (await Get("/leaderboards/score/1?season=x")).Status);
         Assert.Equal(404, (await Get("/leaderboards/weight/1")).Status);
-    }
-
-    /// <summary>A claimed account: no saved bests, a trophy list and a lodge that mounts the animals `mounted` (id, species, score, time).</summary>
-    void Claimed(long id, string handle, (long Id, long Species, double Score, long Ts)[] listed, (long Id, long Species, double Score, long Ts)[] mounted)
-    {
-        state.CreateAccount(id, handle);
-        static string Num(double d) => d.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        static string Details((long Id, long Species, double Score, long Ts) t) => $$"""{"species": {{t.Species}}, "score": {{Num(t.Score)}}, "timestamp": {{t.Ts}}}""";
-        using var con = state.Store.Open(id);
-        con.Begin();
-        foreach (var t in listed) PlayerRows.AddTrophy(con, "/game/user/trophies", t.Id.ToString(), JsonNode.Parse($$"""{"id": {{t.Id}}, "hidden": false, "species": {{t.Species}}, "score": {{Num(t.Score)}}, "timestamp": {{t.Ts}}}"""));
-        var slots = string.Join(",", mounted.Select((t, i) => $$"""{"slot_id": {{i}}, "trophy_id": {{t.Id}}, "pose_id": 1, "trophy_details": {{Details(t)}}}"""));
-        PlayerRows.AddLodge(con, "/game/user/lodges", "3", JsonNode.Parse($$"""{"id": 3, "name": "three", "animal_slots": [{{slots}}], "weapon_slots": []}"""));
-        con.Commit();
-        Aggregates.Rebuild(con, id);  // as a restore does
     }
 
     [Fact]
@@ -304,18 +323,11 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         var seasons = await Json("/leaderboards/seasons");
         Eq($$"""{"current": 3, "seasons": [{"no": 1, "start": 0, "end": {{Second - 1}}}, {"no": 2, "start": {{Second}}, "end": {{Second + 999}}}, {"no": 3, "start": {{Second + 1000}}, "end": null}]}""", seasons);
     }
+}
 
-    Task<Reply> Post(string path, string body) => server.SendAsync("POST", "api.test", path, [("Content-Type", "application/x-www-form-urlencoded")], System.Text.Encoding.ASCII.GetBytes(body));
-
-    /// <summary>A call of the original's pages with the token of the first account: the boards need a player's.</summary>
-    async Task<JsonNode> Call(string path, string body)
-    {
-        long first;
-        using (var con = state.Store.Open())
-            first = (long)con.Scalar("SELECT id FROM accounts WHERE banned = 0 ORDER BY id LIMIT 1")!;
-        return JsonNode.Parse((await Post(path, (body == "" ? "" : body + "&") + "oauth_access_token=" + state.Store.CreateToken(first))).Body)!;
-    }
-
+/// <summary>The calls of the original's pages, the tables the boards are read from and their rebuilds.</summary>
+public class SeasonTableTests : SeasonTestBase
+{
     [Fact]
     public async Task TestTheCallsOfTheOriginalsPagesAnswerFromTheSameBoards()
     {
@@ -538,11 +550,11 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Assert.Equal(new Store.Season(3, Second + 1, null), state.Store.StartSeason(Second + 1));
         Assert.Equal(Second, state.Store.Seasons()[1].End);  // closed one second before the next starts
     }
+}
 
-    static long[] Ranks(JsonNode? rows) => [.. rows!.AsArray().Select(r => (long)r!["rank"]!)];
-
-    static long[] Places(int from, int count) => [.. Enumerable.Range(from, count).Select(n => (long)n)];
-
+/// <summary>A species board's pages and windows (170 accounts, the slowest of the season tests).</summary>
+public class SeasonTop100Tests : SeasonTestBase
+{
     [Fact]
     public async Task TestABoardIsItsTop100AndThePlayersOwnPlaceWith50AboveAndBelow()
     {
@@ -575,7 +587,11 @@ public class SeasonTests : StateTestBase, IAsyncLifetime
         Assert.Equal([.. Places(1, 100), .. Places(110, 61)], Ranks(JsonNode.Parse(details.Body)!["records"]));
         Assert.DoesNotContain("p11", System.Text.Encoding.UTF8.GetString((await Post(Replay.LEADERBOARD_DETAILS, "type=1&species=1")).Body));
     }
+}
 
+/// <summary>The hunterscore board, a minigame board and the version 28 schema.</summary>
+public class SeasonHunterBoardTests : SeasonTestBase
+{
     [Fact]
     public async Task TestHunterscoreBoardAndCanSeeGiveTop100OwnWindowAndFriendsOnly()
     {

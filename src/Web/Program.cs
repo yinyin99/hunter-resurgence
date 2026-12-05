@@ -26,6 +26,12 @@ builder.Services.AddMockServices();
 var live = builder.Configuration["SERVER_URL"] is { Length: > 0 };
 builder.Services.AddScoped(_ => new HostMode { Live = live });
 builder.Services.AddScoped<ServerCookie>();
+// the browser behind a circuit whose render failed is named once in the journal (docs/website.md#build-and-run)
+var agents = new ClientAgents();
+builder.Logging.AddProvider(agents);
+builder.Services.AddSingleton(agents);
+builder.Services.AddScoped<ClientAgents.Client>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, ClientAgentHandler>();
 if (builder.Configuration["SERVER_URL"] is { Length: > 0 } serverUrl)
 {
     // SERVER_URL (docs/website.md#sign-in): the session is the community server's, reached by its internal address; the player's cookie is sent by hand
@@ -141,6 +147,7 @@ builder.Services.AddSingleton(images);
 builder.Services.Configure<ForwardedHeadersOptions>(o => ForwardedProxy.Configure(o, builder.Configuration["FORWARDED_TRUSTED"]));
 
 var app = builder.Build();
+agents.Out = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<ClientAgents>();
 // security headers on every response, first so static files, the 404 page and the Blazor endpoints all carry them (docs/website.md#security-headers)
 app.Use((ctx, next) =>
 {

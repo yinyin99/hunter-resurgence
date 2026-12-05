@@ -2,7 +2,7 @@
     <AssetSlot Name="@Art" Width="1200" Height="674" Class="su-art" />
     <header class="su-head">
         @if (Title is not null) { <h1 class="me-header">@Title</h1> }
-        <AssetSlot Name="logo-large" Width="300" Height="56" Class="su-logo" />
+        <AssetSlot Name="logo-large" Width="300" Height="56" Eager Class="su-logo" />
     </header>
     @ChildContent
     <div class="su-installer"><InstallerOverlay /></div>

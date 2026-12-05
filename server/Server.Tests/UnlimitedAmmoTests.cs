@@ -6,7 +6,6 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>`unlimited_ammo`: the connect carries the game's unlimited-ammo service, every hunt starts with every owned ammunition full, a cloned box is full with a guid of its own (never past its stack size, never twice for a placeholder),
 /// and no ammunition is sold. Off: ammunition is an item like any other. Item 77 is an ammunition (a box of 10) that is not the free kit's; 19 is a lure.</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class UnlimitedAmmoTests : StateTestBase
 {
     const long Ammo = 77;

@@ -133,6 +133,9 @@ if (args.Length > 0 && args[0] == "page-texts")  // the files of the page texts:
 if (args.Length > 0 && args[0] == "mission-texts")  // the files of the mission texts: no settings needed
     return MissionTextsTool.Run(args[1..], Console.Out, Console.Error);
 
+if (args.Length > 0 && args[0] == "item-texts")  // the files of the item texts: no settings needed
+    return ItemTextsTool.Run(args[1..], Console.Out, Console.Error);
+
 var words = args.ToList();
 string? settingsFile = null;
 if (words.IndexOf("--settings") is var at and >= 0)
