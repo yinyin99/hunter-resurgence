@@ -1597,7 +1597,12 @@ Deshaz todo en cualquier momento: Ajustes, Quitar la configuración.
 Los nombres:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows preguntará ahora si confiar en la autoridad de certificación. Elige Sí.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Después Windows pedirá permiso de administrador para editar el archivo hosts (una ventana aparte). Elige Sí. Solo esa edición se ejecuta como administrador.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>No se modificó el archivo hosts (permiso denegado o bloqueado por un programa de seguridad). Configura de nuevo para reintentar; Quitar la configuración, en Ajustes, deshace lo hecho.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>No se modificó el archivo hosts: la ventana de permiso de Windows se cerró o se rechazó. Inténtalo de nuevo y elige Sí en ella.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>El archivo hosts ({0}) está marcado como de solo lectura, así que no se puede modificar. Abre sus Propiedades y quita Solo lectura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>El archivo hosts no cambió: lo más probable es que un programa de seguridad lo bloqueara. Permite en él los cambios del archivo hosts (o desactiva un minuto su protección del archivo hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de seguridad en este PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Después, configura de nuevo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Después, quita la configuración de nuevo.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Listo. Deja el launcher abierto mientras juegas: envía el juego al servidor de la comunidad. La primera vez que se inicie el juego, el Firewall de Windows preguntará por él: pulsa Permitir.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Se quitaron el bloque de hosts, la autoridad de certificación y el certificado.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>El juego sigue conectándose directamente al servidor de la comunidad.</value></data>

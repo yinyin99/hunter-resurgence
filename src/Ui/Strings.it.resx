@@ -1597,7 +1597,12 @@ Annulla tutto in qualsiasi momento: Impostazioni, Rimuovi la configurazione.
 I nomi:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows ora chiederà se considerare attendibile l'autorità di certificazione. Scegli Sì.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Poi Windows chiederà l'autorizzazione di amministratore per modificare il file hosts (una richiesta a parte). Scegli Sì. Solo quella modifica viene eseguita come amministratore.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Il file hosts non è stato modificato (autorizzazione negata o bloccato da un programma di sicurezza). Configura di nuovo per riprovare; Rimuovi la configurazione, nelle Impostazioni, annulla quanto fatto.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Il file hosts non è stato modificato: la finestra di autorizzazione di Windows è stata chiusa o rifiutata. Riprova e scegli Sì in essa.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Il file hosts ({0}) è di sola lettura, quindi non può essere modificato. Apri le sue Proprietà e togli Sola lettura.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Il file hosts non è cambiato: con ogni probabilità lo ha bloccato un programma di sicurezza. Consenti in esso le modifiche al file hosts (o disattiva per un minuto la sua protezione del file hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programmi di sicurezza su questo PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Poi configura di nuovo.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Poi rimuovi di nuovo la configurazione.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fatto. Tieni aperto il launcher mentre giochi: invia il gioco al server della community. La prima volta che il gioco si avvia, Windows Firewall ti chiede di lui: fai clic su Consenti.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Blocco hosts, autorità di certificazione e certificato rimossi.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Il gioco continua a connettersi direttamente al server della community.</value></data>
