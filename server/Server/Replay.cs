@@ -685,10 +685,14 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>The script with the operator's page texts for the language (<see cref="PageTexts.Merge"/>: where the original left English, or has none) and then those labels.</summary>
         static Reply AddLabels(string path, Reply reply, PageTexts pages)
         {
-            var text = Encoding.Latin1.GetString(reply.Body);
             var code = Locale.Match(path).Groups[1].Value;
-            var served = Labelled(code, pages.Merge(code, text));
-            return ReferenceEquals(served, text) ? reply : NoCache(reply, Encoding.Latin1.GetBytes(served));
+            var served = pages.Serve(code, reply.Body, body =>
+            {
+                var text = Encoding.Latin1.GetString(body);
+                var labelled = Labelled(code, pages.Merge(code, text));
+                return ReferenceEquals(labelled, text) ? null : Encoding.Latin1.GetBytes(labelled);
+            });
+            return served is null ? reply : NoCache(reply, served);
         }
 
         static Reply NoCache(Reply reply, byte[] body) =>

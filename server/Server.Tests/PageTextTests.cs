@@ -88,6 +88,63 @@ public class PageTextTests : IDisposable
         Assert.False(words.Slip("Test Pistol", "Carabine levier C"));  // an English name with no action
     }
 
+    static JsonObject Items(params (int Id, string Name)[] items) => new() { ["items"] = new JsonArray(items.Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["cat"] = 1, ["name"] = i.Name }).ToArray()) };
+
+    [Fact]
+    public void TestANameKeepsItsEnglishWordWhereTheGamesReplyHasAnotherCalibre()
+    {
+        var english = Items((1, ".308 Test Rifle"), (2, "Plain Rifle"));
+        var theirs = Items((1, ".300 Fusil d'essai"), (2, "Fusil simple"));
+        var names = MissionTextsTool.NamesOf(english, theirs, [".308 Test Rifle and Plain Rifle"]);
+        Assert.Equal(".308 Test Rifle", names[".308 Test Rifle"]);  // the game's word names a .300
+        Assert.Equal("Fusil simple", names["Plain Rifle"]);  // no figure to lose: the game's word
+        Assert.Equal(".308 Fusil d'essai", MissionTextsTool.NamesOf(english, Items((1, ".308 Fusil d'essai"), (2, "x")), [".308 Test Rifle"])[".308 Test Rifle"]);  // the same figure: the game's word
+    }
+
+    [Fact]
+    public void TestANameKeepsItsEnglishWordWhereTheGamesReplyNamesAnotherAction()
+    {
+        var english = Items((1, "A1 Bolt Action Rifle"), (2, "A2 Bolt Action Rifle"), (3, "A3 Bolt Action Rifle"), (4, "B1 Lever Action Rifle"), (5, "B2 Lever Action Rifle"), (6, "B3 Lever Action Rifle"), (7, "C Bolt Action Rifle"));
+        var theirs = Items((1, "Carabine verrou A1"), (2, "Carabine verrou A2"), (3, "Carabine verrou A3"), (4, "Carabine levier B1"), (5, "Carabine levier B2"), (6, "Carabine levier B3"), (7, "Carabine levier C"));
+        string[] texts = ["C Bolt Action Rifle and A1 Bolt Action Rifle"];
+        var names = MissionTextsTool.NamesOf(english, theirs, texts, ActionWords.From(english, [Items((1, "Carabine verrou A1"), (2, "Carabine verrou A2"), (3, "Carabine verrou A3"), (4, "Carabine levier B1"), (5, "Carabine levier B2"), (6, "Carabine levier B3"), (7, "Carabine verrou C"))]));  // the words are learned from the replies that have them right
+        Assert.Equal("C Bolt Action Rifle", names["C Bolt Action Rifle"]);  // a bolt action rifle named with the lever word
+        Assert.Equal("Carabine verrou A1", names["A1 Bolt Action Rifle"]);
+        Assert.Equal("Carabine levier C", MissionTextsTool.NamesOf(english, theirs, texts)["C Bolt Action Rifle"]);  // without the rule it is the game's word
+    }
+
+    [Fact]
+    public void TestATextTheOriginalWroteAsMojibakeIsRepairedAndOursStillWins()
+    {
+        string Mojibake(string text) => Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(text));
+        string Escaped(string text) => string.Concat(text.Select(c => c > '~' ? $"\\u{(int)c:x4}" : c.ToString()));
+        var script = $"hunterSetLocale({{\n\"a\": \"{Escaped(Mojibake("Доступные"))}\",\n\"b\": \"{Escaped(Mojibake("Скрыты"))}\",\n\"c\": \"Caf\\u00e9\"\n}});\n";
+        Assert.Equal("Доступные", PageTexts.Repaired(Mojibake("Доступные")));
+        Assert.Null(PageTexts.Repaired("Caf\u00e9"));  // Latin-1 that is no UTF-8
+        Assert.Null(PageTexts.Repaired("Доступные"));
+        var dir = Path.Combine(tmp, "ru");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "en.json"), """{"a": "Available", "b": "Hidden", "c": "Cafe"}""");
+        File.WriteAllText(Path.Combine(dir, "ru.mt.json"), "{\"b\": \"Скрытые\"}");
+        var parsed = PageTexts.ReadScript(PageTexts.Load(dir).Merge("ru_ru", script));
+        Assert.Equal(["Доступные", "Скрытые", "Caf\u00e9"], parsed.Values);  // repaired, ours, and the Latin-1 text untouched
+        Assert.Same(script, PageTexts.None.Merge("ru_ru", script));
+    }
+
+    [Fact]
+    public void TestTheMergedScriptIsMadeOncePerLanguageWhileItsBodyStaysTheSameBytes()
+    {
+        var pages = PageTexts.None;
+        var made = 0;
+        byte[]? Make(byte[] body) { made++; return [1]; }
+        Assert.Equal([1], pages.Serve("fr_fr", [5, 6], Make));
+        Assert.Equal([1], pages.Serve("fr_fr", [5, 6], Make));  // another array of the same bytes
+        Assert.Equal(1, made);
+        pages.Serve("fr_fr", [5, 7], Make);  // the script changed
+        pages.Serve("de_de", [5, 7], Make);  // another language
+        Assert.Equal(3, made);
+    }
+
     PageTexts Texts(string mt)
     {
         var dir = Path.Combine(tmp, "served");
