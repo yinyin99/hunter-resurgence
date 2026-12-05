@@ -2059,7 +2059,7 @@ public sealed partial class State
     /// <summary>The signed-in player's own items, `GET /account/inventory`: `{items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, a row per owned copy oldest first, then (guid 0, no sale) a row per lodge of a lodge item that has no item row.
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
     /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
-    /// ponytail: two lookups per row for `sell` (three for a restored start item); a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
+    /// The account's rack weapons, purchases and wallet are read once for all rows (<see cref="SellReads"/>), not once per row (#1290).</summary>
     public JsonObject WebInventory(long account)
     {
         var titles = new Dictionary<string, JsonNode?>();
@@ -2068,6 +2068,7 @@ public sealed partial class State
                 titles[Py.Str(s!["id"])] = C(s["title"]);
         using var con = Con(account);
         var hunting = HuntAlive(con);
+        var reads = new SellReads(con);
         var rows = con.Rows("SELECT item_id, slot, units, json_extract(metadata, '$.expires'), guid, metadata FROM items WHERE account_id = $a ORDER BY guid")
             .Select(r => (Id: (long)r[0], Slot: (long)r[1], Units: Py.FromSql(r[2]), Expires: r[3] is long or double ? (JsonNode)(long)Math.Floor(Convert.ToDouble(r[3])) : null, Item: items.GetValueOrDefault((long)r[0]),
                           Guid: (long)r[4], Meta: (string)r[5], Raw: (object?)r[2]));
@@ -2084,7 +2085,7 @@ public sealed partial class State
             ["items"] = new JsonArray([.. rows.Select(r =>
             {
                 var key = r.Item?["subcat"] is JsonObject sub && sub["id"] is { } id ? Py.Str(id) : "";
-                var offer = r.Guid > 0 ? SellCheck(con, r.Guid, r.Id, r.Slot, r.Meta, r.Raw, hunting).Offer : null;
+                var offer = r.Guid > 0 ? SellCheck(con, reads, r.Guid, r.Id, r.Slot, r.Meta, r.Raw, hunting).Offer : null;
                 return (JsonNode?)new JsonObject
                 {
                     ["guid"] = r.Guid, ["id"] = r.Id, ["name"] = C(r.Item?["name"]) ?? "", ["variant"] = C(r.Item is null ? null : G(r.Item, "variationname", null)) ?? "",
