@@ -141,6 +141,7 @@ public sealed class RestoreBackupPageTests : UiContext
         service.ShotStatus = name => name switch { Dog => "has_picture", "holiday.jpg" => "invalid", _ => "review" };
         var cut = Page(Empty);
         Assert.Equal("Add your trophy shots", cut.Find(".shots h3").TextContent);
+        Assert.Contains("A picture with no kill of yours that fits can still go to your gallery without a score once an operator has looked at it", cut.Find(".shots p").TextContent);  // the gallery option is said
         Assert.Empty(cut.FindAll(".shots button"));  // a website: the player picks the files
 
         cut.FindComponent<InputFile>().UploadFiles(Picture(Rabbit), Picture(Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), Picture(Dog), Picture("holiday.jpg"));

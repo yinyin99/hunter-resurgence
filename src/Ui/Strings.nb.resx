@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Last opp en ny sikkerhetskopi</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Du kan ikke laste opp en ny sikkerhetskopi nå: grensen for zip-filer lagret til operatøren er nådd, eller opplastinger er satt på pause. Prøv igjen når en operatør har gått gjennom dem.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Legg til trofébildene dine</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Spillet lagret hvert trofébilde som et bilde på denne PC-en. Send dem: en operatør sjekker hvert enkelt før det vises på fellingen din.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Spillet lagret hvert trofébilde som et bilde på denne PC-en. Send dem: en operatør sjekker hvert enkelt før det vises på fellingen din. Et bilde uten en felling av deg som passer, kan likevel komme i galleriet ditt, uten poeng, når en operatør har sett på det.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Trofébilder</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Finn dem på denne PC-en</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Sender {0} av {1}…</value></data>

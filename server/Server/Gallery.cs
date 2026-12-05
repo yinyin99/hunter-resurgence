@@ -77,7 +77,8 @@ public sealed partial class State
     }
 
     /// <summary>The account's own gallery pictures, newest first, each `{id, type, url, thumbnail, label, animal}`: an uploaded camera photo or trophy shot (<see cref="GalleryTypes"/>), or a picture a restore unpacked;
-    /// `animal` is the species of the kill the photo shows (its `kill_id`, a trophy shot another member took of the kill, else the kill with the photo's individual; "" without one), `label` that kill's score ("" without one); `thumbnail` is the
+    /// `animal` is the species of the kill the photo shows (its `kill_id`, a trophy shot another member took of the kill, else the kill with the photo's individual; "" without one), `label` that kill's score ("" without one); an imported picture
+    /// (an operator put a kept trophy shot here with no kill, <see cref="AttachShot"/>) has no kill: its `animal`, `label` (the score text of its file's name), `reserve` and local `date` are as saved, and the row says `imported` (true); `thumbnail` is the
     /// picture's own link when the game sent no thumbnail; with `kills`, `kill` is the id of the kill whose score sheet page the website has (<see cref="PublicSheet"/>), else null. The links are on the game's host, or on `site` (the website's) when given. ponytail: the whole gallery is read and each thumbnail looked up on disk per request; page it in SQL if galleries grow past a few hundred photos.</summary>
     List<JsonObject> OwnRows(long account, string? site, bool kills)
     {
@@ -98,6 +99,12 @@ public sealed partial class State
                     ["label"] = r[4] is DBNull ? C(saved?["label"]) ?? "" : Py.Str(Py.FromSql(r[4])),
                     ["animal"] = r[3] is DBNull ? C(saved?["animal"]) ?? "" : BoardName(Py.FromSql(r[3])),
                 };
+                if (Py.Truthy(saved?["imported"]))
+                {
+                    row["imported"] = true;
+                    row["reserve"] = C(saved?["reserve"]) ?? "";
+                    row["date"] = C(saved?["date"]) ?? "";
+                }
                 if (kills)
                     row["kill"] = r[6] is not DBNull ? (long?)(long)r[6] : long.TryParse((string?)saved?["kill_id"], out var kill) && SavedPage(account, kill) is not null ? kill : (long?)null;
                 return row;

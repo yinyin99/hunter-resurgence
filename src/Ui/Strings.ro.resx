@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Încărcați alt backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Nu puteți încărca alt backup acum: limita de zip-uri păstrate pentru operator a fost atinsă sau încărcările sunt oprite. Încercați din nou după ce un operator le-a verificat.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Adăugați fotografiile dvs. de trofeu</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Jocul a salvat fiecare fotografie de trofeu ca imagine pe acest PC. Trimiteți-le: un operator verifică fiecare imagine înainte să apară la doborârea dvs.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Jocul a salvat fiecare fotografie de trofeu ca imagine pe acest PC. Trimiteți-le: un operator verifică fiecare imagine înainte să apară la doborârea dvs. O imagine fără nicio doborâre a dvs. care să se potrivească poate ajunge totuși în galeria dvs., fără scor, după ce un operator s-a uitat la ea.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Imaginile fotografiilor de trofeu</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Căutați-le pe acest PC</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Se trimit {0} din {1}…</value></data>

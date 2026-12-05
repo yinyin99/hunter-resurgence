@@ -171,6 +171,18 @@ public sealed class GalleryTabTests : UiPageContext
     }
 
     [Fact]
+    public void AnImportedPictureShowsItsAnimalReserveDateAndScoreTextAndLinksNoKill()
+    {
+        Profile();
+        spy!.Replace[nameof(IProfileService.GalleryAsync)] = _ => Task.FromResult(new Page<Photo>([new(8, "Test Deer", 0, "https://example.test/full8.jpg", "https://example.test/thumb8.jpg", Imported: new ImportedPhoto("Test Reserve", "2026-11-29 21:11", "251.3"))], 1, 1));
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        Assert.Equal("Test Deer (Test Reserve, 2026-11-29 21:11, 251.3)", cut.Find("li > span").TextContent.Trim());
+        Assert.Equal("Test Deer (Test Reserve, 2026-11-29 21:11, 251.3)", cut.Find("li > a").GetAttribute("title"));
+        Assert.Empty(cut.FindAll("li > span a"));  // no kill sheet to link
+    }
+
+    [Fact]
     public void PicturesWithThumbnailsAreDrawnFromThem()
     {
         Profile();

@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Upload another backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>You cannot upload another backup now: the limit of zips kept for the operator is reached, or uploads are paused. Try again once an operator has reviewed them.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Add your trophy shots</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>The game saved each trophy shot as a picture on this PC. Send them: an operator checks each one before it shows on your kill.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>The game saved each trophy shot as a picture on this PC. Send them: an operator checks each one before it shows on your kill. A picture with no kill of yours that fits can still go to your gallery without a score once an operator has looked at it.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Trophy shot pictures</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Find them on this PC</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Sending {0} of {1}…</value></data>

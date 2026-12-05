@@ -80,7 +80,7 @@ public sealed class Store
         """;
 
     // the local trophy shots the players sent (#637, State.AddLocalShot): one row per picture (the SHA-256 of the file) per account, whatever became of it: `review` (every accepted file: kept as
-    // `shots/<sha256>.jpg` for the operator, never shown before it is approved; `proposed` is the kill whose name it fits, exactly one), `attached` (the picture of a kill: `photo_id` is its `photos` row) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
+    // `shots/<sha256>.jpg` for the operator, never shown before it is approved; `proposed` is the kill whose name it fits, exactly one), `attached` (approved: the picture of a kill, or an imported gallery picture of no kill; `photo_id` is its `photos` row, cleared when that picture is removed by its owner or by a reject of an imported one: the same file can then be sent again) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
     // sent. Not in PlayerTables: `review shots` lists every account's rows; it goes with its account (`DeleteAccount`) and moves with it (`Restorer.Adopt`). It has NO foreign key, like `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` (a restore that gives the account another user id) would fail at commit on a child row it never moved.
     const string LocalShotsTable = $"""
         CREATE TABLE IF NOT EXISTS local_shots (

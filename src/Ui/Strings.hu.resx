@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Másik mentés feltöltése</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Most nem tölthetsz fel másik mentést: elérted az üzemeltetőnek megőrzött zipek korlátját, vagy a feltöltések szünetelnek. Próbáld újra, miután egy üzemeltető átnézte őket.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Add hozzá a trófeafotóidat</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>A játék minden trófeafotót képként mentett erre a gépre. Küldd el őket: egy üzemeltető mindegyiket ellenőrzi, mielőtt megjelenik az elejtett vadadnál.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>A játék minden trófeafotót képként mentett erre a gépre. Küldd el őket: egy üzemeltető mindegyiket ellenőrzi, mielőtt megjelenik az elejtett vadadnál. Az a kép, amelyhez nincs illeszkedő elejtett vadad, így is bekerülhet a galériádba pontszám nélkül, miután egy üzemeltető megnézte.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Trófeafotók képei</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Keresés ezen a gépen</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Küldés: {0} / {1}…</value></data>
