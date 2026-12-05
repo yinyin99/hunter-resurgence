@@ -7,7 +7,9 @@ public sealed record NeedItem(int Id, string Name, string Variant, string Kind, 
 /// <summary>One need of an objective: the player needs one of <paramref name="Ids"/> (a weapon's finishes, an ammunition's variants).</summary>
 public sealed record Need(string Kind, IReadOnlyList<int> Ids);
 
-public sealed record NeedObjective(int Id, string Title, IReadOnlyList<Need> Needs);
+/// <param name="Reserves">The reserves the objective's rule ties the hunt to; empty when it can be done anywhere.</param>
+/// <param name="Species">The English name of the animal it names, null for none.</param>
+public sealed record NeedObjective(int Id, string Title, IReadOnlyList<Need> Needs, IReadOnlyList<string>? Reserves = null, string? Species = null);
 
 /// <summary>A regular mission; <paramref name="Gms"/> and <paramref name="Ems"/> are what it pays, <paramref name="Reserves"/> the names of the reserves it lists, <paramref name="Objectives"/> all its objectives (the needs empty for one that names no item).</summary>
 public sealed record NeedMission(int Id, string Title, long Gms, long Ems, IReadOnlyList<string> Reserves, IReadOnlyList<NeedObjective> Objectives);

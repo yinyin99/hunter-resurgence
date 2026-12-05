@@ -2161,7 +2161,6 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="MI.KeyDone" xml:space="preserve"><value>Completata</value></data>
   <data name="MI.KeyNext" xml:space="preserve"><value>Missione attuale</value></data>
   <data name="MI.Agenda" xml:space="preserve"><value>Agenda</value></data>
-  <data name="MI.AgendaChoose" xml:space="preserve"><value>Scegli una riserva per vedere le missioni che hai in corso lì.</value></data>
   <data name="MI.AgendaTotal" xml:space="preserve"><value>Totale: {0} gm$</value></data>
   <data name="MI.AgendaNone" xml:space="preserve"><value>Nessuna delle missioni in corso è in questa riserva.</value></data>
   <data name="MI.Hide" xml:space="preserve"><value>Nascondi questo pacchetto</value></data>
@@ -2195,4 +2194,16 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="MA.Guide.2" xml:space="preserve"><value>Passa il cursore su una riserva per cerchiare i suoi animali. Fai clic per attenuare gli altri animali.</value></data>
   <data name="MA.Guide.3" xml:space="preserve"><value>Passa il cursore su un animale per vedere le sue riserve e le munizioni consentite; gli animali con le stesse munizioni consentite sono cerchiati. Fai clic per evidenziare le sue riserve e munizioni.</value></data>
   <data name="MA.Guide.4" xml:space="preserve"><value>Passa il cursore su una munizione per vedere gli animali su cui è consentita; le munizioni consentite sugli stessi animali sono cerchiate. Fai clic per evidenziarli.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Attiva</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Non attivata</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Bloccata</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Prima completa: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Attiva (barra: obiettivi completati)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Non attivata</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{0} obiettivi su {1} completati</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Prossimo obiettivo: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>ovunque</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Non hai nessuna missione attiva.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>I tuoi oggetti e i progressi delle missioni si aggiornano finché questa pagina è aperta.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>Prossimo acquisto migliore: {0} (guadagna {1} gm$, costa {2} gm$)</value></data>
 </root>

@@ -17,6 +17,7 @@ public class MissionItemsTests : MissionTestBase
         "Harvest a Test Deer",                                                             // 6 nothing
         "Harvest a Test Deer with the Test Priced Rifle using Test Hidden ammunition",   // 7 a weapon with two finishes and a hidden ammunition
         "Harvest a Test Deer with the Test Carbine or the Test Longbow",                    // 8 two weapons
+        "Harvest a Test Deer with the Test Carbine in Test Reserve",                        // 9 a weapon, in a reserve
     ];
 
     static readonly string[] Extra =
@@ -51,7 +52,12 @@ public class MissionItemsTests : MissionTestBase
         Assert.Equal([], Needs(page, 6));
         Assert.Equal(["weapon:400,401"], Needs(page, 7));  // the finishes of one name; the hidden ammunition is not an item of the store
         Assert.Equal(["weapon:50,62"], Needs(page, 8));  // either weapon
-        Assert.Equal([1L, 2, 3, 5, 6, 7, 8], page["missions"]!.AsArray().Select(m => (long)m!["id"]!));  // every mission but the event's, whether it needs an item or not
+        // where the objective is to be done and what animal it names: from the rule, for the page's "next objective is in ..."
+        string[] Where(long mission) => [.. page["missions"]!.AsArray().Single(m => (long)m!["id"]! == mission)!["objectives"]![0]!["reserves"]!.AsArray().Select(r => (string)r!)];
+        Assert.Equal(["Test Reserve"], Where(9));
+        Assert.Equal(["Test Reserve"], Where(1));  // the reserve its mission lists applies to its objectives too
+        Assert.Equal("Test Deer", (string?)page["missions"]!.AsArray().Single(m => (long)m!["id"]! == 1)!["objectives"]![0]!["species"]);
+        Assert.Equal([1L, 2, 3, 5, 6, 7, 8, 9], page["missions"]!.AsArray().Select(m => (long)m!["id"]!));  // every mission but the event's, whether it needs an item or not
         Assert.Equal(["Harvest a Test Deer with any shotgun", "Harvest a Test Deer"], page["missions"]!.AsArray().Where(m => (long)m!["id"]! is 5 or 6).Select(m => (string)m!["objectives"]![0]!["title"]!));
         Assert.Equal([["Test Reserve"]], page["missions"]!.AsArray().Take(1).Select(m => m!["reserves"]!.AsArray().Select(r => (string)r!).ToArray()));
         // the packs in the catalogue's order, their missions in the pack's order, the event's mission left out of its pack

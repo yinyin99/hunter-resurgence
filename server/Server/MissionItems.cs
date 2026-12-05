@@ -18,8 +18,13 @@ public sealed partial class State
                 yield return (t.Check == Check.Ammo ? "ammo" : "sight", ids);
     }
 
+    /// <summary>The names of the reserves an objective's rule asks the hunt to be in (a `reserve` condition or a place's reserves); none for an objective that can be done anywhere or that the rule does not tie to one.</summary>
+    IEnumerable<string> ObjectiveReserves(Rule r) =>
+        (r.Tests ?? []).Where(t => t.Check == Check.Reserve).SelectMany(t => t.Ids!).Concat(r.Zone?.Reserves ?? []).Distinct()
+            .Select(i => reserves.GetValueOrDefault(i)).Where(n => !string.IsNullOrEmpty(n)).Select(n => n!).Order(StringComparer.Ordinal);
+
     /// <summary>The regular missions with what each asks for (GET /catalog/mission-items): `packs` (`[{id, title, missions: [ids]}]`, the mission packs in the catalogue's order, their missions in the pack's order), `missions` (`[{id, title, gms, ems, reserves: [names],
-    /// objectives: [{id, title, needs: [{kind, ids}]}]}]`, every catalogue mission but an event's own, with its objectives; `needs` is empty for an objective that names no item) and `items` (`[{id, name, variant, kind, ems, gms,
+    /// objectives: [{id, title, reserves: [names], species, needs: [{kind, ids}]}]}]`, every catalogue mission but an event's own, with its objectives; `needs` is empty for an objective that names no item) and `items` (`[{id, name, variant, kind, ems, gms,
     /// buyable, unlimited}]`, every item a need lists, with today's prices as the store's list shows them). `gms` and `ems` of a mission are what it pays; `reserves` the names of the reserves it lists; `unlimited` is an ammunition
     /// `unlimited_ammo` makes every player's. Titles are in the language `lang` names (<see cref="MissionTexts"/>), the rules never read them. Null when the catalogue has no missions.</summary>
     public JsonObject? WebMissionItems(string? lang = null)
@@ -34,9 +39,11 @@ public sealed partial class State
             {
                 ["id"] = m.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.title", m.Title), ["gms"] = m.Gm, ["ems"] = m.Em,
                 ["reserves"] = new JsonArray([.. (m.Reserves ?? []).Select(r => reserves.GetValueOrDefault(r)).Where(n => !string.IsNullOrEmpty(n)).Distinct().Select(n => (JsonNode?)n)]),
-                ["objectives"] = new JsonArray([.. m.Objectives.OrderBy(o => o.Id).Select(o => (JsonNode?)new JsonObject
+                ["objectives"] = new JsonArray([.. m.Objectives.Select(o => (JsonNode?)new JsonObject
                 {
                     ["id"] = o.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title),
+                    ["reserves"] = new JsonArray([.. ObjectiveReserves(o.Rule).Select(n => (JsonNode?)n)]),
+                    ["species"] = o.Rule.Species is { } sp && species.ContainsKey(sp) ? SpeciesName(sp) : null,
                     ["needs"] = new JsonArray([.. Needs(o.Rule).Select(n =>
                     {
                         foreach (var id in n.Ids)

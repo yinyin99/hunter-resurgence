@@ -2161,7 +2161,6 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="MI.KeyDone" xml:space="preserve"><value>Teljesítve</value></data>
   <data name="MI.KeyNext" xml:space="preserve"><value>Aktuális küldetés</value></data>
   <data name="MI.Agenda" xml:space="preserve"><value>Terv</value></data>
-  <data name="MI.AgendaChoose" xml:space="preserve"><value>Válassz vadászterületet, hogy lásd az ottani folyamatban lévő küldetéseidet.</value></data>
   <data name="MI.AgendaTotal" xml:space="preserve"><value>Összesen: {0} gm$</value></data>
   <data name="MI.AgendaNone" xml:space="preserve"><value>Egyik folyamatban lévő küldetésed sincs ezen a vadászterületen.</value></data>
   <data name="MI.Hide" xml:space="preserve"><value>Csomag elrejtése</value></data>
@@ -2195,4 +2194,16 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="MA.Guide.2" xml:space="preserve"><value>Vidd az egeret egy vadászterületre, hogy bekeretezd az állatait. Kattints, hogy a többi állat halvány legyen.</value></data>
   <data name="MA.Guide.3" xml:space="preserve"><value>Vidd az egeret egy állatra, hogy lásd a vadászterületeit és a megengedett lőszerét; az azonos megengedett lőszerű állatok be vannak keretezve. Kattints, hogy kiemeld a vadászterületeit és lőszerét.</value></data>
   <data name="MA.Guide.4" xml:space="preserve"><value>Vidd az egeret egy lőszerre, hogy lásd, mely állatokon megengedett; az ugyanazokon az állatokon megengedett lőszerek be vannak keretezve. Kattints a kiemelésükhöz.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Aktív</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Nincs aktiválva</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Zárolt</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Előbb fejezd be: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Aktív (sáv: teljesített feladatok)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Nincs aktiválva</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{0} / {1} feladat teljesítve</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Következő feladat: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>bárhol</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Nincs aktív küldetésed.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>A tárgyaid és a küldetések állása frissül, amíg az oldal nyitva van.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>Legjobb következő vásárlás: {0} (hozam {1} gm$, ára {2} gm$)</value></data>
 </root>

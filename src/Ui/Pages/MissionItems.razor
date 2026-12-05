@@ -1,7 +1,9 @@
 @page "/missions/items"
 @inject IMissionItemsService Service
 @inject IInventoryService Inventory
+@implements IDisposable
 @inject IMissionsService Missions
+@inject ModalService Modal
 
 <PageTitle>@L["Mis.Items"]</PageTitle>
 
@@ -12,8 +14,13 @@ else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
 else if (data.Packs.Count == 0 || ev.Rows.Count == 0 && hidden.Count == 0) { <p class="notice">@L["MI.Empty"]</p> }
 else
 {
+    <p class="livenote">@L["MI.Live"]</p>
     <div class="tool">
         <section class="items" aria-label="@L["MI.Item"]">
+            @if (BestNext() is { } best)
+            {
+                <p class="best">@L["MI.BestNext", best.Group.Name, best.Earns, best.Group.Gms ?? 0]</p>
+            }
             <div class="head"><span>@L["MI.Item"]</span><span>@L["MI.Uses"]</span><span>@L["MI.Cost"]</span><span>@L["MI.Earns"]</span></div>
             <ul class="list" @onmouseleave="() => hovered = null">
                 @foreach (var row in ev.Rows)
@@ -65,8 +72,9 @@ else
                         @foreach (var m in pack.Missions.Select(data.Mission).OfType<NeedMission>())
                         {
                             var state = ev.States[m.Id];
-                            <button type="button" class="box @state.ToString().ToLowerInvariant() @(Next(pack) == m.Id ? "next" : "") @(hovered is { } h && data.Uses(m, h) ? "flash" : "") @(reserve is not null && m.Reserves.Contains(reserve) ? "outline" : "")"
-                                    aria-label="@m.Title, @m.Gms gm$, @L["MI.Key" + KeyOf(state)]" aria-pressed="@(pinned == m.Id ? "true" : "false")"
+                            var live = Live(m.Id);
+                            <button type="button" class="box @state.ToString().ToLowerInvariant() @(live is { State: "active" } ? "act" : live is { State: "available" } ? "avail" : "") @(Next(pack) == m.Id ? "next" : "") @(hovered is { } h && data.Uses(m, h) ? "flash" : "") @(reserve is not null && m.Reserves.Contains(reserve) ? "outline" : "")"
+                                    aria-label="@m.Title, @m.Gms gm$, @L["MI.Key" + KeyOf(state)]" aria-pressed="@(pinned == m.Id ? "true" : "false")" style="--p:@Percent(live)%"
                                     @onmouseenter="() => tip = m.Id" @onmouseleave="() => tip = null" @onclick="() => pinned = pinned == m.Id ? null : m.Id">@m.Gms</button>
                         }
                         @if ((tip ?? pinned) is { } shown && pack.Missions.Contains(shown) && data.Mission(shown) is { } tm)
@@ -74,14 +82,18 @@ else
                             <div class="mtip">
                                 <b>@(pack.Missions.ToList().IndexOf(shown) + 1) - @tm.Title</b>
                                 <span>@tm.Gms gm$@(tm.Ems > 0 ? $" + {tm.Ems} em$" : "")@(tm.Reserves.Count > 0 ? " · " + string.Join(", ", tm.Reserves) : "")</span>
+                                @if (StateText(tm) is { Length: > 0 } st) { <span class="state">@st</span> }
+                                @if (Live(tm.Id) is { } lv && lv.Objectives.Count > 0 && lv.State is "active" or "completed") { <span>@L["MI.Progress", lv.Objectives.Count(o => o.Done), lv.Objectives.Count]</span> }
                                 <ol>
-                                    @foreach (var o in tm.Objectives)
+                                    @foreach (var (o, i) in tm.Objectives.Select((o, i) => (o, i)))
                                     {
-                                        <li>@o.Title
+                                        var ok = ObjDone(tm.Id, i);
+                                        <li class="@(ok ? "ok" : "")">@if (ok) { <span class="tick"><Icon Name="check" /><span class="sr">@L["MI.KeyDone"]</span></span> }@o.Title
                                             @foreach (var n in o.Needs)
                                             {
                                                 <div class="need">@L["MI.Needs"] @NeedText(n)</div>
                                             }
+                                            @if (!ok && NextObjective(tm) == i) { <div class="where">@L["MI.NextIn", Where(tm, o)]</div> }
                                         </li>
                                     }
                                 </ol>
@@ -109,34 +121,35 @@ else
                 <div class="key">
                     <b>@L["MI.Key"]</b>
                     <span class="chip ready">@L["MI.KeyReady"]</span><span class="chip blocked">@L["MI.KeyBlocked"]</span><span class="chip partlylocked">@L["MI.KeyPartly"]</span>
-                    <span class="chip done">@L["MI.KeyDone"]</span><span class="chip next">@L["MI.KeyNext"]</span>
+                    <span class="chip done">@L["MI.KeyDone"]</span><span class="chip act">@L["MI.KeyActive"]</span><span class="chip avail">@L["MI.KeyAvail"]</span><span class="chip next">@L["MI.KeyNext"]</span>
                 </div>
                 <button type="button" class="btn" aria-expanded="@(agenda ? "true" : "false")" @onclick="() => agenda = !agenda">@L["MI.Agenda"]</button>
             </div>
             @if (agenda)
             {
                 <section class="agenda">
-                    @if (reserve is null) { <p>@L["MI.AgendaChoose"]</p> }
+                    @{
+                        var current = Shown().Select(p => (Pack: p, Mission: data.Mission(Next(p) ?? 0))).Where(x => x.Mission is { } m && Live(m.Id) is { State: "active" }
+                            && (reserve is null || NextObjective(m) is not { } i || Reserves(m, m.Objectives[i]).Count == 0 || Reserves(m, m.Objectives[i]).Contains(reserve))).ToList();
+                    }
+                    @if (reserve is not null) { <h3>@reserve</h3> }
+                    @if (current.Count == 0) { <p>@L[reserve is null ? "MI.AgendaAll" : "MI.AgendaNone"]</p> }
                     else
                     {
-                        var current = Shown().Select(p => (Pack: p, Mission: data.Mission(Next(p) ?? 0))).Where(x => x.Mission is { } m && (m.Reserves.Count == 0 || m.Reserves.Contains(reserve))).ToList();
-                        <h3>@reserve</h3>
-                        @if (current.Count == 0) { <p>@L["MI.AgendaNone"]</p> }
-                        else
+                        <p><b>@L["MI.AgendaTotal", current.Sum(x => x.Mission!.Gms)]</b></p>
+                        @foreach (var (p, m) in current)
                         {
-                            <p><b>@L["MI.AgendaTotal", current.Sum(x => x.Mission!.Gms)]</b></p>
-                            @foreach (var (p, m) in current)
-                            {
-                                <article>
-                                    <h4>@p.Title: @m!.Title <span>@m.Gms gm$</span></h4>
-                                    <ol>
-                                        @foreach (var o in m.Objectives)
-                                        {
-                                            <li>@o.Title @foreach (var n in o.Needs) { <span class="need">@L["MI.Needs"] @NeedText(n)</span> }</li>
-                                        }
-                                    </ol>
-                                </article>
-                            }
+                            <article>
+                                <h4>@p.Title: @m!.Title <span>@m.Gms gm$</span></h4>
+                                <ol>
+                                    @foreach (var (o, i) in m.Objectives.Select((o, i) => (o, i)))
+                                    {
+                                        var ok = ObjDone(m.Id, i);
+                                        <li class="@(ok ? "ok" : "")">@o.Title @foreach (var n in o.Needs) { <span class="need">@L["MI.Needs"] @NeedText(n)</span> }
+                                            @if (!ok && NextObjective(m) == i) { <span class="where">@L["MI.NextIn", Where(m, o)]</span> }</li>
+                                    }
+                                </ol>
+                            </article>
                         }
                     }
                 </section>
@@ -161,20 +174,75 @@ else
     int? tip, pinned;
     ItemGroup? hovered;
     HashSet<int> owned = [], done = [], hidden = [];
+    Dictionary<int, Mission> live = [];
+    PeriodicTimer? timer;
     readonly HashSet<string> selected = [];
 
-    // read again on every open, so an item just bought shows; what the player owns and has completed is only a start for the figures: the page works without them
+    // read again on every open, so an item just bought shows; what the player owns and has done is the start of the figures and the page works without it
     protected override async Task OnInitializedAsync()
     {
         data = await Service.ItemsAsync();
-        if (data is not null)
-        {
-            owned = [.. (await Inventory.ItemsAsync()).Select(i => i.Id)];
-            done = [.. (await Missions.RegularAsync()).Packs.SelectMany(p => p.Missions).Where(m => m.State == "completed").Select(m => m.Id)];
-            Recalc();
-        }
+        if (data is not null) await ReadPlayer();
         loaded = true;
+        Modal.GameChanged += GameChanged;
     }
+
+    // the player's own items and mission progress, read again every half minute while the page is open and when a game he started ends (a running game keeps the page still, #1171)
+    async Task ReadPlayer()
+    {
+        owned = [.. (await Inventory.ItemsAsync()).Select(i => i.Id)];
+        live = (await Missions.RegularAsync()).Packs.SelectMany(p => p.Missions).GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
+        done = [.. live.Values.Where(m => m.State == "completed").Select(m => m.Id)];
+        Recalc();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || data is null) return;
+        timer = new(TimeSpan.FromSeconds(30));
+        while (await timer.WaitForNextTickAsync())
+        {
+            if (Modal.GameRunning) continue;
+            await ReadPlayer();
+            StateHasChanged();
+        }
+    }
+
+    void GameChanged()
+    {
+        if (!Modal.GameRunning) _ = InvokeAsync(async () => { await ReadPlayer(); StateHasChanged(); });
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+        Modal.GameChanged -= GameChanged;
+    }
+
+    Mission? Live(int id) => live.GetValueOrDefault(id);
+
+    bool ObjDone(int id, int i) => Live(id) is { } m && (m.State == "completed" || i < m.Objectives.Count && m.Objectives[i].Done);
+
+    static int Percent(Mission? m) => m is { State: "active", Objectives.Count: > 0 } ? 100 * m.Objectives.Count(o => o.Done) / m.Objectives.Count : 0;
+
+    // the first objective of an active or not yet done mission that is not done
+    int? NextObjective(NeedMission m) => Enumerable.Range(0, m.Objectives.Count).Select(i => (int?)i).FirstOrDefault(i => !ObjDone(m.Id, i!.Value));
+
+    IReadOnlyList<string> Reserves(NeedMission m, NeedObjective o) => o.Reserves is { Count: > 0 } r ? r : m.Reserves;
+
+    string Where(NeedMission m, NeedObjective o) => Reserves(m, o) is { Count: > 0 } r ? string.Join(", ", r) : L["MI.Anywhere"].Value;
+
+    string StateText(NeedMission m) => Live(m.Id) switch
+    {
+        { State: "active" } => L["MI.Active"],
+        { State: "available" } => L["MI.NotActive"],
+        { State: "completed" } => L["MI.KeyDone"],
+        { State: "locked" } l => l.Needs is { Count: > 0 } n ? L["MI.LockedBy", string.Join(", ", n)] : L["MI.Locked"],
+        _ => "",
+    };
+
+    // the item that earns the most now, when it earns anything: the one to buy next
+    ItemRow? BestNext() => ev.Rows.Where(r => r.Earns > 0 && !Owned(r.Group) && r.Group.Gms is not null).OrderByDescending(r => r.Earns).ThenBy(r => r.Group.Gms).FirstOrDefault();
 
     static string Key(ItemGroup g) => $"{g.Kind}:{g.Name}";
 
@@ -219,7 +287,7 @@ else
     long Total(NeedPack pack) => pack.Missions.Select(data!.Mission).OfType<NeedMission>().Sum(m => m.Gms);
 
     // the mission of the pack the player is on: the first one not completed
-    int? Next(NeedPack pack) => pack.Missions.Where(id => !done.Contains(id)).Select(id => (int?)id).FirstOrDefault();
+    int? Next(NeedPack pack) => pack.Missions.Where(id => Live(id)?.State == "active").Select(id => (int?)id).FirstOrDefault() ?? pack.Missions.Where(id => !done.Contains(id)).Select(id => (int?)id).FirstOrDefault();
 
     long EarnedSoFar() => data!.Packs.SelectMany(p => p.Missions).Select(data.Mission).OfType<NeedMission>().Where(m => done.Contains(m.Id)).Sum(m => m.Gms);
 

@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
 using Resurgence.Services.Mocks;
+using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 
 namespace Resurgence.Tests.WebTests;
@@ -80,9 +81,73 @@ public sealed class MissionItemsPageTests : UiContext
         five.Click();
 
         Assert.Contains("Test Rifle", cut.Find(".mtip").TextContent);
-        Assert.Contains("Test Scope", cut.Find(".mtip .need:last-child").TextContent);
+        Assert.Contains("Test Scope", cut.FindAll(".mtip .need").Last().TextContent);
         cut.FindAll(".reserves input[type=radio]").Single(r => r.ParentElement!.TextContent.Contains("Reserve 04")).Change(true);
         Assert.Equal(5, cut.FindAll("button.box.outline").Count);  // Boar 05, Duck 01 to 04
+    }
+
+    static AngleSharp.Dom.IElement Box(IRenderedComponent<MissionItems> cut, string title) => cut.FindAll("button.box").Single(b => b.GetAttribute("aria-label")!.StartsWith(title));
+
+    [Fact]
+    public void AnActiveMissionShowsItsObjectivesDoneAndWhereTheNextOneIsAndANotActivatedOneIsMarked()
+    {
+        var cut = Render<MissionItems>();
+        var active = Box(cut, "Test Deer 02");
+        Assert.Contains("act", active.ClassList);
+        Assert.Contains("--p:50%", active.GetAttribute("style"));  // one of two objectives done
+        Assert.Contains("avail", Box(cut, "Test Deer 01").ClassList);  // available: not activated
+        Assert.DoesNotContain("act", Box(cut, "Test Deer 03").ClassList);  // locked: neither
+        Assert.Contains("done", Box(cut, "Test Fox 01").ClassList);  // the third pack is completed
+
+        active.Click();
+
+        var tip = cut.Find(".mtip");
+        Assert.Contains("Active", tip.QuerySelector(".state")!.TextContent);
+        Assert.Contains("1 of 2 objectives done", tip.TextContent);
+        Assert.Single(tip.QuerySelectorAll("li.ok"));  // the first objective
+        Assert.Equal("Next objective: Reserve 01", tip.QuerySelector(".where")!.TextContent.Trim());
+    }
+
+    [Fact]
+    public void TheAgendaListsTheActiveMissionsWithTheirNextObjectiveAndTheReserveNarrowsIt()
+    {
+        var cut = Render<MissionItems>();
+        cut.FindAll("button.btn").Single(b => b.GetAttribute("aria-expanded") is not null).Click();
+        Assert.Equal(2, cut.FindAll(".agenda article").Count);  // Test Deer 02 and Test Boar 02
+
+        cut.FindAll(".reserves input[type=radio]").Single(r => r.ParentElement!.TextContent.Contains("Reserve 03")).Change(true);
+
+        Assert.Single(cut.FindAll(".agenda article"));  // the boar's is in Reserve 03
+        Assert.Contains("Test Boar 02", cut.Find(".agenda article h4").TextContent);
+    }
+
+    sealed class Counting(IMissionsService inner) : IMissionsService
+    {
+        public int Reads;
+        public Task<IReadOnlyList<Mission>> ActiveAsync() => inner.ActiveAsync();
+        public Task<DailyCalendar> DailyAsync() => inner.DailyAsync();
+        public Task<RegularMissions> RegularAsync() { Reads++; return inner.RegularAsync(); }
+        public Task<Result> ActivateAsync(int id) => inner.ActivateAsync(id);
+        public Task<Result> SetFavouriteAsync(int pack, bool favourite) => inner.SetFavouriteAsync(pack, favourite);
+        public Task<Result> SetAutomaticAsync(string setting, bool on) => inner.SetAutomaticAsync(setting, on);
+        public Task<Result> SetHideCompletedFavouriteAsync(bool hide) => inner.SetHideCompletedFavouriteAsync(hide);
+        public Task<Result> ResumeStreakAsync() => inner.ResumeStreakAsync();
+    }
+
+    [Fact]
+    public void TheProgressIsReadAgainWhenAGameTheLauncherStartedEnds()
+    {
+        var counting = new Counting(new MockMissionsService());
+        Services.AddSingleton<IMissionsService>(counting);
+        var cut = Render<MissionItems>();
+        Assert.Equal(1, counting.Reads);
+        var game = Services.GetRequiredService<RunningGame>();
+
+        var run = game.Started();
+        Assert.Equal(1, counting.Reads);  // a running game keeps the page still
+        game.Ended(run);
+
+        cut.WaitForAssertion(() => Assert.Equal(2, counting.Reads));
     }
 
     [Fact]

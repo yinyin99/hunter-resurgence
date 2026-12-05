@@ -72,3 +72,15 @@
 .guide h4 { margin: 0 0 8px; color: #fff; }
 .guide ul { padding-left: 20px; }
 .guide li { margin: 0 0 8px; line-height: 20px; }
+.box { position: relative; overflow: hidden; }
+.box.act::after { content: ""; position: absolute; left: 3px; bottom: 2px; height: 3px; width: calc((100% - 6px) * var(--p, 0) / 100); min-width: 3px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+.box.avail { border: 1px dashed #aaa; }
+.chip.act { background: none; color: var(--text-2); border: 1px solid #555; border-bottom: 3px solid #fff; }
+.chip.avail { background: none; color: var(--text-2); border: 1px dashed #aaa; }
+.best { margin: 0 0 10px; padding: 4px 10px; border-radius: 6px; background: rgba(255, 190, 40, .18); color: #fff; }
+.livenote { margin: 0 0 12px; font-size: 13px; color: var(--text-4); }
+.state { color: #fff; font-weight: 700; }
+.tick { margin-right: 6px; color: #6fcf6f; }
+.tick ::deep .icon { width: 11px; height: 11px; }
+li.ok { color: #8a8; }
+.where { display: block; font-size: 13px; color: #ffb74d; }

@@ -19,25 +19,27 @@ public sealed class MockMissionItemsService(string? mock = null) : IMissionItems
 
     static (string Kind, int[] Ids) S(params int[] ids) => ("sight", ids);
 
-    static NeedMission M(int id, string title, long gms, string reserve, params (string Kind, int[] Ids)[] needs) =>
-        new(id, title, gms, 0, reserve.Length > 0 ? [reserve] : [], [new(0, $"Harvest a {title.Split(' ')[1]} animal", [.. needs.Select(n => new Need(n.Kind, n.Ids))])]);
+    // the ids of the mock missions page (MockMissionsService): pack k, mission n is 1000 + 20k + n
+    static NeedMission M(int pack, int n, string title, long gms, string reserve, params (string Kind, int[] Ids)[] needs) =>
+        new(1000 + pack * 20 + n, title, gms, 0, reserve.Length > 0 ? [reserve] : [],
+            [new(0, $"Harvest a {title.Split(' ')[1]} animal", [.. needs.Select(x => new Need(x.Kind, x.Ids))], reserve.Length > 0 ? [reserve] : [], title.Split(' ')[1]),
+             new(1, $"Harvest a second {title.Split(' ')[1]} animal", [], reserve.Length > 0 ? [reserve] : [], title.Split(' ')[1])]);
 
-    static readonly NeedPack[] Packs =
-    [
-        new(1, "Test Deer", [1, 2, 3, 4, 5, 6, 7]), new(2, "Test Boar", [11, 12, 13, 14, 15]), new(3, "Test Fox", [21, 22, 23, 24, 25]), new(4, "Test Duck", [31, 32, 33, 34]), new(5, "Test Bear", [41, 42, 43, 44, 45, 46]),
-    ];
+    static NeedPack P(int pack, string title, int count) => new(pack, title, [.. Enumerable.Range(1, count).Select(n => 1000 + pack * 20 + n)]);
+
+    static readonly NeedPack[] Packs = [P(1, "Test Deer", 7), P(2, "Test Boar", 5), P(3, "Test Fox", 5), P(4, "Test Duck", 4), P(5, "Test Bear", 6)];
 
     static readonly NeedMission[] Missions =
     [
-        M(1, "Test Deer 01", 100, "Reserve 01"), M(2, "Test Deer 02", 200, "Reserve 01", W(0, 1)), M(3, "Test Deer 03", 300, "Reserve 01", W(0, 1), A(20)), M(4, "Test Deer 04", 400, "Reserve 02", W(7, 0, 1)),
-        M(5, "Test Deer 05", 600, "Reserve 02", W(0, 1), A(20), S(30)), M(6, "Test Deer 06", 800, "Reserve 02", W(7)), M(7, "Test Deer 07", 1000, "Reserve 02", W(10)),
-        M(11, "Test Boar 01", 100, "Reserve 03"), M(12, "Test Boar 02", 200, "Reserve 03", W(10), A(21)), M(13, "Test Boar 03", 300, "Reserve 03", W(10)), M(14, "Test Boar 04", 400, "Reserve 03", W(12)),
-        M(15, "Test Boar 05", 600, "Reserve 04", W(12), A(23)),
-        M(21, "Test Fox 01", 100, "Reserve 01"), M(22, "Test Fox 02", 200, "Reserve 01", W(11), A(22)), M(23, "Test Fox 03", 300, "Reserve 02", W(11)), M(24, "Test Fox 04", 400, "Reserve 02", S(31)),
-        M(25, "Test Fox 05", 600, "Reserve 02", W(13)),
-        M(31, "Test Duck 01", 100, "Reserve 04"), M(32, "Test Duck 02", 200, "Reserve 04", W(10)), M(33, "Test Duck 03", 300, "Reserve 04", W(10), A(21)), M(34, "Test Duck 04", 400, "Reserve 04"),
-        M(41, "Test Bear 01", 100, "Reserve 05"), M(42, "Test Bear 02", 200, "Reserve 05", W(14), A(23)), M(43, "Test Bear 03", 300, "Reserve 05", W(14)), M(44, "Test Bear 04", 400, "Reserve 05", W(0, 1), S(30)),
-        M(45, "Test Bear 05", 600, "Reserve 05", W(7), A(20)), M(46, "Test Bear 06", 800, "Reserve 05"),
+        M(1, 1, "Test Deer 01", 100, "Reserve 01"), M(1, 2, "Test Deer 02", 200, "Reserve 01", W(0, 1)), M(1, 3, "Test Deer 03", 300, "Reserve 01", W(0, 1), A(20)), M(1, 4, "Test Deer 04", 400, "Reserve 02", W(7, 0, 1)),
+        M(1, 5, "Test Deer 05", 600, "Reserve 02", W(0, 1), A(20), S(30)), M(1, 6, "Test Deer 06", 800, "Reserve 02", W(7)), M(1, 7, "Test Deer 07", 1000, "Reserve 02", W(10)),
+        M(2, 1, "Test Boar 01", 100, "Reserve 03"), M(2, 2, "Test Boar 02", 200, "Reserve 03", W(10), A(21)), M(2, 3, "Test Boar 03", 300, "Reserve 03", W(10)), M(2, 4, "Test Boar 04", 400, "Reserve 03", W(12)),
+        M(2, 5, "Test Boar 05", 600, "Reserve 04", W(12), A(23)),
+        M(3, 1, "Test Fox 01", 100, "Reserve 01"), M(3, 2, "Test Fox 02", 200, "Reserve 01", W(11), A(22)), M(3, 3, "Test Fox 03", 300, "Reserve 02", W(11)), M(3, 4, "Test Fox 04", 400, "Reserve 02", S(31)),
+        M(3, 5, "Test Fox 05", 600, "Reserve 02", W(13)),
+        M(4, 1, "Test Duck 01", 100, "Reserve 04"), M(4, 2, "Test Duck 02", 200, "Reserve 04", W(10)), M(4, 3, "Test Duck 03", 300, "Reserve 04", W(10), A(21)), M(4, 4, "Test Duck 04", 400, "Reserve 04"),
+        M(5, 1, "Test Bear 01", 100, "Reserve 05"), M(5, 2, "Test Bear 02", 200, "Reserve 05", W(14), A(23)), M(5, 3, "Test Bear 03", 300, "Reserve 05", W(14)), M(5, 4, "Test Bear 04", 400, "Reserve 05", W(0, 1), S(30)),
+        M(5, 5, "Test Bear 05", 600, "Reserve 05", W(7), A(20)), M(5, 6, "Test Bear 06", 800, "Reserve 05"),
     ];
 
     static readonly AmmoItem[] Ammo =

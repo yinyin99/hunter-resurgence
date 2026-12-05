@@ -2161,7 +2161,6 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="MI.KeyDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="MI.KeyNext" xml:space="preserve"><value>Şu anki görev</value></data>
   <data name="MI.Agenda" xml:space="preserve"><value>Gündem</value></data>
-  <data name="MI.AgendaChoose" xml:space="preserve"><value>Oradaki görevlerinizi görmek için bir rezerv seçin.</value></data>
   <data name="MI.AgendaTotal" xml:space="preserve"><value>Toplam: {0} gm$</value></data>
   <data name="MI.AgendaNone" xml:space="preserve"><value>Devam eden görevlerinizin hiçbiri bu rezervde değil.</value></data>
   <data name="MI.Hide" xml:space="preserve"><value>Bu paketi gizle</value></data>
@@ -2195,4 +2194,16 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="MA.Guide.2" xml:space="preserve"><value>Hayvanlarını çerçevelemek için bir rezervin üzerine gelin. Diğer hayvanları soluklaştırmak için tıklayın.</value></data>
   <data name="MA.Guide.3" xml:space="preserve"><value>Rezervlerini ve izin verilen mühimmatını görmek için bir hayvanın üzerine gelin; aynı mühimmata izin verilen hayvanlar çerçevelenir. Rezervleri ve mühimmatı vurgulamak için tıklayın.</value></data>
   <data name="MA.Guide.4" xml:space="preserve"><value>İzin verilen hayvanları görmek için bir mühimmatın üzerine gelin; aynı hayvanlara izin verilen mühimmat çerçevelenir. Vurgulamak için tıklayın.</value></data>
+  <data name="MI.Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="MI.NotActive" xml:space="preserve"><value>Etkinleştirilmedi</value></data>
+  <data name="MI.Locked" xml:space="preserve"><value>Kilitli</value></data>
+  <data name="MI.LockedBy" xml:space="preserve"><value>Önce bitirin: {0}</value></data>
+  <data name="MI.KeyActive" xml:space="preserve"><value>Aktif (çubuk: tamamlanan hedefler)</value></data>
+  <data name="MI.KeyAvail" xml:space="preserve"><value>Etkinleştirilmedi</value></data>
+  <data name="MI.Progress" xml:space="preserve"><value>{1} hedefin {0} tanesi tamamlandı</value></data>
+  <data name="MI.NextIn" xml:space="preserve"><value>Sonraki hedef: {0}</value></data>
+  <data name="MI.Anywhere" xml:space="preserve"><value>her yerde</value></data>
+  <data name="MI.AgendaAll" xml:space="preserve"><value>Aktif göreviniz yok.</value></data>
+  <data name="MI.Live" xml:space="preserve"><value>Eşyalarınız ve görev ilerlemeniz bu sayfa açıkken güncellenir.</value></data>
+  <data name="MI.BestNext" xml:space="preserve"><value>En iyi sonraki alım: {0} ({1} gm$ kazandırır, {2} gm$ tutar)</value></data>
 </root>

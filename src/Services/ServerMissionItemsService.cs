@@ -9,7 +9,7 @@ public sealed class ServerMissionItemsService(HttpClient http, ServerCookie cook
 {
     public async Task<MissionNeeds?> ItemsAsync() =>
         await GetAsync<ServerMissionItems>(ServerAccountApi.InLanguage(ServerCatalogApi.MissionItems)) is { Packs: { } packs, Missions: { } missions, Items: { } items }
-            ? new([.. packs.Select(p => new NeedPack(p.Id, p.Title, p.Missions))], [.. missions.Select(m => new NeedMission(m.Id, m.Title, m.Gms, m.Ems, m.Reserves, [.. m.Objectives.Select(o => new NeedObjective(o.Id, o.Title, [.. o.Needs.Select(n => new Need(n.Kind, n.Ids))]))]))],
+            ? new([.. packs.Select(p => new NeedPack(p.Id, p.Title, p.Missions))], [.. missions.Select(m => new NeedMission(m.Id, m.Title, m.Gms, m.Ems, m.Reserves, [.. m.Objectives.Select(o => new NeedObjective(o.Id, o.Title, [.. o.Needs.Select(n => new Need(n.Kind, n.Ids))], o.Reserves ?? [], o.Species))]))],
                   [.. items.Select(i => new NeedItem(i.Id, i.Name, i.Variant, i.Kind, i.Ems, i.Gms, i.Buyable, i.Unlimited))])
             : null;
 
