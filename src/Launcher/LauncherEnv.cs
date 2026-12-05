@@ -27,10 +27,12 @@ public sealed class LauncherEnv
 
     /// <summary>Where a failed save of launcher.json or of Steam's option file is logged.</summary>
     internal ILogger Log { get; }
+    readonly LauncherLog launcherLog;
 
     public LauncherEnv(string? prefsPath = null, LauncherLog? log = null)
     {
-        Log = (log ?? LauncherLog.Default).CreateLogger(typeof(LauncherEnv).FullName!);
+        launcherLog = log ?? LauncherLog.Default;
+        Log = launcherLog.CreateLogger(typeof(LauncherEnv).FullName!);
         PrefsPath = prefsPath ?? Prefs.DefaultPath;
         Prefs = Prefs.Load(PrefsPath);
         Detect();
@@ -49,7 +51,7 @@ public sealed class LauncherEnv
 
     LauncherKit? kit;
     /// <summary>The player kit of this launcher, one instance: its forwarder runs in this process and the install check asks whether a port keeps it down.</summary>
-    public LauncherKit Kit => kit ??= new(Settings.ServerUrl, LauncherLog.Default.CreateLogger(typeof(LauncherKit).FullName!), DirectNextAsync);
+    public LauncherKit Kit => kit ??= new(Settings.ServerUrl, launcherLog.CreateLogger(typeof(LauncherKit).FullName!), DirectNextAsync);
 
     InstallChecks? checks;
     /// <summary>The install check of this PC (one instance: it remembers the server's build for a few minutes).</summary>
@@ -59,7 +61,7 @@ public sealed class LauncherEnv
     HttpClient? switchClient;
     /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most, and asks the announced name itself at the same time (the pre-flight, 3 s at most).</summary>
     public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
-        hostsBlock: LauncherKit.HostsInPlace, log: LauncherLog.Default.CreateLogger(typeof(DirectMode).FullName!),
+        hostsBlock: () => LauncherKit.HostsInPlace(), log: launcherLog.CreateLogger(typeof(DirectMode).FullName!),
         read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null, probe: DirectMode.ProbeAsync);
 
     /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now; no pre-flight, it only moves a start of a PC with the kit set up, which is never offered the setup).</summary>

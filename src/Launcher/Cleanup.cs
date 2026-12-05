@@ -133,9 +133,12 @@ static class Cleanup
 }
 
 /// <summary>What the first start after the install does about an older setup: find it once, delete it when the player says so.</summary>
-sealed class LauncherCleanup(Func<GameInstall?> game, string? self, bool firstRun) : ICleanupService
+/// <param name="kitKept">What <see cref="Cleanup.KitKept"/> says about this PC's setup (a test gives its own).</param>
+sealed class LauncherCleanup(Func<GameInstall?> game, string? self, bool firstRun, Func<bool?>? kitKept = null) : ICleanupService
 {
     bool asked;
+
+    static bool? ThisPc() => Cleanup.KitKept(Hosts.DefaultPath, KitSettings.Load().Hosts, Pki.Place.Default, DateTimeOffset.UtcNow);
 
     public Task<OldSetup?> FindAsync() => Task.Run<OldSetup?>(() =>
     {
@@ -144,7 +147,7 @@ sealed class LauncherCleanup(Func<GameInstall?> game, string? self, bool firstRu
         {
             var running = Cleanup.Running(self);
             bool? kit = null;
-            try { kit = Cleanup.KitKept(Hosts.DefaultPath, KitSettings.Load().Hosts, Pki.Place.Default, DateTimeOffset.UtcNow); }
+            try { kit = (kitKept ?? ThisPc)(); }
             catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException) { } // no usable server_url (no player kit here), or a hosts file that cannot be read
             var found = new OldSetup(running, Cleanup.Folders(Cleanup.Roots(running), self), Cleanup.Logs(game()), kit);
             return found.Any ? found : null;
