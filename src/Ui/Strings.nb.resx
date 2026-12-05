@@ -1860,6 +1860,9 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Join.Banned" xml:space="preserve"><value>Du kan ikke bli med i dette spillet: verten har utestengt deg fra spillene sine.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spillere du utestenger med Utesteng-knappen på spillersiden i spillet, kan ikke bli med i flerspillerspillene dine før du opphever utestengelsen.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du har ikke utestengt noen spillere.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Velg bildet øverst på profilen din. Du låser opp flere ved å oppnå prestasjoner.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du har ikke låst opp noe toppbilde ennå.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Opphev utestengelse</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Er du sikker på at du vil oppheve utestengelsen av {0} fra spillene dine?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Språk</value></data>

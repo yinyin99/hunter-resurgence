@@ -1860,6 +1860,9 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Join.Banned" xml:space="preserve"><value>No puedes unirte a esta partida: el anfitrión te ha expulsado de sus partidas.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Los jugadores que expulses con el botón Expulsar de la página de jugadores del juego no podrán unirse a tus partidas multijugador hasta que levantes la expulsión.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>No has expulsado a ningún jugador.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Elige la imagen de la parte superior de tu perfil. Desbloqueas más al conseguir logros.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Predeterminada</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Todavía no has desbloqueado ninguna imagen de cabecera.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Levantar expulsión</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>¿Seguro que quieres levantar la expulsión de {0} de tus partidas?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Idioma</value></data>

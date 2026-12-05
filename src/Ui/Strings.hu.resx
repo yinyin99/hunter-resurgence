@@ -1860,6 +1860,9 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Join.Banned" xml:space="preserve"><value>Nem csatlakozhatsz ehhez a játékhoz: a házigazda kitiltott a játékaiból.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Azok a játékosok, akiket a játék játékosoldalán a Kitiltás gombbal kitiltasz, nem csatlakozhatnak a többjátékos játékaidhoz, amíg fel nem oldod a kitiltást.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Még nem tiltottál ki senkit.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Válaszd ki a profilod tetején megjelenő képet. Többet a teljesítmények megszerzésével oldasz fel.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Alapértelmezett</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Még nem oldottál fel fejlécképet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Kitiltás feloldása</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Biztosan fel akarod oldani {0} kitiltását a játékaidból?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Nyelv</value></data>

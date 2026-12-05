@@ -1860,6 +1860,9 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Join.Banned" xml:space="preserve"><value>Não podes entrar neste jogo: o anfitrião baniu-te dos jogos dele.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Os jogadores que baneres com o botão Banir da página de jogadores do jogo não podem entrar nos teus jogos multijogador até removeres o banimento.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Não baniste nenhum jogador.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Escolhe a imagem no topo do teu perfil. Desbloqueias mais ao obteres conquistas.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Predefinida</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Ainda não desbloqueaste nenhuma imagem de cabeçalho.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Remover banimento</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Tens a certeza de que queres remover o banimento de {0} dos teus jogos?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Idioma</value></data>

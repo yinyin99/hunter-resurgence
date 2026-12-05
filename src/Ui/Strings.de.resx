@@ -1860,6 +1860,9 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Join.Banned" xml:space="preserve"><value>Du darfst diesem Spiel nicht beitreten: Der Gastgeber hat dich von seinen Spielen gebannt.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spieler, die du mit der Schaltfläche „Bannen“ auf der Spielerseite im Spiel bannst, können deinen Multiplayer-Spielen nicht beitreten, bis du den Bann aufhebst.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du hast keinen Spieler gebannt.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Wähle das Bild oben in deinem Profil. Weitere schaltest du durch Erfolge frei.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du hast noch kein Kopfbild freigeschaltet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Bann aufheben</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Möchtest du den Bann von {0} aus deinen Spielen wirklich aufheben?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Sprache</value></data>

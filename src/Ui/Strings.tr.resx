@@ -1860,6 +1860,9 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Join.Banned" xml:space="preserve"><value>Bu oyuna katılamazsın: ev sahibi seni oyunlarından yasakladı.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Oyun içi oyuncular sayfasındaki Yasakla düğmesiyle yasakladığın oyuncular, yasağı kaldırana kadar çok oyunculu oyunlarına katılamaz.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Hiçbir oyuncuyu yasaklamadın.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Profilinizin üstündeki resmi seçin. Başarımlar kazanarak daha fazlasının kilidini açarsınız.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Henüz bir başlık resminin kilidini açmadınız.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Yasağı kaldır</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>{0} adlı oyuncunun oyunlarından yasağını kaldırmak istediğinden emin misin?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Dil</value></data>
