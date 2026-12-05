@@ -78,10 +78,22 @@ static class SteamOption
     }
 }
 
-/// <summary>The dialog's service on this PC.</summary>
-sealed class LauncherSteamOption(LauncherEnv env, Func<string?> stableExe) : ISteamOptionService
+/// <summary>What the dialog's service asks of this PC's Steam; a test gives its own.</summary>
+/// <param name="Vdf">Steam's settings file of the signed-in user; null when there is none.</param>
+/// <param name="Running">Steam runs.</param>
+/// <param name="Shutdown">Asks Steam to exit and waits for the time given; true when it is gone.</param>
+/// <param name="Start">Starts Steam minimized.</param>
+sealed record SteamOnPc(Func<string?> Vdf, Func<bool> Running, Func<TimeSpan, bool> Shutdown, Func<bool> Start)
 {
-    string? Vdf() => Steam.LocalConfig(Steam.InstallPath(), Steam.ActiveAccount());
+    public static SteamOnPc Real { get; } = new(() => Steam.LocalConfig(Steam.InstallPath(), Steam.ActiveAccount()), Steam.Running, Steam.Shutdown, Steam.StartSilent);
+}
+
+/// <summary>The dialog's service on this PC.</summary>
+sealed class LauncherSteamOption(LauncherEnv env, Func<string?> stableExe, SteamOnPc? pc = null) : ISteamOptionService
+{
+    readonly SteamOnPc steam = pc ?? SteamOnPc.Real;
+
+    string? Vdf() => steam.Vdf();
 
     SteamOptionInfo Info()
     {
@@ -92,7 +104,7 @@ sealed class LauncherSteamOption(LauncherEnv env, Func<string?> stableExe) : ISt
         if (exe is not null && env.Settings.SteamAppId is { } id && Vdf() is { } vdf)
             try { (current, can) = (SteamOption.Current(vdf, id), true); }
             catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { } // left alone: the dialog says so
-        return new(line, exe is not null, can, current, can && current == line, Steam.Running());
+        return new(line, exe is not null, can, current, can && current == line, steam.Running());
     }
 
     public Task<SteamOptionInfo> ReadAsync() => Task.Run(Info);
@@ -102,8 +114,8 @@ sealed class LauncherSteamOption(LauncherEnv env, Func<string?> stableExe) : ISt
         var info = Info();
         if (info.Ours) return (Result.Success, false); // nothing to write, Steam stays open
         if (!info.CanSet || Vdf() is not { } vdf) return (Result.Fail(Kit.S("Steam.Unreadable")), false);
-        if (info.Running && !Steam.Shutdown(TimeSpan.FromSeconds(30))) return (Result.Fail(Kit.S("Steam.NoClose")), false);
-        try { SteamOption.Set(vdf, env.Settings.SteamAppId!, info.Line, env.Prefs, env.Save, env.Log); return (Result.Success, info.Running && Steam.StartSilent()); } // Steam shows its own window; if it does not start, the Start button does
+        if (info.Running && !steam.Shutdown(TimeSpan.FromSeconds(30))) return (Result.Fail(Kit.S("Steam.NoClose")), false);
+        try { SteamOption.Set(vdf, env.Settings.SteamAppId!, info.Line, env.Prefs, env.Save, env.Log); return (Result.Success, info.Running && steam.Start()); } // Steam shows its own window; if it does not start, the Start button does
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { return (Result.Fail(Kit.S("Steam.Unreadable")), false); }
     });
 

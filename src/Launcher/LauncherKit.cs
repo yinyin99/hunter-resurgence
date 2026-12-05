@@ -21,6 +21,9 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     /// <summary>What a retry reads (a test gives its own).</summary>
     internal Func<KitSettings> Settings = KitSettings.Load;
     internal Func<DateTimeOffset, X509Certificate2?> Leaf = now => Pki.LoadLeaf(now);
+    /// <summary>Where the certificates and the hosts block live (a test gives its own).</summary>
+    internal Pki.Place Place = Pki.Place.Default;
+    internal string HostsPath = Hosts.DefaultPath;
     /// <summary>One start or stop of the forwarder at a time (the launcher's start, setup, removal, a game start's retry and the close): two never leave two forwarders.</summary>
     readonly SemaphoreSlim gate = new(1, 1);
 
@@ -28,9 +31,9 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
 
     public string? Problem { get; private set; }
 
-    public KitPlan Plan() => Plan(KitSettings.Load(), null);
+    public KitPlan Plan() => Plan(Settings(), null);
 
-    static KitPlan Plan(KitSettings s, string? notice) => new(s.Hosts, Pki.CaSubject[3..], Pki.Place.Default.Dir, Hosts.DefaultPath, notice);
+    KitPlan Plan(KitSettings s, string? notice) => new(s.Hosts, Pki.CaSubject[3..], Place.Dir, HostsPath, notice);
 
     public async Task<KitPlan?> StartAsync()
     {
@@ -43,11 +46,11 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
             var s = Settings();
             var now = DateTimeOffset.UtcNow;
             // no certificate, an expired one, one for other names or an authority that is not trusted (the player said No at the prompt): setup makes new ones
-            var notice = Pki.Check(s.Hosts, now);
+            var notice = Pki.Check(s.Hosts, now, Place);
             if (notice is null)
             {
                 leaf = Leaf(now);
-                notice = HostsKey(s) is { } key ? Kit.S(key) : null;
+                notice = HostsKey(s, HostsPath) is { } key ? Kit.S(key) : null;
                 await RunLocked(s);
             }
             plan = notice is null ? null : Plan(s, notice);
@@ -79,28 +82,28 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         }
     }
 
-    static string? HostsKey(KitSettings s)
+    static string? HostsKey(KitSettings s, string? hostsFile = null)
     {
-        var text = Hosts.Read(Hosts.DefaultPath);
+        var text = Hosts.Read(hostsFile ?? Hosts.DefaultPath);
         if (!Hosts.Has(text)) return "Kit.NoHosts";
         return Hosts.Matches(text, s.Hosts) ? null : "Kit.OtherNames"; // a block of an older setup for other names
     }
 
     /// <summary>The Strings key of the reason setup is needed now (what <see cref="StartAsync"/> shows), null when setup is in place. A setup that cannot be read (settings.json wrong, the hosts file locked) is not a reason: <see cref="Problem"/> tells.</summary>
-    internal static string? SetupKey(DateTimeOffset now)
+    internal static string? SetupKey(DateTimeOffset now, Func<KitSettings>? settings = null, Pki.Place? place = null, string? hostsFile = null)
     {
         try
         {
-            var s = KitSettings.Load();
-            return Pki.CheckKey(s.Hosts, now) ?? HostsKey(s);
+            var s = (settings ?? KitSettings.Load)();
+            return Pki.CheckKey(s.Hosts, now, place) ?? HostsKey(s, hostsFile);
         }
         catch (Exception e) when (e is not OutOfMemoryException) { return null; }
     }
 
     /// <summary>The hosts block of the current setup is in place, so the game's crash reports reach the community server through the forwarder; false when it is not, or cannot be read.</summary>
-    internal static bool HostsInPlace()
+    internal static bool HostsInPlace(Func<KitSettings>? settings = null, string? hostsFile = null)
     {
-        try { return HostsKey(KitSettings.Load()) is null; }
+        try { return HostsKey((settings ?? KitSettings.Load)(), hostsFile) is null; }
         catch (Exception e) when (e is not OutOfMemoryException) { return false; }
     }
 
@@ -178,11 +181,11 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         await gate.WaitAsync();
         try
         {
-            var s = KitSettings.Load();
+            var s = Settings();
             await StopLocked();
-            Pki.Install(s.Hosts, DateTimeOffset.UtcNow);
-            Kit.SetHosts(true, s.Hosts);
-            leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow);
+            Pki.Install(s.Hosts, DateTimeOffset.UtcNow, Place);
+            Kit.SetHosts(true, s.Hosts, HostsPath);
+            leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow, Place);
             await RunLocked(s);
             return Result.Success;
         }
@@ -201,8 +204,8 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         try
         {
             await StopLocked();
-            Kit.SetHosts(false, null);
-            Pki.Uninstall();
+            Kit.SetHosts(false, null, HostsPath);
+            Pki.Uninstall(Place);
             Problem = null;
             return Result.Success;
         }

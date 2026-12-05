@@ -73,11 +73,11 @@ static class Program
         return app.Run();
     }
 
-    static bool TakeOver(Mutex one, int old)
+    internal static bool TakeOver(Mutex one, int old, TimeSpan? timeout = null)
     {
         try
         {
-            if (one.WaitOne(WebViewStart.OldLauncherTimeout)) return true;
+            if (one.WaitOne(timeout ?? WebViewStart.OldLauncherTimeout)) return true;
         }
         catch (AbandonedMutexException) { return true; } // the old launcher ended without releasing it: ours now
         LauncherLog.Default.Write(Microsoft.Extensions.Logging.LogLevel.Warning, $"The launcher {old} that this start replaces is still running after {WebViewStart.OldLauncherTimeout.TotalSeconds:0} seconds");

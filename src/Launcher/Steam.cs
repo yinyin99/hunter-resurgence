@@ -28,16 +28,19 @@ public static class Steam
     public static bool Running() => System.Diagnostics.Process.GetProcessesByName("steam").Length > 0;
 
     /// <summary>Asks Steam to exit (<c>steam.exe -shutdown</c>) and waits for it up to <paramref name="timeout"/>; never kills it. True when Steam is not running.</summary>
-    public static bool Shutdown(TimeSpan timeout)
+    public static bool Shutdown(TimeSpan timeout) => Shutdown(timeout, Running, InstallPath(), TimeSpan.FromMilliseconds(500));
+
+    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none), asking <paramref name="running"/> every <paramref name="poll"/>.</summary>
+    internal static bool Shutdown(TimeSpan timeout, Func<bool> running, string? dir, TimeSpan poll)
     {
-        if (!Running()) return true;
-        if (InstallPath() is not { } dir || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return false;
+        if (!running()) return true;
+        if (dir is null || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return false;
         try { using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-shutdown") { WorkingDirectory = dir }); }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
         for (var end = DateTime.UtcNow + timeout; DateTime.UtcNow < end;)
         {
-            Thread.Sleep(500);
-            if (!Running()) return true;
+            Thread.Sleep(poll);
+            if (!running()) return true;
         }
         return false;
     }
@@ -48,10 +51,13 @@ public static class Steam
     /// Starts Steam minimized, false when it is not installed or does not start. The process is kept for <see cref="StopStarted"/> only when no Steam was running before: a Steam the player already had
     /// is never the launcher's to stop.
     /// </summary>
-    public static bool StartSilent()
+    public static bool StartSilent() => StartSilent(InstallPath(), Running);
+
+    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none).</summary>
+    internal static bool StartSilent(string? dir, Func<bool> running)
     {
-        if (InstallPath() is not { } dir || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return false;
-        var wasRunning = Running();
+        if (dir is null || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return false;
+        var wasRunning = running();
         try
         {
             var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-silent") { WorkingDirectory = dir });
@@ -68,13 +74,16 @@ public static class Steam
     /// typing a sign-in code). Only while that very process still runs: when it has gone (Steam restarted itself to update, or handed over to another Steam) nobody can prove which process is the launcher's, and nothing
     /// is stopped. Does not wait.
     /// </summary>
-    public static void StopStarted()
+    public static void StopStarted() => StopStarted(InstallPath());
+
+    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none).</summary>
+    internal static void StopStarted(string? dir)
     {
         var p = started;
         started = null;
         using (p)
         {
-            if (p is null || p.HasExited || InstallPath() is not { } dir || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return;
+            if (p is null || p.HasExited || dir is null || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return;
             try { using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-shutdown") { WorkingDirectory = dir }); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
         }
