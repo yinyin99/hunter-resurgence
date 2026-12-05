@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using Resurgence.Server;
 
 namespace Resurgence.Server.Tests;
@@ -9,11 +10,11 @@ public class PageTextTests : IDisposable
     readonly string tmp = Directory.CreateTempSubdirectory("pagetexts").FullName;
     public void Dispose() => Directory.Delete(tmp, true);
 
-    const string English = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose\"\n});\n";
+    const string English = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose, Dog\"\n});\n";
     const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"ok\": \"OK\",\n\"link\": \"Link\",\n\"num\": \"12\",\n\"kit\": \"Trousse\"\n});\n";
 
-    const string Catalogue = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Test Deer"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Test Pose", "cat": 17}], "reserves": [], "locations": []}""";
-    const string CatalogueFr = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Cerf test"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Pose test", "cat": 17}], "reserves": [], "locations": []}""";
+    const string Catalogue = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Test Deer"}, {"id": 2, "name": "Dog", "define": "DOG"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Test Pose", "cat": 17}], "reserves": [], "locations": []}""";
+    const string CatalogueFr = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Cerf test"}, {"id": 2, "name": "Dog", "define": "DOG"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Pose test", "cat": 17}], "reserves": [], "locations": []}""";
 
     string Built()
     {
@@ -40,7 +41,7 @@ public class PageTextTests : IDisposable
         Assert.Equal("Hide", english["hun_web_gui_hide"]);
         Assert.Equal(["hr_players_lodges", "done", "link", "kit"], MissionTexts.ReadFile(Path.Combine(dir, "fr.original.json")).Keys);  // the original's French differs here; the label is the server's own French
         Assert.Equal(["hun_web_gui_hide", "filter", "ok", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);  // "12" has no letter
-        Assert.Equal([("Test Deer", "Cerf test"), ("Test Pose", "Pose test"), ("Test Rifle", "Test Rifle")], MissionTexts.ReadFile(Path.Combine(dir, "names", "fr.json")).OrderBy(n => n.Key, StringComparer.Ordinal).Select(n => (n.Key, n.Value)));  // not Test Mount: an item that is no weapon, left English by the game
+        Assert.Equal([("Test Deer", "Cerf test"), ("Test Pose", "Pose test"), ("Test Rifle", "Test Rifle")], MissionTexts.ReadFile(Path.Combine(dir, "names", "fr.json")).OrderBy(n => n.Key, StringComparer.Ordinal).Select(n => (n.Key, n.Value)));  // not Test Mount (an item that is no weapon, left English by the game) and not Dog (the companion)
         Assert.Equal("{}\n", File.ReadAllText(Path.Combine(dir, "fr.mt.json")));
         Assert.False(File.Exists(Path.Combine(dir, "todo", "de.json")));  // no script for German
 
@@ -71,6 +72,20 @@ public class PageTextTests : IDisposable
         var output = new StringWriter();
         Assert.Equal(1, PageTextsTool.Run([dir, "check"], output, output));
         Assert.Equal(1, PageTextsTool.Run([dir], output, output));  // no command
+    }
+
+    [Fact]
+    public void TestAWeaponNamedWithAnotherActionsWordIsASlipOfTheOriginalsAndOnlyThat()
+    {
+        static JsonObject Weapons(params (int Id, string Name)[] items) => new() { ["items"] = new JsonArray(items.Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["cat"] = 1, ["name"] = i.Name }).ToArray()) };
+        var english = Weapons((1, "A1 Bolt Action Rifle"), (2, "A2 Bolt Action Rifle"), (3, "A3 Bolt Action Rifle"), (4, "B1 Lever Action Rifle"), (5, "B2 Lever Action Rifle"), (6, "B3 Lever Action Rifle"), (7, "C Bolt Action Rifle"));
+        var good = Weapons((1, "Carabine verrou A1"), (2, "Carabine verrou A2"), (3, "Carabine verrou A3"), (4, "Carabine levier B1"), (5, "Carabine levier B2"), (6, "Carabine levier B3"), (7, "Carabine verrou C"));
+        var words = ActionWords.From(english, [good, Weapons((1, "Gewehr x"))]);
+        Assert.True(words.Slip("C Bolt Action Rifle", "Carabine levier C"));  // a bolt action rifle with the lever word
+        Assert.False(words.Slip("C Bolt Action Rifle", "Carabine verrou C"));
+        Assert.False(words.Slip("C Bolt Action Rifle", "Carabine C"));  // no action word at all: left as the game has it
+        Assert.False(words.Slip("C Bolt Action Rifle", "Carabine levier verrou C"));  // its own word is there too
+        Assert.False(words.Slip("Test Pistol", "Carabine levier C"));  // an English name with no action
     }
 
     PageTexts Texts(string mt)

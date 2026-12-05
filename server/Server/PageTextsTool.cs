@@ -68,7 +68,8 @@ public static class PageTextsTool
         MissionTextsTool.WriteFlat(Path.Combine(dir, MissionTextsTool.English), english);
         output.WriteLine($"{MissionTextsTool.English}: {english.Count} texts");
         var catalogue = catalogues.Length == 2 ? MissionTextsTool.ReadCatalogue(catalogues[0]) : null;
-        var apps = catalogues.Length == 2 ? Directory.GetFiles(catalogues[1], "app-*.json") : [];
+        var apps = (catalogues.Length == 2 ? Directory.GetFiles(catalogues[1], "app-*.json") : []).Select(a => (Lang: MissionTexts.Code(Path.GetFileNameWithoutExtension(a)["app-".Length..]), Reply: MissionTextsTool.ReadCatalogue(a))).Where(a => a.Lang is not null).ToList();
+        var actions = catalogue is null ? null : ActionWords.From(catalogue, apps.Select(a => a.Reply));
         foreach (var lang in MissionTexts.Languages)
         {
             var code = PageTexts.FileCode(lang);
@@ -80,9 +81,9 @@ public static class PageTextsTool
             if (!File.Exists(MissionTextsTool.FileOf(dir, lang, "mt")))
                 MissionTextsTool.WriteFlat(MissionTextsTool.FileOf(dir, lang, "mt"), []);
             var names = "";
-            if (catalogue is not null && apps.FirstOrDefault(a => MissionTexts.Code(Path.GetFileNameWithoutExtension(a)["app-".Length..]) == lang) is { } app)
+            if (catalogue is not null && apps.FirstOrDefault(a => a.Lang == lang) is { Reply: { } app })
             {
-                var found = MissionTextsTool.NamesOf(catalogue, MissionTextsTool.ReadCatalogue(app), english.Values.Where(HasLetter));
+                var found = MissionTextsTool.NamesOf(catalogue, app, english.Values.Where(HasLetter), actions);
                 MissionTextsTool.WriteFlat(Path.Combine(dir, "names", $"{lang}.json"), found.OrderBy(n => n.Key, StringComparer.Ordinal));
                 names = $", {found.Count} names";
             }
