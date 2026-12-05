@@ -463,7 +463,15 @@ public class HunterscoreTests : StateTestBase
         var firstId = (long)state.PublicHunts(B, 1)["rows"]![0]!["id"]!;
         var first = state.PublicHunt(B, firstId)!;
         Eq("""[{"name": "Test Fungus", "score": 78, "ts": 1700000000}]""", first["collectables"]);
-        Eq("""[{"species": "Test Deer (Typical)", "define": "mule_deer", "double": true, "score": 0, "ts": 1700000000}]""", first["antlers"]);  // the picture's define and the pickup time, oldest first
+        var shed = Assert.Single(first["antlers"]!.AsArray())!;
+        Eq("""["Test Deer (Typical)", "mule_deer", true, 0, 1700000000]""", T(shed["species"], shed["define"], shed["double"], shed["score"], shed["ts"]));  // the picture's define and the pickup time, oldest first
+        // its short sheet opens by the id the hunt gives it: the same antler and the hunt it was found in; any other id, or another account's, is no sheet
+        var antlerId = (long)shed["id"]!;
+        var sheet = state.PublicAntler(B, antlerId)!;
+        Eq($$"""["Test Deer (Typical)", true, 1700000000, {{firstId}}]""", T(sheet["species"], sheet["double"], sheet["ts"], sheet["expeditionId"]));
+        Assert.Null(state.PublicAntler(B, antlerId - 1));  // the pickup before it
+        Assert.Null(state.PublicAntler(B, antlerId + 1000));
+        Assert.Null(state.PublicAntler(ME, antlerId));
         Eq("""[{"title": "Picker", "description": "Pick 1 up", "value": 1, "icon": "0/7_90"}]""", first["achievements"]);
         // the second hunt is closed by the timer, at its last heartbeat, and its three more pickups earn the threshold 5
         now += 100;

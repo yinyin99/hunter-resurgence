@@ -109,10 +109,15 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
     {
         var when = new DateTime(2026, 10, 2, 13, 42, 0);
         if (kind == "antler")
-            return Task.FromResult<ScoreSheet?>(new("antler", "Axis Deer", [],
+        {
+            var n = (int)Math.Clamp(id - ShedBase, 0, 54);  // the shed antler of the hunt Make(Latest - n, n) lists
+            var species = SpeciesOf(n);
+            return Task.FromResult<ScoreSheet?>(new("shed", species, [], [], [], [], "", false, "", 0, "", "", "", "", 0, "", 0, 0, "", 0, StartOf(n).AddMinutes(25), Latest - n, 40.5, null, Define: Define(species), Double: n % 2 == 0));
+        }
+        var tines = new ScoreSheet("antler", "Axis Deer", [],
                 [new("1. Length of Main Beam", 40.0, 40.0, 80.0, "score_length_of_main_beam", "1."), new("2.1 Length of Typical Tines T-1", 12.0, 12.0, 24.0, "tine:1", "2.1"), new("2.2 Length of Typical Tines T-2", 10.0, 10.0, 20.0, "tine:2", "2.2"),
                  new("2.3 Length of Typical Tines T-3", 1.0, 1.0, 2.0, "tine:3", "2.3"), new("3. Circumference of Burr", 6.0, 6.0, 12.0, "burr", "3."), new("4. Circumference of Main Beam", 6.0, 6.0, 12.0, "beam_circumference", "4."),
-                 new("5. Inside Span of Main Beams", null, null, 45.0, "inside_span", "5.")], [], [], "", false, "", 0, "", "", "", "", 0, "Common (M)", 0, 100, "Place B (2000, 3000)", 0, when.AddYears(-1), 100000050, 97.5, null, Gender: "male", Texture: "common"));
+                 new("5. Inside Span of Main Beams", null, null, 45.0, "inside_span", "5.")], [], [], "", false, "", 0, "", "", "", "", 0, "Common (M)", 0, 100, "Place B (2000, 3000)", 0, when.AddYears(-1), 100000050, 97.5, null, Gender: "male", Texture: "common");
         var typical = new ScoreSheet("score", "Mule Deer (Typical)", [new("A. No. Points on Right Antler", 5, "score_deer_a"), new("No. Points on Left Antler", 5, "score_deer_no_points_on_left_antler"), new("B. Tip to Tip Spread", 20.0, "score_deer_b"),
              new("C. Greatest Spread", 24.0, "score_deer_c"), new("D. Inside Spread of Main Beams", 22.0, "score_deer_d")],
             [new("E. Total of Lengths of Abnormal Points", null, null, 0.0, "score_deer_e"), R("F. Length of Main Beam", "score_deer_f", 22.0, 24.0), R("G-1. Length of First Point, if Present", "score_deer_g1", 4.0, 4.0), R("G-2. Length of Second Point", "score_deer_g2", 18.0, 17.0), R("G-3. Length of Third Point, if Present", "score_deer_g3", 13.0, 13.0),
@@ -128,6 +133,7 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
             Sponsors: [new(1, "Ammo Type 1", "nosler_logo.jpg")], IntegrityExact: 97.532, Texture: "common");
         return Task.FromResult<ScoreSheet?>(id switch
         {
+            100000050 => tines,
             100000061 => Deer(typical, "Roosevelt Elk"),
             100000062 => Deer(typical, "Whitetail Deer (Non-Typical)"),
             100000063 => Moose(typical),
@@ -287,6 +293,8 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
 
     static readonly string[] Reserves = ["Reserve 01", "Reserve 02", "Reserve 03"], Lodges = ["Lodge A", "Lodge B", "Lodge C"];
     const long Latest = 100000100;
+    /// <summary>A shed antler's id is this plus its hunt's number n (the hunt <c>Latest - n</c>).</summary>
+    const long ShedBase = 200000000;
 
     static readonly WeaponStat[] WeaponStats =
     [
@@ -298,15 +306,19 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
         [.. Names.Species.Take(22).Select((s, i) => new SpeciesStat(s.Name, i * 7 % 6, i * 5 % 21, i * 3 % 11)), new("Mule Deer (Typical)", 4, 3, 2), new("Mule Deer (Non-Typical)", 2, 1, 1)],
         [new("Treasure Chest", 2, 6.5, 4.25), new("Common Mushroom", 1, 12.345, 12.345)], 2005.0, 903 * 3600, 12.5, 5 * 3600));
 
+    static DateTime StartOf(int n) => new DateTime(2026, 10, 22, 11, 16, 0).AddHours(-n * 9).AddMinutes(-n * 7);
+
+    static string SpeciesOf(int n) => n switch { 1 => "Mule Deer (Typical)", 2 => "Mule Deer (Non-Typical)", _ => Names.Species[(n * 5) % Names.Species.Length].Name };
+
     Expedition Make(long id, int n)
     {
         // the latest expedition is empty (profile:ongoing: in progress, with what its events have made so far, no distance and no achievement); the others have shots and kills
-        var start = new DateTime(2026, 10, 22, 11, 16, 0).AddHours(-n * 9).AddMinutes(-n * 7);
+        var start = StartOf(n);
         var open = id == Latest && mock == "profile:ongoing";
         if (id == Latest && !open) return new(id, Reserves[0], Lodges[0], start, start.AddMinutes(2), [], [], [], [], 0, 90, [], []);
-        var species = n switch { 1 => "Mule Deer (Typical)", 2 => "Mule Deer (Non-Typical)", _ => Names.Species[(n * 5) % Names.Species.Length].Name };
+        var species = SpeciesOf(n);
         return new(id, Reserves[n % 3], n % 5 == 3 || n % 7 == 5 ? "" : Lodges[n % 3], start, open ? null : start.AddMinutes(38 + n), [WeaponStats[n % 5]], [new(species, 2, 1, 1)], [new Pickup("Common Mushroom", 12.5, start.AddMinutes(10))],
-            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start), "0/7_90", 1), new Achievement("Long shot", "Hit an animal at 100 m", DateOnly.FromDateTime(start), "1/2_90", 100)], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5, Define(species), start.AddMinutes(25))],
+            open ? [] : [new Achievement("Hunter", "Harvest 1 " + species, DateOnly.FromDateTime(start), "0/7_90", 1), new Achievement("Long shot", "Hit an animal at 100 m", DateOnly.FromDateTime(start), "1/2_90", 100)], open ? 0 : 3.2 + n, (38 + n) * 60 + n * 17 % 60, [new ShedAntler(species, n % 2 == 0, 40.5, Define(species), start.AddMinutes(25), ShedBase + n)],
             [new(100000200 + n, species, WeaponStats[n % 5].Weapon, WeaponStats[n % 5].Ammo, 120.0 + n, 100.0 + n, 85.0 + n, start.AddMinutes(20), HarvestValue: 62.5 + n, Shots: 1 + n % 3, Define: Define(species), Gender: n % 2 == 0 ? "male" : "female", Texture: n % 4 == 1 ? "albino" : "common", ScoreType: n % 3 == 0 ? "T" : "",
                 WeaponsUsed: [.. new[] { WeaponStats[n % 5].Weapon, WeaponStats[(n + 1) % 5].Weapon }.Take(1 + n % 2)])], LodgeUnknown: n % 7 == 5,
             CollectableTypes: open ? [] : [new("Common Mushroom", 2, 25.4, 14.2, "mushroom"), new("Easter Egg Gold", 1, 3, 3, "easter_egg"), new("Skull Rare", 1, 20, 20, "skull"), new("Byzantine Coin", 1, 1, 1, "artifact")]);

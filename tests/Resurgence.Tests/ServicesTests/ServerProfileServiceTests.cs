@@ -173,6 +173,29 @@ public class ServerProfileServiceTests
         Assert.Equal(new Achievement("Walker", "Walk 10 km", new DateOnly(2023, 11, 14), "0/7_90", 10), Assert.Single(hunt.Achievements));
     }
 
+    [Fact]
+    public async Task AShedAntlerOfAHuntKeepsItsSheetId()
+    {
+        var service = Make(new Fake(_ => Json(HttpStatusCode.OK, """
+            {"id":12,"reserve":"Reserve","lodge":"","start":1700000100,"end":1700003700,"weapons":[],"animals":[],"distanceKm":0,"seconds":3600,"kills":[],
+             "antlers":[{"id":99,"species":"Deer","double":true,"score":40.25,"define":"mule_deer","ts":1700000500}]}
+            """)));
+        Assert.Equal(99, Assert.Single((await service.ExpeditionAsync("fox", 12))!.Antlers).Id);
+    }
+
+    [Fact]
+    public async Task AShedAntlersSheetIsItsShortSheetFromTheAntlerRoute()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"id":99,"species":"Deer","double":true,"score":40.25,"define":"mule_deer","ts":1700000500,"expeditionId":12}"""));
+        var sheet = await Make(fake).SheetAsync("fox", "antler", 99);
+        Assert.Equal("/hunters/fox/antler/99", Assert.Single(fake.Seen).RequestUri!.AbsolutePath);
+        Assert.Equal(("shed", "Deer", true, 40.25, "mule_deer", 12L, new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc)), (sheet!.Kind, sheet.Species, sheet.Double, sheet.Score, sheet.Define, sheet.ExpeditionId, sheet.When));
+        Assert.Empty(sheet.Rows);
+    }
+
+    [Fact]
+    public async Task AnUnknownShedAntlerIsNoSheet() => Assert.Null(await Make(new Fake(_ => Json(HttpStatusCode.NotFound, """{"error":"not found"}"""))).SheetAsync("fox", "antler", 99));
+
     [Theory]
     [InlineData(HttpStatusCode.NotFound, "{}")]
     [InlineData(HttpStatusCode.OK, "<html>")]
@@ -186,7 +209,7 @@ public class ServerProfileServiceTests
              "sums":[{"label":"Total","value":195.0}],"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None","weightKg":130.0,
              "type":"Common (M)","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0}
             """));
-        var sheet = await Make(fake).SheetAsync("fox", "antler", 5);  // the server decides the kind, not the address
+        var sheet = await Make(fake).SheetAsync("fox", "score", 5);  // the server decides the kind of a kill's sheet
         Assert.Equal("/hunters/fox/score/5", Assert.Single(fake.Seen).RequestUri!.AbsolutePath);
         Assert.Equal(("score", "Deer", 195.0, 12L, 100), (sheet!.Kind, sheet.Species, sheet.Score, sheet.ExpeditionId, sheet.Integrity));
         Assert.Equal(new SheetRow("F. Main beam length", 22.0, 24.0, 2.0), Assert.Single(sheet.Rows));
@@ -239,7 +262,7 @@ public class ServerProfileServiceTests
              "type":"Common (M)","texture":"common","gender":"male","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0,
              "shotRows":[{"n":1,"weapon":"Rifle","scope":"","ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body (Heart)","stance":"Prone","platform":"None",
                           "stateKey":"animal_state_idle","partKeys":["animal_body_part_body"],"organKeys":["animal_organ_heart","animal_organ_spine:3"],"stanceKey":"pose_prone","platformKey":"score_none"}]}
-            """))).SheetAsync("fox", "antler", 5);
+            """))).SheetAsync("fox", "score", 5);
         Assert.Equal(new SheetRow("2.1 Length of Typical Tines T-1", 1.0, 2.0, 3.0, "tine:1", "2.1"), Assert.Single(sheet!.Rows));
         Assert.Equal(new SheetFact("B. Tip-to-tip spread", 20.0, "score_deer_b"), Assert.Single(sheet.Facts));
         Assert.Equal("score_column:2", Assert.Single(sheet.Sums).Key);
