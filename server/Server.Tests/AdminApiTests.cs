@@ -8,7 +8,7 @@ namespace Resurgence.Server.Tests;
 
 public class AdminApiTests : IAsyncLifetime
 {
-    static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
+    internal static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
 
     readonly string tmp = Directory.CreateTempSubdirectory("admin").FullName;
     State state = null!;
@@ -218,5 +218,30 @@ public class AdminApiTests : IAsyncLifetime
         var removed = await server.Http.DeleteAsync($"http://localhost/admin/spawn?id={(int)first["id"]!}");
         Assert.Equal(1, (int)JsonNode.Parse(await removed.Content.ReadAsStringAsync())!["removed"]!);
         Assert.Equal(2, Assert.Single(state.Spawns.List()).Males);
+    }
+}
+
+/// <summary>A server started from a shell with ASPNETCORE_ENVIRONMENT=Development throws on a body it cannot bind; the admin API still answers 400.</summary>
+[Collection("ProcessState")]  // sets a process-wide environment variable
+public class AdminApiDevelopmentTests
+{
+    [Fact]
+    public async Task ABodyThatIsNotJsonIs400OnADevelopmentHostToo()
+    {
+        var tmp = Directory.CreateTempSubdirectory("admin").FullName;
+        var was = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
+        try
+        {
+            var state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES);
+            await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), AdminApiTests.Cfg, state, tmp), tmp);
+            var r = await server.Http.PostAsync("http://localhost/admin/grants/items", new StringContent("{", System.Text.Encoding.UTF8, "application/json"));
+            Assert.Equal((HttpStatusCode.BadRequest, "application/problem+json"), (r.StatusCode, r.Content.Headers.ContentType?.MediaType));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", was);
+            DeleteDir(tmp);
+        }
     }
 }

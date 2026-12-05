@@ -215,8 +215,12 @@ public static class ServerApp
         });
         app.UseRouting();  // after the middleware above: routing matches the host it may have rewritten
         // failures, binding failures and unknown admin paths as problem details too; scoped, the replay's empty replies
-        // and the game hosts' failures stay as they were
-        app.UseWhen(ctx => IsLocal(ctx) && ctx.Request.Path.StartsWithSegments("/admin"), admin => admin.UseExceptionHandler().UseStatusCodePages());
+        // and the game hosts' failures stay as they were. A bad request keeps its status: a Development host
+        // (ASPNETCORE_ENVIRONMENT) throws on a body it cannot bind instead of answering 400
+        app.UseWhen(ctx => IsLocal(ctx) && ctx.Request.Path.StartsWithSegments("/admin"), admin => admin.UseExceptionHandler(new ExceptionHandlerOptions
+        {
+            StatusCodeSelector = e => e is Microsoft.AspNetCore.Http.BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError,
+        }).UseStatusCodePages());
         app.UseWhen(IsLocal, local => local.UseSwaggerUI(ui =>
         {
             ui.SwaggerEndpoint("/openapi/game.json", "Game hosts");
