@@ -713,6 +713,27 @@ public class InventoryTests : StateTestBase
         Eq("[100, -9150.0]", T(spawn["lodge"], spawn["x"]));
     }
 
+    /// <summary>A weapon finish newer than the recorded definitions (#1242): the recorded ammunition and scope name only the older finish, and the game's inventory offers an item beside a weapon
+    /// only when the item's own `fitItems` names it, so the catalogue's `fit` completes them: every finish gets the same ammunition and scopes.</summary>
+    [Fact]
+    public void TestNewerWeaponFinishGetsTheAmmunitionAndScopesTheCatalogueFits()
+    {
+        var app = APP;
+        JsonObject Weapon(int id) => O($$$"""
+            {"id": {{{id}}}, "name": "Test Lever", "cat": 1, "client_type": 1, "inventory": {"slots": [0, 1, 2, 3], "weight": 3000},
+             "fit": {"2": [{"id": 12, "name": "Test Glass"}], "3": [{"id": 13, "name": "Test Round"}]}}
+            """);
+        JsonObject Fitting(int id, int cat) => O($$$"""{"id": {{{id}}}, "name": "Test Fitting", "cat": {{{cat}}}, "client_type": {{{cat}}}, "fit": {"1": [{"id": 20}, {"id": 21}]}}""");
+        foreach (var item in new[] { Weapon(20), Weapon(21), Fitting(12, 2), Fitting(13, 3) })
+            app["items"]!.AsArray().Add(item);
+        var s = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, sampleInfos: new JsonArray(
+            O("""{"item_id": 12, "fitItems": [20]}"""), O("""{"item_id": 13, "fitItems": [20, 5]}""")));
+        Eq("[20, 21]", s.ItemInfo(12)!["fitItems"]);
+        Eq("[20, 5, 21]", s.ItemInfo(13)!["fitItems"]);
+        Eq("[12, 13]", s.ItemInfo(21)!["fitItems"]);
+        Eq(s.StoreItemPage(20)!["fits"], s.StoreItemPage(21)!["fits"]);
+    }
+
     [Fact]
     public void TestAdminGrantsItemsAndCurrency()
     {

@@ -925,6 +925,13 @@ public sealed partial class State
         var connectInfos = connect["inventory"]!["infos"]!.AsArray();
         foreach (var i in Arr(sampleInfos).Concat(connectInfos))
             infos[Py.L(i!["item_id"])] = i.AsObject();
+        // The recorded definitions are older than the catalogue: an ammunition or scope names the weapons of its day, and the game's inventory offers it beside a weapon only when its own
+        // `fitItems` names that weapon (a newer finish of a weapon, #1242). Every item the catalogue's `fit` of the definition lists (the weapons an ammunition or scope fits, the ammunition
+        // and scopes a weapon takes) that `fitItems` lacks is added after it.
+        foreach (var (id, info) in infos)
+            if (info["fitItems"] is JsonArray listed && (items.GetValueOrDefault(id) ?? installItems.GetValueOrDefault(id))?["fit"] is JsonObject catalogued)
+                foreach (var weapon in catalogued.SelectMany(g => Arr(g.Value)).Select(w => w!["id"]).Where(w => !listed.Any(l => Py.Eq(l, w))).ToList())
+                    listed.Add(C(weapon));
         // permitted ammo per species id, all species (species_ammo is the reserve's subset)
         ethicalAmmo = G(connect, "ethical", null) as JsonArray ?? new JsonArray();
         // a species the recorded connect lists with no ammo (the event creatures, in a recording from before the event) is permitted what the facts file says, not every ammo
