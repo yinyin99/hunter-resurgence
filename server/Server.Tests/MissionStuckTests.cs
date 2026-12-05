@@ -182,6 +182,10 @@ public class MissionStuckTests : MissionTestBase
         });
 
     [Fact]
+    public void TestAnOrderedObjectiveAfterAStartCountsOnlyTheEventsAfterTheLodgeWasEntered() =>
+        OrderedAfter("afterenter.db", "Start at Test Lodge.", () => state.HeartbeatReply(ME, Events(Enter("TEST_RESERVE_LODGE"))));
+
+    [Fact]
     public void TestAnOrderedObjectiveAfterAnOverriddenArrivePlaceCountsOnlyTheEventsAfterTheArrival()
     {
         state = New("afteroverride.db", """

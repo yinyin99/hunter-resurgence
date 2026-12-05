@@ -15,7 +15,7 @@
             @* the website: after scrolling a small strip opens the menu, which hangs under the bar while the pointer is on it *@
             <div class="qn"><span class="quick-nav" aria-hidden="true"><Icon Name="bars" /></span><MenuBar InBar="true" SignedIn="session is not null" /></div>
         }
-        <a class="logo" href="/"><AssetSlot Name="logo-bar" Width="173" Height="44" />@if (Mode.Launcher) { <span class="launcher-label">Launcher</span> }</a>
+        <a class="logo" href="/"><AssetSlot Name="logo-bar" Width="173" Height="44" Eager />@if (Mode.Launcher) { <span class="launcher-label">Launcher</span> }</a>
         @if (!Minimal)
         {
             <div class="left">
@@ -56,7 +56,7 @@
                 </div>
                 <a class="section score" href="/leaderboards/hunterscore" data-tip="@L["Tip.HunterScore"]"><Icon Name="paw" /> @session?.HunterScore</a>
                 <div class="user">
-                    <a href="/profile/@session?.Handle" data-tip="@L["Tip.Profile"]"><AssetSlot Name="@avatar" Width="34" Height="34" /></a>
+                    <a href="/profile/@session?.Handle" data-tip="@L["Tip.Profile"]"><AssetSlot Name="@avatar" Width="34" Height="34" Eager /></a>
                     <a href="/profile/@session?.Handle" class="name">@session?.Handle</a>
                 </div>
             }

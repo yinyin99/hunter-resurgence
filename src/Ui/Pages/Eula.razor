@@ -6,7 +6,7 @@
 
 @* the page the old app showed to accounts that had not accepted the current terms: nothing else of the shell, two boxes and a button *@
 <div class="eula">
-    <AssetSlot Name="logo-large" Width="240" Height="60" Class="logo" />
+    <AssetSlot Name="logo-large" Width="240" Height="60" Eager Class="logo" />
     <h1>@L["Eula.Title"]</h1>
     <p>@L.Frag("Eula.By", Link("/terms", "Footer.Terms"), Link("/your-data", "Footer.YourData"))</p>
     <p class="agree"><label><input type="checkbox" class="tick" @bind="eula" /> @L["Eula.AgreeEula"]</label></p>
