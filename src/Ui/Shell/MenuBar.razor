@@ -3,7 +3,7 @@
 @inject NavigationManager Nav
 @inject IDonateService Donations
 
-@if (Hidden)
+@if (Quick?.Past == true && Mode.Launcher && !InBar)
 {
     <div class="menu-space"></div>
 }
@@ -52,8 +52,8 @@ else
 }
 
 @code {
-    /// <summary>The page's own menu bar leaves an empty space while the items live in the status bar (quick-nav).</summary>
-    [Parameter] public bool Hidden { get; set; }
+    /// <summary>Scrolled past the threshold, the launcher's own menu bar leaves an empty space while the items live in the status bar (quick-nav).</summary>
+    [Parameter] public QuickNav? Quick { get; set; }
     /// <summary>Rendered inside the status bar after scrolling.</summary>
     [Parameter] public bool InBar { get; set; }
     /// <summary>A signed-out visitor sees the news, the downloads and the help, and HUNT NOW as a link only: the store, competitions, missions and leaderboards are for signed-in players (<see cref="LauncherGuard.NeedsSession"/>).</summary>
@@ -64,7 +64,13 @@ else
     // right of Help, for a signed-in player who has played the server's threshold: asked again on each page (the service keeps the answer a minute)
     protected override async Task OnParametersSetAsync() => await ReadDonate();
 
-    protected override void OnInitialized() => Nav.LocationChanged += Moved;
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += Moved;
+        if (Quick is not null) Quick.Changed += Scrolled;
+    }
+
+    void Scrolled() => _ = InvokeAsync(StateHasChanged);
 
     async Task ReadDonate() => donate = SignedIn && await Donations.GetAsync() is { Open: true };
 
@@ -74,7 +80,11 @@ else
         await InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose() => Nav.LocationChanged -= Moved;
+    public void Dispose()
+    {
+        Nav.LocationChanged -= Moved;
+        if (Quick is not null) Quick.Changed -= Scrolled;
+    }
 
     /// <summary>The item whose route the current path contains is orange.</summary>
     string? Active(string route)

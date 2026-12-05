@@ -96,6 +96,7 @@
     readonly CancellationTokenSource stop = new();
     IReadOnlyList<HistoryMonth> history = [];
     IReadOnlyList<(string Label, string Href)> pills = [];
+    (int, int?, bool) shown;  // what was last loaded for: the shell sets the parameters again whenever it renders
 
     [Parameter] public int Id { get; set; }
     [Parameter] public string? Tab { get; set; }
@@ -147,6 +148,13 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (shown == (Id, PageNo, league)) return;
+        shown = (Id, PageNo, league);
+        await Load();
+    }
+
+    async Task Load()
+    {
         var b = root + Id;
         pills = [(L["Comp.Overview"], b), (L["Comp.Leaderboard"], b + "/leaderboard"), .. league ? [] : (IReadOnlyList<(string, string)>)[(L["Comp.History"], b + "/history")]];
         d = await Service.DetailsAsync(Id);
@@ -163,6 +171,6 @@
     async Task Change(Result r)
     {
         if (!r.Ok) Modal.Alert(L[r.Error ?? "Comp.Failed"]);
-        else await OnParametersSetAsync();
+        else await Load();
     }
 }

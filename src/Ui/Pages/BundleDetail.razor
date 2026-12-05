@@ -50,12 +50,15 @@
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     StoreBundle? bundle;
     bool loaded, signedIn;
+    (int, bool) shown;  // what was last loaded for: the shell sets the parameters again whenever it renders
 
     [Parameter] public int Id { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         signedIn = await Sessions.CurrentAsync() is not null;
+        if (shown == (Id, signedIn)) return;
+        shown = (Id, signedIn);
         await Load();
         loaded = true;
     }

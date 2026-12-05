@@ -165,11 +165,14 @@
     IReadOnlyList<GameBan> bans = [];
     HeaderChoices headers = new(null, []);
     string handle = "";
+    string? shown;  // the tab last loaded: the shell sets the parameters again whenever it renders
 
     protected override async Task OnInitializedAsync() => handle = (await Sessions.CurrentAsync())?.Handle ?? "";
 
     protected override async Task OnParametersSetAsync()
     {
+        if (shown == current) return;
+        shown = current;
         if (onName) change = await Service.NameChangeAsync();
         else if (onBans) bans = await Service.GameBansAsync();
         else if (onProfile) headers = await Service.HeaderPicturesAsync();

@@ -97,6 +97,7 @@
     IReadOnlyList<LodgeRow> lodges = [];
     FeederList feeders = new([], 0, new(0, 0));
     bool loaded, topUpRead;
+    bool? shown;  // the tab last loaded: the shell sets the parameters again whenever it renders
     int topUp = 50;
     string? error, renaming, draft;
 
@@ -107,6 +108,8 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (shown == onBait) return;
+        shown = onBait;
         tabs = [(L["GM.TabLodge"], "/settings/game-management"), (L["GM.TabBait"], "/settings/game-management/bait-sites")];
         (loaded, error, renaming) = (false, null, null);
         if (onBait) feeders = await Service.FeedersAsync(); else lodges = await Service.LodgesAsync();
