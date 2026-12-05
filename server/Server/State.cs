@@ -2330,10 +2330,11 @@ public sealed partial class State
     }
 
     /// <summary>Heartbeat update 5: the running client activates a dormant population group (`group` = its 1-based
-    /// record index).</summary>
+    /// record index). In a multiplayer game it goes to the host: a guest's game builds every group active from the host's
+    /// population message, so the update does nothing there, and it never shows the animals of a group that slept at the start.</summary>
     public void WakeGroup(long account, long populationId, int group)
     {
-        using var con = Con(account);
+        using var con = Con(games.SnapshotOf(account)?.Host ?? account);
         con.Begin();
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)",
                  Py.Dumps(new JsonObject { ["update"] = 5, ["population_id"] = populationId, ["group"] = group }));

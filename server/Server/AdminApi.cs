@@ -148,7 +148,8 @@ public static class AdminApi
              .WithDescription("A group of one species appended to the `populations` row of that reserve (a new row when the reserve "
                               + "has none) in the next connect reply, so it needs a new hunt. x/z default to the expedition start. "
                               + "minWeight/maxWeight (integer kg, both > 0) fix weight = trophy value. dormant: the group exists "
-                              + "but sleeps until /admin/spawn/wake. Stored in the spawn file.")
+                              + "but sleeps until /admin/spawn/wake; use it for solo hunts (a guest of a multiplayer game never sees a group that slept "
+                              + "at the start). Stored in the spawn file.")
              .ProducesProblem(503);
 
         admin.MapGet("/spawn", Results<Ok<SpawnList>, ProblemHttpResult> () => state is null
@@ -165,11 +166,13 @@ public static class AdminApi
             {
                 var errors = new Dictionary<string, string[]>();
                 if (wake.PopulationId is null or < 0) errors["populationId"] = ["required, from GET /admin/spawn"];
-                if (wake.Group is null or < 1) errors["group"] = ["required, 1 or more (record 0 never sleeps)"];
+                if (wake.Group is null) errors["group"] = ["required, from GET /admin/spawn"];
                 if (errors.Count > 0)
                     return TypedResults.ValidationProblem(errors);
                 if (state is null)
                     return NoState();
+                if (!state.Spawns.LastApplied.Any(a => a.PopulationId == wake.PopulationId && a.Group == wake.Group))
+                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["group"] = ["not one the last connect put there: take populationId and group from GET /admin/spawn"] });
                 if (ResolveAccount(state, account) is not { } id)
                     return NoAccount(account!);
                 state.WakeGroup(id, wake.PopulationId!.Value, wake.Group!.Value);
@@ -177,7 +180,8 @@ public static class AdminApi
             })
              .WithName("WakeSpawn").WithSummary("Wake a dormant group in the running hunt")
              .WithDescription("Heartbeat update 5 with the next heartbeat: the client activates the group once. It fixes when, "
-                              + "not where; a group that is already active ignores it.")
+                              + "not where; a group that is already active ignores it. Only a pair GET /admin/spawn lists is accepted. In a multiplayer "
+                              + "game it goes to the host.")
              .ProducesProblem(503);
 
         admin.MapGet("/misses", Ok<JsonObject[]> ([Description("How many, newest first (1–1000, default 50)")] int? limit) =>

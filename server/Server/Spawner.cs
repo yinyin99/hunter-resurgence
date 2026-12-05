@@ -92,13 +92,13 @@ public sealed class Spawner(string path)
                 {
                     ["key"] = $"spawner-{index}", ["index"] = index, ["animal"] = e.Animal, ["density_map"] = e.Animal,
                     ["endangered"] = false, ["spawn_license"] = 1, ["active_start"] = null, ["active_end"] = null,
-                    ["reserve"] = e.Reserve, ["random_groups"] = null,
-                    // the client never applies record 0: a 0 / 0 dummy keeps the real group at >= 1
-                    ["groups"] = new JsonArray(Group(0, 0, 0, 0, 0, 0, 0, false, true)),
+                    ["reserve"] = e.Reserve, ["random_groups"] = null, ["groups"] = new JsonArray(),
                 };
                 pops.Add(row);
             }
             var groups = (JsonArray)row["groups"]!;
+            if (groups.Count == 0)  // the client never applies record 0 (its counts become loners): a 0 / 0 dummy keeps the real group at >= 1
+                groups.Add(Group(0, 0, 0, 0, 0, 0, 0, false, true));
             groups.Add(Group(e.X ?? sx, e.Z ?? sz, e.Radius, e.Males, e.Females, e.MinWeight, e.MaxWeight, e.Wounded, !e.Dormant));
             applied.Add(new(e.Id, Py.L(row["index"]), groups.Count - 1));
             if (reply["spawn_licenses"] is JsonArray lic)

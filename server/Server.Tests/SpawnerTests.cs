@@ -92,6 +92,29 @@ public class SpawnerTests : StateTestBase
     }
 
     [Fact]
+    public void AWakeGoesToTheHostOfTheAccountsGameAndToTheAccountAloneWithoutOne()
+    {
+        const long B = 8;
+        var connect = CONNECT;
+        connect["spawn"] = new JsonArray();
+        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, reserveConnects: new() { [2] = Encoding.ASCII.GetBytes(RESERVE) }, offline: false);
+        state.CreateAccount(B, "second");
+        JsonNode? Woken(long account) => Reply(state.HeartbeatReply(account, Events()))["updates"]!.AsArray().SingleOrDefault(u => Py.Eq(u!["update"], 5));
+        state.WakeGroup(B, 101, 1);  // no game: the account's own
+        Eq("""{"update": 5, "population_id": 101, "group": 1}""", Woken(B)!);
+        Assert.Null(Woken(ME));
+        state.HostGame(ME, "host-session", "start=100&loctype=LODGE&reserve=2&time=540&loadout_id=0&name=Camp"u8.ToArray());
+        state.ConnectReply(ME, "host-session", "203.0.113.1");
+        state.HeartbeatReply(ME, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        var (error, session) = state.JoinGame(B, Encoding.UTF8.GetBytes($"start=100&loctype=LODGE&network_id={(long)Reply(state.NetworkListReply())[0]!["id"]!}&loadout_id=0"));
+        Assert.Null(error);
+        state.ConnectReply(B, session, "203.0.113.2");
+        state.WakeGroup(B, 101, 1);  // a guest's game builds the group active and ignores the update: the host's game wakes it
+        Eq("""{"update": 5, "population_id": 101, "group": 1}""", Woken(ME)!);
+        Assert.Null(Woken(B));
+    }
+
+    [Fact]
     public void ValidationNamesTheBadFields()
     {
         Assert.Empty(Spawner.Validate(Req()));
@@ -145,7 +168,10 @@ public class SpawnerTests : StateTestBase
              "spawn_licenses": []}
             """);
         sp.Apply(reply, null);
-        Assert.Equal([new Spawner.Applied(mine.Id, 101, 0)], sp.LastApplied);
+        Assert.Equal([new Spawner.Applied(mine.Id, 101, 1)], sp.LastApplied);  // record 0 never forms a group: a 0 / 0 dummy comes first
+        var groups = reply["populations"]![0]!["groups"]!.AsArray();
+        Eq("[0, 0]", T(groups[0]!["males"], groups[0]!["females"]));
+        Eq("3", groups[1]!["males"]);
         Eq("[2, 1]", reply["spawn_licenses"]);
     }
 }

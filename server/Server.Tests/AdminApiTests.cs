@@ -17,7 +17,8 @@ public class AdminApiTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var ammo = O("""{"item_id": 13, "name": "Test Cartridge", "units": 10}""");
-        state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, sampleInfos: [ammo]);
+        state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, sampleInfos: [ammo],
+                          reserveConnects: new() { [2] = """{"populations": [{"key": "k", "index": 101, "animal": "mule_deer", "reserve": 2, "groups": []}], "species_ammo": []}"""u8.ToArray() });
         server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
     }
 
@@ -187,7 +188,13 @@ public class AdminApiTests : IAsyncLifetime
         var list = JsonNode.Parse(await server.Http.GetStringAsync("http://localhost/admin/spawn"))!;
         Assert.Equal("mule_deer", (string)list["entries"]![0]!["animal"]!);
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = 101 })).StatusCode);  // no group
-        Assert.Equal(HttpStatusCode.OK, (await Post("/admin/spawn/wake", new { populationId = 101, group = 1 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = 101, group = 1 })).StatusCode);  // no connect has put it anywhere yet
+        state.NoteLaunch(7, "start=100&loctype=LODGE&reserve=2"u8.ToArray());
+        state.ConnectReply(7);
+        var put = state.Spawns.LastApplied.Single();
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = put.Group + 1 })).StatusCode);  // past the last record
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = 0 })).StatusCode);  // record 0 is no group
+        Assert.Equal(HttpStatusCode.OK, (await Post("/admin/spawn/wake", new { populationId = put.PopulationId, group = put.Group })).StatusCode);
         var removed = await server.Http.DeleteAsync("http://localhost/admin/spawn");
         Assert.Equal(1, (int)JsonNode.Parse(await removed.Content.ReadAsStringAsync())!["removed"]!);
     }
