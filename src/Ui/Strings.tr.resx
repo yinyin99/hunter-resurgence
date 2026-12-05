@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Başka bir yedek yükle</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Şu an başka bir yedek yükleyemezsiniz: operatör için saklanan zip sınırına ulaşıldı veya yüklemeler duraklatıldı. Bir operatör inceledikten sonra tekrar deneyin.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Ganimet fotoğraflarınızı ekleyin</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Oyun her ganimet fotoğrafını bu bilgisayara bir resim olarak kaydetti. Gönderin: bir operatör her birini, avınızda görünmeden önce kontrol eder.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Oyun her ganimet fotoğrafını bu bilgisayara bir resim olarak kaydetti. Gönderin: bir operatör her birini, avınızda görünmeden önce kontrol eder. Avınızla eşleşmeyen bir fotoğraf, bir operatör baktıktan sonra yine de puansız olarak galerinize girebilir.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Ganimet fotoğrafı resimleri</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Bu bilgisayarda bul</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>{0} / {1} gönderiliyor…</value></data>

@@ -82,7 +82,10 @@ public sealed record PersonalBest(string Status, IReadOnlyList<BestRow> Rows);
 /// <param name="Kill">The id of the kill the photo shows when the profile has its score sheet page (<c>/profile/&lt;handle&gt;/score/&lt;kill&gt;</c>); null otherwise.</param>
 /// <param name="Share">The link the Share window hands out (the owner's own photos: the bare link, shown to signed-in players only); null: <see cref="Url"/>.</param>
 /// <param name="Hunter">The handle of the hunter whose kill the photo shows when it is not the profile's own (a trophy shot of another member's kill in a multiplayer hunt): the photo is his, <see cref="Kill"/> is on his profile.</param>
-public sealed record Photo(long Id, string Animal, double Score, string Url, string? Thumbnail = null, long? Kill = null, string? Share = null, string? Hunter = null);
+/// <param name="Imported">Set on a picture an operator put in the gallery with no kill (an imported trophy shot): it has no score and no kill sheet, <see cref="ImportedPhoto"/> is what its file's name said.</param>
+public sealed record Photo(long Id, string Animal, double Score, string Url, string? Thumbnail = null, long? Kill = null, string? Share = null, string? Hunter = null, ImportedPhoto? Imported = null);
+/// <summary>What the file name of an imported picture says, as text: the reserve, the PC's local date and minute (<c>yyyy-MM-dd HH:mm</c>, no time zone) and the score text, shown as they are and never read as numbers.</summary>
+public sealed record ImportedPhoto(string Reserve, string Date, string Label);
 /// <param name="CompetitionId">Set when the trophy was won in a competition.</param>
 /// <param name="Image">The picture's file name without its extension, which names the slot <c>trophy-&lt;image&gt;</c> (null: the mock's, by <see cref="Name"/>).</param>
 public sealed record Trophy(string Name, DateOnly Date, long? CompetitionId, string? Competition, string? Image = null);

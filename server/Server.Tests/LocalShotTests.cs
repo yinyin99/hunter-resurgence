@@ -94,9 +94,13 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     public void TestAFileNameGivesItsLocalMinuteReserveAndAnimalAndNothingElseIsAName()
     {
         var shot = State.ParseShotName("2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg")!;
-        Assert.Equal((new DateTime(2026, 11, 29, 18, 52, 0), "Logger's Point", "Cottontail Rabbit"), (shot.Local, shot.Reserve, shot.Species));
-        Assert.Equal("Polar Bear", State.ParseShotName("2026-12-04 0005 - Whiterime Ridge - Polar Bear ().jpg")!.Species);  // no score
-        Assert.Equal("Mule Deer (Non-Typical)", State.ParseShotName("2026-12-04 1615 - Val-des-Bois - Mule Deer (Non-Typical) (251.3).JPG")!.Species);  // the last brackets are the score
+        Assert.Equal((new DateTime(2026, 11, 29, 18, 52, 0), "Logger's Point", "Cottontail Rabbit", "38.0"), (shot.Local, shot.Reserve, shot.Species, shot.Label));
+        var bear = State.ParseShotName("2026-12-04 0005 - Whiterime Ridge - Polar Bear ().jpg")!;
+        Assert.Equal(("Polar Bear", ""), (bear.Species, bear.Label));  // no score
+        var deer = State.ParseShotName("2026-12-04 1615 - Val-des-Bois - Mule Deer (Non-Typical) (251.3).JPG")!;
+        Assert.Equal(("Mule Deer (Non-Typical)", "251.3"), (deer.Species, deer.Label));  // the last brackets are the score
+        Assert.Equal("12345678901234567890", State.ParseShotName("2026-12-04 1615 - Val-des-Bois - Mule Deer (12345678901234567890ABCDEFG).jpg")!.Label);  // a score text is capped
+        Assert.Equal("12", State.ParseShotName("2026-12-04 1615 - Val-des-Bois - Mule Deer (1\t2\u0007).jpg")!.Label);  // and has no control character
         Assert.Null(State.ParseShotName("2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0)_croppedthumbnail.jpg"));
         Assert.Null(State.ParseShotName("2026-13-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg"));  // no such day
         Assert.Null(State.ParseShotName("2026-11-29 2560 - Logger's Point - Cottontail Rabbit (38.0).jpg"));  // no such minute
@@ -201,7 +205,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
 
     static long? Proposed(State.ShotRow row) => row.Proposed?.Kill;
 
-    string? Approve(long? kill = null) => state.AttachShot(LastRow(), kill);
+    string? Approve(long? kill = null) => state.AttachShot(LastRow(), kill, false);
 
     [Fact]
     public void TestAFileWaitsForAnApprovalWithItsKillProposedAndShowsOnlyOnceAnOperatorApprovedIt()
@@ -219,7 +223,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 9)));
         Assert.Equal([1L, 2L], state.ListShots(null).Select(r => Proposed(r)!.Value));
 
-        Assert.Null(state.AttachShot(row.Id, null));  // the proposal
+        Assert.Null(state.AttachShot(row.Id, null, false));  // the proposal
         var shown = Assert.Single(Gallery(A))!;
         Assert.Equal(("Test Rabbit", 1L), ((string?)shown["animal"], (long?)shown["kill"]));
         Assert.StartsWith($"https://web.test/photos/{A}/display-", (string)shown["url"]!);
@@ -246,8 +250,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.All(kept, r => Assert.Equal((A, "review", null), (r.Account, r.State, Proposed(r))));
         Assert.Equal(4, Directory.GetFiles(Path.Combine(tmp, "shots")).Length);
         Assert.Empty(Gallery(A));
-        Assert.Contains("no kill is proposed", state.AttachShot(kept[0].Id, null));  // an operator names the kill, whatever the name says
-        Assert.Null(state.AttachShot(kept[0].Id, 1));
+        Assert.Contains("no kill is proposed", state.AttachShot(kept[0].Id, null, false));  // an operator names the kill, whatever the name says
+        Assert.Null(state.AttachShot(kept[0].Id, 1, false));
         Assert.Single(Gallery(A));
         Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 5)));
         Assert.Equal(1L, Proposed(state.ListShots(B).Single()));  // B's own kill
@@ -353,9 +357,9 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal((200, "review"), Send(A, wrong, Jpeg(fill: 2)));
         var kept = state.ListShots(null);
         Assert.Equal(2, kept.Count);
-        Assert.StartsWith("account " + A + " has no kill 5", state.AttachShot(kept[0].Id, 5)!);
-        Assert.Null(state.AttachShot(kept[0].Id, 9));  // whatever the name says
-        Assert.Contains("has a picture already", state.AttachShot(kept[1].Id, 9));
+        Assert.StartsWith("account " + A + " has no kill 5", state.AttachShot(kept[0].Id, 5, false)!);
+        Assert.Null(state.AttachShot(kept[0].Id, 9, false));  // whatever the name says
+        Assert.Contains("has a picture already", state.AttachShot(kept[1].Id, 9, false));
         Assert.Single(Gallery(A));
         Assert.Single(state.ListShots(null));  // the first is approved now
         Assert.Equal(2, state.ListShots(A).Count);
@@ -386,7 +390,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal(("review", A, "alpha"), ((string?)first["state"], (long?)first["account"], (string?)first["handle"]));
         Assert.True(File.Exists((string?)first["path"]));
         Assert.Equal(("Test Rabbit", "Test Reserve", "2026-11-29 17:52:01Z", 1L), ((string?)first["proposed"]!["animal"], (string?)first["proposed"]!["reserve"], (string?)first["proposed"]!["time"], (long?)first["proposed"]!["kill"]));
-        Assert.Equal(($"shots {first["id"]} approve", $"shots {first["id"]} reject"), ((string?)first["approve"], (string?)first["reject"]));
+        Assert.Equal(($"shots {first["id"]} approve", $"shots {first["id"]} reject", $"shots {first["id"]} approve --gallery"), ((string?)first["approve"], (string?)first["reject"], (string?)first["approveGallery"]));
         var second = (JsonObject)list[1]!;
         Assert.Null(second["proposed"]);
         Assert.Null(second["approve"]);  // no proposal: an operator names the kill (`approve <kill id>`)
@@ -497,7 +501,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Restorer.Import(state, TestZip.Own().Pictures().Write(tmp, "backup.zip"), null, tmp);
         Assert.Equal(778L, Proposed(state.ListShots(null).Single()));
         Assert.DoesNotContain(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");
-        Assert.Null(state.AttachShot(state.ListShots(null).Single().Id, null));
+        Assert.Null(state.AttachShot(state.ListShots(null).Single().Id, null, false));
         Assert.Contains(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");  // kill 778's, score 80
     }
 
@@ -611,5 +615,103 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal([((long?)1, "Test Rabbit", "Test Reserve", (bool?)true), (2, "Test Rabbit", "Test Reserve", false)], fits);
         Assert.Equal(2L, (long?)row["proposed"]!["kill"]);  // the only fitting kill without a picture; the candidates still list both
         Assert.Equal("2026-11-29 17:51:01Z", (string?)row["candidates"]![1]!["time"]);
+    }
+
+    string? ApproveGallery() => state.AttachShot(LastRow(), null, true);
+
+    /// <summary>Everything a gallery picture must never change: the stored statistics and ranks, the hunterscore, the boards of the account's kills and how many kills and harvests it has (recounted first, as a hunt's close does).</summary>
+    string Counted()
+    {
+        state.RecountHunterscores();
+        using var con = state.Store.Open(A);
+        return string.Join("|", Convert.ToHexString(state.RanksReply(A)), state.Store.Rank(A), string.Join(",", state.Store.Board(null, 0, 10)), Convert.ToHexString(state.BoardsAllReply(false, "https://web.test")),
+                           Convert.ToHexString(state.BoardsAllReply(true, "https://web.test")), state.PublicRanks(A).ToJsonString(), con.Scalar("SELECT COUNT(*) FROM kills WHERE account_id = $a"), con.Scalar("SELECT COUNT(*) FROM harvests WHERE account_id = $a"));
+    }
+
+    [Fact]
+    public void TestAKeptFileIsApprovedToTheGalleryAsAnImportedPictureOfNoKillThatNothingCounts()
+    {
+        Kill(A, 1, 17, Rabbit);
+        var data = Jpeg(fill: 7);
+        var name = Name(Dog, "Test Dog").Replace("(1.0)", "(251.3)");
+        Assert.Equal((200, "review"), Send(A, name, data));
+        Assert.Empty(Gallery(A));  // nothing is public before the approval
+        Assert.Empty(Stored(A));
+        var row = state.ListShots(null).Single();
+        Assert.NotNull(state.AttachShot(row.Id, 1, true));  // the gallery and a kill id together
+        Assert.Empty(Gallery(A));
+        Assert.Equal(row.Id, state.ListShots(null).Single().Id);
+        var before = Counted();
+
+        Assert.Null(state.AttachShot(row.Id, null, true));
+        var shown = Assert.Single(Gallery(A))!;
+        Assert.Equal(("Test Dog", "251.3", true, Reserve, "2026-11-29 21:11"), ((string?)shown["animal"], (string?)shown["label"], (bool?)shown["imported"], (string?)shown["reserve"], (string?)shown["date"]));
+        Assert.Null(shown["kill"]);
+        Assert.Equal(data, File.ReadAllBytes(Assert.Single(Stored(A))));
+        Assert.False(File.Exists(row.Path));  // the kept file went
+        using (var con = state.Store.Open(A))
+            Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM photos WHERE account_id = $a AND photo_type = 2 AND kill_id IS NULL AND json_extract(saved, '$.kill_id') IS NULL AND json_extract(saved, '$.imported') = 1"));
+        Assert.Equal(before, Counted());
+        Assert.Equal(1, new System.IO.Compression.ZipArchive(new MemoryStream(state.GalleryZip(A))).Entries.Count);  // the player's download has it
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 8)));  // no kill shows a picture because of it: the kill is still waiting for one
+        Assert.Equal(1L, Proposed(state.ListShots(null).Single()));
+        var done = state.ListShots(A).First();
+        Assert.Equal(("attached", true), (done.State, done.Imported));
+        Assert.True((bool?)((JsonObject)State.ShotsJson([done])[0]!)["imported"]);
+    }
+
+    [Fact]
+    public void TestNoKillAndNoProposalSaysTheGalleryOptionExistsAndTheListGivesItsCommand()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg()));
+        var id = LastRow();
+        Assert.Equal("no kill is proposed for it: say which kill it is the picture of, or use --gallery to put it in the player's gallery as an imported picture", state.AttachShot(id, null, false));
+        var kept = (JsonObject)State.ShotsJson(state.ListShots(null))[0]!;
+        Assert.Null(kept["approve"]);
+        Assert.Equal($"shots {id} approve --gallery", (string?)kept["approveGallery"]);
+        Assert.Null(kept["imported"]);
+        Assert.Null(state.AttachShot(id, null, true));
+        var attached = (JsonObject)State.ShotsJson(state.ListShots(A))[0]!;
+        Assert.True((bool?)attached["imported"]);
+        Assert.Null(attached["approveGallery"]);
+        // the picture of a kill is not an imported one
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));
+        Assert.Null(Approve());
+        Assert.Equal([true, false], state.ListShots(A).Select(r => r.Imported));
+    }
+
+    [Fact]
+    public void TestRejectingAKeptFileAndAGalleryApprovedOneStillWorksAndTheSameBytesAreRefusedAgain()
+    {
+        byte[] kept = Jpeg(fill: 1), approved = Jpeg(fill: 2);
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), kept));
+        Assert.True(state.RemoveShot(LastRow()));
+        Assert.Equal((400, "invalid"), Send(A, Name(Dog, "Test Dog"), kept));
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), approved));
+        var row = LastRow();
+        Assert.Null(ApproveGallery());
+        Assert.Single(Gallery(A));
+        Assert.True(state.RemoveShot(row));  // the picture leaves the gallery
+        Assert.Empty(Gallery(A));
+        Assert.Empty(Stored(A));
+        Assert.Equal((400, "invalid"), Send(A, Name(Dog, "Test Dog"), approved));
+        Assert.Empty(Directory.GetFiles(Path.Combine(tmp, "shots")));
+    }
+
+    [Fact]
+    public void TestAGalleryApprovedPictureIsNotAttachedToTheKillALaterRestoreBrings()
+    {
+        var name = Name(Rabbit, "Test Rabbit");
+        Assert.Equal((200, "review"), Send(A, name, Jpeg(fill: 1)));
+        Assert.Null(ApproveGallery());
+        Saved(A, 777, "Test Rabbit", Rabbit);  // the restore brings the kill the picture is named for
+        state.RematchShots(A);
+        Assert.StartsWith("https://photos.example", (string)Assert.Single(JsonNode.Parse(state.ExpeditionReply(A, "{}"u8.ToArray()))!["kills"]!.AsArray())!["kill"]!["photo"]!);  // the kill shows no picture of ours
+        var row = Assert.Single(Gallery(A))!;
+        Assert.True((bool?)row["imported"]);
+        Assert.Null(row["kill"]);
+        Assert.Equal((200, "review"), Send(A, name, Jpeg(fill: 2)));  // another file of the name is proposed for the kill, which has no picture
+        Assert.Equal(777L, Proposed(state.ListShots(null).Single()));
     }
 }

@@ -28,7 +28,7 @@ Open [hunter-resurgence.com](https://hunter-resurgence.com), choose **Already a 
 
 A backup zip is at most 1 GiB. "Not a usable backup" means the file is not a backup zip the server can read; "User id in use" means another account already holds that profile.
 
-**Your trophy shot pictures.** The game saved every trophy shot you accepted as a picture on your PC (in the Pictures folder, under `Screenshots`, named like `2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg`). A restored profile often has kills without their picture: on the same page, in the box **Add your trophy shots**, choose those files (the launcher can **Find them on this PC**). At most 50 files a day, so send a long folder over a few days. Each file waits for the operator, who looks at it and gives it to the kill it shows: it is not on your profile before that. A picture for a kill that has one already is not kept.
+**Your trophy shot pictures.** The game saved every trophy shot you accepted as a picture on your PC (in the Pictures folder, under `Screenshots`, named like `2026-11-29 1852 - Logger's Point - Cottontail Rabbit (38.0).jpg`). A restored profile often has kills without their picture: on the same page, in the box **Add your trophy shots**, choose those files (the launcher can **Find them on this PC**). At most 50 files a day, so send a long folder over a few days. Each file waits for the operator, who looks at it and gives it to the kill it shows, or, when you have no such kill, puts it in your gallery without a score (the gallery shows its animal, reserve, date and the score text of its name): it is not on your profile before that. A picture for a kill that has one already is not kept.
 
 ## 4. Wait for the operator
 

@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Weiteres Backup hochladen</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Sie können jetzt kein weiteres Backup hochladen: Das Limit der für den Betreiber aufbewahrten Zips ist erreicht, oder Uploads sind pausiert. Versuchen Sie es erneut, sobald ein Betreiber sie geprüft hat.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Trophäenfotos hinzufügen</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Das Spiel hat jedes Trophäenfoto als Bild auf diesem PC gespeichert. Senden Sie sie: Ein Operator prüft jedes, bevor es an Ihrem Abschuss erscheint.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Das Spiel hat jedes Trophäenfoto als Bild auf diesem PC gespeichert. Senden Sie sie: Ein Operator prüft jedes, bevor es an Ihrem Abschuss erscheint. Ein Bild ohne passenden Abschuss von Ihnen kann trotzdem ohne Punktzahl in Ihre Galerie kommen, sobald ein Operator es sich angesehen hat.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Bilder der Trophäenfotos</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Auf diesem PC suchen</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Sende {0} von {1}…</value></data>

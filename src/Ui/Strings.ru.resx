@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Загрузить другую резервную копию</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Сейчас нельзя загрузить другую резервную копию: достигнут лимит zip-файлов, хранимых для оператора, или загрузки приостановлены. Попробуйте снова, когда оператор их проверит.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Добавьте свои снимки трофеев</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Игра сохранила каждый снимок трофея как изображение на этом ПК. Отправьте их: оператор проверяет каждое, прежде чем оно появится у вашего трофея.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Игра сохранила каждый снимок трофея как изображение на этом ПК. Отправьте их: оператор проверяет каждое, прежде чем оно появится у вашего трофея. Снимок, для которого нет подходящего вашего трофея, всё равно может попасть в вашу галерею без очков, после того как оператор его посмотрит.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Изображения снимков трофеев</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Найти на этом ПК</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Отправка {0} из {1}…</value></data>

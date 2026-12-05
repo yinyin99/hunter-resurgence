@@ -1525,7 +1525,7 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Nahrát další zálohu</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Teď nelze nahrát další zálohu: byl dosažen limit zipů uchovávaných pro operátora, nebo je nahrávání pozastaveno. Zkuste to znovu, až je operátor zkontroluje.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Přidejte své trofejní snímky</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Hra uložila každý trofejní snímek jako obrázek v tomto počítači. Pošlete je: operátor každý zkontroluje, než se zobrazí u vašeho úlovku.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Hra uložila každý trofejní snímek jako obrázek v tomto počítači. Pošlete je: operátor každý zkontroluje, než se zobrazí u vašeho úlovku. Snímek bez vašeho odpovídajícího úlovku může jít do vaší galerie bez skóre, jakmile se na něj operátor podívá.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Obrázky trofejních snímků</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Najít je v tomto počítači</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Odesílám {0} z {1}…</value></data>

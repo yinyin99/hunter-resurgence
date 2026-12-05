@@ -1,6 +1,6 @@
 // Local trophy shots (#637): the pictures the game saved on the player's own PC, sent back to put the kill pictures on the profile again. Nothing in a file proves the game made it: the fingerprint of
 // <see cref="ShotJpeg"/> is a filter that keeps other programs' pictures out, not a proof. So no file is ever shown on its own: every accepted file waits for an operator (or an agent working for one),
-// who approves it for a kill (`review shots`). A file whose name fits exactly one of the account's own kills (its animal, its reserve and a time that fits the kill's under some time zone) that has no picture
+// who approves it for a kill or, with no kill, for the player's gallery as an imported picture (`review shots`). A file whose name fits exactly one of the account's own kills (its animal, its reserve and a time that fits the kill's under some time zone) that has no picture
 // yet is kept with that kill as the proposal; any other is kept without one. A kill that has a picture is never given another. docs/server.md#local-trophy-shots.
 using System.Globalization;
 using System.Security.Cryptography;
@@ -94,10 +94,13 @@ public sealed partial class State
     static readonly int[] ShotZones = [.. Enumerable.Range(-12, 27).Select(h => h * 60), -570, -210, 210, 270, 330, 345, 390, 525, 570, 630, 765];
     static readonly TimeSpan ShotCacheFor = TimeSpan.FromSeconds(60);
 
-    /// <summary>What a file's name says: `YYYY-MM-DD HHMM - &lt;reserve&gt; - &lt;species&gt; (&lt;score&gt;).jpg`, the PC's local time to the minute. The score is not kept: it is the game's own figure, not the kill's stored score.</summary>
-    public sealed record ShotName(DateTime Local, string Reserve, string Species);
+    /// <summary>What a file's name says: `YYYY-MM-DD HHMM - &lt;reserve&gt; - &lt;species&gt; (&lt;score&gt;).jpg`, the PC's local time to the minute. `Label` is the score text of the name, at most <see cref="ShotLabelMax"/> characters with no control
+    /// character: shown as text on an imported picture, never parsed and never compared (it is the game's own figure, not the kill's stored score).</summary>
+    public sealed record ShotName(DateTime Local, string Reserve, string Species, string Label);
 
-    static readonly Regex ShotFile = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2})([0-9]{2}) - ([^\\/:*?""<>|\p{Cc}]+?) - ([^\\/:*?""<>|\p{Cc}]+) \([^()]*\)\.jpe?g\z",
+    const int ShotLabelMax = 20;
+
+    static readonly Regex ShotFile = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2})([0-9]{2}) - ([^\\/:*?""<>|\p{Cc}]+?) - ([^\\/:*?""<>|\p{Cc}]+) \(([^()]*)\)\.jpe?g\z",
                                          RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The name without its format characters (zero width and direction marks, which can make a name read as another) and line or paragraph separators; letters, digits and the rest stay.</summary>
@@ -106,7 +109,7 @@ public sealed partial class State
     public static ShotName? ParseShotName(string name) =>
         name.Length <= 200 && ShotFile.Match(name) is { Success: true } m
         && DateTime.TryParseExact($"{m.Groups[1].Value} {m.Groups[2].Value}:{m.Groups[3].Value}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local)
-            ? new(local, m.Groups[4].Value.Trim(), m.Groups[5].Value.Trim()) : null;
+            ? new(local, m.Groups[4].Value.Trim(), m.Groups[5].Value.Trim(), string.Concat(m.Groups[6].Value.Trim().Where(c => !char.IsControl(c) && !char.IsSurrogate(c)).Take(ShotLabelMax))) : null;
 
     /// <summary>A name as the two sides are compared: its letters and digits, lower case (an apostrophe or a space of the file may differ from the catalogue's).</summary>
     static string ShotKey(string s) => string.Concat(s.Where(char.IsLetterOrDigit)).ToLowerInvariant();
@@ -309,20 +312,22 @@ public sealed partial class State
     }
 
     /// <summary>Make `clean` the trophy shot of the kill, in one transaction that sees the kill has none yet; the row `at` (a kept file) becomes the record of it. False: the kill has one.
+    /// With no kill, a gallery picture of what the file's name says (`imported`): a photo with no `kill_id`, its `saved` holding `imported`, the animal, reserve, local date and score text, so nothing counts it and no kill shows it.
     /// A file written for a transaction that does not commit is deleted again.</summary>
-    bool Attach(Db con, long account, ShotKill kill, byte[] clean, string sha, long at)
+    bool Attach(Db con, long account, ShotKill? kill, ShotName? imported, byte[] clean, string sha, long at)
     {
         con.Begin();
         string? written = null;
         try
         {
-            if (HasShotPicture(con, account, kill))
+            if (kill is not null && HasShotPicture(con, account, kill))
             {
                 con.Rollback();
                 return false;
             }
-            var saved = kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
-            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill.Played ? (long?)kill.Id : null, saved);
+            var saved = kill is null ? Py.Dumps(new JsonObject { ["imported"] = true, ["animal"] = imported!.Species, ["reserve"] = imported.Reserve, ["date"] = imported.Local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), ["label"] = imported.Label })
+                      : kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
+            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill is { Played: true } ? (long?)kill.Id : null, saved);
             var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
             con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
             Directory.CreateDirectory(AccountPhotos(account));
@@ -362,27 +367,29 @@ public sealed partial class State
             DropShotFile(sha);
             return new(404, "invalid", "The account is gone.");
         }
-        return new(200, "review", proposal is null ? $"{why} It is kept for the operator and is not shown." : $"Sent for review. It looks like the picture of your {proposal.Name} kill; it shows once an operator approves it.");
+        return new(200, "review", proposal is null ? $"{why} It is kept for the operator: once he has looked at it, it can go to your gallery without a score. It is not shown before." : $"Sent for review. It looks like the picture of your {proposal.Name} kill; it shows once an operator approves it.");
     }
 
     /// <summary>The kill a kept file is proposed for, as the operator reads it: its id, animal, reserve, time (Unix seconds, UTC), score as saved, and whether it shows a picture now (then approving it is refused).</summary>
     public sealed record ShotProposal(long Kill, string Animal, string Reserve, long Time, string Score, bool HasPicture);
 
-    /// <summary>A file kept for the operator, or a picture the operator can remove (`State`: review, attached or removed); `Path` is the kept file (review only), `Proposed` the kill it is proposed for, `Candidates` every kill its name fits (with whether each shows a picture), so an approval by hand is informed.</summary>
-    public sealed record ShotRow(long Id, long Account, string? Handle, long Ts, string Name, string State, long Size, string? Path, ShotProposal? Proposed, List<ShotProposal> Candidates);
+    /// <summary>A file kept for the operator, or a picture the operator can remove (`State`: review, attached or removed); `Path` is the kept file (review only), `Proposed` the kill it is proposed for, `Candidates` every kill its name fits (with whether each shows a picture), so an approval by hand is informed.
+    /// `Imported`: an attached picture that is in the gallery with no kill (`photos.saved` says so).</summary>
+    public sealed record ShotRow(long Id, long Account, string? Handle, long Ts, string Name, string State, long Size, string? Path, ShotProposal? Proposed, List<ShotProposal> Candidates, bool Imported);
 
     /// <summary>The files waiting for review of every account, oldest first; with `account` all its rows, whatever their state.</summary>
     public List<ShotRow> ListShots(long? account)
     {
         using var all = Store.Open();
         object?[] args = account is { } a ? [a] : [];
-        var rows = all.Rows($"SELECT s.id, s.account_id, a.handle, s.ts, s.name, s.state, s.size, s.sha256, s.proposed FROM local_shots s JOIN accounts a ON a.id = s.account_id WHERE {(account is null ? "s.state = 'review'" : "s.account_id = ?1")} ORDER BY s.id", args);
+        var rows = all.Rows($"SELECT s.id, s.account_id, a.handle, s.ts, s.name, s.state, s.size, s.sha256, s.proposed, s.photo_id FROM local_shots s JOIN accounts a ON a.id = s.account_id WHERE {(account is null ? "s.state = 'review'" : "s.account_id = ?1")} ORDER BY s.id", args);
         var list = new List<ShotRow>();
         foreach (var r in rows)
         {
             var (who, state) = ((long)r[1], (string)r[5]);
             ShotProposal? proposal = null;
             List<ShotProposal> candidates = [];
+            var imported = false;
             if (state == "review")
             {
                 using var con = Con(who);
@@ -390,42 +397,55 @@ public sealed partial class State
                 if (r[8] is long kill && ShotKills(con, who).FirstOrDefault(k => k.Id == kill) is { } k) proposal = Of(k);
                 if (ParseShotName((string)r[4]) is { } shot) candidates = [.. FittingKills(con, who, shot).Select(Of)];
             }
+            else if (state == "attached")
+            {
+                using var con = Con(who);
+                imported = ShotPhoto(con, who, r[9], (string)r[7]) is { } photo && con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
+            }
             var path = Path.Combine(ShotsDir, (string)r[7] + ".jpg");
-            list.Add(new((long)r[0], who, (string)r[2], (long)r[3], (string)r[4], state, (long)r[6], state == "review" && File.Exists(path) ? path : null, proposal, candidates));
+            list.Add(new((long)r[0], who, (string)r[2], (long)r[3], (string)r[4], state, (long)r[6], state == "review" && File.Exists(path) ? path : null, proposal, candidates, imported));
         }
         return list;
     }
 
     /// <summary>The rows as `review shots --json` prints them, for a script or an agent: each with the kept file's path, the proposed kill's animal, reserve and time, and the arguments (after `review`) of the commands that approve
-    /// (null without a proposed kill, or when it shows a picture now), and `candidates`, every kill the name fits (the proposal is the one without a picture when it is the only one) and reject it (null once rejected).</summary>
+    /// (`approve`: null without a proposed kill, or when it shows a picture now; `approveGallery`: a kept file's way to the gallery with no kill), and `candidates`, every kill the name fits (the proposal is the one without a picture when it is the only one),
+    /// and reject it (null once rejected); `imported` on an attached row says it is a gallery picture with no kill.</summary>
     public static JsonArray ShotsJson(IEnumerable<ShotRow> rows)
     {
         static string Time(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("u");
         return new JsonArray([.. rows.Select(r => (JsonNode?)new JsonObject
         {
-            ["id"] = r.Id, ["account"] = r.Account, ["handle"] = r.Handle, ["ts"] = r.Ts, ["time"] = Time(r.Ts), ["name"] = r.Name, ["state"] = r.State, ["size"] = r.Size, ["path"] = r.Path,
+            ["id"] = r.Id, ["account"] = r.Account, ["handle"] = r.Handle, ["ts"] = r.Ts, ["time"] = Time(r.Ts), ["name"] = r.Name, ["state"] = r.State, ["size"] = r.Size, ["path"] = r.Path, ["imported"] = r.State == "attached" ? r.Imported : null,
             ["proposed"] = r.Proposed is { } p ? new JsonObject { ["kill"] = p.Kill, ["animal"] = p.Animal, ["reserve"] = p.Reserve, ["ts"] = p.Time, ["time"] = Time(p.Time), ["score"] = p.Score, ["hasPicture"] = p.HasPicture } : null,
             ["candidates"] = new JsonArray([.. r.Candidates.Select(c => (JsonNode?)new JsonObject { ["kill"] = c.Kill, ["animal"] = c.Animal, ["reserve"] = c.Reserve, ["ts"] = c.Time, ["time"] = Time(c.Time), ["score"] = c.Score, ["hasPicture"] = c.HasPicture })]),
             ["approve"] = r.State == "review" && r.Proposed is { HasPicture: false } ? $"shots {r.Id} approve" : null,
+            ["approveGallery"] = r.State == "review" ? $"shots {r.Id} approve --gallery" : null,
             ["reject"] = r.State == "removed" ? null : $"shots {r.Id} reject",
         })]);
     }
 
-    /// <summary>The operator approves a kept file for a kill of its account: `killId`, else the proposed one (a kill the account has that shows no picture). The picture is published at once. Null: done; else the reason it is not.</summary>
-    public string? AttachShot(long id, long? killId)
+    /// <summary>The operator approves a kept file: for a kill of its account (`killId`, else the proposed one: a kill the account has that shows no picture), or with `gallery` (no kill id) for the player's gallery as an imported picture of no kill,
+    /// with what the file's name says. The picture is published at once. Null: done; else the reason it is not.</summary>
+    public string? AttachShot(long id, long? killId, bool gallery)
     {
+        if (gallery && killId is not null) return "--gallery is for a picture of no kill: give no kill id with it";
         using var row = Store.Open();
         if (row.Rows("SELECT account_id, sha256, name, proposed FROM local_shots WHERE id = ? AND state = 'review'", id).FirstOrDefault() is not { } r) return $"no file waits for review as {id}";
         var account = (long)r[0];
-        if ((killId ?? r[3] as long?) is not { } wanted) return "no kill is proposed for it: say which kill it is the picture of";
+        var wanted = killId ?? r[3] as long?;
+        if (!gallery && wanted is null) return "no kill is proposed for it: say which kill it is the picture of, or use --gallery to put it in the player's gallery as an imported picture";
         var path = Path.Combine(ShotsDir, (string)r[1] + ".jpg");
         if (!File.Exists(path)) return "the kept file is gone";
+        ShotName? name = null;
+        if (gallery && (name = ParseShotName((string)r[2])) is null) return "its file name is not a trophy shot's";
         lock (ShotLock(account))
         {
             using var con = Con(account);
             lock (shotKills) shotKills.Remove(account);
-            if (ShotKills(con, account).FirstOrDefault(k => k.Id == wanted) is not { } kill) return $"account {account} has no kill {wanted}";
-            if (!Attach(con, account, kill, File.ReadAllBytes(path), (string)r[1], id)) return $"kill {wanted} has a picture already";
+            ShotKill? kill = null;
+            if (!gallery && (kill = ShotKills(con, account).FirstOrDefault(k => k.Id == wanted)) is null) return $"account {account} has no kill {wanted}";
+            if (!Attach(con, account, kill, name, File.ReadAllBytes(path), (string)r[1], id)) return $"kill {wanted} has a picture already";
         }
         DropShotFile((string)r[1]);
         return null;

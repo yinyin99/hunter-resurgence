@@ -66,8 +66,9 @@ else if (photos is not null)
 
     string Name(Photo p) => Caption(p, ": ") is { Length: > 0 } c ? c : "#" + p.Id;
 
-    // a photo of a kill shows the animal and its score; one without a kill, nothing but the picture
-    string Caption(Photo p, string separator) => L.Term(p.Animal) + (p.Score > 0 ? separator + Fmt.Score(p.Score) : "");
+    // a photo of a kill shows the animal and its score; an imported one (no kill, no score) the animal with what its file's name said (reserve, local date, score text), as written; one without either, nothing but the picture
+    string Caption(Photo p, string separator) => L.Term(p.Animal)
+        + (p.Imported is { } i ? " (" + string.Join(", ", new[] { i.Reserve, i.Date, i.Label }.Where(x => x != "")) + ")" : p.Score > 0 ? separator + Fmt.Score(p.Score) : "");
 
     // the page goes on from the list the service has left; a page that is now empty gives way to the one before
     async Task Delete(Photo p)
