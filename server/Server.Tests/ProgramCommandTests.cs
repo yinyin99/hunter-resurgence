@@ -417,4 +417,23 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(1, code);
         Assert.StartsWith("Usage (repo root):", err);
     }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void AMaintenanceIsAnnouncedAndCancelled()
+    {
+        Seed();
+        Assert.StartsWith("announced: 2030-01-01 10:00:00 UTC (in ", Ok("admin", "maintenance", "--at", "2030-01-01T10:00:00Z", "--minutes", "30", "--note", "Update").Single());
+        Assert.Equal(["maintenance cancelled: no more notices"], Ok("admin", "maintenance", "--cancel"));
+    }
+
+    [Fact]
+    public void TheTextToolsNeedNoSettingsAndPrintTheirUsage()
+    {
+        foreach (var tool in new[] { "page-texts", "item-texts" })
+        {
+            var (code, _, err) = host.RunBare(tool, Path.Combine(host.Root, "texts"));
+            Assert.Equal((1, true), (code, err.StartsWith("Usage (repo root):")));
+        }
+    }
 }

@@ -45,13 +45,14 @@ public sealed partial class State
     static bool IsReplayed(MissionDef m, long objective) => m.Objectives.FirstOrDefault(o => o.Id == objective)?.Rule.Kind is Kind.Harvest or Kind.Track;
 
     /// <summary>The harvest and clue objectives of `m` that `events` meet, in order, each with the event that met it. `start` are the objectives counted as done before the first
-    /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest another member picked up never meets an objective that asks for a harvest.</summary>
-    static List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after)
+    /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest another member picked up never meets an objective that asks for a harvest. `floor` (<see cref="StartFloor"/>): an objective that waits for a start counts the events after it only; any other counts from `after`.</summary>
+    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after, long floor = 0)
     {
         var (done, met) = (start.Distinct().ToList(), new List<(Objective, long)>());
         foreach (var h in events)
-            foreach (var o in Meet(m, done, h.Kind, (r, last) => h.Meets(r, last), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
-                met.Add((o, h.Id));
+            foreach (var kind in h.Arrival is null ? [h.Kind] : new[] { Kind.Start, Kind.Arrive })  // a place entered is a start too when it is a lodge (#1380), first: an ordered arrival after it counts from the same event
+                foreach (var o in Meet(m, done, kind, (r, last) => (h.Id > floor || !WaitsForStart(m, r)) && (r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last)), after, picked: h.Picked))  // every objective the event finishes (`together`), each with it
+                    met.Add((o, h.Id));
         return met;
     }
 
@@ -59,6 +60,34 @@ public sealed partial class State
     /// before the events it checks (an event after them did not finish those, and must not be given to them again).</summary>
     static long[] StartOf(MissionDef m, IEnumerable<long> done, Mark mark, bool confirm) =>
         [.. done.Where(d => !IsReplayed(m, d)).Concat(mark.KeptIds).Concat(confirm ? mark.EarlierIds : []).Distinct()];
+
+    /// <summary>The hunts that began at event `from` or later, in order, with the first event of each and the lodge it started at: null for a hunt started from a tent (one's own or the host's), which is recorded at the
+    /// reserve's first location, a lodge it did not start at (#1386).</summary>
+    static IEnumerable<(long At, long? Lodge)> LodgeHunts(Db con, long from) =>
+        con.Rows("SELECT first_event, CASE WHEN tent IS NULL AND host_tent IS NULL THEN location_id END FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
+            .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?));
+
+    /// <summary>Does the rule wait for a `Start at ...` objective: is it ordered after one (every objective before it, or the one its `After` names)? The heartbeat holds it back until the start is met; no other objective, an
+    /// unordered one or one that waits for an arrival only (`After visiting ...`), is held back by it.</summary>
+    static bool WaitsForStart(MissionDef m, Rule r) =>
+        r.Ordered && Array.FindIndex(m.Objectives, o => ReferenceEquals(o.Rule, r)) is var i and >= 0 && Before(m, i).Any(p => p.Rule.Kind == Kind.Start);
+
+    /// <summary>The event after which the objectives of `m` count, when its `Start at ...` is held and was met by a lodge entered in a hunt (#1380): the first lodge entered after `after`, unless the hunt that started at
+    /// the lodge came first (0 then: every event of the hunt counts, as before). The row keeps no event for a start, so it is estimated as the stuck report does (<see cref="FinishedBefore"/>). `events` hold the places entered. Only an objective that waits for the start is held back by it (<see cref="WaitsForStart"/>): the heartbeat counts the others from the activation.</summary>
+    long StartFloor(Db con, MissionDef m, List<long> done, List<Recorded> events, long after)
+    {
+        long floor = 0;
+        foreach (var o in m.Objectives.Where(o => o.Rule.Kind == Kind.Start && done.Contains(o.Id)))
+        {
+            var entered = events.Where(h => h.Id > after && h.Arrival is { } a && StartedBy(o.Rule, a)).Select(h => (long?)h.Id).FirstOrDefault();
+            if (entered is not { } at)
+                continue;
+            var started = LodgeHunts(con, after).Where(x => StartsAt(o.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault();
+            if (started is not { } hunt || at < hunt)
+                floor = Math.Max(floor, at);
+        }
+        return floor;
+    }
 
     /// <summary>The first event of the account's latest hunt (0 before any).</summary>
     static long LatestHunt(Db con) => con.Scalar("SELECT COALESCE(first_event, 0) FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as long? ?? 0;
@@ -181,7 +210,7 @@ public sealed partial class State
             again = false;
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
             var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
-                                       && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive && !r.Value.Done.Contains(o.Id))).ToList();
+                                       && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive or Kind.Start && !r.Value.Done.Contains(o.Id))).ToList();
             // is the result `read` holds of the mission judged on the row it has now? The judging passes compare with the rows they have just read; the start's write pass reads the row again, under the lock.
             // It compares the mission's row and, for a single-hunt mission, the latest hunt (its `after`), so a hunt a player starts while the start's passes run on a listening server (#1308) never finishes an objective on the
             // events of the hunt before. It does not compare the events stored after the read snapshot: a heartbeat judges them as it stores them, and what it finishes changes the row, which the check sees; a dry run judges what it saw.
@@ -231,7 +260,8 @@ public sealed partial class State
                     met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
+                    var floor = StartFloor(con, m, done, events, after);  // once, not per event
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after, floor).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
                     if (read is not null)
                     {
                         read.Met[id] = met;
@@ -506,6 +536,8 @@ public sealed partial class State
     /// ponytail: the first matching event, which is not the one that finished it when an earlier objective of the mission took that event; the candidates then begin a little early.</summary>
     long? FinishedBefore(Db con, MissionDef m, int i, long since, List<Recorded> events, List<(Objective Objective, long At)> judged)
     {
+        IEnumerable<(long Id, Arrival Arrival)> Entered(long from) => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from)
+            .Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1])))).Where(e => e.Arrival is not null).Select(e => (e.Id, Arrival: e.Arrival!));
         var floor = since;
         foreach (var p in Before(m, i))
         {
@@ -514,11 +546,12 @@ public sealed partial class State
             {
                 Kind.Harvest or Kind.Track => judged.Where(x => x.Objective.Id == p.Id).Select(x => (long?)x.At).FirstOrDefault(),
                 Kind.Spot => events.FirstOrDefault(e => e.Kind == Kind.Spot && e.Id > from && e.Meets(p.Rule, since))?.Id,
-                Kind.Arrive => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from).Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1]))))
-                    .Where(e => e.Arrival is { } a && ArrivesAt(p.Rule, a)).Select(e => (long?)e.Id).FirstOrDefault(),
-                Kind.Start => con.Rows("SELECT first_event, CASE WHEN tent IS NULL AND host_tent IS NULL THEN location_id END FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
-                    .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
-                    .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
+                Kind.Arrive => Entered(from).Where(e => ArrivesAt(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
+                Kind.Start => new[]  // the hunt that started at the lodge, or the lodge entered in a hunt, whichever came first
+                {
+                    LodgeHunts(con, from).Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
+                    Entered(from).Where(e => StartedBy(p.Rule, e.Arrival)).Select(e => (long?)e.Id).FirstOrDefault(),
+                }.Min(),
                 _ => null,
             };
             if (at is not { } last)
