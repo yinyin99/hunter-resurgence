@@ -101,8 +101,22 @@ public sealed partial class State
     /// <summary>The item and bundle texts per language (display only: the rules read the English ones). Loaded from `item_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
     public ItemTexts ItemTexts { get; init; } = ItemTexts.None;
 
-    /// <summary>A catalogue reply in the language `lang` names: the missions' texts, then the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>); the reply itself when neither has a text for it.</summary>
-    public byte[] Localized(byte[] reply, string? lang) => ItemTexts.Localize(Texts.Localize(reply, lang), lang);
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>> localizedReplies = [];
+
+    /// <summary>A recorded catalogue reply in the language `lang` names: the missions' texts and the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>), parsed and written once and kept for the next request of that
+    /// language; the reply itself when neither has a text for it (English, or a language without texts).</summary>
+    public byte[] Localized(byte[] reply, string? lang) =>
+        localizedReplies.GetOrCreateValue(reply).GetOrAdd(MissionTexts.Code(lang) ?? "", code =>
+        {
+            try
+            {
+                return JsonNode.Parse(reply) is JsonObject catalogue && (Texts.Apply(catalogue, code) | ItemTexts.Apply(catalogue, code)) ? Py.DumpBytes(catalogue) : reply;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return reply;  // not a plain JSON reply (a callback around it): left as it is
+            }
+        });
 
     /// <summary>Lower case letters and digits in single-space words, accents removed: the form titles, names and defines are compared in.</summary>
     static string Normalise(string s)

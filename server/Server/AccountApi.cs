@@ -37,8 +37,8 @@ public static class AccountApi
         return false;
     }
 
-    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none.</summary>
-    static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
+    /// <summary>The query's `lang`, the language of the texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none. The store's pages (<see cref="CatalogApi"/>) ask the same way.</summary>
+    internal static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
 
     /// <summary>A state-changing request comes from our own page: a same-origin Origin, or the header a cross-site form cannot set.</summary>
     static bool OwnPost(HttpContext ctx)

@@ -1,7 +1,5 @@
 // Item names, variants and descriptions in the player's language (docs/server.md, "Item texts"): display only, the rules and the purchases always read the English ones.
 // The folder is laid out like the missions' (MissionTexts): per language the original's texts, then ours, else English; the keys are `i<item id>.name|variant|desc` and `b<bundle id>.name|desc`.
-using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
@@ -10,8 +8,6 @@ public sealed class ItemTexts(MissionTexts texts)
 {
     /// <summary>No texts at all: every item stays English.</summary>
     public static ItemTexts None => new(MissionTexts.None);
-
-    readonly ConditionalWeakTable<byte[], ConcurrentDictionary<string, byte[]>> localized = [];
 
     /// <summary>The texts of the folder `item_texts_dir` (game text: not in the repository); a missing folder or file means English for it, as for <see cref="MissionTexts.Load"/>.</summary>
     public static ItemTexts Load(string dir, TextWriter? log = null) => new(MissionTexts.Load(dir, log, "item"));
@@ -40,6 +36,23 @@ public sealed class ItemTexts(MissionTexts texts)
     JsonNode? Node(string? lang, JsonObject owner, string kind, string suffix, JsonNode? english) =>
         Py.IsNum(owner["id"]) && Of(lang, $"{kind}{Py.L(owner["id"])}.{suffix}", english) is { } text && text != (string?)english ? JsonValue.Create(text) : english?.DeepClone();
 
+    // an item of a connect reply (`items_locale`, the inventory's `infos`): its id is `item_id`
+    static readonly (string Field, string Key)[] InfoFields = [("name", "name"), ("variationName", "variant"), ("description", "desc")];
+
+    /// <summary>The entries of a connect reply's list of item texts (`items_locale`: name and variationName; `inventory.infos`: name, variationName and description) in the language, in place; true when one changed.
+    /// Nothing is read for English or a language without texts.</summary>
+    public bool ApplyInfos(JsonNode? list, string? lang)
+    {
+        var changed = false;
+        if (MissionTexts.Code(lang) is not { } code)
+            return false;
+        foreach (var info in (list as JsonArray ?? []).OfType<JsonObject>().Where(i => Py.IsNum(i["item_id"])))
+            foreach (var (field, key) in InfoFields)
+                if (Of(code, $"i{Py.L(info["item_id"])}.{key}", info[field]) is { } text && text != (string?)info[field])
+                    (info[field], changed) = (text, true);
+        return changed;
+    }
+
     /// <summary>The catalogue's items and bundles (their names, variants and descriptions) in the language, in place. The ids and everything else stay as they are.</summary>
     public bool Apply(JsonObject catalogue, string? lang)
     {
@@ -57,18 +70,4 @@ public sealed class ItemTexts(MissionTexts texts)
             Set(b, "b", BundleFields);
         return changed;
     }
-
-    /// <summary>A recorded catalogue reply in the language (kept for the next request of that language); the reply itself when no text of it differs: English, or a language without texts.</summary>
-    public byte[] Localize(byte[] reply, string? lang) =>
-        localized.GetOrCreateValue(reply).GetOrAdd(MissionTexts.Code(lang) ?? "", code =>
-        {
-            try
-            {
-                return JsonNode.Parse(reply) is JsonObject catalogue && Apply(catalogue, code) ? Py.DumpBytes(catalogue) : reply;
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return reply;  // not a plain JSON reply (a callback around it): left as it is
-            }
-        });
 }

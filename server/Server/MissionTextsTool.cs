@@ -128,18 +128,18 @@ public static class MissionTextsTool
         var englishByKey = english.ToDictionary(e => e.Key, e => e.Value);
         WriteFlat(Path.Combine(dir, English), english);
         output.WriteLine($"{English}: {english.Count} texts");
-        foreach (var file in Directory.GetFiles(folder, "app-*.json").Order())
+        var replies = Directory.GetFiles(folder, "app-*.json").Order().Select(file => (Locale: Path.GetFileNameWithoutExtension(file)["app-".Length..], Reply: ReadCatalogue(file)))
+            .Where(r => MissionTexts.Code(r.Locale) is not null).ToList();  // English, or a file that is no language of the launcher, is left out
+        var actions = ActionWords.From(catalogue, replies.Select(r => r.Reply));
+        foreach (var (locale, theirs) in replies)
         {
-            var locale = Path.GetFileNameWithoutExtension(file)["app-".Length..];
-            if (MissionTexts.Code(locale) is not { } lang)
-                continue;  // English, or a file that is no language of the launcher
-            var theirs = ReadCatalogue(file);
+            var lang = MissionTexts.Code(locale)!;
             var translated = CatalogueTexts(theirs).ToDictionary(e => e.Key, e => e.Value);
             var original = english.Where(e => translated.TryGetValue(e.Key, out var t) && t != e.Value).Select(e => new KeyValuePair<string, string>(e.Key, translated[e.Key])).ToList();
             WriteFlat(FileOf(dir, lang, "original"), original);
             if (!File.Exists(FileOf(dir, lang, "mt")))
                 WriteFlat(FileOf(dir, lang, "mt"), []);
-            var names = NamesOf(catalogue, theirs, english.Select(e => e.Value));
+            var names = NamesOf(catalogue, theirs, english.Select(e => e.Value), actions);
             WriteFlat(Path.Combine(dir, "names", $"{lang}.json"), names.OrderBy(n => n.Key, StringComparer.Ordinal));
             output.WriteLine($"{lang}: {original.Count} original texts, {names.Count} names");
         }
@@ -147,7 +147,7 @@ public static class MissionTextsTool
     }
 
     /// <summary>The names of the catalogue's species, items, reserves and places (<c>name</c>) in English and in the language's reply, by id; only those that some English text names. An item that is neither a weapon nor ammunition (category 1 and 3) counts only where the language's reply translates it.</summary>
-    internal static Dictionary<string, string> NamesOf(JsonObject english, JsonObject theirs, IEnumerable<string> texts)
+    internal static Dictionary<string, string> NamesOf(JsonObject english, JsonObject theirs, IEnumerable<string> texts, ActionWords? actions = null)
     {
         Dictionary<string, string> names = new(StringComparer.Ordinal);
         foreach (var section in new[] { "species", "items", "reserves", "locations" })
@@ -156,8 +156,12 @@ public static class MissionTextsTool
             foreach (var o in (english[section] as JsonArray ?? []).OfType<JsonObject>().Where(o => Py.IsNum(o["id"])).OrderBy(o => Py.L(o["id"])))
                 if (local.TryGetValue(Py.L(o["id"]), out var l) && o["name"] is JsonValue a && a.TryGetValue<string>(out var en) && l["name"] is JsonValue b && b.TryGetValue<string>(out var game))
                 {
+                    if (section == "species" && o["define"] is JsonValue d && d.TryGetValue<string>(out var define) && define == "DOG")
+                        continue;  // the companion is the plain word "Dog", not a name to keep
                     if (section == "items" && en == game && !(Py.IsNum(o["cat"]) && Py.L(o["cat"]) is 1 or 3))
                         continue;  // a word for an item that is no weapon or ammunition (Taxidermy, Trophy Lodge, Skull Mount) and that the game left English is no name to keep: only the game's own translation of it is
+                    if (actions?.Slip(en, game) == true)
+                        game = en;  // the language's reply names another action than the English name's (a bolt action rifle `de alavanca`): a slip of the original's, and the English name stays
                     Add(names, en, game);
                     if (section is "species" or "items")  // a text names a model without its variant: `Whitetail Deer`, not `Whitetail Deer (Albino)`
                         Add(names, en.Split(" (")[0], game.Split(" (")[0]);

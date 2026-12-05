@@ -1,7 +1,5 @@
 // Mission texts in the player's language (docs/server.md, "Mission texts"): titles, descriptions and objectives are display only, the rules always read the English ones.
 // A text is looked up by key in the original's own translation, then in ours (machine translated), else it stays English.
-using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -16,7 +14,6 @@ public sealed class MissionTexts
     public static MissionTexts None => new([], []);
 
     readonly Dictionary<string, Dictionary<string, string>> original, ours;
-    readonly ConditionalWeakTable<byte[], ConcurrentDictionary<string, byte[]>> localized = [];
 
     /// <summary>Texts by language code (`fr`, `pt-BR`) and key: <paramref name="original"/> is what the game's original served, <paramref name="ours"/> our translation of what it did not.</summary>
     public MissionTexts(Dictionary<string, Dictionary<string, string>> original, Dictionary<string, Dictionary<string, string>> ours) => (this.original, this.ours) = (original, ours);
@@ -176,18 +173,4 @@ public sealed class MissionTexts
         }
         return changed;
     }
-
-    /// <summary>A recorded catalogue reply in the language (kept for the next request of that language); the reply itself when no text of it differs: English, or a language without texts.</summary>
-    public byte[] Localize(byte[] reply, string? lang) =>
-        localized.GetOrCreateValue(reply).GetOrAdd(Code(lang) ?? "", code =>
-        {
-            try
-            {
-                return JsonNode.Parse(reply) is JsonObject catalogue && Apply(catalogue, code) ? Py.DumpBytes(catalogue) : reply;
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return reply;  // not a plain JSON reply (a callback around it): left as it is
-            }
-        });
 }

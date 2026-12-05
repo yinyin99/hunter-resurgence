@@ -136,6 +136,71 @@ public class ItemTextTests : StateTestBase
         Assert.Equal(("Testbüchse", 100L), ((string)inGame[0]!["name"]!, (long)inGame[0]!["price"]!));
     }
 
+    int connects;
+
+    JsonObject Connect(ItemTexts texts, string? gameLanguage)
+    {
+        var connect = CONNECT;
+        connect["items_locale"] = JsonNode.Parse("""[{"define": "TEST_RIFLE", "item_id": 9001, "name": "Test Rifle", "variationName": "Walnut"}]""");
+        state = new State(Path.Combine(tmp, $"connect{++connects}.db"), Py.DumpBytes(connect), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = texts };
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            PlayerRows.AddItem(con, 901, 9001, 0, null, []);
+            con.Commit();
+        }
+        if (gameLanguage is not null)
+            state.NoteLanguage(ME, gameLanguage);
+        return (JsonObject)Reply(state.ConnectReply(ME));
+    }
+
+    [Fact]
+    public void TestTheConnectReplyNamesTheItemsInTheLanguageTheGameStartedIn()
+    {
+        var reply = Connect(German, "de_DE");
+        var names = reply["items_locale"]!.AsArray().ToDictionary(n => (long)n!["item_id"]!, n => ((string)n!["name"]!, (string?)n["variationName"]));
+        Assert.Equal(("Testbüchse", "Nussbaum"), names[9001]);  // the sample's entry
+        Assert.Equal(("Testgeschoss", "Teilmantel"), names[9002]);  // the one the server added for an item the sample lacks
+        Assert.Equal(("Test Scope", (string?)null), names[9003]);  // no text: English
+        var info = reply["inventory"]!["infos"]!.AsArray().Single(i => (long)i!["item_id"]! == 9001)!;
+        Assert.Equal(("Testbüchse", "Nussbaum", "Ein Gewehr.\n\nEigenschaften:\n* Reichweite: 100"), ((string)info["name"]!, (string)info["variationName"]!, (string)info["description"]!));
+        Assert.Equal("Test Rifle", (string)Connect(German, "fr_FR")["items_locale"]![0]!["name"]!);  // another language, English
+        Assert.Equal("Test Rifle", (string)Connect(German, "en_US")["items_locale"]![0]!["name"]!);
+    }
+
+    [Fact]
+    public async Task TestTheGamesCatalogueHasTheItemTextsOnEveryRouteAndInTheMissionLanguageToo()
+    {
+        // the recorded reply on the api host (the old build's POST, the current build's GET and POST: three wirings) and, with no recording, the player state's own reply
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = German };
+        var recorded = new Replay.HarTable();
+        recorded.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
+        foreach (var method in new[] { "GET", "POST" })
+            foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
+                recorded.Entries[new(method, "api.test", path, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")], Encoding.UTF8.GetBytes(Catalogue));
+        async Task<JsonNode> Ask(Loopback on, string method, string host, string path, string lang)
+        {
+            var reply = method == "GET"
+                ? await on.SendAsync("GET", host, $"{path}?lang={lang}")
+                : await on.SendAsync("POST", host, path, [("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes("oauth_consumer_key=k&lang=" + lang));
+            Assert.Equal(200, reply.Status);
+            return JsonNode.Parse(reply.Body)!;
+        }
+        await using var server = await Loopback.StartAsync(new Replay.Game(recorded, Cfg, state, tmp), tmp);
+        foreach (var method in new[] { "POST", "GET" })
+            foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
+            {
+                var german = await Ask(server, method, "api.test", path, "de_DE");
+                var english = await Ask(server, method, "api.test", path, "en_US");
+                Assert.True(("Testbüchse", "Nussbaum", "Testpaket") == ((string)german["items"]![0]!["name"]!, (string)german["items"]![0]!["variationname"]!, (string)german["bundles"]![0]!["name"]!), $"{method} {path}: {german}");
+                Assert.Equal(("Test Rifle", "Test Pack", 9001L, 100L), ((string)english["items"]![0]!["name"]!, (string)english["bundles"]![0]!["name"]!, (long)german["items"]![0]!["id"]!, (long)german["items"]![0]!["price"]!));
+            }
+        var own = new Replay.HarTable();  // no recorded catalogue: the player state's own reply
+        own.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
+        await using var ownServer = await Loopback.StartAsync(new Replay.Game(own, Cfg, state, tmp), tmp);
+        Assert.Equal("Testbüchse", (string)(await Ask(ownServer, "POST", "game_web.test", "/v1/application/client_application", "de_DE"))["items"]![0]!["name"]!);
+    }
+
     [Fact]
     public async Task TestWithoutTheFolderEveryAnswerIsTheOneItWasBefore()
     {
@@ -147,6 +212,13 @@ public class ItemTextTests : StateTestBase
             con.Commit();
         }
         var recorded = Encoding.UTF8.GetBytes(Catalogue);
+        var plain = Connect(ItemTexts.None, null);
+        foreach (var game in new[] { "de_DE", "fr_FR", "pt_BR", "en_US" })
+        {
+            state.NoteLanguage(ME, game);
+            var asked = (JsonObject)Reply(state.ConnectReply(ME));
+            Assert.Equal((plain["items_locale"]!.ToJsonString(), plain["inventory"]!["infos"]!.ToJsonString()), (asked["items_locale"]!.ToJsonString(), asked["inventory"]!["infos"]!.ToJsonString()));
+        }
         foreach (var lang in new string?[] { null, "de", "de_DE", "pt-BR", "fr", "en_US", "klingon" })
         {
             Assert.Equal(state.StoreCatalogue().ToJsonString(), state.StoreCatalogue(lang).ToJsonString());
@@ -227,6 +299,18 @@ public class ItemTextTests : StateTestBase
         Assert.Equal(0, ItemTextsTool.Run([dir, "todo"], output, output));
         Assert.Equal(["i2.name"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "de.json")).Keys);
         Assert.Equal(1, ItemTextsTool.Run([dir], output, output));  // no command
+    }
+
+    [Fact]
+    public void TestTheInstallsItemsTheCatalogueLacksGetTheSameKeysAfterTheCatalogues()
+    {
+        var definitions = (JsonArray)JsonNode.Parse("""
+            [{"id": 1, "name": "Test Rifle", "description": "in the catalogue already"},
+             {"id": 40, "define": "OLD_HAT", "name": "Old Hat", "variationname": "Red", "description": "A hat.\nWorn."},
+             {"id": 41, "define": "OLD_COAT", "name": "Old Coat", "variationname": null, "description": ""}]
+            """)!;
+        var missing = ItemTextsTool.MissingTexts((JsonObject)JsonNode.Parse(English)!, definitions);
+        Assert.Equal([("i40.name", "Old Hat"), ("i40.variant", "Red"), ("i40.desc", "A hat.\nWorn."), ("i41.name", "Old Coat")], missing.Select(m => (m.Key, m.Value)));
     }
 
     [Fact]

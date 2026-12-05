@@ -8,11 +8,12 @@ namespace Resurgence.Server;
 public static partial class ItemTextsTool
 {
     public const string Usage = """
-        Usage (repo root): dotnet run --project server/Server -- item-texts <folder> build <english catalogue.json> <folder of app-<locale>.json>
+        Usage (repo root): dotnet run --project server/Server -- item-texts <folder> build <english catalogue.json> <folder of app-<locale>.json> [install folder]
                            dotnet run --project server/Server -- item-texts <folder> todo
                            dotnet run --project server/Server -- item-texts <folder> check
         <folder> is the setting `item_texts_dir` (default <data_dir>/item-texts); build creates it. build reads the English Application/application reply and, in the second folder, the same reply
-        for each language (app-de_DE.json, app-pt_BR.json, ...), and writes en.json (the name, variant and description of every item and the name and description of every bundle, by key),
+        for each language (app-de_DE.json, app-pt_BR.json, ...), and writes en.json (the name, variant and description of every item and the name and description of every bundle, by key; with the
+        install folder (the game's, `install_dir`) also those of its items the catalogue lacks, which the game shows in its inventory: no reply in another language has them),
         <lang>.original.json (the original's texts that differ from the English one), names/<lang>.json (the names the texts mention, as the game shows them) and, where missing, an empty <lang>.mt.json;
         then it does todo. When the second folder also holds app-en_US.json, a text of the original counts only where that English reply says what the catalogue says (a changed English text is not
         the original's translation any more). todo writes todo/<lang>.json: the English texts that neither the original nor <lang>.mt.json has. check verifies every <lang>.mt.json (keys that exist, texts
@@ -26,8 +27,8 @@ public static partial class ItemTextsTool
         {
             switch (args)
             {
-                case [var dir, "build", var english, var folder]:
-                    Build(dir, english, folder, output);
+                case [var dir, "build", var english, var folder, .. var install] when install.Length <= 1:
+                    Build(dir, english, folder, install.FirstOrDefault(), output);
                     return 0;
                 case [var dir, "todo"]:
                     MissionTextsTool.Todo(dir, output);
@@ -68,27 +69,37 @@ public static partial class ItemTextsTool
         return texts;
     }
 
-    static void Build(string dir, string englishFile, string folder, TextWriter output)
+    /// <summary>The texts of the items in the install's definitions that the catalogue lacks (an item the game knows and the store never listed): the same keys, after the catalogue's.</summary>
+    public static List<KeyValuePair<string, string>> MissingTexts(JsonObject catalogue, JsonArray definitions)
+    {
+        var known = (catalogue["items"] as JsonArray ?? []).OfType<JsonObject>().Where(i => Py.IsNum(i["id"])).Select(i => Py.L(i["id"])).ToHashSet();
+        var missing = new JsonArray([.. Facts.Default.ApplicationItems(definitions).OfType<JsonObject>().Where(i => !known.Contains(Py.L(i["id"]))).Select(i => (JsonNode?)i.DeepClone())]);
+        return CatalogueTexts(new JsonObject { ["items"] = missing });
+    }
+
+    static void Build(string dir, string englishFile, string folder, string? install, TextWriter output)
     {
         var catalogue = MissionTextsTool.ReadCatalogue(englishFile);
         var english = CatalogueTexts(catalogue);
+        if (install is not null)
+            english.AddRange(MissingTexts(catalogue, Install.ItemDefinitions(install)));
         MissionTextsTool.WriteFlat(Path.Combine(dir, MissionTextsTool.English), english);
         output.WriteLine($"{MissionTextsTool.English}: {english.Count} texts");
         var source = Path.Combine(folder, "app-en_US.json");
         var said = File.Exists(source) ? CatalogueTexts(MissionTextsTool.ReadCatalogue(source)).ToDictionary(e => e.Key, e => e.Value) : null;
-        foreach (var file in Directory.GetFiles(folder, "app-*.json").Order())
+        var replies = Directory.GetFiles(folder, "app-*.json").Order().Select(file => (Locale: Path.GetFileNameWithoutExtension(file)["app-".Length..], Reply: MissionTextsTool.ReadCatalogue(file)))
+            .Where(r => MissionTexts.Code(r.Locale) is not null).ToList();  // English, or a file that is no language of the launcher, is left out
+        var actions = ActionWords.From(catalogue, replies.Select(r => r.Reply));
+        foreach (var (locale, theirs) in replies)
         {
-            var locale = Path.GetFileNameWithoutExtension(file)["app-".Length..];
-            if (MissionTexts.Code(locale) is not { } lang)
-                continue;  // English, or a file that is no language of the launcher
-            var theirs = MissionTextsTool.ReadCatalogue(file);
+            var lang = MissionTexts.Code(locale)!;
             var translated = CatalogueTexts(theirs).ToDictionary(e => e.Key, e => e.Value);
             var original = english.Where(e => translated.TryGetValue(e.Key, out var t) && t != e.Value && (said is null || said.GetValueOrDefault(e.Key) == e.Value))
                 .Select(e => new KeyValuePair<string, string>(e.Key, translated[e.Key])).ToList();
             MissionTextsTool.WriteFlat(MissionTextsTool.FileOf(dir, lang, "original"), original);
             if (!File.Exists(MissionTextsTool.FileOf(dir, lang, "mt")))
                 MissionTextsTool.WriteFlat(MissionTextsTool.FileOf(dir, lang, "mt"), []);
-            var names = MissionTextsTool.NamesOf(catalogue, theirs, english.Select(e => e.Value));
+            var names = MissionTextsTool.NamesOf(catalogue, theirs, english.Select(e => e.Value), actions);
             MissionTextsTool.WriteFlat(Path.Combine(dir, "names", $"{lang}.json"), names.OrderBy(n => n.Key, StringComparer.Ordinal));
             output.WriteLine($"{lang}: {original.Count} original texts, {names.Count} names");
         }

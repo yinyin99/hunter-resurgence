@@ -13,9 +13,6 @@ public static class CatalogApi
     static Reply Json(int status, JsonNode body) =>
         new(status, [("Content-Type", "application/json"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")], Py.DumpBytes(body), "catalog");
 
-    /// <summary>The query's `lang`, the language of the item texts a page asks for (the launcher's code: `fr`, `pt-BR`); null for none.</summary>
-    static string? Lang(HttpContext ctx) => ctx.Request.Query["lang"].FirstOrDefault();
-
     public static void MapCatalog(this WebApplication app, Game game)
     {
         var state = game.State!;
@@ -24,13 +21,13 @@ public static class CatalogApi
         // the store is for signed-in players only (docs/server.md#the-store-catalogue)
         async ValueTask<object?> SignedIn(EndpointFilterInvocationContext f, EndpointFilterDelegate next) =>
             SignIn.Session(state.Store, f.HttpContext.Request.Headers.Cookie.ToString()) is null ? Json(401, new JsonObject { ["status"] = "signed_out", ["message"] = "Sign in first." }) : await next(f);
-        group.MapGet("/store", (HttpContext ctx) => state.StoreCatalogue(Lang(ctx)) is var c && c["items"]!.AsArray().Count > 0
+        group.MapGet("/store", (HttpContext ctx) => state.StoreCatalogue(AccountApi.Lang(ctx)) is var c && c["items"]!.AsArray().Count > 0
                 ? Json(200, c)
                 : Json(404, new JsonObject { ["error"] = "no catalogue" }))
             .WithName("StoreCatalogue").WithSummary("The store: categories, items with today's price, bundles")
             .WithDescription("`{categories: [{key, name, children: [{key, name}]}], items: [{id, name, variant, description, category, ems, was, gms, gwas, sale, buyable, unlimited, fuel, limit}], bundles: [{id, name, description, price, was, gms, gwas, sale, buyable, items: [{id, name}]}]}` from the application catalogue the server loaded (docs/server.md, Starting data); `ems` is today's em$ price and `was` the em$ price before a sale (null when the em$ price is not on sale); `gms` is today's gm$ price and `gwas` the gm$ price before a sale (null without one), 0 for none; `sale` is null or `{name, percent, until}` of the sale that applies, the larger discount when two do (`until` an ISO time: the end of the sale's current period), from the operator's `store_sales` (docs/server.md#store-sales); a bundle has `price` (today's, em$ only), `was` and `sale` likewise, before what a player owns takes more off (`GET /account/bundles`); `buyable` is what `POST /account/buy` sells (for em$ when `ems` is above 0, for gm$ when `gms` is); `unlimited` is true for an ammunition while the server's `unlimited_ammo` is on: it is not sold (`buyable` false) because every player has all of it; `fuel` is true for the three fuel items (953, 954 and 955) while `unlimited_fuel` is on: not sold either; `limit` is the most copies a player owns of the item (0 for no limit, docs/server.md#ownership-limits). A bundle made only of ammunition while `unlimited_ammo` is on, and one that lists a fuel while `unlimited_fuel` is on, is not listed; what a bundle costs the player is `GET /account/bundles`. 404 when the catalogue has no items. Optional query `lang` (`fr`, `pt-BR`): the names, variants and descriptions of the items and bundles in that language, English where it has none (docs/server.md#item-texts).")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json").Produces(401, contentType: "application/json").AddEndpointFilter(SignedIn);
-        group.MapGet("/item/{id:int}", (int id, HttpContext ctx) => state.StoreItemPage(id, Lang(ctx)) is { } page ? Json(200, page) : Json(404, new JsonObject { ["error"] = "no item" }))
+        group.MapGet("/item/{id:int}", (int id, HttpContext ctx) => state.StoreItemPage(id, AccountApi.Lang(ctx)) is { } page ? Json(200, page) : Json(404, new JsonObject { ["error"] = "no item" }))
             .WithName("StoreItemPage").WithSummary("What a store item's page shows beyond the list: capacity cost, contents, what fits it and the permitted species")
             .WithDescription("`{capacity, contents, fits, ethics, eventEthics}` of an item `GET /catalog/store` lists: `capacity` is the catalogue's inventory weight divided by 1000, the number the store shows as the capacity cost (it has no unit; 0 for none); `contents` is `{count, name}` for an item the catalogue gives units (ten cartridges, a refill of uses) and null otherwise; "
                              + "`fits` is `[{title, key, items: [{id, name, variant}]}]`, the items that fit it under the title of their category and the store's key of it, the one `GET /catalog/store` names (a weapon: its sights and ammunition; an ammunition: its weapons); "
