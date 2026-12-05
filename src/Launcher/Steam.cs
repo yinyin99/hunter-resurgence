@@ -53,14 +53,14 @@ public static class Steam
     /// </summary>
     public static bool StartSilent() => StartSilent(InstallPath(), Running);
 
-    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none).</summary>
-    internal static bool StartSilent(string? dir, Func<bool> running)
+    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none), <paramref name="start"/> starting the process (null: <see cref="System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo)"/>).</summary>
+    internal static bool StartSilent(string? dir, Func<bool> running, Func<System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process?>? start = null)
     {
         if (dir is null || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return false;
         var wasRunning = running();
         try
         {
-            var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-silent") { WorkingDirectory = dir });
+            var p = (start ?? System.Diagnostics.Process.Start)(new System.Diagnostics.ProcessStartInfo(exe, "-silent") { WorkingDirectory = dir });
             started?.Dispose();
             started = wasRunning ? null : p;
             if (wasRunning) p?.Dispose();
@@ -76,15 +76,15 @@ public static class Steam
     /// </summary>
     public static void StopStarted() => StopStarted(InstallPath());
 
-    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none).</summary>
-    internal static void StopStarted(string? dir)
+    /// <summary>The same for the Steam folder <paramref name="dir"/> (null: none), <paramref name="start"/> starting the process (null: <see cref="System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo)"/>).</summary>
+    internal static void StopStarted(string? dir, Func<System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process?>? start = null)
     {
         var p = started;
         started = null;
         using (p)
         {
             if (p is null || p.HasExited || dir is null || Path.Combine(dir, "steam.exe") is var exe && !File.Exists(exe)) return;
-            try { using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-shutdown") { WorkingDirectory = dir }); }
+            try { using var _ = (start ?? System.Diagnostics.Process.Start)(new System.Diagnostics.ProcessStartInfo(exe, "-shutdown") { WorkingDirectory = dir }); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
         }
     }

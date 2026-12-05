@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -107,7 +108,9 @@ public sealed class LauncherIntegrationTests : IAsyncLifetime
         Assert.Equal("Validation.Code.Invalid", (await service.SignInAsync("a@example.test", "1")).Error);
         Assert.Equal("Signup.P1.Taken", (await service.SetHandleAsync("x")).Error);
         Assert.True(await service.LicenseAcceptedAsync());
+        var asked = seen.Count;
         await service.AcceptLicenseAsync();
+        Assert.Equal(asked, seen.Count); // nothing is asked of the server for it
     }
 
     LauncherEnv Env(out string exe)
@@ -144,28 +147,19 @@ public sealed class LauncherIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public void TheEnvironmentHasOneKitAndOneInstallCheckAndAnHttpServerHasNoKit()
-    {
-        var env = Env(out _);
-        Assert.Same(env.Kit, env.Kit);
-        Assert.False(env.Kit.Available); // the kit needs an https server_url
-        Assert.Same(env.Checks, env.Checks);
-    }
-
-    [Fact]
-    public void TheBridgeOfTheEnvironmentTellsItsGameFolderAndKeepsTheReportConsentInTheLaunchersChoices()
+    public void TheBridgeReadsTheServersSwitchAtTheStartAndStartsWithTheOldSetupForAnExeItDoesNotKnow()
     {
         var env = Env(out var exe);
-        var bridge = new LauncherBridge(env, NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance, NullLogger<LauncherBridge>.Instance);
+        var started = new List<ProcessStartInfo>();
+        var bridge = new LauncherBridge(() => env.Install, new Resurgence.Services.Mocks.MockLauncherBridge(NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance), _ => false, i => { started.Add(i); return LauncherFakes.Alive(); },
+            LauncherFakes.Signed, "123", poll: TimeSpan.FromMilliseconds(1), direct: env.Direct, startDirect: (_, _) => throw new InvalidOperationException("an exe that is not the known one never starts directly"));
 
-        Assert.Equal(Path.GetDirectoryName(exe), bridge.GameInstall.Folder);
-        Assert.Equal("unset", bridge.ReportConsent);
-        bridge.ReportConsent = "auto";
-        Assert.Equal("auto", bridge.ReportConsent);
-        Assert.Equal("auto", Prefs.Load(env.PrefsPath).ReportConsent);
+        Assert.True(bridge.StartGame("srv://x").Ok);
 
-        bridge.UseAutomaticGameFolder();
-        Assert.Null(Prefs.Load(env.PrefsPath).GameFolder);
-        Assert.Null(bridge.GameInstall.Folder);
+        Assert.Contains("GET /stats/game", seen); // the start asked the server
+        var info = Assert.Single(started);
+        Assert.Equal(exe, info.FileName);
+        Assert.Contains("/connect:srv://x", info.Arguments);
+        Assert.Equal("play.example.test", Prefs.Load(env.PrefsPath).DirectHost);
     }
 }

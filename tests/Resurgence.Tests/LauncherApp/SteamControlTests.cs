@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Resurgence.Launcher;
 
 namespace Resurgence.Tests.LauncherApp;
@@ -28,7 +29,7 @@ public sealed class SteamControlTests : IDisposable
     }
 
     [Fact]
-    public void ShutdownWaitsForSteamToGoAndNeverKillsIt()
+    public void ShutdownAsksOnceAndWaitsForSteamToGoUntilItsTimeIsUp()
     {
         var dir = SteamFolder();
         Assert.True(Steam.Shutdown(TimeSpan.Zero, () => false, null, Poll)); // not running: nothing to do, whatever the folder
@@ -57,11 +58,54 @@ public sealed class SteamControlTests : IDisposable
         Files.Write(Path.Combine(broken, "steam.exe"), "not a program");
         Assert.False(Steam.StartSilent(broken, () => false));
 
-        var dir = SteamFolder();
-        Assert.True(Steam.StartSilent(dir, () => false)); // none ran: this one is the launcher's to stop
-        Steam.StopStarted(dir);
-        Assert.True(Steam.StartSilent(dir, () => true)); // one ran already: never the launcher's to stop
-        Steam.StopStarted(dir);
+    }
+
+    /// <summary>The start of Steam as a stand-in that stays alive: records what it was asked, so what the launcher may stop later shows.</summary>
+    sealed class Started : IDisposable
+    {
+        public readonly ProbeProcess Probe = new("steam");
+        public readonly List<string> Asked = [];
+        public readonly List<Process> Processes = [];
+        public Process? Start(ProcessStartInfo info)
+        {
+            Asked.Add(info.Arguments);
+            var p = Probe.Start();
+            Processes.Add(p);
+            return p;
+        }
+        public void Dispose() { foreach (var p in Processes) p.Dispose(); Probe.Dispose(); }
+    }
+
+    [Fact]
+    public void ASteamTheLauncherStartedIsAskedToExitLaterAndOneThatRanBeforeNeverIs()
+    {
+        using var steam = new Started();
+        var dir = Path.GetDirectoryName(steam.Probe.Exe)!;
+
+        Assert.True(Steam.StartSilent(dir, () => false, steam.Start)); // none ran: this one is the launcher's to stop
+        Steam.StopStarted(dir, steam.Start);
+        Assert.Equal(["-silent", "-shutdown"], steam.Asked);
+        Steam.StopStarted(dir, steam.Start); // asked once: it is forgotten
+        Assert.Equal(2, steam.Asked.Count);
+
+        steam.Asked.Clear();
+        Assert.True(Steam.StartSilent(dir, () => true, steam.Start)); // one ran already: not the launcher's to stop
+        Steam.StopStarted(dir, steam.Start);
+        Assert.Equal(["-silent"], steam.Asked);
+    }
+
+    [Fact]
+    public void AStartedSteamThatHasGoneByItselfIsNotAskedToExit()
+    {
+        using var steam = new Started();
+        var dir = Path.GetDirectoryName(steam.Probe.Exe)!;
+        Assert.True(Steam.StartSilent(dir, () => false, steam.Start));
+        steam.Processes[0].Kill(true);
+        steam.Processes[0].WaitForExit(5000); // restarted by an update, or handed over: nobody can prove which process is ours now
+
+        Steam.StopStarted(dir, steam.Start);
+
+        Assert.Equal(["-silent"], steam.Asked);
     }
 
     // ---------- the dialog's service ----------
@@ -88,7 +132,7 @@ public sealed class SteamControlTests : IDisposable
         var vdf = Path.Combine(tmp.Path, "localconfig.vdf");
         File.WriteAllText(vdf, Vdf(option));
         var exe = Path.Combine(tmp.Path, "Launcher", "HunterResurgence.exe");
-        var env = new LauncherEnv(Path.Combine(tmp.Path, "launcher.json")) { Settings = new Settings(Id, "client.exe") };
+        var env = new LauncherEnv(Path.Combine(tmp.Path, "launcher.json"), new LauncherLog(Path.Combine(tmp.Path, "launcher.log"))) { Settings = new Settings(Id, "client.exe") };
         var pc = new Pc { Vdf = vdf, Running = running };
         return (new LauncherSteamOption(env, () => installed ? exe : null, pc.Real), env, pc, exe, vdf);
     }

@@ -20,10 +20,15 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     internal (int Https, int Http) Ports = (443, 80);
     /// <summary>What a retry reads (a test gives its own).</summary>
     internal Func<KitSettings> Settings = KitSettings.Load;
-    internal Func<DateTimeOffset, X509Certificate2?> Leaf = now => Pki.LoadLeaf(now);
+    /// <summary>Loads the leaf; null: <see cref="Pki.LoadLeaf"/> of <see cref="Place"/> (a test may give its own).</summary>
+    internal Func<DateTimeOffset, X509Certificate2?>? Leaf;
     /// <summary>Where the certificates and the hosts block live (a test gives its own).</summary>
     internal Pki.Place Place = Pki.Place.Default;
     internal string HostsPath = Hosts.DefaultPath;
+    /// <summary>Asks for administrator rights to edit the hosts file; null: <see cref="Kit.SetHosts"/>'s own prompt (a test gives one that never asks).</summary>
+    internal Action<bool>? Elevate;
+
+    X509Certificate2? LeafAt(DateTimeOffset now) => Leaf is { } load ? load(now) : Pki.LoadLeaf(now, Place);
     /// <summary>One start or stop of the forwarder at a time (the launcher's start, setup, removal, a game start's retry and the close): two never leave two forwarders.</summary>
     readonly SemaphoreSlim gate = new(1, 1);
 
@@ -49,7 +54,7 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
             var notice = Pki.Check(s.Hosts, now, Place);
             if (notice is null)
             {
-                leaf = Leaf(now);
+                leaf = LeafAt(now);
                 notice = HostsKey(s, HostsPath) is { } key ? Kit.S(key) : null;
                 await RunLocked(s);
             }
@@ -113,7 +118,7 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     {
         if (again && portHeld && app is null)
         {
-            try { Run(Settings(), Leaf(DateTimeOffset.UtcNow)).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); } // the settings first: a failed read has no certificate to dispose
+            try { Run(Settings(), LeafAt(DateTimeOffset.UtcNow)).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); } // the settings first: a failed read has no certificate to dispose
             catch (Exception e) when (e is not OutOfMemoryException) { log?.LogWarning("The forwarder did not start again: {Problem}", e.Message); }
         }
         return portHeld && app is null;
@@ -184,7 +189,7 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
             var s = Settings();
             await StopLocked();
             Pki.Install(s.Hosts, DateTimeOffset.UtcNow, Place);
-            Kit.SetHosts(true, s.Hosts, HostsPath);
+            Kit.SetHosts(true, s.Hosts, HostsPath, Elevate);
             leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow, Place);
             await RunLocked(s);
             return Result.Success;
@@ -204,7 +209,7 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         try
         {
             await StopLocked();
-            Kit.SetHosts(false, null, HostsPath);
+            Kit.SetHosts(false, null, HostsPath, Elevate);
             Pki.Uninstall(Place);
             Problem = null;
             return Result.Success;

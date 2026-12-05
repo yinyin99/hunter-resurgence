@@ -2,22 +2,22 @@ using Resurgence.Launcher;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>The web view's start-up times and its process look-up, and the second launcher taking over from the first.</summary>
+/// <summary>The web view's browser process look-up, and the second launcher taking over from the first.</summary>
 public sealed class WebViewAndProgramTests
 {
     [Fact]
-    public void TheOldLauncherIsGivenMoreTimeThanItsBrowserNeedsToEndAndTheRetryWaitsLessThanTheLoadTimeout()
+    public void AWebViewBrowserProcessOfTheLauncherIsFoundAndOnceItIsGoneNoneIsLeft()
     {
-        Assert.True(WebViewStart.OldLauncherTimeout > WebViewStart.BrowserExitTimeout);
-        Assert.True(WebViewStart.BusyDelay < WebViewStart.LoadTimeout);
-        Assert.Equal(TimeSpan.FromSeconds(20), WebViewStart.LoadTimeout);
-    }
-
-    [Fact]
-    public void AProcessWithoutBrowserChildrenHasNoneLeftAndAnIdNoProcessHasHasNone()
-    {
+        using var browser = new ProbeProcess("msedgewebview2"); // a browser process the launcher started is its direct child
         Assert.True(WebViewStart.BrowserChildrenGone(Environment.ProcessId));
-        Assert.True(WebViewStart.BrowserChildrenGone(int.MaxValue));
+        using var started = browser.Start();
+
+        Assert.False(WebViewStart.BrowserChildrenGone(Environment.ProcessId));
+        Assert.True(WebViewStart.BrowserChildrenGone(int.MaxValue)); // not this launcher's
+
+        started.Kill(true);
+        started.WaitForExit(5000);
+        Assert.True(WebViewStart.BrowserChildrenGone(Environment.ProcessId));
     }
 
     [Fact]

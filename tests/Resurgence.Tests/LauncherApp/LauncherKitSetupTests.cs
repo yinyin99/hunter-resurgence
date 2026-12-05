@@ -32,7 +32,7 @@ public sealed class LauncherKitSetupTests : IDisposable
     }
 
     LauncherKit NewKit(Func<KitSettings>? settings = null, Func<Task<bool>>? direct = null) =>
-        new(Server, null, direct) { Ports = (0, 0), Settings = settings ?? (() => Cfg), Leaf = now => Pki.LoadLeaf(now, place), Place = place, HostsPath = hosts };
+        new(Server, null, direct) { Ports = (0, 0), Settings = settings ?? (() => Cfg), Place = place, HostsPath = hosts, Elevate = _ => throw new InvalidOperationException("a test never asks for administrator rights") };
 
     [Fact]
     public async Task ASetupThatIsNotInPlaceIsOfferedWithTheReasonItIsNeeded()
@@ -114,7 +114,9 @@ public sealed class LauncherKitSetupTests : IDisposable
             Assert.Null(Pki.Check(Cfg.Hosts, DateTimeOffset.UtcNow, place));
             Assert.True(File.Exists(place.LeafFile));
             Assert.Null(kit.Problem);
-            Assert.Null(await NewKit().StartAsync()); // a later start finds nothing to set up
+            var later = NewKit(); // a later start finds nothing to set up and runs the forwarder
+            try { Assert.Null(await later.StartAsync()); }
+            finally { await later.Stop(); }
 
             var removed = await kit.RemoveAsync();
             Assert.True(removed.Ok);
