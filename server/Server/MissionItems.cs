@@ -18,10 +18,10 @@ public sealed partial class State
                 yield return (t.Check == Check.Ammo ? "ammo" : "sight", ids);
     }
 
-    /// <summary>The regular missions' item needs (GET /catalog/mission-items): `missions` (`[{id, title, gms, ems, objectives: [{id, title, needs: [{kind, ids}]}]}]`, the missions with at least one objective that needs an item,
-    /// the objectives that need one; an event's own missions are left out) and `items` (`[{id, name, variant, kind, ems, gms, buyable, unlimited}]`, every item a need lists, with today's prices
-    /// as the store's list shows them). `gms` and `ems` of a mission are what it pays; `unlimited` is an ammunition `unlimited_ammo` makes every player's. Titles are in the language `lang` names
-    /// (<see cref="MissionTexts"/>), the rules never read them. Null when the catalogue has no missions.</summary>
+    /// <summary>The regular missions with what each asks for (GET /catalog/mission-items): `packs` (`[{id, title, missions: [ids]}]`, the mission packs in the catalogue's order, their missions in the pack's order), `missions` (`[{id, title, gms, ems, reserves: [names],
+    /// objectives: [{id, title, needs: [{kind, ids}]}]}]`, every catalogue mission but an event's own, with its objectives; `needs` is empty for an objective that names no item) and `items` (`[{id, name, variant, kind, ems, gms,
+    /// buyable, unlimited}]`, every item a need lists, with today's prices as the store's list shows them). `gms` and `ems` of a mission are what it pays; `reserves` the names of the reserves it lists; `unlimited` is an ammunition
+    /// `unlimited_ammo` makes every player's. Titles are in the language `lang` names (<see cref="MissionTexts"/>), the rules never read them. Null when the catalogue has no missions.</summary>
     public JsonObject? WebMissionItems(string? lang = null)
     {
         if (missions.Count == 0)
@@ -30,22 +30,30 @@ public sealed partial class State
         var kinds = new SortedDictionary<long, string>();
         var list = new JsonArray();
         foreach (var m in missions.Values.OrderBy(m => m.Id).Where(m => EventOfMission(m.Id) is null))
-        {
-            var objectives = new JsonArray([.. m.Objectives.OrderBy(o => o.Id).Select(o => (Objective: o, Needs: Needs(o.Rule).ToList())).Where(x => x.Needs.Count > 0).Select(x => (JsonNode?)new JsonObject
+            list.Add(new JsonObject
             {
-                ["id"] = x.Objective.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.o{x.Objective.Id}", x.Objective.Title),
-                ["needs"] = new JsonArray([.. x.Needs.Select(n =>
+                ["id"] = m.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.title", m.Title), ["gms"] = m.Gm, ["ems"] = m.Em,
+                ["reserves"] = new JsonArray([.. (m.Reserves ?? []).Select(r => reserves.GetValueOrDefault(r)).Where(n => !string.IsNullOrEmpty(n)).Distinct().Select(n => (JsonNode?)n)]),
+                ["objectives"] = new JsonArray([.. m.Objectives.OrderBy(o => o.Id).Select(o => (JsonNode?)new JsonObject
                 {
-                    foreach (var id in n.Ids)
-                        kinds[id] = n.Kind;
-                    return (JsonNode?)new JsonObject { ["kind"] = n.Kind, ["ids"] = new JsonArray([.. n.Ids.Select(i => (JsonNode?)i)]) };
+                    ["id"] = o.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title),
+                    ["needs"] = new JsonArray([.. Needs(o.Rule).Select(n =>
+                    {
+                        foreach (var id in n.Ids)
+                            kinds[id] = n.Kind;
+                        return (JsonNode?)new JsonObject { ["kind"] = n.Kind, ["ids"] = new JsonArray([.. n.Ids.Select(i => (JsonNode?)i)]) };
+                    })]),
                 })]),
-            })]);
-            if (objectives.Count > 0)
-                list.Add(new JsonObject { ["id"] = m.Id, ["title"] = Texts.Text(lang, $"m{m.Id}.title", m.Title), ["gms"] = m.Gm, ["ems"] = m.Em, ["objectives"] = objectives });
-        }
+            });
+        var shown = list.Select(m => (long)m!["id"]!).ToHashSet();
+        var packs = new JsonArray([.. Arr(G(application, "mission_groups", null)).OfType<JsonObject>().Where(g => TryKey(g["id"], out _)).Select(g => (JsonNode?)new JsonObject
+        {
+            ["id"] = Py.L(g["id"]), ["title"] = Texts.Text(lang, $"g{Py.L(g["id"])}.title", Py.Str(G(g, "title", ""))),
+            ["missions"] = new JsonArray([.. Ids(g["missions"]).Where(shown.Contains).Select(i => (JsonNode?)i)]),
+        }).Where(g => g!["missions"]!.AsArray().Count > 0)]);
         return new JsonObject
         {
+            ["packs"] = packs,
             ["missions"] = list,
             ["items"] = new JsonArray([.. kinds.Select(k =>
             {
@@ -59,7 +67,7 @@ public sealed partial class State
         };
     }
 
-    /// <summary>The ammunition each animal permits (GET /catalog/permitted-ammo): `ammo` (`[{id, name, variant}]`, every ammunition the store shows), `species` (`[{id, name, ammo: [ids]}]`, the normal animals' lists by the rule the kills are
+    /// <summary>The ammunition each animal permits (GET /catalog/permitted-ammo): `ammo` (`[{id, name, variant, category, categoryName}]`, every ammunition the store shows with the store's sub-category of it), `reserves` (`[{id, name, species: [ids]}]`, the facts file's), `species` (`[{id, name, ammo: [ids]}]`, the normal animals' lists by the rule the kills are
     /// judged by, <see cref="Allowances"/>) and `event` (null, or `{name, title, species}` while a seasonal event runs: the lists of the animals it possesses and its creatures). The pages derive the reverse view (the animals an
     /// ammunition is permitted on) from the same lists.</summary>
     public JsonObject PermittedAmmo()
@@ -69,10 +77,19 @@ public sealed partial class State
         {
             ["id"] = C(a.Species["id"]), ["name"] = C(a.Species["name"]), ["ammo"] = new JsonArray([.. ammo.Where(x => Permits(a.Allowed, x["id"])).Select(x => (JsonNode?)C(x["id"]))]),
         })]);
+        var titles = new Dictionary<string, JsonNode?>();  // the store's sub-category keys and their titles, as the inventory names them
+        foreach (var c in Arr(G(application, "categories", null)))
+            foreach (var sub in Arr(c!["subcategories"]))
+                titles[Py.Str(sub!["id"])] = sub["title"];
         var running = Seasonal is { } s && s.Running(Clock()) ? s.Name : null;
         return new JsonObject
         {
-            ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]),
+            ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject
+            {
+                ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "",
+                ["category"] = a["subcat"] is JsonObject sub && sub["id"] is { } cat ? Py.Str(cat) : "", ["categoryName"] = a["subcat"] is JsonObject s2 && s2["id"] is { } c2 ? C(titles.GetValueOrDefault(Py.Str(c2))) ?? "" : "",
+            })]),
+            ["reserves"] = new JsonArray([.. facts.ReserveSpecies.Select(r => (JsonNode?)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["species"] = new JsonArray([.. r.Species.Select(i => (JsonNode?)i)]) })]),
             ["species"] = Rows(null),
             ["event"] = running is null ? null : new JsonObject { ["name"] = running, ["title"] = C(facts.EventOf(running)?["title"]) ?? running, ["species"] = Rows(running) },
         };

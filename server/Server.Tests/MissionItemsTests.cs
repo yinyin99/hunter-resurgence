@@ -26,9 +26,12 @@ public class MissionItemsTests : MissionTestBase
         """{"id": 402, "name": "Test Hidden ammunition", "cat": 3, "hidden": 1, "price": 1}""",
     ];
 
+    // packs: 1, 2 and 5 together, then 6, 7 and the event's 4 apart; 3 is in none; "Test Reserve" is the fixture's reserve 2
+    static string WithPacks(string catalogue) => catalogue[..^1] + ", \"mission_groups\": [{\"id\": 10, \"title\": \"Test Pack\", \"missions\": [1, 2, 5]}, {\"id\": 11, \"title\": \"Other Pack\", \"missions\": [7, 4, 6]}]}";
+
     JsonNode Page(string file, Facts? facts = null)
     {
-        state = New(file, Catalogue(Titles), items: Extra, facts: facts);
+        state = New(file, WithPacks(Catalogue(Titles, ", \"reserves\": [2]")), items: Extra, facts: facts);
         return state.WebMissionItems()!;
     }
 
@@ -48,7 +51,11 @@ public class MissionItemsTests : MissionTestBase
         Assert.Equal([], Needs(page, 6));
         Assert.Equal(["weapon:400,401"], Needs(page, 7));  // the finishes of one name; the hidden ammunition is not an item of the store
         Assert.Equal(["weapon:50,62"], Needs(page, 8));  // either weapon
-        Assert.Equal([1L, 2, 3, 7, 8], page["missions"]!.AsArray().Select(m => (long)m!["id"]!));  // the missions that need an item
+        Assert.Equal([1L, 2, 3, 5, 6, 7, 8], page["missions"]!.AsArray().Select(m => (long)m!["id"]!));  // every mission but the event's, whether it needs an item or not
+        Assert.Equal(["Harvest a Test Deer with any shotgun", "Harvest a Test Deer"], page["missions"]!.AsArray().Where(m => (long)m!["id"]! is 5 or 6).Select(m => (string)m!["objectives"]![0]!["title"]!));
+        Assert.Equal([["Test Reserve"]], page["missions"]!.AsArray().Take(1).Select(m => m!["reserves"]!.AsArray().Select(r => (string)r!).ToArray()));
+        // the packs in the catalogue's order, their missions in the pack's order, the event's mission left out of its pack
+        Assert.Equal(["Test Pack:1,2,5", "Other Pack:7,6"], page["packs"]!.AsArray().Select(p => $"{p!["title"]}:{string.Join(",", p["missions"]!.AsArray().Select(i => (long)i!))}"));
     }
 
     /// <summary>The same objectives read from the rules' own words (`coverage --rules`): the page lists exactly the weapons, ammunition and sights those name.</summary>

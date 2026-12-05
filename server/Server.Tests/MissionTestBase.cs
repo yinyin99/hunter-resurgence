@@ -56,6 +56,8 @@ public abstract class MissionTestBase : StateTestBase
     {
         var app = APP;
         app["missions"] = JsonNode.Parse(missions)!["missions"]!.DeepClone();
+        if (JsonNode.Parse(missions)!["mission_groups"] is { } groups)
+            app["mission_groups"] = groups.DeepClone();
         foreach (var species in ExtraSpecies)
             app["species"]!.AsArray().Add(JsonNode.Parse(species));
         foreach (var item in ExtraItems.Concat(items ?? []))

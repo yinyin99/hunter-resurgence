@@ -157,6 +157,10 @@ public sealed class Facts
     /// <summary>Whether `own_limits` leaves the client type to the catalogue (`"catalogue"`: binoculars, callers and the consumables among them).</summary>
     bool FollowsCatalogue(long clientType) => OwnByType.TryGetValue(clientType, out var rule) && rule is null;
 
+    /// <summary>The reserves of the facts file in id order: their web id, name and the species ids they hold.</summary>
+    public IEnumerable<(long Id, string Name, long[] Species)> ReserveSpecies =>
+        Arr("reserves").OrderBy(r => Py.L(r!["id"])).Select(r => (Py.L(r!["id"]), (string?)r["name"] ?? "", (r["species"] as JsonArray ?? []).Select(Py.L).ToArray()));
+
     /// <summary>The names of the reserves (in id order, joined by ", ") whose `species` holds the species id.</summary>
     public string ReserveNames(long species) => string.Join(", ", Arr("reserves").Where(r => (r!["species"] as JsonArray ?? []).Any(s => Py.L(s) == species))
         .OrderBy(r => Py.L(r!["id"])).Select(r => (string)r!["name"]!));

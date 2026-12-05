@@ -383,6 +383,7 @@ public class CatalogTests : StateTestBase
             var page = await EventAt("/catalog/permitted-ammo", now);
             var running = now == 3600;
             Assert.Equal([14, 300], page["ammo"]!.AsArray().Select(a => (int)a!["id"]!));  // the hidden one is left out
+            Assert.Equal([("10", "Rifle Ammo"), ("10", "Rifle Ammo")], page["ammo"]!.AsArray().Select(a => ((string)a!["category"]!, (string)a["categoryName"]!)));  // the store's sub-category of each
             Assert.Equal(running ? "Season" : null, (string?)page["event"]?["title"]);
             void Check(JsonNode? table, string? eventName)
             {
