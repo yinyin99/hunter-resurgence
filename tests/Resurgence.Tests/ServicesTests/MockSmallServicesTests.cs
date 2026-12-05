@@ -199,7 +199,7 @@ public class MockSmallServicesTests
     public async Task ARefillOfAnUnknownFeederOneWithNoBaitOrOneAlreadyAtTheLimitFails(string id, string currency, int max) =>
         Assert.Equal(Result<RefillReply>.Fail("GM.RefillFailed"), await new MockGameManagementService().RefillAsync(id, currency, max));
 
-    static MockServersService Servers(BareBridge bridge) => new(NullLogger<MockServersService>.Instance, bridge);
+    static MockServersService Servers(BareBridge bridge) => new(NullLogger<MockServersService>.Instance, bridge) { Delay = TimeSpan.Zero };
 
     [Fact]
     public async Task StartingAGameHandsItsLaunchAddressToTheLauncher()
@@ -235,14 +235,17 @@ public class MockSmallServicesTests
     public async Task APurchaseOfTheBankAddsWhatWasBoughtAndRecordsItAsTheNewestPayment()
     {
         var state = new MockWalletState { MembershipEnds = null };
-        var bank = new MockBankService(state);
+        var bank = new MockBankService(state) { Delay = TimeSpan.Zero };
         var catalog = await bank.CatalogAsync();
 
+        var before = DateTime.UtcNow.Date;
         Assert.True((await bank.BuyAsync("ems", 0)).Ok);
         Assert.True((await bank.BuyAsync("basic", 0)).Ok);
+        var after = DateTime.UtcNow.Date;
 
         Assert.Equal(100 + catalog.EmPacks[0].Ems, state.Ems);
-        Assert.Equal(DateTime.UtcNow.Date.AddMonths(catalog.Basic[0].Months), state.MembershipEnds);
+        // the mock reads the date once, between the two reads here: only a midnight in between makes it the earlier or the later day
+        Assert.Contains(state.MembershipEnds!.Value, new[] { before.AddMonths(catalog.Basic[0].Months), after.AddMonths(catalog.Basic[0].Months) });
         Assert.Equal(["Purchase", "Purchase"], state.Payments.Select(p => p.Type));
         Assert.Equal(catalog.Basic[0].Price, state.Payments[0].Amount);
     }
@@ -254,7 +257,7 @@ public class MockSmallServicesTests
     {
         var state = new MockWalletState();
         var running = state.MembershipEnds!.Value;
-        var bank = new MockBankService(state);
+        var bank = new MockBankService(state) { Delay = TimeSpan.Zero };
         var months = (kind == "starter" ? (await bank.CatalogAsync()).Starter : (await bank.CatalogAsync()).Special)[0].Months;
 
         Assert.True((await bank.BuyAsync(kind, 0)).Ok);
@@ -268,7 +271,7 @@ public class MockSmallServicesTests
         var state = new MockWalletState();
         var (ems, ends) = (state.Ems, state.MembershipEnds);
 
-        Assert.True((await new MockBankService(state).BuyAsync("ems", 1, gift: true)).Ok);
+        Assert.True((await new MockBankService(state) { Delay = TimeSpan.Zero }.BuyAsync("ems", 1, gift: true)).Ok);
 
         Assert.Equal((ems, ends), (state.Ems, state.MembershipEnds));
         Assert.Equal(("Gift", 12), (state.Payments[0].Type, state.Payments[0].GiftCode!.Length));
@@ -278,14 +281,14 @@ public class MockSmallServicesTests
     public async Task ADiscountCodeLowersThePriceAndTheSteamHooksFailThePurchase()
     {
         var state = new MockWalletState();
-        var bank = new MockBankService(state);
+        var bank = new MockBankService(state) { Delay = TimeSpan.Zero };
         var price = (await bank.CatalogAsync()).EmPacks[0].Price;
 
         await bank.BuyAsync("ems", 0, code: "save20");
 
         Assert.Equal(Math.Round(price * 0.8m, 2), state.Payments[0].Amount);
-        Assert.Equal(Result.Fail("Bank.SteamInternal"), await new MockBankService(state, "bank:steam206").BuyAsync("ems", 0));
-        Assert.Equal(Result.Fail("Bank.SteamError"), await new MockBankService(state, "bank:steamerror").BuyAsync("ems", 0));
+        Assert.Equal(Result.Fail("Bank.SteamInternal"), await new MockBankService(state, "bank:steam206") { Delay = TimeSpan.Zero }.BuyAsync("ems", 0));
+        Assert.Equal(Result.Fail("Bank.SteamError"), await new MockBankService(state, "bank:steamerror") { Delay = TimeSpan.Zero }.BuyAsync("ems", 0));
         Assert.Single(state.Payments);
     }
 
@@ -293,7 +296,7 @@ public class MockSmallServicesTests
     public async Task AGiftCodeIsRedeemedOnceAndAReferenceWithFailInItDidNotComplete()
     {
         var state = new MockWalletState();
-        var bank = new MockBankService(state);
+        var bank = new MockBankService(state) { Delay = TimeSpan.Zero };
 
         Assert.True((await bank.RedeemAsync("gift")).Ok);
         Assert.Equal(600, state.Ems);
@@ -309,7 +312,7 @@ public class MockSmallServicesTests
     public async Task ABundleBoughtInTheStoreTakesItsPriceAndAddsItsItemsAndAnUnbuyableOneFails()
     {
         var state = new MockWalletState { Gms = 100000 };
-        var store = new MockStoreService(state);
+        var store = new MockStoreService(state) { Delay = TimeSpan.Zero };
         var bundle = (await store.BundlesAsync()).First(b => b.Buyable && b.Gms > 0);
 
         Assert.True((await store.BuyAsync(bundle.Id, true, true)).Ok);
@@ -317,6 +320,6 @@ public class MockSmallServicesTests
         Assert.Equal(100000 - bundle.Gms, state.Gms);
         Assert.All(bundle.Lines, l => Assert.Equal(l.Count, state.Bought(l.ItemId)));
         Assert.Equal(Result.Fail("Store.Oops"), await store.BuyAsync(-1, true, false));
-        Assert.Equal(Result.Fail("Store.Oops"), await new MockStoreService(new MockWalletState { Ems = 0 }).BuyAsync(bundle.Id, true, false));
+        Assert.Equal(Result.Fail("Store.Oops"), await new MockStoreService(new MockWalletState { Ems = 0 }) { Delay = TimeSpan.Zero }.BuyAsync(bundle.Id, true, false));
     }
 }

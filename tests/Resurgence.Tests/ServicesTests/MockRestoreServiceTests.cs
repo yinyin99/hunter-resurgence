@@ -25,7 +25,7 @@ public class MockRestoreServiceTests
     [Fact]
     public async Task AZipOfOurBackupToolIsKeptForTheOperatorAndTheProgressEndsAtItsLength()
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
         var progress = new Bytes();
         var zip = Zip("manifest.json", "profile/data.json");
 
@@ -41,7 +41,7 @@ public class MockRestoreServiceTests
     [Fact]
     public async Task AnotherToolsZipIsKeptAsOtherAndThreeZipsFillTheRoom()
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
         await restore.UploadAsync(Zip("index.json"), 10);
         Assert.True((await restore.StatusAsync())!.Room);
         await restore.UploadAsync(Zip("manifest.json"), 10);
@@ -56,7 +56,7 @@ public class MockRestoreServiceTests
     [Fact]
     public async Task AZipTheOperatorHasAlreadyDecidedOnShowsTheDecision()
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
         await restore.UploadAsync(Zip("mock-restored"), 10);
         await restore.UploadAsync(Zip("mock-rejected"), 10);
 
@@ -76,7 +76,7 @@ public class MockRestoreServiceTests
     [InlineData("notes.txt", "cannot be read as a backup")]
     public async Task AZipThatIsNoBackupIsRefusedWithTheReasonAndIsRecordedAsRefused(string entry, string reason)
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
 
         var result = await restore.UploadAsync(Zip(entry), 10);
 
@@ -90,7 +90,7 @@ public class MockRestoreServiceTests
     [Fact]
     public async Task AFileThatIsNotAZipIsUnavailableAndRecordsNothing()
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
 
         var result = await restore.UploadAsync(new MemoryStream("not a zip"u8.ToArray()), 9);
 
@@ -101,12 +101,12 @@ public class MockRestoreServiceTests
     }
 
     [Fact]
-    public async Task TheAccountCannotBeDeletedInTheMock() => Assert.False(await new MockRestoreService().DeleteAsync());
+    public async Task TheAccountCannotBeDeletedInTheMock() => Assert.False(await new MockRestoreService { Step = TimeSpan.Zero }.DeleteAsync());
 
     [Fact]
     public async Task AnOldNameIsFoundWhateverItsCaseAndSpacesAndAClaimShowsAsWaiting()
     {
-        var restore = new MockRestoreService();
+        var restore = new MockRestoreService { Step = TimeSpan.Zero };
         Assert.Null((await restore.ArchiveStatusAsync())!.Claimed);
 
         var found = await restore.FindArchivedAsync("  OLDhunter ");

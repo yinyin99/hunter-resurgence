@@ -41,10 +41,11 @@ public class ServerServicesWithoutAnswerTests
     {
         var profile = Profile(Off);
 
-        Assert.NotEmpty(await profile.ChallengesAsync("Hunter02"));
-        var progress = await profile.ProgressAsync();
-        Assert.InRange(progress.Score, 0, progress.Max);
-        Assert.True(await profile.ExpeditionCountAsync() > 0);
+        var mock = new MockProfileService();
+
+        Assert.Equal(await mock.ChallengesAsync("Hunter02"), await profile.ChallengesAsync("Hunter02"));
+        Assert.Equal(await mock.ProgressAsync(), await profile.ProgressAsync());
+        Assert.Equal(await mock.ExpeditionCountAsync(), await profile.ExpeditionCountAsync());
     }
 
     [Fact]

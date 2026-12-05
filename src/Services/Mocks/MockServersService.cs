@@ -90,10 +90,13 @@ public sealed class MockServersService(ILogger<MockServersService> log, ILaunche
 
     public Task<Result> StartTutorialAsync(int id) => Launch($"tutorial {id}");
 
+    /// <summary>How long a start takes; a test shortens it.</summary>
+    public TimeSpan Delay { get; set; } = TimeSpan.FromMilliseconds(300);
+
     async Task<Result> Launch(string what)
     {
         log.LogInformation("start {What}", what);
-        await Task.Delay(300);
+        await Task.Delay(Delay);
         return await Task.Run(() => bridge.StartGame("hunt://mock/" + Uri.EscapeDataString(what))); // off the UI thread: the real bridge may wait for Steam
     }
 }
