@@ -910,6 +910,72 @@ public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint S
 }
 
 /// <summary>
+/// A trophy animal's rack (antlers, horns, tusks) is built from the trophy's seed and score percentage, for every species with such a rack but the moose, whenever an animal appears or re-appears and whenever a lodge mount or preview is made (#1424).
+/// One value of that build sets the rotations of the tines and horns, and so the three spreads. The game draws it from a normal random generator that makes two values at a time and keeps the second for the next build of the same species;
+/// the game reseeds before each build but never drops the kept value. So every second build of a species got the previous animal's value instead of its own, and the same trophy could show one rack on the wall mount, another on the full-body mount and another in the hunt.
+/// At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points the instructions that load that generator at a small routine in a page of the game's memory; the routine drops the kept value, then runs the two replaced instructions and goes on.
+/// So every build draws the first value of its own seed. That is the value every build that did not get a kept one drew before, so those animals keep their look and all the others now match them. Points, lengths, circumferences, volume and weight do not depend on that value, and nothing the server stored changes. A new kill's spreads, and the score of a species that counts a spread, come from the animal's own value, drawn as before, so a new kill of such a species can score differently than in an unpatched game (the average is the same); the moose and every other random draw are unchanged.
+/// The routine holds no absolute address: its jump is relative, computed from the image base and the page. It keeps every register but the one the replaced instructions load, and the stack. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the nine bytes that are replaced by a jump to the routine and filler.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin the stack slot the routine reads and the species record's generator it offsets from (the build's reseed of it),
+/// the replaced bytes with the draw call after them, the draw function that reaches the generator's distribution and the two places that keep and hand out the second value of a pair with the flag the routine clears.</param>
+public sealed record RackDraw(string ExeSha256, uint Site, uint Back, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly RackDraw Known = new(LogLock.Known.ExeSha256, Site: 2309996, Back: 2310005, Checks: [
+        // the build reseeds the generator of the species record in the same stack slot
+        (2308421, "8B 44 24 34 05 F0 05 00 00 C7 44 24 24 FF FF FF 7F 89 54 24 28 8D 54 24 24 52 50 E8 1B 05 0A 00"),
+        // the replaced bytes (the species record, then its generator), then the draw call
+        (2309996, "8B 44 24 34 05 B8 05 00 00 DE C9 D9 5C 24 40 E8 40 8F 06 00"),
+        // the draw function: the distribution lies in the generator, and it makes the pair
+        (2739919, "56 57 8D 70 38 8D 78 08 F2 0F 11 44 24 08 E8 CE 6C 03 00"),
+        // the pair maker uses the kept second value when the flag in the distribution is set
+        (2964400, "51 80 7F 28 00 75 66"),
+        // it sets the flag after making a pair and clears it when it hands out the kept value
+        (2964503, "C6 47 28 01 EB 04 C6 47 28 00 80 7F 28 00"),
+    ]);
+
+    /// <summary>The size of the routine, the whole page.</summary>
+    public const int Size = 21;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // load the species record (replaced code); clear the flag that says a second value is kept (its distance from the record is the sum of three distances in the checked bytes)
+        .. H("8B442434 C680E805000000"),
+        // load the generator (the rest of the replaced code), and go back
+        .. H("05B8050000 E9"), .. D(unchecked(image + Back - (page + Size))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // after the routine, in one write: jmp to the page, then four filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("90909090")]) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's antler build patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's antler build patch is applied");
+    }
+}
+
+/// <summary>
 /// The door of a trophy lodge runs an action when a player enters or leaves, and the host's answer to it sets the player's "in a lodge" mark: the game computes the new value as the opposite of the player's current mark (a toggle)
 /// instead of taking the direction the action already knows (enter or leave) (#1311). With one door action per entry the toggle is right. A second player who is let into the same lodge lands at its door with the mark already set, and the
 /// action he then runs at the door toggles it off while he stands inside: his mark is then the opposite of the other player's, and the game hides each of the two bodies from the other (a leave sets it again, and it stays inverted until the

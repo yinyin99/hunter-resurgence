@@ -225,6 +225,20 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestOneTrophyInTwoSlotsOfDifferentPosesIsSentWithTheSameAntlerValues()  // #1424: a trophy shows one rack on every mount only if the reply gives the game the same seed and percentage for every one
+    {
+        using (var con = state.Store.Open(OWNER))
+            con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, 40, ?)", """{"species": 1, "score": 190.9448, "antlers_seed": 57342, "antlers_score_percentage": 0.9076, "taxidermized": true}""");
+        Assert.Equal((200, ""), await Call("PUT", V2, "/game/user/lodges/3", owner,
+            """{"animal_slots": [{"slot_id": 0, "trophy_id": 40, "pose_id": 1, "rotation": 0, "base_texture": "", "is_skull": false}, {"slot_id": 1, "trophy_id": 40, "pose_id": 2, "rotation": 0, "base_texture": "", "is_skull": false}]}"""));
+        foreach (var (host, prefix) in new[] { (V2, ""), (Web, "/v1") })
+        {
+            var slots = (await Read(host, $"{prefix}/game/user/{OWNER}/lodges/3", viewer))["animal_slots"]!.AsArray();
+            Eq("""[[1, 57342, 0.9076], [2, 57342, 0.9076]]""", new JsonArray(slots.Select(s => (JsonNode?)T(s!["pose_id"], s["trophy_details"]!["antlers_seed"], s["trophy_details"]!["antlers_score_percentage"])).ToArray()));
+        }
+    }
+
+    [Fact]
     public async Task TestSettingsKeepLockedAndAreNotSentToOtherPlayers()
     {
         Assert.Equal((200, ""), await Call("PUT", Web, "/v1/game/user/lodges/4/settings", owner, """{"name": "mine", "locked": true, "style_id": 7}"""));
