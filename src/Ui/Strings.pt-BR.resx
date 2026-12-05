@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail da conta</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Idioma e fuso horário</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Banimentos multiplayer</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nome</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Mudar seu nome</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Os outros caçadores veem este nome. Você pode mudá-lo uma vez a cada {0} dias, e a primeira mudança é grátis. O nome que você deixa fica reservado para você por {0} dias.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Seu nome</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Seu nome antigo, {0}, continua reservado para você.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo nome</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Mudar nome</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Mudar seu nome para {0}? Você poderá mudá-lo de novo em {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Seu nome agora é {0}. Você poderá mudá-lo de novo em {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Este nome está livre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Este já é o seu nome.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Você poderá mudar seu nome de novo em {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Há uma caçada aberta e o jogo está com o seu nome. Feche o jogo primeiro e tente de novo.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Esta conta não pode mudar de nome.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Seu perfil antigo está aguardando análise. Você poderá mudar de nome quando ela for decidida.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Não foi possível verificar o nome. Tente de novo.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Muitas tentativas. Tente de novo mais tarde.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Ajustes da Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Ajustes do Perfil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar do jogador</value></data>

@@ -822,6 +822,11 @@ public sealed partial class State
     /// <summary>settings.json `game_compression`: false makes GET /stats/game answer `"compression": false`, which turns the launcher's decompression patch off. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
     public volatile bool GameCompression = true;
 
+    public const int DefaultRenameCooldownDays = 30;
+
+    /// <summary>settings.json `rename_cooldown_days`: the days between two renames of a player's own, and for which the handle he left stays reserved for him (<see cref="Store.Rename"/>); 0: neither. Set at the start and again by <see cref="GmBonusWatch"/>.</summary>
+    public volatile int RenameCooldownDays = DefaultRenameCooldownDays;
+
     /// <summary>Sets the bonuses from the settings' `harvest_gm_bonus` (Settings.cs); a period with no `from` starts now.</summary>
     public void LoadHarvestGmBonuses(JsonNode? cfg) => SetHarvestGmBonuses(Periods(cfg));
 

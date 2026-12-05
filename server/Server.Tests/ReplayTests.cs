@@ -823,6 +823,40 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestLocaleScriptsAreServedWithTheOperatorsPageTextsWhereTheOriginalLeftEnglishAndByteIdenticalWithoutThem()  // #1335
+    {
+        void Put(string name, string text)
+        {
+            var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.9/locale", name);
+            Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+            File.WriteAllText(f, text);
+        }
+        const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n";
+        Put("fr_fr.js", French);
+        Put("cs_cz.js", French.Replace("Cach\\u00e9s", "Done"));
+        var folder = Path.Combine(tmp, "page-texts");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "en.json"), "{\"filter\": \"Filter\", \"done\": \"Done\", \"hun_web_gui_hide\": \"X\"}");
+        File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{\"filter\": \"Filtre \u00e9\", \"done\": \"Fait\"}");
+        File.WriteAllText(Path.Combine(folder, "cs.mt.json"), "{\"done\": \"Hotovo\"}");
+        async Task<byte[]> Body(Loopback l, string code) => (await l.SendAsync("GET", "game_web.test", $"/static/app/9.9.9/locale/{code}.js", [])).Body;
+        await using var plain = await Loopback.StartAsync(new Game(table, Cfg, null, mirror));
+        await using var without = await Loopback.StartAsync(new Game(table, Cfg, null, mirror) { PageTexts = PageTexts.Load(Path.Combine(tmp, "none")) });
+        File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{}");
+        await using var empty = await Loopback.StartAsync(new Game(table, Cfg, null, mirror) { PageTexts = PageTexts.Load(folder) });
+        Assert.Equal(await Body(plain, "fr_fr"), await Body(without, "fr_fr"));
+        Assert.Equal(Encoding.Latin1.GetBytes(French), await Body(empty, "fr_fr"));  // an empty file: as recorded (nothing is added to this script)
+        File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{\"filter\": \"Filtre \u00e9\", \"done\": \"Fait\"}");
+        await using var own = await Loopback.StartAsync(new Game(table, Cfg, null, mirror) { PageTexts = PageTexts.Load(folder) });
+        var fr = Encoding.Latin1.GetString(await Body(own, "fr_fr"));
+        Assert.Equal("hunterSetLocale({\n\"filter\": \"Filtre \\u00e9\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n", fr);  // the English one is ours, the original's text stays
+        var parsed = PageTexts.ReadScript(fr);
+        Assert.Equal(["filter", "done", "hun_web_gui_hide", "hr_players_lodges"], parsed.Keys);
+        Assert.Equal("Hotovo", PageTexts.ReadScript(Encoding.Latin1.GetString(await Body(own, "cs_cz")))["done"]);  // Czech is served the same way
+        Assert.Equal(await Body(plain, "cs_cz"), await Body(without, "cs_cz"));
+    }
+
+    [Fact]
     public async Task TestGameWebMapTilesFallBackToTheMapHostFolder()
     {
         foreach (var (host, path, bytes) in new[] { ("map.test", "v7/tiles/2/3/3.jpg", "map"u8.ToArray()), ("map.test", "v7/tiles/2/4/0.jpg", "out"u8.ToArray()), ("map.test", "v7/tiles/2/0/4.jpg", "out"u8.ToArray()), ("map.test", "v7/tiles/6/0/0.jpg", "out"u8.ToArray()), ("game_web.test", "content/map/v7/tiles/1/0/0.jpg", "own"u8.ToArray()), ("map.test", "v7/tiles/1/0/0.jpg", "map"u8.ToArray()) })

@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail účtu</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Jazyk a časové pásmo</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Blokace hráčů</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Jméno</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Změna jména</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Ostatní lovci vidí toto jméno. Změnit ho můžete jednou za {0} dní a první změna je zdarma. Jméno, které opustíte, zůstane {0} dní vyhrazené pro vás.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Vaše jméno</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vaše staré jméno, {0}, je pro vás stále vyhrazeno.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nové jméno</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Změnit jméno</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Změnit své jméno na {0}? Znovu ho budete moci změnit dne {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Vaše jméno je nyní {0}. Znovu ho můžete změnit dne {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Toto jméno je volné.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Toto už je vaše jméno.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Své jméno můžete znovu změnit dne {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Probíhá lov a hra drží vaše jméno. Nejdřív hru zavřete a zkuste to znovu.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Tento účet nemůže změnit své jméno.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Váš starý profil čeká na kontrolu. Jméno budete moci změnit po rozhodnutí.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Jméno se nepodařilo ověřit. Zkuste to znovu.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Příliš mnoho pokusů. Zkuste to později.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavení Steamu</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavení profilu</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar hráče</value></data>
