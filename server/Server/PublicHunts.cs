@@ -112,22 +112,18 @@ public sealed partial class State
     public JsonObject? PublicAntler(long account, long id)
     {
         var restored = id >= RestoredAntlerBase;
-        long hunt;
-        using (var con = Con(account))
-        {
-            var found = restored ? PlayerRows.RestoredAntlerHunt(con, id - RestoredAntlerBase)
-                : con.Scalar("SELECT id FROM expeditions WHERE account_id = $a AND first_event < ? ORDER BY first_event DESC LIMIT 1", id) is long h ? h : null;  // the hunt whose events hold it
-            if (found is not { } f)
-                return null;
-            hunt = f;
-        }
-        if (JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), Encoding.UTF8.GetBytes($"expedition_id={hunt}"))) is not JsonObject reply)
-            return null;
         var own = id - (restored ? RestoredAntlerBase : 0);
-        if ((reply["antler_collectables"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(a => Py.IsNum(a["id"]) && Py.L(a["id"]) == own) is not { } antler)
+        JsonObject? reply;
+        using (var con = Con(account))
+            // a restored antler is in the saved hunt itself (read by the antler, so a server hunt with the same id cannot stand in for it); one made here in the hunt whose events hold it
+            reply = restored ? PlayerRows.RestoredAntlerHunt(con, own)
+                : con.Scalar("SELECT id FROM expeditions WHERE account_id = $a AND first_event < ? ORDER BY first_event DESC, id DESC LIMIT 1", id) is long hunt
+                    ? JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), Encoding.UTF8.GetBytes($"expedition_id={hunt}"))) as JsonObject : null;
+        if (reply?["antler_collectables"] is not JsonArray antlers || reply["expedition"] is not JsonObject e
+            || antlers.OfType<JsonObject>().FirstOrDefault(a => Py.IsNum(a["id"]) && Py.L(a["id"]) == own) is not { } antler)
             return null;
         var shed = ShedAntler(antler, restored);
-        shed["expeditionId"] = hunt;
+        shed["expeditionId"] = Integer(e["id"]);
         return shed;
     }
 

@@ -139,6 +139,16 @@ public sealed class SheetTabTests : UiContext
         Assert.Empty(cut.FindAll("table"));
     }
 
+    // a pickup time the server did not know (0) is no 1970: the row keeps its link to the hunt and says "--"
+    [Fact]
+    public void AShedAntlerWithNoKnownTimeShowsNoDate()
+    {
+        var cut = Sheet(s => s with { Kind = "shed", When = DateTime.UnixEpoch, ExpeditionId = 12, Define = "", Double = false });
+        Assert.DoesNotContain("1970", cut.Markup);
+        Assert.Equal("--", cut.Find("div.info a").TextContent);
+        Assert.Equal("/profile/Hunter01/expedition/12", cut.Find("div.info a").GetAttribute("href"));
+    }
+
     [Fact]
     public void AKillWithoutAPlaceOrAShotHasNeitherTheMapButtonNorThePicture()
     {

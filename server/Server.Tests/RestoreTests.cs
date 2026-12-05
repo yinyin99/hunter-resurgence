@@ -438,6 +438,11 @@ public class RestoreTests : StateTestBase
         Eq("""["Test Deer (Typical)", "mule_deer", true, 40.5, 1700002000, 9100]""", T(shed["species"], shed["define"], shed["double"], shed["score"], shed["ts"], shed["expeditionId"]));
         Assert.Null(state.PublicAntler(1001, 5));
         Assert.Null(state.PublicAntler(1001, 1099511627782));
+        // a hunt made here that has the saved hunt's id does not stand in for it: the antler is still found in the saved hunt
+        state.NoteLaunch(1001, "start=100&reserve=2"u8.ToArray());
+        using (var con = state.Store.Open(1001))
+            con.Exec("UPDATE expeditions SET id = 9100 WHERE account_id = $a");
+        Eq("""["Test Deer (Typical)", 9100]""", T(state.PublicAntler(1001, 1099511627781)!["species"], state.PublicAntler(1001, 1099511627781)!["expeditionId"]));
     }
 
     JsonArray Gallery(long account) => JsonNode.Parse(state.GalleryListReply(account, []))!["photos"]!.AsArray();
