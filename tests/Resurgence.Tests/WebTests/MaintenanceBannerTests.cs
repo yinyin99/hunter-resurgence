@@ -36,7 +36,7 @@ public sealed class MaintenanceBannerTests : UiContext
     public void TheTimeIsOnTheClockOfThePagesZoneAndNamesItsOffset()
     {
         Serve(new(new DateTimeOffset(2041, 3, 10, 11, 5, 0, TimeSpan.Zero), null, null));
-        string Text(TimeZoneInfo zone) => Render<MaintenanceBanner>(p => p.Add(x => x.Zone, zone)).Find("#maintenance-banner .text").TextContent;
+        string Text(TimeZoneInfo zone) => Render<MaintenanceBanner>(p => p.AddCascadingValue("Zone", zone)).Find("#maintenance-banner .text").TextContent;
         Assert.Equal("Server maintenance planned: Mar 10th 12:05 UTC+1. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("one", TimeSpan.FromHours(1), "one", "one")));
         Assert.Equal("Server maintenance planned: Mar 10th 06:35 UTC-4:30. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("odd", TimeSpan.FromMinutes(-270), "odd", "odd")));
     }
