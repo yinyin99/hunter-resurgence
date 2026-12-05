@@ -366,7 +366,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         finally { foreach (var p in all) p.Dispose(); }
     }
 
-    static IEnumerable<string> Antivirus()
+    internal static IEnumerable<string> Antivirus()
     {
         using var s = new ManagementObjectSearcher(@"root\SecurityCenter2", "SELECT displayName FROM AntiVirusProduct") { Options = { Timeout = WmiTimeout } };
         foreach (var o in s.Get()) using (o) if (o["displayName"] is string n) yield return n;

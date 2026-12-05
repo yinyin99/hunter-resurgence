@@ -1613,7 +1613,12 @@ Annulez tout à tout moment : Paramètres, Supprimer la configuration.
 Les noms :</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows va demander s'il faut faire confiance à l'autorité de certification. Choisissez Oui.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Windows va ensuite demander l'autorisation administrateur pour modifier le fichier hosts (une fenêtre à part). Choisissez Oui. Seule cette modification s'exécute en administrateur.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Le fichier hosts n'a pas été modifié (autorisation refusée, ou bloqué par un programme de sécurité). Configurez de nouveau pour réessayer ; Supprimer la configuration, dans les paramètres, annule ce qui a été fait.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Le fichier hosts n'a pas été modifié : la fenêtre d'autorisation de Windows a été fermée ou refusée. Réessayez et choisissez Oui dedans.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Le fichier hosts ({0}) est en lecture seule, il ne peut donc pas être modifié. Ouvrez ses Propriétés et décochez Lecture seule.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Le fichier hosts n'a pas changé : un programme de sécurité l'a très probablement bloqué. Autorisez dans ce programme les modifications du fichier hosts (ou désactivez une minute sa protection du fichier hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programmes de sécurité sur ce PC : {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Ensuite, configurez de nouveau.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Ensuite, supprimez de nouveau la configuration.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Terminé. Laissez le launcher ouvert pendant que vous jouez : il envoie le jeu vers le serveur communautaire. La première fois que le jeu démarre, le pare-feu Windows pose une question à son sujet : cliquez sur Autoriser.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Bloc hosts, autorité de certification et certificat supprimés.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Le jeu continue de se connecter directement au serveur communautaire.</value></data>

@@ -20,10 +20,12 @@
     [Parameter] public string? Cookie { get; set; }
     [Parameter] public string? Login { get; set; }
     [Parameter] public string? Host { get; set; }
+    /// <summary>The browser's time zone, from its <c>tz</c> cookie (App.razor's head script sets it): the first paint, prerender included, is already on the visitor's clock.</summary>
+    [Parameter] public string? Zone { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        (Mode.Launcher, Mode.Dev, Mode.Mock) = (Launcher, Dev, Mock);
+        (Mode.Launcher, Mode.Dev, Mode.Mock, Mode.Zone) = (Launcher, Dev, Mock, Zone);
         (ServerCookie.Value, ServerCookie.Login, ServerCookie.Host) = (Cookie, Login, Host);
         if (Dev) await Mode.ApplyMockSessionAsync(Sessions);
     }

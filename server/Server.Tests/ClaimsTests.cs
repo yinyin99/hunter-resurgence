@@ -728,6 +728,23 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     string PhotoDir(long account) => Path.Combine(tmp, "photos", account.ToString(CultureInfo.InvariantCulture));
 
     [Fact]
+    public void TestAClaimKeepsTheEventPrizeRowsBecauseItKeepsTheWalletAndAReplacingRestoreClearsThem()
+    {
+        var (player, _) = SignedIn("player");
+        using (var con = state.Store.Open(player))
+            con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES ('season', $a, 1, 800, 1)");  // `admin event-prizes --apply` paid it
+        Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal(1L, Count(player, "event_prizes"));  // its em$ are in the wallet the claim kept: a second run must not pay them again
+        using (var con = state.Store.Open(player))
+        {
+            con.Begin();
+            PlayerRows.ClearModel(con);  // a restore that replaces the wallet
+            con.Commit();
+        }
+        Assert.Equal(0L, Count(player, "event_prizes"));
+    }
+
+    [Fact]
     public async Task TestRevokingAnArchiveRestoreFreesTheProfileResetsTheAccountRecordsRevokedAndTellsThePlayer()
     {
         var (first, cookie) = SignedIn("player");

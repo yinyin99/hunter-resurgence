@@ -28,7 +28,7 @@ static class LauncherServices
         services.AddMockServices();
         services.AddSingleton<LauncherEnv>();
         services.AddSingleton<ILauncherBridge, LauncherBridge>();
-        services.AddSingleton(new HostMode { Launcher = true, Mock = mock, Live = server is not null });
+        services.AddSingleton(new HostMode { Launcher = true, Zone = TimeZoneInfo.Local.Id, Mock = mock, Live = server is not null });
         // installed with Velopack: the launcher's own update drives the patch screens; started otherwise (a dev run, the tests) the panel always reports ready
         var updater = mock is null ? LauncherUpdater.Create() : null;
         if (updater is not null) { services.AddSingleton(updater); _ = updater.CheckAsync(); }

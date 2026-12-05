@@ -34,7 +34,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Bans);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerGameBans>() is { Bans: { } bans })
-                return [.. bans.Select(b => new GameBan(b.Handle, DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeSeconds(b.Ts).UtcDateTime), Avatars.Slot(b.Avatar)))];
+                return [.. bans.Select(b => new GameBan(b.Handle, DateTimeOffset.FromUnixTimeSeconds(b.Ts).UtcDateTime, Avatars.Slot(b.Avatar)))];
             log.LogWarning("The server answered {Path} with {Status}: no bans", ServerAccountApi.Bans, (int)response.StatusCode);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
