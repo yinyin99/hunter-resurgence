@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Metsästäjä</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Sijoitus {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Paikalla</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>aiemmin {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Jäsenyystyyppi: {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore: {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>HunterScoren sijoitus: {0}</value></data>

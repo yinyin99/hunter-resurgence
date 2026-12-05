@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Охотник</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Рейтинг: {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>В сети</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>ранее {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Тип членства игрока {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore игрока {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Рейтинг по HunterScore игрока {0}</value></data>

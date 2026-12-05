@@ -219,13 +219,11 @@ public class SelfRenameTests : StateTestBase
         var after = await Info();
         Assert.Equal(("Alpha", T0 + 30 * Day, "second"), ((string?)after["handle"], (long)after["nextAt"]!, (string?)after["formerly"]));
 
-        // the profile says "formerly" for the period, the old handle is no profile, and another player cannot take it
-        var profile = JsonNode.Parse((await server.SendAsync("GET", "web.test", "/hunters/Alpha", [viewer])).Body)!;
-        Assert.Equal(("Alpha", "second"), ((string)profile["handle"]!, (string)profile["formerly"]!));
+        // the old handle is no profile, and another player cannot take it
         Assert.Equal(404, (await server.SendAsync("GET", "web.test", "/hunters/second", [viewer])).Status);
         var reserved = await Post("handle=second", viewer, own);
         Assert.Equal((409, "reserved"), (reserved.Status, (string)JsonNode.Parse(reserved.Body)!["status"]!));
         now = T0 + 31 * Day;
-        Assert.Null((string?)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/hunters/Alpha", [viewer])).Body)!["formerly"]);
+        Assert.Null((string?)(await Info())["formerly"]);  // the period is over
     }
 }

@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Lovec</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Uvrstitev: {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Na spletu</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>prej {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>{0}: vrsta članstva</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>{0}: HunterScore</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>{0}: uvrstitev po HunterScore</value></data>

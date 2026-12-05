@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Avcı</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Sıra {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Çevrimiçi</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>eskiden {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>{0} adlı kişinin üyelik türü</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>{0} adlı avcının HunterScore'u</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>{0} adlı avcının HunterScore sırası</value></data>

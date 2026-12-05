@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Jeger</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Plassering {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Pålogget</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>tidligere {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Medlemskapstypen til {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScoren til {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Plasseringen til {0} på HunterScore</value></data>

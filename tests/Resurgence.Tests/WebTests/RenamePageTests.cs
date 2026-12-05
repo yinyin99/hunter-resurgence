@@ -158,18 +158,4 @@ public sealed class RenamePageTests : UiContext
         Assert.Equal("Fox", cut.Find("#name-current").TextContent);
         Assert.Empty(cut.FindAll("#name-done"));
     }
-
-    [Theory]
-    [InlineData("""{"handle":"Wolf","hunterscore":5,"rank":3,"formerly":"Fox"}""", "formerly Fox")]
-    [InlineData("""{"handle":"Wolf","hunterscore":5,"rank":3,"formerly":null}""", null)]
-    public void TheProfileHeaderSaysFormerlyWhileTheOldNameIsReserved(string header, string? text)
-    {
-        var fake = new Fake((_, _) => Json(HttpStatusCode.OK, header));
-        Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(fake) { BaseAddress = new Uri("http://server.test") },
-            new ServerCookie(), new MockSessionService(() => null), new MockProfileService(), NullLogger<ServerProfileService>.Instance));
-        Services.GetRequiredService<HostMode>().Live = true;
-        var cut = Render<HunterProfile>(p => p.Add(h => h.Handle, "Wolf").Add(h => h.Tab, "skills"));
-        cut.WaitForAssertion(() => Assert.Equal("Wolf", cut.Find("h1").TextContent));
-        Assert.Equal(text, cut.FindAll("p.formerly").SingleOrDefault()?.TextContent);
-    }
 }

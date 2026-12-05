@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Vânător</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Poziția {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>anterior {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Tipul de abonament al lui {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore-ul lui {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Poziția lui {0} după HunterScore</value></data>

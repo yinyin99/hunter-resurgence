@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Lovec</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Umístění: {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>dříve {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Typ členství: {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore hráče {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Umístění hráče {0} podle HunterScore</value></data>

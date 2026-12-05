@@ -1,6 +1,6 @@
 namespace Resurgence.Services.Mocks;
 
-/// <summary>Hunter01 is the signed-in player (empty bars, gallery and trophies); any other handle is a top player with full bars. Mock "profile:photos" gives the signed-in player a gallery, "profile:formerly" every header a former name.
+/// <summary>Hunter01 is the signed-in player (empty bars, gallery and trophies); any other handle is a top player with full bars. Mock "profile:photos" gives the signed-in player a gallery.
 /// The kills of the own hunts 1 to 4 back show the taxidermy states (the older ones are too late); it is paid from <paramref name="wallet"/> (the circuit's, so the status bar follows).
 /// Mock "taxidermy:late", "taxidermy:already" and "taxidermy:fail" make every purchase refused that way.</summary>
 public sealed class MockProfileService(string? mock = null, IFriendsService? friends = null, MockWalletState? wallet = null) : IProfileService
@@ -8,13 +8,10 @@ public sealed class MockProfileService(string? mock = null, IFriendsService? fri
     const string Own = "Hunter01";
 
     // friend and request state come from the shared friends mock, so the dropdown, this page and the friends tab agree
-    // "profile:formerly": every header says the player was called OldHunter lately (a rename within the cooldown)
     public async Task<Profile?> ProfileAsync(string handle) =>
-        handle == Own ? new(handle, 50, 200000, "Hunter", true, true, false, Formerly: Former)
-        : friends is null ? new(handle, 115000, 1, "Hunter", false, false, handle.Length % 2 == 0, Ribbon: "elk", Formerly: Former)
-        : new(handle, 115000, 1, "Hunter", false, false, (await friends.FriendsAsync()).Any(f => f.Handle == handle), (await friends.PendingAsync()).Contains(handle), Ribbon: "elk", Formerly: Former);
-
-    string? Former => mock == "profile:formerly" ? "OldHunter" : null;
+        handle == Own ? new(handle, 50, 200000, "Hunter", true, true, false)
+        : friends is null ? new(handle, 115000, 1, "Hunter", false, false, handle.Length % 2 == 0, Ribbon: "elk")
+        : new(handle, 115000, 1, "Hunter", false, false, (await friends.FriendsAsync()).Any(f => f.Handle == handle), (await friends.PendingAsync()).Contains(handle), Ribbon: "elk");
 
     static readonly string[] WeaponTypes = ["Lever Action Rifles", "Bolt Action Rifles", "Semi-Automatic Rifles", "Air Rifles", "Handguns", "Shotguns", "Bows", "Crossbows", "Muzzleloaders", "Revolvers"];
     static readonly string[] Collectables = ["Common Mushrooms", "Rare Mushrooms", "Treasures", "Feathers", "Fossils", "Pumpkins"];

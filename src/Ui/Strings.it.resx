@@ -981,7 +981,6 @@
   <data name="Prof.Membership" xml:space="preserve"><value>Cacciatore</value></data>
   <data name="Prof.Rank" xml:space="preserve"><value>Posizione {0}</value></data>
   <data name="Prof.Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Prof.Formerly" xml:space="preserve"><value>prima {0}</value></data>
   <data name="Prof.TipMembership" xml:space="preserve"><value>Tipo di abbonamento di {0}</value></data>
   <data name="Prof.TipScore" xml:space="preserve"><value>HunterScore di {0}</value></data>
   <data name="Prof.TipRank" xml:space="preserve"><value>Posizione HunterScore di {0}</value></data>

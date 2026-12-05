@@ -21,8 +21,6 @@
         @* the collector ribbon hangs under the polaroid on every tab, as in the original; none without one *@
         @if (profile.Ribbon is { } ribbon) { <AssetSlot Name="@("ribbon-" + ribbon)" Width="250" Height="400" Class="ribbon" /> }
         <h1>@profile.Handle</h1>
-        @* a handle the player left by a rename lately, still reserved for him *@
-        @if (profile.Formerly is { } was) { <p class="formerly">@L["Prof.Formerly", was]</p> }
         @if (signedIn && !profile.Own && !profile.Friend)
         {
             <button type="button" class="btn btn-primary request" disabled="@profile.RequestPending" @onclick="Request">
