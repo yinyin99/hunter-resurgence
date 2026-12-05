@@ -33,6 +33,13 @@ public sealed partial class State
         return paid > 0 ? AddCurrency(con, currency, paid, summary, null, amount, bonus) : null;
     }
 
+    /// <summary>What <see cref="Complete"/> pays for `m` when the event `at` finished it: its gm$ and em$ under the bonus of that event's time (the dry run of the start reports it).</summary>
+    (long Gm, long Em) MissionPay(Db con, MissionDef m, long at)
+    {
+        var times = MissionAt(EventTime(con, at)).Multiplier;
+        return (Py.RoundInt(m.Gm * times), Py.RoundInt(m.Em * times));
+    }
+
     /// <summary>The time a mission is paid by when the server completes it by itself after the fact (<see cref="ConfirmMissions"/>): when the server received the event that finished it; 0, which no bonus covers, for an event from before it kept the time.</summary>
     static double EventTime(Db con, long eventId) => con.Scalar("SELECT ts FROM events WHERE account_id = $a AND id = ?", eventId) is double ts ? ts : 0;
 

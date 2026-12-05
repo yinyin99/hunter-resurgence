@@ -201,11 +201,12 @@ public sealed partial class State
         var from = Math.Max(DayStartEvent(con, s), s["from"] is { } first ? Py.L(first) : 0);
         s.Remove("since");
         var seen = RecordedOf(con, since, spots: true).Where(h => h.Ts >= begun && h.Ts < begun + 86400 && h.Kind is Kind.Harvest or Kind.Spot or Kind.Track).Select(h => h with { Picked = false });  // a harvest picked up counts, as it does live
-        finished.AddRange(Replay(d.Def, finished, seen, from).Select(m => m.Objective.Id));
+        var replayed = Replay(d.Def, finished, seen, from);
+        finished.AddRange(replayed.Select(m => m.Objective.Id));
         if (finished.Count == count)
             SaveDaily(con, s);
         else
-            DailyFinish(con, s, d, finished, now);
+            DailyFinish(con, s, d, finished, now, EventTime(con, replayed.Max(m => m.At)));  // paid by the time of the harvest that finished the day, not of the judging (a date change or a hunt's end, hours later)
     }
 
     /// <summary>A hunt ended (closed by the game, or at its last heartbeat when they stopped): an account that started by itself in it has the hunt judged now, whatever else happens that day.
@@ -217,7 +218,7 @@ public sealed partial class State
     }
 
     /// <summary>`finished` objectives of the row's mission are stored; when they are all, the day is completed: its gm$ are paid (update 15 and a wallet row), the game is told (update 17) and the day is counted.</summary>
-    void DailyFinish(Db con, JsonObject s, Daily d, List<long> finished, Action<JsonObject> now)
+    void DailyFinish(Db con, JsonObject s, Daily d, List<long> finished, Action<JsonObject> now, double? paidAt = null)
     {
         var day = Py.L(s["day"]);
         var difficulty = DifficultyAt(day);
@@ -228,7 +229,7 @@ public sealed partial class State
             var days = (JsonObject)s["days"]!;
             var key = difficulty.Id.ToString();
             days[key] = Py.IsNum(days[key]) ? Py.L(days[key]) + 1 : 1;
-            if (PayMission(con, "gm", DailyReward(day), "Reward for Daily Mission", Clock()) is { } balance)
+            if (PayMission(con, "gm", DailyReward(day), "Reward for Daily Mission", paidAt ?? Clock()) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = "gm", ["update"] = 15 });
             now(new JsonObject { ["update"] = 17, ["mission_id"] = d.Template.Id, ["difficulty_id"] = difficulty.Id });
             Toast(con, MissionTexts.DailyDone(LanguageOf(con), Texts.Text(LanguageOf(con), $"d{d.Template.Id}.title", d.Template.Title)));
@@ -368,7 +369,8 @@ public sealed partial class State
         {
             var index = day - day % CalendarDays + number - 1;
             var difficulty = DifficultyAt(index);
-            var (reward, mark) = Boosted(DailyReward(index), now);  // what a mission bonus running now makes of it, shown as it is paid
+            // what a mission bonus running now makes of it, shown as it is paid: for today (not done yet) and the days to come; a day that is past, or done today, was paid at its time
+            var (reward, mark) = index > day || index == day && !Py.Truthy(s["done"]) ? Boosted(DailyReward(index), now) : (DailyReward(index), "");
             var entry = new JsonObject
             {
                 ["day_number"] = index + 1, ["today"] = index == day, ["protected"] = index == protectedDay, ["date"] = null, ["species"] = null, ["image"] = null,

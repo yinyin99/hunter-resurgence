@@ -795,11 +795,11 @@ public sealed partial class State
     /// in the events log (<see cref="RewardEvents"/>) as soon as it is known, a coming one too, once per distinct bonus, so the payments made under it name it. The list is swapped whole.</summary>
     public void SetHarvestGmBonuses(IEnumerable<GmBonus> bonuses) => scheduled = Schedule(bonuses, "Harvest gm$", RewardEvents.GmBonus, RewardEvents.HarvestGm, endedToo: false);
 
-    /// <summary>`endedToo`: a period already over is recorded too (a mission completion confirmed at a start pays by the time of its harvest, which may lie in a period that ended before the start).</summary>
+    /// <summary>`endedToo`: a period already over is recorded too, unless it has no `from` and so no known start (a mission completion confirmed at a start pays by the time of its harvest, which may lie in a period that ended before the start).</summary>
     ScheduledBonus[] Schedule(IEnumerable<GmBonus> bonuses, string namePrefix, string kind, string appliesTo, bool endedToo)
     {
         using var con = Store.Open();
-        return [.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && (endedToo || b.Until > Clock())
+        return [.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && b.From < b.Until && (endedToo || b.Until > Clock())
             ? RewardEvents.Record(con, Named(b, namePrefix), kind, (long)b.From, (long)b.Until, b.Multiplier, appliesTo) : null))];
     }
 

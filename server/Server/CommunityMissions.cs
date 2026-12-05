@@ -118,7 +118,7 @@ public sealed partial class State
                 ["desc"] = Unmarked(Texts.Text(lang, $"m{id}.desc", defs.TryGetValue(id, out var def) ? Py.Str(G(def, "desc", "")) : "")),
                 ["state"] = done.State == 3 ? "completed" : done.State == 2 ? "active" : available.Contains(id) ? "available" : "locked",
                 ["objectives"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonObject { ["title"] = Texts.Text(lang, $"m{id}.o{o.Id}", o.Title), ["done"] = done.State == 3 || done.Done.Contains(o.Id) })]),
-                ["rewards"] = RewardList(defs.GetValueOrDefault(id)?["rewards"], e.Name),
+                ["rewards"] = RewardList(defs.GetValueOrDefault(id)?["rewards"], e.Name, done.State != 3),
             };
         }).ToList();
         var storeItems = Ids(content?["items"]).Where(items.ContainsKey).Select(id => new JsonObject { ["id"] = id, ["name"] = Py.Str(G(items[id], "name", "")).Split(" (")[0] }).ToList();

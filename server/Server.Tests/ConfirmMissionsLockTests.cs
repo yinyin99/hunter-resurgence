@@ -73,7 +73,7 @@ public class ConfirmMissionsLockTests : MissionTestBase
     }
 
     /// <summary>The start confirms what the harvests of `harvested` finished, at the time `started`, with a mission reward bonus of x2 from `from` until `until`; the payments of the two missions.</summary>
-    List<(double Amount, double? Base, string? Event)> ConfirmedUnder(string file, double harvested, double started, double from, double until, bool forgetTimes = false)
+    State Waiting(string file, double harvested, double started, double from, double until, bool forgetTimes = false)
     {
         Played(file, at: harvested);
         if (forgetTimes)
@@ -82,6 +82,23 @@ public class ConfirmMissionsLockTests : MissionTestBase
         var later = New(file, Chain("Arrive at the Test Pond"), upkeep: false);
         later.Clock = () => started;
         later.SetMissionBonuses([new(2, from, until)]);
+        return later;
+    }
+
+    [Fact]
+    public void TestTheDryRunOfTheStartReportsWhatTheStartPaysUnderTheBonusOfEachHarvest()
+    {
+        var t = MissionBonusTests.T0;
+        var later = Waiting("dry.db", t, t + 7200, t - 60, t + 60);
+        var lines = later.RecheckMissions().ToList();
+        Assert.Contains("completes (pays 20 gm$, 0 em$)", lines[0]);
+        Assert.Contains("completes (pays 40 gm$, 0 em$)", lines[0]);
+        Assert.Contains("pay 60 gm$ and 0 em$", lines[^1]);
+    }
+
+    List<(double Amount, double? Base, string? Event)> ConfirmedUnder(string file, double harvested, double started, double from, double until, bool forgetTimes = false)
+    {
+        var later = Waiting(file, harvested, started, from, until, forgetTimes);
         Assert.Equal(3, later.ConfirmMissions());
         Assert.Equal("11,12", Completed(of: later));
         return MissionBonusTests.Paid(later, ME, "gm$ reward");

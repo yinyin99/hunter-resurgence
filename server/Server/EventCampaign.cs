@@ -200,7 +200,7 @@ public sealed partial class State : ICampaignCount
     }
 
     /// <summary>A mission's rewards as `{kind, amount, item_id, name, slot, count}`, one per distinct reward (<see cref="RewardLines"/>).</summary>
-    JsonArray RewardList(JsonNode? rewards, string eventName) => new([.. RewardLines(rewards, eventName).Select(l => (JsonNode?)l.ToJson())]);
+    JsonArray RewardList(JsonNode? rewards, string eventName, bool boosted = false) => new([.. RewardLines(rewards, eventName, boosted).Select(l => (JsonNode?)l.ToJson())]);
 
     /// <summary>A trophy of an event on the account's trophies tab: a `Trophy/list` row like the restored award rows, the picture on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the
     /// restored rows); `trophy_id` only where the original's id is known. Call inside a transaction.</summary>

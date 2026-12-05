@@ -341,6 +341,33 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal((1, before + 100), (Days("1"), Gm()));  // the new day's, not both
     }
 
+    [Theory]
+    [InlineData(true, 200, "mission_bonus")]  // the harvest was made inside the period, which is over when the day is judged
+    [InlineData(false, 100, null)]  // the period starts after the harvest and runs when the day is judged
+    public void TestADayJudgedAfterTheFactIsPaidByTheTimeOfItsHarvestNotOfTheJudging(bool harvestInside, long gm, string? bonus)
+    {
+        HuntBeforeTheStart("k.db", D0);  // the harvest at noon of D0, found at the first contact; the day is judged at the date change
+        var noon = state.Clock();
+        state.SetMissionBonuses(harvestInside ? [new(2, noon - 60, noon + 3600)] : [new(2, noon + 7200, noon + 3 * 86400)]);
+        var before = Gm();
+        At(D0.AddDays(1), 5);
+        Calendar();
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
+    [Fact]
+    public void TestAPastDayAndADoneDayShowTheCatalogueAmountAndOnlyTodayAndLaterShowTheBonus()
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses([new(2, noon - 60, noon + 3 * 86400)]);
+        state.DailyActivate(ME);
+        Hb(Easy());  // day 1 done under the bonus
+        On(D0.AddDays(1));
+        var days = Calendar()["calendar"]!.AsArray();
+        Eq("[100, 200, 200, 1000, 200, 200, 200]", new JsonArray(days.Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));  // day 1 is past; day 2 is today; the medium day 4 pays 500, x2
+    }
+
     [Fact]
     public void TestAFrozenBrokenStreaksEventsCountForNothingUntilItIsActivated()
     {

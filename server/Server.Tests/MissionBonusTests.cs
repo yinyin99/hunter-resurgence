@@ -63,6 +63,25 @@ public class MissionBonusTests : MissionTestBase
     }
 
     [Fact]
+    public void ACompletedMissionShowsWhatItsCatalogueSaysWhileThePeriodRuns()
+    {
+        Hunted("done.db", T0, new State.GmBonus(2, T0, T0 + 100));
+        Assert.Equal("750 gm$, 5 em$", (string)state.WebMissions(ME)!["missions"]![0]!["reward"]!);
+    }
+
+    [Fact]
+    public void AnEndedPeriodWithNoFromHasNoKnownStartAndIsNotWritten()
+    {
+        state = New("ended.db", Big);
+        state.Clock = () => T0;
+        state.LoadMissionBonuses(Settings.ParseMissionRewardBonus(JsonNode.Parse("""[{"multiplier": 2, "until": "1970-01-01T00:00:01Z"}]"""), (long)T0));  // no `from`: it starts when it is read, after its end
+        using var con = state.Store.Open();
+        Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM events_log"));
+        state.LoadMissionBonuses(Settings.ParseMissionRewardBonus(JsonNode.Parse("""[{"multiplier": 2, "from": "1970-01-01T00:00:00Z", "until": "1970-01-01T00:00:01Z"}]"""), (long)T0));  // with its `from` it is written, as a late confirmation needs it
+        Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM events_log"));
+    }
+
+    [Fact]
     public void ABonusOfOnePointFiveRoundsTheShownAndThePaidAmountTheSame()
     {
         state = New("fraction.db", Big.Replace("750 gm$", "7 gm$"));
