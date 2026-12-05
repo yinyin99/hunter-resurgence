@@ -1,0 +1,186 @@
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Resurgence.Services;
+using Resurgence.Services.Mocks;
+using Resurgence.Ui.Components;
+using Resurgence.Ui.Modals;
+
+namespace Resurgence.Tests.WebTests;
+
+public sealed class GalleryTabTests : UiPageContext
+{
+    static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
+
+    ServiceSpy<IProfileService>? spy;
+
+    // the own gallery of the mock's "profile:photos" state: 30 pictures, 24 to a page; the second is another member's trophy shot
+    void Profile() => Services.AddSingleton(ServiceSpy<IProfileService>.Wrap(new MockProfileService("profile:photos", new MockFriendsService(), new MockWalletState()), out spy));
+
+    // a click on an element of a page that renders again while the click is on its way: find and click in one go on the page's own thread
+    static Task Click(IRenderedComponent<GalleryTab> cut, string selector, int i = 0) => cut.InvokeAsync(() => cut.FindAll(selector)[i].Click());
+
+    void Answer(bool yes) => Modal.Parameters!.Values.OfType<TaskCompletionSource<bool>>().Single().SetResult(yes);
+
+    [Fact]
+    public void YourGalleryShowsAPageOfPicturesWithDownloadShareAndDelete()
+    {
+        Profile();
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        var tiles = cut.FindAll("ul.grid > li");
+        Assert.Equal(24, tiles.Count);
+        Assert.Equal("/profile/Hunter01/gallery/download", cut.Find("p.dl a").GetAttribute("href"));
+        Assert.Equal(23, cut.FindAll("button.share").Count); // the other member's trophy shot is his: nobody shares it but him
+        Assert.Equal(23, cut.FindAll("button.del").Count);
+        Assert.Empty(tiles[1].QuerySelectorAll("button"));
+        Assert.Equal("/profile/Hunter02/score/1107254527", tiles[1].QuerySelector("span a")!.GetAttribute("href"));
+        Assert.Equal(T("Prof.GalleryKillBy", "Hunter02"), tiles[1].QuerySelector("small.by")!.TextContent);
+        Assert.Equal("/profile/Hunter01/gallery/2", cut.Find("nav.pager a[aria-label]").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void AnotherPlayersGalleryHasNoDownloadShareOrDelete()
+    {
+        Profile();
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter02"));
+        Assert.Equal(24, cut.FindAll("ul.grid > li").Count);
+        Assert.Empty(cut.FindAll("p.dl, button.share, button.del"));
+    }
+
+    [Fact]
+    public void AnEmptyGallerySaysSoAndOffersNoDownload()
+    {
+        Services.AddSingleton<IProfileService>(sp => new MockProfileService(null, sp.GetRequiredService<IFriendsService>(), sp.GetRequiredService<MockWalletState>()));
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+        Assert.Equal(T("Prof.GalleryEmpty"), cut.Find("p.empty").TextContent);
+        Assert.Empty(cut.FindAll("p.dl"));
+    }
+
+    [Fact]
+    public void ThePictureOpensTheLightboxWithTheCaptionsOfThePage()
+    {
+        Profile();
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        cut.FindAll("ul.grid > li > a")[2].Click();
+
+        Assert.Equal(typeof(VideoModal), Modal.Type);
+        Assert.Equal(2, Modal.Parameters!["Index"]);
+        Assert.Equal(24, ((List<string>)Modal.Parameters["Titles"]!).Count);
+        Assert.Equal("photo-5000002", ((List<string>)Modal.Parameters["Slots"]!)[2]);
+        Assert.Empty((List<string>)Modal.Parameters["Urls"]!); // no thumbnails: the slots stand in
+    }
+
+    [Fact]
+    public void ShareOpensTheShareDialogWithThePicturesLink()
+    {
+        Profile();
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        cut.FindAll("button.share")[0].Click();
+
+        Assert.Equal(typeof(ShareImageModal), Modal.Type);
+        Assert.Equal("https://example.test/gallery/5000000.jpg", Modal.Parameters![nameof(ShareImageModal.Url)]);
+    }
+
+    [Fact]
+    public async Task DeletingAsksFirstThenRemovesThePictureAndReadsThePageAgain()
+    {
+        Profile();
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        await Click(cut, "button.del");
+        Assert.Equal(T("Prof.GalleryDelete"), AlertText);
+        Answer(false);
+        Assert.DoesNotContain(spy!.Calls, c => c.StartsWith("DeleteGalleryImageAsync"));
+
+        await Click(cut, "button.del");
+        Answer(true);
+
+        cut.WaitForAssertion(() => Assert.Contains("DeleteGalleryImageAsync(5000000)", spy.Calls), Wait);
+        cut.WaitForAssertion(() => Assert.DoesNotContain("photo-5000000", cut.Find("ul.grid").InnerHtml), Wait);
+        Assert.Equal(24, cut.FindAll("ul.grid > li").Count); // the next picture moved up from page 2
+    }
+
+    [Fact]
+    public async Task AFailedDeleteOpensAnAlert()
+    {
+        Profile();
+        spy!.Replace["DeleteGalleryImageAsync"] = _ => Task.FromResult(Result.Fail("x"));
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+        await Click(cut, "button.del");
+        Answer(true);
+        cut.WaitForAssertion(() => Assert.Equal(T("Mis.Failed"), AlertText), Wait);
+    }
+
+    [Fact]
+    public async Task DeletingTheLastPictureOfALaterPageGoesBackToThePageBefore()
+    {
+        Profile();
+        // page 2 holds the last six pictures: delete them one by one
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true).Add(g => g.Sub, "2"));
+        Assert.Equal(6, cut.FindAll("ul.grid > li").Count);
+        for (var left = 5; left >= 1; left--)
+        {
+            await Click(cut, "button.del");
+            Answer(true);
+            cut.WaitForAssertion(() => Assert.Equal(left, cut.FindAll("ul.grid > li").Count), Wait);
+        }
+        Assert.DoesNotContain("/gallery", Nav.Uri); // still here: nobody sent the page anywhere
+
+        await Click(cut, "button.del");
+        Answer(true);
+
+        // the service answers page 2 with the last page it has: the one before
+        cut.WaitForAssertion(() => Assert.EndsWith("/profile/Hunter01/gallery/1", Nav.Uri), Wait);
+    }
+
+    [Fact]
+    public void TheDownloadTabCountsUpThenOffersTheFile()
+    {
+        Profile();
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.SetupVoid("save", _ => true).SetVoidResult();
+
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true).Add(g => g.Sub, "download"));
+
+        Assert.Contains(T("Prof.GalleryGenerating"), cut.Find("div.empty p").TextContent);
+        Assert.Equal(T("Prof.GalleryKeepOpen"), cut.Find("p.small").TextContent);
+        cut.WaitForAssertion(() => Assert.Equal(T("Prof.GalleryReady"), cut.Find("div.empty p").TextContent), Wait);
+
+        cut.Find("div.empty button").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal("Hunter01-gallery.zip", shell.VerifyInvoke("save").Arguments[0]), Wait);
+        Assert.Contains("GalleryZipAsync(Hunter01)", spy!.Calls);
+    }
+
+    [Fact]
+    public void AnEmptyZipOpensAnAlertAndSavesNothing()
+    {
+        Profile();
+        spy!.Replace["GalleryZipAsync"] = _ => Task.FromResult(Array.Empty<byte>());
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true).Add(g => g.Sub, "download"));
+        cut.WaitForElement("div.empty button", Wait).Click();
+        cut.WaitForAssertion(() => Assert.Equal(T("Mis.Failed"), AlertText), Wait);
+    }
+
+    [Fact]
+    public void SomeoneElsesDownloadAddressGoesBackToTheGallery()
+    {
+        Profile();
+        Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter02").Add(g => g.Sub, "download"));
+        Assert.EndsWith("/profile/Hunter02/gallery", Nav.Uri);
+    }
+
+    [Fact]
+    public void PicturesWithThumbnailsAreDrawnFromThem()
+    {
+        Profile();
+        spy!.Replace["GalleryAsync"] = _ => Task.FromResult(new Page<Photo>([new(7, "Test Deer", 12.5, "https://example.test/full7.jpg", "https://example.test/thumb7.jpg")], 1, 1));
+        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
+
+        Assert.Equal("https://example.test/thumb7.jpg", cut.Find("li img").GetAttribute("src"));
+        cut.Find("li > a").Click();
+        Assert.Equal(["https://example.test/full7.jpg"], (List<string>)Modal.Parameters!["Urls"]!);
+    }
+}

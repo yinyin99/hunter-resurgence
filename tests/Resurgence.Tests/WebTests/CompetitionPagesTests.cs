@@ -1,0 +1,337 @@
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Resurgence.Services;
+using Resurgence.Ui.Pages;
+
+namespace Resurgence.Tests.WebTests;
+
+public sealed class CompetitionPagesTests : UiPageContext
+{
+    static readonly DateTime Soon = DateTime.UtcNow.AddHours(5), Later = DateTime.UtcNow.AddDays(3);
+
+    static Competition Comp(int id, string name, bool joinable = true, bool enrolled = false, string? status = "Signup", string? req = "Needs 10 kills", DateTime? start = null) =>
+        new(id, name, "board", ["Test Deer", "Single player"], "Shoot the deer.", req, 7, start ?? Soon, Later, status, joinable, enrolled);
+
+    CompetitionsFake Fake(Action<CompetitionsFake>? set = null)
+    {
+        var f = new CompetitionsFake();
+        set?.Invoke(f);
+        Services.AddSingleton<ICompetitionsService>(f);
+        return f;
+    }
+
+    [Fact]
+    public void TheListShowsMyCompetitionsAndTheUpcomingOnesWithTheirButtons()
+    {
+        var f = Fake(f =>
+        {
+            f.Mine = [new(Comp(1, "Mine One", enrolled: true, status: "Started"), 2, 5, 3), new(Comp(2, "Mine Two", enrolled: true, status: "Finished"), 0, 5, null)];
+            f.Species = [new(5, "Test Deer", 2), new(6, "Test Moose", 0), new(ICompetitionsService.Multispecies, "Multispecies", 1)];
+            f.Upcoming = [Comp(10, "Open Hunt"), Comp(11, "Closed Hunt", joinable: false, req: null), Comp(12, "Joined Hunt", enrolled: true)];
+        });
+
+        var cut = Render<Competitions>();
+
+        Assert.Equal($"{T("Comp.Enrolled")} (2)", cut.Find("h4.enrolled").TextContent);
+        var mine = cut.Find("table.enrolled tbody").QuerySelectorAll("tr");
+        Assert.Equal(2, mine.Length);
+        Assert.Contains("Mine One", mine[0].TextContent);
+        Assert.Contains("2 / 5", mine[0].TextContent);
+        Assert.Contains("3", mine[0].QuerySelectorAll("td")[2].TextContent);
+        Assert.Contains(T("Comp.StatusStarted"), mine[0].TextContent);
+        Assert.Equal(T("Comp.NA"), mine[1].QuerySelectorAll("td")[2].TextContent);
+        Assert.Contains(T("Comp.StatusFinished"), mine[1].TextContent);
+        Assert.Equal("/competitions/details/1", mine[0].QuerySelector("a")!.GetAttribute("href"));
+
+        var all = cut.Find("table.all tbody").QuerySelectorAll("tr");
+        Assert.Equal(3, all.Length);
+        Assert.Contains(T("Comp.StatusSignup"), all[0].TextContent);
+        Assert.Contains(T("Comp.Requirements"), all[0].TextContent);
+        Assert.Contains("Needs 10 kills", all[0].TextContent);
+        Assert.Contains("Shoot the deer.", all[0].TextContent);
+        Assert.Equal(T("Comp.Activate"), all[0].QuerySelector("button")!.TextContent);
+        var closed = all[1].QuerySelector("button")!;
+        Assert.Equal(T("Comp.CantJoin"), closed.TextContent);
+        Assert.True(closed.HasAttribute("disabled"));
+        Assert.DoesNotContain(T("Comp.Requirements"), all[1].TextContent);
+        Assert.Equal(T("Comp.Deactivate"), all[2].QuerySelector("button")!.TextContent);
+
+        // a species without competitions is a greyed chip, one with competitions a link, and the synthetic one says Multispecies
+        Assert.Single(cut.FindAll(".species span.chip.off"));
+        var links = cut.FindAll(".species a.chip");
+        Assert.Equal(2, links.Count);
+        Assert.Equal("/competitions/upcoming/5", links[0].GetAttribute("href"));
+        Assert.Contains(T("Comp.Multispecies"), links[1].TextContent);
+        Assert.Contains(("upcoming "), f.Calls[0]);
+    }
+
+    [Fact]
+    public void AChosenSpeciesAsksForItsCompetitionsAndItsChipClearsTheFilter()
+    {
+        var f = Fake(f => f.Species = [new(5, "Test Deer", 2)]);
+
+        var cut = Render<Competitions>(p => p.Add(c => c.Species, 5));
+
+        Assert.Contains("upcoming 5", f.Calls);
+        var chip = cut.Find(".species a.chip");
+        Assert.Contains("on", chip.ClassList);
+        Assert.Equal("/competitions/upcoming", chip.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void WithNoCompetitionTheListSaysSo()
+    {
+        Fake();
+        var cut = Render<Competitions>();
+        Assert.Equal(T("Comp.NoneFound"), cut.Find("p.none").TextContent);
+        Assert.Single(cut.FindAll("table"));
+    }
+
+    [Fact]
+    public void ActivatingAndDeactivatingCallTheServiceAndReadTheListsAgain()
+    {
+        var f = Fake(f =>
+        {
+            f.Mine = [new(Comp(1, "Mine One", enrolled: true), 0, 5, 1)];
+            f.Upcoming = [Comp(10, "Open Hunt")];
+        });
+        var cut = Render<Competitions>();
+
+        cut.Find("table.all button.btn-primary").Click();
+        f.Mine = [.. f.Mine, new(Comp(10, "Open Hunt", enrolled: true), 0, 5, null)];
+        cut.Find("table.enrolled button.leave").Click();
+
+        Assert.Equal(["join 10", "leave 1"], f.Calls.Where(c => c.StartsWith("join") || c.StartsWith("leave")));
+        Assert.Equal(3, f.Calls.Count(c => c.StartsWith("upcoming"))); // opened, then read again after each answer
+    }
+
+    [Fact]
+    public void ARefusedActivationShowsTheReasonAndKeepsTheList()
+    {
+        var f = Fake(f => f.Upcoming = [Comp(10, "Open Hunt")]);
+        f.Answer = Result.Fail("Comp.Failed");
+        var cut = Render<Competitions>();
+
+        cut.Find("table.all button.btn-primary").Click();
+
+        Assert.Equal(T("Comp.Failed"), AlertText);
+        Assert.Equal(1, f.Calls.Count(c => c.StartsWith("upcoming")));
+    }
+
+    [Fact]
+    public void ThePreviousCompetitionsArePagedAndHaveNoFilter()
+    {
+        var f = Fake(f => f.Previous = new([Comp(20, "Old Hunt", joinable: false, status: null, req: null, start: null) with { Start = null, End = null }], 2, 4));
+        Nav.NavigateTo("/competitions/previous/2");
+
+        var cut = Render<Competitions>(p => p.Add(c => c.PageNo, 2));
+
+        Assert.Contains("previous 2", f.Calls);
+        Assert.Empty(cut.FindAll(".filter"));
+        Assert.Contains("Old Hunt", cut.Find("table.all").TextContent);
+        var pager = cut.Find("nav.pager");
+        Assert.Equal("/competitions/previous/1", pager.QuerySelector("a[aria-label]")!.GetAttribute("href"));
+        Assert.Equal("/competitions/previous/3", pager.QuerySelectorAll("a[aria-label]")[1].GetAttribute("href"));
+        Assert.Equal("2", pager.QuerySelector("a.active")!.TextContent);
+    }
+
+    [Fact]
+    public void TheLeaguePageListsItsCompetitionsAndBoardsAndSaysWhenIAmInNone()
+    {
+        var f = Fake(f => f.League = [Comp(30, "Weekly One"), Comp(31, "Weekly Two", joinable: false)]);
+
+        var cut = Render<CommunityLeague>();
+
+        Assert.Equal(T("League.NotEnrolled"), cut.Find("p.notice").TextContent);
+        Assert.Contains("(0)", cut.Find("h4.enrolled").TextContent);
+        var rows = cut.Find("table.all tbody").QuerySelectorAll("tr");
+        Assert.Equal(2, rows.Length);
+        Assert.Equal("/community-league/30", rows[0].QuerySelector("a")!.GetAttribute("href"));
+        var boards = cut.FindAll("table.board");
+        Assert.Equal(2, boards.Count);
+        Assert.Contains("MonthLeader", boards[0].TextContent);
+        Assert.Contains("SeasonLeader", boards[1].TextContent);
+        Assert.Equal(["/profile/MonthLeader"], boards[0].QuerySelectorAll("a").Select(a => a.GetAttribute("href")!));
+        Assert.Equal([T("League.Monthly"), T("League.Season")], cut.FindAll("h4.part").Select(h => h.TextContent));
+        Assert.Empty(f.Calls);
+    }
+
+    [Fact]
+    public void TheLeagueJoinsAndLeavesAndReadsItsListsAgain()
+    {
+        var f = Fake(f =>
+        {
+            f.League = [Comp(30, "Weekly One")];
+            f.LeagueMine = [new(Comp(31, "Weekly Two", enrolled: true), 1, 4, 2)];
+        });
+        var cut = Render<CommunityLeague>();
+        Assert.Empty(cut.FindAll("p.notice"));
+        Assert.Contains("Weekly Two", cut.Find("table.enrolled").TextContent);
+        Assert.Equal("/community-league/31", cut.Find("table.enrolled a").GetAttribute("href"));
+
+        cut.Find("table.all button.btn-primary").Click();
+        f.LeagueMine = [];
+        cut.Find("table.enrolled button.leave").Click();
+
+        Assert.Equal(["join 30", "leave 31"], f.Calls);
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("p.notice")));
+
+        f.Answer = Result.Fail("Comp.Failed");
+        cut.Find("table.all button.btn-primary").Click();
+        Assert.Equal(T("Comp.Failed"), AlertText);
+    }
+
+    CompetitionDetails Details(Competition c, bool active = false, IReadOnlyList<Prize>? prizes = null) =>
+        new(c, active, "A short line.", active ? 4 : null, "160.0", 2, 5, prizes ?? [], "Test Deer", "Reserve 01", "The description", "Any weapon", "Highest score", "None", "Single player");
+
+    [Fact]
+    public void TheOverviewShowsTheStateTheCountdownThePrizesAndTheRules()
+    {
+        Fake(f => f.Details = Details(Comp(40, "Big Hunt"), false,
+            [new(100, 0, true), new(0, 50, true), new(20, 0, false), new(0, 10, false), new(0, 0, true)]));
+
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 40));
+
+        Assert.Equal("Big Hunt", cut.Find("h1").TextContent);
+        Assert.Contains(T("Comp.ChipStatus", T("Comp.StateSignUp")), cut.Find(".chips").TextContent);
+        Assert.Equal(T("Comp.Join"), cut.Find("button.leave").TextContent);
+        Assert.Contains(T("Comp.StartsIn"), cut.Find("dl.stats").TextContent);
+        Assert.Contains(T("Comp.NA"), cut.Find("dl.stats").TextContent); // no position yet
+        Assert.Equal(
+            [T("Comp.PrizeEmsTrophy", 100), T("Comp.PrizeGmsTrophy", 50), T("Comp.PrizeEms", 20), T("Comp.PrizeGms", 10), T("Comp.Trophy")],
+            cut.FindAll("ul.prizes li").Select(li => li.TextContent.Trim()[1..].Trim()));
+        Assert.Contains("The description", cut.Markup);
+        Assert.Contains("Any weapon", cut.Markup);
+        Assert.Contains(T("Comp.Reserves", "Reserve 01"), cut.Markup);
+        Assert.Equal(3, cut.FindAll("ul.tabs.pills li").Count); // overview, leaderboard and history
+    }
+
+    [Fact]
+    public void TheButtonFollowsTheStateOfTheCompetition()
+    {
+        var f = Fake(f => f.Details = Details(Comp(41, "Joined Hunt", enrolled: true, status: "Started"), true, [new(0, 0, true)]));
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 41));
+        Assert.Equal("4", cut.Find("dl.stats div:nth-child(3) dd").TextContent);
+
+        cut.Find("button.leave").Click();
+
+        Assert.Equal(["leave 41"], f.Calls.Where(c => c.StartsWith("leave")));
+        f.Details = Details(Comp(41, "Joined Hunt", joinable: false), false);
+        f.Answer = Result.Fail("Comp.Failed");
+        cut.Find("button.leave").Click();
+        Assert.Equal(T("Comp.Failed"), AlertText);
+    }
+
+    [Fact]
+    public void JoiningReadsThePageAgainAndShowsTheLeaveButton()
+    {
+        var f = Fake(f => f.Details = Details(Comp(42, "Open Hunt"), false));
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 42));
+        Assert.Equal(T("Comp.Join"), cut.Find("button.leave").TextContent);
+
+        f.Details = Details(Comp(42, "Open Hunt", enrolled: true), true);
+        cut.Find("button.leave").Click();
+
+        Assert.Contains("join 42", f.Calls);
+        Assert.Equal(T("Comp.Leave"), cut.Find("button.leave").TextContent);
+    }
+
+    [Fact]
+    public void ACompetitionThatCannotBeJoinedHasADisabledButton()
+    {
+        Fake(f => f.Details = Details(Comp(42, "Shut Hunt", joinable: false), false));
+        var button = Render<CompetitionView>(p => p.Add(c => c.Id, 42)).Find("button.leave");
+        Assert.Equal(T("Comp.CantJoin"), button.TextContent);
+        Assert.True(button.HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void AnEndedCompetitionAndOneWithoutDatesSayEnded()
+    {
+        var ended = Comp(43, "Old Hunt", status: null) with { Start = DateTime.UtcNow.AddDays(-5), End = DateTime.UtcNow.AddDays(-1) };
+        var f = Fake(f => f.Details = Details(ended));
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 43));
+        Assert.Contains(T("Comp.ChipStatus", T("Comp.StateEnded")), cut.Find(".chips").TextContent);
+        Assert.Contains(T("Comp.StateEnded"), cut.Find("dl.stats .wide dd").TextContent);
+
+        var running = Comp(44, "Running Hunt", status: "Started") with { Start = DateTime.UtcNow.AddHours(-2), End = DateTime.UtcNow.AddHours(3) };
+        f.Details = Details(running);
+        var cut2 = Render<CompetitionView>(p => p.Add(c => c.Id, 44));
+        Assert.Contains(T("Comp.ChipStatus", T("Comp.StateOngoing")), cut2.Find(".chips").TextContent);
+        Assert.Contains(T("Comp.EndsIn"), cut2.Find("dl.stats").TextContent);
+
+        var undated = Comp(45, "Undated") with { Start = null, End = null };
+        f.Details = Details(undated);
+        var cut3 = Render<CompetitionView>(p => p.Add(c => c.Id, 45));
+        Assert.Contains(T("Comp.ChipStatus", T("Comp.StateEnded")), cut3.Find(".chips").TextContent);
+    }
+
+    [Fact]
+    public void TheLeaderboardTabListsTheEntrantsAndPagesThem()
+    {
+        var f = Fake(f =>
+        {
+            f.Details = Details(Comp(46, "Board Hunt"), true);
+            f.Participants = new([new(21, "AnnaTest", "150.0000"), new(22, "BoTest", "149.0000")], 2, 3, 45);
+        });
+
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 46).Add(c => c.PageNo, 2));
+
+        Assert.Contains("participants 2", f.Calls);
+        Assert.Equal(T("Comp.Participants", 45), cut.Find("h3").TextContent);
+        var rows = cut.Find("table.board tbody").QuerySelectorAll("tr");
+        Assert.Equal(2, rows.Length);
+        Assert.Equal(["21", "AnnaTest", "150.0000"], rows[0].QuerySelectorAll("td").Select(td => td.TextContent));
+        Assert.Equal("/profile/AnnaTest", rows[0].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("/competitions/details/46/leaderboard/3", cut.Find("nav.pager a[aria-label]:last-child").GetAttribute("href"));
+        Assert.Contains("active", cut.FindAll("ul.tabs.pills li")[1].ClassList);
+    }
+
+    [Fact]
+    public void ALeaderboardWithNoEntrantsSaysSo()
+    {
+        Fake(f => f.Details = Details(Comp(47, "Empty Hunt")));
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 47).Add(c => c.Tab, "leaderboard"));
+        Assert.Equal(T("Comp.NoResults"), cut.Find("h3 + p").TextContent);
+        Assert.Empty(cut.FindAll("table"));
+    }
+
+    [Fact]
+    public void TheHistoryTabGroupsTheEarlierRunsByYear()
+    {
+        Fake(f =>
+        {
+            f.Details = Details(Comp(48, "Monthly Hunt"));
+            f.History = [new(2026, "September", [(29, 4801), (5, 4802)]), new(2026, "August", [(8, 4803)]), new(2025, "December", [(1, 4804)])];
+        });
+
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 48).Add(c => c.Tab, "history"));
+
+        Assert.Equal(["2026", "2025"], cut.FindAll("h5.year").Select(h => h.TextContent));
+        var months = cut.FindAll("p.month");
+        Assert.Equal(3, months.Count);
+        Assert.Equal(["/competitions/details/4801", "/competitions/details/4802"], months[0].QuerySelectorAll("a").Select(a => a.GetAttribute("href")!));
+        Assert.Equal(["29", "5"], months[0].QuerySelectorAll("a").Select(a => a.TextContent));
+        Assert.Contains("active", cut.FindAll("ul.tabs.pills li")[2].ClassList);
+    }
+
+    [Fact]
+    public void TheLeaguePageHasNoHistoryAndItsLinksStayInTheLeague()
+    {
+        Fake(f =>
+        {
+            f.Details = Details(Comp(49, "Weekly Hunt"));
+            f.Participants = new([new(1, "AnnaTest", "9")], 1, 2, 30);
+        });
+        Nav.NavigateTo("/community-league/49");
+
+        var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 49).Add(c => c.Tab, "leaderboard"));
+
+        Assert.Equal(2, cut.FindAll("ul.tabs.pills li").Count);
+        Assert.Equal("/community-league/49/leaderboard/2", cut.Find("nav.pager a[aria-label]").GetAttribute("href"));
+
+        // the history tab does not exist in the league: its address shows the overview
+        var other = Render<CompetitionView>(p => p.Add(c => c.Id, 49).Add(c => c.Tab, "history"));
+        Assert.Empty(other.FindAll("p.month"));
+    }
+}

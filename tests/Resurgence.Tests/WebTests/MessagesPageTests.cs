@@ -1,0 +1,198 @@
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Resurgence.Services;
+using Resurgence.Services.Mocks;
+using Resurgence.Ui;
+using Resurgence.Ui.Pages;
+
+namespace Resurgence.Tests.WebTests;
+
+public sealed class MessagesPageTests : UiPageContext
+{
+    static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
+
+    ServiceSpy<IMessagesService>? spy;
+
+    void Messages(string? mock = null) => Services.AddSingleton(ServiceSpy<IMessagesService>.Wrap(new MockMessagesService(mock), out spy));
+
+    [Fact]
+    public void ThePageListsTheConversationsAndOpensTheNewestThread()
+    {
+        Messages();
+        var cut = Render<Messages>();
+
+        Assert.Equal(T("Msg.Title").ToUpperInvariant(), cut.Find("h2.page-title").TextContent);
+        var items = cut.FindAll("aside li");
+        Assert.Equal(["Moss_Walker", "Ranger_Test"], items.Select(i => i.QuerySelector(".who")!.TextContent));
+        Assert.Contains("on", items[0].ClassList);
+        Assert.Equal("/messages/Ranger_Test", items[1].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("Moss_Walker", cut.Find("section h4").TextContent);
+        var thread = cut.FindAll(".thread > div");
+        Assert.Equal(["you", "me", "you"], thread.Select(m => m.ClassList.Single()));
+        Assert.Equal("Most recent message.", thread[0].QuerySelector(".msg p")!.TextContent);
+        Assert.Equal("/profile/Hunter01", thread[1].QuerySelector("a.h")!.GetAttribute("href"));
+        Assert.Equal("/profile/Moss_Walker", thread[0].QuerySelector("a.h")!.GetAttribute("href"));
+        Assert.Empty(cut.FindAll("p.empty"));
+        Assert.Empty(cut.FindAll(".dot"));
+    }
+
+    [Fact]
+    public void AHandleInTheAddressPicksItsConversation()
+    {
+        Messages();
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "ranger_test"));
+        Assert.Equal("Ranger_Test", cut.Find("section h4").TextContent);
+        Assert.Contains("on", cut.FindAll("aside li")[1].ClassList);
+    }
+
+    [Fact]
+    public void OpeningAnUnreadConversationReadsItAndTakesAwayItsDot()
+    {
+        Messages("messages:unread");
+        var cut = Render<Messages>();
+
+        Assert.Contains("MarkReadAsync(Moss_Walker)", spy!.Calls);
+        Assert.Empty(cut.FindAll(".dot"));
+    }
+
+    [Fact]
+    public void AnUnreadConversationThatIsNotOpenKeepsItsDot()
+    {
+        Messages("messages:unread");
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Assert.Single(cut.FindAll("aside li .dot"));
+        Assert.DoesNotContain(spy!.Calls, c => c.StartsWith("MarkReadAsync"));
+    }
+
+    [Fact]
+    public void TheOnlyFriendsBoxSavesTheChoice()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        Assert.False(cut.Find("#receive-private-messages").HasAttribute("checked"));
+
+        cut.Find("#receive-private-messages").Change(true);
+
+        Assert.Contains("SetOnlyFriendsAsync(True)", spy!.Calls);
+        Assert.True(cut.Find("#receive-private-messages").HasAttribute("checked"));
+        Assert.False(cut.Find("#receive-private-messages").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void AMessageIsSentToTheOpenConversationAndShowsAtTheTopOfTheThread()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        Assert.True(cut.Find("#sendMessage").HasAttribute("disabled"));
+
+        cut.Find("#message").Input("  See you at dawn  ");
+        Assert.False(cut.Find("#sendMessage").HasAttribute("disabled"));
+        Assert.Equal("19 / 1024", cut.Find(".count").TextContent);
+        cut.Find("#sendMessage").Click();
+
+        Assert.Contains("SendAsync(Moss_Walker, See you at dawn)", spy!.Calls);
+        var first = cut.FindAll(".thread > div")[0];
+        Assert.Contains("me", first.ClassList);
+        Assert.Equal("See you at dawn", first.QuerySelector(".msg p")!.TextContent);
+        Assert.Equal("0 / 1024", cut.Find(".count").TextContent);
+        Assert.True(cut.Find("#sendMessage").HasAttribute("disabled")); // empty again, and a second send waits a second
+        Assert.Contains("See you at dawn", cut.Find("aside li .last").TextContent);
+    }
+
+    [Fact]
+    public void ATextOfMoreThan1024CharactersCannotBeSent()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        cut.Find("#message").Input(new string('x', 1025));
+        Assert.True(cut.Find("#sendMessage").HasAttribute("disabled"));
+        cut.Find("#message").Input(new string('x', 1024));
+        Assert.False(cut.Find("#sendMessage").HasAttribute("disabled"));
+    }
+
+    [Theory]
+    [InlineData("nobody_here", "Msg.NoUser")]
+    [InlineData("Hunter01", "Msg.Self")]
+    [InlineData("error_case", "Msg.Failed")]
+    public void ARefusedMessageOpensAnAlertAndKeepsTheText(string to, string key)
+    {
+        Messages();
+        Nav.NavigateTo("/new-message");
+        var cut = Render<Messages>();
+        Assert.Equal(T("Msg.New"), cut.Find("section h3").TextContent);
+        Assert.Empty(cut.FindAll(".thread"));
+
+        cut.Find("#message-recipient").Input(to);
+        cut.Find("#message").Input("Hello");
+        cut.Find("#sendMessage").Click();
+
+        Assert.Equal(T(key), AlertText);
+        Assert.Equal("Hello", cut.Find("#message").GetAttribute("value") ?? cut.Find("#message").TextContent);
+    }
+
+    [Fact]
+    public void AMessageToANewHunterMakesAConversationAndTheNewMessagePageStays()
+    {
+        Messages();
+        Nav.NavigateTo("/new-message");
+        var cut = Render<Messages>();
+        Assert.Equal(["Ranger_Test", "Moss_Walker", "Hunter02"], cut.FindAll("#friends option").Select(o => o.GetAttribute("value")!));
+        Assert.True(cut.Find("#sendMessage").HasAttribute("disabled")); // no recipient yet
+
+        cut.Find("#message-recipient").Input("Pine_Walker");
+        cut.Find("#message").Input("Hello");
+        cut.Find("#sendMessage").Click();
+
+        Assert.Contains("SendAsync(Pine_Walker, Hello)", spy!.Calls);
+        Assert.Contains("Pine_Walker", cut.Find("aside").TextContent);
+        Assert.EndsWith("/new-message", Nav.Uri); // new conversation: the page stays
+    }
+
+    [Fact]
+    public void AMessageToAKnownHunterFromTheNewMessagePageOpensTheConversation()
+    {
+        Messages();
+        Nav.NavigateTo("/new-message/Ranger_Test");
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Assert.Equal("Ranger_Test", cut.Find("#message-recipient").GetAttribute("value"));
+        cut.Find("#message").Input("Hi again");
+        cut.Find("#sendMessage").Click();
+        Assert.EndsWith("/messages/Ranger_Test", Nav.Uri);
+    }
+
+    [Fact]
+    public void OnTheLiveSiteTheMessagesAreReadOnly()
+    {
+        Messages();
+        Services.GetRequiredService<HostMode>().Live = true;
+        var cut = Render<Messages>();
+        Assert.Empty(cut.FindAll("#message, #sendMessage, #receive-private-messages, a.new"));
+        Assert.NotEmpty(cut.FindAll(".thread > div"));
+    }
+
+    [Fact]
+    public void WithNoConversationThePageSaysSo()
+    {
+        Messages();
+        spy!.Replace["ConversationsAsync"] = _ => Task.FromResult<IReadOnlyList<Conversation>>([]);
+        var cut = Render<Messages>();
+        Assert.Equal(T("Msg.Empty"), cut.Find("p.empty").TextContent);
+        Assert.Empty(cut.FindAll(".thread > div"));
+    }
+
+    [Fact]
+    public void ThePageReadsTheConversationsAgainEveryPollInterval()
+    {
+        Messages();
+        Services.GetRequiredService<HostMode>().Mock = "poll:fast";
+        var cut = Render<Messages>();
+        Assert.Equal(2, cut.FindAll("aside li").Count);
+        spy!.Replace["ConversationsAsync"] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
+            [new("Late_Sender", "Just arrived", DateTime.Now, true), new("Moss_Walker", "Hey", new DateTime(2026, 1, 3), false)]);
+
+        cut.WaitForAssertion(() => Assert.Equal("Late_Sender", cut.Find("aside li .who").TextContent), Wait);
+
+        Assert.Single(cut.FindAll("aside li .dot"));
+        Assert.Equal("Moss_Walker", cut.Find("section h4").TextContent); // the open thread stays
+    }
+}
