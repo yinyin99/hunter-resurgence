@@ -164,11 +164,15 @@ public sealed class MissionCaseSources : IDisposable
 
 /// <summary>Every mission objective's cases (docs/mission-cases.md), authored from its wording: a scenario that must finish it, others that must too and near misses that must not, each played on a
 /// fresh account through the real engine against the catalogue's rules. A known disagreement is reported, not failed; one that agrees again fails until its mark is removed.</summary>
-public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper output) : MissionTestBase, IClassFixture<MissionCaseSources>
+public abstract class MissionCaseBase : MissionTestBase, IClassFixture<MissionCaseSources>
 {
+    protected readonly MissionCaseSources sources;
+    protected readonly ITestOutputHelper output;
     static long accounts = 1_000_000;
     double now = 1_800_000_000;
-    CaseSource c = null!;
+    protected CaseSource c = null!;
+
+    protected MissionCaseBase(MissionCaseSources sources, ITestOutputHelper output) => (this.sources, this.output) = (sources, output);
 
     /// <summary>A row per case file: the sample's, then the real ones (one row that is skipped when they are not set).</summary>
     public static TheoryData<string, string> Files =>
@@ -177,12 +181,12 @@ public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper outp
         .. MissionCaseSources.RealMissing is null ? MissionCaseSources.RealFiles.Select(f => ("real", f)) : [("real", "")],
     ];
 
-    JsonArray Load(string file) =>
+    protected JsonArray Load(string file) =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(c.CasesDir, file)), documentOptions: new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, AllowDuplicateProperties = false })
             as JsonArray ?? throw new InvalidDataException($"{file}: a list of objective entries");
 
     /// <summary>The source's engine, or the test is skipped when it is the real one and it is not set.</summary>
-    void Use(string source)
+    protected void Use(string source)
     {
         if (source == "real" && MissionCaseSources.RealMissing is { } why)
             Assert.Skip(why);
@@ -204,27 +208,25 @@ public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper outp
         return null;
     }
 
-    [Theory, MemberData(nameof(Files))]
-    public void TestEveryCaseOfTheFileGetsTheVerdictItsWordingAsks(string source, string file)
-    {
-        Use(source);
-        Check(file);
-    }
-
-    void Check(string file)
+    /// <summary>The problems of the file's entries `chunk` of `chunks` plays: the entries at those places of the file, every `chunks`th (all of them by default); the others are only counted for the duplicates.</summary>
+    protected void Check(string file, int chunk = 0, int chunks = 1)
     {
         var entries = Load(file).OfType<JsonObject>().ToList();
         var passes = entries.Where(e => e["pass"] is JsonArray).DistinctBy(Key).ToDictionary(Key, e => e["pass"]!.AsArray());
         var (problems, known, doubts) = (new List<string>(), new List<string>(), new List<string>());
         var (cases, started, seen) = (0, DateTime.UtcNow, new HashSet<(long, long)>());
-        foreach (var e in entries)
+        foreach (var (e, index) in entries.Select((e, i) => (e, i)))
         {
             var key = Key(e);
+            var mine = index % chunks == chunk;
             if (!seen.Add(key))
             {
-                problems.Add($"mission {key.Mission} objective {key.Objective}: two entries in {file}, only the first is read");
+                if (mine)
+                    problems.Add($"mission {key.Mission} objective {key.Objective}: two entries in {file}, only the first is read");
                 continue;
             }
+            if (!mine)
+                continue;
             if (!c.Objectives.TryGetValue(key, out var objective))
             {
                 problems.Add($"mission {key.Item1} objective {key.Item2}: the catalogue has no such objective");
@@ -274,41 +276,10 @@ public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper outp
                 else if (mark is not null) problems.Add($"{about}, {name}: marked known (\"{mark}\") but the server agrees now: remove the mark");
             }
         }
-        output.WriteLine($"{file}: {cases} cases of {entries.Count} objectives in {(DateTime.UtcNow - started).TotalSeconds:0.0} s; {known.Count} known disagreements, {doubts.Count} doubts");
+        output.WriteLine($"{file}, part {chunk + 1} of {chunks}: {cases} cases of its {entries.Count} objectives in {(DateTime.UtcNow - started).TotalSeconds:0.0} s; {known.Count} known disagreements, {doubts.Count} doubts");
         foreach (var k in known) output.WriteLine("KNOWN " + k);
         foreach (var d in doubts) output.WriteLine("DOUBT " + d);
         Assert.True(problems.Count == 0, string.Join("\n\n", problems));
-    }
-
-    [Theory, InlineData("sample"), InlineData("real")]
-    public void TestEveryObjectiveOfTheCatalogueHasItsCasesInOneFileOnly(string source)
-    {
-        Use(source);
-        var seen = new Dictionary<(long, long), string>();
-        var twice = new List<string>();
-        foreach (var file in c.Files)
-            foreach (var e in Load(file).OfType<JsonObject>())
-                if (!seen.TryAdd(((long)e["mission"]!, (long)e["objective"]!), file))
-                    twice.Add($"mission {e["mission"]} objective {e["objective"]}: in {seen[((long)e["mission"]!, (long)e["objective"]!)]} and {file}");
-        var missing = c.Objectives.Keys.Where(k => !seen.ContainsKey(k)).OrderBy(k => k).ToList();
-        output.WriteLine($"{c.Objectives.Count - missing.Count} of {c.Objectives.Count} objectives have cases; {missing.Select(k => k.Mission).Distinct().Count()} missions have an objective without");
-        Assert.True(twice.Count == 0, string.Join("\n", twice));
-        Assert.True(missing.Count == 0, "objectives without cases:\n" + string.Join("\n", missing.Select(k => $"mission {k.Mission} objective {k.Objective} \"{c.Objectives[k].Title}\" hash {Hash(c.Objectives[k].Title)}")));
-    }
-
-    [Fact]
-    public void TestAnEntryTwiceInOneFileAndAKnownMarkThatIsNoTextAreProblemLinesOfTheFile()
-    {
-        var cases = Directory.CreateDirectory(Path.Combine(tmp, "bad-cases")).FullName;
-        var title = sources["sample"].Objectives[(2, 0)].Title;  // a spot of a deer
-        string Entry(string more = "") => $$"""{"mission": 2, "objective": 0, "hash": "{{Hash(title)}}", "pass": [{"spot": "Test Deer"}]{{more}}}""";
-        File.WriteAllText(Path.Combine(cases, "twice.json"), $"[{Entry()}, {Entry()}]");
-        File.WriteAllText(Path.Combine(cases, "known.json"), "[" + Entry(""", "passKnown": true, "also": [{"why": "the same", "set": {"spot": "Test Deer"}, "known": 5}]""") + "]");
-        c = new CaseSource(Path.Combine(tmp, "bad-source"), cases, sources["sample"].App, null);
-        Assert.Contains("mission 2 objective 0: two entries in twice.json, only the first is read", Assert.ThrowsAny<Exception>(() => Check("twice.json")).Message);
-        var known = Assert.ThrowsAny<Exception>(() => Check("known.json")).Message;
-        Assert.Contains("pass: a known mark is the reason as a text, not true", known);
-        Assert.Contains("also 1: a known mark is the reason as a text, not 5", known);
     }
 
     /// <summary>A variant's steps (`also`, `fail`): its own `steps`, or the pass's with the keys of `set` replaced (null removes one) in the step `step` (default: the last one).</summary>
@@ -373,7 +344,7 @@ public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper outp
     }
 
     long objectiveNow;  // the objective the case being played is about
-    // ponytail: one engine, one case at a time (about 5 ms each, the heartbeat most of it); the cases of a file in parallel need a clock per case (State.Clock is one)
+    // ponytail: one engine per class, one case at a time (about 5 ms each, the heartbeat most of it); the chunk classes play a file's cases in parallel, as State.Clock is one per engine
     /// <summary>Plays the steps on a fresh account whose only active mission is `mission` (a hunt in the mission's first reserve first, unless the steps start with one); is the objective done, and
     /// still every objective a `done` step did (a single-hunt mission forgets them at the next hunt)?</summary>
     bool Play(long mission, long objective, JsonArray written, Dictionary<(long, long), JsonArray> passes, bool placed)
@@ -660,3 +631,60 @@ public class MissionCaseTests(MissionCaseSources sources, ITestOutputHelper outp
         return knob;
     }
 }
+
+/// <summary>The checks of the case files themselves, not of their cases.</summary>
+public class MissionCaseTests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseBase(s, o)
+{
+    [Theory, InlineData("sample"), InlineData("real")]
+    public void TestEveryObjectiveOfTheCatalogueHasItsCasesInOneFileOnly(string source)
+    {
+        Use(source);
+        var seen = new Dictionary<(long, long), string>();
+        var twice = new List<string>();
+        foreach (var file in c.Files)
+            foreach (var e in Load(file).OfType<JsonObject>())
+                if (!seen.TryAdd(((long)e["mission"]!, (long)e["objective"]!), file))
+                    twice.Add($"mission {e["mission"]} objective {e["objective"]}: in {seen[((long)e["mission"]!, (long)e["objective"]!)]} and {file}");
+        var missing = c.Objectives.Keys.Where(k => !seen.ContainsKey(k)).OrderBy(k => k).ToList();
+        output.WriteLine($"{c.Objectives.Count - missing.Count} of {c.Objectives.Count} objectives have cases; {missing.Select(k => k.Mission).Distinct().Count()} missions have an objective without");
+        Assert.True(twice.Count == 0, string.Join("\n", twice));
+        Assert.True(missing.Count == 0, "objectives without cases:\n" + string.Join("\n", missing.Select(k => $"mission {k.Mission} objective {k.Objective} \"{c.Objectives[k].Title}\" hash {Hash(c.Objectives[k].Title)}")));
+    }
+
+    [Fact]
+    public void TestAnEntryTwiceInOneFileAndAKnownMarkThatIsNoTextAreProblemLinesOfTheFile()
+    {
+        var cases = Directory.CreateDirectory(Path.Combine(tmp, "bad-cases")).FullName;
+        var title = sources["sample"].Objectives[(2, 0)].Title;  // a spot of a deer
+        string Entry(string more = "") => $$"""{"mission": 2, "objective": 0, "hash": "{{Hash(title)}}", "pass": [{"spot": "Test Deer"}]{{more}}}""";
+        File.WriteAllText(Path.Combine(cases, "twice.json"), $"[{Entry()}, {Entry()}]");
+        File.WriteAllText(Path.Combine(cases, "known.json"), "[" + Entry(""", "passKnown": true, "also": [{"why": "the same", "set": {"spot": "Test Deer"}, "known": 5}]""") + "]");
+        c = new CaseSource(Path.Combine(tmp, "bad-source"), cases, sources["sample"].App, null);
+        Assert.Contains("mission 2 objective 0: two entries in twice.json, only the first is read", Assert.ThrowsAny<Exception>(() => Check("twice.json")).Message);
+        var known = Assert.ThrowsAny<Exception>(() => Check("known.json")).Message;
+        Assert.Contains("pass: a known mark is the reason as a text, not true", known);
+        Assert.Contains("also 1: a known mark is the reason as a text, not 5", known);
+    }
+}
+
+/// <summary>The cases of every file, in `Chunks` classes that xUnit runs in parallel: each has an engine of its own and plays every `Chunks`th entry of each file (`Check`). One class below per chunk.</summary>
+public abstract class MissionCaseChunkTests(MissionCaseSources s, ITestOutputHelper o, int chunk) : MissionCaseBase(s, o)
+{
+    public const int Chunks = 8;
+
+    [Theory, MemberData(nameof(Files))]
+    public void TestEveryCaseOfTheFileGetsTheVerdictItsWordingAsks(string source, string file)
+    {
+        Use(source);
+        Check(file, chunk, Chunks);
+    }
+}
+
+public sealed class MissionCaseChunk0Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 0);
+public sealed class MissionCaseChunk1Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 1);
+public sealed class MissionCaseChunk2Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 2);
+public sealed class MissionCaseChunk3Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 3);
+public sealed class MissionCaseChunk4Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 4);
+public sealed class MissionCaseChunk5Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 5);
+public sealed class MissionCaseChunk6Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 6);
+public sealed class MissionCaseChunk7Tests(MissionCaseSources s, ITestOutputHelper o) : MissionCaseChunkTests(s, o, 7);

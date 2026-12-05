@@ -16,7 +16,7 @@ Run one file's real cases (the summary of known disagreements and doubts is in t
 MISSION_CASES=<cases folder> MISSION_CATALOGUE=<app.json> MISSION_RULES=<mission_rules.json> dotnet test server/Server.Tests -c Release --filter-display-name "*missions-0130-0179.json*" --output Detailed
 ```
 
-All of them, with the sample and the coverage counts: `--filter-class Resurgence.Server.Tests.MissionCaseTests`. A file of 50 missions plays in a few seconds (about 5 ms a case, after 3 s to load the catalogue).
+All of them, with the sample and the coverage counts: `--filter-class "Resurgence.Server.Tests.MissionCase*"` (a file's cases are played by eight classes at once, each every eighth objective of the file, so the output of one file comes in eight parts). A file of 50 missions plays in a few seconds (about 5 ms a case, after 3 s to load the catalogue).
 
 ## The format
 
