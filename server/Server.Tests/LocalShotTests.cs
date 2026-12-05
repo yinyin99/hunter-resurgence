@@ -714,4 +714,16 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal((200, "review"), Send(A, name, Jpeg(fill: 2)));  // another file of the name is proposed for the kill, which has no picture
         Assert.Equal(777L, Proposed(state.ListShots(null).Single()));
     }
+
+    [Fact]
+    public void TestApprovingTheSameFileTwiceAtOnceMakesOnePictureAndRefusesTheOthers()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg()));
+        var id = LastRow();
+        var results = Enumerable.Range(0, 6).AsParallel().WithDegreeOfParallelism(6).Select(_ => state.AttachShot(id, null, true)).ToList();
+        Assert.Equal(1, results.Count(r => r is null));
+        Assert.All(results.Where(r => r is not null), r => Assert.True(r!.Contains("no file waits") || r.Contains("meanwhile") || r.Contains("gone"), r));  // read after the winner committed, lost at the update, or found its file gone
+        Assert.Single(Gallery(A));
+        Assert.Single(Stored(A));
+    }
 }

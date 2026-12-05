@@ -273,7 +273,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     /// or it restored a backup zip as well as a claim (the revoke takes both back; a claim over its own backup only filled what that left empty, so the two cannot be told apart).
     /// Without `delete`: the profile rows, the restored gallery and the account's friend edges (the restore's cannot be told from the others) go, the start kit, skills and, when a backup zip was restored, the wallet are written as for a new account
     /// (a claim never replaced the wallet: the account keeps its own), the restore records and `restored_ids` rows go, the claim row becomes `revoked` with the reason, the player gets the reason in the inbox, and a name the restore gave the account
-    /// (the archived handle) is replaced by `user-&lt;id&gt;`. Hunts, kills and the photos taken here stay, and the zips kept under restores/. The play is counted again inside the write transaction, so a hunt that starts in between is not lost without `force`.
+    /// (the archived handle) is replaced by `user-&lt;id&gt;`. Hunts, kills and the photos taken here stay (the gallery pictures with `saved` set, imported trophy shots included, go), and the zips kept under restores/. The play is counted again inside the write transaction, so a hunt that starts in between is not lost without `force`.
     /// The boards read the `bests` table, which the same transaction makes again. A backup zip that gave the account its user id is not undone here: Status 409, `delete` it.</summary>
     public Revocation Revoke(long account, bool delete, bool force, bool apply, string? reason, Uploads uploads)
     {
@@ -341,7 +341,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
                     ? "Dry run: nothing was written. Add --apply to delete the account (and with it its hunts, harvests, kills and photos, as counted)."
                     : "Dry run: nothing was written. Add --apply to reset the account to the starting profile: the rows counted are removed, the start kit, skills and statistics of a new account are written"
                       + (zipRestored ? ", the wallet is the start's" : ", the wallet is kept as it is") + ", its avatar and gender are a new account's, the restored files are deleted, the restore records and the account's friend edges go, "
-                      + $"the claim is set to revoked{(named != handle ? $" and the account is renamed {named}" : "")}; hunts, kills and the photos taken here stay.", counts);
+                      + $"the claim is set to revoked{(named != handle ? $" and the account is renamed {named}" : "")}; the gallery pictures that came with the restore or that an operator imported (trophy shots with no kill) go with its files; hunts, kills and the photos taken here stay.", counts);
             if (delete)
             {
                 uploads.Delete(account);

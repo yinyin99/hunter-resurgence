@@ -333,7 +333,12 @@ public sealed partial class State
             Directory.CreateDirectory(AccountPhotos(account));
             written = Path.Combine(AccountPhotos(account), file);
             File.WriteAllBytes(written, clean);
-            con.Exec("UPDATE local_shots SET state = 'attached', photo_id = ?, proposed = NULL WHERE id = ?", photo, at);
+            if (con.Exec("UPDATE local_shots SET state = 'attached', photo_id = ?, proposed = NULL WHERE id = ? AND state = 'review'", photo, at) == 0)
+            {
+                con.Rollback();  // approved or rejected meanwhile: this approval adds no second picture
+                File.Delete(written);
+                return false;
+            }
             con.Commit();
             return true;
         }
@@ -445,7 +450,10 @@ public sealed partial class State
             lock (shotKills) shotKills.Remove(account);
             ShotKill? kill = null;
             if (!gallery && (kill = ShotKills(con, account).FirstOrDefault(k => k.Id == wanted)) is null) return $"account {account} has no kill {wanted}";
-            if (!Attach(con, account, kill, name, File.ReadAllBytes(path), (string)r[1], id)) return $"kill {wanted} has a picture already";
+            byte[] bytes;
+            try { bytes = File.ReadAllBytes(path); }
+            catch (FileNotFoundException) { return "the kept file is gone"; }  // approved or rejected at the same moment: its file went
+            if (!Attach(con, account, kill, name, bytes, (string)r[1], id)) return gallery ? $"file {id} was approved or rejected meanwhile" : $"kill {wanted} has a picture already";
         }
         DropShotFile((string)r[1]);
         return null;
