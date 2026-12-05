@@ -30,10 +30,10 @@ public class MissionItemsTests : MissionTestBase
     // packs: 1, 2 and 5 together, then 6, 7 and the event's 4 apart; 3 is in none; "Test Reserve" is the fixture's reserve 2
     static string WithPacks(string catalogue) => catalogue[..^1] + ", \"mission_groups\": [{\"id\": 10, \"title\": \"Test Pack\", \"missions\": [1, 2, 5]}, {\"id\": 11, \"title\": \"Other Pack\", \"missions\": [7, 4, 6]}]}";
 
-    JsonNode Page(string file, Facts? facts = null)
+    JsonNode Page(string file, Facts? facts = null, ItemTexts? texts = null, string? lang = null)
     {
-        state = New(file, WithPacks(Catalogue(Titles, ", \"reserves\": [2]")), items: Extra, facts: facts);
-        return state.WebMissionItems()!;
+        state = New(file, WithPacks(Catalogue(Titles, ", \"reserves\": [2]")), items: Extra, facts: facts, itemTexts: texts);
+        return state.WebMissionItems(lang)!;
     }
 
     static string[] Needs(JsonNode page, int mission) =>
@@ -98,5 +98,40 @@ public class MissionItemsTests : MissionTestBase
         var wood = items.Single(i => (long)i!["id"]! == 400)!;
         Assert.Equal(("Test Priced Rifle", "Wood", "weapon", 10L, 170L, true), ((string)wood["name"]!, (string)wood["variant"]!, (string)wood["kind"]!, (long)wood["ems"]!, (long)wood["gms"]!, (bool)wood["buyable"]!));
         Assert.Equal([50L, 52, 62, 80, 400, 401], items.Select(i => (long)i!["id"]!));
+    }
+
+    // German: the two finishes of the priced rifle have each a name of their own, the carbine's is the original's; everything else stays English
+    static readonly ItemTexts German = new(new(
+        new() { ["de"] = new() { ["i50.name"] = "Testkarabiner" } },
+        new() { ["de"] = new() { ["i400.name"] = "Testbüchse", ["i400.variant"] = "Holz", ["i401.name"] = "Testbüchse II", ["i52.name"] = "Testpatrone" } }));
+
+    [Fact]
+    public void TestTheItemsNamesAndVariantsAreInThePlayersLanguageAndTheGroupStaysEnglish()
+    {
+        var page = Page("texts.db", texts: German, lang: "de");
+        var items = page["items"]!.AsArray();
+        JsonNode Item(long id) => items.Single(i => (long)i!["id"]! == id)!;
+
+        Assert.Equal(("Testkarabiner", "Test Carbine"), ((string)Item(50)["name"]!, (string)Item(50)["group"]!));
+        Assert.Equal(("Testpatrone", "Test Round"), ((string)Item(52)["name"]!, (string)Item(52)["group"]!));
+        Assert.Equal(("Testbüchse", "Holz", "Test Priced Rifle"), ((string)Item(400)["name"]!, (string)Item(400)["variant"]!, (string)Item(400)["group"]!));
+        Assert.Equal(("Testbüchse II", "Camo", "Test Priced Rifle"), ((string)Item(401)["name"]!, (string)Item(401)["variant"]!, (string)Item(401)["group"]!));  // the group ties the finishes together, the names may differ
+        Assert.Equal("Test Longbow", (string)Item(62)["name"]!);  // no text: English
+        Assert.Equal("Test Carbine", (string)Page("english.db", texts: German)["items"]!.AsArray().Single(i => (long)i!["id"]! == 50)!["name"]!);  // no language: English
+        Assert.Equal("Testpatrone", (string)state.PermittedAmmo("de")["ammo"]!.AsArray().Single(a => (long)a!["id"]! == 52)!["name"]!);
+        Assert.Equal("Test Round", (string)state.PermittedAmmo()["ammo"]!.AsArray().Single(a => (long)a!["id"]! == 52)!["name"]!);
+    }
+
+    [Fact]
+    public void TestTheReplyEndsWhenTheEarliestSaleOnAListedItemEnds()
+    {
+        var page = Page("sales.db");
+        Assert.Null(page["until"]);  // no sale
+
+        state.LoadStoreSales(JsonNode.Parse("""[{"name": "Test Sale", "from": "2000-01-01T00:00:00Z", "until": "2999-01-01T00:00:00Z", "percent": 50, "currencies": ["em", "gm"], "items": [400]}]"""));
+        page = state.WebMissionItems()!;
+
+        Assert.Equal("2999-01-01T00:00:00Z", (string?)page["until"]);
+        Assert.Equal((85L, 200L), ((long)page["items"]!.AsArray().Single(i => (long)i!["id"]! == 400)!["gms"]!, (long)page["items"]!.AsArray().Single(i => (long)i!["id"]! == 401)!["gms"]!));  // the sale is in the price, for the rifle in it only
     }
 }

@@ -58,16 +58,19 @@ public sealed partial class State
             ["id"] = Py.L(g["id"]), ["title"] = Texts.Text(lang, $"g{Py.L(g["id"])}.title", Py.Str(G(g, "title", ""))),
             ["missions"] = new JsonArray([.. Ids(g["missions"]).Where(shown.Contains).Select(i => (JsonNode?)i)]),
         }).Where(g => g!["missions"]!.AsArray().Count > 0)]);
+        var now = Clock();
+        var until = kinds.Keys.SelectMany(i => new[] { "price", "silver_price" }.Select(k => SaleOn(items[i], k, now)?.Until)).Where(u => u is not null).Min();
         return new JsonObject
         {
             ["packs"] = packs,
             ["missions"] = list,
+            ["until"] = until is { } end ? RewardEvents.Iso(end) : null,
             ["items"] = new JsonArray([.. kinds.Select(k =>
             {
                 var item = items[k.Key];
                 return (JsonNode?)new JsonObject
                 {
-                    ["id"] = k.Key, ["name"] = C(item["name"]), ["variant"] = C(G(item, "variationname", null)) ?? "", ["kind"] = k.Value,
+                    ["id"] = k.Key, ["name"] = ItemTexts.Name(lang, item), ["group"] = C(item["name"]), ["variant"] = ItemTexts.Variant(lang, item) ?? "", ["kind"] = k.Value,
                     ["ems"] = Price(item, "price"), ["gms"] = Price(item, "silver_price"), ["buyable"] = Buyable(item), ["unlimited"] = IsUnlimitedAmmo(item),
                 };
             })]),
@@ -77,8 +80,9 @@ public sealed partial class State
     /// <summary>The ammunition each animal permits (GET /catalog/permitted-ammo): `ammo` (`[{id, name, variant, category, categoryName}]`, every ammunition the store shows with the store's sub-category of it), `reserves` (`[{id, name, species: [ids]}]`, the facts file's), `species` (`[{id, name, ammo: [ids]}]`, the normal animals' lists by the rule the kills are
     /// judged by, <see cref="Allowances"/>) and `event` (null, or `{name, title, species}` while a seasonal event runs: the lists of the animals it possesses and its creatures). The pages derive the reverse view (the animals an
     /// ammunition is permitted on) from the same lists.</summary>
-    public JsonObject PermittedAmmo()
+    public JsonObject PermittedAmmo(string? lang = null)
     {
+        lang = MissionTexts.Code(lang);
         var ammo = items.Values.Where(i => Is(G(i, "cat", null), AmmoCategory) && !Py.Truthy(G(i, "hidden", null))).OrderBy(i => Py.L(i["id"])).ToList();
         JsonArray Rows(string? eventName) => new([.. Allowances(eventName).Select(a => (JsonNode?)new JsonObject
         {
@@ -93,7 +97,7 @@ public sealed partial class State
         {
             ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject
             {
-                ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "",
+                ["id"] = C(a["id"]), ["name"] = ItemTexts.Name(lang, a), ["variant"] = ItemTexts.Variant(lang, a) ?? "",
                 ["category"] = a["subcat"] is JsonObject sub && sub["id"] is { } cat ? Py.Str(cat) : "", ["categoryName"] = a["subcat"] is JsonObject s2 && s2["id"] is { } c2 ? C(titles.GetValueOrDefault(Py.Str(c2))) ?? "" : "",
             })]),
             ["reserves"] = new JsonArray([.. facts.ReserveSpecies.Select(r => (JsonNode?)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["species"] = new JsonArray([.. r.Species.Select(i => (JsonNode?)i)]) })]),
