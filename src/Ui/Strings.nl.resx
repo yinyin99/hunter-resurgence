@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Account-e-mail</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Taal en tijdzone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer-bans</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Naam</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Je naam wijzigen</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andere jagers zien deze naam. Je kunt hem eens per {0} dagen wijzigen en de eerste wijziging is gratis. De naam die je achterlaat, blijft {0} dagen voor je gereserveerd.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Je naam</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Je oude naam, {0}, blijft voor je gereserveerd.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nieuwe naam</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Naam wijzigen</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Je naam wijzigen in {0}? Je kunt hem op {1} opnieuw wijzigen.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Je naam is nu {0}. Je kunt hem op {1} opnieuw wijzigen.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Deze naam is vrij.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Dit is al je naam.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Je kunt je naam op {0} opnieuw wijzigen.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Er is een jacht geopend en het spel houdt je naam vast. Sluit eerst het spel en probeer het dan opnieuw.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Dit account kan zijn naam niet wijzigen.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Je oude profiel wacht op controle. Je kunt je naam wijzigen zodra daarover is beslist.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>De naam kon niet worden gecontroleerd. Probeer het opnieuw.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Te veel pogingen. Probeer het later opnieuw.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-instellingen</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profielinstellingen</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spelersavatar</value></data>
@@ -1664,6 +1681,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Poort {0} wordt gebruikt door {1}; sluit het af en probeer het opnieuw.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>De launcher kon poort 80 of 443 niet gebruiken; sluit het programma dat hem bezet houdt en start het spel opnieuw.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Oudere instelling gevonden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Deze oude programma's draaien nog. Verwijderen sluit ze eerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Oude uitgepakte mappen (Verwijderen wist elke map met alles erin):</value></data>
@@ -1842,6 +1860,9 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Join.Banned" xml:space="preserve"><value>Je mag niet meedoen aan dit spel: de host heeft je uit zijn spellen verbannen.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spelers die je verbant met de knop Verbannen op de spelerspagina in het spel, kunnen niet meedoen aan je multiplayerspellen totdat je de ban opheft.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Je hebt geen spelers verbannen.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Kies de afbeelding bovenaan je profiel. Je ontgrendelt er meer door prestaties te behalen.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standaard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Je hebt nog geen kopafbeelding ontgrendeld.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Ban opheffen</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Weet je zeker dat je de ban van {0} uit je spellen wilt opheffen?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Taal</value></data>

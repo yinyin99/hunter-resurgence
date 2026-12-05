@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Adresse email</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Langue &amp; fuseau horaire</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Bannissements multijoueur</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nom</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Changer de nom</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Les autres chasseurs voient ce nom. Vous pouvez le changer une fois tous les {0} jours, et le premier changement est gratuit. Le nom que vous quittez vous reste réservé pendant {0} jours.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Votre ancien nom, {0}, vous reste réservé.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nouveau nom</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Changer de nom</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Changer votre nom en {0} ? Vous pourrez le changer à nouveau le {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Votre nom est maintenant {0}. Vous pourrez le changer à nouveau le {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Ce nom est libre.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>C’est déjà votre nom.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Vous pourrez changer votre nom à nouveau le {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Une chasse est ouverte et le jeu garde votre nom. Fermez d’abord le jeu, puis réessayez.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ce compte ne peut pas changer de nom.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Votre ancien profil attend une vérification. Vous pourrez changer de nom une fois qu’elle sera décidée.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Le nom n’a pas pu être vérifié. Réessayez.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Trop d’essais. Réessayez plus tard.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Paramètres Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Paramètres du profil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar du joueur</value></data>
@@ -1664,6 +1681,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertissement</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Bloque le démarrage</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Le port {0} est utilisé par {1} ; fermez-le, puis réessayez.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Le launcher n’a pas pu utiliser le port 80 ou 443 ; fermez le programme qui l’occupe, puis relancez le jeu.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ancienne configuration trouvée</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ces anciens programmes sont en cours d'exécution. Supprimer les ferme d'abord :</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Anciens dossiers décompressés (Supprimer efface chacun avec tout son contenu) :</value></data>
@@ -1842,6 +1860,9 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Join.Banned" xml:space="preserve"><value>Vous ne pouvez pas rejoindre cette partie : l'hôte vous a banni de ses parties.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Les joueurs que vous bannissez avec le bouton Bannir de la page des joueurs du jeu ne peuvent pas rejoindre vos parties multijoueur tant que vous ne levez pas le bannissement.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Vous n'avez banni aucun joueur.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Choisissez l’image en haut de votre profil. Vous en débloquez d’autres en obtenant des succès.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Vous n’avez pas encore débloqué d’image d’en-tête.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Lever le bannissement</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Voulez-vous vraiment lever le bannissement de {0} de vos parties ?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Langue</value></data>

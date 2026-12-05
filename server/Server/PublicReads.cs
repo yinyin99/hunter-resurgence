@@ -70,6 +70,15 @@ public sealed partial class State
     bool HuntAlive(Db con) =>
         con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND end_ts IS NULL AND COALESCE(last_seen, start_ts) >= ?", Clock() - HEARTBEAT_TIMEOUT) is not null;
 
+    /// <summary>Why the player cannot rename himself now (#1268): `banned`, `hunt` (a hunt of his is open and had a heartbeat lately: the game holds the handle) or `claim` (his archive claim, or a backup zip he sent, waits for the operator: the decision may give him another name); null when nothing blocks it.</summary>
+    public string? RenameBlock(long account)
+    {
+        using var con = Store.Open(account);
+        return con.Scalar("SELECT banned FROM accounts WHERE id = $a") is long banned and not 0 ? "banned"
+            : HuntAlive(con) ? "hunt"
+            : con.Scalar("SELECT 1 FROM claims WHERE account_id = $a AND state = 'waiting'") is not null || con.Scalar("SELECT 1 FROM uploads WHERE account_id = $a LIMIT 1") is not null ? "claim" : null;
+    }
+
     /// <summary>Seconds <see cref="OnlineCounts"/> is kept (and the `max-age` of `GET /stats/online`).</summary>
     public const int OnlineCacheSeconds = 30;
 
@@ -256,10 +265,12 @@ public sealed partial class State
     JsonNode? RestoredProfile(Db con) =>
         con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'game!_user!_%!_profile.json' ESCAPE '!'") is string s ? JsonNode.Parse(s) : null;
 
-    /// <summary>The `background` of an account's restored `/game/user/&lt;id&gt;/profile` reply, the header picture the player chose: a string, null when it has none.</summary>
+    /// <summary>The header picture of an account's profile, a file name such as `exploration_3.png`: the one the player chose (<see cref="SetHeaderPicture"/>), else the `background` of its restored `/game/user/&lt;id&gt;/profile` reply
+    /// when that is a string; null when it has neither.</summary>
     public JsonNode? ProfileBackground(long account)
     {
         using var con = Con(account);
+        if (ChosenHeader(con) is { Length: > 0 } chosen) return chosen;
         return RestoredProfile(con)?["background"] is { } b && Py.IsStr(b) ? C(b) : null;
     }
 
@@ -298,7 +309,7 @@ public sealed partial class State
         return RestoredProfile(con)?["ribbon"] is { } r && Py.IsStr(r) ? C(r) : null;
     }
 
-    /// <summary>/game/user/&lt;id&gt;/profile of an account: `background` of its restored reply (null without one), `ribbon` of <see cref="ProfileRibbon"/>, its
+    /// <summary>/game/user/&lt;id&gt;/profile of an account: `background` the header picture the player chose (<see cref="SetHeaderPicture"/>), else the one of its restored reply (null without one), `ribbon` of <see cref="ProfileRibbon"/>, its
     /// hunterscore and how many achievement thresholds it has earned (those with an earn time).</summary>
     public byte[] UserProfileReply(long account)
     {
@@ -307,7 +318,7 @@ public sealed partial class State
         var restored = RestoredProfile(con);
         return Py.DumpBytes(new JsonObject
         {
-            ["background"] = C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = C(MeOf(con, account)["hunterscore"]),
+            ["background"] = ChosenHeader(con) is { Length: > 0 } chosen ? chosen : C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = C(MeOf(con, account)["hunterscore"]),
             ["earned_achievements"] = (long)con.Scalar("SELECT COUNT(*) FROM achievements, json_each(triggers) WHERE account_id = $a AND json_each.value > 0")!,
         });
     }
@@ -610,6 +621,7 @@ public sealed partial class State
                 if (TryKey(dependencies[i], out _) && Beginner.Contains(Py.L(dependencies[i])))
                     dependencies.RemoveAt(i);
         Texts.Apply(reply, lang);  // the missions' texts in the game's language
+        ShowMissionBonus(reply["missions"]);  // the gm$ and em$ of a mission under a running mission reward bonus
         return Py.DumpBytes(reply);
     }
 

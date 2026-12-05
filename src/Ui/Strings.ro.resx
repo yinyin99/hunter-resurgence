@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mailul contului</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Limbă și fus orar</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Blocări multiplayer</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nume</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Schimbă-ți numele</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Ceilalți vânători văd acest nume. Îl poți schimba o dată la {0} zile, iar prima schimbare este gratuită. Numele pe care îl lași rămâne rezervat pentru tine {0} zile.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Numele tău</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vechiul tău nume, {0}, îți rămâne rezervat.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nume nou</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Schimbă numele</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Schimbi numele în {0}? Îl vei putea schimba din nou pe {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Numele tău este acum {0}. Îl vei putea schimba din nou pe {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Acest nume este liber.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Acesta este deja numele tău.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Îți vei putea schimba din nou numele pe {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>O vânătoare este deschisă, iar jocul îți ține numele. Închide mai întâi jocul, apoi încearcă din nou.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Acest cont nu își poate schimba numele.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vechiul tău profil așteaptă verificarea. Îți vei putea schimba numele după ce se decide.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Numele nu a putut fi verificat. Încearcă din nou.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Prea multe încercări. Încearcă din nou mai târziu.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Setări Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Setări profil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatarul jucătorului</value></data>
@@ -1664,6 +1681,7 @@ Numele:</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertisment</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blochează pornirea</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portul {0} este folosit de {1}; închide-l, apoi încearcă din nou.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcherul nu a putut folosi portul 80 sau 443; închide programul care îl ține ocupat, apoi pornește din nou jocul.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>S-a găsit o configurare mai veche</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Aceste programe vechi rulează. Ștergere le închide mai întâi:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Foldere vechi dezarhivate (Ștergere elimină fiecare folder cu tot conținutul):</value></data>
@@ -1842,6 +1860,9 @@ Numele:</value></data>
   <data name="Join.Banned" xml:space="preserve"><value>Nu te poți alătura acestui joc: gazda te-a blocat din jocurile sale.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Jucătorii pe care îi blochezi cu butonul Blochează din pagina jucătorilor din joc nu se pot alătura jocurilor tale multiplayer până când nu le ridici blocarea.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Nu ai blocat niciun jucător.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Alegeți imaginea din partea de sus a profilului. Deblocați altele obținând realizări.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Implicită</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Nu ați deblocat încă nicio imagine de antet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Deblochează</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Sigur vrei să deblochezi jucătorul {0} din jocurile tale?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Limba</value></data>

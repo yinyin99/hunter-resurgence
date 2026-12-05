@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Account email</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Language &amp; time zone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer bans</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Name</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Change your name</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Other hunters see this name. You can change it once every {0} days, and your first change is free. The name you leave stays reserved for you for {0} days.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Your name</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Your old name, {0}, is still reserved for you.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>New name</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Change name</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Change your name to {0}? You will be able to change it again on {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Your name is now {0}. You can change it again on {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>This name is free.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>This is already your name.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>You can change your name again on {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>A hunt is open and the game holds your name. Close the game first, then try again.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>This account cannot change its name.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Your old profile is waiting for review. You can change your name once it is decided.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>The name could not be checked. Try again.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Too many tries. Try again later.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam settings</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profile settings</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Player avatar</value></data>
@@ -1664,6 +1681,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blocks the start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} is used by {1}; close it, then try again.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>The launcher could not use port 80 or 443; close the program that holds it, then start the game again.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Older setup found</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>These older programs are running. Delete closes them first:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Old unpacked folders (Delete removes each one with everything in it):</value></data>
@@ -1842,6 +1860,9 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Join.Banned" xml:space="preserve"><value>You cannot join this game: the host banned you from their games.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Players you ban with the Ban button of the in-game players page cannot join your multiplayer games until you unban them.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>You have not banned any player.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Choose the picture at the top of your profile. You unlock more by earning achievements.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>You have not unlocked a header picture yet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Unban</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Are you sure that you want to unban {0} from your games?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Language</value></data>

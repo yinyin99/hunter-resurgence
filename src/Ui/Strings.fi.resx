@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Tilin sähköposti</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Kieli ja aikavyöhyke</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Moninpeliporttikiellot</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Nimi</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Vaihda nimesi</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Muut metsästäjät näkevät tämän nimen. Voit vaihtaa sen kerran {0} päivän välein, ja ensimmäinen vaihto on ilmainen. Jättämäsi nimi pysyy varattuna sinulle {0} päivää.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Nimesi</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vanha nimesi {0} on edelleen varattu sinulle.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Uusi nimi</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Vaihda nimi</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Vaihdetaanko nimesi nimeksi {0}? Voit vaihtaa sen uudelleen {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Nimesi on nyt {0}. Voit vaihtaa sen uudelleen {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Tämä nimi on vapaa.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Tämä on jo nimesi.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Voit vaihtaa nimesi uudelleen {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Metsästys on käynnissä ja peli pitää nimeäsi. Sulje peli ensin ja yritä uudelleen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Tämä tili ei voi vaihtaa nimeään.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vanha profiilisi odottaa tarkastusta. Voit vaihtaa nimesi, kun siitä on päätetty.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Nimeä ei voitu tarkistaa. Yritä uudelleen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Liian monta yritystä. Yritä myöhemmin uudelleen.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-asetukset</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profiiliasetukset</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Pelaajan avatar</value></data>
@@ -1664,6 +1681,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varoitus</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Estää käynnistyksen</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portti {0} on ohjelman {1} käytössä; sulje se ja yritä uudelleen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ei voinut käyttää porttia 80 tai 443; sulje ohjelma, joka pitää sitä varattuna, ja käynnistä peli uudelleen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Vanhempi asennus löytyi</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Nämä vanhat ohjelmat ovat käynnissä. Poista sulkee ne ensin:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Vanhat purketut kansiot (Poista poistaa jokaisen sisältöineen):</value></data>
@@ -1842,6 +1860,9 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Join.Banned" xml:space="preserve"><value>Et voi liittyä tähän peliin: isäntä on estänyt sinut peleistään.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Pelaajat, jotka estät pelin pelaajasivun Estä-painikkeella, eivät voi liittyä moninpelipeleihisi, ennen kuin poistat eston.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Et ole estänyt yhtään pelaajaa.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Valitse profiilisi yläreunan kuva. Avaat lisää ansaitsemalla saavutuksia.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Oletus</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Et ole vielä avannut yhtään otsikkokuvaa.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Poista esto</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Haluatko varmasti poistaa pelaajan {0} eston peleistäsi?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Kieli</value></data>

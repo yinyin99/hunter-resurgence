@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Fiók e-mail címe</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Nyelv és időzóna</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Többjátékos kitiltások</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Név</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>A többi vadász látja ezt a nevet. {0} naponta egyszer módosíthatod, az első módosítás ingyenes. A név, amelyet elhagysz, {0} napig fenn van tartva neked.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>A neved</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>A régi neved, {0}, még mindig neked van fenntartva.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Új név</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Név módosítása</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Módosítod a nevedet erre: {0}? Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>A neved mostantól {0}. Legközelebb ekkor módosíthatod újra: {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Ez a név szabad.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Ez már a te neved.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>A nevedet ekkor módosíthatod újra: {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Vadászat van folyamatban, és a játék tartja a neved. Előbb zárd be a játékot, majd próbáld újra.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ez a fiók nem módosíthatja a nevét.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>A régi profilod ellenőrzésre vár. A nevedet a döntés után módosíthatod.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>A nevet nem sikerült ellenőrizni. Próbáld újra.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Túl sok próbálkozás. Próbáld újra később.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-beállítások</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilbeállítások</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Játékos avatarja</value></data>
@@ -1664,6 +1681,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>A launcher nem tudta használni a 80-as vagy 443-as portot; zárd be az azt foglaló programot, majd indítsd újra a játékot.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Régebbi beállítás található</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ezek a régebbi programok futnak. A Törlés előbb bezárja őket:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Régi kicsomagolt mappák (a Törlés mindegyiket a tartalmával együtt eltávolítja):</value></data>
@@ -1842,6 +1860,9 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Join.Banned" xml:space="preserve"><value>Nem csatlakozhatsz ehhez a játékhoz: a házigazda kitiltott a játékaiból.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Azok a játékosok, akiket a játék játékosoldalán a Kitiltás gombbal kitiltasz, nem csatlakozhatnak a többjátékos játékaidhoz, amíg fel nem oldod a kitiltást.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Még nem tiltottál ki senkit.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Válaszd ki a profilod tetején megjelenő képet. Többet a teljesítmények megszerzésével oldasz fel.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Alapértelmezett</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Még nem oldottál fel fejlécképet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Kitiltás feloldása</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Biztosan fel akarod oldani {0} kitiltását a játékaidból?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Nyelv</value></data>

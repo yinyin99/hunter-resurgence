@@ -341,6 +341,42 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal((1, before + 100), (Days("1"), Gm()));  // the new day's, not both
     }
 
+    [Theory]
+    [InlineData(true, 200, "mission_bonus")]  // the harvest was made inside the period, which is over when the day is judged
+    [InlineData(false, 100, null)]  // the period starts after the harvest and runs when the day is judged
+    public void TestADayJudgedAfterTheFactIsPaidByTheTimeOfItsHarvestNotOfTheJudging(bool harvestInside, long gm, string? bonus)
+    {
+        HuntBeforeTheStart("k.db", D0);  // the harvest at noon of D0, found at the first contact; the day is judged at the date change
+        var noon = state.Clock();
+        state.SetMissionBonuses(harvestInside ? [new(2, noon - 60, noon + 3600)] : [new(2, noon + 7200, noon + 3 * 86400)]);
+        var before = Gm();
+        At(D0.AddDays(1), 5);
+        Calendar();
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
+    [Fact]
+    public void TestAPastDayAndADoneDayShowTheCatalogueAmountAndOnlyTodayAndLaterShowTheBonus()
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses([new(2, noon - 60, noon + 3 * 86400)]);
+        state.DailyActivate(ME);
+        Hb(Easy());  // day 1 done under the bonus
+        On(D0.AddDays(1));
+        var days = Calendar()["calendar"]!.AsArray();
+        Eq("[100, 200, 200, 1000, 100, 100, 100]", new JsonArray(days.Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));  // day 1 is past, day 2 is today, the medium day 4 pays 500 x2; the period ends at noon of D0+3, so the days from the 5th start after it
+    }
+
+    [Fact]
+    public void TestADayToComeShowsTheBonusOfItsOwnDateNotTheOneRunningNow()
+    {
+        var noon = state.Clock();  // the period covers D0 and D0+1 and ends at the start of D0+2 (D0 + 2 days, 00:00)
+        state.SetMissionBonuses([new(2, noon - 60, noon + 43200 + 86400)]);
+        var amounts = Calendar()["calendar"]!.AsArray().Select(d => (long)d!["rewards"]![0]!["amount"]!).ToArray();
+        Assert.Equal([200, 200, 100, 500, 100, 100, 100], amounts);  // days 1 and 2 are covered; day 3 starts when the period is over, though the bonus runs now
+    }
+
     [Fact]
     public void TestAFrozenBrokenStreaksEventsCountForNothingUntilItIsActivated()
     {
@@ -403,6 +439,23 @@ public class DailyMissionTests : StateTestBase
         Assert.Equal(1, (long)TodayOf(Calendar())["day_number"]!);  // the entry stays until the day ends
     }
 
+    [Theory]
+    [InlineData(true, 200, "200 gm$ (×2)", "mission_bonus")]
+    [InlineData(false, 100, "100 gm$", null)]
+    public void TestADailyMissionPaysAndShowsTimesTheMissionBonusOnlyWhileItRuns(bool running, long gm, string text, string? bonus)
+    {
+        var noon = state.Clock();
+        state.SetMissionBonuses(running ? [new(2, noon - 60, noon + 3600)] : [new(2, noon - 7200, noon - 3600)]);
+        var today = TodayOf(Calendar());
+        Assert.Equal((gm, text), ((long)today["rewards"]![0]!["amount"]!, (string)today["rewards_translations"]![0]!["text"]!));
+        Assert.Equal(gm, (long)state.WebDaily(ME)!["days"]![0]!["gms"]!);
+        state.DailyActivate(ME);
+        var before = Gm();
+        Hb(Easy());
+        Assert.Equal(before + gm, Gm());
+        Assert.Equal([((double)gm, (double?)100, bonus)], MissionBonusTests.Paid(state, ME, "Reward for Daily Mission"));
+    }
+
     [Fact]
     public void TestCompletingTheDayAnnouncesItWithTheMissionToastInTheGamesLanguageAndTheLastObjectiveOnlyDoes()
     {
@@ -419,6 +472,11 @@ public class DailyMissionTests : StateTestBase
         state.HeartbeatReply(8, Events(Easy()));
         var german = Reply(state.HeartbeatReply(8, Events()))["updates"]!.AsArray();
         Assert.StartsWith("Tägliche Mission ", (string)Update(german, 3)!["text"]!);
+        // Czech "splněna" has a letter the toast font cannot draw (#1395): the English toast
+        state.CreateAccount(9, "third");
+        state.NoteLanguage(9, "cs_CZ");
+        state.HeartbeatReply(9, Events(Easy()));
+        Assert.Equal($"Daily mission {title} completed.", (string)Update(Reply(state.HeartbeatReply(9, Events()))["updates"]!.AsArray(), 3)!["text"]!);
     }
 
     [Fact]

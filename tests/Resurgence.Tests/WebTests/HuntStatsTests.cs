@@ -131,6 +131,15 @@ public sealed class HuntStatsTests : UiContext
         Assert.Equal(["Fallow Deer", "Single Antler", "33.2500", "2026-10-22 11:21"], blocks[0].QuerySelectorAll("dd").Select(e => e.TextContent));
     }
 
+    // a shed antler with an id opens its sheet from its picture; one without (an older server, a backup that gave none) is a plain picture
+    [Fact]
+    public void AShedAntlerPictureLinksToItsSheetOnlyWhenItHasAnId()
+    {
+        var blocks = Show(Hunt() with { Antlers = [new("Mule Deer", true, 40.5, "mule_deer", Start.AddMinutes(25), 9), new("Fallow Deer", false, 33.25, "fallow_deer", Start.AddMinutes(5))] }).FindAll("section.antler");
+        Assert.Equal("/profile/h/antler/9", blocks[1].QuerySelector(".pic a")!.GetAttribute("href"));
+        Assert.Null(blocks[0].QuerySelector(".pic a"));
+    }
+
     [Theory]
     [InlineData("Lodge B", false, "Reserve A - Lodge B")]
     [InlineData("", false, "Reserve A - Tent")]

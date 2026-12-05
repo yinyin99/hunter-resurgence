@@ -35,6 +35,8 @@ public static class ServerSessionApi
     public const string HuntsSuffix = "/hunts";
     /// <summary>GET <c>/hunters/&lt;handle&gt;/score/&lt;kill&gt;</c>: 200 <see cref="ServerSheet"/> or 404. With the cookie.</summary>
     public const string ScoreSuffix = "/score";
+    /// <summary>GET <c>/hunters/&lt;handle&gt;/antler/&lt;id&gt;</c>: 200 <see cref="ServerAntler"/> (the short sheet of a shed antler of a hunt) or 404. With the cookie.</summary>
+    public const string AntlerSuffix = "/antler";
     /// <summary>GET <c>/hunters/&lt;handle&gt;/gallery?page=n</c>: 200 <see cref="ServerGalleryPage"/> or 404. With the cookie.</summary>
     public const string GallerySuffix = "/gallery";
     /// <summary>With the cookie (401 when signed out), every route: GET <c>/leaderboards/&lt;lanebandit|bustthrough&gt;?page=n</c>: 200 <see cref="ServerGameBoard"/>.
@@ -179,8 +181,9 @@ public sealed record ServerHunt(long Id, string Reserve, string Lodge, long Star
 /// <param name="Ts">Unix seconds.</param>
 public sealed record ServerPickup(string Name, double Score, long Ts);
 
-/// <summary>A shed antler of a hunt; <c>Define</c> names its picture, <c>Ts</c> is Unix seconds (0: not known; an older server sends neither).</summary>
-public sealed record ServerAntler(string Species, bool Double, double Score, string Define = "", long Ts = 0);
+/// <summary>A shed antler of a hunt; <c>Define</c> names its picture, <c>Ts</c> is Unix seconds (0: not known; an older server sends neither), <c>Id</c> opens its sheet (0: it has none; an older server sends none).
+/// <c>ExpeditionId</c> is the hunt it was found in, sent with the sheet only.</summary>
+public sealed record ServerAntler(string Species, bool Double, double Score, string Define = "", long Ts = 0, long Id = 0, long ExpeditionId = 0);
 
 /// <param name="When">The harvest time, Unix seconds.</param>
 /// <param name="Sheet">Whether the kill has a score sheet to open.</param>

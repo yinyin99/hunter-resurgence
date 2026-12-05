@@ -148,13 +148,16 @@ public static class AdminApi
              .WithDescription("A group of one species appended to the `populations` row of that reserve (a new row when the reserve "
                               + "has none) in the next connect reply, so it needs a new hunt. x/z default to the expedition start. "
                               + "minWeight/maxWeight (integer kg, both > 0) fix weight = trophy value. dormant: the group exists "
-                              + "but sleeps until /admin/spawn/wake. Stored in the spawn file.")
+                              + "but sleeps until /admin/spawn/wake; use it for solo hunts (a guest of a multiplayer game never sees a group that slept "
+                              + "at the start). Stored in the spawn file.")
              .ProducesProblem(503);
 
-        admin.MapGet("/spawn", Results<Ok<SpawnList>, ProblemHttpResult> () => state is null
+        admin.MapGet("/spawn", Results<Ok<SpawnList>, ProblemHttpResult> ([Description(AccountDoc)] string? account) => state is null
                 ? NoState()
-                : TypedResults.Ok(new SpawnList(state.Spawns.List(), state.Spawns.LastApplied)))
-             .WithName("GetSpawns").WithSummary("Spawn entries and where the last connect put them (population id, group index)")
+                : ResolveAccount(state, account) is not { } id ? NoAccount(account!)
+                : TypedResults.Ok(new SpawnList(state.Spawns.List(), state.Spawns.AppliedOf(state.WakeTarget(id)))))
+             .WithName("GetSpawns").WithSummary("Spawn entries and where the account's last connect put them (population id, group index)")
+             .WithDescription("In a multiplayer game the host's: the hunt the account's game runs.")
              .ProducesProblem(503);
 
         admin.MapDelete("/spawn", Results<Ok<SpawnRemoved>, ProblemHttpResult> ([Description("Entry id; omitted: all")] int? id) =>
@@ -165,19 +168,23 @@ public static class AdminApi
             {
                 var errors = new Dictionary<string, string[]>();
                 if (wake.PopulationId is null or < 0) errors["populationId"] = ["required, from GET /admin/spawn"];
-                if (wake.Group is null or < 1) errors["group"] = ["required, 1 or more (record 0 never sleeps)"];
+                if (wake.Group is null) errors["group"] = ["required, from GET /admin/spawn"];
                 if (errors.Count > 0)
                     return TypedResults.ValidationProblem(errors);
                 if (state is null)
                     return NoState();
                 if (ResolveAccount(state, account) is not { } id)
                     return NoAccount(account!);
-                state.WakeGroup(id, wake.PopulationId!.Value, wake.Group!.Value);
+                var host = state.WakeTarget(id);
+                if (!state.Spawns.AppliedOf(host).Any(a => a.PopulationId == wake.PopulationId && a.Group == wake.Group))
+                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["group"] = ["not one the account's last connect put there: take populationId and group from GET /admin/spawn"] });
+                state.WakeGroup(host, wake.PopulationId!.Value, wake.Group!.Value);
                 return TypedResults.Ok();
             })
              .WithName("WakeSpawn").WithSummary("Wake a dormant group in the running hunt")
              .WithDescription("Heartbeat update 5 with the next heartbeat: the client activates the group once. It fixes when, "
-                              + "not where; a group that is already active ignores it.")
+                              + "not where; a group that is already active ignores it. Only a pair GET /admin/spawn lists is accepted. In a multiplayer "
+                              + "game it goes to the host.")
              .ProducesProblem(503);
 
         admin.MapGet("/misses", Ok<JsonObject[]> ([Description("How many, newest first (1–1000, default 50)")] int? limit) =>
@@ -251,9 +258,10 @@ public static class AdminApi
                 return done is { } renamed ? TypedResults.Ok(renamed) : TypedResults.Problem(error, statusCode: status, title: status switch { 400 => "Bad handle", 404 => "Unknown account", _ => "Handle not free" });
             })
              .WithName("RenameAccount").WithSummary("Give an account a new handle")
-             .WithDescription("Dry run unless `apply` is true: `{account, old, new, applied}`. The new handle must be valid as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit) and free in any case; "
-                              + "`accounts.handle` and the handle in the account's stored profile change in one transaction, so its public pages answer under the new handle at once and the old one is free. 400 for a handle that is not valid, 404 for an account that does not exist, "
-                              + "409 for a handle another account has or the account's own.")
+             .WithDescription("Dry run unless `apply` is true: `{account, old, new, applied}`. The new handle must be valid as at sign-up (3 to 30 letters, digits, - or _, starting with a letter or a digit), free in any case and not reserved "
+                              + "(another player left it less than `rename_cooldown_days` days ago); the operator's rename ignores the cooldown between a player's own renames and does not start it. `accounts.handle` and the handle in the account's stored profile change in one transaction, "
+                              + "so its public pages answer under the new handle at once; the old one is reserved for the account and a `handle_history` row says who renamed it. 400 for a handle that is not valid, 404 for an account that does not exist, "
+                              + "409 for a handle another account has or has reserved, or the account's own.")
              .ProducesProblem(400).ProducesProblem(404).ProducesProblem(409).ProducesProblem(503);
 
         admin.MapPost("/accounts/{account}/revoke", Results<JsonHttpResult<Claims.Revocation>, ProblemHttpResult> ([Description("User id or handle of the account")] string account, [Description("true: delete the account, as `POST /account/delete` does")] bool? delete,
@@ -320,8 +328,9 @@ public static class AdminApi
         return (new BanResult(steam, state.Store.AccountBySteam(steam)), 200, null);
     }
 
-    /// <summary>`admin rename`: the account (user id or handle) gets a new handle, checked as a sign-up checks it (<see cref="Handles.Problem"/>; unique in any case). Without apply nothing is written.
-    /// Status and Error say why Done is null: 400 not a handle, 404 unknown account, 409 taken by another account or already its handle.</summary>
+    /// <summary>`admin rename`: the account (user id or handle) gets a new handle, checked as a sign-up checks it (<see cref="Handles.Problem"/>; unique in any case, and not reserved for another player). The operator's rename ignores
+    /// the cooldown of a player's own and does not start it (<see cref="Handles.Own"/> is the player's, through the same <see cref="Store.Rename"/>). Without apply nothing is written.
+    /// Status and Error say why Done is null: 400 not a handle, 404 unknown account, 409 taken by another account, reserved for another, or already its handle.</summary>
     public static (RenameResult? Done, int Status, string? Error) Rename(State state, string who, string handle, bool apply)
     {
         handle = handle.Trim();
@@ -329,7 +338,9 @@ public static class AdminApi
         if (Handles.Problem(handle) is { } bad) return (null, 400, bad);
         var old = state.Store.HandleOf(id)!;
         if (old == handle) return (null, 409, $"account {id} is {handle} already");
-        if (!state.Store.Rename(id, handle, apply)) return (null, 409, $"the name {handle} belongs to another player");
+        var days = state.RenameCooldownDays;
+        if (state.Store.Rename(id, handle, apply, self: false, (long)state.Clock(), days).Refusal is { } refused)
+            return (null, 409, refused == "reserved" ? $"the name {handle} is reserved for the player who left it less than {days} days ago" : $"the name {handle} belongs to another player");
         if (apply) Console.WriteLine($"admin rename: account {id} {old} is now {handle}");
         return (new RenameResult(id, old, handle, apply), 200, null);
     }

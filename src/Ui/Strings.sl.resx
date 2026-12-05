@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>E-naslov računa</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Jezik in časovni pas</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Večigralske prepovedi</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Ime</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Spremeni svoje ime</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Drugi lovci vidijo to ime. Spremenite ga lahko enkrat na {0} dni, prva sprememba je brezplačna. Ime, ki ga zapustite, ostane {0} dni rezervirano za vas.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Vaše ime</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Vaše staro ime, {0}, je še vedno rezervirano za vas.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Novo ime</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Spremeni ime</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Želite spremeniti ime v {0}? Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Vaše ime je zdaj {0}. Znova ga boste lahko spremenili {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>To ime je prosto.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>To je že vaše ime.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Svoje ime boste lahko znova spremenili {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Lov je odprt in igra drži vaše ime. Najprej zaprite igro, nato poskusite znova.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Ta račun ne more spremeniti imena.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Vaš stari profil čaka na pregled. Ime boste lahko spremenili po odločitvi.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Imena ni bilo mogoče preveriti. Poskusite znova.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Preveč poskusov. Poskusite znova pozneje.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavitve za Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavitve profila</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar igralca</value></data>
@@ -1664,6 +1681,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Opozorilo</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Prepreči zagon</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Vrata {0} uporablja {1}; zaprite ga in poskusite znova.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ni mogel uporabiti vrat 80 ali 443; zaprite program, ki jih zaseda, in znova zaženite igro.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Najdena starejša nastavitev</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ti starejši programi se izvajajo. Izbriši jih najprej zapre:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Stare razpakirane mape (Izbriši odstrani vsako skupaj z vsebino):</value></data>
@@ -1842,6 +1860,9 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Join.Banned" xml:space="preserve"><value>Tej igri se ne moreš pridružiti: gostitelj ti je prepovedal dostop do svojih iger.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Igralci, ki jim prepoveš dostop z gumbom Prepoved na strani igralcev v igri, se ne morejo pridružiti tvojim večigralskim igram, dokler prepovedi ne odpraviš.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Nobenemu igralcu nisi prepovedal dostopa.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Izberi sliko na vrhu svojega profila. Več jih odkleneš s pridobivanjem dosežkov.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Privzeto</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Še nisi odklenil nobene slike glave.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Odpravi prepoved</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Ali res želiš odpraviti prepoved za {0} v tvojih igrah?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Jezik</value></data>

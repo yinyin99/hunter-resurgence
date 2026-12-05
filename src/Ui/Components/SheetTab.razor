@@ -8,6 +8,31 @@
     var moose = sheet.Kind == "moose";
     var horn = sheet.Kind is "horn" or "sheep" or "reindeer";  // the right and left horn (or antler) sheets: columns 1 to 3, the spreads that are not added, the sums
     var single = sheet.Kind is "skull" or "weight";  // one value per row
+    if (sheet.Kind == "shed")
+    {
+        // a shed antler keeps no measured tines: its short sheet is the species, the type, the score, the harvest time (a link to its hunt) and the hunter
+        var picked = sheet.When > DateTime.UnixEpoch ? Fmt.Zoned(sheet.When, Zone) : "--";  // a time the server did not know reads 0
+        <div class="sheet">
+            <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" /></div>
+            <div class="guide shed">
+                <span class="species">@L.Term(sheet.Species)</span>
+                @if (sheet.Define != "") { <AssetSlot Name="@($"animal-{sheet.Define}-male-common")" Width="128" Height="128" /> }
+            </div>
+            <div class="info">
+                <dl>
+                    <div><dt>@L["Sheet.score_type"]</dt><dd>@L[sheet.Double ? "Board.Double" : "Board.Single"]</dd></div>
+                    <div><dt>@L["Sheet.score_harvest_time"]</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@picked</a> } else { @picked }</dd></div>
+                    <div><dt>@L["Sheet.score_hunter"]</dt><dd>@Handle</dd></div>
+                </dl>
+                <div class="aside">
+                    <div class="final"><span>@L["Sheet.score_final_score"]</span></div>
+                    <p><b>@L["Sheet.trophy_score"] @Fmt.Score(sheet.Score)</b></p>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
     <div class="sheet">
         @if (!sheet.HasScore)
         {
@@ -167,6 +192,7 @@
             </div>
         }
     </div>
+    }
 }
 
 @code {

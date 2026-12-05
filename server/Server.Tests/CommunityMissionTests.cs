@@ -51,6 +51,20 @@ public class CommunityMissionTests : StateTestBase
         Eq("[41, 40]", new JsonArray([.. undivided.AsArray().Select(c => c!["target"]!.DeepClone())]));
     }
 
+    [Theory]
+    [InlineData(false, 100)]
+    [InlineData(true, 200)]
+    public void TestACommunityMissionIsMultipliedByTheMissionBonusOnlyWithItsCommunityFlag(bool community, long gm)
+    {
+        state = New();
+        state.SetMissionBonuses([new(2, state.Clock() - 60, state.Clock() + 3600, Community: community)]);
+        Assert.Equal(gm, (long)state.EventPanel(ME)!["community"]![0]!["gm"]!);  // the panel shows what is paid
+        Hb(ME, Kill(1));
+        Hb(B, Kill(2));
+        Hb(ME, Kill(3));
+        Assert.Equal([((double)gm, (double?)100, community ? "mission_bonus" : null)], MissionBonusTests.Paid(state, ME, "gm$ community reward"));
+    }
+
     [Fact]
     public void TestEveryContributorIsPaidOnceWhenTheTargetIsReached()
     {
@@ -74,6 +88,22 @@ public class CommunityMissionTests : StateTestBase
         Assert.Equal(paid, Gm(B));
         Assert.Equal(1, state.WalletPage(B, "gm", 0).Count(r => (string)r!["summary"]! == "gm$ community reward"));
         Assert.Equal(1, state.WalletPage(ME, "gm", 0).Count(r => (string)r!["summary"]! == "gm$ community reward"));
+    }
+
+    // #1395: the community mission toast goes through the same font rule as the others: Czech "splněna" cannot be drawn (English), Russian can
+    [Fact]
+    public void TestTheCommunityMissionToastIsEnglishWhenTheFontCannotDrawItsLanguageAndTranslatedWhenItCan()
+    {
+        state = New();
+        state.NoteLanguage(ME, "cs_CZ");
+        state.NoteLanguage(B, "ru_RU");
+        string Toast(long account) => string.Join("|", Hb(account).Where(u => (long)u!["update"]! == 3).Select(u => (string)u!["text"]!));
+        Hb(ME, Kill(1));
+        Hb(B, Kill(2));
+        Hb(ME, Kill(3));  // 3/3: the heartbeat that completes it pays and queues the toast for the next one
+        Assert.Equal("Community mission \"Harvest a Test Deer\" completed.", Toast(ME));
+        Hb(B);  // the other contributor is paid at their next heartbeat
+        Assert.Equal("\u041C\u0438\u0441\u0441\u0438\u044F \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430 \"Harvest a Test Deer\" \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430.", Toast(B));
     }
 
     [Fact]

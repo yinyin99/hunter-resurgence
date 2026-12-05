@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Эл. почта аккаунта</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Язык и часовой пояс</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Блокировки в мультиплеере</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Имя</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Смена имени</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Другие охотники видят это имя. Менять его можно раз в {0} дн., первая смена бесплатна. Имя, которое вы оставляете, остаётся зарезервированным за вами на {0} дн.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Ваше имя</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Ваше прежнее имя {0} всё ещё зарезервировано за вами.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Новое имя</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Сменить имя</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Сменить имя на {0}? Снова сменить его можно будет {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Теперь вас зовут {0}. Снова сменить имя можно будет {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Это имя свободно.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Это уже ваше имя.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Снова сменить имя можно будет {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>Охота открыта, и игра держит ваше имя. Сначала закройте игру, затем повторите.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Этот аккаунт не может сменить имя.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Ваш прежний профиль ждёт проверки. Сменить имя можно будет после решения.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Не удалось проверить имя. Повторите попытку.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Слишком много попыток. Повторите позже.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Настройки Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Настройки профиля</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Аватар игрока</value></data>
@@ -1664,6 +1681,7 @@
   <data name="Check.Level.Warn" xml:space="preserve"><value>Предупреждение</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Мешает запуску</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Порт {0} занят программой {1}: закройте её и повторите попытку.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Лаунчер не смог использовать порт 80 или 443: закройте программу, которая его занимает, и снова запустите игру.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Найдена прежняя настройка</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Эти старые программы запущены. «Удалить» сначала закроет их:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Старые распакованные папки («Удалить» удалит каждую со всем содержимым):</value></data>
@@ -1842,6 +1860,9 @@
   <data name="Join.Banned" xml:space="preserve"><value>Вы не можете присоединиться к этой игре: хост заблокировал вас в своих играх.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Игроки, которых вы блокируете кнопкой «Заблокировать» на странице игроков в игре, не смогут присоединяться к вашим многопользовательским играм, пока вы не снимете блокировку.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Вы никого не заблокировали.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Выберите картинку в верхней части профиля. Новые открываются за достижения.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Вы ещё не открыли ни одной картинки заголовка.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Разблокировать</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Вы действительно хотите разблокировать {0} в своих играх?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Язык</value></data>

@@ -127,6 +127,9 @@ const string ClaimUsage = """
     --keep-handle leaves the account its own name instead of the archived one. An earlier claim row of the account is replaced.
     """;
 
+if (args.Length > 0 && args[0] == "page-texts")  // the files of the page texts: no settings needed
+    return PageTextsTool.Run(args[1..], Console.Out, Console.Error);
+
 if (args.Length > 0 && args[0] == "mission-texts")  // the files of the mission texts: no settings needed
     return MissionTextsTool.Run(args[1..], Console.Out, Console.Error);
 
@@ -1046,7 +1049,7 @@ async Task Serve()
     var certs = new List<X509Certificate2>();
     try
     {
-        var app = ServerApp.Build(new ServerOptions(new Replay.Game(table, settings.Cfg, state, settings.MirrorDir), hars.Count, settings.DataDir,
+        var app = ServerApp.Build(new ServerOptions(new Replay.Game(table, settings.Cfg, state, settings.MirrorDir) { PageTexts = PageTexts.Load((string)settings.Cfg["page_texts_dir"]!, Console.Out) }, hars.Count, settings.DataDir,
             Console: true, settings.TrustedProxies, settings.HostHeader, settings.MaxBodyBytes,
             AdminListeners: settings.AdminListeners), k =>
         {
@@ -1070,7 +1073,7 @@ async Task Serve()
         if (state is not null)
         {
             // LiveReferrals stays off until the start passes have decided and run
-            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
+            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"], settings.Cfg["mission_reward_bonus"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
         await app.StartAsync();

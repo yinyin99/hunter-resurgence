@@ -902,6 +902,23 @@
   <data name="Set.TabEmail" xml:space="preserve"><value>Konto-e-mail</value></data>
   <data name="Set.TabLocale" xml:space="preserve"><value>Sprog og tidszone</value></data>
   <data name="Set.TabBans" xml:space="preserve"><value>Multiplayer-udelukkelser</value></data>
+  <data name="Set.TabName" xml:space="preserve"><value>Navn</value></data>
+  <data name="Set.NameTitle" xml:space="preserve"><value>Skift dit navn</value></data>
+  <data name="Set.NameInfo" xml:space="preserve"><value>Andre jægere ser dette navn. Du kan skifte det højst én gang pr. {0} dage, og dit første skift er gratis. Navnet, du forlader, er reserveret til dig i {0} dage.</value></data>
+  <data name="Set.NameCurrent" xml:space="preserve"><value>Dit navn</value></data>
+  <data name="Set.NameFormerly" xml:space="preserve"><value>Dit gamle navn, {0}, er stadig reserveret til dig.</value></data>
+  <data name="Set.NameNew" xml:space="preserve"><value>Nyt navn</value></data>
+  <data name="Set.NameButton" xml:space="preserve"><value>Skift navn</value></data>
+  <data name="Set.NameConfirm" xml:space="preserve"><value>Skift dit navn til {0}? Du kan skifte det igen den {1}.</value></data>
+  <data name="Set.NameDone" xml:space="preserve"><value>Dit navn er nu {0}. Du kan skifte det igen den {1}.</value></data>
+  <data name="Set.NameFree" xml:space="preserve"><value>Dette navn er ledigt.</value></data>
+  <data name="Set.NameSame" xml:space="preserve"><value>Det er allerede dit navn.</value></data>
+  <data name="Set.NameCooldown" xml:space="preserve"><value>Du kan skifte dit navn igen den {0}.</value></data>
+  <data name="Set.NameHunt" xml:space="preserve"><value>En jagt er åben, og spillet holder dit navn. Luk spillet først, og prøv igen.</value></data>
+  <data name="Set.NameBanned" xml:space="preserve"><value>Denne konto kan ikke skifte navn.</value></data>
+  <data name="Set.NameClaim" xml:space="preserve"><value>Din gamle profil venter på gennemgang. Du kan skifte navn, når den er afgjort.</value></data>
+  <data name="Set.NameError" xml:space="preserve"><value>Navnet kunne ikke kontrolleres. Prøv igen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>For mange forsøg. Prøv igen senere.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-indstillinger</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilindstillinger</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spilleravatar</value></data>
@@ -1664,6 +1681,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokerer starten</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} bruges af {1}; luk den, og prøv igen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcheren kunne ikke bruge port 80 eller 443; luk det program, der holder den, og start spillet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ældre opsætning fundet</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Disse ældre programmer kører. Slet lukker dem først:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamle udpakkede mapper (Slet fjerner hver mappe med alt indhold):</value></data>
@@ -1842,6 +1860,9 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Join.Banned" xml:space="preserve"><value>Du kan ikke deltage i dette spil: værten har udelukket dig fra sine spil.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spillere, du udelukker med knappen Udeluk på spillerlisten i spillet, kan ikke deltage i dine multiplayer-spil, før du ophæver udelukkelsen.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du har ikke udelukket nogen spillere.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Vælg billedet øverst på din profil. Du låser flere op ved at optjene præstationer.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du har endnu ikke låst noget overskriftsbillede op.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Ophæv udelukkelse</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Er du sikker på, at du vil ophæve udelukkelsen af {0} fra dine spil?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Sprog</value></data>
