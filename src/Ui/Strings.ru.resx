@@ -2195,7 +2195,6 @@
   <data name="MI.Empty" xml:space="preserve"><value>Ни одна миссия не требует предмета.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Не удалось загрузить предметы для миссий.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Требуется:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Предметы не нужны.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Руководство</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Эта страница показывает предметы из магазина, нужные для обычных миссий, и то, сколько приносит каждая покупка, по миссиям и ценам этого сервера. Предметы, которыми вы владеете, уже учтены; нажмите на предмет, чтобы считать его купленным и увидеть, что он открывает.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Наведите курсор на предмет, чтобы замигали миссии, которые его используют. «Миссии» — их число. «Прибыль» — gm$ за миссии, которые предмет сам делает готовыми сейчас, включая последующие миссии пакета, которые он блокировал; мигает, когда больше цены.</value></data>

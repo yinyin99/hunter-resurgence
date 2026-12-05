@@ -2195,7 +2195,6 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="MI.Empty" xml:space="preserve"><value>Hiçbir görev eşya istemiyor.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Görev eşyaları yüklenemedi.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Gerekli:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Eşya gerekmiyor.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Kılavuz</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Bu sayfa, normal görevlerin istediği mağaza eşyalarını ve her alımın ne kazandırdığını bu sunucunun kendi görevleri ve fiyatlarına göre gösterir. Sahip olduğunuz eşyalar zaten sayılır; bir eşyaya tıklayarak onu satın alınmış sayın ve neyi açtığını görün.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Bir eşyanın üzerine gelince onu kullanan görevler yanıp söner. „Kullanım“ onların sayısıdır. „Kazanç“, eşyanın şimdi tek başına hazır hale getirdiği görevlerin gm$ tutarıdır; engellediği sonraki paket görevleri de dahildir; maliyetten yüksekse yanıp söner.</value></data>

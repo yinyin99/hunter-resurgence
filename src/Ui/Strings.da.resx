@@ -2195,7 +2195,6 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="MI.Empty" xml:space="preserve"><value>Ingen mission kræver en genstand.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Missionsgenstandene kunne ikke indlæses.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Kræver:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Ingen genstand nødvendig.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Vejledning</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Denne side viser de genstande fra butikken, som de almindelige missioner kræver, og hvad hvert køb indbringer, ud fra denne servers egne missioner og priser. De genstande, du ejer, er allerede regnet med; klik på en genstand for at regne den som købt og se, hvad den låser op.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Hold musen over en genstand for at få de missioner, der bruger den, til at blinke. "Brug" er deres antal. "Indtjening" er gm$ for de missioner, genstanden alene gør klar nu, også senere missioner i en pakke, den blokerede; den blinker, når den er højere end prisen.</value></data>

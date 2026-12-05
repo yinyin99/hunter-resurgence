@@ -2195,7 +2195,6 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="MI.Empty" xml:space="preserve"><value>No mission needs an item.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>The mission items could not be loaded.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Needs:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>No item needed.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guide</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>This page shows the store items the regular missions need and what buying each one earns you, from this server's own missions and prices. The items you own are already counted; click an item to count it as bought and see what it unlocks.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Hover over an item to make the missions that use it flash. "Uses" is their number. "Earns" is the gm$ of the missions the item makes ready by itself now, including later missions of a pack that it was blocking; it flashes when it is more than the cost.</value></data>

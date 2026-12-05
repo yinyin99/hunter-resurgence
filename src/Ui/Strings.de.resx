@@ -2195,7 +2195,6 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="MI.Empty" xml:space="preserve"><value>Keine Mission verlangt einen Gegenstand.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Die Missionsgegenstände konnten nicht geladen werden.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Benötigt:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Kein Gegenstand nötig.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Anleitung</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Diese Seite zeigt die Shop-Gegenstände, die die regulären Missionen verlangen, und was jeder Kauf einbringt, nach den Missionen und Preisen dieses Servers. Gegenstände, die du besitzt, sind schon eingerechnet; klicke einen Gegenstand an, um ihn als gekauft zu zählen und zu sehen, was er freischaltet.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Fahre über einen Gegenstand, damit die Missionen blinken, die ihn verwenden. „Einsätze“ ist ihre Anzahl. „Ertrag“ sind die gm$ der Missionen, die der Gegenstand jetzt allein bereit macht, auch spätere Missionen eines Pakets, die er blockierte; er blinkt, wenn er höher als der Preis ist.</value></data>

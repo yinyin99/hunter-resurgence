@@ -2195,7 +2195,6 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="MI.Empty" xml:space="preserve"><value>Nobena misija ne zahteva predmeta.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Predmetov misij ni bilo mogoče naložiti.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Zahteva:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Predmet ni potreben.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Navodila</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Ta stran prikazuje predmete iz trgovine, ki jih zahtevajo redne misije, in koliko prinese vsak nakup, po misijah in cenah tega strežnika. Predmeti, ki jih imate, so že všteti; kliknite predmet, da ga štejete za kupljenega in vidite, kaj odklene.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Z miško se premaknite na predmet, da zasvetijo misije, ki ga uporabljajo. »Uporabe« je njihovo število. »Zaslužek« so gm$ misij, ki jih predmet zdaj sam pripravi, vključno s poznejšimi misijami paketa, ki jih je blokiral; utripa, ko je večji od cene.</value></data>

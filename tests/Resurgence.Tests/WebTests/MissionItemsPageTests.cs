@@ -124,9 +124,10 @@ public sealed class MissionItemsPageTests : UiContext
     sealed class Counting(IMissionsService inner) : IMissionsService
     {
         public int Reads;
+        public bool Fail;  // the server does not answer: the services give no missions
         public Task<IReadOnlyList<Mission>> ActiveAsync() => inner.ActiveAsync();
         public Task<DailyCalendar> DailyAsync() => inner.DailyAsync();
-        public Task<RegularMissions> RegularAsync() { Reads++; return inner.RegularAsync(); }
+        public Task<RegularMissions> RegularAsync() { Interlocked.Increment(ref Reads); return Fail ? Task.FromResult(new RegularMissions([], [], 0, 0, 0, 0, false, false, false)) : inner.RegularAsync(); }
         public Task<Result> ActivateAsync(int id) => inner.ActivateAsync(id);
         public Task<Result> SetFavouriteAsync(int pack, bool favourite) => inner.SetFavouriteAsync(pack, favourite);
         public Task<Result> SetAutomaticAsync(string setting, bool on) => inner.SetAutomaticAsync(setting, on);
@@ -134,20 +135,61 @@ public sealed class MissionItemsPageTests : UiContext
         public Task<Result> ResumeStreakAsync() => inner.ResumeStreakAsync();
     }
 
-    [Fact]
-    public void TheProgressIsReadAgainWhenAGameTheLauncherStartedEnds()
+    /// <summary>The server answers late, as it does: the page is the skeleton until then.</summary>
+    sealed class Slow(IMissionItemsService inner) : IMissionItemsService
+    {
+        public async Task<MissionNeeds?> ItemsAsync() { await Task.Delay(50); return await inner.ItemsAsync(); }
+        public Task<PermittedAmmo?> AmmoAsync() => inner.AmmoAsync();
+    }
+
+    static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(40), Wait = TimeSpan.FromSeconds(10);
+
+    // a page whose catalogue comes late (the real server) with a short refresh period; the missions service counts its reads
+    (IRenderedComponent<MissionItems> Cut, Counting Missions) Open()
     {
         var counting = new Counting(new MockMissionsService());
         Services.AddSingleton<IMissionsService>(counting);
-        var cut = Render<MissionItems>();
-        Assert.Equal(1, counting.Reads);
+        Services.AddSingleton<IMissionItemsService>(new Slow(new MockMissionItemsService()));
+        return (Render<MissionItems>(p => p.Add(x => x.Refresh, Tick)), counting);
+    }
+
+    [Fact]
+    public void TheProgressIsReadAgainWhileThePageIsOpenEvenWhenTheServerAnswersLate()
+    {
+        var (cut, counting) = Open();
+
+        cut.WaitForAssertion(() => Assert.True(counting.Reads >= 4, $"{counting.Reads} reads"), Wait);  // the first and then the ticks
+    }
+
+    [Fact]
+    public void AGameTheLauncherStartedKeepsThePageStillAndItsEndReadsAgainAtOnce()
+    {
+        var (cut, counting) = Open();
+        cut.WaitForAssertion(() => Assert.True(counting.Reads >= 2), Wait);
         var game = Services.GetRequiredService<RunningGame>();
 
         var run = game.Started();
-        Assert.Equal(1, counting.Reads);  // a running game keeps the page still
-        game.Ended(run);
+        Thread.Sleep(150);  // a read in flight lands
+        var during = counting.Reads;
+        Thread.Sleep(400);  // ten periods
+        Assert.Equal(during, counting.Reads);
 
-        cut.WaitForAssertion(() => Assert.Equal(2, counting.Reads));
+        game.Ended(run);
+        cut.WaitForAssertion(() => Assert.True(counting.Reads > during), Wait);
+    }
+
+    [Fact]
+    public void ARefreshTheServerDoesNotAnswerKeepsTheLastProgress()
+    {
+        var (cut, counting) = Open();
+        cut.WaitForAssertion(() => Assert.Contains("act", Box(cut, "Test Deer 02").ClassList), Wait);  // the active mission's bar
+        var reads = counting.Reads;
+        counting.Fail = true;
+
+        cut.WaitForAssertion(() => Assert.True(counting.Reads >= reads + 3), Wait);  // three refreshes that fail
+
+        Assert.Contains("act", Box(cut, "Test Deer 02").ClassList);  // still there
+        Assert.Contains("done", Box(cut, "Test Fox 01").ClassList);
     }
 
     [Fact]

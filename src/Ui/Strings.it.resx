@@ -2195,7 +2195,6 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="MI.Empty" xml:space="preserve"><value>Nessuna missione richiede un oggetto.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Non è stato possibile caricare gli oggetti delle missioni.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Richiede:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Nessun oggetto necessario.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guida</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Questa pagina mostra gli oggetti del negozio richiesti dalle missioni regolari e quanto rende ogni acquisto, in base alle missioni e ai prezzi di questo server. Gli oggetti che possiedi sono già contati; fai clic su un oggetto per contarlo come acquistato e vedere cosa sblocca.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Passa il cursore su un oggetto per far lampeggiare le missioni che lo usano. «Usi» è il loro numero. «Guadagno» sono i gm$ delle missioni che l'oggetto rende pronte da solo ora, comprese quelle successive di un pacchetto che bloccava; lampeggia quando supera il costo.</value></data>

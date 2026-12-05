@@ -2195,7 +2195,6 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="MI.Empty" xml:space="preserve"><value>Žádná mise nevyžaduje předmět.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Předměty misí se nepodařilo načíst.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Potřebuje:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Žádný předmět není potřeba.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Návod</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Tato stránka ukazuje předměty z obchodu, které běžné mise vyžadují, a kolik vám každý nákup vydělá, z misí a cen tohoto serveru. Předměty, které vlastníte, jsou už započteny; kliknutím na předmět ho započtete jako koupený a uvidíte, co odemkne.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Najetím na předmět rozblikáte mise, které ho používají. „Použití“ je jejich počet. „Výdělek“ jsou gm$ za mise, které předmět sám zpřístupní, včetně pozdějších misí balíčku, které blokoval; bliká, když je vyšší než cena.</value></data>

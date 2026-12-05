@@ -2195,7 +2195,6 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="MI.Empty" xml:space="preserve"><value>Nenhuma missão pede um item.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Não foi possível carregar os itens de missão.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Pede:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Nenhum item necessário.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guia</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Esta página mostra os itens da loja que as missões regulares pedem e o que cada compra rende, a partir das missões e dos preços deste servidor. Os itens que possui já estão contados; clique num item para o contar como comprado e ver o que desbloqueia.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Passe o rato sobre um item para fazer piscar as missões que o usam. «Usos» é o número delas. «Ganho» são os gm$ das missões que o item deixa prontas sozinho agora, incluindo as seguintes de um pacote que bloqueava; pisca quando é maior do que o custo.</value></data>

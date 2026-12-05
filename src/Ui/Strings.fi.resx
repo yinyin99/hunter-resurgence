@@ -2195,7 +2195,6 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="MI.Empty" xml:space="preserve"><value>Mikään tehtävä ei vaadi esinettä.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Tehtäväesineitä ei voitu ladata.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Vaatii:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Ei vaadi esinettä.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Opas</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Tämä sivu näyttää kaupan esineet, joita tavalliset tehtävät vaativat, ja mitä kukin osto tuottaa, tämän palvelimen omien tehtävien ja hintojen mukaan. Omistamasi esineet on jo laskettu mukaan; napsauta esinettä laskeaksesi sen ostetuksi ja nähdäksesi, mitä se avaa.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Vie osoitin esineen päälle, niin sitä käyttävät tehtävät vilkkuvat. ”Käyttö” on niiden määrä. ”Tuotto” on niiden tehtävien gm$, jotka esine tekee yksin valmiiksi nyt, myös paketin myöhemmät tehtävät, joita se esti; se vilkkuu, kun se on hintaa suurempi.</value></data>

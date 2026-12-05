@@ -2195,7 +2195,6 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="MI.Empty" xml:space="preserve"><value>Geen missie vraagt een item.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>De missie-items konden niet worden geladen.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Vraagt:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Geen item nodig.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Handleiding</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Deze pagina toont de winkelitems die de reguliere missies vragen en wat elke aankoop oplevert, volgens de eigen missies en prijzen van deze server. Items die je bezit zijn al meegeteld; klik op een item om het als gekocht te tellen en te zien wat het ontgrendelt.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Beweeg over een item om de missies die het gebruiken te laten knipperen. 'Gebruik' is hun aantal. 'Opbrengst' zijn de gm$ van de missies die het item nu in zijn eentje klaarmaakt, ook latere missies van een pakket die het blokkeerde; het knippert als het meer is dan de kosten.</value></data>

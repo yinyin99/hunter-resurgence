@@ -2195,7 +2195,6 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="MI.Empty" xml:space="preserve"><value>Inget uppdrag kräver ett föremål.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Uppdragsföremålen kunde inte läsas in.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Kräver:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Inget föremål behövs.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guide</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Den här sidan visar de föremål i butiken som de vanliga uppdragen kräver och vad varje köp ger, utifrån den här serverns egna uppdrag och priser. Föremålen du äger är redan medräknade; klicka på ett föremål för att räkna det som köpt och se vad det låser upp.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Håll muspekaren över ett föremål så blinkar uppdragen som använder det. ”Användning” är deras antal. ”Intjäning” är gm$ för de uppdrag som föremålet ensamt gör redo nu, även senare uppdrag i ett paket som det blockerade; det blinkar när det är högre än priset.</value></data>

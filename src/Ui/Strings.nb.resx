@@ -2195,7 +2195,6 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="MI.Empty" xml:space="preserve"><value>Ingen oppdrag krever en gjenstand.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Oppdragsgjenstandene kunne ikke lastes.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Krever:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Ingen gjenstand nødvendig.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Veiledning</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Denne siden viser gjenstandene fra butikken som de vanlige oppdragene krever, og hva hvert kjøp gir, ut fra denne serverens egne oppdrag og priser. Gjenstandene du eier, er allerede regnet med; klikk på en gjenstand for å regne den som kjøpt og se hva den låser opp.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Hold musen over en gjenstand for å få oppdragene som bruker den til å blinke. «Bruk» er antallet. «Inntjening» er gm$ for oppdragene gjenstanden alene gjør klare nå, også senere oppdrag i en pakke som den blokkerte; den blinker når den er høyere enn prisen.</value></data>

@@ -74,7 +74,7 @@ else
                             var state = ev.States[m.Id];
                             var live = Live(m.Id);
                             <button type="button" class="box @state.ToString().ToLowerInvariant() @(live is { State: "active" } ? "act" : live is { State: "available" } ? "avail" : "") @(Next(pack) == m.Id ? "next" : "") @(hovered is { } h && data.Uses(m, h) ? "flash" : "") @(reserve is not null && m.Reserves.Contains(reserve) ? "outline" : "")"
-                                    aria-label="@m.Title, @m.Gms gm$, @L["MI.Key" + KeyOf(state)]" aria-pressed="@(pinned == m.Id ? "true" : "false")" style="--p:@Percent(live)%"
+                                    aria-label="@m.Title, @m.Gms gm$, @KeyText(state)" aria-pressed="@(pinned == m.Id ? "true" : "false")" style="--p:@Percent(live)%"
                                     @onmouseenter="() => tip = m.Id" @onmouseleave="() => tip = null" @onclick="() => pinned = pinned == m.Id ? null : m.Id">@m.Gms</button>
                         }
                         @if ((tip ?? pinned) is { } shown && pack.Missions.Contains(shown) && data.Mission(shown) is { } tm)
@@ -121,7 +121,7 @@ else
                 </fieldset>
                 <div class="key">
                     <b>@L["MI.Key"]</b>
-                    <span class="chip ready">@L["MI.KeyReady"]</span><span class="chip blocked">@L["MI.KeyBlocked"]</span><span class="chip partlylocked">@L["MI.KeyPartly"]</span>
+                    <span class="chip ready">@L["MI.KeyReady"]</span><span class="chip blocked">@L["MI.KeyBlocked"]</span><span class="chip partlylocked">@L["MI.KeyPartly"]</span><span class="chip locked">@L["MI.Locked"]</span>
                     <span class="chip done">@L["MI.KeyDone"]</span><span class="chip act">@L["MI.KeyActive"]</span><span class="chip avail">@L["MI.KeyAvail"]</span><span class="chip next">@L["MI.KeyNext"]</span>
                 </div>
                 <button type="button" class="btn" aria-expanded="@(agenda ? "true" : "false")" @onclick="() => agenda = !agenda">@L["MI.Agenda"]</button>
@@ -179,6 +179,9 @@ else
     PeriodicTimer? timer;
     readonly HashSet<string> selected = [];
 
+    /// <summary>How often the player's items and missions are read again while the page is open.</summary>
+    [Parameter] public TimeSpan Refresh { get; set; } = TimeSpan.FromSeconds(30);
+
     // read again on every open, so an item just bought shows; what the player owns and has done is the start of the figures and the page works without it
     protected override async Task OnInitializedAsync()
     {
@@ -189,18 +192,25 @@ else
     }
 
     // the player's own items and mission progress, read again every half minute while the page is open and when a game he started ends (a running game keeps the page still, #1171)
+    // the services answer nothing at all when the server does not (a restart, a time-out): an empty reply keeps what the page has, so a failed read never wipes the ticks and bars
     async Task ReadPlayer()
     {
-        owned = [.. (await Inventory.ItemsAsync()).Select(i => i.Id)];
-        live = (await Missions.RegularAsync()).Packs.SelectMany(p => p.Missions).GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
-        done = [.. live.Values.Where(m => m.State == "completed").Select(m => m.Id)];
+        var items = await Inventory.ItemsAsync();
+        var packs = (await Missions.RegularAsync()).Packs;
+        if (items.Count > 0 || owned.Count == 0) owned = [.. items.Select(i => i.Id)];
+        if (packs.Count > 0)
+        {
+            live = packs.SelectMany(p => p.Missions).GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
+            done = [.. live.Values.Where(m => m.State == "completed").Select(m => m.Id)];
+        }
         Recalc();
     }
 
+    // after the first render that has the data (not the first render: that one is the skeleton while the server is asked, and the loop would never start)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || data is null) return;
-        timer = new(TimeSpan.FromSeconds(30));
+        if (timer is not null || !loaded || data is null) return;
+        timer = new(Refresh);
         while (await timer.WaitForNextTickAsync())
         {
             if (Modal.GameRunning) continue;
@@ -273,7 +283,7 @@ else
     // clicking a pack's name selects the items it surely needs, or deselects them when all are selected
     void Musts(NeedPack pack)
     {
-        var must = data!.MustHaves(pack).Where(g => !Owned(g)).Select(Key).ToList();
+        var must = data!.MustHaves(pack, done).Where(g => !Owned(g)).Select(Key).ToList();
         if (must.All(selected.Contains)) selected.ExceptWith(must);
         else selected.UnionWith(must);
         Recalc();
@@ -307,7 +317,7 @@ else
 
     static string Variants(ItemGroup g) => string.Join(", ", g.Items.Select(i => i.Variant.Length > 0 ? $"{g.Name} ({i.Variant})" : g.Name).Distinct());
 
-    static string KeyOf(MissionState s) => s switch { MissionState.Ready => "Ready", MissionState.Blocked => "Blocked", MissionState.Done => "Done", _ => "Partly" };
+    string KeyText(MissionState s) => s switch { MissionState.Ready => L["MI.KeyReady"], MissionState.Blocked => L["MI.KeyBlocked"], MissionState.Done => L["MI.KeyDone"], MissionState.Locked => L["MI.Locked"], _ => L["MI.KeyPartly"] };
 
     // one need: the items of which one is needed, by name, each marked when owned
     RenderFragment NeedText(Need n) => @<span>@foreach (var (g, i) in data!.GroupsOf(n).Select((g, i) => (g, i)))

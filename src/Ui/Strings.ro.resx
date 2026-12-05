@@ -2195,7 +2195,6 @@ Numele:</value></data>
   <data name="MI.Empty" xml:space="preserve"><value>Nicio misiune nu cere un obiect.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Obiectele de misiune nu au putut fi încărcate.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Cere:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Niciun obiect necesar.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Ghid</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Această pagină arată obiectele din magazin pe care le cer misiunile obișnuite și cât aduce fiecare cumpărare, după misiunile și prețurile acestui server. Obiectele pe care le dețineți sunt deja numărate; faceți clic pe un obiect pentru a-l socoti cumpărat și a vedea ce deblochează.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Treceți cursorul peste un obiect ca să clipească misiunile care îl folosesc. „Utilizări” este numărul lor. „Câștig” sunt gm$ ale misiunilor pe care obiectul le face gata singur acum, inclusiv cele următoare dintr-un pachet pe care îl bloca; clipește când depășește costul.</value></data>

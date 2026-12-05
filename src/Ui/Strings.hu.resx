@@ -2195,7 +2195,6 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="MI.Empty" xml:space="preserve"><value>Egyetlen küldetés sem kér tárgyat.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>A küldetéstárgyakat nem sikerült betölteni.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Szükséges:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Nincs szükség tárgyra.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Útmutató</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Ez az oldal a hagyományos küldetésekhez szükséges bolti tárgyakat és az egyes vásárlások hozamát mutatja, a szerver saját küldetései és árai alapján. A birtokolt tárgyakat már beleszámítja; kattints egy tárgyra, hogy megvettnek számítsa, és lásd, mit old fel.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Vidd az egérmutatót egy tárgyra, hogy villogjanak a használó küldetések. A „Használat” a számuk. A „Hozam” azoknak a küldetéseknek a gm$-ja, amelyeket a tárgy most egymaga készre tesz, a csomag későbbi, általa blokkolt küldetéseivel együtt; villog, ha meghaladja az árat.</value></data>

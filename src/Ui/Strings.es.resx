@@ -2195,7 +2195,6 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="MI.Empty" xml:space="preserve"><value>Ninguna misión necesita un objeto.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>No se pudieron cargar los objetos de misión.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Necesita:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>No hace falta ningún objeto.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guía</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Esta página muestra los objetos de la tienda que piden las misiones normales y lo que gana cada compra, según las misiones y los precios de este servidor. Los objetos que posees ya cuentan; haz clic en un objeto para contarlo como comprado y ver qué desbloquea.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Pasa el cursor sobre un objeto para que parpadeen las misiones que lo usan. «Usos» es su número. «Gana» son los gm$ de las misiones que el objeto deja listas por sí solo ahora, incluidas las posteriores de un paquete que bloqueaba; parpadea cuando supera el coste.</value></data>

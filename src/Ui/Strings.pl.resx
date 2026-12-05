@@ -2195,7 +2195,6 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="MI.Empty" xml:space="preserve"><value>Żadna misja nie wymaga przedmiotu.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Nie udało się wczytać przedmiotów misji.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Wymaga:</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Nie trzeba żadnego przedmiotu.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Przewodnik</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Ta strona pokazuje przedmioty ze sklepu wymagane przez zwykłe misje i to, ile przynosi każdy zakup, na podstawie misji i cen tego serwera. Przedmioty, które posiadasz, są już policzone; kliknij przedmiot, aby uznać go za kupiony i zobaczyć, co odblokowuje.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Najedź na przedmiot, aby zamigały misje, które go używają. „Użycia” to ich liczba. „Zysk” to gm$ za misje, które przedmiot sam teraz uczyni gotowymi, także późniejsze misje pakietu, które blokował; miga, gdy przekracza koszt.</value></data>

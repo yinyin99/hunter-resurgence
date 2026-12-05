@@ -2195,7 +2195,6 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="MI.Empty" xml:space="preserve"><value>Aucune mission ne demande d'objet.</value></data>
   <data name="MI.Error" xml:space="preserve"><value>Les objets de mission n'ont pas pu être chargés.</value></data>
   <data name="MI.Needs" xml:space="preserve"><value>Demande :</value></data>
-  <data name="MI.NoNeeds" xml:space="preserve"><value>Aucun objet nécessaire.</value></data>
   <data name="MI.GuideTitle" xml:space="preserve"><value>Guide</value></data>
   <data name="MI.Guide.1" xml:space="preserve"><value>Cette page montre les objets de la boutique que demandent les missions régulières et ce que rapporte chaque achat, d'après les missions et les prix de ce serveur. Les objets que vous possédez sont déjà comptés ; cliquez sur un objet pour le compter comme acheté et voir ce qu'il débloque.</value></data>
   <data name="MI.Guide.2" xml:space="preserve"><value>Survolez un objet pour faire clignoter les missions qui l'utilisent. « Usages » est leur nombre. « Gain » est le total en gm$ des missions que l'objet rend prêtes à lui seul maintenant, y compris les missions suivantes d'un pack qu'il bloquait ; il clignote quand il dépasse le coût.</value></data>
