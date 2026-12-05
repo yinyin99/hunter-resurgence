@@ -22,23 +22,73 @@ public class KitTests
     [InlineData("C:\\game\\client.exe")]
     public void EveryOtherCommandLineIsNotTheHostsEdit(params string[] args) => Assert.Null(Kit.HostsArgument(args));
 
-    // #971: a port that another program holds refuses the forwarder's start (the real bind failure, on a port Windows chose); the state ends when the program lets go and the start is made again
-    [Fact]
-    public async Task AForwarderThatCouldNotBindIsDownUntilItsPortIsFree()
+    static (LauncherKit Kit, KitSettings Settings, System.Net.Sockets.TcpListener Holder) Held()
     {
         var holder = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
         holder.Start();
-        var kit = new LauncherKit(new Uri("https://example.test"));
         var settings = new KitSettings(new Uri("https://example.test"), ["example.test"]);
-        kit.Ports = (0, ((System.Net.IPEndPoint)holder.LocalEndpoint).Port); // no certificate: no HTTPS listener, only the busy one
+        // no certificate: no HTTPS listener, only the busy one; a retry reads the same settings and no certificate
+        var kit = new LauncherKit(new Uri("https://example.test")) { Ports = (0, ((System.Net.IPEndPoint)holder.LocalEndpoint).Port), Settings = () => settings, Leaf = _ => null };
+        return (kit, settings, holder);
+    }
+
+    // #971: a port that another program holds refuses the forwarder's start (the real bind failure, on a port Windows chose); the state ends when the program lets go and a start tries again
+    [Fact]
+    public async Task AForwarderThatCouldNotBindIsDownUntilItsPortIsFree()
+    {
+        var (kit, settings, holder) = Held();
         try
         {
-            await Assert.ThrowsAsync<InvalidOperationException>(() => kit.Run(settings));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => kit.Run(settings, null));
             Assert.True(kit.PortHeld(false));
+            Assert.True(kit.PortHeld(true)); // still held: tried again, still down
             holder.Stop();
             Assert.True(kit.PortHeld(false)); // only looking changes nothing
-            await kit.Run(settings);
+            Assert.False(kit.PortHeld(true));
             Assert.False(kit.PortHeld(false));
+        }
+        finally { holder.Stop(); await kit.Stop(); }
+    }
+
+    [Fact]
+    public async Task ConcurrentStartsLeaveOneForwarder()
+    {
+        var (kit, settings, holder) = Held();
+        try
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => kit.Run(settings, null));
+            holder.Stop();
+            // a game start's retry, the background retry and a second start at once: the port is free, so a second forwarder would find it taken and put the kit back to down
+            var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => kit.PortHeld(true))));
+            Assert.All(results, r => Assert.False(r));
+            Assert.False(kit.PortHeld(false));
+            await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => kit.Run(settings, null))); // a start of a forwarder that runs does nothing
+            Assert.False(kit.PortHeld(false));
+        }
+        finally { holder.Stop(); await kit.Stop(); }
+    }
+
+    [Fact]
+    public void AnAccessDeniedBindIsAHeldPortToo()
+    {
+        Assert.True(LauncherKit.PortRefused(new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.AccessDenied)));
+        Assert.True(LauncherKit.PortRefused(new IOException("address already in use")));
+        Assert.False(LauncherKit.PortRefused(new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.ConnectionRefused)));
+        Assert.False(LauncherKit.PortRefused(new InvalidOperationException("no certificate")));
+    }
+
+    [Fact]
+    public async Task AFailedSettingsReadInTheRetryLeavesNoCertificate()
+    {
+        var (kit, settings, holder) = Held();
+        try
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => kit.Run(settings, null));
+            var leafRead = false;
+            kit.Settings = () => throw new InvalidOperationException("settings.json is wrong");
+            kit.Leaf = _ => { leafRead = true; return null; };
+            Assert.True(kit.PortHeld(true));
+            Assert.False(leafRead); // the settings come first: no certificate is loaded to be dropped
         }
         finally { holder.Stop(); await kit.Stop(); }
     }

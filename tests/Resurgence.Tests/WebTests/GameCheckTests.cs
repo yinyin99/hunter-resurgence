@@ -63,7 +63,7 @@ public sealed class GameCheckTests : UiContext
     [InlineData("steam:none", "warn", "Steam is not installed: the game will start without Steam.", null)]
     [InlineData("check:running", "block", "The game is already running: close it, then start it from here.", "Close the game")]
     [InlineData("check:port", "block", "Port 443 is used by webserver; close it, then try again.", null)]
-    [InlineData("check:forwarder", "block", "A program the launcher cannot name uses port 80 or 443; close web servers and similar programs, then try again.", null)]
+    [InlineData("check:forwarder", "block", "The launcher could not use port 80 or 443; close the program that holds it, then start the game again.", null)]
     [InlineData("check:path", "warn", @"The game folder's path has special characters (C:\Users\Zoë\Games\Hunter); a plain folder like C:\Games works best.", "Choose folder…")]
     [InlineData("check:disk", "warn", "Low disk space on C: (600 MB left).", null)]
     [InlineData("check:display", "warn", "Full screen is set to 1366x768 60 Hz, which your screen does not offer: the game may close at start.", "Use my screen's mode")]

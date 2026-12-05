@@ -1681,7 +1681,7 @@ Numele:</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avertisment</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blochează pornirea</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portul {0} este folosit de {1}; închide-l, apoi încearcă din nou.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Portul 80 sau 443 este folosit de un program pe care launcherul nu îl poate numi; închide serverele web și programele similare, apoi încearcă din nou.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcherul nu a putut folosi portul 80 sau 443; închide programul care îl ține ocupat, apoi pornește din nou jocul.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>S-a găsit o configurare mai veche</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Aceste programe vechi rulează. Ștergere le închide mai întâi:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Foldere vechi dezarhivate (Ștergere elimină fiecare folder cu tot conținutul):</value></data>

@@ -1681,7 +1681,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Check.Level.Warn" xml:space="preserve"><value>Uyarı</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Başlatmayı engeller</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>{0} numaralı bağlantı noktasını {1} kullanıyor; kapatın ve tekrar deneyin.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>80 veya 443 numaralı bağlantı noktasını başlatıcının adlandıramadığı bir program kullanıyor; web sunucularını ve benzer programları kapatın ve tekrar deneyin.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Başlatıcı 80 veya 443 numaralı bağlantı noktasını kullanamadı; onu tutan programı kapatın ve oyunu tekrar başlatın.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Eski bir kurulum bulundu</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Bu eski programlar çalışıyor. Sil önce bunları kapatır:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Eski açılmış klasörler (Sil her birini içindekilerle birlikte kaldırır):</value></data>

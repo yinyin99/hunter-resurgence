@@ -1681,7 +1681,7 @@ Lukk programmet som bruker den (en annen server eller en andre kopi av launchere
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Hindrer start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} brukes av {1}; lukk det, og prøv igjen.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Port 80 eller 443 brukes av et program som launcheren ikke kan navngi; lukk webservere og lignende programmer, og prøv igjen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcheren kunne ikke bruke port 80 eller 443; lukk programmet som holder den, og start spillet på nytt.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Eldre oppsett funnet</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Disse eldre programmene kjører. Slett lukker dem først:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamle utpakkede mapper (Slett fjerner hver mappe med alt innhold):</value></data>

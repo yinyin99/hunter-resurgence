@@ -1681,7 +1681,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Opozorilo</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Prepreči zagon</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Vrata {0} uporablja {1}; zaprite ga in poskusite znova.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Vrata 80 ali 443 uporablja program, ki ga launcher ne more poimenovati; zaprite spletne strežnike in podobne programe ter poskusite znova.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ni mogel uporabiti vrat 80 ali 443; zaprite program, ki jih zaseda, in znova zaženite igro.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Najdena starejša nastavitev</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ti starejši programi se izvajajo. Izbriši jih najprej zapre:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Stare razpakirane mape (Izbriši odstrani vsako skupaj z vsebino):</value></data>

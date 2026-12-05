@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using System.Net.Sockets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Logging;
 using Resurgence.Services;
@@ -17,6 +18,11 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     volatile bool portHeld;
     /// <summary>The ports the forwarder listens on (HTTPS, HTTP); a test lets Windows choose.</summary>
     internal (int Https, int Http) Ports = (443, 80);
+    /// <summary>What a retry reads (a test gives its own).</summary>
+    internal Func<KitSettings> Settings = KitSettings.Load;
+    internal Func<DateTimeOffset, X509Certificate2?> Leaf = now => Pki.LoadLeaf(now);
+    /// <summary>One start or stop of the forwarder at a time (the launcher's start, setup, removal, a game start's retry and the close): two never leave two forwarders.</summary>
+    readonly SemaphoreSlim gate = new(1, 1);
 
     public bool Available => server?.Scheme == Uri.UriSchemeHttps;
 
@@ -28,19 +34,21 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
 
     public async Task<KitPlan?> StartAsync()
     {
-        if (!Available || app is not null) return null; // the forwarder already runs
+        if (!Available) return null;
         KitPlan? plan;
+        await gate.WaitAsync();
         try
         {
-            var s = KitSettings.Load();
+            if (app is not null) return null; // the forwarder already runs
+            var s = Settings();
             var now = DateTimeOffset.UtcNow;
             // no certificate, an expired one, one for other names or an authority that is not trusted (the player said No at the prompt): setup makes new ones
             var notice = Pki.Check(s.Hosts, now);
             if (notice is null)
             {
-                leaf = Pki.LoadLeaf(now);
+                leaf = Leaf(now);
                 notice = HostsKey(s) is { } key ? Kit.S(key) : null;
-                await Run(s);
+                await RunLocked(s);
             }
             plan = notice is null ? null : Plan(s, notice);
         }
@@ -50,6 +58,7 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
             Problem = e.Message;
             return null;
         }
+        finally { gate.Release(); }
         return await Offer(plan, direct, log);
     }
 
@@ -96,28 +105,44 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     }
 
     /// <summary>Whether the forwarder is down because another program holds its port (its last start was refused one). With <paramref name="again"/> (a game start) the start is tried once more first: the player may have closed that program, as the message said.
-    /// Never while a start or setup runs (<c>app</c> is set then).</summary>
+    /// Waits 5 s at most for a start or setup that runs (ponytail: setup's administrator prompt may take longer; the start is then refused as down).</summary>
     internal bool PortHeld(bool again)
     {
         if (again && portHeld && app is null)
         {
-            try
-            {
-                leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow);
-                Run(KitSettings.Load()).GetAwaiter().GetResult();
-            }
+            try { Run(Settings(), Leaf(DateTimeOffset.UtcNow)).WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); } // the settings first: a failed read has no certificate to dispose
             catch (Exception e) when (e is not OutOfMemoryException) { log?.LogWarning("The forwarder did not start again: {Problem}", e.Message); }
         }
         return portHeld && app is null;
     }
 
-    internal async Task Run(KitSettings s)
+    /// <summary>Starts the forwarder with <paramref name="certificate"/> unless it already runs (then the certificate is not needed).</summary>
+    internal async Task Run(KitSettings s, X509Certificate2? certificate)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (app is not null) certificate?.Dispose();
+            else
+            {
+                leaf = certificate;
+                await RunLocked(s);
+            }
+        }
+        finally { gate.Release(); }
+    }
+
+    /// <summary>A refused port: in use (an <see cref="IOException"/>) or, when a program holds it exclusively, access denied.</summary>
+    internal static bool PortRefused(Exception e) => e is IOException or SocketException { SocketErrorCode: SocketError.AccessDenied };
+
+    async Task RunLocked(KitSettings s)
     {
         app = Forwarder.Build(s.ServerUrl, leaf, Ports.Https, Ports.Http, log);
         try { await app.StartAsync(); }
-        catch (IOException e)
+        catch (Exception e) when (e is not OutOfMemoryException)
         {
             await Release();
+            if (!PortRefused(e)) throw;
             portHeld = true;
             throw new InvalidOperationException(Kit.F("Kit.PortBusy", e.Message), e); // the log keeps the inner exception
         }
@@ -127,6 +152,13 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
 
     /// <summary>Stops the forwarder (the launcher is closing, or setup and removal start it again); the log says so when it ran.</summary>
     internal async Task Stop()
+    {
+        await gate.WaitAsync();
+        try { await StopLocked(); }
+        finally { gate.Release(); }
+    }
+
+    async Task StopLocked()
     {
         var running = app is not null;
         await Release();
@@ -143,14 +175,15 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
     // off the UI thread: Windows asks for the certificate and for administrator rights while this runs
     public Task<Result> SetUpAsync() => Task.Run(async () =>
     {
+        await gate.WaitAsync();
         try
         {
             var s = KitSettings.Load();
-            await Stop();
+            await StopLocked();
             Pki.Install(s.Hosts, DateTimeOffset.UtcNow);
             Kit.SetHosts(true, s.Hosts);
             leaf = Pki.LoadLeaf(DateTimeOffset.UtcNow);
-            await Run(s);
+            await RunLocked(s);
             return Result.Success;
         }
         catch (Exception e) when (e is not OutOfMemoryException)
@@ -159,13 +192,15 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
             Problem = e.Message;
             return Result.Fail(e.Message);
         }
+        finally { gate.Release(); }
     });
 
     public Task<Result> RemoveAsync() => Task.Run(async () =>
     {
+        await gate.WaitAsync();
         try
         {
-            await Stop();
+            await StopLocked();
             Kit.SetHosts(false, null);
             Pki.Uninstall();
             Problem = null;
@@ -175,5 +210,6 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         {
             return Result.Fail(e.Message);
         }
+        finally { gate.Release(); }
     });
 }

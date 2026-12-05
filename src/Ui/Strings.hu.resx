@@ -1681,7 +1681,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Check.Level.Warn" xml:space="preserve"><value>Figyelmeztetés</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Megakadályozza az indítást</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A(z) {0} portot a(z) {1} használja; zárd be, majd próbáld újra.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>A 80-as vagy 443-as portot egy olyan program használja, amelyet a launcher nem tud megnevezni; zárd be a webszervereket és hasonló programokat, majd próbáld újra.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>A launcher nem tudta használni a 80-as vagy 443-as portot; zárd be az azt foglaló programot, majd indítsd újra a játékot.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Régebbi beállítás található</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ezek a régebbi programok futnak. A Törlés előbb bezárja őket:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Régi kicsomagolt mappák (a Törlés mindegyiket a tartalmával együtt eltávolítja):</value></data>
