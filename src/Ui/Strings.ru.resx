@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Охотники онлайн: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Запланировано обслуживание сервера: {0}. Закончите охоту до этого.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Ожидаемая длительность: около {0} мин.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Обслуживание сервера через {0} мин: охота прервётся. Всё равно начать?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Всё равно начать</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Подождать</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>ПОЛУЧИТЬ EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>НОВОСТИ</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>СОРЕВНОВАНИЯ</value></data>
@@ -1597,7 +1602,12 @@
 Имена:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Сейчас Windows спросит, доверять ли центру сертификации. Выберите «Да».</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Файл hosts не изменён (отказано в доступе или заблокировано программой безопасности). Повторите настройку; «Удалить настройку» в Настройках отменяет сделанное.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Повторите попытку и выберите в нём «Да».</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Файл hosts ({0}) помечен «только чтение», поэтому его нельзя изменить. Откройте его свойства и снимите «Только чтение».</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Программы безопасности на этом ПК: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Затем повторите настройку.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Затем снова удалите настройку.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Готово. Не закрывайте лаунчер, пока играете: он отправляет игру на сервер сообщества. При первом запуске игры брандмауэр Windows спросит про неё: нажмите «Разрешить».</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Игра продолжит подключаться к серверу сообщества напрямую.</value></data>

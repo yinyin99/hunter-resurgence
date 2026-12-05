@@ -36,4 +36,73 @@ public class KitTests
         Assert.Null(await LauncherKit.Offer(null, Direct(false), null));
         Assert.Equal(2, asked); // nothing to offer: nothing asked
     }
+
+    // #650: each way the hosts edit can fail says its own cause and ends by asking for the action that failed. A folder in place of the file makes the player's own write fail like a missing right does.
+    static string Fixture() => Directory.CreateTempSubdirectory("hosts650").FullName;
+
+    static string Again(bool on) => Kit.S(on ? "Kit.HostsAgainSetUp" : "Kit.HostsAgainRemove");
+
+    static InvalidOperationException Fails(string path, Action<bool> elevate, Func<IEnumerable<string>> products, bool on = true) =>
+        Assert.Throws<InvalidOperationException>(() => Kit.SetHosts(on, on ? ["a.test"] : null, path, elevate, products));
+
+    static Action<bool> Throws(Exception e) => _ => throw e;
+
+    [Fact]
+    public void CancellingTheWindowsPromptSaysSo()
+    {
+        var path = Fixture();
+        try { Assert.Equal(Kit.S("Kit.HostsRefused"), Fails(path, Throws(new System.ComponentModel.Win32Exception(1223)), () => ["Av"]).Message); }
+        finally { Directory.Delete(path); }
+    }
+
+    // a policy that denies the elevation, or an exe that cannot start, is not a refusal: the player saw no window
+    [Theory]
+    [InlineData(5)]
+    [InlineData(2)]
+    public void AnotherElevationErrorIsNotCalledARefusal(int code)
+    {
+        var path = Fixture();
+        try { Assert.Equal(Kit.S("Kit.HostsBlocked") + " " + Again(true), Fails(path, Throws(new System.ComponentModel.Win32Exception(code)), () => []).Message); }
+        finally { Directory.Delete(path); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AReadOnlyFileSaysSoWithoutAskingForAdministratorRightsAndEndsWithItsAction(bool on)
+    {
+        var path = Path.Combine(Fixture(), "hosts");
+        File.WriteAllText(path, on ? "# mine\r\n" : Hosts.Add("", ["a.test"])); // setup has a block to add; remove has one to take out
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        try { Assert.Equal(Kit.F("Kit.HostsReadOnly", path) + " " + Again(on), Fails(path, Throws(new Xunit.Sdk.XunitException("elevated")), () => [], on).Message); }
+        finally { File.SetAttributes(path, FileAttributes.Normal); Directory.Delete(Path.GetDirectoryName(path)!, true); }
+    }
+
+    [Fact]
+    public void ABlockThatDoesNotStayBlamesASecurityProgramAndNamesWhatWindowsReports()
+    {
+        var path = Fixture();
+        try
+        {
+            var end = " " + Again(true);
+            var named = Fails(path, _ => { }, () => ["Alpha AV", "Beta Shield", "Alpha AV"]).Message;
+            Assert.Equal(Kit.S("Kit.HostsBlocked") + " " + Kit.F("Kit.HostsProducts", "Alpha AV, Beta Shield") + end, named);
+            Assert.Equal(Kit.S("Kit.HostsBlocked") + end, Fails(path, _ => { }, () => []).Message);
+            Assert.Equal(Kit.S("Kit.HostsBlocked") + end, Fails(path, _ => { }, () => throw new InvalidOperationException("no WMI")).Message); // the names are only a hint
+        }
+        finally { Directory.Delete(path); }
+    }
+
+    [Fact]
+    public void AnElevatedEditThatLandsIsNotAnError()
+    {
+        var path = Fixture();
+        try
+        {
+            Action<bool> elevated = _ => { Directory.Delete(path); File.WriteAllText(path, Hosts.Add("", ["a.test"])); };
+            Kit.SetHosts(true, ["a.test"], path, elevated, () => []);
+            Assert.True(Hosts.Has(Hosts.Read(path)));
+        }
+        finally { if (Directory.Exists(path)) Directory.Delete(path); else File.Delete(path); }
+    }
 }

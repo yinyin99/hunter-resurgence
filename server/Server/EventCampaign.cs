@@ -200,11 +200,11 @@ public sealed partial class State : ICampaignCount
     }
 
     /// <summary>A mission's rewards as `{kind, amount, item_id, name, slot, count}`, one per distinct reward (<see cref="RewardLines"/>).</summary>
-    JsonArray RewardList(JsonNode? rewards, string eventName) => new([.. RewardLines(rewards, eventName).Select(l => (JsonNode?)l.ToJson())]);
+    JsonArray RewardList(JsonNode? rewards, string eventName, bool boosted = false) => new([.. RewardLines(rewards, eventName, boosted).Select(l => (JsonNode?)l.ToJson())]);
 
     /// <summary>A trophy of an event on the account's trophies tab: a `Trophy/list` row like the restored award rows, the picture on the game web host's award route (Facts.TrophyPicturePath, as Facts.FixTrophyPicture writes it for the
-    /// restored rows); `trophy_id` only where the original's id is known. Call inside a transaction.</summary>
-    void AddEventTrophy(Db con, string name, string image, long? trophyId)
+    /// restored rows); `trophy_id` only where the original's id is known; `prizeOf`: the event whose campaign prize it is (`prize`). Call inside a transaction.</summary>
+    void AddEventTrophy(Db con, string name, string image, long? trophyId, string? prizeOf = null)
     {
         var row = new JsonObject
         {
@@ -213,6 +213,8 @@ public sealed partial class State : ICampaignCount
         };
         if (trophyId is { } id)
             row["trophy_id"] = id;
+        if (prizeOf is not null)
+            row["prize"] = prizeOf;  // the community prize's mark: the original's trophy of the same name is not it (the game and the website read the row by field and ignore this one)
         PlayerRows.AddTrophy(con, "/v1/Trophy/list", row["id"]!.ToString(), row);
     }
 
@@ -232,13 +234,27 @@ public sealed partial class State : ICampaignCount
         var (em, top) = (reached.Sum(t => t.Em), reached[^1]);
         var title = Py.Str(G(facts.EventOf(e.Name) ?? new JsonObject(), "title", e.Name));
         var lines = new List<string>();
-        var (given, failed) = (0, 0);
+        var (given, failed, backed) = (0, 0, 0);
         foreach (var n in counts.Where(n => n.Plays && n.Count >= c.Qualify).OrderBy(n => n.Account))
         {
             using var con = Con(n.Account);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
-            if (con.Scalar("SELECT 1 FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account) is not null)
+            if (con.Rows("SELECT level FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account).FirstOrDefault() is { } paidRow)
+            {
+                // paid already (a claim or a revoke keeps the row with the wallet, but the profile's trophies went): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
+                // the community lantern is the row the run marked (`prize`); the original's trophy of the same name is not it
+                if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidRow[0]!) is not { } paid
+                    || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND json_extract(node, '$.prize') = ?", e.Name) is not null)
+                    continue;
+                lines.Add($"{n.Account} {n.Handle}: {n.Count}: {(apply ? "gave back" : "would give back")} {paid.Name} (the em$ were paid)");
+                backed++;
+                if (apply)
+                {
+                    AddEventTrophy(con, paid.Name, paid.Image, paid.TrophyId, e.Name);
+                    con.Commit();
+                }
                 continue;
+            }
             if (!apply)
             {
                 lines.Add($"{n.Account} {n.Handle}: {n.Count}: would give {em} em$ and {top.Name}");
@@ -254,11 +270,11 @@ public sealed partial class State : ICampaignCount
             lines.Add($"{n.Account} {n.Handle}: {n.Count}: gave {em} em$ and {top.Name}");
             given++;
             con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = "em", ["update"] = 15 }));
-            AddEventTrophy(con, top.Name, top.Image, top.TrophyId);
+            AddEventTrophy(con, top.Name, top.Image, top.TrophyId, e.Name);
             con.Exec("INSERT INTO event_prizes (event, account_id, level, em, ts) VALUES (?, $a, ?, ?, ?)", e.Name, top.Level, em, (long)Clock());
             con.Commit();
         }
-        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts{(failed > 0 ? $", {failed} not given (no em$ wallet)" : "")} (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
+        lines.Add($"{(apply ? "gave" : "dry run: would give")} {em} em$ and {top.Name} to {given} accounts{(failed > 0 ? $", {failed} not given (no em$ wallet)" : "")}{(backed > 0 ? $", {(apply ? "gave back" : "would give back")} the trophy to {backed} accounts that were paid already" : "")} (the community made {community}, tiers reached: {reached.Count}){(apply ? "" : "; add --apply to give")}");
         return lines;
     }
 }

@@ -1,5 +1,4 @@
 @inject IReferralService Service
-@inject IJSRuntime JS
 
 @* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over *@
 @if (done is not null)
@@ -11,7 +10,7 @@ else if (Data.CanEnter)
     <details class="enter" open="@(Prefill is not null || !Compact)">
         <summary><span class="chev"><Icon Name="chevron-right" /></span>@L["Referral.EnterTitle"]</summary>
         <form @onsubmit="Submit">
-            @if (until.Length > 0) { <p class="note">@L["Referral.EnterUntil", until]</p> }
+            @if (Data.EnterUntil is { } until) { <p class="note">@L["Referral.EnterUntil", Fmt.Clock(DateTimeOffset.FromUnixTimeSeconds(until).UtcDateTime, Zone)]</p> }
             <div class="row">
                 <label class="sr" for="referral-enter">@L["Referral.EnterLabel"]</label>
                 <input id="referral-enter" class="field" type="text" @bind="code" @bind:event="oninput" maxlength="24" autocomplete="off" spellcheck="false" aria-invalid="@(error is not null ? "true" : null)" />
@@ -28,6 +27,8 @@ else if (!Compact)
 }
 
 @code {
+    /// <summary>The zone the deadline is shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [Parameter, EditorRequired] public Referral Data { get; set; } = null!;
     /// <summary>A code to fill in (the invitation link's).</summary>
     [Parameter] public string? Prefill { get; set; }
@@ -36,7 +37,7 @@ else if (!Compact)
     /// <summary>After a code was accepted: the page reads the referral page again.</summary>
     [Parameter] public EventCallback Entered { get; set; }
 
-    string code = "", until = "";
+    string code = "";
     string? error;
     bool busy;
     ReferralEntered? done;
@@ -44,23 +45,7 @@ else if (!Compact)
     /// <summary>No reward set yet: said in brackets, so it never reads as the reward itself.</summary>
     string Tba => $"({L["Referral.Tba"]})";
 
-    protected override void OnInitialized()
-    {
-        code = Prefill ?? "";
-        // UTC until the browser has told its own time zone (OnAfterRenderAsync)
-        until = Data.EnterUntil is { } t ? Fmt.Utc(DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime) : "";
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender || Data.EnterUntil is not { } t) return;
-        try
-        {
-            await using var shell = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
-            if (await shell.InvokeAsync<string?>("localTime", t) is { Length: > 0 } local) { until = local; StateHasChanged(); }
-        }
-        catch (JSException) { } // no JS answer: the UTC time stays
-    }
+    protected override void OnInitialized() => code = Prefill ?? "";
 
     async Task Submit()
     {

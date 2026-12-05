@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} Jäger online</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} Multiplayer-Spiel</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} Multiplayer-Spiele</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Serverwartung geplant: {0}. Beende deine Jagd bis dahin.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Erwartete Dauer: etwa {0} Min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Serverwartung in {0} Min.: Deine Jagd wird unterbrochen. Trotzdem starten?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Warten</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>EM$ KAUFEN</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NACHRICHTEN</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>WETTBEWERBE</value></data>
@@ -1597,7 +1602,12 @@ Mach alles jederzeit rückgängig: Einstellungen, Einrichtung entfernen.
 Die Namen:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows fragt jetzt, ob der Zertifizierungsstelle vertraut werden soll. Wähle Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Danach fragt Windows nach Administratorrechten, um die Hosts-Datei zu ändern (eigene Abfrage). Wähle Ja. Nur diese Änderung läuft als Administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert (Berechtigung verweigert oder von einem Sicherheitsprogramm blockiert). Richte erneut ein, um es noch einmal zu versuchen; „Einrichtung entfernen“ in den Einstellungen macht das Getane rückgängig.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert: Das Windows-Berechtigungsfenster wurde geschlossen oder abgelehnt. Versuche es erneut und wähle darin Ja.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Die Hosts-Datei ({0}) ist schreibgeschützt und kann deshalb nicht geändert werden. Öffne ihre Eigenschaften und entferne den Schreibschutz.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Die Hosts-Datei wurde nicht geändert: Wahrscheinlich hat ein Sicherheitsprogramm das blockiert. Erlaube darin Änderungen an der Hosts-Datei (oder schalte seinen Hosts-Schutz kurz aus).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Sicherheitsprogramme auf diesem PC: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Richte danach erneut ein.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Entferne danach die Einrichtung erneut.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Fertig. Lass den Launcher beim Spielen geöffnet: Er schickt das Spiel zum Community-Server. Beim ersten Start des Spiels fragt die Windows-Firewall danach: Klicke auf Zugriff zulassen.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-Block, Zertifizierungsstelle und Zertifikat entfernt.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Das Spiel verbindet sich weiterhin direkt mit dem Community-Server.</value></data>

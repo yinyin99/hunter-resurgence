@@ -208,6 +208,25 @@ public class ItemTextTests : StateTestBase
     }
 
     [Fact]
+    public void TestTheConnectReplyCarriesATranslatedNameAsUtf8BytesNotAsEscapes()
+    {
+        // the game reads a \\uXXXX escape in this reply as nothing (#1395): the letters must be the bytes of UTF-8
+        var texts = new ItemTexts(new(new() { ["de"] = new() { ["i9001.name"] = "Testbüchse" }, ["ru"] = new() { ["i9001.name"] = "Тестовая винтовка" } }, []));
+        var connect = CONNECT;
+        connect["items_locale"] = JsonNode.Parse("""[{"define": "TEST_RIFLE", "item_id": 9001, "name": "Test Rifle", "variationName": null}]""");
+        state = new State(Path.Combine(tmp, "bytes.db"), Py.DumpBytes(connect), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = texts };
+        foreach (var (game, name) in new[] { ("de_DE", "Testbüchse"), ("ru_RU", "Тестовая винтовка") })
+        {
+            state.NoteLanguage(ME, game);
+            var bytes = state.ConnectReply(ME);
+            var text = Encoding.UTF8.GetString(bytes);
+            Assert.Contains($"\"name\": \"{name}\"", text);
+            Assert.DoesNotContain("\\u", text);
+            Assert.True(bytes.AsSpan().IndexOf(Encoding.UTF8.GetBytes(name)) >= 0);
+        }
+    }
+
+    [Fact]
     public async Task TestWithoutTheFolderEveryAnswerIsTheOneItWasBefore()
     {
         await using var server = await Start(ItemTexts.None);

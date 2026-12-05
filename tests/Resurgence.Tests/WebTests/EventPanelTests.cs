@@ -372,6 +372,15 @@ public sealed class EventPanelTests : UiContext
     }
 
     [Fact]
+    public async Task TheEndIsTheDayInTheViewersZone()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        var cut = Render<EventModal>(p => p.AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("America/New_York")));   // the end is 2026-12-15 00:00 UTC
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".content")));
+        Assert.Contains("until 2026-12-14", cut.Find(".until").TextContent);
+    }
+
+    [Fact]
     public async Task TheWindowShowsTheTitleTheEndTheRuleAndTheBackground()
     {
         var cut = Window(await Service("events:running", true));

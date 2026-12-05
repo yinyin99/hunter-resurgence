@@ -536,7 +536,7 @@ public sealed partial class State
                 // the weapons each objective that names one accepts, one list per objective (empty for the others): beside `objectives`, as `objectives_done` is
                 ["objective_weapons"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonArray([.. WeaponsOnPage(o.Rule).Select(n => (JsonNode?)n)]))]),
                 ["needs"] = new JsonArray([.. missions[id].Dependencies.Where(n => !(rows.TryGetValue(n, out var done) && done.State == 3)).Select(n => (JsonNode?)(missions.TryGetValue(n, out var dep) ? T($"m{n}.title", dep.Title) : $"#{n}"))]),
-                ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id)).Select(l => l.Text)),
+                ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id), r.State != 3).Select(l => l.Text)),
                 ["reserve"] = First(d["reserves"], i => reserves.GetValueOrDefault(i)), ["species"] = First(d["species"], i => Named(species, i)),
                 ["weapon"] = First(d["weapons"], i => Named(items, i)),
             };
@@ -698,8 +698,9 @@ public sealed partial class State
     void Complete(Db con, MissionDef m, Action<JsonObject> now, long? at = null)
     {
         con.Exec("UPDATE missions SET state = 3, objectives = '[]' WHERE account_id = $a AND mission_id = ?", m.Id);
+        var paidAt = at is { } finished ? EventTime(con, finished) : Clock();  // a mission the server finishes after the fact is paid by the time of the event that finished it (the mission reward bonus)
         foreach (var (currency, amount) in new[] { ("gm", m.Gm), ("em", m.Em) })
-            if (amount > 0 && AddCurrency(con, currency, amount, $"{currency}$ reward") is { } balance)
+            if (amount > 0 && PayMission(con, currency, amount, $"{currency}$ reward", paidAt) is { } balance)
                 now(new JsonObject { ["amount"] = balance, ["type"] = currency, ["update"] = 15 });
         GiveMissionRewards(con, m);
         Toast(con, m);
@@ -729,15 +730,17 @@ public sealed partial class State
     string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
 
     /// <summary>The toast of a mission, or of one of its objectives, in the account's launch language, the titles translated like the pages' (<see cref="MissionTexts.Text"/>).</summary>
-    void Toast(Db con, MissionDef m, Objective? o = null)
+    void Toast(Db con, MissionDef m, Objective? o = null) => Toast(con, lang =>
     {
-        var lang = LanguageOf(con);
         var title = Texts.Text(lang, $"m{m.Id}.title", m.Title);
-        Toast(con, o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title)));
-    }
+        return o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title));
+    });
+
+    /// <summary>A toast in the account's launch language, or all of it in English (titles too) when the game's toast font cannot draw a character of it (<see cref="MissionTexts.ForToast"/>, #1395).</summary>
+    void Toast(Db con, Func<string?, string> say) => Toast(con, MissionTexts.ForToast(say, LanguageOf(con)));
 
     void Toast(Db con, string text) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject
     {
-        ["text"] = text, ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+        ["text"] = MissionTexts.ToastLetters(text), ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
     }));
 }

@@ -18,7 +18,7 @@ public sealed class MockAccountService : IAccountService
     public Task<Result> SetTimeZoneAsync(string zone) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
 
     // two bans to lift; the list is the visitor's own, as the avatar is
-    readonly List<GameBan> bans = [new("Hunter04", new(2026, 11, 20), "avatar-12"), new("Hunter02", new(2026, 11, 3), "avatar-31")];
+    readonly List<GameBan> bans = [new("Hunter04", new(2026, 11, 20, 9, 30, 0, DateTimeKind.Utc), "avatar-12"), new("Hunter02", new(2026, 11, 3, 14, 5, 0, DateTimeKind.Utc), "avatar-31")];
 
     public Task<IReadOnlyList<GameBan>> GameBansAsync() => Task.FromResult<IReadOnlyList<GameBan>>([.. bans]);
 

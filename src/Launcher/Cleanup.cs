@@ -121,7 +121,7 @@ static class Cleanup
     {
         Action[] steps =
         [
-            () => { if (Hosts.Has(Hosts.Read(hostsFile))) Kit.SetHosts(false, null, hostsFile); }, // the one place that may ask for administrator rights, and only when there is a block
+            () => { if (Hosts.Has(Hosts.Read(hostsFile))) Kit.SetHosts(false, null, hostsFile, products: () => []); }, // the one place that may ask for administrator rights, and only when there is a block; the message is thrown away, so no antivirus read inside the 30 seconds
             () => Pki.Uninstall(place),
             () => LinkScheme.Remove(root),
             () => { if (Directory.Exists(dataDir) && deleteData()) Directory.Delete(dataDir, true); },
