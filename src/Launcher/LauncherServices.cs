@@ -28,6 +28,7 @@ static class LauncherServices
         services.AddMockServices();
         services.AddSingleton<LauncherEnv>();
         services.AddSingleton<ILauncherBridge, LauncherBridge>();
+        services.AddSingleton<ILocalShots>(new PicturesShots());  // the restore page's "find on this PC": the trophy shots in the Pictures folder
         services.AddSingleton(new HostMode { Launcher = true, Zone = TimeZoneInfo.Local.Id, Mock = mock, Live = server is not null });
         // installed with Velopack: the launcher's own update drives the patch screens; started otherwise (a dev run, the tests) the panel always reports ready
         var updater = mock is null ? LauncherUpdater.Create() : null;

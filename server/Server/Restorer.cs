@@ -106,6 +106,7 @@ public static class Restorer
             throw;
         }
         state.Unpack(id, kept, PicturesZip(kept), pictures);
+        state.RematchShots(id);  // the trophy shots kept for the operator may fit the kills the zip brought
         return (pictures.Report, avatar);
     }
 
@@ -239,6 +240,7 @@ public static class Restorer
             Directory.Delete(reports);
         }
         state.Unpack(finalId, zipPath is null ? null : kept, zipPath is null ? linksZip : PicturesZip(kept), pictures!);  // last: the files follow the committed rows, and a failure here (the disk) leaves the account restored, its hunterscore updated and its zips under its id; a restore again replaces them
+        state.RematchShots(finalId);  // the trophy shots kept for the operator may fit the kills the restore brought
         return new(finalId, !exists, sha, report);
     }
 
@@ -306,7 +308,7 @@ public static class Restorer
         // the other side of a multiplayer harvest (#1041): the kills of this account a harvester's trophy shot links, and the trophy shots of others' kills this account's game took
         con.Exec("UPDATE harvest_links SET owner = ? WHERE owner = $a", to);
         con.Exec("UPDATE photos SET taker = ? WHERE taker = $a", to);
-        foreach (var table in new[] { "tokens", "web_sessions", "restored_ids", "claims", "claim_lookups", "community_progress", "event_prizes", "mission_rewards", "crash_reports", "admin_messages", "discord_links", "discord_rewards", "handle_history" })
+        foreach (var table in new[] { "tokens", "web_sessions", "restored_ids", "claims", "claim_lookups", "community_progress", "event_prizes", "mission_rewards", "crash_reports", "admin_messages", "discord_links", "discord_rewards", "handle_history", "local_shots" })
             con.Exec($"UPDATE {table} SET account_id = ? WHERE account_id = ?", to, from);
         con.Exec("UPDATE accounts SET id = ? WHERE id = ?", to, from);
         foreach (var (table, column) in new[] { ("referral_codes", "account_id"), ("referrals", "recruit_id"), ("referrals", "recruiter_id"), ("referral_payouts", "recruiter_id") })  // referrals (#929): the code, the entry and the recruits move with the account

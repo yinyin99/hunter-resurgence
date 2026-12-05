@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>No backup uploaded yet</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Upload another backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>You cannot upload another backup now: the limit of zips kept for the operator is reached, or uploads are paused. Try again once an operator has reviewed them.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Add your trophy shots</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>The game saved each trophy shot as a picture on this PC. Send them: an operator checks each one before it shows on your kill.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Trophy shot pictures</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Find them on this PC</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Sending {0} of {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} of {1} pictures sent for review.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>That kill already has a picture</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Sent for review: it shows once an operator approves it</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Sent before</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Not a trophy shot picture of the game</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Too many files today: try again tomorrow</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Too many files wait for the operator already</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>The server did not answer</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>The server has no room now: try again later</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Nothing to do now. An operator checks each zip by hand, so it can take a while.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Nothing more to do: your profile is on this account. A backup can be restored only once.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Upload the zip your backup tool made, as it is. If you have none, make a new backup first.</value></data>
