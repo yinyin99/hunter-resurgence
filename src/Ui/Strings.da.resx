@@ -2039,7 +2039,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Sheet.score_type" xml:space="preserve"><value>Type:</value></data>
   <data name="Sheet.statistics_wound_time" xml:space="preserve"><value>Såret Tid:</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Trofæ Integritet:</value></data>
-  <data name="Sheet.score_locality" xml:space="preserve"><value>Player's Shot Location:</value></data>
+  <data name="Sheet.score_locality" xml:space="preserve"><value>Spillerens skudposition:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Skud:</value></data>
   <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Høst tid:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Jæger:</value></data>
@@ -2089,7 +2089,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Sheet.score_bear_b" xml:space="preserve"><value>B. Største bredde</value></data>
   <data name="Sheet.score_totals" xml:space="preserve"><value>TOTALER</value></data>
   <data name="Sheet.score_feral_hog_t1" xml:space="preserve"><value>T1. Længde</value></data>
-  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Circ</value></data>
+  <data name="Sheet.score_feral_hog_t2" xml:space="preserve"><value>T2. Omkreds</value></data>
   <data name="Sheet.score_total_weight" xml:space="preserve"><value>Samlet vægt</value></data>
   <data name="Sheet.score_feral_hog_left_tusk" xml:space="preserve"><value>Venstre hugtand</value></data>
   <data name="Sheet.score_feral_hog_right_tusk" xml:space="preserve"><value>Højre hugtand</value></data>
