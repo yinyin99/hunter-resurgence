@@ -708,7 +708,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var photo = await Get("web.test", $"/photos/{me}/avatar.jpg");  // the stable link, on the website's host
         Assert.Equal(200, photo.Status);
         Assert.Equal(picture, photo.Body);
-        Assert.Contains(("Cache-Control", "public, max-age=300"), photo.Headers);  // everyone's picture, drawn on every page: kept 5 minutes (a gallery picture is `no-store`)
+        Assert.Contains(("Cache-Control", "public, max-age=14400"), photo.Headers);  // everyone's picture, drawn on every page: kept 4 hours, what the CDN gives a picture file anyway (a gallery picture is `no-store`)
         Assert.Equal(link, (string)JsonNode.Parse((await Get("web.test", "/hunters/one")).Body)!["avatar"]!);
         Assert.Equal(link, (string)(await Me(cookie))!["avatar"]!);
         Assert.Equal($"{BASE}/photos/{me}/avatar.jpg", (string)state.Store.AccountJson(me)["avatar_url"]!);  // the game's link, on its host

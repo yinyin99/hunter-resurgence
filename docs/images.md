@@ -54,7 +54,7 @@ python tools/images/shrink.py <pictures-dir> <out-dir> [--quality 85] [--scale 2
 
 - Each `.png`/`.jpg` becomes `<key>.webp`, at most `--scale` (2, for double-density screens) times the largest size any page draws that slot at (read from the `<AssetSlot Name=… Width=… Height=…>` of `src/Ui`, a name built from data as a prefix), only when that saves 10 % or more. A picture with no known place keeps its size, and the maps and the markers (`map-`, `marker-`, `reserve-`: they zoom) are only re-encoded.
 - `report.tsv` lists every file (bytes and pixels before and after); `replace.txt` lists the originals the new files replace. The website takes the first file of a slot in name order (`.jpg` and `.png` come before `.webp`), so **delete the listed originals when you copy the new files in**, else nothing changes.
-- On the live folder (4,942 pictures, 387 MB of PNG and JPEG): 4,937 replaced, 66 MB, in 12 s on 6 cores. Pages that load many pictures drop in proportion (the statistics tab: 8.2 MB to 0.6 MB).
+- On the live folder (4,942 pictures, 387 MB of PNG and JPEG): 4,935 replaced, 65 MB, in 12 s on 6 cores. Pages that load many pictures drop in proportion (the statistics tab: 8.2 MB to 0.6 MB).
 - Steps on the VPS: run it on a copy (`docker compose exec web tar` of `/images`, or `rsync` from `SERVER_DIR/images`), look at a few pages in the launcher and the site, then put the new files in `SERVER_DIR/images`, remove the files of `replace.txt`, `docker compose restart web` (the folder is read once at start). The old folder is the rollback: keep a copy of it.
 - `tools/images/shrink-video.py <bg-hero.webm> <out.webm> [--crf 38]` re-encodes the landing video (VP9, no sound, 1000 px wide) with ffmpeg: 7.1 MB becomes 2.2 MB at the default.
 

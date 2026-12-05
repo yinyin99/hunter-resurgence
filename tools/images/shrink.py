@@ -30,25 +30,42 @@ def key_of(name):
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", name.lower())).strip("-")
 
 
+def bump(table, key, size):
+    old = table.get(key, (0, 0))
+    table[key] = (max(old[0], size[0]), max(old[1], size[1]))
+
+
 def slot_sizes():
-    """(exact key -> (w, h), [(prefix, (w, h))]) from the pages: the largest drawn size of each name."""
-    exact, prefix = {}, {}
+    """(exact key -> (w, h), prefix -> (w, h)): the largest size any page draws each name at.
+
+    Three places count: every `<AssetSlot Name=... Width=... Height=...>` of src/Ui (a name built from data is a prefix), the sizes of
+    the manifest (src/Ui/AssetSlots.cs), and a slot drawn under a name that is a variable (the video window: 900 x 506) for every name
+    that is handed to it (`["Slot"] = $"video-{id}"`). The largest wins, so a picture drawn big in one place is never made smaller."""
+    exact, prefix, variable = {}, {}, (0, 0)
+    ui = ROOT / "src" / "Ui"
     tag = re.compile(r"<AssetSlot\s+Name=\"(?P<name>.*?)\"\s+(?P<rest>(?:Width|Height|Class)=.*?)/>", re.S)
-    for razor in (ROOT / "src" / "Ui").rglob("*.razor"):
+    for razor in ui.rglob("*.razor"):
         for m in tag.finditer(razor.read_text(encoding="utf-8")):
             w, h = re.search(r'Width="(\d+)"', m["rest"]), re.search(r'Height="(\d+)"', m["rest"])
             if not (w and h):
                 continue
             size, name = (int(w[1]), int(h[1])), m["name"]
             if "@" not in name and "{" not in name:
-                table, k = exact, key_of(name)
+                bump(exact, key_of(name), size)
+                continue
+            lit = re.search(r"\"([A-Za-z0-9][^\"{}]*)", name) or re.match(r"@\(?\$\"([^{\"]*)", name)
+            if lit:
+                bump(prefix, key_of(lit[1]) + "-", size)
             else:
-                lit = re.search(r"\"([A-Za-z0-9][^\"{}]*)", name) or re.match(r"@\(?\$\"([^{\"]*)", name)
-                if not lit:
-                    continue
-                table, k = prefix, key_of(lit[1]) + "-"
-            old = table.get(k, (0, 0))
-            table[k] = (max(old[0], size[0]), max(old[1], size[1]))
+                variable = (max(variable[0], size[0]), max(variable[1], size[1]))
+    manifest = (ui / "AssetSlots.cs").read_text(encoding="utf-8")
+    for m in re.finditer(r'(?:\bL\(|\bnew\()"(?P<key>[^"]+)",\s*"[^"]*",\s*"(?P<w>\d+)x(?P<h>\d+)"', manifest):
+        bump(prefix if m["key"].endswith("-") else exact, key_of(m["key"]) + ("-" if m["key"].endswith("-") else ""), (int(m["w"]), int(m["h"])))
+    if variable != (0, 0):
+        for path in list(ui.rglob("*.razor")) + list(ui.rglob("*.cs")):
+            for m in re.finditer(r'\["Slots?"\]\s*=\s*[^;\n]*?\$?"([A-Za-z0-9][A-Za-z0-9-]*)(\{|")', path.read_text(encoding="utf-8")):
+                bump(prefix if m[2] == "{" or m[1].endswith("-") else exact, key_of(m[1]) + ("-" if m[2] == "{" or m[1].endswith("-") else ""), variable)
+        bump(exact, "video", variable)
     return exact, prefix
 
 
