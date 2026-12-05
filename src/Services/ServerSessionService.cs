@@ -13,6 +13,41 @@ public sealed class ServerCookie
     public string? Login { get; set; }
     public string? Host { get; set; }
 
+    /// <summary>How long a session read is remembered (#1290): a page asks for it from a dozen components at once, and the answer does not change in a few seconds. What changes it (a sign-out, a choice of avatar, units, zone or name) calls <see cref="ForgetSession"/>.</summary>
+    public static readonly TimeSpan SessionMemo = TimeSpan.FromSeconds(3);
+
+    /// <summary>The clock of the memo; the tests set theirs.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    readonly object memoGate = new();
+    (string Of, DateTimeOffset At, Task<Session?> Read, object Token)? memo;
+
+    /// <summary>The session read for the cookie <paramref name="sent"/> within <see cref="SessionMemo"/>, or the one in flight, else <paramref name="read"/>. A read that failed or found no session is not kept.</summary>
+    public Task<Session?> RememberSession(string sent, Func<Task<Session?>> read)
+    {
+        lock (memoGate)
+        {
+            var now = Clock.GetUtcNow();
+            if (memo is { } m && m.Of == sent && now - m.At < SessionMemo) return m.Read;
+            var (token, done) = (new object(), new TaskCompletionSource<Session?>(TaskCreationOptions.RunContinuationsAsynchronously));
+            memo = (sent, now, done.Task, token);  // before the read starts: one that ends at once must find its own entry to drop
+            _ = Kept(read, token, done);
+            return done.Task;
+        }
+    }
+
+    async Task Kept(Func<Task<Session?>> read, object token, TaskCompletionSource<Session?> done)
+    {
+        Session? session = null;
+        try { session = await read(); }
+        catch (Exception e) { done.SetException(e); }
+        finally { if (session is null) lock (memoGate) { if (memo?.Token == token) memo = null; } }
+        if (!done.Task.IsFaulted) done.SetResult(session);
+    }
+
+    /// <summary>The next session read asks the server again.</summary>
+    public void ForgetSession() { lock (memoGate) memo = null; }
+
     /// <summary>The server refused the session <paramref name="sent"/> (401: expired or revoked): it is dropped from this holder (the website's circuit, the launcher's run; the launcher's
     /// <c>session.dat</c> keeps it until the next sign-in or sign-out), so the services stop asking; see <see cref="Drop"/>.</summary>
     public void Refused(HttpResponseMessage response, string? sent)
@@ -59,9 +94,10 @@ public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, I
 
     public string? SignInUrl(string next) => $"{ServerSessionApi.SteamLogin}?next={Uri.EscapeDataString(next)}";
 
-    public async Task<Session?> CurrentAsync()
+    public Task<Session?> CurrentAsync() => cookie.Value is not { } sent ? Task.FromResult<Session?>(null) : cookie.RememberSession(sent, () => ReadAsync(sent));
+
+    async Task<Session?> ReadAsync(string sent)
     {
-        if (cookie.Value is not { } sent) return null;
         try
         {
             using var request = cookie.Request(HttpMethod.Get, ServerSessionApi.Me, sent);
@@ -94,6 +130,7 @@ public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, I
             }
         }
         cookie.Value = null;
+        cookie.ForgetSession();
         Changed?.Invoke();
     }
 
