@@ -1073,7 +1073,7 @@ async Task Serve()
         if (state is not null)
         {
             // LiveReferrals stays off until the start passes have decided and run
-            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"]);
+            var bonuses = new GmBonusWatch(state, settingsFile, settings.Cfg["harvest_gm_bonus"], settings.Cfg["store_sales"], settings.Cfg["referral"], (string?)settings.Cfg["game_direct_host"], settings.Cfg["mission_reward_bonus"]);
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => bonuses.Run(app.Lifetime.ApplicationStopping)));
         }
         await app.StartAsync();
