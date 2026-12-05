@@ -1524,6 +1524,20 @@
   <data name="Restore.Empty" xml:space="preserve"><value>Nessun backup caricato finora</value></data>
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Carica un altro backup</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Ora non puoi caricare un altro backup: è stato raggiunto il limite di zip conservati per l’operatore, oppure i caricamenti sono sospesi. Riprova quando un operatore li avrà esaminati.</value></data>
+  <data name="Shots.Title" xml:space="preserve"><value>Aggiungi le tue foto trofeo</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Il gioco ha salvato ogni foto trofeo come immagine su questo PC. Inviale: un operatore controlla ognuna prima che compaia sul tuo abbattimento.</value></data>
+  <data name="Shots.Choose" xml:space="preserve"><value>Immagini delle foto trofeo</value></data>
+  <data name="Shots.Find" xml:space="preserve"><value>Cercale su questo PC</value></data>
+  <data name="Shots.Working" xml:space="preserve"><value>Invio {0} di {1}…</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} immagini su {1} inviate per la revisione.</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Questo abbattimento ha già un’immagine</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Inviata per la revisione: compare quando un operatore la approva</value></data>
+  <data name="Shots.already" xml:space="preserve"><value>Già inviata</value></data>
+  <data name="Shots.invalid" xml:space="preserve"><value>Non è una foto trofeo del gioco</value></data>
+  <data name="Shots.limit" xml:space="preserve"><value>Troppi file oggi: riprova domani</value></data>
+  <data name="Shots.full" xml:space="preserve"><value>Ci sono già troppi file in attesa dell’operatore</value></data>
+  <data name="Shots.unavailable" xml:space="preserve"><value>Il server non ha risposto</value></data>
+  <data name="Shots.paused" xml:space="preserve"><value>Il server non ha spazio ora: riprova più tardi</value></data>
   <data name="Restore.Next.waiting" xml:space="preserve"><value>Per ora non devi fare nulla. Un operatore controlla ogni zip a mano, quindi può volerci un po’ di tempo.</value></data>
   <data name="Restore.Next.restored" xml:space="preserve"><value>Non devi fare altro: il tuo profilo è su questo account. Un backup può essere ripristinato una sola volta.</value></data>
   <data name="Restore.Next.redo" xml:space="preserve"><value>Carica lo zip creato dal tuo strumento di backup, così com’è. Se non ne hai uno, crea prima un nuovo backup.</value></data>

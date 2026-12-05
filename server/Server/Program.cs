@@ -117,6 +117,14 @@ const string ReviewUsage = """
     review reports <reference> <file> copies that report's zip to <file> (it must not exist yet).
     review diagnostics <account: user id or handle> prints the account's last 30 days: crash reports (time, kind, module, top frames, message), hunts that ended
     without a disconnect, hunts under 60 s, and how many times the game said the connection to the host failed (event 30).
+
+    review shots lists the trophy shots players sent, every one kept for you and shown only once approved: id, account, handle, time, state, size, file name, the kept file's path and, when exactly one of the player's kills fits the name, the proposed kill
+    (its id, animal, reserve, time and score; "has a picture" when it shows one now). review shots account <user id or handle> lists every file of that account, whatever became of it (review: kept; attached: approved; removed: rejected).
+    review shots --json prints the same as one JSON array, for a script or an agent: [{id, account, handle, ts, time, name, state, size, path, proposed: {kill, animal, reserve, ts, time, score, hasPicture} or null, candidates: [every kill the name fits, as proposed], approve, reject}]; `approve` and `reject` are the
+    arguments of the command that does it (after `review`), `approve` is null without a proposed kill. --json also goes with `account`.
+    review shots <id> save <file> copies a kept picture to <file> (it must not exist yet), to look at it.
+    review shots <id> approve [<kill id>] makes a kept picture the trophy shot of the proposed kill, or of that kill of its account (one that shows no picture yet), whatever the file's name says; it shows at once.
+    review shots <id> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again.
     """;
 
 const string ClaimUsage = """
@@ -829,6 +837,11 @@ void Review(string[] a)
         ReviewReports(a);
         return;
     }
+    if (a is ["shots", ..])
+    {
+        ReviewShots(a);
+        return;
+    }
     long id = 0;
     long? onlyAccount = null;
     if (Array.IndexOf(a, "--account") is var at and >= 0)
@@ -1120,6 +1133,57 @@ void ReviewReports(string[] a)
             foreach (var r in all)
                 Console.WriteLine($"{r.Reference}\taccount {r.Account}\thandle {r.Handle ?? "(deleted)"}\t{DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{r.Trigger}\t{r.Size} bytes");
             if (all.Count == 0) Console.WriteLine("no problem reports");
+            break;
+    }
+}
+
+void ReviewShots(string[] a)
+{
+    var json = a.Contains("--json");
+    a = [.. a.Where(x => x != "--json")];
+    if (!(a is ["shots"] or ["shots", "account", _] or ["shots", _, "save", _] or ["shots", _, "approve"] or ["shots", _, "approve", _] or ["shots", _, "reject"])) Die(ReviewUsage);
+    Directory.CreateDirectory(settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+    if (state == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+    if (a is ["shots"] or ["shots", "account", _])
+    {
+        long? only = null;
+        if (a.Length == 3)
+        {
+            if (AdminApi.ResolveAccount(state, a[2]) is not { } account) { Die($"no account {a[2]}"); return; }
+            only = account;
+        }
+        var rows = state.ListShots(only);
+        static string Time(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("u");
+        if (json)
+        {
+            Console.WriteLine(State.ShotsJson(rows).ToJsonString());
+            return;
+        }
+        foreach (var r in rows)
+            Console.WriteLine($"{r.Id}\taccount {r.Account}\thandle {r.Handle}\t{Time(r.Ts)}\t{r.State}\t{r.Size} bytes\t{r.Name}\t{r.Path ?? "-"}\t"
+                              + (r.Proposed is { } p ? $"proposed kill {p.Kill}: {p.Animal}, {p.Reserve}, {Time(p.Time)}, score {p.Score}{(p.HasPicture ? ", has a picture" : "")}" : "no proposed kill")
+                              + (r.Candidates.Count > 0 ? "\tfits: " + string.Join("; ", r.Candidates.Select(c => $"kill {c.Kill} ({c.Animal}, {c.Reserve}, {Time(c.Time)}{(c.HasPicture ? ", has a picture" : "")})")) : ""));
+        if (rows.Count == 0) Console.WriteLine("no trophy shots wait for review");
+        return;
+    }
+    if (!long.TryParse(a[1], out var id)) { Die(ReviewUsage); return; }
+    switch (a[2])
+    {
+        case "save":
+            if (state.ShotPath(id) is not { } path) { Die($"no kept picture {id}"); return; }
+            try { File.Copy(path, a[3]); }
+            catch (IOException e) { Die($"cannot write {a[3]}: {e.Message}"); }
+            Console.WriteLine($"{id} saved to {a[3]}");
+            break;
+        case "approve":
+            if (a.Length == 4 && !long.TryParse(a[3], out _)) { Die(ReviewUsage); return; }
+            if (state.AttachShot(id, a.Length == 4 ? long.Parse(a[3]) : null) is { } refused) Die($"refused: {refused}");
+            else Console.WriteLine($"{id} approved: it is the trophy shot of its kill now");
+            break;
+        default:
+            if (!state.RemoveShot(id)) Die($"no picture {id}, or it is rejected already");
+            else Console.WriteLine($"{id} rejected");
             break;
     }
 }

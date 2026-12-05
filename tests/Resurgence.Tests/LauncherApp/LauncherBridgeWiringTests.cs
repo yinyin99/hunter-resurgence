@@ -1,0 +1,163 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using Microsoft.Extensions.Logging.Abstractions;
+using Resurgence.Launcher;
+using Resurgence.Services;
+using Resurgence.Services.Mocks;
+
+namespace Resurgence.Tests.LauncherApp;
+
+/// <summary>What the bridge hands to its host's functions and, without them, to the mock's; the extra files of the game folder through the bridge; the display mode of a start. Temporary folders and fakes only.</summary>
+public sealed class LauncherBridgeWiringTests : IDisposable
+{
+    readonly TempDir tmp = new("bridgewire-");
+    readonly MockLauncherBridge rest = new(NullLogger<MockLauncherBridge>.Instance);
+
+    public void Dispose() => tmp.Dispose();
+
+    string Game(uint stamp = CleanDlls.ExeStamp)
+    {
+        var folder = Path.Combine(tmp.Path, "game");
+        Directory.CreateDirectory(folder);
+        return InstallChecksTests.Exe(new(folder, Path.Combine(folder, "client.exe")), stamp).ClientExe;
+    }
+
+    LauncherBridge Bridge(string? exe, string? movedFiles = null, Prefs? prefs = null, Action? savePrefs = null, GooseCallTests.Lines? log = null) =>
+        new(() => exe is null ? null : new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, LauncherFakes.Up, LauncherFakes.Signed, null, movedFiles: movedFiles, prefs: prefs, savePrefs: savePrefs, log: log);
+
+    [Fact]
+    public async Task TheHostsFunctionsAnswerAndOnlyWithoutThemTheMockDoes()
+    {
+        var called = new List<string>();
+        var info = new GameInstallInfo(tmp.Path, "manual", []);
+        var host = new LauncherBridge(() => null, rest, _ => false, LauncherFakes.Up, new(() => true, () => false, () => true), null, restart: () => { called.Add("restart"); return true; },
+            gameInstall: () => info, chooseFolder: () => { called.Add("choose"); return Result.Fail("Settings.FolderNoGame"); }, useAutomatic: () => called.Add("automatic"), detectGame: () => called.Add("detect"));
+
+        Assert.Same(info, host.GameInstall);
+        Assert.True(host.SteamInstalled);
+        Assert.Equal("Settings.FolderNoGame", host.ChooseGameFolder().Error);
+        host.UseAutomaticGameFolder();
+        host.DetectGame();
+        host.RestartLauncher();
+        Assert.Equal(["choose", "automatic", "detect", "restart"], called);
+
+        var bare = new LauncherBridge(() => null, rest, _ => false, LauncherFakes.Up, new(() => false, () => false, () => true), null, restart: () => false);
+        Assert.Equal(rest.GameInstall, bare.GameInstall);
+        Assert.False(bare.SteamInstalled);
+        Assert.Equal(rest.IsSteam, bare.IsSteam);
+        bare.UseAutomaticGameFolder(); // the mock's own: its install is the one it knows afterwards
+        Assert.Equal(rest.GameInstall, bare.GameInstall);
+        bare.ReportConsent = "auto";
+        Assert.Equal("auto", rest.ReportConsent);
+        Assert.Equal("auto", bare.ReportConsent);
+        Assert.NotNull(await bare.BuildReportAsync("test"));
+    }
+
+    [Fact]
+    public void AFileThatCannotBeShownIsAFailureAndAMissingOneToo()
+    {
+        var file = Path.Combine(tmp.Path, "report.txt");
+        File.WriteAllText(file, "x");
+        var shown = new List<string>();
+        Result Show(string path, Action<string> show) => new LauncherBridge(() => null, rest, _ => false, LauncherFakes.Up, LauncherFakes.Signed, null, showFile: show).ShowFile(path);
+
+        Assert.True(Show(file, shown.Add).Ok);
+        Assert.Equal([file], shown);
+        Assert.Equal("Report.ErrShow", Show(file, _ => throw new Win32Exception()).Error);
+        Assert.Equal("Report.ErrShow", Show(file, _ => throw new InvalidOperationException()).Error);
+        Assert.Equal("Report.ErrShow", Show(Path.Combine(tmp.Path, "gone.txt"), shown.Add).Error);
+        Assert.Single(shown);
+    }
+
+    [Fact]
+    public void ExtraFilesAreMovedOutOfTheGameFolderAndPutBackThroughTheBridge()
+    {
+        var exe = Game();
+        var folder = Path.GetDirectoryName(exe)!;
+        var root = Path.Combine(tmp.Path, "moved-files");
+        File.WriteAllText(Path.Combine(folder, "d3d9.dll"), "an extra");
+        var b = Bridge(exe, root);
+
+        var moved = b.MoveModFiles();
+        Assert.True(moved.Ok);
+        Assert.False(File.Exists(Path.Combine(folder, "d3d9.dll")));
+        Assert.Equal(["d3d9.dll"], b.MovedFiles!.Names);
+
+        var back = b.RestoreModFiles();
+        Assert.True(back.Ok);
+        Assert.Equal("an extra", File.ReadAllText(Path.Combine(folder, "d3d9.dll")));
+        Assert.Null(b.MovedFiles); // everything is back: no backup to offer
+    }
+
+    [Fact]
+    public void WithoutAGameFolderNothingCanBePutBackOrOffered()
+    {
+        var b = Bridge(null, Path.Combine(tmp.Path, "moved-files"), new Prefs());
+        Assert.Equal("Settings.NoFolder", b.RestoreModFiles().Error);
+        Assert.Null(b.MovedFiles);
+        Assert.Equal("Mods.None", b.MoveModFiles().Error);
+        Assert.Null(b.ModsAtPlay());
+    }
+
+    [Fact]
+    public void AMovedFilesFolderThatCannotBeMadeIsAFailureAndLeavesTheFileInPlace()
+    {
+        var exe = Game();
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(exe)!, "d3d9.dll"), "an extra");
+        var root = Path.Combine(tmp.Path, "moved-files");
+        File.WriteAllText(root, "a file where the backups' folder belongs"); // the backup folder cannot be made
+        Assert.Equal("Mods.Failed", Bridge(exe, root).MoveModFiles().Error);
+        Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "d3d9.dll")));
+    }
+
+    [Fact]
+    public void TheExtraFilesDialogIsOfferedOnceForTheSameFilesAndNotAgainAfterDontAsk()
+    {
+        var exe = Game();
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(exe)!, "d3d9.dll"), "an extra");
+        var saved = 0;
+        var prefs = new Prefs();
+        var log = new GooseCallTests.Lines();
+        var b = Bridge(exe, Path.Combine(tmp.Path, "moved-files"), prefs, () => saved++, log);
+
+        Assert.Equal(["d3d9.dll"], b.ModsAtPlay()!.Extra);
+        b.ModsAnswered(false, true);
+        Assert.Equal("d3d9.dll:8", prefs.ModsIgnored);
+        Assert.Equal(["d3d9.dll"], b.IgnoredMods);
+        Assert.Equal(1, saved);
+        Assert.Null(b.ModsAtPlay()); // the same files, the same sizes: not asked again
+        Assert.Contains(log.Seen, l => l.Contains("not asked, the player chose not to be asked again"));
+
+        b.AskModsAgain();
+        Assert.Null(prefs.ModsIgnored);
+        Assert.Equal(["d3d9.dll"], b.ModsAtPlay()!.Extra);
+    }
+
+    [Fact]
+    public async Task ABorderlessStartKeepsTheWindowUntilTheGameEndsAndALogOfAFailedGraphicsFileIsKept()
+    {
+        var exe = Game();
+        var log = new GooseCallTests.Lines();
+        var checks = 0;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => new GameProcess(() => false, () => ++checks > 8 ? 0 : null), LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), log: log, display: _ => (true, "the disk is full"));
+
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.NotNull(await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)));
+
+        Assert.Contains("The graphics file could not be written for the borderless display mode: the disk is full", log.Seen);
+        Assert.True(checks > 8); // the window was looked after for as long as the game ran
+    }
+
+    [Fact]
+    public void ACopyOfTheGraphicsFileThatFailsIsReportedAsItsMessageAndTheStartGoesOn()
+    {
+        var steam = "pSettings_steam_live.cfg";
+        var settings = new Settings(null, null, steam);
+        File.WriteAllText(Path.Combine(tmp.Path, "pSettings_live.cfg"), "N"); // the other mode's file is the newer one
+        Directory.CreateDirectory(Path.Combine(tmp.Path, steam)); // a folder where the file belongs: the copy cannot land
+        var error = GameFiles.CarryGraphics(settings, tmp.Path, true);
+        Assert.False(string.IsNullOrEmpty(error));
+        Assert.True(Directory.Exists(Path.Combine(tmp.Path, steam)));
+    }
+}
