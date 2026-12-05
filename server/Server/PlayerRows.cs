@@ -129,6 +129,13 @@ public static class PlayerRows
             .Select(r => (JsonNode.Parse((string)r[0]) as JsonObject)?["kills"] as JsonArray).OfType<JsonArray>().SelectMany(k => k).OfType<JsonObject>()
             .FirstOrDefault(k => Py.IsNum(k["id"]) && Py.L(k["id"]) == killId);
 
+    /// <summary>The id of the saved hunt (`Public_user/expedition`) that lists the shed antler `antlerId` as an `antler_collectables` entry; null when no saved hunt has it.</summary>
+    public static long? RestoredAntlerHunt(Db con, long antlerId) =>
+        con.Rows("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'")
+            .Select(r => JsonNode.Parse((string)r[0]) as JsonObject)
+            .FirstOrDefault(h => h?["antler_collectables"] is JsonArray a && Py.IsNum(h["expedition"]?["id"]) && a.OfType<JsonObject>().Any(x => Py.IsNum(x["id"]) && Py.L(x["id"]) == antlerId))
+            is { } hunt ? Py.L(hunt["expedition"]!["id"]) : null;
+
     /// <summary>One row per restore of a zip (its SHA-256, hex), kept when the profile rows are replaced.</summary>
     public static void AddAudit(Db con, string zipSha256, string mode, string report) =>
         con.Exec("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, ?, ?, ?)",

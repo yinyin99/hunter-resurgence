@@ -95,6 +95,42 @@ public sealed partial class State
         };
     }
 
+    /// <summary>The public ids of the sheets of restored shed antlers start here: a backup's own antler id plus this, so it never meets the event row id a shed antler made here goes by (that stays far below).</summary>
+    const long RestoredAntlerBase = 1L << 40;
+
+    /// <summary>A shed antler of a hunt's reply as the website shows it: `{id, species, define, double, score, ts}`; `id` opens its sheet (<see cref="PublicAntler"/>): the antler's own id for one made here,
+    /// a restored one's plus <see cref="RestoredAntlerBase"/>, 0 for a restored one whose backup gave it none.</summary>
+    JsonObject ShedAntler(JsonObject a, bool restored) => new()
+    {
+        ["id"] = !restored ? Integer(a["id"]) : Py.IsNum(a["id"]) && Py.L(a["id"]) is >= 0 and < RestoredAntlerBase ? RestoredAntlerBase + Py.L(a["id"]) : 0,
+        ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]), ["define"] = PictureDefine(a["species"], typical: false),
+        ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]), ["ts"] = AntlerTime(a),
+    };
+
+    /// <summary>The short sheet of a shed antler, `GET /hunters/&lt;handle&gt;/antler/&lt;id&gt;` (the `id` of a hunt's `antlers`): the antler of <see cref="ShedAntler"/> (`ts` Unix seconds) and `expeditionId`, the hunt it was found in; a shed antler keeps no
+    /// measured tines, so there is no table. Null for an id that is no shed antler of the account.</summary>
+    public JsonObject? PublicAntler(long account, long id)
+    {
+        var restored = id >= RestoredAntlerBase;
+        long hunt;
+        using (var con = Con(account))
+        {
+            var found = restored ? PlayerRows.RestoredAntlerHunt(con, id - RestoredAntlerBase)
+                : con.Scalar("SELECT id FROM expeditions WHERE account_id = $a AND first_event < ? ORDER BY first_event DESC LIMIT 1", id) is long h ? h : null;  // the hunt whose events hold it
+            if (found is not { } f)
+                return null;
+            hunt = f;
+        }
+        if (JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), Encoding.UTF8.GetBytes($"expedition_id={hunt}"))) is not JsonObject reply)
+            return null;
+        var own = id - (restored ? RestoredAntlerBase : 0);
+        if ((reply["antler_collectables"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(a => Py.IsNum(a["id"]) && Py.L(a["id"]) == own) is not { } antler)
+            return null;
+        var shed = ShedAntler(antler, restored);
+        shed["expeditionId"] = hunt;
+        return shed;
+    }
+
     /// <summary>What a profile page's hunt page shows, `GET /hunters/&lt;handle&gt;/hunts/&lt;id&gt;` (`latest` for the newest): `{id, reserve, lodge, start, end, weapons, animals, collectables, achievements, distanceKm, seconds, antlers, kills}`
     /// of Public_user/expedition (a hunt made here, else a restored one). `weapons`, `animals` and `distanceKm` are the statistics tab's rows of the hunt's stats; an open hunt's are those of its events so far, with no distance (the game
     /// reports it when the hunt ends) and `seconds` the time since it started; `end` is null for an open hunt. `collectables` are the hunt's pickups `{name, score, ts}` (name from the catalogue, "#id" without one; a hunt made here only: a restored hunt's backup holds
@@ -102,13 +138,13 @@ public sealed partial class State
     /// (the connect definitions' texts): for a hunt made here those whose earn time is its close, so never one a restore or a server start earned; for a restored hunt those its backup lists as earned between its start and its end. `kills` are
     /// `{id, species, weapon, ammo, distanceM, score, harvestValue, weightKg, when, shots, weaponsUsed, sheet}`: the weapon, ammo and distance of the last hit, `shots` the number of hits and `weaponsUsed` the distinct weapons of the hits in the order of the first one; `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
     /// (<paramref name="own"/>) a kill made here also has `taxidermy: {end, ems, gms, skull, done}` (<see cref="TaxidermyOffers"/>); a restored kill and anyone else's page have none. `photo` is the kill's trophy shot (the game's link of
-    /// the original) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>) on any page. Null for an unknown hunt.</summary>
+    /// the original) as the keyed website link of <paramref name="viewer"/> (<see cref="ViewLink"/>) on any page. Each of `antlers` also has the `id` its sheet opens with (`GET /hunters/&lt;handle&gt;/antler/&lt;id&gt;`, <see cref="PublicAntler"/>). Null for an unknown hunt.</summary>
     public JsonObject? PublicHunt(long account, long? id, bool own = false, long viewer = 0, string site = "")
     {
         if (JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), id is { } i ? Encoding.UTF8.GetBytes($"expedition_id={i}") : null)) is not JsonObject reply || reply["expedition"] is not JsonObject e)
             return null;
         HashSet<long> sheets;
-        bool tentHunt;
+        bool tentHunt, madeHere = false;
         var collectables = new JsonArray();
         var achievements = new JsonArray();
         long start = Integer(e["start_ts"]), end = Integer(e["end_ts"]), open = 0;  // open: the seconds since a hunt made here started, while it is open
@@ -128,6 +164,7 @@ public sealed partial class State
             tentHunt = con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND id = ? AND (tent IS NOT NULL OR host_tent IS NOT NULL)", huntId) is not null;
             if (con.Rows("SELECT first_event FROM expeditions WHERE account_id = $a AND id = ?", huntId).FirstOrDefault() is { } made)  // else a restored hunt
             {
+                madeHere = true;
                 var next = con.Scalar("SELECT MIN(first_event) FROM expeditions WHERE account_id = $a AND id > ?", huntId) is long u ? u : long.MaxValue;
                 if (!Py.IsNum(e["end_ts"]))
                     open = Math.Max(0, (long)(Clock() - Real(e["start_ts"])));
@@ -145,11 +182,7 @@ public sealed partial class State
                         if (Py.IsNum(time) && Py.D(time) >= start && Py.D(time) <= end)
                             Earned(Py.L(a["id"]), threshold);
         }
-        var antlers = new JsonArray([.. (reply["antler_collectables"] as JsonArray ?? []).OfType<JsonObject>().OrderBy(a => AntlerTime(a)).Select(a => (JsonNode?)new JsonObject
-        {
-            ["species"] = Py.IsStr(a["species"]) ? Py.Str(a["species"]) : BoardName(a["species"]), ["define"] = PictureDefine(a["species"], typical: false),
-            ["double"] = Py.Str(a["type"]).Equals("double", StringComparison.OrdinalIgnoreCase), ["score"] = Real(a["score"]), ["ts"] = AntlerTime(a),
-        })]);
+        var antlers = new JsonArray([.. (reply["antler_collectables"] as JsonArray ?? []).OfType<JsonObject>().OrderBy(a => AntlerTime(a)).Select(a => (JsonNode?)ShedAntler(a, !madeHere))]);
         var view = reply["stats"] is JsonObject stats && stats["data"] is JsonObject ? StatisticsView(stats, true) : null;
         string ItemOf(JsonObject? hit, string key) => ItemName(hit?[key]);
         var offers = own ? TaxidermyOffers(account) : new();

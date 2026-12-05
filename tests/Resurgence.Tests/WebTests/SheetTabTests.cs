@@ -126,10 +126,23 @@ public sealed class SheetTabTests : UiContext
         Assert.Contains("2026-10-02 15:42", Sheet(s => s, TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")).Find("div.info a").TextContent);
     }
 
+    // a shed antler's short sheet: species, type, score, harvest time linking to its hunt, the hunter; no tines table and no shots
+    [Fact]
+    public void AShedAntlerHasAShortSheetWithItsHuntLinkedAndNoTinesTable()
+    {
+        var cut = Sheet("antler", 200000002);  // the antler of the hunt two before the latest: a Mule Deer (Non-Typical), a pair
+        Assert.Equal("Mule Deer (Non-Typical)", cut.Find(".species").TextContent);
+        Assert.Equal("animal-mule_deer-male-common", cut.Find(".guide .asset-slot").GetAttribute("aria-label"));
+        Assert.Equal(["Double Antlers", "2026-10-21 17:27", "Hunter01"], cut.FindAll("div.info dd").Select(dd => dd.TextContent));
+        Assert.Equal("/profile/Hunter01/expedition/100000098", cut.Find("div.info a").GetAttribute("href"));
+        Assert.Equal("Trophy score: 40.5000", cut.Find(".aside b").TextContent);
+        Assert.Empty(cut.FindAll("table"));
+    }
+
     [Fact]
     public void AKillWithoutAPlaceOrAShotHasNeitherTheMapButtonNorThePicture()
     {
-        var cut = Sheet("antler", 100000050);
+        var cut = Sheet("score", 100000050);
         Assert.Empty(cut.FindAll("#scoremapbutton"));
         Assert.Empty(cut.FindAll(".trophy"));
         Assert.Empty(cut.FindAll(".mapbox"));
@@ -207,9 +220,9 @@ public sealed class SheetTabTests : UiContext
     [Fact]
     public void ATinesRowIsItsNumberAndTheTranslatedLabel()
     {
-        Assert.Equal(["1. Length of Main Beam", "2.1 Length of Typical Tines T-1"], Sheet("antler", 100000050).FindAll("table.rows tbody th").Take(2).Select(th => th.TextContent));
+        Assert.Equal(["1. Length of Main Beam", "2.1 Length of Typical Tines T-1"], Sheet("score", 100000050).FindAll("table.rows tbody th").Take(2).Select(th => th.TextContent));
         Assert.Equal(["1. Longueur du merrain", "2.1 Longueur des pointes typiques T-1", "5. Envergure intérieure des merrains"],
-            InFrench(() => Sheet("antler", 100000050)).FindAll("table.rows tbody th").Where((_, i) => i is 0 or 1 or 6).Select(th => th.TextContent));
+            InFrench(() => Sheet("score", 100000050)).FindAll("table.rows tbody th").Where((_, i) => i is 0 or 1 or 6).Select(th => th.TextContent));
     }
 
     // a label without a key (an older server) or with one this build has no text for stays the English the server sent
