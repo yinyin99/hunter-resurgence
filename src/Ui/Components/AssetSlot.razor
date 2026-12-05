@@ -8,7 +8,7 @@
 }
 else if (src is not null)
 {
-    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" alt="@(src == Name ? "" : Name)" />
+    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" loading="lazy" decoding="async" alt="@(src == Name ? "" : Name)" />
 }
 else
 {
