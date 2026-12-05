@@ -49,7 +49,7 @@ public static class AssetSlots
         .. new[] { 5, 6, 10, 11, 12, 15, 20, 21, 23, 29, 30 }.Select(d => L($"reward-{d}", "rewards", "60x60", "DayMissionHelp")),
         L("dm-resume-streak", "missions", "117x117", "DailyMissions"), L("dm-protection", "missions", "100x111", "DailyMissions"),
         L("em-pack", "bank", "100x80", "BankModal", mockOnly: true),
-        L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-medal", "score sheet", "84x84", "SheetTab"), L("sheet-logo-bc", "score sheet", "460x64", "SheetTab"), L("sheet-sponsors", "score sheet", "425x80", "SheetTab"),
+        L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-logo-bc", "score sheet", "460x64", "SheetTab"), L("sheet-sponsors", "score sheet", "425x80", "SheetTab"),
         // the running event's banner (the panel names it) and the background of its window
         L("event-halloween_2026-banner", "events", "1220x220", "EventPanel (ShellLayout)"), L("event-halloween_2026-background", "events", "1000x701", "EventModal, EventPanel (preload)"),
     ];
@@ -136,7 +136,7 @@ public static class AssetSlots
         new("trophy-", "profile", "147x147", "TrophiesTab"),
         new("weapon-", "profile", "150x30", "WeaponTable"),
         new("ammo-", "profile", "36x36", "WeaponTable"),
-        new("collectable-", "profile", "24x24", "CollectableTable"),
+        new("collectable-", "profile", "24x24", "CollectableTable"),   // 24x24 on the statistics tab, 30x30 on the hunt page
         new("photo-", "profile", "210x118", "GalleryTab, VideoModal"),
         new("profile-bg-", "profile", "940x200", "HunterProfile"),
         new("dog-skill-", "dogs", "40x40", "DogsTab"),
