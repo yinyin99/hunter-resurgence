@@ -347,14 +347,22 @@ public static class AccountApi
                 }
                 if (signedIn is not { } account) return Refuse(401, "signed_out", "Sign in first.");
                 // the limits come before the body is read: a refused request costs no memory
-                if (Oversized(ctx, State.ShotMaxBytes)) return Shot(account, new(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB."));
+                var tooLarge = new UploadOutcome(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB.");
+                if (Oversized(ctx, State.ShotMaxBytes)) return Shot(account, tooLarge);
                 if (!state.ShotRoom(account)) return Shot(account, new(429, "limit", $"At most {State.ShotsPerDay} files a day. Send the rest tomorrow."));
                 if (!state.ShotDiskRoom(State.ShotMaxBytes)) return Shot(account, State.ShotPaused);
                 if (!state.EnterShot(account)) return Shot(account, new(429, "busy", "Send one file at a time."));
                 try
                 {
                     using var body = new MemoryStream();
-                    await ctx.Request.Body.CopyToAsync(body);
+                    try
+                    {
+                        await ctx.Request.Body.CopyToAsync(body);
+                    }
+                    catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge)  // a chunked body has no length to check first
+                    {
+                        return Shot(account, tooLarge);
+                    }
                     return Shot(account, state.AddLocalShot(account, ctx.Request.Query["name"].FirstOrDefault() ?? "", body.ToArray()));
                 }
                 finally
