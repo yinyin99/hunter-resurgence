@@ -59,7 +59,7 @@ public sealed class EmailCodeTests : UiPageContext
     [Fact]
     public void ARefusedAddressShowsTheErrorUntilTheFieldGetsTheFocusAgain()
     {
-        Sessions(s => s.Replace["RequestCodeAsync"] = _ => Task.FromResult(Result.Fail("Validation.Email.Invalid")));
+        Sessions(s => s.Replace[nameof(ISessionService.RequestCodeAsync)] = _ => Task.FromResult(Result.Fail("Validation.Email.Invalid")));
         var cut = Render<EmailCode>();
         cut.Find("input[name=email]").Input("hunter@example.test");
 
@@ -75,7 +75,7 @@ public sealed class EmailCodeTests : UiPageContext
     public void AWrongCodeShowsTheErrorAndStaysOnTheCodeStep()
     {
         var done = 0;
-        Sessions(s => s.Replace["SignInAsync"] = _ => Task.FromResult(Result.Fail("Validation.Code.Invalid")));
+        Sessions(s => s.Replace[nameof(ISessionService.SignInAsync)] = _ => Task.FromResult(Result.Fail("Validation.Code.Invalid")));
         var cut = Render<EmailCode>(p => p.Add(c => c.Done, () => done++));
         cut.Find("input[name=email]").Input("hunter@example.test");
         cut.Find("form").Submit();
@@ -125,9 +125,9 @@ public sealed class EmailCodeTests : UiPageContext
         var wait = new TaskCompletionSource<Result>();
         var spy = Sessions(s =>
         {
-            s.Replace["get_BrowserSignIn"] = _ => true;
-            s.Replace["SignInWithBrowserAsync"] = _ => wait.Task;
-            s.Replace["CancelBrowserSignIn"] = _ => null;
+            s.Replace["get_" + nameof(ISessionService.BrowserSignIn)] = _ => true;
+            s.Replace[nameof(ISessionService.SignInWithBrowserAsync)] = _ => wait.Task;
+            s.Replace[nameof(ISessionService.CancelBrowserSignIn)] = _ => null;
         });
         var done = 0;
         var cut = Render<EmailCode>(p => p.Add(c => c.Done, () => done++));
@@ -155,8 +155,8 @@ public sealed class EmailCodeTests : UiPageContext
         var answer = Result.Fail("Signin.LinkFailed");
         Sessions(s =>
         {
-            s.Replace["get_BrowserSignIn"] = _ => true;
-            s.Replace["SignInWithBrowserAsync"] = _ => Task.FromResult(answer);
+            s.Replace["get_" + nameof(ISessionService.BrowserSignIn)] = _ => true;
+            s.Replace[nameof(ISessionService.SignInWithBrowserAsync)] = _ => Task.FromResult(answer);
         });
         var done = 0;
         var cut = Render<EmailCode>(p => p.Add(c => c.Done, () => done++));
@@ -176,9 +176,9 @@ public sealed class EmailCodeTests : UiPageContext
     {
         var spy = Sessions(s =>
         {
-            s.Replace["get_BrowserSignIn"] = _ => true;
-            s.Replace["SignInWithBrowserAsync"] = _ => new TaskCompletionSource<Result>().Task;
-            s.Replace["CancelBrowserSignIn"] = _ => null;
+            s.Replace["get_" + nameof(ISessionService.BrowserSignIn)] = _ => true;
+            s.Replace[nameof(ISessionService.SignInWithBrowserAsync)] = _ => new TaskCompletionSource<Result>().Task;
+            s.Replace[nameof(ISessionService.CancelBrowserSignIn)] = _ => null;
         });
         var cut = Render<EmailCode>();
         cut.Find("form").Submit();

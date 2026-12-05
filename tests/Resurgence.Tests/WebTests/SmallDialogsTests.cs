@@ -28,7 +28,7 @@ public sealed class SmallDialogsTests : UiPageContext
     public void WithoutAProviderTheOfferwallSaysItIsUnavailableAndTheCrossClosesAndGoesHome()
     {
         Services.AddSingleton(ServiceSpy<IBankService>.Wrap(new MockBankService(new MockWalletState()), out var spy));
-        spy.Replace["OfferwallUrlAsync"] = _ => Task.FromResult<string?>(null);
+        spy.Replace[nameof(IBankService.OfferwallUrlAsync)] = _ => Task.FromResult<string?>(null);
         Modal.Show<OfferwallModal>();
         var cut = Render<OfferwallModal>();
         Assert.Equal(T("Bank.Unavailable"), cut.Find("p.error").TextContent);

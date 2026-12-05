@@ -22,8 +22,13 @@ public class ServiceSpy<T> : DispatchProxy where T : class
     protected override object? Invoke(MethodInfo? method, object?[]? args)
     {
         args ??= [];
-        lock (Calls) Calls.Add($"{method!.Name}({string.Join(", ", args)})");
-        if (Replace.TryGetValue(method.Name, out var answer)) return answer(args);
+        Func<object?[], object?>? answer;
+        lock (Calls)
+        {
+            Calls.Add($"{method!.Name}({string.Join(", ", args)})");
+            Replace.TryGetValue(method.Name, out answer);
+        }
+        if (answer is not null) return answer(args);
         try { return method.Invoke(inner, args); }
         catch (TargetInvocationException e) { ExceptionDispatchInfo.Capture(e.InnerException!).Throw(); throw; }
     }

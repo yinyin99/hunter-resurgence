@@ -32,11 +32,7 @@ public class ModalOffersTests
 
     static readonly KitPlan Plan = new(["host.test"], "Test CA", "C:\\Kit", "C:\\hosts", null);
 
-    static async Task Until(Func<bool> condition)
-    {
-        for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(10);
-        Assert.True(condition());
-    }
+    static void Await(Func<bool> condition) => Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)));
 
     [Fact]
     public async Task TheKitDialogComesFirstAndSteamsFollowsOnlyAfterItIsClosed()
@@ -47,13 +43,13 @@ public class ModalOffersTests
 
         Assert.Equal(typeof(KitSetupModal), modal.Type);
         Assert.Same(Plan, modal.Parameters![nameof(KitSetupModal.Plan)]);
-        await Task.Delay(50);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
         Assert.Equal(typeof(KitSetupModal), modal.Type); // Steam waits
         var done = (TaskCompletionSource)modal.Parameters[nameof(KitSetupModal.Done)]!;
         modal.Close();
         done.SetResult(); // the dialog's disposal, after it is gone
 
-        await Until(() => modal.Type == typeof(SteamOptionModal));
+        Await(() => modal.Type == typeof(SteamOptionModal));
     }
 
     [Fact]
@@ -100,10 +96,11 @@ public class ModalOffersTests
 
         Assert.Equal(typeof(OldSetupModal), modal.Type);
         Assert.Same(found, modal.Parameters![nameof(OldSetupModal.Found)]);
-        ((TaskCompletionSource)modal.Parameters[nameof(OldSetupModal.Done)]!).SetResult();
+        var done = (TaskCompletionSource)modal.Parameters[nameof(OldSetupModal.Done)]!;
         modal.Close();
+        done.SetResult(); // the dialog's disposal, after it is gone
 
-        await Until(() => modal.Type == typeof(KitSetupModal));
+        Await(() => modal.Type == typeof(KitSetupModal));
     }
 
     [Fact]

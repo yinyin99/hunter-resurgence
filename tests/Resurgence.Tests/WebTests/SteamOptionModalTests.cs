@@ -100,16 +100,17 @@ public sealed class SteamOptionModalTests : UiPageContext
     }
 
     [Fact]
-    public void ACopyTheClipboardRefusesLeavesTheLineInTheBox()
+    public async Task ACopyTheClipboardRefusesLeavesTheLineInTheBox()
     {
         Serve();
         JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").SetupVoid("copy", _ => true).SetException(new JSException("denied"));
         var cut = Render<SteamOptionModal>();
         cut.Find("#steam-copy-line").Click();
 
-        cut.Find("#steam-copy").Click();
+        await cut.Find("#steam-copy").ClickAsync(new());
 
         Assert.NotEmpty(cut.FindAll("#steam-line"));
+        Assert.Empty(cut.FindAll("#steam-done"));
     }
 
     [Fact]

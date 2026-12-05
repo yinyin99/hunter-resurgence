@@ -7,6 +7,34 @@ namespace Resurgence.Tests.WebTests;
 
 public sealed class CompetitionPagesTests : UiPageContext
 {
+    sealed class CompetitionsFake : ICompetitionsService
+    {
+        public List<Enrolled> Mine = [];
+        public List<Species> Species = [];
+        public List<Competition> Upcoming = [];
+        public Page<Competition> Previous = new([], 1, 1);
+        public CompetitionDetails? Details;
+        public Page<Participant> Participants = new([], 1, 1);
+        public List<HistoryMonth> History = [];
+        public List<Competition> League = [];
+        public List<Enrolled> LeagueMine = [];
+        public Result Answer = Result.Success;
+        public readonly List<string> Calls = [];
+
+        public Task<IReadOnlyList<Enrolled>> EnrolledAsync() => Task.FromResult<IReadOnlyList<Enrolled>>(Mine);
+        public Task<IReadOnlyList<Species>> SpeciesAsync() => Task.FromResult<IReadOnlyList<Species>>(Species);
+        public Task<IReadOnlyList<Competition>> UpcomingAsync(int? species) { Calls.Add("upcoming " + species); return Task.FromResult<IReadOnlyList<Competition>>(Upcoming); }
+        public Task<Page<Competition>> PreviousAsync(int page) { Calls.Add("previous " + page); return Task.FromResult(Previous); }
+        public Task<CompetitionDetails?> DetailsAsync(int id) => Task.FromResult(Details);
+        public Task<Page<Participant>> ParticipantsAsync(int id, int page) { Calls.Add("participants " + page); return Task.FromResult(Participants); }
+        public Task<IReadOnlyList<HistoryMonth>> HistoryAsync(int id) => Task.FromResult<IReadOnlyList<HistoryMonth>>(History);
+        public Task<Result> JoinAsync(int id) { Calls.Add("join " + id); return Task.FromResult(Answer); }
+        public Task<Result> LeaveAsync(int id) { Calls.Add("leave " + id); return Task.FromResult(Answer); }
+        public Task<IReadOnlyList<Competition>> LeagueAsync() => Task.FromResult<IReadOnlyList<Competition>>(League);
+        public Task<IReadOnlyList<Enrolled>> LeagueEnrolledAsync() => Task.FromResult<IReadOnlyList<Enrolled>>(LeagueMine);
+        public Task<IReadOnlyList<Ranked>> LeagueBoardAsync(bool season) => Task.FromResult<IReadOnlyList<Ranked>>([new(1, season ? "SeasonLeader" : "MonthLeader", 10)]);
+    }
+
     static readonly DateTime Soon = DateTime.UtcNow.AddHours(5), Later = DateTime.UtcNow.AddDays(3);
 
     static Competition Comp(int id, string name, bool joinable = true, bool enrolled = false, string? status = "Signup", string? req = "Needs 10 kills", DateTime? start = null) =>
@@ -97,9 +125,9 @@ public sealed class CompetitionPagesTests : UiPageContext
         });
         var cut = Render<Competitions>();
 
-        cut.Find("table.all button.btn-primary").Click();
+        Click(cut, "table.all button.btn-primary");
         f.Mine = [.. f.Mine, new(Comp(10, "Open Hunt", enrolled: true), 0, 5, null)];
-        cut.Find("table.enrolled button.leave").Click();
+        Click(cut, "table.enrolled button.leave");
 
         Assert.Equal(["join 10", "leave 1"], f.Calls.Where(c => c.StartsWith("join") || c.StartsWith("leave")));
         Assert.Equal(3, f.Calls.Count(c => c.StartsWith("upcoming"))); // opened, then read again after each answer
@@ -112,7 +140,7 @@ public sealed class CompetitionPagesTests : UiPageContext
         f.Answer = Result.Fail("Comp.Failed");
         var cut = Render<Competitions>();
 
-        cut.Find("table.all button.btn-primary").Click();
+        Click(cut, "table.all button.btn-primary");
 
         Assert.Equal(T("Comp.Failed"), AlertText);
         Assert.Equal(1, f.Calls.Count(c => c.StartsWith("upcoming")));
@@ -169,15 +197,15 @@ public sealed class CompetitionPagesTests : UiPageContext
         Assert.Contains("Weekly Two", cut.Find("table.enrolled").TextContent);
         Assert.Equal("/community-league/31", cut.Find("table.enrolled a").GetAttribute("href"));
 
-        cut.Find("table.all button.btn-primary").Click();
+        Click(cut, "table.all button.btn-primary");
         f.LeagueMine = [];
-        cut.Find("table.enrolled button.leave").Click();
+        Click(cut, "table.enrolled button.leave");
 
         Assert.Equal(["join 30", "leave 31"], f.Calls);
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("p.notice")));
 
         f.Answer = Result.Fail("Comp.Failed");
-        cut.Find("table.all button.btn-primary").Click();
+        Click(cut, "table.all button.btn-primary");
         Assert.Equal(T("Comp.Failed"), AlertText);
     }
 
@@ -213,12 +241,12 @@ public sealed class CompetitionPagesTests : UiPageContext
         var cut = Render<CompetitionView>(p => p.Add(c => c.Id, 41));
         Assert.Equal("4", cut.Find("dl.stats div:nth-child(3) dd").TextContent);
 
-        cut.Find("button.leave").Click();
+        Click(cut, "button.leave");
 
         Assert.Equal(["leave 41"], f.Calls.Where(c => c.StartsWith("leave")));
         f.Details = Details(Comp(41, "Joined Hunt", joinable: false), false);
         f.Answer = Result.Fail("Comp.Failed");
-        cut.Find("button.leave").Click();
+        Click(cut, "button.leave");
         Assert.Equal(T("Comp.Failed"), AlertText);
     }
 
@@ -230,7 +258,7 @@ public sealed class CompetitionPagesTests : UiPageContext
         Assert.Equal(T("Comp.Join"), cut.Find("button.leave").TextContent);
 
         f.Details = Details(Comp(42, "Open Hunt", enrolled: true), true);
-        cut.Find("button.leave").Click();
+        Click(cut, "button.leave");
 
         Assert.Contains("join 42", f.Calls);
         Assert.Equal(T("Comp.Leave"), cut.Find("button.leave").TextContent);
@@ -322,6 +350,7 @@ public sealed class CompetitionPagesTests : UiPageContext
         {
             f.Details = Details(Comp(49, "Weekly Hunt"));
             f.Participants = new([new(1, "AnnaTest", "9")], 1, 2, 30);
+            f.History = [new(2026, "September", [(29, 4901)])];
         });
         Nav.NavigateTo("/community-league/49");
 
@@ -332,6 +361,8 @@ public sealed class CompetitionPagesTests : UiPageContext
 
         // the history tab does not exist in the league: its address shows the overview
         var other = Render<CompetitionView>(p => p.Add(c => c.Id, 49).Add(c => c.Tab, "history"));
-        Assert.Empty(other.FindAll("p.month"));
+        Assert.Empty(other.FindAll("p.month, h5.year"));
+        Assert.DoesNotContain(T("Comp.History"), other.FindAll("h3").Select(h => h.TextContent));
+        Assert.Single(other.FindAll("h3.prizes-title")); // the overview
     }
 }

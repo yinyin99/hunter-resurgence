@@ -126,9 +126,9 @@ public sealed class TutorialDialogTests : UiPageContext
     [Fact]
     public void FilesThatCannotBeReadShowTheReasonInAnAlertAndNothingToEdit()
     {
-        Serve(error: "GameSettings.Running");
+        Serve(error: "GameSettings.NotConfigured");
         var cut = Render<TutorialDialog>();
-        Assert.Equal(T("GameSettings.Running"), AlertText);
+        Assert.Equal(T("GameSettings.NotConfigured"), AlertText);
         Assert.Empty(cut.FindAll("form"));
     }
 

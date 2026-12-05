@@ -20,21 +20,14 @@ public abstract class UiPageContext : UiContext
     /// <summary>The text an alert dialog was opened with (null when another dialog or none is open).</summary>
     protected string? AlertText => Modal.Type == typeof(AlertDialog) ? (string?)Modal.Parameters!["Text"] : null;
 
-    /// <summary>A click found and made on the renderer's own thread, so it never meets a render that is still on its way (after a wait for an async result).</summary>
+    // bUnit's Click, Input and Change start the handler and do not wait for it: they run on the renderer's own thread, so they never meet a render that is on its way
+    // (a timer's tick, the end of an async read); an assertion after an async handler waits with WaitForAssertion.
     protected static void Click<T>(IRenderedComponent<T> cut, string selector) where T : Microsoft.AspNetCore.Components.IComponent =>
         cut.InvokeAsync(() => cut.Find(selector).Click()).GetAwaiter().GetResult();
 
-    /// <summary>Like <see cref="Click{T}"/> for a changed field.</summary>
+    protected static void Input<T>(IRenderedComponent<T> cut, string selector, string value) where T : Microsoft.AspNetCore.Components.IComponent =>
+        cut.InvokeAsync(() => cut.Find(selector).Input(value)).GetAwaiter().GetResult();
+
     protected static void Change<T>(IRenderedComponent<T> cut, string selector, object value) where T : Microsoft.AspNetCore.Components.IComponent =>
         cut.InvokeAsync(() => cut.Find(selector).Change(value)).GetAwaiter().GetResult();
-
-    /// <summary>Runs <paramref name="assertion"/> until it passes: for something that happens with no render of the component to wake a bUnit wait.</summary>
-    protected static async Task Eventually(Action assertion, int milliseconds = 8000)
-    {
-        for (var waited = 0; ; waited += 20)
-        {
-            try { assertion(); return; }
-            catch (Xunit.Sdk.XunitException) when (waited < milliseconds) { await Task.Delay(20); }
-        }
-    }
 }

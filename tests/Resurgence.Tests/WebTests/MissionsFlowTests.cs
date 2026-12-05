@@ -25,7 +25,7 @@ public sealed class MissionsFlowTests : UiPageContext
         cut.Find("#block_id").Change("active");
         Assert.Single(cut.FindAll("section.box:not(.filters)"));
         Assert.StartsWith(T("Mis.Active"), Sections(cut)[0]);
-        Assert.Equal(1, cut.FindAll("section.box:not(.filters) ul.rows > li").Count);
+        Assert.Single(cut.FindAll("section.box:not(.filters) ul.rows > li"));
 
         cut.Find("#block_id").Change("favourite");
         Assert.Equal(T("Mis.NoFavourites"), cut.Find("p.notice").TextContent);
@@ -89,7 +89,7 @@ public sealed class MissionsFlowTests : UiPageContext
     public void ARefusedActivationOpensAnAlertAndStillReadsTheListsAgain()
     {
         Missions();
-        spy!.Replace["ActivateAsync"] = _ => Task.FromResult(Result.Fail("x"));
+        spy!.Replace[nameof(IMissionsService.ActivateAsync)] = _ => Task.FromResult(Result.Fail("x"));
         var cut = Render<Missions>();
         var reads = spy.Calls.Count(c => c.StartsWith("RegularAsync"));
 

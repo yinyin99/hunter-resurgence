@@ -100,12 +100,11 @@ public sealed class FriendsDropdownTests : UiPageContext
     {
         Friends();
         var cut = Render<FriendsDropdown>();
-        var box = cut.Find("input.field");
 
-        box.Input("Hu");
+        Input(cut, "input.field", "Hu");
         Assert.Empty(cut.FindAll(".results"));
-        box.Input("Hun");
-        box.Input("Hunt");
+        Input(cut, "input.field", "Hun");
+        Input(cut, "input.field", "Hunt");
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".results")), Wait);
 
         Assert.Equal(["SearchAsync(Hunt)"], spy!.Calls.Where(c => c.StartsWith("SearchAsync")));
@@ -116,7 +115,7 @@ public sealed class FriendsDropdownTests : UiPageContext
         Assert.Equal(T("Friends.Remove"), rows[0].QuerySelector("button")!.TextContent); // a friend
         Assert.Equal(T("Friends.SendRequest"), rows[1].QuerySelector("button")!.TextContent);
 
-        box.Input("Hu"); // shorter text: the friends list is back
+        Input(cut, "input.field", "Hu"); // shorter text: the friends list is back
         Assert.Empty(cut.FindAll(".results"));
         Assert.Equal(3, cut.FindAll("ul.list > li").Count);
     }
@@ -126,7 +125,7 @@ public sealed class FriendsDropdownTests : UiPageContext
     {
         Friends();
         var cut = Render<FriendsDropdown>();
-        cut.Find("input.field").Input("Pine");
+        Input(cut, "input.field", "Pine");
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".results li")), Wait);
 
         Click(cut, ".results li button.btn-primary");
@@ -138,13 +137,13 @@ public sealed class FriendsDropdownTests : UiPageContext
     }
 
     [Fact]
-    public void AnEarlierRequestReadsAsPendingInTheResults()
+    public async Task AnEarlierRequestReadsAsPendingInTheResults()
     {
         var old = new MockFriendsService();
-        old.SendRequestAsync("River_Test").Wait();
+        await old.SendRequestAsync("River_Test");
         Services.AddSingleton<IFriendsService>(old);
         var cut = Render<FriendsDropdown>();
-        cut.Find("input.field").Input("River");
+        Input(cut, "input.field", "River");
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".results li")), Wait);
         Assert.Equal(T("Prof.RequestPending"), cut.Find(".results li button").TextContent);
     }
@@ -154,11 +153,11 @@ public sealed class FriendsDropdownTests : UiPageContext
     {
         Friends();
         var cut = Render<FriendsDropdown>();
-        cut.Find("input.field").Input("zzzz");
+        Input(cut, "input.field", "zzzz");
         cut.WaitForAssertion(() => Assert.Equal(T("Friends.NoHunters"), cut.Find(".results .notice").TextContent), Wait);
 
-        spy!.Replace["SearchAsync"] = _ => Task.FromResult<IReadOnlyList<Friend>?>(null);
-        cut.Find("input.field").Input("abcd");
+        spy!.Replace[nameof(IFriendsService.SearchAsync)] = _ => Task.FromResult<IReadOnlyList<Friend>?>(null);
+        Input(cut, "input.field", "abcd");
         cut.WaitForAssertion(() => Assert.Equal(T("Friends.SearchLimit"), cut.Find(".results .notice").TextContent), Wait);
         Assert.Empty(cut.FindAll(".results li"));
     }

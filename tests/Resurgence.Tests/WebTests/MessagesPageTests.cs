@@ -174,7 +174,7 @@ public sealed class MessagesPageTests : UiPageContext
     public void WithNoConversationThePageSaysSo()
     {
         Messages();
-        spy!.Replace["ConversationsAsync"] = _ => Task.FromResult<IReadOnlyList<Conversation>>([]);
+        spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>([]);
         var cut = Render<Messages>();
         Assert.Equal(T("Msg.Empty"), cut.Find("p.empty").TextContent);
         Assert.Empty(cut.FindAll(".thread > div"));
@@ -187,7 +187,7 @@ public sealed class MessagesPageTests : UiPageContext
         Services.GetRequiredService<HostMode>().Mock = "poll:fast";
         var cut = Render<Messages>();
         Assert.Equal(2, cut.FindAll("aside li").Count);
-        spy!.Replace["ConversationsAsync"] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
+        spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
             [new("Late_Sender", "Just arrived", DateTime.Now, true), new("Moss_Walker", "Hey", new DateTime(2026, 1, 3), false)]);
 
         cut.WaitForAssertion(() => Assert.Equal("Late_Sender", cut.Find("aside li .who").TextContent), Wait);

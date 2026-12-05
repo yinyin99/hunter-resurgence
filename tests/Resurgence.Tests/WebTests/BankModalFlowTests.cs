@@ -24,7 +24,7 @@ public sealed class BankModalFlowTests : UiPageContext
 
     static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
 
-    int Ems() => Services.GetRequiredService<IWalletService>().BalancesAsync().Result.Ems;
+    int Ems() => Services.GetRequiredService<IWalletService>().BalancesAsync().Result!.Ems;
 
     [Fact]
     public void TheMembershipsTabListsTheThreeGroupsAndOpensTheContentsOfABundle()

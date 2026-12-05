@@ -77,7 +77,7 @@ public sealed class PatchPanelTests : UiPageContext
         Assert.Equal(T("Patch.FullTitle"), cut.Find("h1").TextContent);
         Assert.Equal("100%", cut.Find(".bar .percent").TextContent); // a progress past the end is cut to 100
 
-        cut.Find("button.btn-large").Click();
+        Click(cut, "button.btn-large");
 
         Assert.Empty(cut.FindAll(".overlay"));
         Assert.Single(cut.FindAll(".bar"));
@@ -95,7 +95,7 @@ public sealed class PatchPanelTests : UiPageContext
         Assert.Contains(T("Patch.UpdateTitle", "1.2"), notes[0].QuerySelector("summary")!.TextContent);
         Assert.Equal("Fixes two", notes[1].QuerySelector(".changelog-body")!.TextContent);
 
-        cut.Find("button.btn-large").Click();
+        Click(cut, "button.btn-large");
         Assert.Empty(cut.FindAll(".overlay"));
     }
 
@@ -115,7 +115,7 @@ public sealed class PatchPanelTests : UiPageContext
         var cut = Render<PatchPanel>();
         Assert.Equal(T("Patch.LauncherReady"), cut.Find("p").TextContent);
 
-        cut.Find("button").Click();
+        Click(cut, "button");
 
         Assert.Contains("RestartLauncher()", spy.Calls);
         Assert.Empty(cut.FindAll(".overlay"));
@@ -172,11 +172,12 @@ public sealed class PatchPanelTests : UiPageContext
     }
 
     [Fact]
-    public async Task ReadyGoesAwayFiveSecondsAfterTheMouseMoved()
+    public async Task ReadyGoesAwayAfterTheMouseMovedAndTheTimeItStays()
     {
         JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").SetupVoid("onceMouse", _ => true);
         Serve(new(PatchState.Done));
-        var cut = Render<PatchPanel>();
+        var cut = Render<PatchPanel>(p => p.Add(c => c.DoneStays, TimeSpan.Zero));
+        Assert.Single(cut.FindAll(".bar"));
 
         await cut.InvokeAsync(() => cut.Instance.Moved());
 

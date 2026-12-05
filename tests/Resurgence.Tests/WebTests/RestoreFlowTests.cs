@@ -25,6 +25,7 @@ public sealed class RestoreFlowTests : UiPageContext
             if (ProgressAt >= 0) progress?.Report(ProgressAt);
             return Upload ?? Task.FromResult(new RestoreResult("review", ""));
         }
+        public Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length) => Task.FromResult(new RestoreResult("review", ""));
         public Task<bool> DeleteAsync() => Task.FromResult(false);
         public Task<ArchiveStatus?> ArchiveStatusAsync() => Task.FromResult<ArchiveStatus?>(Archive);
         public Task<ArchiveFind> FindArchivedAsync(string name) { Calls.Add("find " + name); return Task.FromResult(Found); }
@@ -145,9 +146,10 @@ public sealed class RestoreFlowTests : UiPageContext
 
         Assert.Contains("upload 10", server.Calls);
         Assert.Equal(T("Restore.Working"), cut.Find("div.row button.btn-primary").TextContent);
-        Assert.Equal("50", cut.Find("div.bar").GetAttribute("aria-valuenow"));
+        // the progress is reported from the upload's thread
+        cut.WaitForAssertion(() => Assert.Equal("50", cut.Find("div.bar").GetAttribute("aria-valuenow")));
+        cut.WaitForAssertion(() => Assert.Contains("50 %", cut.Find("p.sub").TextContent));
         Assert.Contains("backup.zip", cut.Find("p.sub").TextContent);
-        Assert.Contains("50 %", cut.Find("p.sub").TextContent);
 
         server.Status = new(null, [new(1_700_000_000, "", "ours")], []);
         gate.SetResult(new("review", ""));

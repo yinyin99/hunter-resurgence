@@ -98,7 +98,7 @@ public sealed class SignupFlowTests : UiPageContext
     public void WithAServerSignInThePublicBarLinksToItAndFollowsThePageTheVisitorIsOn()
     {
         var sessions = ServiceSpy<ISessionService>.Wrap(new MockSessionService(), out var spy);
-        spy.Replace["SignInUrl"] = a => "/auth/login?next=" + a[0];
+        spy.Replace[nameof(ISessionService.SignInUrl)] = a => "/auth/login?next=" + a[0];
         Services.AddSingleton(sessions);
         Nav.NavigateTo("/store");
         var cut = Render<PublicBar>();
@@ -190,10 +190,10 @@ public sealed class SignupFlowTests : UiPageContext
     }
 
     [Fact]
-    public async Task TheSplashOffersTheOlderSetupAndThenGoesToTheStart()
+    public async Task TheSplashGoesOnToTheStart()
     {
         Render<Splash>();
-        await Eventually(() => Assert.EndsWith("/signup/start", Nav.Uri));
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/signup/start"), TimeSpan.FromSeconds(10)), Nav.Uri);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class SignupFlowTests : UiPageContext
     {
         Services.GetRequiredService<HostMode>().Mock = "start:hold";
         var cut = Render<Splash>();
-        await Task.Delay(100);
+        await Task.Delay(100, Xunit.TestContext.Current.CancellationToken);
         Assert.DoesNotContain("/signup/start", Nav.Uri);
         Assert.Empty(cut.FindAll(".message"));
     }
@@ -212,23 +212,23 @@ public sealed class SignupFlowTests : UiPageContext
         var sessions = ServiceSpy<ISessionService>.Wrap(new MockSessionService(), out var spy);
         Services.AddSingleton(sessions);
         var outcome = StartOutcome.NeedsSignup;
-        spy.Replace["StartAsync"] = _ => Task.FromResult(outcome);
+        spy.Replace[nameof(ISessionService.StartAsync)] = _ => Task.FromResult(outcome);
         Services.AddSingleton(ServiceSpy<IProfileService>.Wrap(new MockProfileService(null, new MockFriendsService(), new MockWalletState()), out var profile));
 
         Render<Start>();
-        await Eventually(() => Assert.EndsWith("/signup/page1", Nav.Uri));
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/signup/page1"), TimeSpan.FromSeconds(10)), Nav.Uri);
 
         outcome = StartOutcome.LoggedOut;
         Render<Start>();
-        await Eventually(() => Assert.EndsWith("/signup/page0/steam", Nav.Uri)); // the mock launcher runs from Steam
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/signup/page0/steam"), TimeSpan.FromSeconds(10)), Nav.Uri); // the mock launcher runs from Steam
 
         outcome = StartOutcome.LoggedIn;
         Render<Start>();
-        await Eventually(() => Assert.EndsWith("/feed", Nav.Uri)); // the mock hunter has played more than ten expeditions
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/feed"), TimeSpan.FromSeconds(10)), Nav.Uri); // the mock hunter has played more than ten expeditions
 
-        profile.Replace["ExpeditionCountAsync"] = _ => Task.FromResult(3);
+        profile.Replace[nameof(IProfileService.ExpeditionCountAsync)] = _ => Task.FromResult(3);
         Render<Start>();
-        await Eventually(() => Assert.EndsWith("/launch-map/1", Nav.Uri)); // a new hunter goes to the single player map
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/launch-map/1"), TimeSpan.FromSeconds(10)), Nav.Uri); // a new hunter goes to the single player map
     }
 
     [Fact]
@@ -236,6 +236,6 @@ public sealed class SignupFlowTests : UiPageContext
     {
         Nav.NavigateTo("/signup/start?next=%2Fstore");
         Render<Start>();
-        await Eventually(() => Assert.EndsWith("/store", Nav.Uri), 3000);
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/store"), TimeSpan.FromSeconds(10)), Nav.Uri);
     }
 }
