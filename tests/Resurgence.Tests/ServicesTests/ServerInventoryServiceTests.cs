@@ -66,4 +66,24 @@ public class ServerInventoryServiceTests
 
         Assert.Equal(Result.Fail("Inv.SellFailed"), result);
     }
+
+    [Fact]
+    public async Task TheItemsAreAskedInTheReadersLanguage()
+    {
+        var asked = new List<string>();
+        var fake = new Fake(r => { asked.Add(r.RequestUri!.PathAndQuery); return (HttpStatusCode.OK, """{"items": []}"""); });
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+            await Make(fake).ItemsAsync();
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.InvariantCulture;
+            await Make(fake).ItemsAsync();
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = before;
+        }
+        Assert.Equal(["/account/inventory?lang=pt-BR", "/account/inventory"], asked);
+    }
 }
