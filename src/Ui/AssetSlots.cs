@@ -136,7 +136,7 @@ public static class AssetSlots
         new("trophy-", "profile", "147x147", "TrophiesTab"),
         new("weapon-", "profile", "150x30", "WeaponTable"),
         new("ammo-", "profile", "36x36", "WeaponTable"),
-        new("collectable-", "profile", "24x24", "CollectableTable"),
+        new("collectable-", "profile", "24x24", "CollectableTable"),   // 24x24 on the statistics tab, 30x30 on the hunt page
         new("photo-", "profile", "210x118", "GalleryTab, VideoModal"),
         new("profile-bg-", "profile", "940x200", "HunterProfile"),
         new("dog-skill-", "dogs", "40x40", "DogsTab"),
