@@ -506,6 +506,20 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.True(Owns(player, 9001));
     }
 
+    // #1268: a handle another player left by a rename lately is his; the archive's name is not taken from him, and he may take it back
+    [Fact]
+    public void TestAHandleAnotherPlayerLeftByARenameIsNotTakenForTheArchivedName()
+    {
+        var (player, _) = SignedIn("player");
+        var (owner, _) = SignedIn("ALPHA");
+        Assert.Equal("ok", Handles.Own(state, owner, "Elsewhere", apply: true).Status);  // "alpha" is free now, and reserved for its owner
+        var claims = Make();
+        Assert.False(claims.Lookup(player, "alpha").NameFree);
+        Assert.True(claims.Lookup(owner, "alpha").NameFree);
+        Assert.Contains("The old name was not used", claims.Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Message);
+        Assert.Equal("player", state.Store.HandleOf(player));
+    }
+
     [Fact]
     public void TestAClaimFromTenThousandWaitsForTheOperatorWhoApprovesOrRejects()
     {
