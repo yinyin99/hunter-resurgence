@@ -602,8 +602,7 @@ public class LinkedRolesTests : StateTestBase, IAsyncLifetime
         Assert.Equal(1, await Roles.SweepAsync());
         Assert.Equal(("second", 1234568L), (Name(2), Score(2)));
         Assert.Equal(0, await Roles.SweepAsync());
-        using (var con = state.Store.Open())
-            con.Exec("UPDATE accounts SET handle = 'renamed' WHERE id = 8");  // a changed handle alone is pushed too
+        Assert.Equal("ok", Handles.Own(state, 8, "renamed", apply: true).Status);  // a player's own rename (#1268), a changed handle alone, is pushed too
         Assert.Equal(1, await Roles.SweepAsync());
         Assert.Equal(("renamed", 1234568L), (Name(3), Score(3)));
         Assert.Equal(0, await Roles.SweepAsync());

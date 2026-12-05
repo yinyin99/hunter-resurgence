@@ -123,6 +123,20 @@ public class MaintenanceTests : IAsyncLifetime
         Assert.Equal(["Server maintenance in 5 min\nFinish your hunt: it will be cut at 11:05 UTC"], Toasts(8));
     }
 
+    // #1395: the toast font lacks the Turkish dotless i (English), has Romanian cedilla but not comma-below (the comma-below letters are mapped to the cedilla ones)
+    [Fact]
+    public void ATextTheToastFontCannotDrawIsEnglishAndRomanianCommaBelowLettersAreDrawnAsCedillaOnes()
+    {
+        now = At - 5 * 60;
+        Admin("--at", "11:05");
+        state.NoteLanguage(ME, "tr_TR");
+        Assert.Equal(["Server maintenance in 5 min\nFinish your hunt: it will be cut at 11:05 UTC"], Toasts());
+        state.CreateAccount(8, "second");
+        state.NoteLanguage(8, "ro_RO");
+        Assert.Equal(["Mentenan\u0163\u0103 server \u00EEn 5 min\nTermin\u0103 v\u00E2n\u0103toarea: va fi \u00EEntrerupt\u0103 la 11:05 UTC"],
+                     JsonNode.Parse(state.HeartbeatReply(8, "{\"events\": []}"u8.ToArray()))!["updates"]!.AsArray().Where(u => (long)u!["update"]! == 3).Select(u => (string)u!["text"]!));  // no "maintenance" in the word
+    }
+
     [Fact]
     public void EveryLauncherLanguageHasItsOwnToastWithTheMinutesAndTheTime()
     {
