@@ -10,7 +10,7 @@
 
 <header class="bar @(Mode.Launcher ? "" : "web")">
     <div class="row">
-        @if (Quick && !Mode.Launcher)
+        @if (Quick?.Past == true && !Mode.Launcher)
         {
             @* the website: after scrolling a small strip opens the menu, which hangs under the bar while the pointer is on it *@
             <div class="qn"><span class="quick-nav" aria-hidden="true"><Icon Name="bars" /></span><MenuBar InBar="true" SignedIn="session is not null" /></div>
@@ -67,7 +67,7 @@
         @* the list is built the first time the button is pressed and again at every press (so it is current); the browser opens, closes and light-dismisses it *@
         <div id="friends" class="friends-pos" popover>@if (friendsKey > 0) { <FriendsDropdown @key="friendsKey" Changed="Refresh" /> }</div>
     }
-    @if (Quick && Mode.Launcher && !Minimal) { <MenuBar InBar="true" SignedIn="session is not null" /> }
+    @if (Quick?.Past == true && Mode.Launcher && !Minimal) { <MenuBar InBar="true" SignedIn="session is not null" /> }
 </header>
 
 @code {
@@ -75,7 +75,7 @@
     Action? modalChanged;
 
     /// <summary>After scrolling the menu bar's items are shown inside this bar (quick-nav).</summary>
-    [Parameter] public bool Quick { get; set; }
+    [Parameter] public QuickNav? Quick { get; set; }
 
     /// <summary>The signed-in player (the website shows the public bar without one).</summary>
     [Parameter] public Session? Session { get; set; }
@@ -121,8 +121,11 @@
         avatar = Session?.Avatar ?? Avatars.Default;
     }
 
+    void Scrolled() => _ = InvokeAsync(StateHasChanged);
+
     protected override async Task OnInitializedAsync()
     {
+        if (Quick is not null) Quick.Changed += Scrolled;
         if (Minimal) return;
         Account.Changed += Picked;
         Messages.Changed += Read;
@@ -146,6 +149,7 @@
 
     public void Dispose()
     {
+        if (Quick is not null) Quick.Changed -= Scrolled;
         Account.Changed -= Picked;
         Messages.Changed -= Read;
         Modal.Changed -= modalChanged;

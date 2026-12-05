@@ -78,6 +78,8 @@
     string search = "";
     int page = 1, pages = 1;
     bool signedIn, rendered;
+    // what the list was last loaded for: the shell sets the parameters again whenever it renders, and then nothing is reloaded or scrolled
+    (string, int?, bool) shown;
 
     [Parameter] public string? Key { get; set; }
     [SupplyParameterFromQuery(Name = "page")] public int? PageNo { get; set; }
@@ -86,6 +88,8 @@
     protected override async Task OnParametersSetAsync()
     {
         signedIn = await Sessions.CurrentAsync() is not null;
+        if (shown == (key, PageNo, signedIn)) return;
+        shown = (key, PageNo, signedIn);
         Service.RefreshOwned();
         // no sale: the old store goes to its bundles instead
         if (key == "sales" && !await Service.HasSalesAsync()) { Nav.NavigateTo("/store/bundles", replace: true); return; }

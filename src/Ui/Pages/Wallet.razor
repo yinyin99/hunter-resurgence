@@ -69,6 +69,7 @@
     List<WalletEntry> entries = [];
     bool loaded, more;
     DateTime lastMore;
+    string? shown;  // the list last loaded: the shell sets the parameters again whenever it renders, which must not drop the rows shown
 
     [Parameter] public string? Kind { get; set; }
     // the live site has no bank: its wallet opens on the em$ history
@@ -84,6 +85,8 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (shown == kind) return;
+        shown = kind;
         (payments, entries, loaded) = ([], [], false);
         await More();
     }
