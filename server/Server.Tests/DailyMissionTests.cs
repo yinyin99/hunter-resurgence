@@ -365,7 +365,16 @@ public class DailyMissionTests : StateTestBase
         Hb(Easy());  // day 1 done under the bonus
         On(D0.AddDays(1));
         var days = Calendar()["calendar"]!.AsArray();
-        Eq("[100, 200, 200, 1000, 200, 200, 200]", new JsonArray(days.Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));  // day 1 is past; day 2 is today; the medium day 4 pays 500, x2
+        Eq("[100, 200, 200, 1000, 100, 100, 100]", new JsonArray(days.Select(d => d!["rewards"]![0]!["amount"]!.DeepClone()).ToArray()));  // day 1 is past, day 2 is today, the medium day 4 pays 500 x2; the period ends at noon of D0+3, so the days from the 5th start after it
+    }
+
+    [Fact]
+    public void TestADayToComeShowsTheBonusOfItsOwnDateNotTheOneRunningNow()
+    {
+        var noon = state.Clock();  // the period covers D0 and D0+1 and ends at the start of D0+2 (D0 + 2 days, 00:00)
+        state.SetMissionBonuses([new(2, noon - 60, noon + 43200 + 86400)]);
+        var amounts = Calendar()["calendar"]!.AsArray().Select(d => (long)d!["rewards"]![0]!["amount"]!).ToArray();
+        Assert.Equal([200, 200, 100, 500, 100, 100, 100], amounts);  // days 1 and 2 are covered; day 3 starts when the period is over, though the bonus runs now
     }
 
     [Fact]

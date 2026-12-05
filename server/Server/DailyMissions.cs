@@ -369,8 +369,8 @@ public sealed partial class State
         {
             var index = day - day % CalendarDays + number - 1;
             var difficulty = DifficultyAt(index);
-            // what a mission bonus running now makes of it, shown as it is paid: for today (not done yet) and the days to come; a day that is past, or done today, was paid at its time
-            var (reward, mark) = index > day || index == day && !Py.Truthy(s["done"]) ? Boosted(DailyReward(index), now) : (DailyReward(index), "");
+            // what a mission bonus makes of it, shown as it is paid: for today (not done yet) by the bonus running now, for a day to come by the one running when that UTC day starts; a day that is past, or done today, was paid at its time
+            var (reward, mark) = index > day ? Boosted(DailyReward(index), BeginOf(s) + (index - day) * 86400.0) : index == day && !Py.Truthy(s["done"]) ? Boosted(DailyReward(index), now) : (DailyReward(index), "");
             var entry = new JsonObject
             {
                 ["day_number"] = index + 1, ["today"] = index == day, ["protected"] = index == protectedDay, ["date"] = null, ["species"] = null, ["image"] = null,
