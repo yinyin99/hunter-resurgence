@@ -710,15 +710,17 @@ public sealed partial class State
     string? LanguageOf(Db con) => con.Account is { } account ? LaunchLanguageOf(account) : null;
 
     /// <summary>The toast of a mission, or of one of its objectives, in the account's launch language, the titles translated like the pages' (<see cref="MissionTexts.Text"/>).</summary>
-    void Toast(Db con, MissionDef m, Objective? o = null)
+    void Toast(Db con, MissionDef m, Objective? o = null) => Toast(con, lang =>
     {
-        var lang = LanguageOf(con);
         var title = Texts.Text(lang, $"m{m.Id}.title", m.Title);
-        Toast(con, o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title)));
-    }
+        return o is null ? MissionTexts.MissionDone(lang, title) : MissionTexts.ObjectiveDone(lang, title, Texts.Text(lang, $"m{m.Id}.o{o.Id}", o.Title));
+    });
+
+    /// <summary>A toast in the account's launch language, or all of it in English (titles too) when the game's toast font cannot draw a character of it (<see cref="MissionTexts.ForToast"/>, #1395).</summary>
+    void Toast(Db con, Func<string?, string> say) => Toast(con, MissionTexts.ForToast(say, LanguageOf(con)));
 
     void Toast(Db con, string text) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject
     {
-        ["text"] = text, ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
+        ["text"] = MissionTexts.ToastLetters(text), ["colour"] = COLOUR, ["destination"] = MediaUrl("doc_64.jpg"), ["update"] = 3, ["timer"] = -1, ["type"] = 100,
     }));
 }
