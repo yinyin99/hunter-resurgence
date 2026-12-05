@@ -978,6 +978,24 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.NotNull(state.Store.AccountBySteam("99999999999999992"));
     }
 
+    // #1268: the handle a player left is his for the cooldown, so a new account cannot take it
+    [Fact]
+    public async Task TestAHandleAPlayerLeftByARenameIsReservedAtSignUpForTheCooldown()
+    {
+        await SignIn("99999999999999991", "Hunter_One");
+        Assert.Equal("ok", Handles.Own(state, state.Store.AccountBySteam("99999999999999991")!.Value, "Renamed", apply: true).Status);
+        var begun = await Begin("web.test");
+        await Return("web.test", begun, "99999999999999992");
+        var refused = await PostForm("web.test", "/auth/handle", $"csrf={begun.Login}&handle=hunter_one", Ck("hr_login", begun.Login));
+        Assert.Equal("/signin/handle", Location(refused));
+        Assert.Equal("taken", (string)JsonNode.Parse((await Pending("web.test", begun.Login)).Body)!["error"]!);
+        Assert.Null(state.Store.AccountBySteam("99999999999999992"));
+        state.Clock = () => Py.Now() + 31 * 86400.0;  // the period is over
+        var ok = await PostForm("web.test", "/auth/handle", $"csrf={begun.Login}&handle=hunter_one", Ck("hr_login", begun.Login));
+        Assert.Equal(302, ok.Status);
+        Assert.Equal("hunter_one", state.Store.HandleOf(state.Store.AccountBySteam("99999999999999992")!.Value));
+    }
+
     [Fact]
     public async Task TestTheReturnIsBoundToTheBrowserThatStartedIt()
     {
