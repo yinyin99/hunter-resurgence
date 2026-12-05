@@ -44,7 +44,13 @@ else
     @foreach (var a in Hunt.Antlers.OrderBy(a => a.When))
     {
         <section class="antler">
-            @if (a.Define != "") { <div class="pic"><AssetSlot Name="@($"animal-{a.Define}-male-common")" Width="128" Height="128" /></div> }
+            @if (a.Define != "")
+            {
+                <div class="pic">
+                    @if (a.Id > 0) { <a href="/profile/@Handle/antler/@a.Id"><AssetSlot Name="@($"animal-{a.Define}-male-common")" Width="128" Height="128" /></a> }
+                    else { <AssetSlot Name="@($"animal-{a.Define}-male-common")" Width="128" Height="128" /> }
+                </div>
+            }
             <dl>
                 <div><dt>@L["Stat.Species"]</dt><dd>@L.Term(a.Species)</dd></div>
                 <div><dt>@L["Wal.Type"]</dt><dd>@L[a.Double ? "Board.Double" : "Board.Single"]</dd></div>

@@ -1681,6 +1681,7 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Avviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impedisce l'avvio</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>La porta {0} è usata da {1}; chiudilo e riprova.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Il launcher non ha potuto usare la porta 80 o 443; chiudi il programma che la occupa e riavvia il gioco.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Trovata una configurazione precedente</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Questi vecchi programmi sono in esecuzione. Elimina li chiude prima:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Vecchie cartelle estratte (Elimina rimuove ognuna con tutto il contenuto):</value></data>
