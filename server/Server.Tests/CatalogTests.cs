@@ -348,13 +348,15 @@ public class CatalogTests : StateTestBase
     static readonly DateTimeOffset EventStart = new(2031, 3, 10, 0, 0, 0, TimeSpan.Zero);
 
     /// <summary>The page of item <paramref name="item"/> for a player at <paramref name="now"/> seconds after the event's start.</summary>
-    async Task<JsonNode> EventPage(int item, long now, bool plays = true)
+    Task<JsonNode> EventPage(int item, long now, bool plays = true) => EventAt($"/catalog/item/{item}", now, plays);
+
+    async Task<JsonNode> EventAt(string path, long now, bool plays = true)
     {
         var connect = CONNECT;
         var lists = (JsonArray)connect["ethical"]!;
         lists.Add(new JsonArray(14, 241));  // species 18
         lists.Add(new JsonArray(300));  // species 19, the creature
-        var reply = await Get(Fitting, path: $"/catalog/item/{item}", facts: SilverFacts, seasonal: new("season", "SEASON", [], EventStart, EventStart.AddDays(10)), connect: connect,
+        var reply = await Get(Fitting, path: path, facts: SilverFacts, seasonal: new("season", "SEASON", [], EventStart, EventStart.AddDays(10)), connect: connect,
                               setup: s => { s.Clock = () => EventStart.ToUnixTimeSeconds() + now; s.Store.SetPlaysEvents(ME, plays); });
         return JsonNode.Parse(reply.Body)!;
     }
@@ -370,6 +372,45 @@ public class CatalogTests : StateTestBase
         Assert.Equal(["17:yes,no", "117:yes,no", "18:yes,no"], Rows(page["ethics"]));  // the species' own lists; the creature is no normal animal
         Assert.Equal(["17:no,yes", "117:no,yes", "19:no,yes"], Rows(page["eventEthics"]));  // the event's list on the possessed species, the creature keeps its own (the werewolf's and the wendigo's `species_rules`)
         Assert.Equal(["Test Shot A", "Test Slug"], page["eventEthics"]!["ammo"]!.AsArray().Select(a => (string)a!["name"]!));
+    }
+
+    /// <summary>The page of permitted ammunition: for every species it lists and every ammunition it shows, listed exactly when <see cref="State.AmmoCheck"/> permits it, and the event's lists only while the event runs.</summary>
+    [Fact]
+    public async Task ThePermittedAmmunitionPageIsWhatTheAmmunitionRulePermitsForEverySpecies()
+    {
+        foreach (var now in new long[] { -1, 3600, 11 * 86400 })
+        {
+            var page = await EventAt("/catalog/permitted-ammo", now);
+            var running = now == 3600;
+            Assert.Equal([14, 300], page["ammo"]!.AsArray().Select(a => (int)a!["id"]!));  // the hidden one is left out
+            Assert.Equal(running ? "Season" : null, (string?)page["event"]?["title"]);
+            void Check(JsonNode? table, string? eventName)
+            {
+                Assert.NotEmpty(table!.AsArray());
+                foreach (var sp in table.AsArray())
+                    foreach (var ammo in new[] { 14, 300 })
+                    {
+                        var hit = new JsonObject { ["ammunition_id"] = ammo };
+                        var permitted = state.AmmoCheck(hit, JsonValue.Create((int)sp!["id"]!), null, new State.HuntRule(eventName)) is null;
+                        Assert.Equal(permitted, sp["ammo"]!.AsArray().Any(a => (int)a! == ammo));
+                    }
+            }
+            Check(page["species"], null);
+            Assert.Equal([17, 117, 18], page["species"]!.AsArray().Select(s => (int)s!["id"]!));
+            if (running)
+            {
+                Check(page["event"]!["species"], "season");
+                Assert.Equal([17, 117, 19], page["event"]!["species"]!.AsArray().Select(s => (int)s!["id"]!));
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ThePermittedAmmunitionAndTheMissionItemsNeedASession()
+    {
+        foreach (var path in new[] { "/catalog/permitted-ammo", "/catalog/mission-items" })
+            Assert.Equal(401, (await Get(Fitting, path: path, signedIn: false)).Status);
+        Assert.Equal(404, (await Get(Fitting, path: "/catalog/mission-items")).Status);  // a catalogue without missions
     }
 
     [Fact]

@@ -1,0 +1,89 @@
+using System.Text.Json.Nodes;
+using Resurgence.Server;
+
+namespace Resurgence.Server.Tests;
+
+/// <summary>The items the regular missions ask for (GET /catalog/mission-items, docs/server.md, "Mission items"): every objective that names a weapon, an ammunition or a sight lists it, and nothing the rules do not ask for.
+/// Invented catalogue: the fixture's items, 400 and 401 two finishes of one priced weapon, 402 a hidden ammunition, mission 4 an event's own.</summary>
+public class MissionItemsTests : MissionTestBase
+{
+    static readonly string[] Titles =
+    [
+        "Harvest a Test Deer with the Test Carbine",                                      // 1 a weapon
+        "Harvest a Test Deer using Test Round ammunition",                                 // 2 an ammunition
+        "Harvest a Test Deer using a rifle mounted with a Test Dot sight",                 // 3 a class and a sight
+        "Harvest a Test Deer with the Test Carbine using Test Round ammunition",           // 4 an event's: left out
+        "Harvest a Test Deer with any shotgun",                                            // 5 a class: no item
+        "Harvest a Test Deer",                                                             // 6 nothing
+        "Harvest a Test Deer with the Test Priced Rifle using Test Hidden ammunition",   // 7 a weapon with two finishes and a hidden ammunition
+        "Harvest a Test Deer with the Test Carbine or the Test Longbow",                    // 8 two weapons
+    ];
+
+    static readonly string[] Extra =
+    [
+        """{"id": 400, "name": "Test Priced Rifle", "variationname": "Wood", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 10, "silver_price": 170}""",
+        """{"id": 401, "name": "Test Priced Rifle", "variationname": "Camo", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12, "silver_price": 200}""",
+        """{"id": 402, "name": "Test Hidden ammunition", "cat": 3, "hidden": 1, "price": 1}""",
+    ];
+
+    JsonNode Page(string file, Facts? facts = null)
+    {
+        state = New(file, Catalogue(Titles), items: Extra, facts: facts);
+        return state.WebMissionItems()!;
+    }
+
+    static string[] Needs(JsonNode page, int mission) =>
+        [.. page["missions"]!.AsArray().Where(m => (long)m!["id"]! == mission).SelectMany(m => m!["objectives"]!.AsArray()).SelectMany(o => o!["needs"]!.AsArray())
+            .Select(n => $"{n!["kind"]}:{string.Join(",", n["ids"]!.AsArray().Select(i => (long)i!))}")];
+
+    [Fact]
+    public void TestEachObjectiveListsTheItemsItsRuleNames()
+    {
+        var page = Page("items.db", Facts.Parse("""{"format": 1, "events": {"season": {"title": "Season", "missions": [4], "items": [], "creatures": [], "ethical": {"ammo": [52], "species": [1]}}}}"""));
+        Assert.Equal(["weapon:50"], Needs(page, 1));
+        Assert.Equal(["ammo:52"], Needs(page, 2));
+        Assert.Equal(["sight:80"], Needs(page, 3));  // "a rifle" names no weapon
+        Assert.Equal([], Needs(page, 4));  // an event's own mission
+        Assert.Equal([], Needs(page, 5));
+        Assert.Equal([], Needs(page, 6));
+        Assert.Equal(["weapon:400,401"], Needs(page, 7));  // the finishes of one name; the hidden ammunition is not an item of the store
+        Assert.Equal(["weapon:50,62"], Needs(page, 8));  // either weapon
+        Assert.Equal([1L, 2, 3, 7, 8], page["missions"]!.AsArray().Select(m => (long)m!["id"]!));  // the missions that need an item
+    }
+
+    /// <summary>The same objectives read from the rules' own words (`coverage --rules`): the page lists exactly the weapons, ammunition and sights those name.</summary>
+    [Fact]
+    public void TestThePageListsWhatTheRulesAskForAndNothingElse()
+    {
+        var page = Page("rules.db");
+        var lines = state.MissionCoverage(rules: true).ToList();
+        // the catalogue's ids of the names the rules print; the hidden ammunition is no item of the store
+        var ids = new Dictionary<string, long[]> { ["Test Round"] = [52], ["Test Dot"] = [80], ["Test Hidden ammunition"] = [] };
+        long[] Named(string names) => [.. names.Split(", ").SelectMany(n => ids[n]).Order()];
+        foreach (var mission in Enumerable.Range(1, Titles.Length))
+        {
+            var rule = lines.Single(l => l.StartsWith($"mission {mission} objective 0: ", StringComparison.Ordinal) && l.Contains(" => ", StringComparison.Ordinal));
+            var parts = rule[(rule.IndexOf(" => ", StringComparison.Ordinal) + 4)..].Split("; ");
+            var expected = new List<string>();
+            if (lines.SingleOrDefault(l => l.StartsWith($"mission {mission} objective 0: ", StringComparison.Ordinal) && !l.Contains(" => ", StringComparison.Ordinal)) is { } weapons
+                && weapons.Split(": ", 3) is [_, "named weapon" or "named weapon + class" or "named finish", var list])
+                expected.Add("weapon:" + string.Join(",", list.Split("; ").Select(w => long.Parse(w.Split(' ')[0])).Order()));
+            expected.AddRange(parts.Where(p => p.StartsWith("ammunition: ", StringComparison.Ordinal)).Select(p => "ammo:" + string.Join(",", Named(p["ammunition: ".Length..]))));
+            expected.AddRange(parts.Where(p => p.StartsWith("sight: ", StringComparison.Ordinal)).Select(p => "sight:" + string.Join(",", Named(p["sight: ".Length..]))));
+            expected = [.. expected.Where(e => !e.EndsWith(':'))];
+            Assert.Equal(expected.Order(), Needs(page, mission).Order());
+        }
+    }
+
+    [Fact]
+    public void TestAMissionPaysItsGmAndEmAndAnItemHasTodaysPricesAndIsListedOnce()
+    {
+        var page = Page("prices.db");
+        Assert.All(page["missions"]!.AsArray(), m => Assert.Equal((10, 0), ((long)m!["gms"]!, (long)m["ems"]!)));  // "10 gm$"
+        var items = page["items"]!.AsArray();
+        Assert.Equal(items.Count, items.Select(i => (long)i!["id"]!).Distinct().Count());
+        var wood = items.Single(i => (long)i!["id"]! == 400)!;
+        Assert.Equal(("Test Priced Rifle", "Wood", "weapon", 10L, 170L, true), ((string)wood["name"]!, (string)wood["variant"]!, (string)wood["kind"]!, (long)wood["ems"]!, (long)wood["gms"]!, (bool)wood["buyable"]!));
+        Assert.Equal([50L, 52, 62, 80, 400, 401], items.Select(i => (long)i!["id"]!));
+    }
+}
