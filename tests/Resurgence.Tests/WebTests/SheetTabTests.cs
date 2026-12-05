@@ -72,7 +72,7 @@ public sealed class SheetTabTests : UiContext
     [InlineData("Axis Deer", "sheet-logo")]
     [InlineData("Red Fox", "sheet-logo")]
     public void TheLogoFollowsTheSpecies(string species, string slot) =>
-        Assert.Equal(slot, Sheet(s => s with { Species = species }).Find(".logo .asset-slot:not(.medal)").GetAttribute("aria-label"));
+        Assert.Equal(slot, Assert.Single(Sheet(s => s with { Species = species }).FindAll(".logo .asset-slot")).GetAttribute("aria-label"));
 
     // the trophy score says why there is none; the worked sheet gives way to the notice
     [Theory]
