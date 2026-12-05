@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Your data is used to run the service you ask for: sign-in, your account and restoring your backup. The operator also has a legitimate interest in keeping the service working and safe (logs, checking uploads). Nothing is sold or used for advertising.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>How long it is kept</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Your account and its data stay until you use Delete my data.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server and proxy logs can contain IP addresses and handles. They are kept for at most 30 days.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server and proxy logs can contain IP addresses, handles and browser user agents. They are kept for at most 30 days.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>When an account is deleted, its Steam id and the time of the deletion are kept for 24 hours and then removed by the next daily cleanup. A ban by the operator is kept as a record of the Steam id, the time, the reason and, once lifted, the time it was lifted; the record stays after a lift, so that a later claim can show the Steam id was banned before, and it stays when the account is deleted.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Delete my data removes your Discord id and tokens. Only the keyed hash of your Discord id stays, with no account, name or date, so that the reward for linking is never paid twice. The server's secret key is needed to match it to a Discord id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Your browser is open. Sign in with Steam there.</value></data>
@@ -1695,6 +1695,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Warning</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blocks the start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} is used by {1}; close it, then try again.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>The launcher could not use port 80 or 443; close the program that holds it, then start the game again.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Older setup found</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>These older programs are running. Delete closes them first:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Old unpacked folders (Delete removes each one with everything in it):</value></data>
@@ -1873,6 +1874,9 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="Join.Banned" xml:space="preserve"><value>You cannot join this game: the host banned you from their games.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Players you ban with the Ban button of the in-game players page cannot join your multiplayer games until you unban them.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>You have not banned any player.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Choose the picture at the top of your profile. You unlock more by earning achievements.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>You have not unlocked a header picture yet.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Unban</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Are you sure that you want to unban {0} from your games?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Language</value></data>

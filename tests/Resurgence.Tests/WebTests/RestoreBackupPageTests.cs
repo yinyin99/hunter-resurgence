@@ -27,7 +27,8 @@ public sealed class RestoreBackupPageTests : UiContext
             return new(ShotStatus(name), "");
         }
         public int Deletes;
-        public Task<bool> DeleteAsync() { Deletes++; return Task.FromResult(false); }
+        public bool Deleted;
+        public Task<bool> DeleteAsync() { Deletes++; return Task.FromResult(Deleted); }
         public Task<ArchiveStatus?> ArchiveStatusAsync() => Task.FromResult(Archive ?? new ArchiveStatus(false, null));
         public Task<ArchiveFind> FindArchivedAsync(string name) => Task.FromResult(Find ?? new ArchiveFind("notfound"));
         public Task<RestoreResult> ClaimArchivedAsync(string oldName, bool useOldName) => Task.FromResult(new RestoreResult("restored", ""));
@@ -192,6 +193,20 @@ public sealed class RestoreBackupPageTests : UiContext
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".shot-results tr").Count));
         Assert.Equal([Rabbit, Dog], service.Shots);
+    }
+
+    // a full page load by a call that takes a closed page for what it is (#450), not NavigateTo(forceLoad), which the framework logs as an unhandled error
+    [Fact]
+    public void ADeletedAccountLoadsThePublicSite()
+    {
+        service.Deleted = true;
+        var cut = Page(Empty);
+        cut.Find("input.tick").Change(true);
+        cut.Find("button.btn-danger").Click();
+
+        ((TaskCompletionSource<bool>)Services.GetRequiredService<ModalService>().Parameters!["Answer"]!).SetResult(true);
+
+        cut.WaitForAssertion(() => Assert.Equal("/feed", Assert.Single(JSInterop.Invocations, i => i.Identifier == "location.assign").Arguments[0]));
     }
 
     [Fact]

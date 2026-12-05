@@ -26,6 +26,26 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
 
     public Task<Result> SetAvatarAsync(string id) => PostAsync(ServerAccountApi.SetAvatar, "id", Avatars.IdOf(id) ?? "imported");
 
+    public async Task<HeaderChoices> HeaderPicturesAsync()
+    {
+        if (cookie.Value is null) return new(null, []);
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.HeaderChoices);
+            using var response = await http.SendAsync(request);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerHeaders>() is { } h)
+                return new(h.Current, [.. (h.Pictures ?? []).Select(p => new HeaderPicture(p.File, p.Title))]);
+            log.LogWarning("The server answered {Path} with {Status}: no header pictures", ServerAccountApi.HeaderChoices, (int)response.StatusCode);
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason}): no header pictures", ServerAccountApi.HeaderChoices, e.Message);
+        }
+        return new(null, []);
+    }
+
+    public Task<Result> SetHeaderPictureAsync(string file) => PostAsync(ServerAccountApi.SetHeader, "file", file, announce: false);
+
     public async Task<IReadOnlyList<GameBan>> GameBansAsync()
     {
         if (cookie.Value is null) return [];

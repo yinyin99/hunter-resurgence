@@ -63,7 +63,8 @@ public sealed record Kill(long Id, string Species, string Weapon, string Ammo, d
 public sealed record Pickup(string Name, double Score, DateTime When);
 /// <summary>A shed antler picked up during an expedition: <c>Double</c> for a pair, else a single one.</summary>
 /// <param name="Define">The name of the antler's picture, the species' define in lower case ("" without one); <paramref name="When"/> when it was picked up (null: not known).</param>
-public sealed record ShedAntler(string Species, bool Double, double Score, string Define = "", DateTime? When = null);
+/// <param name="Id">What opens the antler's sheet (<see cref="IProfileService.SheetAsync"/>, kind antler); 0: it has none.</param>
+public sealed record ShedAntler(string Species, bool Double, double Score, string Define = "", DateTime? When = null, long Id = 0);
 /// <param name="End">Null while the expedition is not over.</param>
 /// <param name="CollectableTypes">One row per collectable type of the hunt (collected, total and best score), null from an older server.</param>
 /// <param name="Achievements">The thresholds earned when it ended; <c>Date</c> is the day it ended.</param>
@@ -110,14 +111,14 @@ public sealed record SheetSponsor(long Item, string Name, string Image);
 /// <summary>
 /// The scoring sheet of a kill. <see cref="Kind"/> is "score" (the deer and elk sheet: Facts, Abnormal points, an elk's <see cref="Crown"/> points, Rows in right, left and difference columns, Sums), "moose" (the same, its one abnormal pair the numbers of
 /// abnormal points), "horn" (the bison's: Facts the spreads that are not added, Rows in right, left and difference columns, Sums), "sheep" (the same, no locations, a Total row), "reindeer" (the same on antlers: three spreads, a spread credit in Sums), "skull" and "weight" (Rows with one value, in C),
-/// "tusks" (Rows of weight, left and right tusk in the three columns, Sums with the factor of each column), "cic" (the ibex's and the goat's: Rows with a measurement in A, a pair's total in B and the points in C, a row with none a heading) or "antler" (Rows in left, right and points columns). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
+/// "tusks" (Rows of weight, left and right tusk in the three columns, Sums with the factor of each column), "cic" (the ibex's and the goat's: Rows with a measurement in A, a pair's total in B and the points in C, a row with none a heading) or "antler" (Rows in left, right and points columns), "shed" (a shed antler's short sheet: <see cref="Species"/>, <see cref="Double"/> for a pair, <see cref="Score"/>, <see cref="When"/> and the hunt it was found in, <see cref="ExpeditionId"/>; <see cref="Define"/> names its picture; no rows: its tines were not measured). <see cref="Hits"/> are drawn on the map of <see cref="Reserve"/> (none: no map); <see cref="Photo"/> is the kill's trophy shot (the viewer's link; null: none).
 /// <see cref="ShotRows"/> is one row of the shots table per hit, <see cref="Sponsors"/> the sponsors of the weapons and ammunition used; <see cref="Ethical"/> false and <see cref="HasScore"/> false (a kill with no score) print "Disqualified" and "N/A" for the score;
 /// <see cref="IntegrityExact"/> is the trophy integrity as stored (<see cref="Integrity"/> is rounded; null from a server that does not send it); <see cref="Texture"/> is the animal's texture name (<see cref="Type"/> has it in English; "" from a server that does not send it).
 /// </summary>
 public sealed record ScoreSheet(string Kind, string Species, IReadOnlyList<SheetFact> Facts, IReadOnlyList<SheetRow> Rows, IReadOnlyList<(double Right, double Left)> Abnormal,
     IReadOnlyList<SheetFact> Sums, string Weapon, bool Scope, string Ammo, double DistanceM, string State, string BodyPart, string Stance, string Platform,
     double WeightKg, string Type, double WoundTime, int Integrity, string ShotLocation, int Shots, DateTime When, long ExpeditionId, double Score, double? HarvestValue, string Gender = "", int? Reserve = null, IReadOnlyList<SheetHit>? Hits = null, string? Photo = null,
-    IReadOnlyList<SheetShot>? ShotRows = null, IReadOnlyList<SheetSponsor>? Sponsors = null, bool Ethical = true, bool HasScore = true, double? IntegrityExact = null, string Texture = "", IReadOnlyList<(double Right, double Left)>? Crown = null);
+    IReadOnlyList<SheetShot>? ShotRows = null, IReadOnlyList<SheetSponsor>? Sponsors = null, bool Ethical = true, bool HasScore = true, double? IntegrityExact = null, string Texture = "", IReadOnlyList<(double Right, double Left)>? Crown = null, string Define = "", bool Double = false);
 
 public interface IProfileService
 {
@@ -131,7 +132,7 @@ public interface IProfileService
     /// <param name="kind">species or weapons</param>
     Task<IReadOnlyList<Skill>> SkillsAsync(string handle, string kind);
     Task<Totals> TotalsAsync(string handle);
-    /// <param name="kind">score or antler</param>
+    /// <param name="kind">score (a kill's sheet: the server decides its kind) or antler (the short sheet of a shed antler, its <paramref name="id"/> that of <see cref="ShedAntler.Id"/>)</param>
     Task<ScoreSheet?> SheetAsync(string handle, string kind, long id);
     /// <summary>The gallery, 24 photos a page.</summary>
     Task<Page<Photo>> GalleryAsync(string handle, int page);

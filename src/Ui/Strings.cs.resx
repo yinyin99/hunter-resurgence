@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Vaše údaje se používají k provozu služby, o kterou žádáte: přihlášení, váš účet a obnovení zálohy. Operátor má také oprávněný zájem na tom, aby služba fungovala a byla bezpečná (logy, kontrola nahrávek). Nic se neprodává ani nepoužívá pro reklamu.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Jak dlouho se uchovávají</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Váš účet a jeho data zůstávají, dokud nepoužijete Smazat mé údaje.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Logy serveru a proxy mohou obsahovat IP adresy a přezdívky. Uchovávají se nejvýše 30 dní.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Logy serveru a proxy mohou obsahovat IP adresy, přezdívky a identifikaci prohlížeče (user agent). Uchovávají se nejvýše 30 dní.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Po smazání účtu se jeho Steam ID a čas smazání uchovají 24 hodin a pak se odstraní při příštím denním úklidu. Zablokování provozovatelem se uchovává jako záznam se Steam ID, časem, důvodem a po zrušení i časem zrušení; záznam zůstane i po zrušení zablokování, aby pozdější žádost o převzetí profilu ukázala, že Steam ID bylo dříve zablokováno, a zůstane i po smazání účtu.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Smazat mé údaje odstraní vaše ID na Discordu a tokeny. Zůstane jen klíčovaný otisk vašeho ID na Discordu, bez účtu, jména a data, aby se odměna za propojení nikdy nevyplatila dvakrát. K jeho přiřazení k ID na Discordu je potřeba tajný klíč serveru.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Prohlížeč se otevřel. Přihlaste se tam přes Steam.</value></data>
@@ -1695,6 +1695,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varování</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokuje spuštění</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} používá {1}; zavřete jej a zkuste to znovu.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher nemohl použít port 80 nebo 443; zavřete program, který jej drží, a spusťte hru znovu.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Nalezeno starší nastavení</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Tyto starší programy běží. Smazat je nejdřív zavře:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Staré rozbalené složky (Smazat odstraní každou i s obsahem):</value></data>
@@ -1873,6 +1874,9 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Join.Banned" xml:space="preserve"><value>Do této hry se nemůžeš připojit: hostitel ti zablokoval přístup do svých her.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Hráči, které zablokuješ tlačítkem Blokovat na stránce hráčů ve hře, se nemohou připojit k tvým hrám pro více hráčů, dokud blokaci nezrušíš.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Nezablokoval jsi žádného hráče.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Vyberte si obrázek v horní části profilu. Další odemknete získáváním úspěchů.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Výchozí</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Zatím jste neodemkli žádný obrázek záhlaví.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Odblokovat</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Opravdu chceš odblokovat hráče {0} z tvých her?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Jazyk</value></data>

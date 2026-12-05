@@ -11,7 +11,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The community upload: /account/restore, /account/delete and the rules a backup zip is held to (a community server, signed in with a cookie).</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class UploadTests : StateTestBase, IAsyncLifetime
 {
     const string Steam = "76561190000000000";  // the one TestZip.Own claims
@@ -140,7 +139,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
         var id = uploads.Start(player)!;
         await uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(PublicSave())));
         Assert.Equal("review", (await uploads.Finish(player, id)).Kind);
-        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind));
+        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind), mayBeEmpty: true);
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
     }
 

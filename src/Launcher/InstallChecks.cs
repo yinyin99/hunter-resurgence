@@ -33,10 +33,11 @@ namespace Resurgence.Launcher;
 /// <param name="screen">What this PC says of the screen (check 11); null: the check reports ok.</param>
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: the start never uses Steam, so check 4 reports ok. Null: checked.</param>
 /// <param name="direct">Whether the next start of the game is direct (<see cref="DirectMode"/>): the player kit is then not needed and the setup check reports ok. Null: never.</param>
+/// <param name="forwarderDown">Whether the forwarder is down because a port is held (<see cref="LauncherKit.PortHeld"/>); given whether to try its start again first (a start's run, <c>blocksOnly</c>: the dashboard and the report only look). Null: never.</param>
 public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Func<Task<long?>> serverBuild, Func<bool> steamSignedIn, Func<string?> setup, Func<string, bool> isRunning,
     Func<GameInstall, string?>? manifest = null, Func<string, bool>? isNetwork = null, Func<IEnumerable<string>>? oneDrive = null, Func<string, long?>? freeBytes = null, string? temp = null,
     Func<IEnumerable<string>>? blocks = null, Func<int, string?>? portUser = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null,
-    Func<GameInstall, bool>? direct = null)
+    Func<GameInstall, bool>? direct = null, Func<bool, bool>? forwarderDown = null)
 {
     const long LowBytes = 1L << 30;
     const int LongPath = 200, Archives = 12, NamesShown = 5;
@@ -53,7 +54,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0,
             s.ServerUrl?.Scheme == Uri.UriSchemeHttps ? () => LauncherKit.SetupKey(DateTimeOffset.UtcNow) : () => null, GameFiles.ClientRunning,
             portUser: s.ServerUrl?.Scheme == Uri.UriSchemeHttps ? PortUser : null, steamInstalled: Steam.Installed,
-            startWithSteam: () => env.Prefs.StartWithSteam, direct: g => env.Direct.KitReason(g.ClientExe) is null,
+            startWithSteam: () => env.Prefs.StartWithSteam, direct: g => env.Direct.KitReason(g.ClientExe) is null, forwarderDown: env.Kit.PortHeld,
             screen: ScreenProbes.Real(s, () => env.Prefs.StartWithSteam ? SteamProbes.Real.PlannedMode() : "nosteam", () => env.Prefs.DisplayMode == DisplayMode.Fullscreen));
     }
 
@@ -91,7 +92,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
                 : new("steam", "warn", "Check.Steam.Fallback", null, "open-steam")),
             // a direct start needs no player kit: not needed, whatever the kit's state
             Safe("setup", () => g is not null && (directStart ?? direct?.Invoke(g)) == true ? Ok("setup", new() { ["connection"] = "direct" })
-                : setup() is { } key ? new("setup", "block", key, null, "setup") : PortInUse() ?? Ok("setup")),
+                : setup() is { } key ? new("setup", "block", key, null, "setup") : PortInUse() ?? ForwarderDown(blocksOnly) ?? Ok("setup")),
             Info("windows", Windows),
             Info("disk", Disk),
             Run("display", Display),
@@ -174,6 +175,9 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
                 return new("setup", "block", "Check.Setup.Port", new Dictionary<string, string> { ["port"] = port.ToString(CultureInfo.InvariantCulture), ["process"] = who });
         return null;
     }
+
+    // 6, when no program is named but the forwarder's start was refused a port: the game's first call would fail at once, so the start is refused
+    InstallCheck? ForwarderDown(bool again) => forwarderDown?.Invoke(again) == true ? new("setup", "block", "Check.Setup.Forwarder") : null;
 
     static readonly uint Loopback = BitConverter.ToUInt32(IPAddress.Loopback.GetAddressBytes());
 

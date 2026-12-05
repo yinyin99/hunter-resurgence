@@ -178,6 +178,14 @@ public static class HuntersApi
                              + "never world coordinates) place the kill on the map; `photo` is the kill's trophy shot as the viewer's keyed link on the website's host (null for a kill without one). "
                              + "404 for a handle that is unknown or banned, and for a kill without a harvest here (a restored one).")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
+
+        group.MapGet("/{handle}/antler/{antler}", (string handle, string antler) => state.PublicAccount(handle) is { } id && long.TryParse(antler, out var antlerId) && state.PublicAntler(id, antlerId) is { } shed
+                ? Json(200, shed)
+                : Json(404, new JsonObject { ["error"] = "not found" }))
+            .WithName("HunterAntler").WithSummary("The short sheet of a shed antler")
+            .WithDescription("`{id, species, define, double, score, ts, expeditionId}` of a shed antler of a hunt (`id` one of a hunt's `antlers`, made here or restored): `species`, `define` (the name of its picture), `double` (a pair, else a single one), `score`, "
+                             + "`ts` (Unix seconds, when it was picked up) and `expeditionId`, the hunt it was found in. It has no measured tines, so no table. 404 for a handle that is unknown or banned, and for an id that is no shed antler of the hunter.")
+            .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
         Reply Refuse(int status, string kind, string message) => Json(status, new JsonObject { ["status"] = kind, ["message"] = message, ["report"] = null });
         group.MapGet("/{handle}/gallery", (string handle, HttpContext ctx) => SignedIn(ctx) is not { } viewer ? SignedOut
                 : state.PublicAccount(handle) is { } id ? Json(200, state.PublicGallery(id, int.TryParse(ctx.Request.Query["page"], out var p) ? p : 1, $"https://{game.Web}", viewer))
@@ -195,8 +203,9 @@ public static class HuntersApi
             {
                 var q = ctx.Request.Query;
                 var (status, file) = state.WebPhoto(name, SignedIn(ctx) ?? state.LinkViewer(name, q["viewer"], q["until"], q["key"]));
-                return file is not null  // never kept by the browser: the next read asks again, with the session it has then
-                    ? new Reply(200, [("Content-Type", "image/jpeg"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", "sandbox")], File.ReadAllBytes(file), "state")
+                // a gallery picture is never kept by the browser: the next read asks again, with the session it has then; the imported avatar is everyone's, so it is kept 5 minutes, by the browser and the CDN (#1290)
+                return file is not null
+                    ? new Reply(200, [("Content-Type", "image/jpeg"), ("Cache-Control", Path.GetFileName(file) == State.ImportedAvatar ? "public, max-age=300" : "no-store"), ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", "sandbox")], File.ReadAllBytes(file), "state")
                     : status switch
                     {
                         401 => SignedOut,
@@ -207,8 +216,8 @@ public static class HuntersApi
             .RequireHost(game.Web).WithGroupName("game").WithTags("Hunters (web_host)")
             .WithName("WebPhoto").WithSummary("A stored photo, on the website's host")
             .WithDescription("The photos of `GET /hunters/<handle>/gallery`: `<account id>/<name>`, for a signed-in player: the `hr_session` cookie, or the keyed link of the gallery's rows (`viewer`, `until`, `key`; the launcher's pages send no cookie). "
-                             + "The file is the original, for every signed-in player; every read of another player's picture counts in the account's picture limit (600 a minute, separate from the profile reads; 429 `rate_limited`). 401 `signed_out` without a session or a valid link. `Cache-Control: no-store`. "
-                             + "The imported avatar (`avatar.jpg`) is served to anyone. The game's host serves the originals to the game as before.")
+                             + "The file is the original, for every signed-in player; every read of another player's picture counts in the account's picture limit (600 a minute, separate from the profile reads; 429 `rate_limited`). 401 `signed_out` without a session or a valid link. `Cache-Control: no-store`, but for the avatar. "
+                             + "The imported avatar (`avatar.jpg`) is served to anyone, with `Cache-Control: public, max-age=300`. The game's host serves the originals to the game as before.")
             .QueryParams(("viewer", "the account the link is for"), ("until", "Unix seconds the link holds until"), ("key", "the server's key of the link"))
             .Produces(200, contentType: "image/jpeg").Produces(401, contentType: "application/json").Produces(429, contentType: "application/json").Produces(404);
 

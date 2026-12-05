@@ -5,6 +5,8 @@
 .sheet ::deep .asset-slot { display: block; }
 .guide { position: relative; height: calc(300 * var(--u)); background: #f0ebe3; }
 .guide.big { height: calc(552 * var(--u)); }
+.guide.shed { height: 190px; }
+.guide.shed > ::deep .asset-slot { left: calc(50% - 64px); top: 44px; width: 128px !important; height: 128px !important; }
 .species { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 12px; color: #000; }
 .guide > ::deep .asset-slot { position: absolute; left: calc(20 * var(--u)); top: calc(60 * var(--u)); width: calc(380 * var(--u)) !important; height: calc(220 * var(--u)) !important; }
 .guide.big > ::deep .asset-slot { left: calc(60 * var(--u)); top: calc(56 * var(--u)); width: calc(560 * var(--u)) !important; height: calc(460 * var(--u)) !important; }

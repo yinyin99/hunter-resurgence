@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Os seus dados são usados para prestar o serviço que pede: início de sessão, a sua conta e a restauração da sua cópia de segurança. O operador tem também um interesse legítimo em manter o serviço a funcionar e seguro (registos, verificação de envios). Nada é vendido nem usado para publicidade.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Durante quanto tempo é guardado</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>A sua conta e os respetivos dados mantêm-se até usar Eliminar os meus dados.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Os registos do servidor e do proxy podem conter endereços IP e nomes de caçador. São guardados no máximo 30 dias.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Os registos do servidor e do proxy podem conter endereços IP, nomes de caçador e o user agent do navegador. São guardados no máximo 30 dias.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Quando uma conta é eliminada, o seu ID Steam e a hora da eliminação ficam guardados durante 24 horas e são removidos na próxima limpeza diária. Um banimento pelo operador fica guardado como um registo com o ID Steam, a hora, o motivo e, depois de levantado, a hora em que foi levantado; o registo permanece após o levantamento, para que uma reivindicação posterior mostre que o ID Steam já foi banido, e permanece quando a conta é eliminada.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Eliminar os meus dados remove o seu id do Discord e os seus tokens. Fica apenas o hash com chave do seu id do Discord, sem conta, nome ou data, para que a recompensa pela associação nunca seja paga duas vezes. É preciso a chave secreta do servidor para o associar a um id do Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>O seu navegador está aberto. Inicie sessão lá com o Steam.</value></data>
@@ -1695,6 +1695,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impede o arranque</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>A porta {0} está a ser usada por {1}; feche-o e tente novamente.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>O launcher não conseguiu usar a porta 80 ou 443; feche o programa que a está a usar e inicie o jogo novamente.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Configuração antiga encontrada</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Estes programas antigos estão em execução. Eliminar fecha-os primeiro:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Pastas antigas descompactadas (Eliminar apaga cada uma com todo o conteúdo):</value></data>
@@ -1873,6 +1874,9 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Join.Banned" xml:space="preserve"><value>Não podes entrar neste jogo: o anfitrião baniu-te dos jogos dele.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Os jogadores que baneres com o botão Banir da página de jogadores do jogo não podem entrar nos teus jogos multijogador até removeres o banimento.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Não baniste nenhum jogador.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Escolhe a imagem no topo do teu perfil. Desbloqueias mais ao obteres conquistas.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Predefinida</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Ainda não desbloqueaste nenhuma imagem de cabeçalho.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Remover banimento</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Tens a certeza de que queres remover o banimento de {0} dos teus jogos?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Idioma</value></data>

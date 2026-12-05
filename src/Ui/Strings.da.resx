@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Dine data bruges til at drive den tjeneste, du beder om: login, din konto og gendannelse af din backup. Operatøren har også en legitim interesse i at holde tjenesten kørende og sikker (logs, kontrol af uploads). Intet sælges eller bruges til reklamer.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Hvor længe det gemmes</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Din konto og dens data bliver, indtil du bruger Slet mine data.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- og proxy-logs kan indeholde IP-adresser og handles. De gemmes højst 30 dage.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- og proxy-logs kan indeholde IP-adresser, handles og browserens user agent. De gemmes højst 30 dage.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Når en konto slettes, gemmes dens Steam-id og tidspunktet for sletningen i 24 timer og fjernes derefter ved næste daglige oprydning. En udelukkelse fra operatøren gemmes som en post med Steam-id, tidspunkt, begrundelse og, når den er ophævet, tidspunktet for ophævelsen; posten bliver efter en ophævelse, så en senere overtagelse af en profil kan vise, at Steam-id'et var udelukket før, og den bliver, når kontoen slettes.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Slet mine data fjerner dit Discord-id og dine tokens. Kun den nøglede hash af dit Discord-id bliver tilbage, uden konto, navn eller dato, så belønningen for at forbinde aldrig udbetales to gange. Serverens hemmelige nøgle skal bruges for at koble den til et Discord-id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Din browser er åben. Log ind med Steam der.</value></data>
@@ -1695,6 +1695,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokerer starten</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} bruges af {1}; luk den, og prøv igen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcheren kunne ikke bruge port 80 eller 443; luk det program, der holder den, og start spillet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ældre opsætning fundet</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Disse ældre programmer kører. Slet lukker dem først:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamle udpakkede mapper (Slet fjerner hver mappe med alt indhold):</value></data>
@@ -1873,6 +1874,9 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Join.Banned" xml:space="preserve"><value>Du kan ikke deltage i dette spil: værten har udelukket dig fra sine spil.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spillere, du udelukker med knappen Udeluk på spillerlisten i spillet, kan ikke deltage i dine multiplayer-spil, før du ophæver udelukkelsen.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Du har ikke udelukket nogen spillere.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Vælg billedet øverst på din profil. Du låser flere op ved at optjene præstationer.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Du har endnu ikke låst noget overskriftsbillede op.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Ophæv udelukkelse</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Er du sikker på, at du vil ophæve udelukkelsen af {0} fra dine spil?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Sprog</value></data>

@@ -6,8 +6,8 @@
 <p>@L["SignIn.Required.Why"]</p>
 @if (SignInUrl is { } url)
 {
-    @* the community server signs in: a full page load to Steam and back, as the public bar's link *@
-    <a class="btn btn-primary" href="@url" @onclick="() => Nav.NavigateTo(url, forceLoad: true)" @onclick:preventDefault>@L["Public.SignIn"]</a>
+    @* the community server signs in: a full page load to Steam and back, as the public bar's link (target="_top": Blazor's router does not take the link and leave by a call the closing page cuts off) *@
+    <a class="btn btn-primary" href="@url" target="_top">@L["Public.SignIn"]</a>
 }
 else
 {

@@ -12,8 +12,12 @@ public sealed class ServerCache<T> where T : class
 
     sealed record Held(DateTime Expires, T Value);
 
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, ServerCache<T>> languages = [];
     volatile Held? held;
     long failedAt;  // ticks of the last failure, 0 for none
+
+    /// <summary>The cache of the reply in one language (a page with texts the server translates is not the same for everyone): this cache for none, so a reply with no language is kept as before.</summary>
+    public ServerCache<T> In(string? language) => string.IsNullOrEmpty(language) ? this : languages.GetOrAdd(language, _ => new());
 
     public T? Get(DateTime now) => held is { } h && now < h.Expires ? h.Value : null;
 

@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Vaši podatki se uporabljajo za izvajanje storitve, ki jo zahtevate: prijava, vaš račun in obnovitev varnostne kopije. Operater ima tudi zakonit interes, da storitev deluje in je varna (dnevniki, preverjanje nalaganj). Nič se ne prodaja in ne uporablja za oglaševanje.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Kako dolgo se hranijo</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Vaš račun in njegovi podatki ostanejo, dokler ne uporabite možnosti »Izbriši moje podatke«.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Dnevniki strežnika in posredniškega strežnika lahko vsebujejo naslove IP in vzdevke. Hranijo se največ 30 dni.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Dnevniki strežnika in posredniškega strežnika lahko vsebujejo naslove IP, vzdevke in user agent brskalnika. Hranijo se največ 30 dni.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Ko je račun izbrisan, se njegov Steam id in čas izbrisa hranita 24 ur in se odstranita ob naslednjem dnevnem čiščenju. Blokada upravljavca se hrani kot zapis s Steam id, časom, razlogom in, ko je preklicana, časom preklica; zapis ostane po preklicu, da lahko poznejša zahteva za profil pokaže, da je bil Steam id prej blokiran, in ostane po izbrisu računa.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Izbriši moje podatke odstrani vaš ID Discord in žetone. Ostane samo zgoščena vrednost s ključem vašega ID-ja Discord, brez računa, imena ali datuma, da se nagrada za povezavo nikoli ne izplača dvakrat. Za povezavo z ID-jem Discord je potreben skrivni ključ strežnika.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Brskalnik je odprt. Tam se prijavite s Steamom.</value></data>
@@ -1695,6 +1695,7 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Level.Warn" xml:space="preserve"><value>Opozorilo</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Prepreči zagon</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Vrata {0} uporablja {1}; zaprite ga in poskusite znova.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ni mogel uporabiti vrat 80 ali 443; zaprite program, ki jih zaseda, in znova zaženite igro.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Najdena starejša nastavitev</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ti starejši programi se izvajajo. Izbriši jih najprej zapre:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Stare razpakirane mape (Izbriši odstrani vsako skupaj z vsebino):</value></data>
@@ -1873,6 +1874,9 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Join.Banned" xml:space="preserve"><value>Tej igri se ne moreš pridružiti: gostitelj ti je prepovedal dostop do svojih iger.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Igralci, ki jim prepoveš dostop z gumbom Prepoved na strani igralcev v igri, se ne morejo pridružiti tvojim večigralskim igram, dokler prepovedi ne odpraviš.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Nobenemu igralcu nisi prepovedal dostopa.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Izberi sliko na vrhu svojega profila. Več jih odkleneš s pridobivanjem dosežkov.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Privzeto</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Še nisi odklenil nobene slike glave.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Odpravi prepoved</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Ali res želiš odpraviti prepoved za {0} v tvojih igrah?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Jezik</value></data>

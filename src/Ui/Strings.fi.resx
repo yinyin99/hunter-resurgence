@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Tietojasi käytetään pyytämäsi palvelun tuottamiseen: kirjautumiseen, tiliisi ja varmuuskopiosi palauttamiseen. Operaattorilla on myös oikeutettu etu pitää palvelu toimivana ja turvallisena (lokit, lähetysten tarkistus). Mitään ei myydä eikä käytetä mainontaan.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Kuinka kauan tiedot säilytetään</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Tilisi ja sen tiedot säilyvät, kunnes käytät Poista tietoni.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Palvelimen ja välityspalvelimen lokit voivat sisältää IP-osoitteita ja käyttäjänimiä. Niitä säilytetään enintään 30 päivää.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Palvelimen ja välityspalvelimen lokit voivat sisältää IP-osoitteita, käyttäjänimiä ja selaimen user agentin. Niitä säilytetään enintään 30 päivää.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Kun tili poistetaan, sen Steam-tunnus ja poistamisen ajankohta säilyvät 24 tuntia ja poistetaan seuraavassa päivittäisessä siivouksessa. Ylläpitäjän antama esto tallennetaan merkintänä, jossa on Steam-tunnus, ajankohta, syy ja kumottuna kumoamisen ajankohta; merkintä säilyy eston kumoamisen jälkeen, jotta myöhempi profiilin lunastus voi näyttää Steam-tunnuksen olleen aiemmin estetty, ja se säilyy tilin poistamisen jälkeen.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Poista tietoni poistaa Discord-tunnuksesi ja tokenit. Vain Discord-tunnuksesi avaimellinen tiiviste jää, ilman tiliä, nimeä tai päivämäärää, jotta yhdistämisen palkintoa ei makseta koskaan kahdesti. Sen yhdistäminen Discord-tunnukseen vaatii palvelimen salaisen avaimen.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Selaimesi on auki. Kirjaudu siellä Steamilla.</value></data>
@@ -1695,6 +1695,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varoitus</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Estää käynnistyksen</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Portti {0} on ohjelman {1} käytössä; sulje se ja yritä uudelleen.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ei voinut käyttää porttia 80 tai 443; sulje ohjelma, joka pitää sitä varattuna, ja käynnistä peli uudelleen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Vanhempi asennus löytyi</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Nämä vanhat ohjelmat ovat käynnissä. Poista sulkee ne ensin:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Vanhat purketut kansiot (Poista poistaa jokaisen sisältöineen):</value></data>
@@ -1873,6 +1874,9 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Join.Banned" xml:space="preserve"><value>Et voi liittyä tähän peliin: isäntä on estänyt sinut peleistään.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Pelaajat, jotka estät pelin pelaajasivun Estä-painikkeella, eivät voi liittyä moninpelipeleihisi, ennen kuin poistat eston.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Et ole estänyt yhtään pelaajaa.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Valitse profiilisi yläreunan kuva. Avaat lisää ansaitsemalla saavutuksia.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Oletus</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Et ole vielä avannut yhtään otsikkokuvaa.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Poista esto</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Haluatko varmasti poistaa pelaajan {0} eston peleistäsi?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Kieli</value></data>

@@ -2,7 +2,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.DependencyInjection
 @inject IRestoreService Service
-@inject NavigationManager Nav
+@inject IJSRuntime JS
 @implements IDisposable
 @inject ModalService Modal
 @inject IServiceProvider Provider
@@ -353,7 +353,7 @@
         deleteFailed = !await Service.DeleteAsync();
         busy = false;
         // the account is gone: a full page load shows the public site
-        if (!deleteFailed) Nav.NavigateTo("/feed", forceLoad: true);
+        if (!deleteFailed) await JS.LeaveAsync("/feed");
     }
 
     /// <summary>The present: what became of the upload just sent, else what is going on with the account now.</summary>

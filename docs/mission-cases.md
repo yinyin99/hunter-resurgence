@@ -1,6 +1,6 @@
 # Mission cases
 
-Every mission objective is a title in English; the server turns it into a rule ([server.md](server.md#missions)). A **case** says, from the title's wording alone, what must finish the objective and what must not. `MissionCaseTests` plays every case through the server's real mission engine and the real rules, and fails when the server disagrees with the wording.
+Every mission objective is a title in English; the server turns it into a rule ([server.md](server.md#missions)). A **case** says, from the title's wording alone, what must finish the objective and what must not. `MissionCaseChunk0Tests` to `MissionCaseChunk7Tests` play every case through the server's real mission engine and the real rules, and fail when the server disagrees with the wording.
 
 Write the cases from the title, **never from the rule the server prints** (`coverage --rules`): the point is to catch the rules that read the title wrong.
 
@@ -16,7 +16,7 @@ Run one file's real cases (the summary of known disagreements and doubts is in t
 MISSION_CASES=<cases folder> MISSION_CATALOGUE=<app.json> MISSION_RULES=<mission_rules.json> dotnet test server/Server.Tests -c Release --filter-display-name "*missions-0130-0179.json*" --output Detailed
 ```
 
-All of them, with the sample and the coverage counts: `--filter-class Resurgence.Server.Tests.MissionCaseTests`. A file of 50 missions plays in a few seconds (about 5 ms a case, after 3 s to load the catalogue).
+All of them, with the sample and the coverage counts: `--filter-class "Resurgence.Server.Tests.MissionCase*"` (a file's cases are played by eight classes at once, each every eighth objective of the file, so the output of one file comes in eight parts). A file of 50 missions plays in a few seconds (about 5 ms a case, after 3 s to load the catalogue).
 
 ## The format
 

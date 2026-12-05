@@ -538,4 +538,32 @@ public class ServerStoreServiceTests
         Assert.False((await service.BuyAsync(1, false, gms)).Ok);
         Assert.Empty(fake.Seen);
     }
+
+    // the item texts are the server's to translate: the store and an item's page are asked in the reader's language, and the shared read is kept per language, never shown to another
+    [Fact]
+    public async Task TheStoreAndAnItemsPageAreAskedInTheReadersLanguageAndEachLanguageKeepsItsOwnRead()
+    {
+        var asked = new List<string>();
+        var fake = new Fake(r => { asked.Add(r.RequestUri!.PathAndQuery); return Json(HttpStatusCode.OK, r.RequestUri.AbsolutePath.StartsWith("/catalog/item", StringComparison.Ordinal) ? """{"capacity": 0}""" : Store); });
+        var cache = new ServerCache<ServerStore>();
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        void Speak(string culture) => System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            Speak("de");
+            await Make(fake, cache).ItemsAsync("all", "", 1);
+            await Make(fake, cache).ItemAsync(1);  // the list is held; the page is a request of its own
+            Speak("pt-BR");
+            await Make(fake, cache).ItemsAsync("all", "", 1);  // not the German read
+            Speak("de");
+            await Make(fake, cache).ItemsAsync("all", "", 1);  // held
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.InvariantCulture;
+            await Make(fake, cache).ItemsAsync("all", "", 1);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = before;
+        }
+        Assert.Equal(["/catalog/store?lang=de", "/catalog/item/1?lang=de", "/catalog/store?lang=pt-BR", "/catalog/store"], asked);  // no culture: no language, the server answers English
+    }
 }

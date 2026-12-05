@@ -1,5 +1,6 @@
 // Admin spawner: groups added to the `populations` of the next connect reply. Entries live in spawn.json in the data
 // folder (read on every use, so the CLI and the server share them).
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -21,7 +22,10 @@ public sealed class Spawner(string path)
     /// <summary>Where the last connect put each entry: the population id and group record index (1-based, the `group` of update 5).</summary>
     public sealed record Applied(int Id, long PopulationId, int Group);
 
-    public List<Applied> LastApplied { get; private set; } = [];
+    readonly ConcurrentDictionary<long, List<Applied>> lastApplied = new();
+
+    /// <summary>Where the account's last connect put each entry; per account, so another player's connect does not replace it.</summary>
+    public List<Applied> AppliedOf(long account) => lastApplied.TryGetValue(account, out var a) ? a : [];
 
     public List<Entry> List() => File.Exists(path) ? JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(path)) ?? [] : [];
 
@@ -67,11 +71,12 @@ public sealed class Spawner(string path)
         return n;
     }
 
-    /// <summary>Add the entries of the reply's reserve to its `populations` and release their species in `spawn_licenses`.
+    /// <summary>Add the entries of the reply's reserve to its `populations` and release their species in `spawn_licenses`; the account's
+    /// <see cref="AppliedOf"/> says where they went.
     /// launched: the reserve of Launch/start (null after a direct launch: the reserve the populations rows carry).</summary>
-    public void Apply(JsonObject reply, long? launched)
+    public void Apply(long account, JsonObject reply, long? launched)
     {
-        LastApplied = [];
+        lastApplied[account] = [];
         var entries = List();
         if (entries.Count == 0 || reply["populations"] is not JsonArray pops)
             return;
@@ -81,7 +86,7 @@ public sealed class Spawner(string path)
         var applied = new List<Applied>();
         foreach (var e in entries.Where(e => e.Reserve == reserve))
         {
-            var r0 = e.Reserve - 1;
+            var (r0, id) = (e.Reserve - 1, Array.IndexOf(Animals, e.Animal));
             var row = pops.OfType<JsonObject>().FirstOrDefault(p => (string?)p["animal"] == e.Animal && Py.L(p["index"]) / 100 == r0);
             if (row is null)
             {
@@ -92,23 +97,27 @@ public sealed class Spawner(string path)
                 {
                     ["key"] = $"spawner-{index}", ["index"] = index, ["animal"] = e.Animal, ["density_map"] = e.Animal,
                     ["endangered"] = false, ["spawn_license"] = 1, ["active_start"] = null, ["active_end"] = null,
-                    ["reserve"] = e.Reserve, ["random_groups"] = null,
-                    // the client never applies record 0: a 0 / 0 dummy keeps the real group at >= 1
-                    ["groups"] = new JsonArray(Group(0, 0, 0, 0, 0, 0, 0, false, true)),
+                    ["reserve"] = e.Reserve, ["random_groups"] = null, ["groups"] = new JsonArray(),
                 };
                 pops.Add(row);
+                // the game has no shed-antler placement data for a species the reserve lacks, and reading it for the species'
+                // antler collectable (2000 + id) crashes the hunt seconds in. No shed of a species without a population is placed.
+                foreach (var c in (reply["collectables"] as JsonArray ?? []).OfType<JsonObject>())
+                    if (Py.IsNum(c["id"]) && Py.L(c["id"]) == 2000 + id && c["extra"] is JsonObject x)
+                        x["count_per_area"] = 0;
             }
             var groups = (JsonArray)row["groups"]!;
+            if (groups.Count == 0)  // the client never applies record 0 (its counts become loners): a 0 / 0 dummy keeps the real group at >= 1
+                groups.Add(Group(0, 0, 0, 0, 0, 0, 0, false, true));
             groups.Add(Group(e.X ?? sx, e.Z ?? sz, e.Radius, e.Males, e.Females, e.MinWeight, e.MaxWeight, e.Wounded, !e.Dormant));
             applied.Add(new(e.Id, Py.L(row["index"]), groups.Count - 1));
             if (reply["spawn_licenses"] is JsonArray lic)
             {
-                var id = Array.IndexOf(Animals, e.Animal);
                 while (lic.Count <= id) lic.Add(2);
                 lic[id] = 1;
             }
         }
-        LastApplied = applied;
+        lastApplied[account] = applied;
     }
 
     // exact keys of the client's group rows; no health / sense scales / texture_id (a present null reads as 0)

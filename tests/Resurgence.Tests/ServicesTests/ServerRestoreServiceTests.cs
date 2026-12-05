@@ -232,6 +232,29 @@ public class ServerRestoreServiceTests
         Assert.Equal("unavailable", result.Status);
     }
 
+    // the browser stopped sending the file (the page closed): Blazor's file stream says so with a TimeoutException (#450)
+    [Fact]
+    public async Task ABrowserThatStopsSendingTheFileIsUnavailable()
+    {
+        var result = await Make(new Fake(Parts)).UploadAsync(new Stalled(), 8);
+        Assert.Equal("unavailable", result.Status);
+    }
+
+    sealed class Stalled : Stream
+    {
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new TimeoutException("Did not receive any data in the allotted time.");
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => throw new TimeoutException("Did not receive any data in the allotted time.");
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     sealed class Cancelled : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => throw new TaskCanceledException("timeout");

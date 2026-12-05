@@ -1614,7 +1614,7 @@
   <data name="Data.Why.Text" xml:space="preserve"><value>Je gegevens worden gebruikt om de dienst te laten werken waar je om vraagt: inloggen, je account en het herstellen van je back-up. De beheerder heeft ook een gerechtvaardigd belang bij het werkend en veilig houden van de dienst (logs, controle van uploads). Er wordt niets verkocht of voor reclame gebruikt.</value></data>
   <data name="Data.Keep.Title" xml:space="preserve"><value>Hoe lang het wordt bewaard</value></data>
   <data name="Data.Keep.Account" xml:space="preserve"><value>Je account en de bijbehorende gegevens blijven bestaan totdat je Mijn gegevens verwijderen gebruikt.</value></data>
-  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- en proxylogs kunnen IP-adressen en gebruikersnamen bevatten. Ze worden maximaal 30 dagen bewaard.</value></data>
+  <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- en proxylogs kunnen IP-adressen, gebruikersnamen en de user agent van de browser bevatten. Ze worden maximaal 30 dagen bewaard.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Als een account wordt verwijderd, worden het Steam-id en het tijdstip van het verwijderen 24 uur bewaard en bij de volgende dagelijkse opschoning verwijderd. Een blokkering door de beheerder wordt bewaard als record met Steam-id, tijdstip, reden en, na opheffing, het tijdstip van opheffing; het record blijft na een opheffing bewaard, zodat een latere claim kan tonen dat het Steam-id eerder geblokkeerd was, en het blijft bewaard als het account wordt verwijderd.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Mijn gegevens verwijderen verwijdert je Discord-id en tokens. Alleen de hash met sleutel van je Discord-id blijft, zonder account, naam of datum, zodat de beloning voor het koppelen nooit twee keer wordt uitbetaald. Om hem aan een Discord-id te koppelen is de geheime sleutel van de server nodig.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Je browser is geopend. Log daar in met Steam.</value></data>
@@ -1695,6 +1695,7 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
   <data name="Check.Setup.Port" xml:space="preserve"><value>Poort {0} wordt gebruikt door {1}; sluit het af en probeer het opnieuw.</value></data>
+  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>De launcher kon poort 80 of 443 niet gebruiken; sluit het programma dat hem bezet houdt en start het spel opnieuw.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Oudere instelling gevonden</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Deze oude programma's draaien nog. Verwijderen sluit ze eerst:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Oude uitgepakte mappen (Verwijderen wist elke map met alles erin):</value></data>
@@ -1873,6 +1874,9 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Join.Banned" xml:space="preserve"><value>Je mag niet meedoen aan dit spel: de host heeft je uit zijn spellen verbannen.</value></data>
   <data name="Set.BansInfo" xml:space="preserve"><value>Spelers die je verbant met de knop Verbannen op de spelerspagina in het spel, kunnen niet meedoen aan je multiplayerspellen totdat je de ban opheft.</value></data>
   <data name="Set.BansEmpty" xml:space="preserve"><value>Je hebt geen spelers verbannen.</value></data>
+  <data name="Set.HeaderInfo" xml:space="preserve"><value>Kies de afbeelding bovenaan je profiel. Je ontgrendelt er meer door prestaties te behalen.</value></data>
+  <data name="Set.HeaderDefault" xml:space="preserve"><value>Standaard</value></data>
+  <data name="Set.HeaderEmpty" xml:space="preserve"><value>Je hebt nog geen kopafbeelding ontgrendeld.</value></data>
   <data name="Set.BansUnban" xml:space="preserve"><value>Ban opheffen</value></data>
   <data name="Set.BansUnbanConfirm" xml:space="preserve"><value>Weet je zeker dat je de ban van {0} uit je spellen wilt opheffen?</value></data>
   <data name="Servers.Language" xml:space="preserve"><value>Taal</value></data>

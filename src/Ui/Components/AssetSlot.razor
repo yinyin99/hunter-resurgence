@@ -8,7 +8,7 @@
 }
 else if (src is not null)
 {
-    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" alt="@(src == Name ? "" : Name)" />
+    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" loading="@(Eager ? null : "lazy")" decoding="async" alt="@(src == Name ? "" : Name)" />
 }
 else
 {
@@ -21,6 +21,8 @@ else
     [Parameter] public int Width { get; set; } = 100;
     [Parameter] public int Height { get; set; } = 100;
     [Parameter] public string? Class { get; set; }
+    /// <summary>A picture on screen at once (the bars' logos and icons, the feed's logo) is fetched with the page; every other slot waits until it is near the screen (#1290).</summary>
+    [Parameter] public bool Eager { get; set; }
 
     string? src;
 
