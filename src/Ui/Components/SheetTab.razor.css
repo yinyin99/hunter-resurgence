@@ -1,7 +1,6 @@
 .sheet { --u: calc(100cqw / 720); container-type: inline-size; width: 100%; background: #fff; color: #444; font-size: 12px; }
 .logo { position: relative; height: calc(108 * var(--u)); padding: calc(22 * var(--u)) 0 0 calc(76 * var(--u)); box-sizing: border-box; }
 .logo ::deep .asset-slot { width: calc(460 * var(--u)) !important; height: calc(64 * var(--u)) !important; }
-.logo ::deep .medal { position: absolute; right: calc(20 * var(--u)); top: calc(10 * var(--u)); width: calc(84 * var(--u)) !important; height: calc(84 * var(--u)) !important; }
 .sheet ::deep .asset-slot { display: block; }
 .guide { position: relative; height: calc(300 * var(--u)); background: #f0ebe3; }
 .guide.big { height: calc(552 * var(--u)); }
