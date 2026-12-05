@@ -460,25 +460,26 @@ public sealed partial class State
     }
 
     /// <summary>The operator rejects a file: a kept one is deleted, a published one is deleted from the gallery too; the row stays as `removed`, so the same picture is not sent again. The row of an imported picture (approved to the gallery with no kill)
-    /// is deleted instead, so the player can send the file again and it is reviewed again. The row is changed only while it is in the state read, so a reject racing an approval leaves the approved picture and its record alone. False: no such row, removed already, or changed meanwhile.</summary>
-    public bool RemoveShot(long id)
+    /// stays `attached` with its photo cleared (as when its owner deletes the picture), so the player can send the file again and it is reviewed again; its id is never freed for another account's file. An attached row whose picture is gone already (its owner deleted it,
+    /// a restore replaced the gallery, or it was rejected before) is left as it is: the player can send the file again. The row is changed only while it is in the state read, so a reject racing an approval leaves the approved picture and its record alone.
+    /// Null: done; else why it was not.</summary>
+    public string? RemoveShot(long id)
     {
         using var row = Store.Open();
-        if (row.Rows("SELECT account_id, sha256, state, photo_id FROM local_shots WHERE id = ? AND state <> 'removed'", id).FirstOrDefault() is not { } r) return false;
+        if (row.Rows("SELECT account_id, sha256, state, photo_id FROM local_shots WHERE id = ? AND state <> 'removed'", id).FirstOrDefault() is not { } r) return $"no picture {id}, or it is rejected already";
         var (account, sha, state) = ((long)r[0], (string)r[1], (string)r[2]);
         var imported = false;
         if (state == "attached")
         {
             using var mine = Con(account);
-            if (ShotPhoto(mine, account, r[3], sha) is { } photo)  // the picture the record holds, never another one that took the id after it
-            {
-                imported = IsImported(mine, photo);
-                DeletePhoto(account, photo);
-            }
+            if (ShotPhoto(mine, account, r[3], sha) is not { } photo) return $"the picture of {id} is gone already (its owner deleted it, a restore replaced it, or it was rejected): nothing to reject, the player can send it again";  // the picture the record holds, never another one that took the id after it
+            imported = IsImported(mine, photo);
+            DeletePhoto(account, photo);
         }
-        if ((imported ? row.Exec("DELETE FROM local_shots WHERE id = ? AND state = 'attached'", id) : row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ? AND state = ?", id, state)) == 0) return false;
+        if ((imported ? row.Exec("UPDATE local_shots SET photo_id = NULL WHERE id = ? AND state = 'attached'", id) : row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ? AND state = ?", id, state)) == 0)
+            return $"the record of {id} changed at the same moment (an approval came first): list it again with `review shots account <user id>`";
         DropShotFile(sha);
-        return true;
+        return null;
     }
 
     /// <summary>Whether the photo is an imported picture: `saved` says so (a gallery picture of no kill).</summary>

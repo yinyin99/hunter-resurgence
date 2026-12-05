@@ -1184,7 +1184,7 @@ void ReviewShots(string[] a)
             else Console.WriteLine(gallery ? $"{id} approved: it is a picture in the player's gallery now, with no kill" : $"{id} approved: it is the trophy shot of its kill now");
             break;
         default:
-            if (!state.RemoveShot(id)) Die($"no picture {id}, or it is rejected already");
+            if (state.RemoveShot(id) is { } why) Die(why);
             else Console.WriteLine($"{id} rejected");
             break;
     }

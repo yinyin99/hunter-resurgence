@@ -364,13 +364,13 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Single(state.ListShots(null));  // the first is approved now
         Assert.Equal(2, state.ListShots(A).Count);
         Assert.True(File.Exists(state.ShotPath(kept[1].Id)));
-        Assert.True(state.RemoveShot(kept[1].Id));
+        Assert.Null(state.RemoveShot(kept[1].Id));
         Assert.Null(state.ShotPath(kept[1].Id));
         Assert.Equal((400, "invalid"), Send(A, wrong, Jpeg(fill: 2)));  // rejected: not again
-        Assert.True(state.RemoveShot(kept[0].Id));  // the approved one goes from the gallery too
+        Assert.Null(state.RemoveShot(kept[0].Id));  // the approved one goes from the gallery too
         Assert.Empty(Gallery(A));
         Assert.Empty(Stored(A));
-        Assert.False(state.RemoveShot(kept[0].Id));
+        Assert.NotNull(state.RemoveShot(kept[0].Id));
         Assert.Empty(Directory.GetFiles(Path.Combine(tmp, "shots")));
         // a player who deleted the picture of a kill sends it again, and it waits for an approval again
         Assert.Equal((200, "review"), Send(A, Name(at, "Test Rabbit"), Jpeg(fill: 3)));
@@ -451,7 +451,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Null(Approve());
         Assert.Equal(photo, (long)Assert.Single(Gallery(A))!["id"]!);  // the other kill's picture took the id
 
-        Assert.True(state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that has its id now
+        Assert.Contains("gone already", state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that has its id now
         Assert.Single(Gallery(A));
         Assert.Single(Stored(A));
         Assert.Equal((200, "has_picture"), Send(A, Name(Dog.AddMinutes(1), "Test Dog", zoneMinutes: -300), Jpeg(fill: 3)));
@@ -520,7 +520,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     {
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
         Directory.Delete(Path.Combine(tmp, "shots"), true);  // the folder is gone (a restore of the volume, a clean-up)
-        Assert.True(state.RemoveShot(state.ListShots(A).Single().Id));
+        Assert.Null(state.RemoveShot(state.ListShots(A).Single().Id));
         Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 6)));
         Directory.Delete(Path.Combine(tmp, "shots"), true);
         new Uploads(state, tmp).Delete(B);  // and an account delete finds nothing to delete either
@@ -688,13 +688,14 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     {
         byte[] kept = Jpeg(fill: 1), approved = Jpeg(fill: 2);
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), kept));
-        Assert.True(state.RemoveShot(LastRow()));
+        Assert.Null(state.RemoveShot(LastRow()));
         Assert.Equal((400, "invalid"), Send(A, Name(Dog, "Test Dog"), kept));
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), approved));
         var row = LastRow();
         Assert.Null(ApproveGallery());
         Assert.Single(Gallery(A));
-        Assert.True(state.RemoveShot(row));  // the picture leaves the gallery
+        Assert.Null(state.RemoveShot(row));  // the picture leaves the gallery
+        Assert.Contains("gone already", state.RemoveShot(row));  // a second reject changes nothing: the row is not `removed`, the file can be sent again
         Assert.Empty(Gallery(A));
         Assert.Empty(Stored(A));
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), approved));  // an imported picture's record goes with it: the file is reviewed again
