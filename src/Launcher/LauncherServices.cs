@@ -96,6 +96,7 @@ static class LauncherServices
         services.AddSingleton<IReferralService>(sp => new ServerReferralService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerReferralService>>()));
         // the main page's online line: the server's public counts
         services.AddSingleton<IOnlineService>(sp => new ServerOnlineService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerOnlineService>>()));
+        services.AddSingleton<IMaintenanceService>(sp => new ServerMaintenanceService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMaintenanceService>>()));
         // the feed's posts are the server's, which the launcher shows without a release; their pictures are on the server's address
         services.AddSingleton<INewsFeedService>(sp => new ServerNewsFeedService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), server.GetLeftPart(UriPartial.Authority), sp.GetRequiredService<ILogger<ServerNewsFeedService>>()));
         services.AddSingleton<IRestoreOfferService>(sp => new ServerRestoreOfferService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreOfferService>>()));

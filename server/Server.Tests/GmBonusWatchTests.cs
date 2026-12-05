@@ -132,6 +132,21 @@ public class GmBonusWatchTests : StateTestBase
     }
 
     [Fact]
+    public void TheMissionRewardBonusIsReadAgainAndAWrongEditKeepsTheOneInForce()
+    {
+        long from = T("2026-11-27T15:00:00Z");
+        var watch = Start(from - 3600);
+        Write("""{"mission_reward_bonus": {"multiplier": 2, "from": "2026-11-27T15:00:00Z", "until": "2026-11-30T07:00:00Z", "community": true}}""");
+        watch.Check();
+        Assert.Equal([1.0, 2], new[] { from - 1, from }.Select(t => state.MissionAt(t, community: true).Multiplier));
+        Assert.Equal(1, state.GmAt(from).Multiplier);  // the harvest bonus is a setting of its own
+        Write("""{"mission_reward_bonus": [{"multiplier": 3, "until": "2026-12-01T00:00:00Z", "community": "yes"}]}""");
+        watch.Check();
+        Assert.Equal(2, state.MissionAt(from, community: true).Multiplier);
+        Assert.Contains(log, l => l.StartsWith("mission_reward_bonus: not applied"));
+    }
+
+    [Fact]
     public void TodaysSingleObjectStartsWhenItIsReadAndEndsAtItsUntil()
     {
         long at = T("2026-11-27T15:00:00Z"), until = T("2026-11-30T07:00:00Z");

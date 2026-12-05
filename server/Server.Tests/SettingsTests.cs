@@ -172,6 +172,26 @@ public class SettingsTests : IDisposable
         Assert.Empty(Load(empty).Cfg["harvest_gm_bonus"]!.AsArray());
     }
 
+    [Fact]
+    public void TheMissionRewardBonusHasTheHarvestBonusShapeAndAnOptionalCommunityFlag()
+    {
+        var rows = Settings.ParseMissionRewardBonus(JsonNode.Parse("""
+            [{"multiplier": 2, "from": "2026-11-27T15:00:00Z", "until": "2026-11-30T07:00:00Z", "community": true},
+             {"multiplier": 1.5, "from": "2026-12-01T00:00:00Z", "until": "2026-12-02T00:00:00Z"}]
+            """), Now)!;
+        Assert.Equal([true, false], rows.Select(r => (bool)r!["community"]!));
+        Assert.Null(Settings.ParseMissionRewardBonus(null, Now));
+        var overlap = Assert.Throws<InvalidDataException>(() => Settings.ParseMissionRewardBonus(JsonNode.Parse("""
+            [{"multiplier": 2, "from": "2026-11-27T15:00:00Z", "until": "2026-11-30T07:00:00Z"}, {"multiplier": 3, "from": "2026-11-29T00:00:00Z", "until": "2026-12-01T00:00:00Z"}]
+            """), Now));
+        Assert.StartsWith("mission_reward_bonus: the periods overlap", overlap.Message);
+        Assert.Throws<InvalidDataException>(() => Settings.ParseMissionRewardBonus(JsonNode.Parse("""{"multiplier": 2, "until": "2026-12-01T00:00:00Z", "community": "yes"}"""), Now));
+        Assert.Null(Settings.ParseHarvestGmBonus(JsonNode.Parse("""{"multiplier": 2, "until": "2026-12-01T00:00:00Z"}"""), Now)!.Single()!["community"]);  // the harvest bonus has no such flag
+        // a period that is over and has its `from` is checked for overlap too: confirmations of what was harvested in it still pay by it
+        const string ended = """[{"multiplier": 2, "from": "2026-10-01T00:00:00Z", "until": "2026-10-05T00:00:00Z"}, {"multiplier": 3, "from": "2026-10-04T00:00:00Z", "until": "2026-10-08T00:00:00Z"}]""";
+        Assert.Throws<InvalidDataException>(() => Settings.ParseMissionRewardBonus(JsonNode.Parse(ended), Now));
+    }
+
     [Theory]
     [InlineData("""{"multiplier": 0, "until": "2026-11-23T05:00:00Z"}""")]
     [InlineData("""{"multiplier": 2}""")]

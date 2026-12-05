@@ -20,12 +20,13 @@ public partial class MainWindow : Window
         log = services.GetRequiredService<ILogger<MainWindow>>();
         env = services.GetRequiredService<LauncherEnv>();
         InitializeComponent();
+        clean = new(this, CleanUp, CleanUpTimeout, log);
         startPath = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--route="))?[8..] ?? "/splash";
         Content = NewBlazor();
         // a driver that cannot draw leaves the window black without any failure: no first successful navigation after the timeout is reported too
         var late = new System.Windows.Threading.DispatcherTimer { Interval = WebViewStart.LoadTimeout };
         // not over the close question (asking): that one is about a running game
-        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !gameWindow.Asking) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
+        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !gameWindow.Asking && !clean.Cleaning) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
         late.Start();
         Title += " v" + LauncherEnv.AppVersion;
         // dev aid: resurgence-launcher.exe --route=/store opens that route first
@@ -52,7 +53,7 @@ public partial class MainWindow : Window
         redraw.Tick += (_, _) =>
         {
             redraw.Stop();
-            if (!gameWindow.NeedsRedraw) return;
+            if (clean.Cleaning || !gameWindow.NeedsRedraw) return;
             gameWindow.Redrawn();
             log.LogWarning("The page lost its drawing after a display change: building the page again");
             RecreatePage();
@@ -64,14 +65,20 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-            (services.GetService<IKitService>() as LauncherKit)?.LogClosing(); // the forwarder stops with the launcher process
+            Application.Current.Shutdown(); // App.ShutdownMode: the window decides when the launcher ends
         };
         Closing += (_, e) =>
         {
-            if (closing || !NeedsAnswer(ending, GameRunning)) { RememberPlace(); return; }
-            e.Cancel = true;
-            // the dialog opens after this event: a window cannot own a dialog while it is closing
-            if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
+            if (Asks(closing, clean.Cleaning, ending, GameRunning))
+            {
+                e.Cancel = true;
+                // the dialog opens after this event: a window cannot own a dialog while it is closing
+                if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
+                return;
+            }
+            // #1256: the page and the forwarder are cleaned up first, while the window and its message loop still run; the window then closes again
+            if (!clean.Cleaning) RememberPlace();
+            clean.OnClosing(e);
         };
     }
 
@@ -80,6 +87,9 @@ public partial class MainWindow : Window
     readonly ILogger<MainWindow> log;
     string startPath;
     readonly System.Windows.Threading.DispatcherTimer redraw = new() { Interval = GameWindow.RedrawQuiet };
+
+    /// <summary>The longest the launcher waits for its page and the forwarder to stop when it closes.</summary>
+    static readonly TimeSpan CleanUpTimeout = TimeSpan.FromSeconds(5);
 
     // the event comes on the thread that started SystemEvents
     void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() => { gameWindow.DisplayChanged(); RedrawSoon(); });
@@ -136,7 +146,7 @@ public partial class MainWindow : Window
     /// <summary>The browser did not start or the page did not load: the player is told once (<see cref="WebViewStart"/>) and the answer is carried out.</summary>
     void ShowProblem(WebViewStart.Problem problem, Exception? cause) => Dispatcher.InvokeAsync(async () =>
     {
-        if (problemShown) return;
+        if (problemShown || clean.Cleaning) return;
         problemShown = true;
         var next = WebViewStart.Report(problem, env.Prefs.DisableGpu, cause, this);
         // the box runs a message loop of its own: the page may have loaded while it was open, then nothing is wrong any more
@@ -206,7 +216,7 @@ public partial class MainWindow : Window
     {
         log.LogWarning("WebView2 process failed: {Kind}, {Reason}, exit code {ExitCode}", kind, reason, exitCode);
         // the event may come on any thread
-        Dispatcher.InvokeAsync(() => Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage));
+        Dispatcher.InvokeAsync(() => { if (!clean.Cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
     /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
@@ -230,6 +240,24 @@ public partial class MainWindow : Window
     }
 
     bool ending, closing;
+    CleanClose clean = null!;
+
+    /// <summary>Stops the page control and the forwarder; the window is still shown and its message loop runs.</summary>
+    Task CleanUp()
+    {
+        var page = Content as BlazorWebView;
+        Content = null;
+        return Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+    }
+
+    /// <summary>Closes the launcher without the game question (the update restart: its updater already waits for this process to end).</summary>
+    public static void CloseForUpdate() => Application.Current.Dispatcher.InvokeAsync(() =>
+    {
+        var w = (MainWindow)Application.Current.MainWindow;
+        w.closing = true;
+        w.Close();
+    });
+
     readonly GameWindow gameWindow;
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>
@@ -247,6 +275,9 @@ public partial class MainWindow : Window
 
     /// <summary>Only a running game and no Windows shutdown or sign-out call for a question.</summary>
     public static bool NeedsAnswer(bool sessionEnding, Func<bool> gameRunning) => !sessionEnding && gameRunning();
+
+    /// <summary>Whether a close opens the question: not after the player's answer (<paramref name="closing"/>), and not once the clean-up has begun (<paramref name="cleaning"/>): the window is hidden then, and a game that started meanwhile must not put the question over it.</summary>
+    public static bool Asks(bool closing, bool cleaning, bool sessionEnding, Func<bool> gameRunning) => !closing && !cleaning && NeedsAnswer(sessionEnding, gameRunning);
 
     /// <summary>Exit at once when there is nothing to ask; else the player's answer: Yes closes the game and then the launcher, No minimizes the launcher and leaves the game running.</summary>
     public static CloseChoice Decide(bool sessionEnding, Func<bool> gameRunning, Func<bool> closeBoth) =>

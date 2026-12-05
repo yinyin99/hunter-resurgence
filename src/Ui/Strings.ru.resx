@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>Охотники онлайн: {0}</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>Многопользовательские игры: {0}</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Запланировано обслуживание сервера: {0}. Закончите охоту до этого.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Ожидаемая длительность: около {0} мин.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Обслуживание сервера через {0} мин: охота прервётся. Всё равно начать?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Всё равно начать</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Подождать</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>ПОЛУЧИТЬ EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>НОВОСТИ</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>СОРЕВНОВАНИЯ</value></data>

@@ -21,6 +21,11 @@
   <data name="Online.Hunters" xml:space="preserve"><value>{0} jegere pålogget</value></data>
   <data name="Online.MpGame" xml:space="preserve"><value>{0} flerspillerspill</value></data>
   <data name="Online.MpGames" xml:space="preserve"><value>{0} flerspillerspill</value></data>
+  <data name="Maintenance.Banner" xml:space="preserve"><value>Servervedlikehold er planlagt: {0}. Avslutt jakten før det.</value></data>
+  <data name="Maintenance.Length" xml:space="preserve"><value>Forventet varighet: ca. {0} min.</value></data>
+  <data name="Maintenance.Soon" xml:space="preserve"><value>Servervedlikehold om {0} min: jakten din avbrytes. Starte likevel?</value></data>
+  <data name="Maintenance.StartAnyway" xml:space="preserve"><value>Start likevel</value></data>
+  <data name="Maintenance.Wait" xml:space="preserve"><value>Vent</value></data>
   <data name="Menu.GetEms" xml:space="preserve"><value>FÅ EM$</value></data>
   <data name="Menu.News" xml:space="preserve"><value>NYHETER</value></data>
   <data name="Menu.Competitions" xml:space="preserve"><value>KONKURRANSER</value></data>
