@@ -431,7 +431,7 @@ public static class Replay
     /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddLabels"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
     /// asks for it, and for `client.css` and `libs.css` (whose pictures <see cref="MovePictures"/> moves, #465), under a new `?t=` token (<see cref="Version"/>, changed whenever the served text of one of the three changes), so a copy the game cached before is not used:
     /// Cloudflare answers every `.css` and `.js` file with `Cache-Control: max-age=14400` whatever the server sent (`no-cache` included; `no-store` it keeps), and the game's browser keeps its disk cache between starts. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
-    static class TimerFix
+    internal static class TimerFix
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
@@ -609,7 +609,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                     ? $"url({m.Groups[1].Value}{PictureAlias}{u.AbsolutePath[StaticImg.Length..]}{u.Query}{u.Fragment}{m.Groups[1].Value})" : m.Value);
             return moved == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(moved));
         }
-        public static Reply Apply(Req r, Reply reply)
+        public static Reply Apply(Req r, Reply reply, PageTexts pages)
         {
             if (reply.Status != 200 || r.Method != "GET") return reply;
             if (r.Path == "/client")
@@ -620,7 +620,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 if (ReplaceOnce(page, ClientFontsSrc, ref warnedClientFonts, "the in-game page's Google Fonts links") is { } fonted) page = fonted;
                 return page == was ? reply : NoCache(reply, Encoding.Latin1.GetBytes(page));
             }
-            if (Locale.IsMatch(r.Path)) return AddLabels(r.Path, reply);  // no-cache too, so a copy cached before is not used
+            if (Locale.IsMatch(r.Path)) return AddLabels(r.Path, reply, pages);  // no-cache too, so a copy cached before is not used
             if (Sheet.IsMatch(r.Path)) return MovePictures(reply);
             // Latin1 keeps every byte of the rest of a file as it was
             if (AppScript.IsMatch(r.Path) && ReplaceOnce(Encoding.Latin1.GetString(reply.Body), AppUrls, ref warnedApp, "the lodge editor's server addresses") is { } app)
@@ -674,15 +674,27 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
 
         /// <summary>The lodge selection page labels its hide button, and its Players tab, with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
         /// (the hide label in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
-        static Reply AddLabels(string path, Reply reply)
+        internal static string Labelled(string code, string text)
         {
-            var text = Encoding.Latin1.GetString(reply.Body);
-            if (!text.StartsWith(Opening, StringComparison.Ordinal)) return reply;
+            if (!text.StartsWith(Opening, StringComparison.Ordinal)) return text;
             var add = new StringBuilder();
             if (!text.Contains(HideKey, StringComparison.Ordinal)) add.Append(HideKey).Append(": \"Hide\",");
             if (!text.Contains(PlayersKey, StringComparison.Ordinal))
-                add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(Locale.Match(path).Groups[1].Value, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
-            return add.Length == 0 ? reply : NoCache(reply, Encoding.Latin1.GetBytes(Opening + "\n" + add + text[Opening.Length..]));
+                add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(code, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
+            return add.Length == 0 ? text : Opening + "\n" + add + text[Opening.Length..];
+        }
+
+        /// <summary>The script with the operator's page texts for the language (<see cref="PageTexts.Merge"/>: where the original left English, or has none) and then those labels.</summary>
+        static Reply AddLabels(string path, Reply reply, PageTexts pages)
+        {
+            var code = Locale.Match(path).Groups[1].Value;
+            var served = pages.Serve(code, reply.Body, body =>
+            {
+                var text = Encoding.Latin1.GetString(body);
+                var labelled = Labelled(code, pages.Merge(code, text));
+                return ReferenceEquals(labelled, text) ? null : Encoding.Latin1.GetBytes(labelled);
+            });
+            return served is null ? reply : NoCache(reply, served);
         }
 
         static Reply NoCache(Reply reply, byte[] body) =>
@@ -704,6 +716,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         public readonly string CrashHost;
         /// <summary>The game's credentials; null without player state.</summary>
         public readonly GameTokens? Tokens;
+        /// <summary>The operator's words for the in-game pages' locale scripts (docs/server.md, Page texts); none unless set.</summary>
+        public PageTexts PageTexts { get; init; } = PageTexts.None;
 
         public Game(HarTable table, JsonObject cfg, State? state, string mirrorDir)
         {
@@ -846,7 +860,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// recorded reply (JSONP callback swapped), mirror, archive file found by basename, an empty 200 for a request
         /// only recorded as 304/0 ("weak"), else a miss. A community server replays a recording only for a global endpoint
         /// (<see cref="ReplayScope"/>); a per-player one gets its empty reply, an unlisted one the miss. The in-game page's files are added after its load, and a no-cache reply can be answered 304 (<see cref="FirstLoad"/>).</summary>
-        public Reply Fallback(Req r) => FirstLoad.Apply(r, TimerFix.Apply(r, NoStoreMiss(Served(r))));
+        public Reply Fallback(Req r) => FirstLoad.Apply(r, TimerFix.Apply(r, NoStoreMiss(Served(r)), PageTexts));
 
         /// <summary>A miss may be answered later (a picture the server learns to serve), so the client must not keep it in its disk cache.</summary>
         static Reply NoStoreMiss(Reply reply) =>
