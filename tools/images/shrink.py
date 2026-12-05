@@ -120,22 +120,29 @@ def main():
     ap.add_argument("--quality", type=int, default=85)
     ap.add_argument("--scale", type=float, default=2.0)
     a = ap.parse_args()
-    src, out = Path(a.src), Path(a.out)
+    src, out = Path(a.src).resolve(), Path(a.out).resolve()
+    if out == src or src in out.parents:
+        ap.error("the output folder must be another folder than the pictures' folder, and not inside it")
     out.mkdir(parents=True, exist_ok=True)
     exact, prefix = slot_sizes()
-    files = [f for f in sorted(src.iterdir()) if f.suffix.lower() in (".png", ".jpg", ".jpeg") and not f.name.startswith(".")]
-    # the website serves the first file of a key in name order: a key that already has a .webp, or an earlier file, is left as it is
-    taken = {key_of(f.stem) for f in src.iterdir() if f.suffix.lower() == ".webp"}
-    jobs = []
-    for f in files:
-        key = key_of(f.stem)
-        jobs.append((f, out, target(key, exact, prefix), a.scale, a.quality, "kept: the key has a .webp or an earlier file" if key in taken else ""))
-        taken.add(key)
+    # the website serves the first file of a key in name order: only that one is converted. When it is replaced, every other file of the
+    # key goes too (a.jpg and a.png: the left over a.png would sort before a.webp and be served); a key that already has a .webp stays
+    groups = {}
+    for f in sorted(src.iterdir(), key=lambda f: f.name):
+        if f.suffix.lower() in (".png", ".jpg", ".jpeg") and not f.name.startswith("."):
+            groups.setdefault(key_of(f.stem), []).append(f)
+    has_webp = {key_of(f.stem) for f in src.iterdir() if f.suffix.lower() == ".webp"}
+    jobs = [(g[0], out, target(key, exact, prefix), a.scale, a.quality, "kept: the key has a .webp already" if key in has_webp else "") for key, g in groups.items()]
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
-        rows = list(pool.map(one, jobs, chunksize=8))
-    replaced = [r[0] for r in rows if r[5] == "written"]
-    before = sum(r[1] for r in rows if r[5] == "written")
-    after = sum(r[2] for r in rows if r[5] == "written")
+        first = list(pool.map(one, jobs, chunksize=8))
+    rows, replaced, before, after = [], [], 0, 0
+    for row, group in zip(first, groups.values()):
+        rows.append(row)
+        for f in group[1:]:
+            rows.append((f.name, f.stat().st_size, f.stat().st_size, "", "", "replaced with the same key's .webp" if row[5] == "written" else "kept: an earlier file of the key is served"))
+        if row[5] == "written":
+            replaced += [f.name for f in group]
+            before, after = before + sum(f.stat().st_size for f in group), after + row[2]
     (out / "report.tsv").write_text("file\tbefore\tafter\tsize before\tsize after\tresult\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
     (out / "replace.txt").write_text("\n".join(replaced) + "\n")
     print(f"{len(replaced)} of {len(rows)} pictures replaced: {before} -> {after} bytes")
