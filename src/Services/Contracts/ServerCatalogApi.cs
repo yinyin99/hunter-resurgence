@@ -10,6 +10,10 @@ public static class ServerCatalogApi
     public const string Reserves = "/catalog/reserves";
     /// <summary>GET: this path and an item's id: 200 <see cref="ServerItemPage"/> of an item the store lists, or 404.</summary>
     public const string Item = "/catalog/item/";
+    /// <summary>GET with the cookie and <c>?lang=</c>: 200 <see cref="ServerMissionItems"/>, or 404 when the server holds no missions.</summary>
+    public const string MissionItems = "/catalog/mission-items";
+    /// <summary>GET with the cookie: 200 <see cref="ServerPermittedAmmo"/>.</summary>
+    public const string PermittedAmmo = "/catalog/permitted-ammo";
     /// <summary>GET: 200 the open multiplayer games, a JSON array of <see cref="ServerGame"/> (empty without one).</summary>
     public const string Games = "/catalog/games";
     /// <summary>GET with the cookie: this path is a game's <see cref="ServerGame.Id"/> and <c>/placed</c>: 200 <see cref="ServerPlaced"/>, the host's placed items, only for a player the game would let in (403 otherwise, 404 for a game that is gone).</summary>
@@ -113,3 +117,25 @@ public sealed record ServerFit(int Id, string Name, string Variant);
 public sealed record ServerEthical(ServerFit[] Ammo, ServerEthicalSpecies[] Species);
 
 public sealed record ServerEthicalSpecies(int Id, string Name, bool[] Permitted);
+
+/// <summary>The JSON of <see cref="ServerCatalogApi.MissionItems"/>: the regular missions that need an item and every item they name with today's prices.</summary>
+public sealed record ServerMissionItems(ServerNeedMission[]? Missions, ServerNeedItem[]? Items);
+
+public sealed record ServerNeedMission(int Id, string Title, long Gms, long Ems, ServerNeedObjective[] Objectives);
+
+public sealed record ServerNeedObjective(int Id, string Title, ServerNeed[] Needs);
+
+/// <param name="Kind">weapon, ammo or sight.</param>
+/// <param name="Ids">The store items of which one is needed.</param>
+public sealed record ServerNeed(string Kind, int[] Ids);
+
+public sealed record ServerNeedItem(int Id, string Name, string Variant, string Kind, long Ems, long Gms, bool Buyable, bool Unlimited);
+
+/// <summary>The JSON of <see cref="ServerCatalogApi.PermittedAmmo"/>.</summary>
+public sealed record ServerPermittedAmmo(ServerAmmo[]? Ammo, ServerAmmoSpecies[]? Species, ServerAmmoEvent? Event);
+
+public sealed record ServerAmmo(int Id, string Name, string Variant);
+
+public sealed record ServerAmmoSpecies(int Id, string Name, int[] Ammo);
+
+public sealed record ServerAmmoEvent(string Title, ServerAmmoSpecies[] Species);

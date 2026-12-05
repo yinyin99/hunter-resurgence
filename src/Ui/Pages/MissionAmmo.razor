@@ -1,0 +1,71 @@
+@page "/missions/ammo"
+@inject IMissionItemsService Service
+
+<PageTitle>@L["Mis.Ammo"]</PageTitle>
+
+<div class="page-min">
+<Tabs Items="MissionTabs.Of(L)" Active="/missions/ammo" />
+@if (!loaded) { <div class="skeleton skeleton-page"></div> }
+else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
+else
+{
+    <p class="line">@L["MA.Intro"]</p>
+    <div class="bar">
+        <div class="pills" role="group">
+            <button type="button" class="@(byAnimal ? "on" : "")" aria-pressed="@(byAnimal ? "true" : "false")" @onclick="() => byAnimal = true">@L["MA.ByAnimal"]</button>
+            <button type="button" class="@(byAnimal ? "" : "on")" aria-pressed="@(byAnimal ? "false" : "true")" @onclick="() => byAnimal = false">@L["MA.ByAmmo"]</button>
+        </div>
+        <label class="search"><span class="sr">@L["Mis.Search"]</span><input class="field-light" type="text" id="ammo-search" placeholder="@L["Mis.Search"]" @bind="search" @bind:event="oninput" /></label>
+    </div>
+    @if (data.Event is { } running)
+    {
+        <section class="box event">
+            <h4>@L["MA.Event", data.EventTitle ?? ""]</h4>
+            <p class="line">@L["MA.EventNote"]</p>
+            @Table(running)
+        </section>
+    }
+    <section class="box">
+        @Table(data.Species)
+    </section>
+}
+</div>
+
+@code {
+    PermittedAmmo? data;
+    bool loaded, byAnimal = true;
+    string search = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Service.AmmoAsync();
+        loaded = true;
+    }
+
+    bool Found(string text) => search.Length == 0 || text.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    string Name(AmmoItem a) => a.Variant.Length > 0 ? $"{a.Name} ({a.Variant})" : a.Name;
+
+    string Names(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : L["MA.None"];
+
+    // by animal: the animal and its ammunition; by ammunition: the ammunition and the animals it is permitted on; both A to Z by the name shown
+    RenderFragment Table(IReadOnlyList<AmmoSpecies> species) => @<table>
+        <thead><tr><th>@L[byAnimal ? "MA.Animal" : "MA.Ammo"]</th><th>@L[byAnimal ? "MA.Permitted" : "MA.PermittedOn"]</th></tr></thead>
+        <tbody>
+            @if (byAnimal)
+            {
+                @foreach (var s in species.Select(s => (Species: s, Name: L.Term(s.Name))).Where(s => Found(s.Name)).Alphabetical(s => s.Name))
+                {
+                    <tr><th scope="row">@s.Name</th><td>@Names(data!.Ammo.Where(a => s.Species.Ammo.Contains(a.Id)).Alphabetical(Name).Select(Name))</td></tr>
+                }
+            }
+            else
+            {
+                @foreach (var a in data!.Ammo.Where(a => Found(Name(a))).Alphabetical(Name))
+                {
+                    <tr><th scope="row">@Name(a)</th><td>@Names(species.Where(s => s.Ammo.Contains(a.Id)).Select(s => L.Term(s.Name)).Alphabetical(n => n))</td></tr>
+                }
+            }
+        </tbody>
+    </table>;
+}

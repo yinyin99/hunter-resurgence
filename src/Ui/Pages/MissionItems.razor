@@ -1,0 +1,160 @@
+@page "/missions/items"
+@inject IMissionItemsService Service
+@inject IInventoryService Inventory
+@inject IMissionsService Missions
+
+<PageTitle>@L["Mis.Items"]</PageTitle>
+
+<div class="page-min">
+<Tabs Items="MissionTabs.Of(L)" Active="/missions/items" />
+@if (!loaded) { <div class="skeleton skeleton-page"></div> }
+else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
+else if (data.Missions.Count == 0) { <p class="notice">@L["MI.Empty"]</p> }
+else
+{
+    <p class="line">@L["MI.Intro"]</p>
+    <section class="box own">
+        <h4>@L["MI.Own", doable.Count, data.Missions.Count]</h4>
+        @if (best.Count == 0) { <p class="line">@L["MI.BestNone"]</p> }
+        else
+        {
+            <h5>@L["MI.Best"]</h5>
+            <ol class="best">
+                @foreach (var p in best.Take(3))
+                {
+                    <li><b>@Label(p.Item)</b> <span>@L["MI.Unlocks"]: @p.Unlocks.Count</span> <span>@L["MI.Pays"]: @p.Gms gm$</span> <span>@L["MI.Price"]: @Price(p.Item)</span></li>
+                }
+            </ol>
+        }
+    </section>
+
+    <div class="bar">
+        <div class="pills" role="group">
+            <button type="button" class="@(byItem ? "on" : "")" aria-pressed="@(byItem ? "true" : "false")" @onclick="() => byItem = true">@L["MI.ByItem"]</button>
+            <button type="button" class="@(byItem ? "" : "on")" aria-pressed="@(byItem ? "false" : "true")" @onclick="() => byItem = false">@L["MI.ByMission"]</button>
+        </div>
+        <label class="check"><input class="tick" type="checkbox" id="mission-item-doable" @bind="onlyDoable" /> @L["MI.OnlyDoable"]</label>
+        <label class="search"><span class="sr">@L["Mis.Search"]</span><input class="field-light" type="text" id="mission-item-search" placeholder="@L["Mis.Search"]" @bind="search" @bind:event="oninput" /></label>
+    </div>
+
+    @if (byItem)
+    {
+        @foreach (var kind in Kinds)
+        {
+            var groups = data.Groups.Where(g => g.Kind == kind && Found(g.Name)).ToList();
+            if (groups.Count == 0) continue;
+            <section class="box">
+                <h4>@L["MI.Kind." + kind]</h4>
+                <div class="head" aria-hidden="true"><span></span><span>@L["MI.Price"]</span><span>@L["MI.Missions"]</span><span>@L["MI.Objectives"]</span><span>@L["MI.Pays"]</span></div>
+                <ul class="rows">
+                    @foreach (var g in groups)
+                    {
+                        var key = $"{g.Kind}:{g.Name}";
+                        var missions = data.MissionsOf(g).ToList();
+                        <li class="@(open.Contains(key) ? "open" : "")">
+                            <button type="button" class="row hover-tint" aria-expanded="@(open.Contains(key) ? "true" : "false")" @onclick="() => Toggle(key)">
+                                <span class="name"><span class="tri"></span>@g.Name@if (data.Owns(g, ownedIds)) { <span class="own-mark" title="@L["MI.Owned"]"><Icon Name="check" /><span class="sr">@L["MI.Owned"]</span></span> }</span>
+                                <span class="num">@Price(g)</span><span class="num">@missions.Count</span><span class="num">@data.ObjectiveCount(g)</span><span class="num">@missions.Sum(m => m.Gms) gm$</span>
+                            </button>
+                            @if (open.Contains(key))
+                            {
+                                <div class="more">
+                                    @if (g.Items.Count > 1 || g.Items[0].Variant.Length > 0) { <p class="variants">@string.Join(", ", g.Items.Select(i => i.Variant.Length > 0 ? i.Variant : g.Name))</p> }
+                                    <ul class="mlist">
+                                        @foreach (var m in missions)
+                                        {
+                                            <li>@Mission(m)<span class="pay">@m.Gms gm$@(m.Ems > 0 ? $" + {m.Ems} em$" : "")</span></li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+    else
+    {
+        <section class="box">
+            <ul class="rows">
+                @foreach (var m in data.Missions.Where(m => Found(m.Title) && (!onlyDoable || data.Doable(m, ownedIds))).Alphabetical(m => m.Title))
+                {
+                    var key = $"mission:{m.Id}";
+                    <li class="@(open.Contains(key) ? "open" : "")">
+                        <button type="button" class="row hover-tint" aria-expanded="@(open.Contains(key) ? "true" : "false")" @onclick="() => Toggle(key)">
+                            <span class="name"><span class="tri"></span>@m.Title@if (data.Doable(m, ownedIds)) { <span class="own-mark" title="@L["MI.Doable"]"><Icon Name="check" /><span class="sr">@L["MI.Doable"]</span></span> }</span>
+                            <span class="num">@m.Gms gm$@(m.Ems > 0 ? $" + {m.Ems} em$" : "")</span>
+                        </button>
+                        @if (open.Contains(key))
+                        {
+                            <div class="more">
+                                <ol class="goals">
+                                    @foreach (var o in m.Objectives)
+                                    {
+                                        <li>@o.Title
+                                            <ul class="needs">
+                                                @foreach (var n in o.Needs)
+                                                {
+                                                    <li>@NeedText(n)</li>
+                                                }
+                                            </ul>
+                                        </li>
+                                    }
+                                </ol>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}
+</div>
+
+@code {
+    static readonly string[] Kinds = ["weapon", "ammo", "sight"];
+
+    MissionNeeds? data;
+    bool loaded, byItem = true, onlyDoable;
+    string search = "";
+    readonly HashSet<string> open = [];
+    HashSet<int> ownedIds = [];
+    IReadOnlyList<NeedMission> doable = [];
+    IReadOnlyList<Purchase> best = [];
+
+    // read again on every open, so an item just bought shows; what the player owns and has completed is only a mark and a ranking: the page works without them
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Service.ItemsAsync();
+        if (data is not null)
+        {
+            ownedIds = [.. (await Inventory.ItemsAsync()).Select(i => i.Id)];
+            var done = (await Missions.RegularAsync()).Packs.SelectMany(p => p.Missions).Where(m => m.State == "completed").Select(m => m.Id).ToHashSet();
+            doable = data.DoableNow(ownedIds, done);
+            best = data.Best(ownedIds, done);
+        }
+        loaded = true;
+    }
+
+    bool Found(string text) => search.Length == 0 || text.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    void Toggle(string key) { if (!open.Remove(key)) open.Add(key); }
+
+    static string Label(NeedItem i) => i.Variant.Length > 0 ? $"{i.Name} ({i.Variant})" : i.Name;
+
+    string Price(NeedItem i) => i.Unlimited ? L["MI.Unlimited"] : !i.Buyable ? L["MI.NotSold"] : $"{i.Gms} gm$ / {i.Ems} em$";
+
+    string Price(ItemGroup g) => g.Items.All(i => i.Unlimited) ? L["MI.Unlimited"] : !g.Buyable ? L["MI.NotSold"] : $"{g.Gms} gm$ / {g.Ems} em$";
+
+    // a mission's row inside an item: its title, with a mark when the player can do it now
+    RenderFragment Mission(NeedMission m) => @<span>@m.Title@if (data!.Doable(m, ownedIds)) { <span class="own-mark" title="@L["MI.Doable"]"><Icon Name="check" /><span class="sr">@L["MI.Doable"]</span></span> }</span>;
+
+    // one need: the items of which one is needed, by name, each marked when owned
+    RenderFragment NeedText(Need n) => @<span>@foreach (var (g, i) in data!.GroupsOf(n).Select((g, i) => (g, i)))
+    {
+        @if (i > 0) { <text> @L["MI.Or"] </text> }
+        <span>@g.Name</span>
+        @if (data.Owns(g, ownedIds)) { <span class="own-mark" title="@L["MI.Owned"]"><Icon Name="check" /><span class="sr">@L["MI.Owned"]</span></span> }
+    }</span>;
+}

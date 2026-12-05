@@ -15,6 +15,7 @@ public static class MockServices
         .AddSingleton<IStoreService, MockStoreService>()
         .AddSingleton<IBankService, MockBankService>()
         .AddSingleton<IMissionsService, MockMissionsService>()
+        .AddSingleton<IMissionItemsService, MockMissionItemsService>()
         .AddSingleton<ICompetitionsService, MockCompetitionsService>()
         .AddSingleton<ILeaderboardsService, MockLeaderboardsService>()
         .AddSingleton<IProfileService>(sp => new MockProfileService(null, sp.GetRequiredService<IFriendsService>(), sp.GetRequiredService<MockWalletState>()))

@@ -2134,4 +2134,38 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Ohuimman kohdan ympärysmitta takapiikin ja ensimmäisen yläpiikin välillä</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Ohuimman kohdan ympärysmitta ylälapion kahden pisimmän piikin välillä</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Sis.leveyspisteet</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Tehtäväesineet</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Sallitut ammukset</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>Esineet, joita tavalliset tehtävät vaativat, hintoineen tässä kaupassa. Tehtävää, joka vaatii vain aseluokan (esimerkiksi mitä tahansa haulikkoa), ei luetella.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>Omistamillasi esineillä voit tehdä {0} tehtävää {1}:stä.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Paras seuraava ostos</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Mikään yksittäinen ostos ei avaa uutta tehtävää.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Avaa</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Esineen mukaan</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Tehtävän mukaan</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Vain tehtävät, jotka voin tehdä</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Aseet</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Ammukset</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Tähtäimet</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Tehtävät</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Tavoitteet</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Palkkio</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Hinta</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Omistettu</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Voit tehdä tämän tehtävän</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>tai</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Ei myynnissä</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Rajoittamaton</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Mikään tehtävä ei vaadi esinettä.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Tehtäväesineitä ei voitu ladata.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Ammukset, jotka palvelin sallii kullekin eläimelle. Muulla ammuksella tehty saalis ei lasketa.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Eläimen mukaan</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Ammuksen mukaan</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Eläin</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Ammus</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Sallitut ammukset</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Sallittu lajeille</value></data>
+  <data name="MA.None" xml:space="preserve"><value>ei yhtään</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Tapahtuman {0} aikana</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Tapahtuman ollessa käynnissä sen riivaamia eläimiä ja sen otuksia arvioidaan tämän listan mukaan, ei alla olevan.</value></data>
 </root>

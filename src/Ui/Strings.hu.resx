@@ -2134,4 +2134,38 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. A hátsó ág és az első felső ág közötti legkisebb kerület</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. A felső lapát két leghosszabb ága közötti legkisebb kerület</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Terjedelem Értéke</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Küldetéstárgyak</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Megengedett lőszer</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>A hagyományos küldetésekhez szükséges tárgyak, az ebben az üzletben érvényes áraikkal. Az a küldetés, amely csak egy fegyverosztályt kér (például bármilyen sörétes puskát), nem szerepel.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>A birtokolt tárgyaiddal {0} küldetést teljesíthetsz {1}-ból/-ből.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Legjobb következő vásárlás</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Egyetlen vásárlás sem old fel újabb küldetést.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Feloldja</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Tárgy szerint</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Küldetés szerint</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Csak a teljesíthető küldetések</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Fegyverek</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Lőszer</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Irányzékok</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Küldetések</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Feladatok</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Jutalom</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Ár</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Birtokolt</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Ezt a küldetést teljesítheted</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>vagy</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Nem kapható</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Korlátlan</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Egyetlen küldetés sem kér tárgyat.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>A küldetéstárgyakat nem sikerült betölteni.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>A szerver által az egyes állatokra megengedett lőszer. A más lőszerrel ejtett zsákmány nem számít.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Állat szerint</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Lőszer szerint</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Állat</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Lőszer</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Megengedett lőszer</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Megengedett ezeken</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nincs</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Ebben az eseményben: {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Az esemény ideje alatt a megszállt állatokat és a lényeit ez a lista szerint bírálja el, nem az alatta lévő szerint.</value></data>
 </root>

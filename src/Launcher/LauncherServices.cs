@@ -56,6 +56,7 @@ static class LauncherServices
         discord.DefaultRequestHeaders.UserAgent.ParseAdd("hunter-resurgence");
         services.AddSingleton<INewsService>(sp => new DiscordNewsService(discord, brand.Link("discord"), new(), new(), sp.GetRequiredService<ILogger<DiscordNewsService>>()));
         services.AddSingleton<IMissionsService>(new MockMissionsService(mock));
+        services.AddSingleton<IMissionItemsService>(new MockMissionItemsService(mock));
         services.AddSingleton<IFriendsService>(new MockFriendsService(mock));
         services.AddSingleton<IMessagesService>(new MockMessagesService(mock));
         services.AddSingleton<IProfileService>(sp => new MockProfileService(mock, sp.GetRequiredService<IFriendsService>(), sp.GetRequiredService<MockWalletState>()));
@@ -90,6 +91,7 @@ static class LauncherServices
         services.AddSingleton<IWalletService>(sp => new ServerWalletService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(),
             new MockWalletService(sp.GetRequiredService<MockWalletState>(), sp.GetRequiredService<HostMode>().Mock), sp.GetRequiredService<ILogger<ServerWalletService>>()));
         services.AddSingleton<IMissionsService>(sp => new ServerMissionsService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMissionsService>>()));
+        services.AddSingleton<IMissionItemsService>(sp => new ServerMissionItemsService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMissionItemsService>>()));
         services.AddSingleton<ISeasonalEventsService>(sp => new ServerSeasonalEventsService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerSeasonalEventsService>>()));
         services.AddSingleton<IDiscordInviteService>(sp => new ServerDiscordInviteService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDiscordInviteService>>()));
         services.AddSingleton<IDonateService>(sp => new ServerDonateService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDonateService>>()));

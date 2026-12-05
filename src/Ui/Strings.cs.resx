@@ -2134,4 +2134,38 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Obvod na nejužším místě mezi zadní výsadou a první horní výsadou</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Obvod na nejužším místě mezi dvěma nejdelšími výsadami horní lopaty</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Rozpětí paroží</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Předměty misí</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Povolená munice</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>Předměty, které běžné mise vyžadují, s jejich cenami v tomto obchodě. Mise, která žádá jen třídu zbraní (například libovolnou brokovnici), zde není uvedena.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>S předměty, které vlastníte, můžete splnit {0} z {1} misí.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Nejlepší další nákup</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Žádný jednotlivý nákup neodemkne další misi.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Odemkne</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Podle předmětu</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Podle mise</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Jen mise, které zvládnu</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Zbraně</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Střelivo</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Mířidla</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Mise</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Cíle</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Odměna</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Cena</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Vlastněno</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Tuto misi můžete splnit</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>nebo</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Neprodává se</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Neomezeno</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Žádná mise nevyžaduje předmět.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Předměty misí se nepodařilo načíst.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Střelivo, které server povoluje na jednotlivá zvířata. Úlovek získaný jiným střelivem se nepočítá.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Podle zvířete</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Podle střeliva</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Zvíře</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Střelivo</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Povolené střelivo</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Povoleno pro</value></data>
+  <data name="MA.None" xml:space="preserve"><value>žádné</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Během události {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Během události se zvířata, která událost posedla, a její stvůry posuzují podle tohoto seznamu, ne podle seznamu níže.</value></data>
 </root>

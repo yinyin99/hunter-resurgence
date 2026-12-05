@@ -2134,4 +2134,38 @@
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Обхват в самом узком месте между задним и первым верхним отростками</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Обхват в самом узком месте между двумя самыми длинными отростками верхней лопаты</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Общая длина</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Предметы для миссий</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Разрешённые боеприпасы</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>Предметы, которые нужны для обычных миссий, и их цены в этом магазине. Миссия, которая требует лишь класс оружия (например, любое дробовое ружьё), в списке не показана.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>С предметами, которыми вы владеете, можно выполнить миссий: {0} из {1}.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Лучшая следующая покупка</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Ни одна отдельная покупка не открывает ещё одну миссию.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Открывает</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>По предмету</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>По миссии</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Только миссии, которые я могу выполнить</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Оружие</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Боеприпасы</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Прицелы</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Миссии</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Задачи</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Награда</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Цена</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Есть</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Вы можете выполнить эту миссию</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>или</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Не продаётся</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Без ограничений</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Ни одна миссия не требует предмета.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Не удалось загрузить предметы для миссий.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Боеприпасы, которые сервер разрешает для каждого животного. Добыча, полученная другими боеприпасами, не засчитывается.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>По животному</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>По боеприпасам</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Животное</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Боеприпасы</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Разрешённые боеприпасы</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Разрешено для</value></data>
+  <data name="MA.None" xml:space="preserve"><value>нет</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Во время события «{0}»</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Пока идёт событие, одержимые им животные и его существа оцениваются по этому списку, а не по списку ниже.</value></data>
 </root>

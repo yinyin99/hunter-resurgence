@@ -2134,4 +2134,38 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Omtrek bij de kleinste plaats tussen achterste punt en eerste bovenste punt</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Omtrek bij de kleinste plaats tussen de twee langste punten van de bovenste palm</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Verspreidings Credit</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Missie-items</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Toegestane munitie</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>De items die de reguliere missies vragen, met hun prijzen in deze winkel. Een missie die alleen een wapenklasse vraagt (bijvoorbeeld een willekeurig jachtgeweer) staat er niet bij.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>Met de items die je bezit, kun je {0} van de {1} missies doen.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Beste volgende aankoop</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Geen enkele aankoop ontgrendelt nog een missie.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Ontgrendelt</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Per item</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Per missie</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Alleen missies die ik kan doen</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Wapens</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Munitie</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Richtmiddelen</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Missies</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Doelen</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Levert</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Prijs</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>In bezit</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Je kunt deze missie doen</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>of</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Niet te koop</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Onbeperkt</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Geen missie vraagt een item.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>De missie-items konden niet worden geladen.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>De munitie die de server toestaat op elk dier. Een kill met andere munitie telt niet.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Per dier</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Per munitie</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Dier</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Munitie</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Toegestane munitie</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Toegestaan op</value></data>
+  <data name="MA.None" xml:space="preserve"><value>geen</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Tijdens {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Zolang het evenement loopt, worden de bezeten dieren en zijn wezens volgens deze lijst beoordeeld, niet volgens de lijst hieronder.</value></data>
 </root>

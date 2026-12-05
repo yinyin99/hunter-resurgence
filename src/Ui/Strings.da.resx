@@ -2134,4 +2134,38 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Omkreds mindste sted mellem bagtak og første øverste tak</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Omkreds mindste sted mellem de to længste takker på den øverste skovl</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Sprednings værdi</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Missionsgenstande</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Tilladt ammunition</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>De genstande, som de almindelige missioner kræver, med deres priser i denne butik. En mission, der kun kræver en våbenklasse (fx et hvilket som helst haglgevær), er ikke med.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>Med de genstande, du ejer, kan du klare {0} af {1} missioner.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Bedste næste køb</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Intet enkelt køb låser en ny mission op.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Låser op</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Efter genstand</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Efter mission</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Kun missioner, jeg kan klare</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Våben</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Ammunition</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Sigter</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Missioner</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Mål</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Giver</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Pris</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Ejet</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Du kan klare denne mission</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>eller</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Ikke til salg</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Ubegrænset</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Ingen mission kræver en genstand.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Missionsgenstandene kunne ikke indlæses.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Den ammunition, serveren tillader på hvert dyr. Et nedlagt dyr skudt med anden ammunition tæller ikke.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Efter dyr</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Efter ammunition</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Dyr</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Ammunition</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Tilladt ammunition</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Tilladt på</value></data>
+  <data name="MA.None" xml:space="preserve"><value>ingen</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Mens eventet kører, bedømmes de dyr, det besætter, og dets væsener efter denne liste og ikke efter den nedenfor.</value></data>
 </root>

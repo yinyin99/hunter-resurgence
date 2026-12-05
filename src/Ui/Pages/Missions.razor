@@ -95,7 +95,7 @@ else { <div class="skeleton skeleton-page"></div> }
 
     protected override async Task OnInitializedAsync()
     {
-        tabs = [(L["Mis.Daily"], "/missions/daily"), (L["Mis.Regular"], "/missions")];
+        tabs = MissionTabs.Of(L);
         data = await Service.RegularAsync();
         Options();
         Apply();

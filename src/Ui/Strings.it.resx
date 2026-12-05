@@ -2134,4 +2134,38 @@ Chiudi il programma che la usa (un altro server o una seconda copia del launcher
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Circonferenza della parte più piccola tra il punto posteriore e il primo punto superiore</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Circonferenza della parte più piccola tra i due punti più lunghi del palmo superiore</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Diffusione Credito</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Oggetti delle missioni</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Munizioni consentite</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>Gli oggetti richiesti dalle missioni regolari, con i loro prezzi in questo negozio. Una missione che richiede solo una classe di armi (ad esempio un fucile a canna liscia qualsiasi) non è elencata.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>Con gli oggetti che possiedi puoi completare {0} missioni su {1}.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Prossimo acquisto migliore</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Nessun acquisto singolo sblocca un'altra missione.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Sblocca</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Per oggetto</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Per missione</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Solo missioni che posso fare</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Armi</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Munizioni</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Mirini</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Missioni</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Obiettivi</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Paga</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Prezzo</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>Posseduto</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>Puoi completare questa missione</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>o</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Non in vendita</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Illimitate</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Nessuna missione richiede un oggetto.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Non è stato possibile caricare gli oggetti delle missioni.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Le munizioni che il server consente su ogni animale. Un abbattimento con altre munizioni non conta.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Per animale</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Per munizione</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Animale</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Munizione</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Munizioni consentite</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Consentita per</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nessuna</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Durante {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Mentre l'evento è in corso, gli animali posseduti e le sue creature sono giudicati con questo elenco, non con quello sotto.</value></data>
 </root>

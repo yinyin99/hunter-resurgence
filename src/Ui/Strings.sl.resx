@@ -2134,4 +2134,38 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.score_reindeer_h3" xml:space="preserve"><value>H-3. Najmanjši obseg med zadnjo točko in prvo zgornjo točko</value></data>
   <data name="Sheet.score_reindeer_h4" xml:space="preserve"><value>H-4. Najmanjši obseg med dvema najdaljšima točkama zgornje šape</value></data>
   <data name="Sheet.score_deer_spread_credit" xml:space="preserve"><value>Točke razpona</value></data>
+  <data name="Mis.Items" xml:space="preserve"><value>Predmeti misij</value></data>
+  <data name="Mis.Ammo" xml:space="preserve"><value>Dovoljeno strelivo</value></data>
+  <data name="MI.Intro" xml:space="preserve"><value>Predmeti, ki jih zahtevajo redne misije, z njihovimi cenami v tej trgovini. Misija, ki zahteva samo razred orožja (na primer katero koli sačmarico), ni navedena.</value></data>
+  <data name="MI.Own" xml:space="preserve"><value>S predmeti, ki jih imate, lahko opravite {0} od {1} misij.</value></data>
+  <data name="MI.Best" xml:space="preserve"><value>Najboljši naslednji nakup</value></data>
+  <data name="MI.BestNone" xml:space="preserve"><value>Noben posamezen nakup ne odklene nove misije.</value></data>
+  <data name="MI.Unlocks" xml:space="preserve"><value>Odklene</value></data>
+  <data name="MI.ByItem" xml:space="preserve"><value>Po predmetu</value></data>
+  <data name="MI.ByMission" xml:space="preserve"><value>Po misiji</value></data>
+  <data name="MI.OnlyDoable" xml:space="preserve"><value>Samo misije, ki jih zmorem</value></data>
+  <data name="MI.Kind.weapon" xml:space="preserve"><value>Orožje</value></data>
+  <data name="MI.Kind.ammo" xml:space="preserve"><value>Strelivo</value></data>
+  <data name="MI.Kind.sight" xml:space="preserve"><value>Optika</value></data>
+  <data name="MI.Missions" xml:space="preserve"><value>Misije</value></data>
+  <data name="MI.Objectives" xml:space="preserve"><value>Naloge</value></data>
+  <data name="MI.Pays" xml:space="preserve"><value>Plača</value></data>
+  <data name="MI.Price" xml:space="preserve"><value>Cena</value></data>
+  <data name="MI.Owned" xml:space="preserve"><value>V lasti</value></data>
+  <data name="MI.Doable" xml:space="preserve"><value>To misijo lahko opravite</value></data>
+  <data name="MI.Or" xml:space="preserve"><value>ali</value></data>
+  <data name="MI.NotSold" xml:space="preserve"><value>Ni naprodaj</value></data>
+  <data name="MI.Unlimited" xml:space="preserve"><value>Neomejeno</value></data>
+  <data name="MI.Empty" xml:space="preserve"><value>Nobena misija ne zahteva predmeta.</value></data>
+  <data name="MI.Error" xml:space="preserve"><value>Predmetov misij ni bilo mogoče naložiti.</value></data>
+  <data name="MA.Intro" xml:space="preserve"><value>Strelivo, ki ga strežnik dovoli na posamezni živali. Ulov z drugim strelivom se ne šteje.</value></data>
+  <data name="MA.ByAnimal" xml:space="preserve"><value>Po živali</value></data>
+  <data name="MA.ByAmmo" xml:space="preserve"><value>Po strelivu</value></data>
+  <data name="MA.Animal" xml:space="preserve"><value>Žival</value></data>
+  <data name="MA.Ammo" xml:space="preserve"><value>Strelivo</value></data>
+  <data name="MA.Permitted" xml:space="preserve"><value>Dovoljeno strelivo</value></data>
+  <data name="MA.PermittedOn" xml:space="preserve"><value>Dovoljeno za</value></data>
+  <data name="MA.None" xml:space="preserve"><value>nobeno</value></data>
+  <data name="MA.Event" xml:space="preserve"><value>Med dogodkom {0}</value></data>
+  <data name="MA.EventNote" xml:space="preserve"><value>Dokler dogodek poteka, se obsedene živali in njegova bitja presojajo po tem seznamu, ne po spodnjem.</value></data>
 </root>
