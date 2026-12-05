@@ -405,7 +405,7 @@ public sealed partial class State
             else if (state == "attached")
             {
                 using var con = Con(who);
-                imported = ShotPhoto(con, who, r[9], (string)r[7]) is { } photo && con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
+                imported = ShotPhoto(con, who, r[9], (string)r[7]) is { } photo && IsImported(con, photo);
             }
             var path = Path.Combine(ShotsDir, (string)r[7] + ".jpg");
             list.Add(new((long)r[0], who, (string)r[2], (long)r[3], (string)r[4], state, (long)r[6], state == "review" && File.Exists(path) ? path : null, proposal, candidates, imported));
@@ -459,21 +459,30 @@ public sealed partial class State
         return null;
     }
 
-    /// <summary>The operator rejects a file: a kept one is deleted, a published one is deleted from the gallery too; the row stays as `removed`, so the same picture is not sent again. False: no such row, or removed already.</summary>
+    /// <summary>The operator rejects a file: a kept one is deleted, a published one is deleted from the gallery too; the row stays as `removed`, so the same picture is not sent again. The row of an imported picture (approved to the gallery with no kill)
+    /// is deleted instead, so the player can send the file again and it is reviewed again. The row is changed only while it is in the state read, so a reject racing an approval leaves the approved picture and its record alone. False: no such row, removed already, or changed meanwhile.</summary>
     public bool RemoveShot(long id)
     {
         using var row = Store.Open();
         if (row.Rows("SELECT account_id, sha256, state, photo_id FROM local_shots WHERE id = ? AND state <> 'removed'", id).FirstOrDefault() is not { } r) return false;
         var (account, sha, state) = ((long)r[0], (string)r[1], (string)r[2]);
+        var imported = false;
         if (state == "attached")
         {
             using var mine = Con(account);
-            if (ShotPhoto(mine, account, r[3], sha) is { } photo) DeletePhoto(account, photo);  // the picture the record holds, never another one that took the id after it
+            if (ShotPhoto(mine, account, r[3], sha) is { } photo)  // the picture the record holds, never another one that took the id after it
+            {
+                imported = IsImported(mine, photo);
+                DeletePhoto(account, photo);
+            }
         }
-        row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ?", id);
+        if ((imported ? row.Exec("DELETE FROM local_shots WHERE id = ? AND state = 'attached'", id) : row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ? AND state = ?", id, state)) == 0) return false;
         DropShotFile(sha);
         return true;
     }
+
+    /// <summary>Whether the photo is an imported picture: `saved` says so (a gallery picture of no kill).</summary>
+    static bool IsImported(Db con, long photo) => con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
 
     /// <summary>The kept file of a picture no review row names any more is deleted.</summary>
     void DropShotFile(string sha)

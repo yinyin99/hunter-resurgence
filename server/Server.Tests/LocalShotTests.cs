@@ -684,7 +684,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestRejectingAKeptFileAndAGalleryApprovedOneStillWorksAndTheSameBytesAreRefusedAgain()
+    public void TestRejectingAKeptFileRefusesTheSameBytesAgainButRejectingAnImportedPictureLetsThePlayerSendItAgain()
     {
         byte[] kept = Jpeg(fill: 1), approved = Jpeg(fill: 2);
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), kept));
@@ -697,8 +697,12 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.True(state.RemoveShot(row));  // the picture leaves the gallery
         Assert.Empty(Gallery(A));
         Assert.Empty(Stored(A));
-        Assert.Equal((400, "invalid"), Send(A, Name(Dog, "Test Dog"), approved));
-        Assert.Empty(Directory.GetFiles(Path.Combine(tmp, "shots")));
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), approved));  // an imported picture's record goes with it: the file is reviewed again
+        Assert.Single(Directory.GetFiles(Path.Combine(tmp, "shots")));
+        Assert.Equal(["removed", "review"], state.ListShots(A).Select(r => r.State));  // the imported picture's old record is gone
+        Assert.Null(ApproveGallery());
+        Assert.Single(Gallery(A));
+        Assert.Equal((400, "invalid"), Send(A, Name(Dog, "Test Dog"), kept));  // a file rejected while kept stays refused
     }
 
     [Fact]

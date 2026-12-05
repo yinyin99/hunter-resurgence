@@ -125,7 +125,7 @@ const string ReviewUsage = """
     review shots <id> save <file> copies a kept picture to <file> (it must not exist yet), to look at it.
     review shots <id> approve [<kill id> | --gallery] makes a kept picture the trophy shot of the proposed kill, or of that kill of its account (one that shows no picture yet), whatever the file's name says; it shows at once. With --gallery (and no kill id) it goes to the player's
     gallery as an imported picture of no kill, with the date, reserve, animal and score text of its file's name: no score, rank, board or kill page changes. Use it for a picture of a kill the server does not have.
-    review shots <id> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again.
+    review shots <id> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again, except an imported (--gallery) one, which the player can send again.
     """;
 
 const string ClaimUsage = """
