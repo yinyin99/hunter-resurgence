@@ -276,6 +276,85 @@ public class EventCampaignTests : StateTestBase
     }
 
     [Fact]
+    public void TestARevokeThatKeepsTheWalletKeepsThePrizeRowSoARunDoesNotPayTwiceAndAReplacingRestoreForgetsIt()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        Assert.Equal(em0[A] + 800, paid);
+        void Reset(bool keepWallet)
+        {
+            using var con = state.Store.Open(A);
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet);
+            con.Commit();
+        }
+        Reset(keepWallet: true);  // an archive claim's revoke: the wallet, with the prize em$ in it, stays
+        Assert.Equal(paid, Em(A));
+        Assert.Contains("to 0 accounts", state.EventPrizes(true).Last());
+        Assert.Equal(paid, Em(A));
+
+        Reset(keepWallet: false);  // a backup zip's revoke replaces the wallet: the prize is paid again
+        Assert.Contains("to 1 accounts", state.EventPrizes(true).Last());
+    }
+
+    [Fact]
+    public void TestAKeptPrizeRowWithoutItsTrophyGetsTheTrophyBackOnceAndNoEm()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet: true);  // a claim or a revoke: the trophies go, the wallet and the prize row stay
+            con.Commit();
+        }
+        Assert.Equal(0, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Contains("would give back Season Campaign Bronze", Assert.Single(state.EventPrizes(false), l => l.StartsWith($"{A} ")));
+        Assert.Equal(0, (int)state.PublicTrophies(A, 1)["total"]!);  // a dry run writes nothing
+        var lines = state.EventPrizes(true);
+        Assert.Contains(": 12: gave back Season Campaign Bronze (the em$ were paid)", Assert.Single(lines, l => l.StartsWith($"{A} ")));
+        Assert.Contains("gave back the trophy to 1 accounts", lines[^1]);
+        Assert.Equal(paid, Em(A));
+        Assert.Equal(1, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Contains("to 0 accounts", Assert.Single(state.EventPrizes(true)));  // once only
+        Assert.Equal(paid, Em(A));
+        Assert.Equal(1, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Equal(1, (int)state.PublicTrophies(B, 1)["total"]!);  // an account that kept its trophy gets nothing
+    }
+
+    [Fact]
+    public void TestTheGiveBackIgnoresTheOriginalsTrophyOfTheSameNameAndAHandDeletedLanternComesBack()
+    {
+        PrizeHunt();
+        state.Clock = () => End;
+        state.EventPrizes(true);
+        var paid = Em(A);
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            state.ResetToStart(con, A, state.Store.HandleOf(A)!, keepWallet: true);  // a claim: the community lantern goes, the original's comes with the archived profile
+            PlayerRows.AddTrophy(con, "/v1/Trophy/list", "7", O("""{"id": 7, "name": "Season Campaign Bronze", "image": "x", "competition_id": null, "competition_name": null, "ts": 1700000000}"""));
+            con.Commit();
+        }
+        Assert.Contains(": 12: gave back Season Campaign Bronze", Assert.Single(state.EventPrizes(true), l => l.StartsWith($"{A} ")));
+        Assert.Equal(2, (int)state.PublicTrophies(A, 1)["total"]!);  // the original's and the community's
+        Assert.Contains("to 0 accounts", Assert.Single(state.EventPrizes(true)));
+        using (var con = state.Store.Open(A))
+        {
+            con.Begin();
+            con.Exec("DELETE FROM trophies WHERE account_id = $a AND json_extract(node, '$.prize') IS NOT NULL");  // an operator deletes the lantern by hand
+            con.Commit();
+        }
+        Assert.Contains(": 12: gave back", Assert.Single(state.EventPrizes(true), l => l.StartsWith($"{A} ")));
+        Assert.Equal(2, (int)state.PublicTrophies(A, 1)["total"]!);
+        Assert.Equal(paid, Em(A));
+    }
+
+    [Fact]
     public void TestATierWithNoKnownTrophyIdGivesARowWithoutOne()
     {
         state = New();  // divisor 20: the tiers are 20, 40 and 60

@@ -1597,7 +1597,12 @@ Możesz to wszystko cofnąć w dowolnej chwili: Ustawienia, Usuń konfigurację.
 Nazwy:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows zapyta teraz, czy zaufać urzędowi certyfikacji. Wybierz Tak.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Potem Windows poprosi o uprawnienia administratora do zmiany pliku hosts (osobne okno). Wybierz Tak. Tylko ta zmiana działa jako administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Plik hosts nie został zmieniony (odmowa uprawnień lub blokada przez program zabezpieczający). Skonfiguruj ponownie, aby spróbować jeszcze raz; Usuń konfigurację w Ustawieniach cofa to, co zrobiono.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Plik hosts nie został zmieniony: okno uprawnień systemu Windows zamknięto lub odrzucono. Spróbuj ponownie i wybierz w nim Tak.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Plik hosts ({0}) jest tylko do odczytu, więc nie można go zmienić. Otwórz jego Właściwości i odznacz Tylko do odczytu.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Plik hosts się nie zmienił: najpewniej zablokował go program zabezpieczający. Zezwól w nim na zmiany pliku hosts (albo na minutę wyłącz jego ochronę pliku hosts).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programy zabezpieczające na tym komputerze: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Potem skonfiguruj ponownie.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Potem ponownie usuń konfigurację.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Gotowe. Zostaw launcher otwarty podczas gry: wysyła grę na serwer społeczności. Przy pierwszym uruchomieniu gry Zapora systemu Windows zapyta o nią: kliknij Zezwól.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Usunięto blok hosts, urząd certyfikacji i certyfikat.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Gra nadal łączy się bezpośrednio z serwerem społeczności.</value></data>

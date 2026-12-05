@@ -1031,11 +1031,11 @@ public sealed partial class State
 
     /// <summary>Give the account back a new account's profile, inside the caller's transaction on the account's own Db (an operator's revoke of a restore): the profile rows go as before a restore
     /// (<see cref="PlayerRows.ClearModel"/>), the start kit, wallet and skills are written as <see cref="CreateAccount"/> writes them, and its `account` object is a new account's under `handle`.
-    /// keepWallet: the wallet stays as it is (an archive claim never replaced it). Hunts, kills, harvests, photos taken here, messages and tokens stay.</summary>
+    /// keepWallet: the wallet stays as it is (an archive claim never replaced it), and so do the `event_prizes` rows that paid into it. Hunts, kills, harvests, photos taken here, messages and tokens stay.</summary>
     public void ResetToStart(Db con, long id, string handle, bool keepWallet)
     {
         var wallet = keepWallet ? con.Rows("SELECT currency, amount FROM wallet WHERE account_id = $a").Select(r => ((string)r[0], Convert.ToDouble(r[1], CultureInfo.InvariantCulture))).ToList() : [];
-        PlayerRows.ClearModel(con);
+        PlayerRows.ClearModel(con, keepPrizes: keepWallet);
         Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
         foreach (var (currency, amount) in wallet) PlayerRows.SetWallet(con, currency, amount);
         con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);
