@@ -52,6 +52,7 @@ else
             }
         </div>
         <div class="ammo" @onmouseleave="() => hoverAmmo = null">
+            <div class="types">
             @foreach (var group in data.Ammo.GroupBy(a => a.Category).OrderBy(g => int.TryParse(g.Key, out var n) ? n : int.MaxValue))
             {
                 <div class="type">
@@ -69,6 +70,7 @@ else
                     }
                 </div>
             }
+            </div>
             <button type="button" class="btn clear" @onclick="() => selAmmo.Clear()">@L["MA.Clear"]</button>
         </div>
     </div>

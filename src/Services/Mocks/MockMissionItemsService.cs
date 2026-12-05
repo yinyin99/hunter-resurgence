@@ -1,7 +1,7 @@
 namespace Resurgence.Services.Mocks;
 
 /// <summary>Fictional mission packs that need fictional items, and permitted ammunition on a few real species (the names of the other mocks' species): enough to try the item list, the states and the owned items of
-/// <see cref="MockInventoryService"/> (Test Rifle, Blue, id 0 here too). <paramref name="mock"/> "missionitems:none" is a server that cannot be read, "missionitems:event" has a running event.</summary>
+/// <see cref="MockInventoryService"/> (Test Rifle, Blue, id 0 here too). <paramref name="mock"/> "missionitems:none" is a server that cannot be read, "missionitems:event" has a running event, "missionitems:many" a full page (packs, ammunitions and an event).</summary>
 public sealed class MockMissionItemsService(string? mock = null) : IMissionItemsService
 {
     static readonly NeedItem[] Items =
@@ -67,7 +67,13 @@ public sealed class MockMissionItemsService(string? mock = null) : IMissionItems
 
     public Task<MissionNeeds?> ItemsAsync() => Task.FromResult(mock == "missionitems:none" ? null : mock == "missionitems:many" ? new MissionNeeds([.. Packs, .. More.Packs], [.. Missions, .. More.Missions], Items) : new MissionNeeds(Packs, Missions, Items));
 
-    public Task<PermittedAmmo?> AmmoAsync() => Task.FromResult(mock == "missionitems:none" ? null : new PermittedAmmo(Ammo,
+    // "missionitems:many": 60 more ammunitions over the five categories (a few with a variant), permitted on the species by turns, and an event, to see a full ammo page
+    static readonly AmmoItem[] ManyAmmo = [.. Ammo, .. Enumerable.Range(0, 60).Select(i => new AmmoItem(100 + i, $"{Ammo[i % 4].Name} {i:00}", i % 3 == 0 ? "Long Range" : "", Ammo[i % 4].Category, Ammo[i % 4].CategoryName))];
+
+    static AmmoSpecies Many(int id, params int[] ammo) => Row(id, [.. ammo, .. ManyAmmo.Skip(4).Where(a => (a.Id + id) % 3 == 0).Select(a => a.Id)]);
+
+    public Task<PermittedAmmo?> AmmoAsync() => Task.FromResult(mock == "missionitems:none" ? null : mock == "missionitems:many" ? new PermittedAmmo(ManyAmmo,
+        [Many(0, 20, 22), Many(1, 20, 23), Many(5, 20, 21), Many(14, 20), Many(17, 22), Many(36, 20, 21), Many(2, 21), Many(15, 21, 23)], [Many(5, 21), Many(36, 21)], "Test Event", Reserves) : new PermittedAmmo(Ammo,
         [Row(0, 20, 22), Row(1, 20, 23), Row(5, 20, 21), Row(14, 20), Row(17, 22), Row(36, 20, 21), Row(2, 21), Row(15, 21, 23)],
         mock == "missionitems:event" ? [Row(5, 21), Row(36, 21)] : null, mock == "missionitems:event" ? "Test Event" : null, Reserves));
 }
