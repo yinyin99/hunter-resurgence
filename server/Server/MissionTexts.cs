@@ -152,6 +152,7 @@ public sealed class MissionTexts
                 case '\u201C' or '\u201D' or '\u201E' or '\u201F' or '\u2033': sb.Append('"'); break;
                 case >= '\u2010' and <= '\u2015' or '\u2212': sb.Append('-'); break;
                 case '\u2026': sb.Append("..."); break;
+                case '\u2116': sb.Append("No"); break;
                 case >= '\u2002' and <= '\u200A' or '\u202F' or '\u205F' or '\u3000': sb.Append(' '); break;
                 case '\u0218': sb.Append('\u015E'); break;
                 case '\u0219': sb.Append('\u015F'); break;

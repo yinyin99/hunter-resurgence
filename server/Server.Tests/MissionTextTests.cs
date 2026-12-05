@@ -218,6 +218,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
     [InlineData("\u201CQuoted\u201D \u2018x\u2019 \u201Ey\u201C", "\"Quoted\" 'x' \"y\"")]
     [InlineData("A \u2013 B \u2014 C \u2212 D", "A - B - C - D")]
     [InlineData("Wait\u2026", "Wait...")]
+    [InlineData("\u041C\u0438\u0441\u0441\u0438\u044F \u2116 5", "\u041C\u0438\u0441\u0441\u0438\u044F No 5")]
     [InlineData("a\u2009b\u202Fc\u200Bd", "a b cd")]
     [InlineData("\u00BFQu\u00E9?", "Qu\u00E9?")]
     [InlineData("Mentenan\u021B\u0103 \u0218\u021A", "Mentenan\u0163\u0103 \u015E\u0162")]
