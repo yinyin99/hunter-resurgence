@@ -21,7 +21,9 @@ public sealed class MultiplayerPagesTests : UiContext
         public Func<string?, JoinMap> Answer = _ => new(Map);
         public static readonly IReadOnlyList<MapMarker> Map = [new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20), new(-501, MarkerKind.Tent, "Host tent", 40, 40), new(-502, MarkerKind.TreeStand, "Host stand", 30, 30, true)];
         public List<string?> Asked = [];
-        public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) { Asked.Add(password); return Task.FromResult(Answer(password)); }
+        /// <summary>When set, the answer of a game's map comes from it, so a test decides when and in what order the answers arrive.</summary>
+        public Func<long, Task<JoinMap>>? Late;
+        public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) { Asked.Add(password); return Late?.Invoke(server) ?? Task.FromResult(Answer(password)); }
         public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult<IReadOnlyList<Reserve>>([new(2, "Test Reserve"), new(4, "Other Reserve")]);
         public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult<IReadOnlyList<MapMarker>>([new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20)]);
         public Task<IReadOnlyList<GameServer>> ServersAsync() => Task.FromResult(Games);
@@ -151,6 +153,52 @@ public sealed class MultiplayerPagesTests : UiContext
 
         cut.FindAll("table.tbl tbody tr")[1].Click();
         Assert.Empty(cut.FindAll("aside.preview .preview-map"));
+    }
+
+    [Fact]
+    public void ThePreviewMapShowsTheJoinMapsStructuresWithoutPickingThemAndAGameWithoutAMapAsksForNone()
+    {
+        var fake = new Fake { Games = [Open with { Roster = [new("HostOne", 1500, 25.5, 75)] }, Locked with { Roster = [new("HostTwo", 900, 10, 10)] }] };
+        Services.AddSingleton<IServersService>(fake);
+        var cut = Render<Servers>();
+
+        cut.WaitForAssertion(() => Assert.Equal(Fake.Map.Count, cut.FindAll("aside.preview .preview-map button.marker").Count));
+        Assert.Equal(["Lodge 1", "Lodge 2", "Host tent", "Host stand"], cut.FindAll("aside.preview .preview-map button.marker").Select(b => b.GetAttribute("aria-label")));
+        Assert.All(cut.FindAll("aside.preview .preview-map button.marker"), b => Assert.NotNull(b.GetAttribute("disabled")));  // the pick is the join dialog's
+        Assert.Null(Assert.Single(fake.Asked));  // the preview asks without a password
+
+        cut.FindAll("table.tbl tbody tr")[1].Click();  // a game with a password has no map
+        Assert.Empty(cut.FindAll("aside.preview .preview-map"));
+        Assert.Single(fake.Asked);
+    }
+
+    [Fact]
+    public async Task AnOldAnswerOfAGameYouMovedOnFromDoesNotReplaceTheShownGamesStructures()
+    {
+        var (first, second) = (new TaskCompletionSource<JoinMap>(), new TaskCompletionSource<JoinMap>());
+        var games = new[] { Open with { Roster = [new("HostOne", 1500, 25.5, 75)] }, Open with { Id = 4000000003, Name = "Other game", Roster = [new("HostTwo", 900, 80, 20)] } };
+        Services.AddSingleton<IServersService>(new Fake { Games = games, Late = id => id == games[0].Id ? first.Task : second.Task });
+        var cut = Render<Servers>();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("table.tbl tbody tr").Count));
+        cut.FindAll("table.tbl tbody tr")[1].Click();  // the second game is shown while the first one's answer is still out
+        second.SetResult(new(Fake.Map));
+        cut.WaitForAssertion(() => Assert.Equal(Fake.Map.Count, cut.FindAll("aside.preview .preview-map button.marker").Count));
+        first.SetResult(new([new(7, MarkerKind.Tower, "Old", 1, 1)]));
+        await cut.InvokeAsync(() => { });  // the dispatcher has run the old answer's continuation
+
+        Assert.Equal(["Lodge 1", "Lodge 2", "Host tent", "Host stand"], cut.FindAll("aside.preview .preview-map button.marker").Select(b => b.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void AGameWhoseMapTheServerDoesNotGiveStillShowsItsPlayersAloneOnThePreviewMap()
+    {
+        Services.AddSingleton<IServersService>(new Fake { Games = [Open with { Roster = [new("HostOne", 1500, 25.5, 75)] }], Answer = _ => new(null, "Launch.Failed") });
+        var cut = Render<Servers>();
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("aside.preview .preview-map span.hunter")));
+        Assert.Empty(cut.FindAll("aside.preview .preview-map button.marker"));
+        Assert.Empty(cut.FindAll("aside.preview [role=alert]"));
     }
 
     [Fact]

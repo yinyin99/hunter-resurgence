@@ -25,10 +25,10 @@ public class ServerAccountBansTests
     static HttpResponseMessage Json(HttpStatusCode code, string body) => new(code) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
 
     [Fact]
-    public async Task TheBansAreTheAccountsOnTheServerWithTheDayOfEach()
+    public async Task TheBansAreTheAccountsOnTheServerWithTheTimeOfEach()
     {
         var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"bans":[{"handle":"Birch","avatar":"https://web.test/media/avatar/256/1000005.png","ts":1700000000},{"handle":"Elm","avatar":null,"ts":1699900000}]}"""));
-        Assert.Equal([new GameBan("Birch", new(2023, 11, 14), "avatar-1000005"), new GameBan("Elm", new(2023, 11, 13))], await Make(fake).GameBansAsync());  // no avatar: the default one
+        Assert.Equal([new GameBan("Birch", new(2023, 11, 14, 22, 13, 20), "avatar-1000005"), new GameBan("Elm", new(2023, 11, 13, 18, 26, 40))], await Make(fake).GameBansAsync());  // no avatar: the default one
         var (request, _) = Assert.Single(fake.Seen);
         Assert.Equal("/account/bans", request.RequestUri!.AbsolutePath);
         Assert.Equal("hr_session=abc", request.Headers.GetValues("Cookie").Single());

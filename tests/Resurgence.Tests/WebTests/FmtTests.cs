@@ -1,4 +1,5 @@
 using System.Globalization;
+using Resurgence.Services;
 using Resurgence.Ui;
 
 namespace Resurgence.Tests.WebTests;
@@ -26,6 +27,29 @@ public class FmtTests
         Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, Fmt.Zone("", null)));
         Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, null));
         Assert.Equal("2026-01-02 14:42", Fmt.Zoned(new DateTime(2026, 1, 2, 13, 42, 0), Fmt.Zone("Europe/Paris", null)));  // winter time
+    }
+
+    // a time that could be misread names its zone by the offset it has at that time
+    [Fact]
+    public void ATimeNamesItsZoneByItsOffsetThen()
+    {
+        var paris = Fmt.Zone("Europe/Paris", null);
+        Assert.Equal("Oct 21st 09:00 UTC+2", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), paris));
+        Assert.Equal("Dec 21st 08:00 UTC+1", Fmt.Clock(new DateTime(2026, 12, 21, 7, 0, 0), paris));
+        Assert.Equal("Oct 21st 07:00 UTC", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), null));
+        Assert.Equal("Oct 21st 2026, 12:30 UTC+5:30", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Asia/Kolkata", null)));
+        Assert.Equal("Oct 20th 2026, 21:00 UTC-10", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Pacific/Honolulu", null)));  // the date moves with the zone
+        Assert.Equal("2026-10-02 15:42:09 UTC+2", Fmt.Stamp(new DateTime(2026, 10, 2, 13, 42, 9), paris));
+        Assert.Equal("2026-10-02 15:42 UTC+2", Fmt.Named(new DateTime(2026, 10, 2, 13, 42, 0), paris));
+    }
+
+    // a bonus event's days are the days of the viewer's zone: Saturday 23:00 UTC is already Sunday in Paris
+    [Fact]
+    public void AnEventLineShowsTheDaysOfTheZone()
+    {
+        var e = new HuntingEvent("Made-up", new(2026, 11, 21, 23, 0, 0, TimeSpan.Zero), new(2026, 11, 23, 23, 0, 0, TimeSpan.Zero), 2);
+        Assert.Equal("×2, 21–23 Nov", Fmt.EventLine(e, null));
+        Assert.Equal("×2, 22–23 Nov", Fmt.EventLine(e, Fmt.Zone("Europe/Paris", null)));
     }
 
     [Fact]

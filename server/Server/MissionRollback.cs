@@ -252,7 +252,6 @@ public sealed partial class State
                 var finished = doneNow.Concat(met.Select(x => x.Objective.Id)).ToList();
                 report?.Add((id, [.. met.Select(x => x.Objective.Id)], m.Objectives.All(o => finished.Contains(o.Id))));
                 Stamp(con, m, met.Select(x => x.Objective));
-                void Pending(JsonObject u) => con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(u));
                 if (m.Objectives.Any(o => !finished.Contains(o.Id)))
                 {
                     con.Exec("UPDATE missions SET objectives = ? WHERE account_id = $a AND mission_id = ?", Py.Dumps(List(finished)), id);
@@ -260,7 +259,7 @@ public sealed partial class State
                         Toast(con, m, o);
                 }
                 else
-                    Complete(con, m, Pending, met[^1].At);
+                    Complete(con, m, Pending(con), met[^1].At);
                 if (commitEach)
                 {
                     con.Commit();
@@ -518,7 +517,7 @@ public sealed partial class State
                 Kind.Spot => events.FirstOrDefault(e => e.Kind == Kind.Spot && e.Id > from && e.Meets(p.Rule, since))?.Id,
                 Kind.Arrive => con.Rows("SELECT id, body FROM events WHERE account_id = $a AND event = 101 AND id > ? ORDER BY id", from).Select(r => (Id: (long)r[0], Arrival: ArrivalOf(con, (long)r[0], Parse(r[1]))))
                     .Where(e => e.Arrival is { } a && ArrivesAt(p.Rule, a)).Select(e => (long?)e.Id).FirstOrDefault(),
-                Kind.Start => con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
+                Kind.Start => con.Rows("SELECT first_event, CASE WHEN tent IS NULL AND host_tent IS NULL THEN location_id END FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", from)
                     .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?))
                     .Where(x => StartsAt(p.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault(),
                 _ => null,

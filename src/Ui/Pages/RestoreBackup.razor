@@ -163,6 +163,8 @@
 </div>
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     /// <summary>The tone colours the card and the badge: ok (green), wait (blue), warn (amber), bad (red), idle.</summary>
     sealed record Card(string Tone, string Icon, string Title, string Detail, string Next);
 
@@ -222,7 +224,7 @@
         busy = false;
     }
 
-    static string At(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
+    string At(long ts) => Fmt.Named(DateTimeOffset.FromUnixTimeSeconds(ts).UtcDateTime, Zone);
 
     void Picked(InputFileChangeEventArgs e)
     {

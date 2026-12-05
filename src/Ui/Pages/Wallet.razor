@@ -31,8 +31,8 @@
                     <tbody>
                         @foreach (var p in payments)
                         {
-                            <tr><td>@p.Type</td><td>@Fmt.Purchase(p.When)</td><td>@p.Status</td><td>@p.Item</td><td>@p.Amount.ToString("0.00")</td><td>@p.Provider</td></tr>
-                            @if (p.Redeemed is { } r) { <tr class="note"><td colspan="6">@L["Wal.GiftRedeemed", Fmt.DateTime(r)]</td></tr> }
+                            <tr><td>@p.Type</td><td>@Fmt.Zoned(p.When, Zone)</td><td>@p.Status</td><td>@p.Item</td><td>@p.Amount.ToString("0.00")</td><td>@p.Provider</td></tr>
+                            @if (p.Redeemed is { } r) { <tr class="note"><td colspan="6">@L["Wal.GiftRedeemed", Fmt.Stamp(r, Zone)]</td></tr> }
                             else if (p.GiftCode is not null) { <tr class="note"><td colspan="6">@L["Wal.GiftCode", p.GiftCode]</td></tr> }
                         }
                     </tbody>
@@ -50,7 +50,7 @@
                     <tbody>
                         @foreach (var e in entries)
                         {
-                            <tr><td>@Fmt.Purchase(e.When)</td><td>@e.Amount</td><td>@e.Before</td><td>@e.After</td><td>@e.Item</td><td>@e.Summary</td></tr>
+                            <tr><td>@Fmt.Zoned(e.When, Zone)</td><td>@e.Amount</td><td>@e.Before</td><td>@e.After</td><td>@e.Item</td><td>@e.Summary</td></tr>
                         }
                     </tbody>
                 </table>
@@ -61,6 +61,8 @@
 </div>
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     WalletSummary? summary;
     IReadOnlyList<(string, string)> tabs = [];
     List<BankPayment> payments = [];

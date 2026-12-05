@@ -1602,7 +1602,12 @@ Hepsini istediğin zaman geri alabilirsin: Ayarlar, Kurulumu kaldır.
 Adlar:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows şimdi sertifika yetkilisine güvenip güvenmeyeceğini soracak. Evet'i seç.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Ardından Windows, hosts dosyasını düzenlemek için yönetici izni isteyecek (ayrı bir pencere). Evet'i seç. Yalnızca bu düzenleme yönetici olarak çalışır.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts dosyası değiştirilmedi (izin reddedildi ya da bir güvenlik programı engelledi). Yeniden denemek için tekrar kur; Ayarlar'daki Kurulumu kaldır, yapılanı geri alır.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts dosyası değiştirilmedi: Windows izin penceresi kapatıldı ya da reddedildi. Yeniden dene ve o pencerede Evet'i seç.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts dosyası ({0}) salt okunur olarak işaretli, bu yüzden değiştirilemez. Özelliklerini aç ve Salt okunur işaretini kaldır.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts dosyası değişmedi: büyük olasılıkla bir güvenlik programı engelledi. O programda hosts dosyasındaki değişikliklere izin ver (ya da hosts korumasını bir dakikalığına kapat).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Bu bilgisayardaki güvenlik programları: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Sonra yeniden kur.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Sonra kurulumu yeniden kaldır.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Bitti. Oynarken launcher'ı açık tut: oyunu topluluk sunucusuna gönderir. Oyun ilk kez başladığında Windows Güvenlik Duvarı onu soracak: İzin ver'e tıkla.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts bloğu, sertifika yetkilisi ve sertifika kaldırıldı.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Oyun topluluk sunucusuna doğrudan bağlanmaya devam eder.</value></data>

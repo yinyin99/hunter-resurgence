@@ -1602,7 +1602,12 @@ Maak alles op elk moment ongedaan: Instellingen, Installatie verwijderen.
 De namen:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows vraagt nu of de certificeringsinstantie vertrouwd moet worden. Kies Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Daarna vraagt Windows om beheerdersrechten om het hostsbestand te wijzigen (een apart venster). Kies Ja. Alleen die wijziging draait als beheerder.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Het hostsbestand is niet gewijzigd (toestemming geweigerd of geblokkeerd door een beveiligingsprogramma). Stel opnieuw in om het nog eens te proberen; Installatie verwijderen in de instellingen maakt het gedane ongedaan.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Het hostsbestand is niet gewijzigd: het toestemmingsvenster van Windows is gesloten of geweigerd. Probeer het opnieuw en kies daarin Ja.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Het hostsbestand ({0}) is alleen-lezen en kan daarom niet worden gewijzigd. Open de eigenschappen ervan en schakel Alleen-lezen uit.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Het hostsbestand is niet gewijzigd: een beveiligingsprogramma heeft het waarschijnlijk geblokkeerd. Sta in dat programma wijzigingen van het hostsbestand toe (of zet de hostsbescherming even uit).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Beveiligingsprogramma's op deze pc: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Stel daarna opnieuw in.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Verwijder daarna de installatie opnieuw.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Klaar. Laat de launcher open terwijl je speelt: hij stuurt het spel naar de communityserver. De eerste keer dat het spel start, vraagt Windows Firewall ernaar: klik op Toestaan.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hostsblok, certificeringsinstantie en certificaat verwijderd.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Het spel blijft rechtstreeks verbinden met de communityserver.</value></data>

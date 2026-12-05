@@ -276,6 +276,72 @@ public class DailyMissionTests : StateTestBase
     }
 
     [Fact]
+    public void TestAHuntWaitingToBeJudgedAfterAFirstPageReadIsJudgedWhenTheGameEndsItAndOnlyOnce()
+    {
+        HuntBeforeTheStart("g.db", D0);  // the page read started the streak in the running hunt, which has earned the day already
+        var before = Gm();
+        Assert.Equal(0, Days("1"));
+        state.Disconnect(ME, "{}"u8.ToArray());
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+        Assert.NotNull(Update(Hb(), 17));  // the game is told at its next heartbeat
+        state.Disconnect(ME, "{}"u8.ToArray());
+        Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestAHuntWhoseHeartbeatsStopFollowsTheSameRuleAtItsLastHeartbeat()
+    {
+        HuntBeforeTheStart("i.db", D0);
+        var before = Gm();
+        state.CloseStaleHunts();  // still running: nothing is judged
+        Assert.Equal((0, before), (Days("1"), Gm()));
+        At(D0, 43200 + 300);
+        state.CloseStaleHunts();
+        state.CloseStaleHunts();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestAHuntsEndStartsNoStreakForAnAccountWithoutADailyRow()
+    {
+        long Rows() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT COUNT(*) FROM daily_missions WHERE account_id = $a")!; }
+        Assert.Equal(0, Rows());
+        Launch();
+        state.Disconnect(ME, "{}"u8.ToArray());  // the game ends the hunt
+        Assert.Equal(0, Rows());
+        Launch();
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET last_seen = start_ts WHERE account_id = $a AND end_ts IS NULL");
+        At(D0, 43200 + 300);
+        state.CloseStaleHunts();  // the timer ends the next one at its last heartbeat
+        Assert.Equal(0, Rows());
+    }
+
+    [Fact]
+    public void TestTheDateChangingWhileARunningHuntWaitsToBeJudgedCreditsTheDayItEarned()
+    {
+        HuntBeforeTheStart("h.db", D0);
+        var before = Gm();
+        At(D0.AddDays(1), 5);  // no event and no end: the first thing after midnight is a page read
+        var calendar = Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+        Eq("[0, 2]", T(calendar["is_frozen"], TodayOf(calendar)["day_number"]));  // the streak went on at its second day
+        Calendar();
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));
+    }
+
+    [Fact]
+    public void TestTheDateChangingUnderAWaitingHuntDoesNotGiveTheOldDayTheEventsOfTheNewOne()
+    {
+        HuntBeforeTheStart("j.db", D0, events: [Spawn(1, 0)]);  // nothing of the day's mission yet
+        var before = Gm();
+        At(D0.AddDays(1), 5);
+        Hb(Easy());
+        Assert.Equal((1, before + 100), (Days("1"), Gm()));  // the new day's, not both
+    }
+
+    [Fact]
     public void TestAFrozenBrokenStreaksEventsCountForNothingUntilItIsActivated()
     {
         state.DailyActivate(ME);

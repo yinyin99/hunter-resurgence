@@ -1602,7 +1602,12 @@ Fortryd det hele når som helst: Indstillinger, Fjern opsætningen.
 Navnene:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows spørger nu, om certifikatmyndigheden skal have tillid. Vælg Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Derefter beder Windows om administratorrettigheder til at ændre hosts-filen (en separat dialog). Vælg Ja. Kun den ændring kører som administrator.</value></data>
-  <data name="Kit.HostsFailed" xml:space="preserve"><value>Hosts-filen blev ikke ændret (tilladelse nægtet, eller et sikkerhedsprogram blokerede den). Konfigurer igen for at prøve igen; Fjern opsætningen i Indstillinger fortryder det, der er gjort.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen blev ikke ændret: Windows' tilladelsesvindue blev lukket eller afvist. Prøv igen, og vælg Ja i det.</value></data>
+  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) er markeret som skrivebeskyttet, så den kan ikke ændres. Åbn dens Egenskaber, og fjern Skrivebeskyttet.</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen blev ikke ændret: et sikkerhedsprogram har sandsynligvis blokeret det. Tillad ændringer af hosts-filen i programmet (eller slå dets hosts-beskyttelse fra et øjeblik).</value></data>
+  <data name="Kit.HostsProducts" xml:space="preserve"><value>Sikkerhedsprogrammer på denne pc: {0}.</value></data>
+  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Konfigurer derefter igen.</value></data>
+  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Fjern derefter opsætningen igen.</value></data>
   <data name="Kit.Done" xml:space="preserve"><value>Færdig. Lad launcheren være åben, mens du spiller: den sender spillet til community-serveren. Første gang spillet starter, spørger Windows Firewall om det: klik på Tillad.</value></data>
   <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blokken, certifikatmyndigheden og certifikatet er fjernet.</value></data>
   <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spillet forbinder fortsat direkte til fællesskabsserveren.</value></data>
