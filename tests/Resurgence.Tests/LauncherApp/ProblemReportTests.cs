@@ -211,12 +211,12 @@ public class ProblemReportTests
         Assert.Contains("event 1000  Application Error", formatted);
     }
 
-    // #1256: the event log gives local times; the "Z" must be true, else the events do not line up with launcher.log
+    // #1256: the event log gives local times; the "Z" must be true, else the events do not line up with launcher.log. A fixed offset, so that the test also fails on a PC set to UTC
     [Fact]
     public void AnEventTimeIsWrittenInUtcWhateverThePcsTimeZone()
     {
-        var local = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc).ToLocalTime();
-        Assert.StartsWith("2026-01-02 03:04:05Z  event 1000", Diagnostics.FormatEvent(local, 1000, "Application Error", "x"));
+        var time = new DateTimeOffset(2026, 1, 2, 8, 4, 5, TimeSpan.FromHours(5));
+        Assert.StartsWith("2026-01-02 03:04:05Z  event 1000", Diagnostics.FormatEvent(time, 1000, "Application Error", "x"));
     }
 
     [Fact]

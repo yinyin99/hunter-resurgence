@@ -138,7 +138,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             if (listed.Count == 0) return new List<string>();
             // Application Error (1000): the exe at 0, the fault offset at 7 and the process id at 8, which the reader gives as a number; newest first, so the first one of an id is the newest. Windows reuses ids: only this exe, since this run
             string[] names = [exe, .. OwnExes];
-            foreach (var e in Try(() => (faults ?? ReadFaults)(names).Where(e => e.Id == 1000 && e.Values.Count > 8 && string.Equals(e.Values[0], exe, StringComparison.OrdinalIgnoreCase) && e.Time is { } t && t.ToUniversalTime() >= since.Value.UtcDateTime).ToList(), missing, "crash events") ?? [])
+            foreach (var e in Try(() => (faults ?? ReadFaults)(names).Where(e => e.Id == 1000 && e.Values.Count > 8 && string.Equals(e.Values[0], exe, StringComparison.OrdinalIgnoreCase) && e.Time is { } t && t >= since.Value).ToList(), missing, "crash events") ?? [])
                 if (int.TryParse(e.Values[8], NumberStyles.None, CultureInfo.InvariantCulture, out var id)) fault.TryAdd(id, (e.Values[7] ?? "", HelperExit(e, names)));
             var found = new List<string>();
             foreach (var f in listed)
@@ -385,7 +385,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
     internal static IEnumerable<string> ReadEvents(IReadOnlyList<string> names) => PickEvents(LogEvents(), names);
 
     /// <summary>One Windows event as read: its text and the values of its properties (the same in every Windows language).</summary>
-    public sealed record WinEvent(DateTime? Time, int Id, string Provider, string Text, IReadOnlyList<string?> Values);
+    public sealed record WinEvent(DateTimeOffset? Time, int Id, string Provider, string Text, IReadOnlyList<string?> Values);
 
     static IEnumerable<WinEvent> LogEvents()
     {
@@ -421,10 +421,10 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
     }
 
     /// <summary>One event for events.txt: its time in UTC (the <c>Z</c> of <c>u</c> is true; the event log gives local times), scrubbed first, then cut at <see cref="EventChars"/>, so that a credential on the cut is not left half (a prefix too short for the line scrub).</summary>
-    internal static string FormatEvent(DateTime? time, int id, string provider, string text)
+    internal static string FormatEvent(DateTimeOffset? time, int id, string provider, string text)
     {
         text = Scrub(text);
-        return $"{time?.ToUniversalTime():u}  event {id}  {provider}\n{(text.Length > EventChars ? text[..EventChars] + " [cut]" : text)}";
+        return $"{time?.UtcDateTime:u}  event {id}  {provider}\n{(text.Length > EventChars ? text[..EventChars] + " [cut]" : text)}";
     }
 
     /// <summary>The Application Popup events (System log, id 26) of the last <see cref="EventDays"/> days whose text names the exe, newest first: the "entry point … could not be located in … .dll" text of a game that stopped at its start.</summary>

@@ -20,12 +20,13 @@ public partial class MainWindow : Window
         log = services.GetRequiredService<ILogger<MainWindow>>();
         env = services.GetRequiredService<LauncherEnv>();
         InitializeComponent();
+        clean = new(this, CleanUp, CleanUpTimeout, log);
         startPath = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--route="))?[8..] ?? "/splash";
         Content = NewBlazor();
         // a driver that cannot draw leaves the window black without any failure: no first successful navigation after the timeout is reported too
         var late = new System.Windows.Threading.DispatcherTimer { Interval = WebViewStart.LoadTimeout };
         // not over the close question (asking): that one is about a running game
-        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !gameWindow.Asking) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
+        late.Tick += (_, _) => { late.Stop(); if (!pageLoaded && !gameWindow.Asking && !clean.Cleaning) ShowProblem(WebViewStart.Problem.NotLoaded, null); };
         late.Start();
         Title += " v" + LauncherEnv.AppVersion;
         // dev aid: resurgence-launcher.exe --route=/store opens that route first
@@ -52,7 +53,7 @@ public partial class MainWindow : Window
         redraw.Tick += (_, _) =>
         {
             redraw.Stop();
-            if (cleaning || !gameWindow.NeedsRedraw) return;
+            if (clean.Cleaning || !gameWindow.NeedsRedraw) return;
             gameWindow.Redrawn();
             log.LogWarning("The page lost its drawing after a display change: building the page again");
             RecreatePage();
@@ -75,13 +76,9 @@ public partial class MainWindow : Window
                 if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
                 return;
             }
-            if (cleanedUp) return;
             // #1256: the page and the forwarder are cleaned up first, while the window and its message loop still run; the window then closes again
-            e.Cancel = true;
-            if (cleaning) return;
-            cleaning = true;
-            RememberPlace();
-            _ = CleanUpThenClose();
+            if (!clean.Cleaning) RememberPlace();
+            clean.OnClosing(e);
         };
     }
 
@@ -149,7 +146,7 @@ public partial class MainWindow : Window
     /// <summary>The browser did not start or the page did not load: the player is told once (<see cref="WebViewStart"/>) and the answer is carried out.</summary>
     void ShowProblem(WebViewStart.Problem problem, Exception? cause) => Dispatcher.InvokeAsync(async () =>
     {
-        if (problemShown) return;
+        if (problemShown || clean.Cleaning) return;
         problemShown = true;
         var next = WebViewStart.Report(problem, env.Prefs.DisableGpu, cause, this);
         // the box runs a message loop of its own: the page may have loaded while it was open, then nothing is wrong any more
@@ -219,7 +216,7 @@ public partial class MainWindow : Window
     {
         log.LogWarning("WebView2 process failed: {Kind}, {Reason}, exit code {ExitCode}", kind, reason, exitCode);
         // the event may come on any thread
-        Dispatcher.InvokeAsync(() => { if (!cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
+        Dispatcher.InvokeAsync(() => { if (!clean.Cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
     /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
@@ -242,23 +239,24 @@ public partial class MainWindow : Window
         catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException) { return null; }
     }
 
-    bool ending, closing, cleaning, cleanedUp; // cleaning: the window is closing for good, its page and the forwarder are being stopped (cleanedUp: they are)
+    bool ending, closing;
+    CleanClose clean = null!;
 
-    /// <summary>The last of the window: hides it, stops the forwarder explicitly and disposes the page control, then closes the window for good. A hung clean-up must not keep the launcher open (<see cref="CleanUpTimeout"/>).</summary>
-    async Task CleanUpThenClose()
+    /// <summary>Stops the page control and the forwarder; the window is still shown and its message loop runs.</summary>
+    Task CleanUp()
     {
-        Hide();
-        try
-        {
-            var page = Content as BlazorWebView;
-            Content = null;
-            var done = Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
-            if (await Task.WhenAny(done, Task.Delay(CleanUpTimeout)) != done) log.LogWarning("The page and the forwarder did not stop within {Seconds} seconds", CleanUpTimeout.TotalSeconds);
-            else await done;
-        }
-        catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "The page or the forwarder did not stop cleanly"); }
-        finally { cleanedUp = true; Close(); }
+        var page = Content as BlazorWebView;
+        Content = null;
+        return Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
     }
+
+    /// <summary>Closes the launcher without the game question (the update restart: its updater already waits for this process to end).</summary>
+    public static void CloseForUpdate() => Application.Current.Dispatcher.InvokeAsync(() =>
+    {
+        var w = (MainWindow)Application.Current.MainWindow;
+        w.closing = true;
+        w.Close();
+    });
 
     readonly GameWindow gameWindow;
 
