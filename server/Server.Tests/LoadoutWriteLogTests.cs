@@ -34,7 +34,17 @@ public class LoadoutWriteLogTests : StateTestBase
     {
         var id = LoadoutId();
         var lines = ConsoleLines(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes($"start=100&reserve=2&loadout_id={id}")));
-        Assert.Contains($"loadout applied at start: account {OWNER} loadout {id} items 3", lines);
+        Assert.Contains($"loadout applied at start: account {OWNER} loadout {id} items 3 launcher none", lines);
+    }
+
+    [Theory]
+    [InlineData("launcher=0.50.1", "0.50.1")]
+    [InlineData("", "none")]
+    [InlineData("launcher=evil%0Aline", "none")]  // the form is the game's too: only a version gets into the log
+    public void TheLaunchLogLineNamesTheLauncherVersion(string form, string said)
+    {
+        var lines = ConsoleLines(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes("start=100&reserve=2&" + form)));
+        Assert.Contains($"loadout applied at start: account {OWNER} loadout none items 3 launcher {said}", lines);
     }
 
     [Theory]
@@ -45,7 +55,7 @@ public class LoadoutWriteLogTests : StateTestBase
     public void TestALaunchWithNoLoadoutSaysNone(string form)
     {
         var lines = ConsoleLines(() => state.NoteLaunch(OWNER, Encoding.ASCII.GetBytes("start=100&reserve=2&" + form)));
-        Assert.Contains($"loadout applied at start: account {OWNER} loadout none items 3", lines);  // the start kit's item in slot 1, the rifle and the scope that were already equipped; the placed item is not equipped
+        Assert.Contains($"loadout applied at start: account {OWNER} loadout none items 3 launcher none", lines);  // the start kit's item in slot 1, the rifle and the scope that were already equipped; the placed item is not equipped
     }
 
     [Fact]

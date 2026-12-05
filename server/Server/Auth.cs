@@ -634,6 +634,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             return Json(400, new JsonObject { ["error"] = "that is not a tent of yours in this reserve" });
         List<(string, string)> fields = tent != "" ? [("start", tent), ("loctype", "TENT")] : [("lodge_id", lodge)];
         fields.AddRange([("time", time), ("loadout_id", loadout)]);
+        if (StatsApi.LauncherOf(r.Header("User-Agent")) is { } launcher) fields.Add(("launcher", launcher));  // digits and dots: the hunt's row keeps it (#1447)
         if (mp == "")
         {
             fields.Add(("reserve", reserve));
