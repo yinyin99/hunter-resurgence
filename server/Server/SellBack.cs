@@ -45,30 +45,41 @@ public sealed partial class State
         return refund > 0 ? (new SellBackOffer(itemId, currency, refund), "") : (null, "too_cheap");
     }
 
-    /// <summary>What <see cref="SellCheck"/> asks the database for every copy, read once per call: the account's rack weapons, purchases and wallet currencies (the inventory has a copy per row, thousands for a collector).
-    /// A rack that names either the copy's guid or its item id keeps the copy: the repo cannot tell which number a slot's `weapon_id` is (the game writes it, and the tests only use small numbers), so a mounted weapon is never sold,
-    /// and a refusal by the wrong reading costs the player a sale, not an item.</summary>
-    sealed class SellReads(Db con)
+    /// <summary>What <see cref="SellCheck"/> asks the database for each copy. <paramref name="all"/> (the inventory: a copy per row, thousands for a collector) reads the account's rack weapons, purchases and wallet currencies once for every row;
+    /// without it (one sale) each fact is asked for the one copy. A rack that names either the copy's guid or its item id keeps the copy: the repo cannot tell which number a slot's `weapon_id` is (the game writes it, and the tests only use
+    /// small numbers), so a mounted weapon is never sold, and a refusal by the wrong reading costs the player a sale, not an item. An id that is not a whole number that fits (decimal, text, 1e20) names no copy, as SQL compares it.</summary>
+    sealed class SellReads(Db con, bool all)
     {
+        const string RackIds = "SELECT json_extract(w.value, '$.weapon_id') FROM lodges l, json_each(CASE WHEN json_valid(l.node) THEN l.node ELSE '{}' END, '$.weapon_slots') w WHERE l.account_id = $a";
         HashSet<long>? racked;
         Dictionary<long, (long Item, string Currency, long Paid, long Restored)>? bought;
         HashSet<string>? wallets;
 
+        static long? Whole(object? v) => v switch
+        {
+            long l => l,
+            double d when d == Math.Floor(d) && Math.Abs(d) < 9.2e18 => (long)d,
+            _ => null,
+        };
+
         public bool OnRack(long guid, long itemId)
         {
-            // a number the way SQL compares: a whole real equals the integer; a text id equals nothing
-            racked ??= [.. con.Rows("SELECT json_extract(w.value, '$.weapon_id') FROM lodges l, json_each(CASE WHEN json_valid(l.node) THEN l.node ELSE '{}' END, '$.weapon_slots') w WHERE l.account_id = $a")
-                .Select(r => r[0]).Where(v => v is long || v is double d && d == Math.Floor(d)).Select(Convert.ToInt64)];
+            if (!all) return con.Scalar(RackIds + " AND json_extract(w.value, '$.weapon_id') IN (?1, ?2) LIMIT 1", guid, itemId) is not null;
+            racked ??= [.. con.Rows(RackIds).Select(r => Whole(r[0])).OfType<long>()];
             return racked.Contains(guid) || racked.Contains(itemId);
         }
 
         public (string Currency, long Paid, long Restored)? Purchase(long guid, long itemId)
         {
+            if (!all)
+                return con.Rows("SELECT currency, paid, restored FROM purchases WHERE account_id = $a AND guid = ? AND item_id = ?", guid, itemId).FirstOrDefault() is { } r ? ((string)r[0], (long)r[1], (long)r[2]) : null;
             bought ??= con.Rows("SELECT guid, item_id, currency, paid, restored FROM purchases WHERE account_id = $a").ToDictionary(r => (long)r[0], r => ((long)r[1], (string)r[2], (long)r[3], (long)r[4]));
             return bought.TryGetValue(guid, out var p) && p.Item == itemId ? (p.Currency, p.Paid, p.Restored) : null;
         }
 
-        public bool HasWallet(string currency) => (wallets ??= [.. con.Rows("SELECT currency FROM wallet WHERE account_id = $a").Select(r => (string)r[0])]).Contains(currency);
+        public bool HasWallet(string currency) => all
+            ? (wallets ??= [.. con.Rows("SELECT currency FROM wallet WHERE account_id = $a").Select(r => (string)r[0])]).Contains(currency)
+            : con.Scalar("SELECT 1 FROM wallet WHERE account_id = $a AND currency = ?", currency) is not null;
     }
 
     /// <summary>The website's and the launcher's sale (`POST /account/sell`): the copy <paramref name="guid"/> of the account's own inventory is removed and its refund paid, with the wallet row `Sold: <item>`;
@@ -79,7 +90,7 @@ public sealed partial class State
         con.Begin();
         if (con.Rows("SELECT item_id, slot, metadata, units FROM items WHERE account_id = $a AND guid = ?", guid).FirstOrDefault() is not { } r)
             return (null, null, "unknown");
-        var (offer, why) = SellCheck(con, new SellReads(con), guid, (long)r[0], (long)r[1], (string)r[2], r[3], HuntAlive(con));
+        var (offer, why) = SellCheck(con, new SellReads(con, all: false), guid, (long)r[0], (long)r[1], (string)r[2], r[3], HuntAlive(con));
         if (offer is null)
             return (null, null, why);
         con.Exec("DELETE FROM items WHERE account_id = $a AND guid = ?", guid);
