@@ -34,7 +34,7 @@ static class LauncherServices
         if (updater is not null) { services.AddSingleton(updater); _ = updater.CheckAsync(); }
         services.AddSingleton<IPatchService>(updater ?? (IPatchService)new MockPatchService(server is null ? mock : null));
         // the player kit: setup, removal and the forwarder (live only with an https server_url); with the direct connection only the fallback
-        services.AddSingleton<IKitService>(sp => new LauncherKit(server, sp.GetRequiredService<ILogger<LauncherKit>>(), sp.GetRequiredService<LauncherEnv>().DirectNextAsync));
+        services.AddSingleton<IKitService>(sp => sp.GetRequiredService<LauncherEnv>().Kit);
         // the first start after the install looks for what an older setup left (docs/launcher.md#install-and-uninstall)
         services.AddSingleton<ICleanupService>(sp => new LauncherCleanup(() => sp.GetRequiredService<LauncherEnv>().Install, Environment.ProcessPath, Program.FirstRun));
         // Steam's Play button opens the launcher: the launch option, written with the player's OK (docs/launcher.md#start-it-from-steam)
