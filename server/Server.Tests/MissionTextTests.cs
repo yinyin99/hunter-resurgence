@@ -342,8 +342,8 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
                 Assert.Equal(11, (long)german["missions"]![0]!["id"]!);  // the ids stay
             }
         var recorded = "{}"u8.ToArray();
-        Assert.Same(recorded, state.Texts.Localize(recorded, "fr"));  // a language without texts: the reply itself
-        var once = state.Texts.Localize(Encoding.ASCII.GetBytes("""{"missions": []}"""), "de");
+        Assert.Same(recorded, state.Localized(recorded, "fr"));  // a language without texts: the reply itself
+        var once = state.Localized(Encoding.ASCII.GetBytes("""{"missions": []}"""), "de");
         Assert.Equal("""{"missions": []}""", Encoding.ASCII.GetString(once));
     }
 

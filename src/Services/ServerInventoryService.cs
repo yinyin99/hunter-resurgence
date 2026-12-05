@@ -15,7 +15,7 @@ public sealed class ServerInventoryService(HttpClient http, ServerCookie cookie,
         if (cookie.Value is not { } sent) return [];
         try
         {
-            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Inventory, sent);
+            using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.InLanguage(ServerAccountApi.Inventory), sent);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerInventory>() is { Items: { } items } read)
             {
