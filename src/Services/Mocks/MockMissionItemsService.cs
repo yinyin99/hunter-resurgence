@@ -54,7 +54,18 @@ public sealed class MockMissionItemsService(string? mock = null) : IMissionItems
         new(1, "Reserve 01", [0, 1, 14, 17]), new(2, "Reserve 02", [1, 5, 14, 36]), new(3, "Reserve 03", [5, 36, 2, 17]), new(4, "Reserve 04", [2, 15, 17, 0]),
     ];
 
-    public Task<MissionNeeds?> ItemsAsync() => Task.FromResult(mock == "missionitems:none" ? null : new MissionNeeds(Packs, Missions, Items));
+    // "missionitems:many": 20 more packs of the missions page's mock (their ids), to see a full page
+    static readonly (NeedPack[] Packs, NeedMission[] Missions) More = Build();
+
+    static (NeedPack[], NeedMission[]) Build()
+    {
+        var kinds = new (string Kind, int[] Ids)[][] { [], [W(0, 1)], [W(10), A(21)], [W(11)], [W(12), A(23)], [W(7), A(20)], [S(30)], [W(13)], [W(14), A(23)], [W(10)] };
+        var packs = Enumerable.Range(6, 20).Select(k => P(k, $"Test Pack {k:00}", (k - 1) % 7 == 0 ? 5 : 10)).ToArray();
+        var missions = packs.SelectMany(p => p.Missions.Select((id, i) => M(p.Id, i + 1, $"Test Pack{p.Id:00} {i + 1:00}", (i + 1) * 100 + (i > 5 ? 400 : 0), $"Reserve {(p.Id + i) % 5 + 1:00}", kinds[(p.Id + i) % kinds.Length]))).ToArray();
+        return (packs, missions);
+    }
+
+    public Task<MissionNeeds?> ItemsAsync() => Task.FromResult(mock == "missionitems:none" ? null : mock == "missionitems:many" ? new MissionNeeds([.. Packs, .. More.Packs], [.. Missions, .. More.Missions], Items) : new MissionNeeds(Packs, Missions, Items));
 
     public Task<PermittedAmmo?> AmmoAsync() => Task.FromResult(mock == "missionitems:none" ? null : new PermittedAmmo(Ammo,
         [Row(0, 20, 22), Row(1, 20, 23), Row(5, 20, 21), Row(14, 20), Row(17, 22), Row(36, 20, 21), Row(2, 21), Row(15, 21, 23)],

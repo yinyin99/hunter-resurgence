@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Mis.Items"]</PageTitle>
 
-<div class="page-min">
+<div class="page-min wide">
 <Tabs Items="MissionTabs.Of(L)" Active="/missions/items" />
 @if (!loaded) { <div class="skeleton skeleton-page"></div> }
 else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
@@ -107,7 +107,8 @@ else
             {
                 <p class="hiddenpacks">@L["MI.Hidden", hidden.Count] <button type="button" class="btn" @onclick="UnhideAll">@L["MI.UnhideAll"]</button></p>
             }
-
+        </section>
+        <aside class="panel">
             <div class="side">
                 <fieldset class="reserves">
                     <legend>@L["MI.Reserve"]</legend>
@@ -154,7 +155,7 @@ else
                     }
                 </section>
             }
-        </section>
+        </aside>
     </div>
 
     <section class="guide">
