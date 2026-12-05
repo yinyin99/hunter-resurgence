@@ -39,6 +39,40 @@ public class ServerSessionServiceTests
         Assert.Equal("site.test", request.Headers.Host);
     }
 
+    sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UnixEpoch;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Fact]
+    public async Task ReadsWithinAFewSecondsShareOneRequestAndLaterOnesAskAgain()
+    {
+        var (clock, fake) = (new Clock(), new Fake(_ => Json(HttpStatusCode.OK, """{"userId": 1, "handle": "Fox", "hunterscore": 5}""")));
+        var service = new ServerSessionService(new HttpClient(fake) { BaseAddress = new Uri("http://server.test:8080") }, new ServerCookie { Value = "abc", Clock = clock }, NullLogger<ServerSessionService>.Instance);
+        var together = await Task.WhenAll(service.CurrentAsync(), service.CurrentAsync(), service.CurrentAsync());
+        Assert.All(together, s => Assert.Equal("Fox", s!.Handle));
+        clock.Now += ServerCookie.SessionMemo - TimeSpan.FromMilliseconds(1);
+        await service.CurrentAsync();
+        Assert.Single(fake.Seen);
+        clock.Now += TimeSpan.FromMilliseconds(1);
+        await service.CurrentAsync();
+        Assert.Equal(2, fake.Seen.Count);
+    }
+
+    [Fact]
+    public async Task AChangeOfTheAccountOrASignOutAsksTheServerAgainAndAFailureIsNotKept()
+    {
+        var (cookie, answers) = (new ServerCookie { Value = "abc" }, new Queue<HttpResponseMessage>([Json(HttpStatusCode.InternalServerError, "{}"), Json(HttpStatusCode.OK, """{"userId": 1, "handle": "Fox"}"""), Json(HttpStatusCode.OK, """{"userId": 1, "handle": "Fox", "imperial": true}""")]));
+        var fake = new Fake(_ => answers.Dequeue());
+        var service = new ServerSessionService(new HttpClient(fake) { BaseAddress = new Uri("http://server.test:8080") }, cookie, NullLogger<ServerSessionService>.Instance);
+        Assert.Null(await service.CurrentAsync());  // not kept
+        Assert.False((await service.CurrentAsync())!.Imperial);
+        cookie.ForgetSession();  // what a choice of units does
+        Assert.True((await service.CurrentAsync())!.Imperial);
+        Assert.Equal(3, fake.Seen.Count);
+    }
+
     [Fact]
     public async Task SignedOutAnswerIsNoSession() =>
         Assert.Null(await Make(new Fake(_ => Json(HttpStatusCode.Unauthorized, """{"error":"signed out"}"""))).CurrentAsync());

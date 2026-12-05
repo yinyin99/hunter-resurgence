@@ -64,7 +64,7 @@
                 @if (current is not null)
                 {
                     <div class="hero">
-                        <AssetSlot Name="help-hero" Width="940" Height="250" />
+                        <AssetSlot Name="help-hero" Width="940" Height="250" Eager />
                         <h1>@current.Title</h1>
                         <p>@if (current.Id == 1) { @L.Html("Help.Tut.Intro", Mode.Launcher ? "<a href=\"/tutorials\">" : "", Mode.Launcher ? "</a>" : "") } else { @current.Description }</p>
                     </div>

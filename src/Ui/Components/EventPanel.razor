@@ -8,10 +8,10 @@
 @if (name is not null)
 {
     <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
-        <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" />
+        <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" Eager />
     </button>
     @* the window draws the panel's own `background` slot, which the server names event-<name>-background (CommunityMissions); the preload guesses that name before the panel is read *@
-    <div hidden aria-hidden="true"><AssetSlot Name="@($"event-{name}-background")" Width="1000" Height="701" /></div>
+    <div hidden aria-hidden="true"><AssetSlot Name="@($"event-{name}-background")" Width="1000" Height="701" Eager /></div>
 }
 
 @code {

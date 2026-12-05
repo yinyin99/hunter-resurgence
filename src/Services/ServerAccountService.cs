@@ -82,6 +82,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode)
             {
+                cookie.ForgetSession();  // the avatar, the units and the zone are in the session read
                 if (announce) Changed?.Invoke();
                 return Result.Success;
             }
@@ -144,7 +145,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             if (response.StatusCode is System.Net.HttpStatusCode.OK or System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.TooManyRequests
                 && await response.Content.ReadFromJsonAsync<ServerRename>() is { Status.Length: > 0 } r)
             {
-                if (r.Applied) Changed?.Invoke();
+                if (r.Applied) { cookie.ForgetSession(); Changed?.Invoke(); }
                 return new(r.Status, At(r.Until), r.Applied, At(r.NextAt));
             }
             log.LogWarning("The server refused {Path} ({Status})", ServerAccountApi.Rename, (int)response.StatusCode);

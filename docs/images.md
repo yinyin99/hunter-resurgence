@@ -7,7 +7,7 @@ The website and the launcher draw every picture of the original screens in a *sl
 - The website reads the folder named by `IMAGES_DIR`. On the VPS that is `SERVER_DIR/images`, mounted read-only at `/images` in `web` (`deploy/compose.yml`, [deploy.md](deploy.md#the-community-server)).
 - One file per slot, named `<key>.<png|jpg|jpeg|gif|webp|webm>`. The key is the slot's name in lower case, with every run of characters outside `a-z` and `0-9` made one `-` and none at either end (`AssetImages.Key`): the slot `species-Alpine Ibex` is the file `species-alpine-ibex.png`. A `.webm` plays in the slot as a muted looping video, as the original landing page's background did. SVG is not served: opened directly from the site, an SVG can run script.
 - The files are served at `/images/<file>`, cached `immutable`; the page asks for `/images/<file>?v=<time of the file>`, so a changed file gets a new URL.
-- A slot's `<img>` carries `loading="lazy"` and `decoding="async"` (#1290), except a slot given `Eager` (the logos, the menu's store icon, the status bar's avatar: on screen at once): the browser fetches a picture when it comes near the screen, so a long list (the inventory, the statistics, the skills) loads its first screens and not every picture at once, which was 7 to 19 MB on a collector's pages.
+- A slot's `<img>` carries `loading="lazy"` and `decoding="async"` (#1290), except a slot given `Eager` (the logos, the menu's store icon, the status bar's avatar, the event banner and its hidden preload of the window's background, the help and invite heroes: on screen at once, or loaded ahead of a click): the browser fetches a picture when it comes near the screen, so a long list (the inventory, the statistics, the skills) loads its first screens and not every picture at once, which was 7 to 19 MB on a collector's pages.
 - `/images.json` lists the pictures for the launcher: `{"<file>": "<version>"}`, where the version is the file's `?v=`. It is read with the folder, once at start; `{}` without `IMAGES_DIR`.
 - The website reads the folder once at start: restart `web` after changing files (`docker compose restart web`).
 - A slot without a file shows its labelled box, and so does every slot without `IMAGES_DIR`: the public repository, `dotnet run`, CI. The CI smoke test checks both cases, `/images.json` and `/images-missing.json`.
@@ -43,6 +43,20 @@ curl -s https://<site>/images-missing.json
 
 - a fixed name: one `L(key, area, size, page)` line in `Literals`;
 - a name built from data: one `Pattern(prefix, area, size, page, keys)` in `Patterns`, `prefix` the literal start as the `.razor` file writes it, `keys` the function that returns the names from the website's services (add the service to `AssetSources` and to the `/images-missing.json` handler in `src/Web/Program.cs`). Without `keys` the pattern is listed when drawn.
+
+## Smaller pictures
+
+The operator's folder holds originals at the size of the first site (4,900 files, 390 MB: a trophy picture of 1 MB shown at 147 px). `tools/images/shrink.py` writes a smaller copy and never changes the folder it reads (#1290):
+
+```
+python tools/images/shrink.py <pictures-dir> <out-dir> [--quality 85] [--scale 2]
+```
+
+- Each `.png`/`.jpg` becomes `<key>.webp`, at most `--scale` (2, for double-density screens) times the largest size any page draws that slot at (the largest of three: every `<AssetSlot Name=… Width=… Height=…>` of `src/Ui`, a name built from data counting as a prefix and one with "avatar" in it as the avatars; the sizes of the manifest `AssetSlots.cs`; and the slot the video and gallery window draws under a variable name, for every name handed to it), only when that saves 10 % or more. A picture drawn larger than twice some place, or with no known place, keeps its size; the colour profile of a picture is kept; a key that already has a `.webp` is left alone, and of several files of one key (`a.jpg` and `a.png`) the first in name order, the one the website serves, is converted and all of them are listed to delete. The output folder must be another folder than the pictures' folder, not inside it. The maps and the markers (`map-`, `marker-`, `reserve-`: they zoom) are only re-encoded.
+- `report.tsv` lists every file (bytes and pixels before and after); `replace.txt` lists the originals the new files replace. The website takes the first file of a slot in name order (`.jpg` and `.png` come before `.webp`), so **delete the listed originals when you copy the new files in**, else nothing changes.
+- On the live folder (4,942 pictures, 387 MB of PNG and JPEG): 4,934 replaced, 71 MB, in 12 s on 6 cores. Pages that load many pictures drop in proportion (the statistics tab: 8.2 MB to 0.6 MB).
+- Steps: on a PC with this repository and Pillow, pull a copy of the folder from the VPS (`ssh … docker compose exec -T web tar -C /images -cf - . | tar -xf -`, read only) and run the tool on it; look at a few pages in the launcher and the site; then upload the new files into `SERVER_DIR/images` on the VPS, remove the files of `replace.txt`, `docker compose restart web` (the folder is read once at start). The old folder is the rollback: keep a copy of it.
+- `tools/images/shrink-video.py <bg-hero.webm> <out.webm> [--crf 38]` re-encodes the landing video (VP9, no sound, 1000 px wide) with ffmpeg: 7.1 MB becomes 2.2 MB at the default.
 
 ## Inventory
 

@@ -10,7 +10,7 @@
     <div class="su @(needsLogin ? "blank" : "")">
         @if (!needsLogin)
         {
-            <AssetSlot Name="frame-leather" Width="1280" Height="760" Class="su-leather" />
+            <AssetSlot Name="frame-leather" Width="1280" Height="760" Class="su-leather" Eager />
             @Body
         }
         <ModalHost />
