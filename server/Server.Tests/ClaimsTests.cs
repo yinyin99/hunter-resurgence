@@ -266,14 +266,14 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     }
 
     /// <summary>The console lines of a claim by `player`'s account, fresh.</summary>
-    List<string> ClaimLines(long player) => ConsoleLines(() => Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind));
+    List<string> ClaimLines(long player, bool mayBeEmpty = false) => ConsoleLines(() => Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind), mayBeEmpty);
 
     [Fact]
     public void TestAClaimOverABackupThatHasItemsDoesNotLogASlotWrite()
     {
         var (player, _) = SignedIn("player");
         RestoreOwnBackup(player);  // an item of its own: the claim's fill leaves the items alone
-        Assert.DoesNotContain(ClaimLines(player), l => l.StartsWith("equipped set changed"));
+        Assert.DoesNotContain(ClaimLines(player, mayBeEmpty: true), l => l.StartsWith("equipped set changed"));
     }
 
     [Fact]

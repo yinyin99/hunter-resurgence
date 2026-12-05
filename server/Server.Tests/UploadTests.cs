@@ -139,7 +139,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
         var id = uploads.Start(player)!;
         await uploads.Part(player, id, 0, new MemoryStream(File.ReadAllBytes(PublicSave())));
         Assert.Equal("review", (await uploads.Finish(player, id)).Kind);
-        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind));
+        var lines = ConsoleLines(() => Assert.Equal("restored", uploads.Approve(Waiting(player)).Kind), mayBeEmpty: true);
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
     }
 

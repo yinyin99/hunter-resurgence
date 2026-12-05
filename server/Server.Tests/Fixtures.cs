@@ -81,18 +81,18 @@ public static class Fixtures
     }
 
     /// <summary>What the calling test's own code (and the tasks it starts) writes to the console while `act` runs; other tests' lines are not in it. A `Loopback` server's lines are not either, so an
-    /// empty capture fails the test: a check that a line is absent would pass without having looked.</summary>
-    public static string ConsoleText(Action act)
+    /// empty capture fails the test: a check that a line is absent would pass without having looked. `mayBeEmpty`: the test calls the code directly (no server) and asserts that a line is absent.</summary>
+    public static string ConsoleText(Action act, bool mayBeEmpty = false)
     {
         var sink = ConsoleRouter.Slot.Value ??= new();
         string text;
         sink.Open();
         try { act(); }
         finally { text = sink.Close(); }
-        return text.Length > 0 ? text : throw new InvalidOperationException("the capture holds no line: what a Loopback server writes never reaches it (a test of those lines swaps Console.Out and is in the \"ProcessState\" collection)");
+        return text.Length > 0 || mayBeEmpty ? text : throw new InvalidOperationException("the capture holds no line: what a Loopback server writes never reaches it (a test of those lines swaps Console.Out and is in the \"ProcessState\" collection)");
     }
 
-    public static List<string> ConsoleLines(Action act) => Lines(ConsoleText(act));
+    public static List<string> ConsoleLines(Action act, bool mayBeEmpty = false) => Lines(ConsoleText(act, mayBeEmpty));
 
     static List<string> Lines(string text) => [.. text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
 

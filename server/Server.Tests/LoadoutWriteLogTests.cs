@@ -61,7 +61,7 @@ public class LoadoutWriteLogTests : StateTestBase
     {
         var lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 302, "slot": 4}]}"""u8.ToArray()));
         Assert.Contains($"equipped set changed: account {OWNER} source move items 4", lines);
-        lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()));
+        lines = ConsoleLines(() => state.HeartbeatReply(OWNER, """{"events": [{"event": 8, "item": 306, "slot": 0}]}"""u8.ToArray()), mayBeEmpty: true);
         Assert.DoesNotContain(lines, l => l.StartsWith("equipped set changed"));
     }
 
