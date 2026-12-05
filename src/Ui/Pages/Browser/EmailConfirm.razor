@@ -14,6 +14,9 @@
 @code {
     bool done;
 
+    /// <summary>The wait before the link is confirmed (the mock's stand-in for the old page's held call).</summary>
+    [Parameter] public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(3);
+
     // the link of the e-mail: ?code= (all three), ?uuid= and ?src= (a new account)
     [SupplyParameterFromQuery] public string? Code { get; set; }
     [SupplyParameterFromQuery] public string? Uuid { get; set; }
@@ -23,7 +26,7 @@
     {
         // dev hook ?mock=browser:hold keeps the progress state (for the comparison)
         if (!firstRender || Mode.Mock == "browser:hold") return;
-        await Task.Delay(3000);
+        await Task.Delay(Pause);
         // no failure text, as the old page: a call that fails leaves the notice in progress
         var kind = Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].Split('/').Last();
         if (!(await Signup.ConfirmEmailAsync(kind, Code, Uuid, Src)).Ok) return;
