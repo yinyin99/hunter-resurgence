@@ -2004,7 +2004,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Sheet.animal_state_swimming" xml:space="preserve"><value>Yüzüyor</value></data>
   <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Besleniyor</value></data>
   <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Saldırıya geçiyor</value></data>
-  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Yavasca Kosuyor</value></data>
+  <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Yavaşça Koşuyor</value></data>
   <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Ürkmeden uçuyor</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Saklanıyor</value></data>
   <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Yuvaya giriyor</value></data>
@@ -2060,7 +2060,7 @@ Onu kullanan programı kapat (başka bir sunucu ya da launcher'ın ikinci bir ko
   <data name="Sheet.score_elk_h4" xml:space="preserve"><value>H-4. Dördüncü ve Beşinci Çıkıntılar Arasındaki Kısmın Çevresi</value></data>
   <data name="Sheet.score_elk_crown_points" xml:space="preserve"><value>Boynuz Çıkıntıları</value></data>
   <data name="Sheet.score_deer_e" xml:space="preserve"><value>E. Anormal Çıkıntıların Toplam Uzunluğu</value></data>
-  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>E Satırının Toplamını Ekleyin</value></data>
+  <data name="Sheet.score_deer_add_abnormal" xml:space="preserve"><value>E Satırının Toplamını Ekle</value></data>
   <data name="Sheet.score_number_of_points" xml:space="preserve"><value>Çıkıntı Sayısı</value></data>
   <data name="Sheet.score_moose_a" xml:space="preserve"><value>A. En Uzun Aralık</value></data>
   <data name="Sheet.score_moose_b" xml:space="preserve"><value>B. Boynuzlardaki Anormal Çıkıntı Sayısı</value></data>

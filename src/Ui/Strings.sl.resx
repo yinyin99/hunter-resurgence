@@ -2005,10 +2005,10 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Sheet.animal_state_eating" xml:space="preserve"><value>Hranjenje</value></data>
   <data name="Sheet.animal_state_charging" xml:space="preserve"><value>Napadanje</value></data>
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>V kasu</value></data>
-  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Neplašeno letenje</value></data>
+  <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Nesplašeno letenje</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Skrivanje</value></data>
   <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Vstopanje v jazbino</value></data>
-  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Izstopanje iz jazbine</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Zapuščanje jazbine</value></data>
   <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Beg v jazbino</value></data>
   <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Glava</value></data>
   <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Levi uhelj</value></data>

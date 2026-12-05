@@ -2007,8 +2007,8 @@ Numele:</value></data>
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>În trap</value></data>
   <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Zbor neprovocat</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Ascundere</value></data>
-  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Intra în vizuină</value></data>
-  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Ieșea din vizuină</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Intră în vizuină</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Iese din vizuină</value></data>
   <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>În fugă la vizuină</value></data>
   <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Cap</value></data>
   <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Urechea stangă</value></data>

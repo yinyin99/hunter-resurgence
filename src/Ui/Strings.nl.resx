@@ -2007,9 +2007,9 @@ Sluit het programma dat de poort gebruikt (een andere server of een tweede kopie
   <data name="Sheet.animal_state_trotting" xml:space="preserve"><value>Dravend</value></data>
   <data name="Sheet.animal_state_flying_not_spooked" xml:space="preserve"><value>Onbevreesd vliegend</value></data>
   <data name="Sheet.animal_state_hiding" xml:space="preserve"><value>Verstoppend</value></data>
-  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Het hol binnengaand</value></data>
-  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Het hol verlatend</value></data>
-  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Vluchtend naar het hol</value></data>
+  <data name="Sheet.animal_state_enter_burrow" xml:space="preserve"><value>Gaat het hol in</value></data>
+  <data name="Sheet.animal_state_exit_burrow" xml:space="preserve"><value>Verlaat het hol</value></data>
+  <data name="Sheet.animal_state_flee_to_burrow" xml:space="preserve"><value>Vlucht naar het hol</value></data>
   <data name="Sheet.animal_body_part_head" xml:space="preserve"><value>Hoofd</value></data>
   <data name="Sheet.animal_body_part_left_ear" xml:space="preserve"><value>Linker oor</value></data>
   <data name="Sheet.animal_body_part_right_ear" xml:space="preserve"><value>Rechter oor</value></data>
