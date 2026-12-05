@@ -213,6 +213,7 @@ public static class GameApi
             app.MapCatalog(game);
             app.MapStats(game);
             app.MapNews(game);
+            app.MapMaintenance(game);
             api.MapExactPost(game, CHAT_CONVERSATIONS, r => Own(game, r, a => new(200, JsonAnyOrigin(), s.ConversationsReply(a), "state")))
                .WithName("ChatConversations").WithSummary("Inbox threads")
                .WithDescription("The server's thread (non-permitted ammo notices), newest message as preview; `[]` when empty.")

@@ -33,17 +33,32 @@ public static class Fmt
         _ => l["Fmt.Bytes", bytes],
     };
 
-    /// <summary>Oct 21st 07:00 UTC</summary>
-    public static string Utc(DateTime d) => $"{MonthDay(d)} {d:HH:mm} UTC";
+    /// <summary>A UTC time on the clock of <paramref name="zone"/> (null: UTC).</summary>
+    public static DateTime Local(DateTime utc, TimeZoneInfo? zone) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone ?? TimeZoneInfo.Utc);
+
+    /// <summary>The zone as a time shows it, by its offset at that time: UTC, UTC+2, UTC-3:30 (the zone's names are not the same on every machine).</summary>
+    public static string ZoneName(DateTime utc, TimeZoneInfo? zone)
+    {
+        var o = (zone ?? TimeZoneInfo.Utc).GetUtcOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc));
+        var a = o.Duration();
+        return o == TimeSpan.Zero ? "UTC" : $"UTC{(o < TimeSpan.Zero ? '-' : '+')}{(int)a.TotalHours}{(a.Minutes > 0 ? ":" + a.Minutes.ToString("00") : "")}";
+    }
+
+    /// <summary>Oct 21st 07:00 UTC+2</summary>
+    public static string Clock(DateTime utc, TimeZoneInfo? zone) => $"{MonthDay(Local(utc, zone))} {Local(utc, zone):HH:mm} {ZoneName(utc, zone)}";
+
+    /// <summary>2026-10-02 15:42 UTC+2: one time on its own, with its zone.</summary>
+    public static string Named(DateTime utc, TimeZoneInfo? zone) => $"{Zoned(utc, zone)} {ZoneName(utc, zone)}";
 
     /// <summary>The corner ribbon of something on sale: SALE, with the discount when it has a sale: SALE -25%.</summary>
     public static string SaleTag(this IStringLocalizer l, StoreSale? s) => s is not null ? $"{l["Store.SaleTag"]} -{s.Percent}%" : l["Store.SaleTag"];
 
-    /// <summary>Sale ends Nov 30th 07:00 UTC</summary>
-    public static string SaleEnds(this IStringLocalizer l, StoreSale s) => l["Store.SaleEnds", Utc(s.Until.UtcDateTime)];
+    /// <summary>Sale ends Nov 30th 07:00 UTC+1</summary>
+    public static string SaleEnds(this IStringLocalizer l, StoreSale s, TimeZoneInfo? zone) => l["Store.SaleEnds", Clock(s.Until.UtcDateTime, zone)];
 
-    /// <summary>Oct 21st 2026, 07:00 UTC</summary>
-    public static string UtcLong(DateTime d) => $"{MonthDay(d)} {d.Year}, {d:HH:mm} UTC";
+    /// <summary>Oct 21st 2026, 07:00 UTC+2</summary>
+    public static string ClockLong(DateTime utc, TimeZoneInfo? zone) => $"{MonthDay(Local(utc, zone))} {Local(utc, zone):yyyy}, {Local(utc, zone):HH:mm} {ZoneName(utc, zone)}";
 
     /// <summary>A leaderboard value: scores with 4 decimals, ranges as 508.8m (1669.3ft), the other boards whole numbers; <paramref name="imperial"/> puts the yards first: 556.4yd (508.8m).</summary>
     public static string Board(string kind, double v, bool imperial = false) => kind switch
@@ -54,10 +69,10 @@ public static class Fmt
     };
 
     /// <summary>A bonus event (one with a multiplier) of the hunting statistics: "×2, 21–23 Nov", "×3, 22 Nov", "×1.5, 29 Nov–1 Dec". English month names in every language, like the other date helpers here; the end is exclusive,
-    /// so a Monday midnight shows the Sunday.</summary>
-    public static string EventLine(HuntingEvent e)
+    /// so a Monday midnight shows the Sunday; the days are those of <paramref name="zone"/>.</summary>
+    public static string EventLine(HuntingEvent e, TimeZoneInfo? zone)
     {
-        var (s, t) = (e.Start.UtcDateTime, e.End.UtcDateTime.AddSeconds(-1));
+        var (s, t) = (Local(e.Start.UtcDateTime, zone), Local(e.End.UtcDateTime.AddSeconds(-1), zone));
         if (t < s) t = s;
         var days = s.Date == t.Date ? s.ToString("d MMM", English) : s.Month == t.Month && s.Year == t.Year ? s.Day + "–" + t.ToString("d MMM", English) : s.ToString("d MMM", English) + "–" + t.ToString("d MMM", English);
         return "×" + Num(e.Multiplier ?? 1, "0.##") + ", " + days;
@@ -67,18 +82,17 @@ public static class Fmt
     public static TimeZoneInfo Zone(string? chosen, string? browser) =>
         new[] { chosen, browser }.Select(name => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone) ? zone : null).FirstOrDefault(zone => zone is not null) ?? TimeZoneInfo.Utc;
 
-    /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC).</summary>
-    public static string Zoned(DateTime utc, TimeZoneInfo? zone) =>
-        TimeZoneInfo.ConvertTimeFromUtc(System.DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone ?? TimeZoneInfo.Utc).ToString("yyyy-MM-dd HH:mm", English);
+    /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC); no zone named, for the times of a table or a sheet.</summary>
+    public static string Zoned(DateTime utc, TimeZoneInfo? zone) => Local(utc, zone).ToString("yyyy-MM-dd HH:mm", English);
 
-    /// <summary>2026-08-19 15:26:35</summary>
-    public static string DateTime(DateTime d) => d.ToString("yyyy-MM-dd HH:mm:ss", English);
+    /// <summary>2026-08-19 15:26:35 UTC+2: a UTC time on the clock of <paramref name="zone"/> (null: UTC), with its zone.</summary>
+    public static string Stamp(DateTime utc, TimeZoneInfo? zone) => Local(utc, zone).ToString("yyyy-MM-dd HH:mm:ss", English) + " " + ZoneName(utc, zone);
+
+    /// <summary>The name is a zone this machine knows.</summary>
+    public static bool Known(string? name) => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out _);
 
     /// <summary>The days an item is owned for: "< 1" up to a day, else rounded.</summary>
     public static string DaysLeft(double d) => d is > 0 and < 1 ? "< 1" : Math.Round(d).ToString();
-
-    /// <summary>A wallet row date: 2026-10-15 12:00.</summary>
-    public static string Purchase(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", English);
 
     /// <summary>The "fromNow" wording of the old pages: a minute ago, an hour ago, 3 days ago.</summary>
     public static string Ago(this IStringLocalizer l, TimeSpan a) => a.TotalSeconds switch

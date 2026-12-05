@@ -105,17 +105,12 @@ public sealed class LauncherKit(Uri? server, ILogger? log = null, Func<Task<bool
         log?.LogInformation("The forwarder runs on {Addresses}", string.Join(", ", Forwarder.Addresses(app)));
     }
 
-    async Task Stop()
+    /// <summary>Stops the forwarder (the launcher is closing, or setup and removal start it again); the log says so when it ran.</summary>
+    internal async Task Stop()
     {
         var running = app is not null;
         await Release();
         if (running) log?.LogInformation("The forwarder stopped");
-    }
-
-    /// <summary>The launcher is closing: the forwarder lives in this process, so it stops with it; the log says so.</summary>
-    internal void LogClosing()
-    {
-        if (app is not null) log?.LogInformation("The forwarder stops with the launcher");
     }
 
     async Task Release()

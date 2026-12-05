@@ -14,6 +14,7 @@ const string AdminUsage = """
     Usage (repo root): dotnet run --project server/Server -- admin item <item_id> [count] | admin em|gm <amount> [--account <id or handle>]
                        dotnet run --project server/Server -- admin spawn <reserve> <animal> <males> [females] [x z radius]
     --account names another account (user id or handle); without it the local account gets it.
+    admin maintenance --at <UTC time> [--minutes <expected length>] [--note "<text>"] | admin maintenance --cancel announces a planned downtime (docs/server.md#planned-downtime): hunting players get an in-game notice 30, 10, 5 and 1 minute before it and the website and the launcher show a banner. Without options it says what is announced.
     admin faces [--apply] makes every account's face a 3D face of its body's gender (dry run without --apply: prints the counts).
     admin body-fix [--apply] gives the archive-restored accounts that have the restore's old female body (gender 0 or none, the female default head, no listed avatar chosen since) the male body (dry run without --apply: prints the count). Run it once, with the server stopped, after `backup`; a second run changes nothing.
     admin event list | admin event add <name> <start> <end> [--kind seasonal] writes the events log (the periods that changed what a hunt paid or how it was played): a gm$ or mission bonus is written by the server when its setting starts, add a period without a money bonus (a seasonal event) with add;
@@ -193,6 +194,14 @@ void Admin(string[] a)
         var path = Path.Combine(settings.DataDir, "state.db");
         if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
         var code = NewsCommand.Run(a[1..], new News(new Store(path, null, upkeep: false), settings.DataDir), settings.Cfg, Console.Out, Console.Error, Console.In);
+        if (code != 0) Environment.Exit(code);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "maintenance")
+    {
+        var path = Path.Combine(settings.DataDir, "state.db");
+        if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
+        var code = Maintenance.Run(a[1..], new Store(path, null, upkeep: false), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Console.Out, Console.Error);
         if (code != 0) Environment.Exit(code);
         return;
     }

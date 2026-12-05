@@ -7,7 +7,7 @@
         {
             <div class="events">
                 <span>@L["Board.HuntingEvents"]</span>
-                <ul>@foreach (var e in bonuses) { <li>@Fmt.EventLine(e)</li> }</ul>
+                <ul>@foreach (var e in bonuses) { <li>@Fmt.EventLine(e, Zone)</li> }</ul>
             </div>
         }
     </section>
@@ -50,6 +50,8 @@
 </div>
 
 @code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [Parameter, EditorRequired] public HuntingStats Stats { get; set; } = default!;
 
     /// <summary>The events that are bonuses (they have a multiplier): a seasonal event changes no gm$ figure, so it is not listed.</summary>
