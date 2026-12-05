@@ -1597,9 +1597,9 @@ Desfaça tudo a qualquer momento: Definições, Remover a configuração.
 Os nomes:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>O Windows vai perguntar se deve confiar na autoridade de certificação. Escolha Sim.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Depois o Windows vai pedir permissão de administrador para editar o ficheiro hosts (uma janela própria). Escolha Sim. Só essa edição corre como administrador.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>O ficheiro hosts não foi alterado: a janela de permissão do Windows foi fechada ou recusada. Escolha Sim nela.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>O ficheiro hosts não foi alterado: a janela de permissão do Windows foi fechada ou recusada. Tente de novo e escolha Sim nela.</value></data>
   <data name="Kit.HostsReadOnly" xml:space="preserve"><value>O ficheiro hosts ({0}) está marcado como só de leitura, por isso não pode ser alterado. Abra as Propriedades dele e desmarque Só de leitura.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>O ficheiro hosts não mudou nem com permissão de administrador: provavelmente um programa de segurança bloqueou-o. Permita nele as alterações ao ficheiro hosts (ou desligue por um minuto a proteção do ficheiro hosts).</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>O ficheiro hosts não mudou: provavelmente um programa de segurança bloqueou-o. Permita nele as alterações ao ficheiro hosts (ou desligue por um minuto a proteção do ficheiro hosts).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de segurança neste PC: {0}.</value></data>
   <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Depois, configure de novo.</value></data>
   <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Depois, remova a configuração de novo.</value></data>

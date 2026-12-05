@@ -1597,9 +1597,9 @@ Undo all of it at any time: Settings, Remove the setup.
 The names:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows will now ask whether to trust the certificate authority. Choose Yes.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Then Windows will ask for administrator permission to edit the hosts file (a prompt of its own). Choose Yes. Only that edit runs as administrator.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>The hosts file was not changed: the Windows permission window was closed or refused. Choose Yes in it.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>The hosts file was not changed: the Windows permission window was closed or refused. Try again and choose Yes in it.</value></data>
   <data name="Kit.HostsReadOnly" xml:space="preserve"><value>The hosts file ({0}) is marked read-only, so it cannot be changed. Open its Properties and clear Read-only.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>The hosts file did not change even with administrator permission: a security program most likely blocked it. Allow changes to the hosts file in that program (or turn its hosts protection off for a minute).</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>The hosts file did not change: a security program most likely blocked it. Allow changes to the hosts file in that program (or turn its hosts protection off for a minute).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Security programs on this PC: {0}.</value></data>
   <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Then set up again.</value></data>
   <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Then remove the setup again.</value></data>

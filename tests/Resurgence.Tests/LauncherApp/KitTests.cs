@@ -51,7 +51,7 @@ public class KitTests
     public void CancellingTheWindowsPromptSaysSo()
     {
         var path = Fixture();
-        try { Assert.Equal(Kit.S("Kit.HostsRefused") + " " + Again(true), Fails(path, Throws(new System.ComponentModel.Win32Exception(1223)), () => ["Av"]).Message); }
+        try { Assert.Equal(Kit.S("Kit.HostsRefused"), Fails(path, Throws(new System.ComponentModel.Win32Exception(1223)), () => ["Av"]).Message); }
         finally { Directory.Delete(path); }
     }
 

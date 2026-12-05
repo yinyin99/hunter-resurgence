@@ -1597,9 +1597,9 @@ Angre alt når som helst: Innstillinger, Fjern oppsettet.
 Navnene:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows spør nå om sertifikatutstederen skal stoles på. Velg Ja.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Deretter ber Windows om administratortillatelse for å endre hosts-filen (en egen dialog). Velg Ja. Bare den endringen kjører som administrator.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ble ikke endret: Windows' tillatelsesvindu ble lukket eller avvist. Velg Ja i det.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen ble ikke endret: Windows' tillatelsesvindu ble lukket eller avvist. Prøv igjen og velg Ja i det.</value></data>
   <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) er skrivebeskyttet og kan derfor ikke endres. Åpne Egenskaper for den og fjern Skrivebeskyttet.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ble ikke endret selv med administratortillatelse: et sikkerhetsprogram har mest sannsynlig blokkert det. Tillat endringer i hosts-filen i programmet (eller slå av hosts-beskyttelsen en stund).</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen ble ikke endret: et sikkerhetsprogram har mest sannsynlig blokkert det. Tillat endringer i hosts-filen i programmet (eller slå av hosts-beskyttelsen en stund).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Sikkerhetsprogrammer på denne PC-en: {0}.</value></data>
   <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Sett deretter opp på nytt.</value></data>
   <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Fjern deretter oppsettet på nytt.</value></data>

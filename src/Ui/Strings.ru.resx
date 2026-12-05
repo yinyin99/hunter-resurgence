@@ -1597,9 +1597,9 @@
 Имена:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Сейчас Windows спросит, доверять ли центру сертификации. Выберите «Да».</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Выберите в нём «Да».</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Повторите попытку и выберите в нём «Да».</value></data>
   <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Файл hosts ({0}) помечен «только чтение», поэтому его нельзя изменить. Откройте его свойства и снимите «Только чтение».</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился даже с правами администратора: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts).</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Программы безопасности на этом ПК: {0}.</value></data>
   <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Затем повторите настройку.</value></data>
   <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Затем снова удалите настройку.</value></data>

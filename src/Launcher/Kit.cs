@@ -24,7 +24,7 @@ static class Kit
     }
 
     /// <summary>Edits the hosts file. Without administrator rights, starts this exe again with "--hosts on|off" through the UAC prompt: that copy only edits the file, so the certificate steps stay in the user's own session.
-    /// When the block is still wrong after that, the message names the cause and ends by asking for the same action again (setup or remove): the player cancelled the prompt (<paramref name="elevate"/> throws a
+    /// When the block is still wrong after that, the message names the cause and, but for a cancelled prompt (whose text says "try again"), ends by asking for the same action again (setup or remove): the player cancelled the prompt (<paramref name="elevate"/> throws a
     /// <see cref="Win32Exception"/> with <see cref="Cancelled"/>), the file is read-only (even administrator cannot write it), else a security program or policy blocked or undid the edit (the antivirus products
     /// Windows reports, from <paramref name="products"/>, are named).</summary>
     public static void SetHosts(bool on, string[]? hosts, string? hostsFile = null, Action<bool>? elevate = null, Func<IEnumerable<string>>? products = null)
@@ -35,7 +35,7 @@ static class Kit
         InvalidOperationException Fail(string text) => new(text + " " + S(on ? "Kit.HostsAgainSetUp" : "Kit.HostsAgainRemove"));
         if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)) throw Fail(F("Kit.HostsReadOnly", path));
         try { (elevate ?? Elevate)(on); }
-        catch (Win32Exception e) when (e.NativeErrorCode == Cancelled) { throw Fail(S("Kit.HostsRefused")); }
+        catch (Win32Exception e) when (e.NativeErrorCode == Cancelled) { throw new InvalidOperationException(S("Kit.HostsRefused")); } // its text says "try again" itself, so it fits setup and remove
         catch (Win32Exception) { } // the exe could not start as administrator (a policy): the check below finds the block missing
         if (Hosts.Has(Hosts.Read(path)) == on) return;
         string[] names;

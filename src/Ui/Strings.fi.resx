@@ -1597,9 +1597,9 @@ Voit perua kaiken milloin tahansa: Asetukset, Poista määritys.
 Nimet:</value></data>
   <data name="Kit.Trust" xml:space="preserve"><value>Windows kysyy nyt, luotetaanko varmenteen myöntäjään. Valitse Kyllä.</value></data>
   <data name="Kit.Elevate" xml:space="preserve"><value>Sen jälkeen Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen (oma kehotteensa). Valitse Kyllä. Vain tämä muokkaus suoritetaan järjestelmänvalvojana.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu: Windowsin lupaikkuna suljettiin tai hylättiin. Valitse siinä Kyllä.</value></data>
+  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-tiedostoa ei muutettu: Windowsin lupaikkuna suljettiin tai hylättiin. Yritä uudelleen ja valitse siinä Kyllä.</value></data>
   <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-tiedosto ({0}) on merkitty vain luettavaksi, joten sitä ei voi muuttaa. Avaa sen Ominaisuudet ja poista Vain luku -valinta.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-tiedosto ei muuttunut edes järjestelmänvalvojan luvalla: tietoturvaohjelma todennäköisesti esti sen. Salli ohjelmassa hosts-tiedoston muutokset (tai poista sen hosts-suojaus käytöstä minuutiksi).</value></data>
+  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-tiedosto ei muuttunut: tietoturvaohjelma todennäköisesti esti sen. Salli ohjelmassa hosts-tiedoston muutokset (tai poista sen hosts-suojaus käytöstä minuutiksi).</value></data>
   <data name="Kit.HostsProducts" xml:space="preserve"><value>Tämän tietokoneen tietoturvaohjelmat: {0}.</value></data>
   <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Määritä sitten uudelleen.</value></data>
   <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Poista sitten määritys uudelleen.</value></data>
