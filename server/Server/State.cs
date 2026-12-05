@@ -1850,7 +1850,7 @@ public sealed partial class State
                     licensed[i] = 1;
         if (tutorial is null)
             AddNamedAnimals(account, clientReserve + 1L, reply);
-        Spawns.Apply(reply, TryKey(reserve, out var launched) && reserve is not null ? launched : null);
+        Spawns.Apply(account, reply, TryKey(reserve, out var launched) && reserve is not null ? launched : null);
         return Py.DumpBytes(reply, utf8: true);  // the game draws item, lodge and location names from it, and reads a \uXXXX escape as nothing (#1395); the original sent UTF-8
     }
 
@@ -2341,11 +2341,15 @@ public sealed partial class State
         return balance;
     }
 
+    /// <summary>The account whose game a wake-up for `account` acts on: the host of the multiplayer game it is in, else itself.</summary>
+    public long WakeTarget(long account) => games.SnapshotOf(account)?.Host ?? account;
+
     /// <summary>Heartbeat update 5: the running client activates a dormant population group (`group` = its 1-based
-    /// record index).</summary>
+    /// record index). In a multiplayer game it goes to the host: a guest's game builds every group active from the host's
+    /// population message, so the update does nothing there, and it never shows the animals of a group that slept at the start.</summary>
     public void WakeGroup(long account, long populationId, int group)
     {
-        using var con = Con(account);
+        using var con = Con(WakeTarget(account));
         con.Begin();
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)",
                  Py.Dumps(new JsonObject { ["update"] = 5, ["population_id"] = populationId, ["group"] = group }));
