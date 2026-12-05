@@ -23,12 +23,12 @@ public sealed class MissionTexts
 
     /// <summary>The texts of the files in <paramref name="dir"/> (setting `mission_texts_dir`, which is not in the repository: it is game text): per language `&lt;code&gt;.original.json` and `&lt;code&gt;.mt.json`.
     /// A missing folder, a missing file or a file that cannot be read as a flat JSON object of texts (broken JSON, a duplicate key, a text that is not a string) means no texts for it (English), never an error;
-    /// <paramref name="log"/> (the server's start; none for the admin commands) gets one line for it and one for what was loaded.</summary>
-    public static MissionTexts Load(string dir, TextWriter? log = null)
+    /// <paramref name="log"/> (the server's start; none for the admin commands) gets one line for it and one for what was loaded; <paramref name="what"/> names the texts in them (`item`: <see cref="ItemTexts"/> loads its folder the same way).</summary>
+    public static MissionTexts Load(string dir, TextWriter? log = null, string what = "mission")
     {
         if (!Directory.Exists(dir))
         {
-            log?.WriteLine($"mission texts: no folder {dir}: the missions stay English");
+            log?.WriteLine($"{what} texts: no folder {dir}: the {what}s stay English");
             return None;
         }
         Dictionary<string, Dictionary<string, string>> Read(string suffix)
@@ -42,14 +42,14 @@ public sealed class MissionTexts
                 try { read[lang] = ReadFile(path); }
                 catch (Exception e)  // whatever is wrong with a file of ours: the language stays English, the server starts
                 {
-                    log?.WriteLine($"mission texts: {path} is not read ({e.Message}): English for it");
+                    log?.WriteLine($"{what} texts: {path} is not read ({e.Message}): English for it");
                 }
             }
             return read;
         }
         var original = Read("original");
         var ours = Read("mt");
-        log?.WriteLine($"mission texts: {dir}: {string.Join(", ", original.Keys.Union(ours.Keys).Order())}");
+        log?.WriteLine($"{what} texts: {dir}: {string.Join(", ", original.Keys.Union(ours.Keys).Order())}");
         return new(original, ours);
     }
 

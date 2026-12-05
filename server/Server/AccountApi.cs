@@ -337,10 +337,10 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/inventory", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.WebInventory(account))
+                ? Json(200, state.WebInventory(account, Lang(ctx)))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountInventory").WithSummary("The player's own items")
-            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back).")
+            .WithDescription("`{hunting, items: [{guid, id, name, variant, category, categoryName, units, slot, equipped, expires, sell}]}`, one row per owned copy, oldest first: name, variant and the store's sub-category are the catalogue's, `units` is null for an item that is not counted, `equipped` is a slot above 0, `expires` is the end of a license or timed item in unix seconds (0 for an unlimited one), null for an item with none; `sell` is `{currency, refund}` when the copy sells now, else null; `hunting` is true while a hunt is open and alive, when no copy sells (docs/server.md#selling-back). Optional query `lang` (`fr`, `pt-BR`): name and variant in that language, English where it has none (docs/server.md#item-texts).")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/bundles", (HttpContext ctx) => Account(ctx) is { } account

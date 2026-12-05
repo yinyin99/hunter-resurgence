@@ -610,6 +610,7 @@ public sealed partial class State
                 if (TryKey(dependencies[i], out _) && Beginner.Contains(Py.L(dependencies[i])))
                     dependencies.RemoveAt(i);
         Texts.Apply(reply, lang);  // the missions' texts in the game's language
+        ItemTexts.Apply(reply, lang);  // and the items' and bundles'
         return Py.DumpBytes(reply);
     }
 

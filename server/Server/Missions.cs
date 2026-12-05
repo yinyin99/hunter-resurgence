@@ -98,6 +98,12 @@ public sealed partial class State
     /// <summary>The mission texts per language (display only: the rules read the English titles of the catalogue). Loaded from `mission_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
     public MissionTexts Texts { get; init; } = MissionTexts.None;
 
+    /// <summary>The item and bundle texts per language (display only: the rules read the English ones). Loaded from `item_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
+    public ItemTexts ItemTexts { get; init; } = ItemTexts.None;
+
+    /// <summary>A catalogue reply in the language `lang` names: the missions' texts, then the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>); the reply itself when neither has a text for it.</summary>
+    public byte[] Localized(byte[] reply, string? lang) => ItemTexts.Localize(Texts.Localize(reply, lang), lang);
+
     /// <summary>Lower case letters and digits in single-space words, accents removed: the form titles, names and defines are compared in.</summary>
     static string Normalise(string s)
     {

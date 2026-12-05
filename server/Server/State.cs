@@ -1948,15 +1948,16 @@ public sealed partial class State
     /// today's prices (<see cref="Price"/>; <c>was</c> and <c>gwas</c> the prices before a sale, <c>sale</c> the one that applies) and the bundles. A catalogue from the
     /// install has no categories or bundles: empty lists. No game data is made up: every name and price is the catalogue's; what belongs to one item
     /// (the inventory weight, what fits it) is <see cref="StoreItemPage"/>'s.</summary>
-    public JsonObject StoreCatalogue()
+    public JsonObject StoreCatalogue(string? lang = null)
     {
+        lang = MissionTexts.Code(lang);  // the request's language, read once: each text asks for it again
         var items = new JsonArray();
         var keys = new HashSet<string>();
         var names = new Dictionary<long, JsonNode?>();
         foreach (var i in Arr(G(application, "items", null)))
         {
             var item = i!.AsObject();
-            names[Py.L(item["id"])] = C(item["name"]);  // a bundle may list an item the store does not show
+            names[Py.L(item["id"])] = ItemTexts.Name(lang, item);  // a bundle may list an item the store does not show
             if (Py.Truthy(G(item, "hidden", null))) continue;
             var (full, gfull, now) = (Whole(G(item, "price", null)), Listed(item, "silver_price"), Clock());
             SaleHit? emSale = SaleOn(item, "price", now), gmSale = SaleOn(item, "silver_price", now);
@@ -1967,8 +1968,8 @@ public sealed partial class State
             keys.Add(key);
             items.Add(new JsonObject
             {
-                ["id"] = C(item["id"]), ["name"] = C(item["name"]), ["variant"] = C(G(item, "variationname", null)) ?? "",
-                ["description"] = C(G(item, "description", null)) ?? "", ["category"] = key,
+                ["id"] = C(item["id"]), ["name"] = ItemTexts.Name(lang, item), ["variant"] = ItemTexts.Variant(lang, item) ?? "",
+                ["description"] = ItemTexts.Description(lang, item) ?? "", ["category"] = key,
                 ["ems"] = ems, ["was"] = ems < full ? full : null,
                 ["gms"] = gms, ["gwas"] = gms < gfull ? gfull : null,
                 // a whole number (StoreSales.Pct): the website and launcher read it as an int, and 30.0 failed the whole store
@@ -1993,7 +1994,7 @@ public sealed partial class State
             var sale = emOn is not null && (gmOn is null || emOn.Percent >= gmOn.Percent) ? emOn : gmOn;  // the larger discount, as for an item
             bundles.Add(new JsonObject
             {
-                ["id"] = C(b["id"]), ["name"] = C(b["name"]), ["description"] = C(G(b.AsObject(), "description", null)) ?? "",
+                ["id"] = C(b["id"]), ["name"] = ItemTexts.BundleName(lang, b.AsObject()), ["description"] = ItemTexts.BundleDescription(lang, b.AsObject()) ?? "",
                 ["price"] = price, ["was"] = price < list ? list : null, ["gms"] = gprice, ["gwas"] = gprice < glist ? glist : null, ["buyable"] = BundleSale(b) is not null,
                 ["sale"] = sale is null ? null : new JsonObject { ["name"] = sale.Sale.Name, ["percent"] = (int)sale.Percent, ["until"] = RewardEvents.Iso(sale.Until) },
                 ["items"] = new JsonArray([.. Arr(b["items"]).Select(id => (JsonNode?)new JsonObject { ["id"] = C(id), ["name"] = names.TryGetValue(Py.L(id), out var n) ? C(n) : "" })]),
@@ -2008,8 +2009,9 @@ public sealed partial class State
     /// says whether the ammo is permitted by <see cref="Permits"/>, the rule the kills are judged by; a species with no list (the dogs) has no row. `ethics` is the normal animals' (the species' own list, no creature), `eventEthics` the animals
     /// <see cref="Facts.Possessing"/> names, each by its own rule (<see cref="KindOf"/>: a possessed animal the event's list, a creature its own); it is null when no event runs and none owns the item (`events.<name>.items`).
     /// Neither depends on the player (#1205). Null for an item the store does not show.</summary>
-    public JsonObject? StoreItemPage(long id)
+    public JsonObject? StoreItemPage(long id, string? lang = null)
     {
+        lang = MissionTexts.Code(lang);
         if (!items.TryGetValue(id, out var item) || Py.Truthy(G(item, "hidden", null))) return null;
         var categories = new Dictionary<string, JsonNode>();
         foreach (var c in Arr(G(application, "categories", null)))
@@ -2024,7 +2026,7 @@ public sealed partial class State
                 {
                     ["title"] = C(categories.GetValueOrDefault(group)?["title"]) ?? "",
                     ["key"] = categories.GetValueOrDefault(group)?["default"] is { } key ? Py.Str(key) : "",  // the store's key of the category, as `GET /catalog/store` names it
-                    ["items"] = new JsonArray([.. shown.Select(i => (JsonNode?)new JsonObject { ["id"] = C(i["id"]), ["name"] = C(i["name"]), ["variant"] = C(G(i, "variationname", null)) ?? "" })]),
+                    ["items"] = new JsonArray([.. shown.Select(i => (JsonNode?)new JsonObject { ["id"] = C(i["id"]), ["name"] = ItemTexts.Name(lang, i), ["variant"] = ItemTexts.Variant(lang, i) ?? "" })]),
                 });
         // category 1 is the weapons, 3 the ammunition (the groups of `fit` are the categories'): a weapon lists its ammunition (group 3)
         JsonObject[] ammo = Is(item["cat"], 1) ? Fitting(fit["3"]) : Is(item["cat"], 3) ? [item] : [];
@@ -2042,7 +2044,7 @@ public sealed partial class State
             return rows;
         }
         JsonObject? Matrix(JsonArray rows) =>
-            rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = C(a["name"]), ["variant"] = C(G(a, "variationname", null)) ?? "" })]), ["species"] = rows } : null;
+            rows.Count > 0 ? new JsonObject { ["ammo"] = new JsonArray([.. ammo.Select(a => (JsonNode?)new JsonObject { ["id"] = C(a["id"]), ["name"] = ItemTexts.Name(lang, a), ["variant"] = ItemTexts.Variant(lang, a) ?? "" })]), ["species"] = rows } : null;
         // the event whose animals the second table lists: the one running, else the one that owns the item
         var eventName = Seasonal is { } now && now.Running(Clock()) ? now.Name : facts.EventNames.FirstOrDefault(n => Arr(facts.EventOf(n)?["items"]).Any(i => Py.L(i) == id));
         var weight = (item["inventory"] as JsonObject)?["weight"];
@@ -2060,8 +2062,9 @@ public sealed partial class State
     /// Name, variant and category (the store's sub-category key and title) are the catalogue's, "" for an item it lacks; `units` is null for an item that is not counted; `equipped` is a slot above 0;
     /// `sell` is null, or `{currency, refund}` when <see cref="WebSell"/> would sell the copy now (never during a hunt: `hunting` is true then, so the page can say why no copy offers a sale).
     /// ponytail: two lookups per row for `sell` (three for a restored start item); a lodge of a few hundred copies is nothing, cache the account's purchases if one ever is not.</summary>
-    public JsonObject WebInventory(long account)
+    public JsonObject WebInventory(long account, string? lang = null)
     {
+        lang = MissionTexts.Code(lang);
         var titles = new Dictionary<string, JsonNode?>();
         foreach (var c in Arr(G(application, "categories", null)))
             foreach (var s in Arr(c!["subcategories"]))
@@ -2087,7 +2090,7 @@ public sealed partial class State
                 var offer = r.Guid > 0 ? SellCheck(con, r.Guid, r.Id, r.Slot, r.Meta, r.Raw, hunting).Offer : null;
                 return (JsonNode?)new JsonObject
                 {
-                    ["guid"] = r.Guid, ["id"] = r.Id, ["name"] = C(r.Item?["name"]) ?? "", ["variant"] = C(r.Item is null ? null : G(r.Item, "variationname", null)) ?? "",
+                    ["guid"] = r.Guid, ["id"] = r.Id, ["name"] = (r.Item is null ? null : ItemTexts.Name(lang, r.Item)) ?? "", ["variant"] = (r.Item is null ? null : ItemTexts.Variant(lang, r.Item)) ?? "",
                     ["category"] = key, ["categoryName"] = C(titles.GetValueOrDefault(key)) ?? "", ["units"] = r.Units, ["slot"] = r.Slot, ["equipped"] = r.Slot > 0, ["expires"] = r.Expires,
                     ["sell"] = offer is null ? null : new JsonObject { ["currency"] = offer.Currency, ["refund"] = offer.Refund },
                 };
