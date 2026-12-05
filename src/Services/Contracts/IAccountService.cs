@@ -17,7 +17,7 @@ public sealed record GameBan(string Handle, DateTime When, string Avatar = Avata
 /// or <c>claim</c>: his archive claim waits for the operator; null: nothing blocks it); <see cref="Formerly"/> the handle he left less than <see cref="CooldownDays"/> days ago, still reserved for him (null: none).</summary>
 public sealed record NameChange(string Handle, int CooldownDays, DateTimeOffset? NextAt, string? Blocked, string? Formerly);
 
-/// <summary>The answer to a rename or to a check of a name: <see cref="Status"/> is <c>ok</c>, <c>invalid</c>, <c>same</c>, <c>taken</c> (also a name another player left lately), <c>cooldown</c> (<see cref="Until"/>: when it is possible), <c>hunt</c>, <c>banned</c>, <c>claim</c> or <c>error</c> (no answer);
+/// <summary>The answer to a rename or to a check of a name: <see cref="Status"/> is <c>ok</c>, <c>invalid</c>, <c>same</c>, <c>taken</c> (also a name another player left lately), <c>cooldown</c> (<see cref="Until"/>: when it is possible), <c>hunt</c>, <c>banned</c>, <c>claim</c>, <c>rate_limited</c> (too many checks) or <c>error</c> (no answer);
 /// <see cref="Applied"/>: the name was changed, not only checked; <see cref="NextAt"/> then the day the next rename is possible (null: no cooldown).</summary>
 public sealed record RenameOutcome(string Status, DateTimeOffset? Until = null, bool Applied = false, DateTimeOffset? NextAt = null)
 {

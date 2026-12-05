@@ -183,7 +183,7 @@
     static string Text(string status) => status switch
     {
         "invalid" => "SignInPage.Handle.Invalid", "taken" => "SignInPage.Handle.Taken", "same" => "Set.NameSame",
-        "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", _ => "Set.NameError",
+        "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", "rate_limited" => "Set.NameLimited", _ => "Set.NameError",
     };
 
     string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.ClockLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)] : L[Text(o.Status)];

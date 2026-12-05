@@ -121,7 +121,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("handle", handle), .. check ? [KeyValuePair.Create("check", "1")] : Array.Empty<KeyValuePair<string, string>>()]);
             using var response = await http.SendAsync(request);
-            if (response.StatusCode is System.Net.HttpStatusCode.OK or System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict
+            if (response.StatusCode is System.Net.HttpStatusCode.OK or System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.TooManyRequests
                 && await response.Content.ReadFromJsonAsync<ServerRename>() is { Status.Length: > 0 } r)
             {
                 if (r.Applied) Changed?.Invoke();

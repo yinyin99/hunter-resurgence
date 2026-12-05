@@ -87,6 +87,7 @@ public sealed class RenamePageTests : UiContext
     [Theory]
     [InlineData(HttpStatusCode.OK, """{"status":"ok","handle":"Wolf","applied":false}""", "This name is free.", false)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"taken"}""", "This name is taken.", true)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status":"rate_limited"}""", "Too many tries. Try again later.", true)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"same"}""", "This is already your name.", true)]
     [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid"}""", "A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.", true)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"cooldown","until":1900000000}""", "You can change your name again on Mar 17th 2030, 17:46 UTC.", true)]

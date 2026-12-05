@@ -78,7 +78,7 @@ public class ServerAccountRenameTests
     [Theory]
     [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid"}""", "invalid")]
     [InlineData(HttpStatusCode.Conflict, """{"status":"taken"}""", "taken")]
-    [InlineData(HttpStatusCode.TooManyRequests, """{"status":"rate_limited"}""", "error")]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status":"rate_limited"}""", "rate_limited")]
     [InlineData(HttpStatusCode.Conflict, """{"status":"hunt"}""", "hunt")]
     public async Task AReasonOfTheServerIsTheStatusAndNothingChanges(HttpStatusCode code, string reply, string status)
     {

@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Ez a fiók nem módosíthatja a nevét.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>A régi profilod ellenőrzésre vár. A nevedet a döntés után módosíthatod.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>A nevet nem sikerült ellenőrizni. Próbáld újra.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Túl sok próbálkozás. Próbáld újra később.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-beállítások</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilbeállítások</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Játékos avatarja</value></data>

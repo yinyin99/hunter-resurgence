@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Tämä tili ei voi vaihtaa nimeään.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Vanha profiilisi odottaa tarkastusta. Voit vaihtaa nimesi, kun siitä on päätetty.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Nimeä ei voitu tarkistaa. Yritä uudelleen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Liian monta yritystä. Yritä myöhemmin uudelleen.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-asetukset</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profiiliasetukset</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Pelaajan avatar</value></data>

@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Dieses Konto kann seinen Namen nicht ändern.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Dein altes Profil wartet auf Prüfung. Du kannst deinen Namen ändern, sobald darüber entschieden ist.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Der Name konnte nicht geprüft werden. Versuche es erneut.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Zu viele Versuche. Versuche es später erneut.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-Einstellungen</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profileinstellungen</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spieler-Avatar</value></data>

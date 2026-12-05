@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Ta račun ne more spremeniti imena.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Vaš stari profil čaka na pregled. Ime boste lahko spremenili po odločitvi.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Imena ni bilo mogoče preveriti. Poskusite znova.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Preveč poskusov. Poskusite znova pozneje.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavitve za Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavitve profila</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar igralca</value></data>

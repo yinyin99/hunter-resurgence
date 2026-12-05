@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Tento účet nemůže změnit své jméno.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Váš starý profil čeká na kontrolu. Jméno budete moci změnit po rozhodnutí.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Jméno se nepodařilo ověřit. Zkuste to znovu.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Příliš mnoho pokusů. Zkuste to později.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Nastavení Steamu</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Nastavení profilu</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatar hráče</value></data>

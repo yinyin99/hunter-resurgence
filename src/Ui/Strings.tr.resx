@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Bu hesap adını değiştiremez.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Eski profilin incelenmeyi bekliyor. Karar verildikten sonra adını değiştirebilirsin.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Ad kontrol edilemedi. Tekrar dene.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Çok fazla deneme. Daha sonra tekrar dene.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam ayarları</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profil ayarları</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Oyuncu avatarı</value></data>

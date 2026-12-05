@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Acest cont nu își poate schimba numele.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Vechiul tău profil așteaptă verificarea. Îți vei putea schimba numele după ce se decide.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Numele nu a putut fi verificat. Încearcă din nou.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>Prea multe încercări. Încearcă din nou mai târziu.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Setări Steam</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Setări profil</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Avatarul jucătorului</value></data>

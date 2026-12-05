@@ -913,6 +913,7 @@
   <data name="Set.NameBanned" xml:space="preserve"><value>Det här kontot kan inte byta namn.</value></data>
   <data name="Set.NameClaim" xml:space="preserve"><value>Din gamla profil väntar på granskning. Du kan byta namn när den är avgjord.</value></data>
   <data name="Set.NameError" xml:space="preserve"><value>Namnet kunde inte kontrolleras. Försök igen.</value></data>
+  <data name="Set.NameLimited" xml:space="preserve"><value>För många försök. Försök igen senare.</value></data>
   <data name="Set.TabSteam" xml:space="preserve"><value>Steam-inställningar</value></data>
   <data name="Set.TabProfile" xml:space="preserve"><value>Profilinställningar</value></data>
   <data name="Set.AvatarTitle" xml:space="preserve"><value>Spelaravatar</value></data>
