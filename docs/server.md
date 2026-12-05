@@ -99,6 +99,8 @@ dotnet run --project server/Server -c Release -- [--settings <file>] serve | adm
 
 A reserve takes at most 20 new animal kinds from `admin spawn`; further entries of that reserve are not applied.
 
+When `admin spawn` adds a species the reserve does not have, the connect reply sets `count_per_area` of that species' antler collectable (`2000 + the animal's id`) to 0: the game has no map of where the species lives on that reserve and crashes placing its shed antlers (#1410). A species the reserve already has keeps its sheds.
+
 `backup <folder> [keep]` copies the databases the server uses (`DbBackup.Databases`: `state.db`; not the archive, not an operator's safety copy) of `data_dir` to `<folder>/<name>-<yyyymmdd>.db` with SQLite's `VACUUM INTO` (consistent while the server runs) and keeps the newest `keep` (default 7) copies of each (only files named `<name>-<8 digits>.db` count); one run at a time per folder (`backup.lock`: a second one fails); the community server's daily backup is this command ([deploy.md](deploy.md#backups)).
 
 `check-hosts [--allow <name or source>]...` counts the host names in what the game may be served (the database read-only) and exits 1 for what the direct host's reply rewrite does not cover ([The game without the player kit](#the-game-without-the-player-kit)).
