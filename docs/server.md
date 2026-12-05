@@ -992,7 +992,7 @@ A picture is listed once, by category then trigger.
 | Call | Answer |
 |---|---|
 | `GET /account/headers` | `{current, pictures: [{file, title}]}`: `current` the file name the player chose (`null` while the profile keeps its default header), `pictures` the unlocked ones with the title of their category. 401 when signed out |
-| `POST /account/header` | Form `file`: the file name of an unlocked picture, or empty for the default one; same checks as buy. Answers like the `GET`. `404` `invalid` for a file that is not among the unlocked pictures (the restored background is not offered either: it is the default), `400` without `file`; 401 when signed out |
+| `POST /account/header` | Form `file`: the file name of an unlocked picture, or empty for the default one; same checks as buy. Answers like the `GET`. `404` `invalid` for a file that is not among the unlocked pictures (the restored profile's background is among them when the catalogue has the file, and not otherwise), `400` without `file`; 401 when signed out |
 
 The choice shows at once on the website's and the launcher's profile (`GET /hunters/<handle>`) and in the game's profile pages (`GET /game/user/<id>/profile`).
 
