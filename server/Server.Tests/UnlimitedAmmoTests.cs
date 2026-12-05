@@ -114,7 +114,7 @@ public class UnlimitedAmmoTests : StateTestBase
         using (var con = state.Store.Open(ME))
             after = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND slot NOT IN (0, 23)")!;
         Assert.True(after > before);  // the ammunition is equipped now
-        Assert.Contains($"loadout applied at start: account {ME} loadout none items {after}", lines);
+        Assert.Contains($"loadout applied at start: account {ME} loadout none items {after} launcher none", lines);
     }
 
     [Fact]

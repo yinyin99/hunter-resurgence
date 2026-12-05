@@ -116,7 +116,7 @@ const string ReviewUsage = """
     review reports lists the problem reports the launcher sent (kept 30 days): reference (p<account>-<8 hex>), account, handle, time, trigger, size.
     review reports <reference> <file> copies that report's zip to <file> (it must not exist yet).
     review diagnostics <account: user id or handle> prints the account's last 30 days: crash reports (time, kind, module, top frames, message), hunts that ended
-    without a disconnect, hunts under 60 s, and how many times the game said the connection to the host failed (event 30).
+    without a disconnect (each with the launcher version that started it, when known), hunts under 60 s, and how many times the game said the connection to the host failed (event 30).
 
     review shots lists the trophy shots players sent, every one kept for you and shown only once approved: id, account, handle, time, state, size, file name, the kept file's path and, when exactly one of the player's kills fits the name, the proposed kill
     (its id, animal, reserve, time and score; "has a picture" when it shows one now). review shots account <user id or handle> lists every file of that account, whatever became of it (review: kept; attached: approved; removed: rejected).

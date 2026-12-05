@@ -13,9 +13,12 @@ public static class StatsApi
     /// <summary>The launcher's User-Agent product (`HunterResurgence-Launcher/&lt;version&gt;`, src/Launcher/LauncherServices.cs), its version's numeric core in `v`.</summary>
     static readonly Regex LauncherAgent = new(@"(?:^|\s)HunterResurgence-Launcher/(?<v>\d{1,9}\.\d{1,9}\.\d{1,9})(?:[-+]\S*)?(?:\s|$)", RegexOptions.ECMAScript);
 
+    /// <summary>The launcher version (numeric core, at most 29 characters) of a User-Agent `HunterResurgence-Launcher/<version>`; null for anything else (a browser's, none, a malformed version). Never the raw header.</summary>
+    public static string? LauncherOf(string? userAgent) => LauncherAgent.Match(userAgent ?? "") is { Success: true } m ? m.Groups["v"].Value : null;
+
     /// <summary>Whether a request of this User-Agent may be told the direct host: always without a minimum; with one, only a launcher whose version (its numeric core) is at least it.</summary>
     public static bool LauncherAtLeast(string? userAgent, Version? minimum) =>
-        minimum is null || LauncherAgent.Match(userAgent ?? "") is { Success: true } m && Version.Parse(m.Groups["v"].Value) >= minimum;
+        minimum is null || LauncherOf(userAgent) is { } v && Version.Parse(v) >= minimum;
 
     public static void MapStats(this WebApplication app, Game game)
     {

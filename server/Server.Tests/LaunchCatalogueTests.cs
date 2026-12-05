@@ -93,12 +93,13 @@ public class LaunchCatalogueTests : StateTestBase
     public async Task ALocalServerDoesNotServeIt() => Assert.Equal("miss", (await Reserves(offline: true)).Source);
 
     /// <summary>POST /auth/launch as the launcher sends it, signed in as ME; prepare runs on the started state first.</summary>
-    async Task<Reply> Launch(string? form, bool signedIn = true, bool ownPage = true, Action? prepare = null)
+    async Task<Reply> Launch(string? form, bool signedIn = true, bool ownPage = true, Action? prepare = null, string? agent = null)
     {
         await using var server = await Start();
         prepare?.Invoke();
         List<(string, string)> headers = [("Content-Type", "application/x-www-form-urlencoded")];
         if (ownPage) headers.Add(("X-Requested-With", "XMLHttpRequest"));
+        if (agent is not null) headers.Add(("User-Agent", agent));
         if (signedIn) headers.Add(("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}"));
         return await server.SendAsync("POST", "web.test", "/auth/launch", headers, form is null ? [] : Encoding.UTF8.GetBytes(form));
     }
@@ -120,6 +121,49 @@ public class LaunchCatalogueTests : StateTestBase
         // the connect of the hunt starts at that lodge, as one after start_single_player
         Assert.Equal(11L, (long)JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["lodge"]!);
         Assert.Equal(480L, (long)JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["start_time"]!);  // at the picked hour
+    }
+
+    [Theory]
+    [InlineData("HunterResurgence-Launcher/0.50.1", "0.50.1")]
+    [InlineData("HunterResurgence-Launcher/0.50.1-test.654", "0.50.1")]  // the numeric core
+    [InlineData("HunterResurgence-Launcher/0.50.1+abc", "0.50.1")]
+    [InlineData("Mozilla/5.0 HunterResurgence-Launcher/0.100.0", "0.100.0")]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36", null)]  // a browser's
+    [InlineData(null, null)]  // no header
+    [InlineData("", null)]
+    [InlineData("HunterResurgence-Launcher/0.50", null)]  // malformed
+    [InlineData("HunterResurgence-Launcher/0.50.1.2", null)]
+    [InlineData("HunterResurgence-Launcher/x.y.z", null)]
+    [InlineData("HunterResurgence-Launcher/", null)]
+    [InlineData("XHunterResurgence-Launcher/0.50.1", null)]
+    [InlineData("HunterResurgence-Launcher/1234567890.0.0", null)]  // oversized number
+    public void TheLauncherVersionIsTheNumericCoreOfItsUserAgentOrNone(string? agent, string? version) => Assert.Equal(version, StatsApi.LauncherOf(agent));
+
+    [Fact]
+    public void AnOversizedUserAgentGivesNoVersionAndNeverItsText()
+    {
+        Assert.Null(StatsApi.LauncherOf("HunterResurgence-Launcher/" + new string('9', 5000) + ".0.0"));
+        Assert.Null(StatsApi.LauncherOf(new string('a', 100_000) + " HunterResurgence-Launcher/0.50.1x"));
+        Assert.Equal("0.50.1", StatsApi.LauncherOf(new string('a', 100_000) + " HunterResurgence-Launcher/0.50.1-" + new string('b', 100_000)));  // only the core is kept
+    }
+
+    [Fact]
+    public async Task TheHuntKeepsTheLauncherVersionOfTheLaunch()
+    {
+        string? Stored()
+        {
+            using var con = state.Store.Open(ME);
+            return con.Scalar("SELECT launcher FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
+        }
+        await Launch("reserve=1&lodge=11", agent: "HunterResurgence-Launcher/0.50.1-test.7");
+        Assert.Equal("0.50.1", Stored());
+        await Launch("reserve=1&lodge=11", agent: "Mozilla/5.0 (X11) Firefox/120.0");
+        Assert.Null(Stored());
+        await Launch("reserve=1&lodge=11");
+        Assert.Null(Stored());
+        using var con = state.Store.Open(ME);  // the query docs/server.md gives, for one account (the connection insists on it)
+        var rows = con.Rows("SELECT date(start_ts, 'unixepoch') AS day, COALESCE(launcher, 'none') AS launcher, COUNT(*) AS starts, SUM(last_seen IS NULL) AS failed_at_load FROM expeditions WHERE account_id = $a GROUP BY day, launcher ORDER BY day DESC, launcher");
+        Assert.Equal(["0.50.1:1:1", "none:2:2"], rows.Select(r => $"{r[1]}:{r[2]}:{r[3]}"));
     }
 
     [Fact]

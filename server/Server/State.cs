@@ -2704,6 +2704,7 @@ public sealed partial class State
         latestTutorial.TryRemove(account, out _);
         var time = Form1(form, "time");
         var (reserve, start) = (Form1(form, "reserve"), Form1(form, "start") is { Length: > 0 } s ? s : Form1(form, "lodge_id"));  // the current build calls the lodge `lodge_id`
+        var launcher = Form1(form, "launcher") is { } l && StatsApi.LauncherVersion.IsMatch(l) ? l : null;  // set by POST /auth/launch from the User-Agent; a game's own form has none
         var tentStart = TentDefine.IsMatch(Form1(form, "loctype"));  // a placed tent's loctype is its define: TENT, TENT06 ...
         using var con = Con(account);
         con.Begin();
@@ -2715,9 +2716,9 @@ public sealed partial class State
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
             location = lodge;
-        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent) VALUES ($a, ?, ?, ?, ?, ?, ?, ?)",
+        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
-                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null);  // out of one day: the recorded time stays
+                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher);  // out of one day: the recorded time stays
         MissionLaunch(con, tent is null && !hostTent ? location : null);  // a tent is no lodge: no `Start at` objective
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");
@@ -2726,7 +2727,7 @@ public sealed partial class State
         RefillFreeItems(con);
         var equipped = EquippedCount(con);  // after the ammunition the launch puts in the weapons' ammunition slots
         con.Commit();
-        Console.WriteLine($"loadout applied at start: account {account} loadout {applied?.ToString() ?? "none"} items {equipped}");
+        Console.WriteLine($"loadout applied at start: account {account} loadout {applied?.ToString() ?? "none"} items {equipped} launcher {launcher ?? "none"}");
         if (closed)
             UpdateHunterscore(con, account);
     }
