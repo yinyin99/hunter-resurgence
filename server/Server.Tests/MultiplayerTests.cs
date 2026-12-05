@@ -9,7 +9,6 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>Multiplayer sessions through the real HTTP pipeline: Launch/start_mp and Launch/join (and the start page's /auth/launch), Network/list, Map/locations, the connect reply's `network` of a host,
 /// a joiner and a single-player hunt, heartbeat events 29 and 30, and a session that ends with its host. The players are invented.</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class MultiplayerTests : StateTestBase, IAsyncLifetime
 {
     static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
@@ -599,8 +598,8 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         Assert.DoesNotContain("203.0.113", lines[0]);
     }
 
-    [Fact]
-    public async Task TestTheListWritesNoAddressOrPlaceToTheConsoleOrTheRequestLog()
+    // run by MultiplayerConsoleTests: the lines are the server's, written on its own threads
+    internal async Task TestTheListWritesNoAddressOrPlaceToTheConsoleOrTheRequestLog()
     {
         await using var proxied = await HostedFromParis();
         var (old, output) = (Console.Out, new StringWriter());
@@ -1382,8 +1381,8 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         await Agrees(GUEST, "network");
     }
 
-    [Fact]
-    public async Task TestTheAddressIsReplacedOnceAndTheLinesNameTheHostAndItsJoinerButNoAddress()
+    // run by MultiplayerConsoleTests
+    internal async Task TestTheAddressIsReplacedOnceAndTheLinesNameTheHostAndItsJoinerButNoAddress()
     {
         Natpt($"{Guid1} 192.0.2.7 32303 1000000");
         var session = await Host();
@@ -1432,5 +1431,26 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         }
         Eq("[]", Json(await Send("POST", Api, "/v1/Map/locations", HOST, "network_id=5")));
         Eq("[]", Json(await Send("POST", Api, "/v1/Map/locations", HOST, "")));
+    }
+}
+
+/// <summary>The two multiplayer tests that read the console: a server writes its lines on threads of its own, which only the console itself holds, so each runs alone (`ProcessState`) in the class above.</summary>
+[Collection("ProcessState")]
+public class MultiplayerConsoleTests
+{
+    [Fact]
+    public async Task TestTheListWritesNoAddressOrPlaceToTheConsoleOrTheRequestLog()
+    {
+        await using var multiplayer = new MultiplayerTests();
+        await multiplayer.InitializeAsync();
+        await multiplayer.TestTheListWritesNoAddressOrPlaceToTheConsoleOrTheRequestLog();
+    }
+
+    [Fact]
+    public async Task TestTheAddressIsReplacedOnceAndTheLinesNameTheHostAndItsJoinerButNoAddress()
+    {
+        await using var multiplayer = new MultiplayerTests();
+        await multiplayer.InitializeAsync();
+        await multiplayer.TestTheAddressIsReplacedOnceAndTheLinesNameTheHostAndItsJoinerButNoAddress();
     }
 }

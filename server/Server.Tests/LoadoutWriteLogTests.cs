@@ -6,7 +6,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The console lines that say what set the equipped slots (#932): the loadout a launch put on, and the other writes with their source.</summary>
-[Collection("ProcessState")]  // the tests capture the console
 public class LoadoutWriteLogTests : StateTestBase
 {
     const long OWNER = 8;

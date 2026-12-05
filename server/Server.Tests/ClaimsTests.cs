@@ -10,7 +10,6 @@ namespace Resurgence.Server.Tests;
 
 /// <summary>Archive claims: a fake archive.db of two made-up players (alpha, hunterscore 500, with a full profile; bravo, 12,000, with one item),
 /// the rules of a claim and the two /account/archive endpoints (a community server, signed in with a cookie).</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class ClaimsTests : StateTestBase, IAsyncLifetime
 {
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));

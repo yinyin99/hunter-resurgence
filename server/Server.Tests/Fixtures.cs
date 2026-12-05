@@ -8,9 +8,43 @@ using Resurgence.Server;
 namespace Resurgence.Server.Tests;
 
 // Test classes run in parallel (one collection per class). A test that sets process-wide state (an environment variable, the current directory, the console,
-// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed.
+// Scoring's config) is in this collection instead: xUnit runs it alone, after all the parallel ones, and it puts back what it changed. A test that only reads the console's lines
+// does not need it: `ConsoleLines` captures the lines of the calling test alone.
 [CollectionDefinition("ProcessState", DisableParallelization = true)]
 public sealed class ProcessStateCollection;
+
+/// <summary>`Console.Out` for the whole run: a line goes to the console the run started with, unless the writing test has a capture open (`Fixtures.ConsoleLines`), which then takes it. The test is
+/// found by its execution context, which the servers and the tasks it starts inherit; a parallel test's lines never reach another test's capture.</summary>
+sealed class ConsoleRouter(TextWriter real) : TextWriter
+{
+    /// <summary>A test's capture: its lines while one is open.</summary>
+    internal sealed class Sink
+    {
+        StringBuilder? lines;
+        public void Open() { lock (this) lines = new(); }
+        public string Close() { lock (this) { var text = lines!.ToString(); lines = null; return text; } }
+        public bool TryAdd(string? text) { lock (this) { lines?.Append(text); return lines is not null; } }
+    }
+
+    /// <summary>Made in a test's constructor (before its servers start, so they inherit the same holder) or by its first capture.</summary>
+    internal static readonly AsyncLocal<Sink?> Slot = new();
+
+    void Out(string? text)
+    {
+        if (Slot.Value?.TryAdd(text) != true)
+            real.Write(text);
+    }
+
+    public override Encoding Encoding => real.Encoding;
+    public override void Write(char value) => Out(value.ToString());
+    public override void Write(string? value) => Out(value);
+    public override void Write(char[] buffer, int index, int count) => Out(new string(buffer, index, count));
+    public override void Write(ReadOnlySpan<char> buffer) => Out(new string(buffer));
+    public override void WriteLine() => Out(NewLine);
+    public override void WriteLine(string? value) => Out(value + NewLine);
+    public override void WriteLine(ReadOnlySpan<char> buffer) => Out(new string(buffer) + NewLine);
+    public override void Flush() => real.Flush();
+}
 
 /// <summary>Player-state test fixtures; fresh nodes on every access (a node has one parent).</summary>
 public static class Fixtures
@@ -26,6 +60,7 @@ public static class Fixtures
         Scoring.StaticHost = "static.test";
         Scoring.OwnLogo = "testlogo";
         Scoring.Variants = new() { [1] = (30, 260, 1.1), [6] = (15, 200, 1.2), [101] = (70, 355, 1.5), [17] = (600, 1800, 0.9), [40] = (15, 450, 1.3), [54] = (25, 180, 1.1) };
+        Console.SetOut(new ConsoleRouter(Console.Out));
     }
 
     /// <summary>Delete a test folder: the pooled connections to its database files go first, or Windows keeps them locked.</summary>
@@ -35,15 +70,33 @@ public static class Fixtures
         Directory.Delete(dir, true);
     }
 
-    /// <summary>The console lines `act` writes (the console is process-wide: the calling class is in the "ProcessState" collection).</summary>
-    public static List<string> ConsoleLines(Action act)
+    /// <summary>Make the calling test's console capture before it starts a server, so the server writes to it (a capture opened later finds the holder through the servers' inherited context).</summary>
+    public static void OpenConsole() => ConsoleRouter.Slot.Value = new();
+
+    /// <summary>What the calling test (its code and the servers it started) writes to the console while `act` runs. Other tests' lines are not in it.</summary>
+    public static string ConsoleText(Action act)
     {
-        var (old, output) = (Console.Out, new StringWriter());
-        Console.SetOut(output);
+        var sink = ConsoleRouter.Slot.Value ??= new();
+        string text;
+        sink.Open();
         try { act(); }
-        finally { Console.SetOut(old); }
-        return [.. output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
+        finally { text = sink.Close(); }
+        return text;
     }
+
+    public static async Task<string> ConsoleTextAsync(Func<Task> act)
+    {
+        var sink = ConsoleRouter.Slot.Value ??= new();
+        string text;
+        sink.Open();
+        try { await act(); }
+        finally { text = sink.Close(); }
+        return text;
+    }
+
+    public static List<string> ConsoleLines(Action act) => Lines(ConsoleText(act));
+
+    static List<string> Lines(string text) => [.. text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r'))];
 
     public static JsonObject TEST_LURE => O("""
         {"id": 19, "name": "Test Lure", "description": "Draws deer.", "define": "TEST_LURE",

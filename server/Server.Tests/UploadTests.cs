@@ -11,7 +11,6 @@ using static Resurgence.Server.Tests.Fixtures;
 namespace Resurgence.Server.Tests;
 
 /// <summary>The community upload: /account/restore, /account/delete and the rules a backup zip is held to (a community server, signed in with a cookie).</summary>
-[Collection("ProcessState")]  // a test captures the console
 public class UploadTests : StateTestBase, IAsyncLifetime
 {
     const string Steam = "76561190000000000";  // the one TestZip.Own claims
