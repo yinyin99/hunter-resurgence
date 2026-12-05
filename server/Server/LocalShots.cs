@@ -13,7 +13,7 @@ namespace Resurgence.Server;
 /// <summary>The one picture the game saves, recognised by what its encoder always writes and no other program's does: the segments in one order (a JFIF 1.1 header at 72 dpi with no thumbnail, two quantization tables, the frame, four
 /// Huffman tables, the scan), the quantization tables of one quality, 8-bit 4:2:0 samples, the tables' ids and layout, well-formed entropy-coded data and nothing after the end marker: no Exif, no comment, no other application segment,
 /// no restart interval. Every picture the game wrote that was checked, a trophy shot or a camera photo, a folder of them and thousands of gallery pictures that backups held, has it; the pictures of a camera, a phone, a paint program
-/// or a browser, a screenshot tool and a JPEG written again by an image library do not. A file that has it is stored as it is: every byte of it is accounted for. The pixels are not decoded: the server has no image library.</summary>
+/// or a browser, a screenshot tool and a JPEG written again by an image library do not. A file that has it is stored as it is: no byte lies outside the encoder's segments and the scan's data. The scan's data itself is not decoded (the server has no image library), so a program that writes the encoder's exact layout could hide a payload in it; what keeps that from being published is the kill the name has to fit. The pixels are not decoded: the server has no image library.</summary>
 public static class ShotJpeg
 {
     /// <summary>The window sizes the game's pictures have (the ones found are 640x480 to 1920x1080, 4:3 to 16:9): width 640 to 7680, height 360 to 4320, from 6:5 to 12:5.</summary>
@@ -87,6 +87,9 @@ public sealed partial class State
 
     static readonly Regex ShotFile = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2})([0-9]{2}) - ([^\\/:*?""<>|\p{Cc}]+?) - ([^\\/:*?""<>|\p{Cc}]+) \([^()]*\)\.jpe?g\z",
                                          RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>The name without its format characters (zero width and direction marks, which can make a name read as another) and line or paragraph separators; letters, digits and the rest stay.</summary>
+    internal static string CleanShotName(string name) => string.Concat(name.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)));
 
     public static ShotName? ParseShotName(string name) =>
         name.Length <= 200 && ShotFile.Match(name) is { Success: true } m
@@ -230,9 +233,10 @@ public sealed partial class State
     {
         if (!ShotAllowed(account)) return new(429, "limit", $"At most {ShotsPerDay} files a day. Send the rest tomorrow.");
         if (data.Length > ShotMaxBytes) return new(413, "too_large", $"A trophy shot is at most {ShotMaxBytes >> 20} MB.");
+        name = CleanShotName(name);  // the name is shown to the operator: no character that hides or reorders text
         if (ParseShotName(name) is not { } shot) return new(400, "invalid", "The file name is not a trophy shot's: `date time - reserve - animal (score).jpg`.");
         if (ShotJpeg.Refuse(data) is { } why) return new(400, "invalid", why);
-        var sha = Convert.ToHexStringLower(SHA256.HashData(data));  // every byte of it is the game's encoder's: it is stored as it is
+        var sha = Convert.ToHexStringLower(SHA256.HashData(data));  // its segments are the game's encoder's: it is stored as it is
         lock (ShotLock(account))
         {
             using var con = Con(account);
@@ -264,12 +268,18 @@ public sealed partial class State
             lock (shotKills) shotKills.Remove(account);
             using var con = Con(account);
             foreach (var r in con.Rows("SELECT id, sha256, name FROM local_shots WHERE account_id = ? AND state = 'review' ORDER BY id", account))
-            {
-                var (id, sha, name) = ((long)r[0], (string)r[1], (string)r[2]);
-                var path = Path.Combine(ShotsDir, sha + ".jpg");
-                if (!File.Exists(path) || ParseShotName(name) is not { } shot || FitShot(con, account, shot).Kill is not { } kill) continue;
-                if (Attach(con, account, kill, File.ReadAllBytes(path), sha, name, id)) DropShotFile(sha);
-            }
+                try
+                {
+                    var (id, sha, name) = ((long)r[0], (string)r[1], (string)r[2]);
+                    var path = Path.Combine(ShotsDir, sha + ".jpg");
+                    if (!File.Exists(path) || ParseShotName(name) is not { } shot || FitShot(con, account, shot).Kill is not { } kill) continue;
+                    if (Attach(con, account, kill, File.ReadAllBytes(path), sha, name, id)) DropShotFile(sha);
+                }
+                catch (Exception e)
+                {
+                    // it runs after the restore has committed: a file that cannot be read or stored must not make the restore fail; it stays kept, and the next restore tries it again
+                    Console.Error.WriteLine($"local shots of account {account}: file {r[0]} stays kept: {e.Message}");
+                }
         }
     }
 
@@ -310,9 +320,18 @@ public sealed partial class State
     {
         if ((long)con.Scalar("SELECT COUNT(*) FROM local_shots WHERE account_id = ? AND state = 'review'", account)! >= ShotReviewMax)
             return new(429, "full", $"{ShotReviewMax} of your files wait for the operator already. They are not published until he has looked at them.");
-        Directory.CreateDirectory(ShotsDir);
-        File.WriteAllBytes(Path.Combine(ShotsDir, sha + ".jpg"), clean);
-        con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES (?, ?, ?, ?, 'review', ?)", account, (long)Clock(), sha, name, clean.Length);
+        // the record first: an account that is gone fails here, and no file is left behind; a file that cannot be written takes its record with it
+        var row = con.Insert("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES (?, ?, ?, ?, 'review', ?)", account, (long)Clock(), sha, name, clean.Length);
+        try
+        {
+            Directory.CreateDirectory(ShotsDir);
+            File.WriteAllBytes(Path.Combine(ShotsDir, sha + ".jpg"), clean);
+        }
+        catch
+        {
+            con.Exec("DELETE FROM local_shots WHERE id = ?", row);
+            throw;
+        }
         return new(200, "review", $"{why} It is kept for the operator and is not published.");
     }
 

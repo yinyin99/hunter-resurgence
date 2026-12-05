@@ -468,4 +468,38 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         state.LeaveShot(B);
         Assert.True(state.EnterShot(B));
     }
+
+    [Fact]
+    public void TestAFileNameKeepsNoFormatCharacterThatCouldReorderOrHideWhatTheOperatorReads()
+    {
+        var name = Name(Rabbit, "Test Rabbit").Replace("Test", "\u202ETest\u200B");  // a right-to-left override and a zero-width space
+        Assert.Equal((200, "review"), Send(A, name, Jpeg(fill: 1)));
+        Assert.Equal(Name(Rabbit, "Test Rabbit"), state.ListShots(null).Single().Name);
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal((200, "attached"), Send(A, name, Jpeg(fill: 2)));  // the marks did not change what the name says
+    }
+
+    [Fact]
+    public void TestAFileThatCannotBeReadAfterARestoreStaysKeptAndTheRematchDoesNotThrow()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        Kill(A, 1, 17, Rabbit);
+        var kept = Directory.GetFiles(Path.Combine(tmp, "shots")).Single();
+        using (new FileStream(kept, FileMode.Open, FileAccess.Read, FileShare.None))  // held by another program: reading it fails
+            state.RematchShots(A);
+        Assert.Single(state.ListShots(null));
+        Assert.Empty(Gallery(A));
+        state.RematchShots(A);  // the next restore finds it readable
+        Assert.Empty(state.ListShots(null));
+        Assert.Single(Gallery(A));
+    }
+
+    [Fact]
+    public void TestAnAccountDeletedBeforeItsFileIsKeptAnswersInvalidAndStoresNothing()
+    {
+        new Uploads(state, tmp).Delete(B);
+        Assert.Equal((404, "invalid"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 7)));
+        Assert.Empty(state.ListShots(null));
+        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")) && Directory.GetFiles(Path.Combine(tmp, "shots")).Length > 0);
+    }
 }

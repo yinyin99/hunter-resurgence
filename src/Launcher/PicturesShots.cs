@@ -11,8 +11,9 @@ public sealed partial class PicturesShots(string? pictures = null) : ILocalShots
     [GeneratedRegex(@"\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{4} - .+ - .+ \(.*\)\.jpe?g\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Named();
 
-    /// <summary>A real folder or file: a junction, a symbolic link or any other reparse point is not followed, so a link a program put in the Pictures folder cannot make the launcher read, or send, a file from elsewhere.</summary>
-    static bool Plain(FileSystemInfo info) => info.Exists && !info.Attributes.HasFlag(FileAttributes.ReparsePoint);
+    /// <summary>A real folder or file: a junction or a symbolic link is not followed, so a link a program put in the Pictures folder cannot make the launcher read, or send, a file from elsewhere. Other reparse points stay: a OneDrive
+    /// or other cloud placeholder is one (a Pictures folder kept in the cloud), and has no link target.</summary>
+    static bool Plain(FileSystemInfo info) => info.Exists && info.LinkTarget is null;
 
     public IReadOnlyList<LocalShotFile> Find()
     {

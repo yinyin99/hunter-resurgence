@@ -82,4 +82,16 @@ public class PicturesShotsTests
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }  // a PC that allows no symbolic link for this user has none to refuse
         Assert.Empty(new PicturesShots(temp.Path).Find());
     }
+
+    [Fact]
+    public void AFileOrFolderWithAReparsePointOrCloudAttributeThatIsNoLinkIsStillOffered()
+    {
+        using var temp = new TempDir("resurgence-shots-");
+        var shots = Path.Combine(temp.Path, "G", "Screenshots");
+        Write(Path.Combine(shots, Rabbit), "jpeg");
+        Write(Path.Combine(shots, Rabbit.Replace(".jpg", "_croppedthumbnail.jpg")), "thumb");
+        // a OneDrive placeholder is a reparse point with an offline file: no link target, and the attributes a plain test file can be given are the nearest to it
+        File.SetAttributes(Path.Combine(shots, Rabbit), FileAttributes.Offline);
+        Assert.Equal([Rabbit], new PicturesShots(temp.Path).Find().Select(f => f.Name));
+    }
 }
