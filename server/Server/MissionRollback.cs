@@ -61,6 +61,24 @@ public sealed partial class State
     static long[] StartOf(MissionDef m, IEnumerable<long> done, Mark mark, bool confirm) =>
         [.. done.Where(d => !IsReplayed(m, d)).Concat(mark.KeptIds).Concat(confirm ? mark.EarlierIds : []).Distinct()];
 
+    /// <summary>The event after which the objectives of `m` count, when its `Start at ...` is held and was met by a lodge entered in a hunt (#1380): the first lodge entered after `after`, unless the hunt that started at
+    /// the lodge came first (0 then: every event of the hunt counts, as before). The row keeps no event for a start, so it is estimated as the stuck report does (<see cref="FinishedBefore"/>). `events` hold the places entered.</summary>
+    long StartFloor(Db con, MissionDef m, List<long> done, List<Recorded> events, long after)
+    {
+        long floor = 0;
+        foreach (var o in m.Objectives.Where(o => o.Rule.Kind == Kind.Start && done.Contains(o.Id)))
+        {
+            var entered = events.Where(h => h.Id > after && h.Arrival is { } a && StartedBy(o.Rule, a)).Select(h => (long?)h.Id).FirstOrDefault();
+            if (entered is not { } at)
+                continue;
+            var started = con.Rows("SELECT first_event, location_id FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) >= ? ORDER BY id", after)
+                .Select(r => (At: r[0] as long? ?? 0, Lodge: r[1] as long?)).Where(x => StartsAt(o.Rule, x.Lodge)).Select(x => (long?)x.At).FirstOrDefault();
+            if (started is not { } hunt || at < hunt)
+                floor = Math.Max(floor, at);
+        }
+        return floor;
+    }
+
     /// <summary>The first event of the account's latest hunt (0 before any).</summary>
     static long LatestHunt(Db con) => con.Scalar("SELECT COALESCE(first_event, 0) FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as long? ?? 0;
 
@@ -152,7 +170,6 @@ public sealed partial class State
     {
         public readonly Dictionary<long, List<(Objective Objective, long At)>> Met = [];
         public readonly Dictionary<long, string> Basis = [];
-        public readonly Dictionary<long, long> Floors = [];  // a mission's `Start at ...` met by a lodge entered: the event, which the events after it are replayed from (the row keeps none)
         public List<Recorded> Events = [];
         public long From = long.MaxValue;
     }
@@ -180,7 +197,7 @@ public sealed partial class State
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
-        var (confirmed, floors) = (0, read?.Floors ?? []);
+        var confirmed = 0;
         for (var again = true; again;)  // a completed mission may activate another, whose events are then checked too
         {
             again = false;
@@ -236,9 +253,8 @@ public sealed partial class State
                     met = [.. cached.Where(x => !done.Contains(x.Objective.Id))];  // judged by an earlier pass, and nothing of its row changed since
                 else
                 {
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > Math.Max(after, floors.GetValueOrDefault(id))), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
-                    if (met.Where(x => x.Objective.Rule.Kind == Kind.Start).Select(x => (long?)x.At).Max() is { } entered)  // the objectives after it count from the lodge entered, in the rounds that follow too
-                        floors[id] = Math.Max(entered, floors.GetValueOrDefault(id));
+                    var floor = Math.Max(after, StartFloor(con, m, done, events, after));  // once, not per event
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > floor), after).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
                     if (read is not null)
                     {
                         read.Met[id] = met;

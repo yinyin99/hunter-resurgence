@@ -206,7 +206,9 @@ public sealed partial class State
 
     /// <summary>Does entering a place (event 101) meet a start objective: the place is the catalogue lodge the title names, by the strict name a hunt's start matches by (<see cref="StartsAt(Rule, long?)"/>)? Only a lodge:
     /// a point of interest or a tower whose name's tail the title holds (<see cref="PlaceIn"/> matches the last words of a place's name) is no start.</summary>
-    bool StartedBy(Rule r, Arrival a) => catalogueLocations.Values.Any(p => p.Lodge && p.Words == a.Place && StartsAt(r, p));
+    bool StartedBy(Rule r, Arrival a) => lodgeWords.Contains(a.Place) && catalogueLocations.Values.Any(p => p.Lodge && p.Words == a.Place && StartsAt(r, p));
+
+    readonly HashSet<string> lodgeWords = [];  // the defines of the catalogue's lodges, <see cref="Normalise"/>d: most places entered are none, and meet no start
 
     /// <summary>An arrive objective no place the server knows can meet: no operator's place, no coordinates, and no catalogue place whose English name or define (<see cref="PlaceLike"/>) the title
     /// holds. The game names more places than the catalogue (its areas): an arrival at one of those is met by the title's words and is reported here all the same.</summary>
@@ -218,6 +220,7 @@ public sealed partial class State
         foreach (var loc in Arr(G(application, "locations", null)).OfType<JsonObject>().Where(l => TryKey(l["id"], out _)))
             if (Py.Str(G(loc, "name", "")) is var placeName && Py.Str(G(loc, "define", "")) is var define && Normalise(placeName + define).Length > 0)
                 catalogueLocations[Py.L(loc["id"])] = new(TryKey(loc["reserve"], out _) ? Py.L(loc["reserve"]) : -1, Normalise(placeName), define, Normalise(define), Py.Str(G(loc, "type", "")) == "LODGE");
+        lodgeWords.UnionWith(catalogueLocations.Values.Where(l => l.Lodge).Select(l => l.Words));
         var names = species.Where(s => s.Key < 100 && Py.IsStr(s.Value["name"]))  // a variant (100 and up) is its species'
             .Select(s => (Id: s.Key, Name: Normalise(((string)s.Value["name"]!).Split(" (")[0]))).Where(s => s.Name.Length > 0)
             .OrderByDescending(s => s.Name.Length).ToList();  // the longest name wins: "mule deer" before "deer"
@@ -560,7 +563,7 @@ public sealed partial class State
             kill = kind == Kind.Harvest ? KillOf(con, e, eventId, animal) : kind == Kind.Spot ? SpotOf(con, e, eventId, animal) : ClueOf(con, eventId, e, animal);
         }
         var arrival = ArrivalOf(con, eventId, e);
-        if (arrival is not null)  // a lodge entered meets a `Start at ...` objective as the hunt's start does (#1380), before the arrivals: an objective ordered after it counts from here
+        if (arrival is not null && lodgeWords.Contains(arrival.Place))  // a lodge entered meets a `Start at ...` objective as the hunt's start does (#1380), before the arrivals: an objective ordered after it counts from here
             Advance(con, Kind.Start, (rule, _) => StartedBy(rule, arrival), Into(updates), eventId, missionsOnly: true);
         Advance(con, kind, (rule, after) =>
             kind == Kind.Arrive ? arrival is not null && ArrivesAt(rule, arrival)

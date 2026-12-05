@@ -132,4 +132,35 @@ public class MissionStartEnterTests : MissionTestBase
         Assert.Equal(1, later.ConfirmMissions());  // the start only: the pond came first
         Assert.Equal("0", Done(later));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestTheStartsCheckAfterALodgeWasEnteredCountsNothingMadeBeforeIt(bool single)
+    {
+        var extra = single ? ", \"singleExpedition\": true" : "";
+        state = New($"held-{single}.db", Travel(extra: extra));
+        StartElsewhere();
+        ActivateAll();
+        Hb(Enter(Pond));
+        Hb(Shot(1));
+        Hb(Enter(Lodge));
+        Assert.Equal("0", Done());
+        var later = New($"held-{single}.db", Travel(extra: extra));  // a later start: the check runs again
+        Assert.Equal(0, later.ConfirmMissions());
+        Assert.Equal("0", Done(later));
+        Assert.Equal("", Completed(of: later));
+    }
+
+    [Fact]
+    public void TestTheStartsCheckAfterAHuntStartedAtTheLodgeStillCountsTheWholeHunt()
+    {
+        state = New("held-hunt.db", Travel(extra: ", \"singleExpedition\": true"));
+        ActivateAll();
+        Launch();  // the hunt starts at the lodge
+        Hb(Enter(Pond));  // met by the lodge's own start of the hunt: the row holds the start and the arrival ahead of the later check
+        var later = New("held-hunt.db", Travel(extra: ", \"singleExpedition\": true"));
+        Assert.Equal(0, later.ConfirmMissions());
+        Assert.Equal("0,1", Done(later));
+    }
 }
