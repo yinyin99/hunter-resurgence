@@ -79,12 +79,12 @@ public sealed class Store
         CREATE TABLE IF NOT EXISTS own_limit_pass (done_ts INTEGER NOT NULL);
         """;
 
-    // the local trophy shots the players sent (#637, State.AddLocalShot): one row per picture (the SHA-256 of the file) per account, whatever became of it: `review` (it names no kill of the account: kept as
-    // `shots/<sha256>.jpg` for the operator, never shown), `attached` (the picture of a kill: `photo_id` is its `photos` row) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
+    // the local trophy shots the players sent (#637, State.AddLocalShot): one row per picture (the SHA-256 of the file) per account, whatever became of it: `review` (every accepted file: kept as
+    // `shots/<sha256>.jpg` for the operator, never shown before it is approved; `proposed` is the kill whose name it fits, exactly one), `attached` (the picture of a kill: `photo_id` is its `photos` row) or `removed` (the operator deleted it: the same picture is refused). `name` is the file's name as
     // sent. Not in PlayerTables: `review shots` lists every account's rows; it goes with its account (the foreign key) and moves with it (Restorer.Adopt).
     const string LocalShotsTable = $"""
         CREATE TABLE IF NOT EXISTS local_shots (
-            id INTEGER PRIMARY KEY, {A}, ts INTEGER NOT NULL, sha256 TEXT NOT NULL, name TEXT NOT NULL, state TEXT NOT NULL, photo_id INTEGER, size INTEGER NOT NULL);
+            id INTEGER PRIMARY KEY, {A}, ts INTEGER NOT NULL, sha256 TEXT NOT NULL, name TEXT NOT NULL, state TEXT NOT NULL, photo_id INTEGER, size INTEGER NOT NULL, proposed INTEGER);
         CREATE INDEX IF NOT EXISTS local_shots_account ON local_shots (account_id, sha256);
         """;
 

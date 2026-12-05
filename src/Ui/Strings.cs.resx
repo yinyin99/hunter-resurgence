@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Nahrát další zálohu</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Teď nelze nahrát další zálohu: byl dosažen limit zipů uchovávaných pro operátora, nebo je nahrávání pozastaveno. Zkuste to znovu, až je operátor zkontroluje.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Přidejte své trofejní snímky</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Hra uložila každý trofejní snímek jako obrázek v tomto počítači. Přidejte je a vraťte obrázky k vašim úlovkům.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Hra uložila každý trofejní snímek jako obrázek v tomto počítači. Pošlete je: operátor každý zkontroluje, než se zobrazí u vašeho úlovku.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Obrázky trofejních snímků</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Najít je v tomto počítači</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Odesílám {0} z {1}…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} z {1} obrázků přidáno k vašim úlovkům.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Přidáno k úlovku</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} z {1} obrázků odesláno ke kontrole.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Tento úlovek už obrázek má</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>Nepatří k žádnému z vašich úlovků: uloženo pro operátora, nezobrazuje se</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Odesláno ke kontrole: zobrazí se, až ho operátor schválí</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Již odesláno</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>Není to trofejní snímek hry</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>Dnes příliš mnoho souborů: zkuste to zítra</value></data>

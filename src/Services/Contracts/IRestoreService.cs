@@ -48,7 +48,7 @@ public interface IRestoreService
     Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null);
 
     /// <summary>Send one trophy shot the game saved on the player's PC (<see cref="ServerAccountApi.Shots"/>); <paramref name="name"/> is the file's name. Never throws for a refusal or a network failure: the result's status says
-    /// (<c>attached</c>, <c>has_picture</c>, <c>review</c>, <c>already</c>, <c>invalid</c>, <c>full</c>, <c>limit</c>, <c>too_large</c>, <c>signed_out</c> or <c>unavailable</c>).</summary>
+    /// (<c>review</c>: kept for an operator, shown only once approved; <c>has_picture</c>, <c>already</c>, <c>invalid</c>, <c>full</c>, <c>limit</c>, <c>busy</c>, <c>paused</c>, <c>too_large</c>, <c>signed_out</c> or <c>unavailable</c>).</summary>
     Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length);
 
     /// <summary>Delete the account and all its data. True when the server did.</summary>

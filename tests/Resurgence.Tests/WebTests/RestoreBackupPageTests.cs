@@ -19,7 +19,7 @@ public sealed class RestoreBackupPageTests : UiContext
         public Task<RestoreStatus?> StatusAsync() => Task.FromResult<RestoreStatus?>(Status);
         public Task<RestoreResult> UploadAsync(Stream zip, long length, IProgress<long>? progress = null) => Task.FromResult(new RestoreResult("review", ""));
         public readonly List<string> Shots = [];
-        public Func<string, string> ShotStatus = _ => "attached";
+        public Func<string, string> ShotStatus = _ => "review";
         public async Task<RestoreResult> UploadShotAsync(string name, Stream picture, long length)
         {
             await picture.CopyToAsync(Stream.Null);
@@ -137,7 +137,7 @@ public sealed class RestoreBackupPageTests : UiContext
     [Fact]
     public void TheTrophyShotsPanelSendsEachPickedFileOnceTheThumbnailsLeftOutAndListsWhatBecameOfEach()
     {
-        service.ShotStatus = name => name switch { Dog => "has_picture", "holiday.jpg" => "invalid", _ => "attached" };
+        service.ShotStatus = name => name switch { Dog => "has_picture", "holiday.jpg" => "invalid", _ => "review" };
         var cut = Page(Empty);
         Assert.Equal("Add your trophy shots", cut.Find(".shots h3").TextContent);
         Assert.Empty(cut.FindAll(".shots button"));  // a website: the player picks the files
@@ -146,14 +146,14 @@ public sealed class RestoreBackupPageTests : UiContext
 
         cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".shot-results tr").Count));
         Assert.Equal([Rabbit, Dog, "holiday.jpg"], service.Shots);
-        Assert.Equal(["Added to your kill", "That kill already has a picture", "Not a trophy shot picture of the game"], cut.FindAll(".shot-results tr td:nth-child(2)").Select(td => td.TextContent));
-        Assert.Equal("1 of 3 pictures added to your kills.", cut.Find(".shots .note").TextContent);
+        Assert.Equal(["Sent for review: it shows once an operator approves it", "That kill already has a picture", "Not a trophy shot picture of the game"], cut.FindAll(".shot-results tr td:nth-child(2)").Select(td => td.TextContent));
+        Assert.Equal("1 of 3 pictures sent for review.", cut.Find(".shots .note").TextContent);
     }
 
     [Fact]
     public void ADaysLimitEndsTheSendingAndTheRestIsNotSent()
     {
-        service.ShotStatus = name => name == Dog ? "limit" : "attached";
+        service.ShotStatus = name => name == Dog ? "limit" : "review";
         var cut = Page(Empty);
 
         cut.FindComponent<InputFile>().UploadFiles(Picture(Dog), Picture(Rabbit));
@@ -161,6 +161,20 @@ public sealed class RestoreBackupPageTests : UiContext
         cut.WaitForAssertion(() => Assert.Contains("Too many files today", cut.Find(".shot-results").TextContent));
         Assert.Equal([Dog], service.Shots);
         Assert.Single(cut.FindAll(".shot-results tr"));
+    }
+
+    [Theory]
+    [InlineData("full", "Too many files wait for the operator already")]
+    [InlineData("paused", "The server did not answer")]
+    public void AFullWaitingListOrAServerShortOfRoomEndsTheSendingToo(string status, string text)
+    {
+        service.ShotStatus = name => name == Dog ? status : "review";
+        var cut = Page(Empty);
+
+        cut.FindComponent<InputFile>().UploadFiles(Picture(Dog), Picture(Rabbit));
+
+        cut.WaitForAssertion(() => Assert.Contains(text, cut.Find(".shot-results").TextContent));
+        Assert.Equal([Dog], service.Shots);
     }
 
     sealed class Folder(params LocalShotFile[] files) : ILocalShots

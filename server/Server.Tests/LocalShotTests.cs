@@ -16,10 +16,11 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))) { ["upload_min_free_bytes"] = 0L };
     Loopback server = null!;
     string cookie = "";
+    long later, free = long.MaxValue;  // seconds the test lets pass, and the free bytes of the data volume
 
     public async ValueTask InitializeAsync()
     {
-        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Clock = () => new DateTimeOffset(Dog.AddHours(2)).ToUnixTimeSeconds() };
+        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Clock = () => new DateTimeOffset(Dog.AddHours(2)).ToUnixTimeSeconds() + later, ShotFreeBytes = () => free };
         state.CreateAccount(A, "alpha", "76561190000000001");
         state.CreateAccount(B, "bravo", "76561190000000002");
         var table = new HarTable();
@@ -195,31 +196,43 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.NotNull(ShotJpeg.Refuse(picture));
     }
 
+    /// <summary>The newest kept row's id, and the proposed kill of a row (null: none).</summary>
+    long LastRow() => state.ListShots(null).Last().Id;
+
+    static long? Proposed(State.ShotRow row) => row.Proposed?.Kill;
+
+    string? Approve(long? kill = null) => state.AttachShot(LastRow(), kill);
+
     [Fact]
-    public void TestAFileBecomesThePictureOfTheKillItNamesAndOnlyOfThatKillAndOnlyOnce()
+    public void TestAFileWaitsForAnApprovalWithItsKillProposedAndShowsOnlyOnceAnOperatorApprovedIt()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 0, Dog);
         var data = Jpeg(fill: 7);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), data));
-        var file = Assert.Single(Stored(A));
-        Assert.Equal(data, File.ReadAllBytes(file));  // every byte of it is the game's: stored as it is
-        var row = Assert.Single(Gallery(A))!;
-        Assert.Equal(("Test Rabbit", 1L), ((string?)row["animal"], (long?)row["kill"]));
-        Assert.StartsWith($"https://web.test/photos/{A}/display-", (string)row["url"]!);
-        // the same picture again, another picture of the same kill: nothing is stored
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), data));
+        Assert.Empty(Gallery(A));  // nothing is shown, nothing is stored with the photos
+        Assert.Empty(Stored(A));
+        var row = Assert.Single(state.ListShots(null));
+        Assert.Equal((1L, "Test Rabbit", "Test Reserve", new DateTimeOffset(Rabbit).ToUnixTimeSeconds(), "38", false), (row.Proposed!.Kill, row.Proposed.Animal, row.Proposed.Reserve, row.Proposed.Time, row.Proposed.Score, row.Proposed.HasPicture));
+        Assert.Equal(data, File.ReadAllBytes(row.Path!));  // kept as it came
         Assert.Equal((200, "already"), Send(A, Name(Rabbit, "Test Rabbit"), data));
-        Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 8)));
-        Assert.Single(Stored(A));
-        // the dog kill is another file's: the name's species and time decide
-        Assert.Equal((200, "attached"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 9)));
-        Assert.Equal(2, Stored(A).Length);
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 9)));
+        Assert.Equal([1L, 2L], state.ListShots(null).Select(r => Proposed(r)!.Value));
+
+        Assert.Null(state.AttachShot(row.Id, null));  // the proposal
+        var shown = Assert.Single(Gallery(A))!;
+        Assert.Equal(("Test Rabbit", 1L), ((string?)shown["animal"], (long?)shown["kill"]));
+        Assert.StartsWith($"https://web.test/photos/{A}/display-", (string)shown["url"]!);
+        Assert.Equal(data, File.ReadAllBytes(Assert.Single(Stored(A))));
+        Assert.False(File.Exists(row.Path));  // the kept file went
+        Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 8)));  // the kill has its picture now: nothing is kept
+        Assert.Single(state.ListShots(null));
+        Assert.Null(Approve());
         Assert.Equal(2, Gallery(A).Count);
-        Assert.Empty(state.ListShots(null));
     }
 
     [Fact]
-    public void TestAFileThatFitsNoKillOfThePlayerIsKeptForTheOperatorAndNeverShown()
+    public void TestOnlyAFileThatFitsExactlyOneKillOfThePlayerGetsAProposalAndAnyOtherIsKeptWithout()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(B, 1, 17, Rabbit);  // another player's kill of the same animal and time is not the player's
@@ -228,39 +241,43 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
             Send(A, Name(Rabbit, "Test Rabbit", reserve: "Elsewhere"), Jpeg(fill: 2)),  // another reserve
             Send(A, Name(Rabbit.AddMinutes(30), "Test Rabbit"), Jpeg(fill: 3)),        // half an hour later: no zone makes it the kill's
             Send(A, Name(Rabbit.AddDays(1), "Test Rabbit"), Jpeg(fill: 4))));          // another day
-        Assert.Empty(Stored(A));
-        Assert.Empty(Gallery(A));
         var kept = state.ListShots(null);
         Assert.Equal(4, kept.Count);
-        Assert.All(kept, r => Assert.Equal((A, "review"), (r.Account, r.State)));
+        Assert.All(kept, r => Assert.Equal((A, "review", null), (r.Account, r.State, Proposed(r))));
         Assert.Equal(4, Directory.GetFiles(Path.Combine(tmp, "shots")).Length);
-        Assert.Equal((200, "attached"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 5)));  // the same name is the picture of B's own kill
-        Assert.Single(Stored(B));
+        Assert.Empty(Gallery(A));
+        Assert.Contains("no kill is proposed", state.AttachShot(kept[0].Id, null));  // an operator names the kill, whatever the name says
+        Assert.Null(state.AttachShot(kept[0].Id, 1));
+        Assert.Single(Gallery(A));
+        Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 5)));
+        Assert.Equal(1L, Proposed(state.ListShots(B).Single()));  // B's own kill
     }
 
     [Fact]
-    public void TestTwoKillsEquallyNearReviewTheFileAndTheNearerOneTakesIt()
+    public void TestTwoKillsThatFitGiveNoProposalAndEveryKillThatFitsHavingAPictureKeepsNothing()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 17, Rabbit.AddSeconds(-60));
         Kill(A, 3, 17, Rabbit.AddMinutes(30));  // too far: not a candidate
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit", after: 40), Jpeg(fill: 1)));  // kill 1 is 40 s before, kill 2 100 s
-        Assert.Equal(1L, (long?)Assert.Single(Gallery(A))!["kill"]);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit", after: 40), Jpeg(fill: 2)));  // kill 1 has one now: kill 2 is the only free one
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        Assert.Null(Proposed(state.ListShots(null).Single()));  // the nearer kill is not picked: it fits two
+        Assert.Null(Approve(1));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));
+        Assert.Null(Proposed(state.ListShots(null).Single()));  // kill 1 has a picture, but the name still fits two kills
+        Assert.Null(Approve(2));
+        Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 3)));  // both have one
+        Assert.Empty(state.ListShots(null));
         Assert.Equal(2, Gallery(A).Count);
-        Assert.Equal((200, "has_picture"), Send(A, Name(Rabbit, "Test Rabbit", after: 40), Jpeg(fill: 3)));  // both have one
-        var t = new DateTime(2026, 11, 29, 20, 10, 0, DateTimeKind.Utc);
-        Kill(A, 4, 0, t);
-        Kill(A, 5, 0, t.AddMinutes(2));  // the file's minute is one minute after the first and one before the second
-        Assert.Equal((200, "review"), Send(A, Name(t.AddMinutes(1), "Test Dog", zoneMinutes: 0, after: 0), Jpeg(fill: 4)));
-        Assert.Single(state.ListShots(null));
     }
 
     [Fact]
-    public void TestAKillOfARestoredHuntGetsThePictureAndKeepsItsLinkInTheSavedHunt()
+    public void TestAKillOfARestoredHuntTakesTheApprovedPictureAndKeepsItsLinkInTheSavedHunt()
     {
         Saved(A, 777, "Test Rabbit", Rabbit);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
+        Assert.Equal(777L, Proposed(state.ListShots(null).Single()));
+        Assert.StartsWith("https://photos.example", (string)Assert.Single(JsonNode.Parse(state.ExpeditionReply(A, "{}"u8.ToArray()))!["kills"]!.AsArray())!["kill"]!["photo"]!);  // not before the approval
+        Assert.Null(Approve());
         var kill = Assert.Single(JsonNode.Parse(state.ExpeditionReply(A, "{}"u8.ToArray()))!["kills"]!.AsArray())!;
         Assert.Contains($"/photos/{A}/", (string)kill["kill"]!["photo"]!);  // the saved link of the official host is replaced by the stored picture
         var row = Assert.Single(Gallery(A))!;
@@ -274,9 +291,10 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestAnAccountWithNoKillDataKeepsEveryFileForTheOperator()
+    public void TestAnAccountWithNoKillDataKeepsEveryFileWithoutAProposal()
     {
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
+        Assert.Null(Proposed(state.ListShots(null).Single()));
         Assert.Empty(Gallery(A));
         Assert.Equal((200, "already"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
     }
@@ -296,19 +314,37 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestAnAccountSendsAtMostThreeHundredFilesADayAndKeepsAtMostThirtyForTheOperator()
+    public void TestAnAccountSendsAtMostFiftyFilesADayAndHasAtMostAHundredWaitingForTheOperator()
     {
         for (var i = 0; i < State.ShotsPerDay; i++)
             Assert.Equal(400, state.AddLocalShot(A, "x.jpg", []).Status);
         Assert.Equal((429, "limit"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
-        Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 200)));  // another account's day is its own
-        for (var i = 1; i < State.ShotReviewMax; i++)
-            Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: (byte)(200 + i))));
-        Assert.Equal((429, "full"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        var sent = 0;
+        while (sent < State.ShotReviewMax)
+        {
+            for (var day = 0; day < State.ShotsPerDay && sent < State.ShotReviewMax; day++, sent++)
+                Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: (byte)(sent + 1))));  // another account's day is its own
+            if (sent < State.ShotReviewMax) Assert.Equal((429, "limit"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 200)));  // the day is used up
+            later += 86_401;  // the next day
+        }
+        Assert.Equal((429, "full"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 200)));
+        Assert.Equal(State.ShotReviewMax, state.ListShots(B).Count);
     }
 
     [Fact]
-    public void TestTheOperatorAttachesADeletesAKeptFileAndAPublishedOneAndTheSameBytesAreRefusedAfterwards()
+    public void TestNothingIsTakenWhileTheDataVolumeIsNearlyFull()
+    {
+        free = State.ShotMinFreeBytes + 100;  // 100 bytes more than the least: a file of the size of the picture does not fit
+        var picture = Jpeg();
+        Assert.Equal((503, "paused"), Send(A, Name(Rabbit, "Test Rabbit"), picture));
+        Assert.Empty(state.ListShots(null));
+        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")));
+        free = State.ShotMinFreeBytes + picture.Length;
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), picture));
+    }
+
+    [Fact]
+    public void TestTheOperatorApprovesRejectsAndTheSameBytesAreRefusedAfterARejection()
     {
         var at = Rabbit.AddHours(5).AddMinutes(20);  // 20 minutes off the kill under every zone: Rabbit's name is no name of it
         Kill(A, 9, 17, at);
@@ -321,23 +357,40 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Null(state.AttachShot(kept[0].Id, 9));  // whatever the name says
         Assert.Contains("has a picture already", state.AttachShot(kept[1].Id, 9));
         Assert.Single(Gallery(A));
-        Assert.Single(state.ListShots(null));  // the first is attached now
+        Assert.Single(state.ListShots(null));  // the first is approved now
         Assert.Equal(2, state.ListShots(A).Count);
         Assert.True(File.Exists(state.ShotPath(kept[1].Id)));
         Assert.True(state.RemoveShot(kept[1].Id));
         Assert.Null(state.ShotPath(kept[1].Id));
-        Assert.Equal((400, "invalid"), Send(A, wrong, Jpeg(fill: 2)));  // removed: not again
-        Assert.True(state.RemoveShot(kept[0].Id));  // the attached one goes from the gallery too
+        Assert.Equal((400, "invalid"), Send(A, wrong, Jpeg(fill: 2)));  // rejected: not again
+        Assert.True(state.RemoveShot(kept[0].Id));  // the approved one goes from the gallery too
         Assert.Empty(Gallery(A));
         Assert.Empty(Stored(A));
         Assert.False(state.RemoveShot(kept[0].Id));
         Assert.Empty(Directory.GetFiles(Path.Combine(tmp, "shots")));
-        // a player who deleted the picture of a kill sends it again: the kill has none
-        Assert.Equal((400, "invalid"), Send(A, wrong, Jpeg(fill: 1)));  // that one the operator removed
-        Assert.Equal((200, "attached"), Send(A, Name(at, "Test Rabbit"), Jpeg(fill: 3)));
-        var photo = (long)Assert.Single(Gallery(A))!["id"]!;
-        Assert.True(state.DeletePhoto(A, photo));
-        Assert.Equal((200, "attached"), Send(A, Name(at, "Test Rabbit"), Jpeg(fill: 3)));
+        // a player who deleted the picture of a kill sends it again, and it waits for an approval again
+        Assert.Equal((200, "review"), Send(A, Name(at, "Test Rabbit"), Jpeg(fill: 3)));
+        Assert.Null(Approve());
+        Assert.True(state.DeletePhoto(A, (long)Assert.Single(Gallery(A))!["id"]!));
+        Assert.Equal((200, "review"), Send(A, Name(at, "Test Rabbit"), Jpeg(fill: 3)));
+    }
+
+    [Fact]
+    public void TestTheListIsScriptableWithTheKeptFilesPathTheProposedKillAndTheCommandsThatDecideIt()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: 2)));  // fits no kill
+        var list = State.ShotsJson(state.ListShots(null));
+        var first = (JsonObject)list[0]!;
+        Assert.Equal(("review", A, "alpha"), ((string?)first["state"], (long?)first["account"], (string?)first["handle"]));
+        Assert.True(File.Exists((string?)first["path"]));
+        Assert.Equal(("Test Rabbit", "Test Reserve", "2026-11-29 17:52:01Z", 1L), ((string?)first["proposed"]!["animal"], (string?)first["proposed"]!["reserve"], (string?)first["proposed"]!["time"], (long?)first["proposed"]!["kill"]));
+        Assert.Equal(($"shots {first["id"]} approve", $"shots {first["id"]} reject"), ((string?)first["approve"], (string?)first["reject"]));
+        var second = (JsonObject)list[1]!;
+        Assert.Null(second["proposed"]);
+        Assert.Null(second["approve"]);  // no proposal: an operator names the kill (`approve <kill id>`)
+        Assert.Equal($"shots {second["id"]} reject", (string?)second["reject"]);
     }
 
     [Fact]
@@ -361,19 +414,22 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestTheRouteTakesOneFileAFileForTheSignedInPlayerFromOurOwnPagesOnly()
+    public async Task TestTheRouteTakesOneFileForTheSignedInPlayerFromOurOwnPagesOnlyAndKeepsItForAnApproval()
     {
         Kill(A, 1, 17, Rabbit);
         var name = Name(Rabbit, "Test Rabbit");
         var (reply, body) = await Post(name, Jpeg());
-        Assert.Equal((200, "attached"), (reply.Status, (string?)body["status"]));
+        Assert.Equal((200, "review"), (reply.Status, (string?)body["status"]));
         var again = await Post(name, Jpeg());
         Assert.Equal((200, "already"), (again.Reply.Status, (string?)again.Body["status"]));
         Assert.Equal(400, (await Post(name, Jpeg(fill: 5), own: false)).Reply.Status);  // not from a page of ours
         Assert.Equal(401, (await Post(name, Jpeg(fill: 5), session: "nope")).Reply.Status);
         Assert.Equal(413, (await Post(name, new byte[State.ShotMaxBytes + 1])).Reply.Status);
         Assert.Equal("invalid", (string?)(await Post("holiday.jpg", Jpeg(fill: 5))).Body["status"]);
-        Assert.Single(Stored(A));
+        Assert.Empty(Stored(A));
+        Assert.Single(state.ListShots(null));
+        free = 0;
+        Assert.Equal((503, "paused"), ((await Post(name, Jpeg(fill: 6))).Reply.Status, (string?)(await Post(name, Jpeg(fill: 6))).Body["status"]));  // before the body is read
     }
 
     [Fact]
@@ -381,76 +437,90 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 0, Dog);
-        var first = Jpeg(fill: 1);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));
-        var rowOfFirst = state.ListShots(A).Single().Id;
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        var rowOfFirst = LastRow();
+        Assert.Null(Approve());
         var photo = (long)Assert.Single(Gallery(A))!["id"]!;
         Assert.True(state.DeletePhoto(A, photo));  // the newest photo: its id is the next one's
-        Assert.Equal((200, "attached"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
+        Assert.Null(Approve());
         Assert.Equal(photo, (long)Assert.Single(Gallery(A))!["id"]!);  // the other kill's picture took the id
 
         Assert.True(state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that has its id now
         Assert.Single(Gallery(A));
         Assert.Single(Stored(A));
-        Assert.Equal((200, "has_picture"), Send(A, Name(Dog.AddMinutes(1), "Test Dog", zoneMinutes: -300), Jpeg(fill: 3)));  // the dog kill has its picture
+        Assert.Equal((200, "has_picture"), Send(A, Name(Dog.AddMinutes(1), "Test Dog", zoneMinutes: -300), Jpeg(fill: 3)));
     }
 
     [Fact]
-    public void TestAResentShotWhoseIdWasReusedIsNotAlreadyAndTakesItsKillAgain()
+    public void TestAResentShotWhoseIdWasReusedIsNotAlreadyAndWaitsForItsKillAgain()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 0, Dog);
         var first = Jpeg(fill: 1);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), first));
+        Assert.Null(Approve());
         Assert.True(state.DeletePhoto(A, (long)Assert.Single(Gallery(A))!["id"]!));
-        Assert.Equal((200, "attached"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));  // takes the id the first one had
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), first));  // not "already": the id now holds another picture
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
+        Assert.Null(Approve());  // takes the id the first one had
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), first));  // not "already": the id now holds another picture
+        Assert.Null(Approve());
         Assert.Equal(2, Gallery(A).Count);
         Assert.Equal(2, Stored(A).Length);
     }
 
     [Fact]
-    public void TestAShotKeptForReviewTakesItsKillOnceTheKillIsThere()
+    public void TestAfterARestoreTheProposalsAreMadeAgainAndNothingIsAttached()
     {
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
-        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: 2)));  // fits nothing yet and nothing later
-        Assert.Equal(2, state.ListShots(null).Count);
-        state.RematchShots(A);
-        Assert.Equal(2, state.ListShots(null).Count);  // nothing changed: nothing is attached
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: 2)));  // fits nothing now and nothing later
+        Assert.All(state.ListShots(null), r => Assert.Null(Proposed(r)));
         Kill(A, 1, 17, Rabbit);
         state.RematchShots(A);
-        var row = Assert.Single(Gallery(A))!;
-        Assert.Equal("Test Rabbit", (string?)row["animal"]);
-        var kept = Assert.Single(state.ListShots(null));  // the dog's file stays
-        Assert.Equal(Name(Dog, "Test Dog"), kept.Name);
-        Assert.Single(Directory.GetFiles(Path.Combine(tmp, "shots")));  // the matched one's kept file is gone
-        Assert.Equal((200, "already"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        var rows = state.ListShots(null);
+        Assert.Equal([1L, (long?)null], rows.Select(Proposed));
+        Assert.Empty(Gallery(A));  // only an operator approves
+        Assert.Empty(Stored(A));
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(tmp, "shots")).Length);
+        Kill(A, 4, 17, Rabbit.AddSeconds(30));  // a second kill that fits: the proposal goes
+        state.RematchShots(A);
+        Assert.Null(Proposed(state.ListShots(null)[0]));
     }
 
     [Fact]
-    public void TestARestoreBringsTheKillsAndTheShotsKeptBeforeItFindThem()
+    public void TestARestoreBringsTheKillsAndTheShotsKeptBeforeItGetTheirProposalButNoPicture()
     {
         state.CreateAccount(1001, "restored");
-        var killAt = DateTimeOffset.FromUnixTimeSeconds(1700000600).UtcDateTime;  // kill 778 of TestZip.Pictures: no picture in its zip
-        Assert.Equal((200, "review"), Send(1001, Name(killAt, "Test Deer"), Jpeg(fill: 4)));
+        var killAt = DateTimeOffset.FromUnixTimeSeconds(1700000600).UtcDateTime;  // kill 778 of TestZip.Pictures: no picture in its zip; kill 777 is 100 seconds before it, and the file is named nine minutes after 778 (over ten after 777: it fits only 778)
+        Assert.Equal((200, "review"), Send(1001, Name(killAt.AddMinutes(9), "Test Deer", after: 0), Jpeg(fill: 4)));
+        Assert.Null(Proposed(state.ListShots(1001).Single()));
         Restorer.Import(state, TestZip.Own().Pictures().Write(tmp, "backup.zip"), null, tmp);
-        Assert.Empty(state.ListShots(null));
-        Assert.Contains(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");  // the shot is kill 778's picture (score 80; the gallery's other rows are 777's)
-        Assert.Contains(Directory.GetFiles(Path.Combine(tmp, "photos", "1001")), f => Path.GetFileName(f).Contains("-2-"));
+        Assert.Equal(778L, Proposed(state.ListShots(null).Single()));
+        Assert.DoesNotContain(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");
+        Assert.Null(state.AttachShot(state.ListShots(null).Single().Id, null));
+        Assert.Contains(state.PublicGallery(1001, 1, "https://web.test", 1001)["rows"]!.AsArray(), r => (string?)r!["label"] == "80");  // kill 778's, score 80
     }
 
     [Fact]
-    public void TestDeletingWhenNoShotsFolderWasEverMadeDoesNotThrowAndAnAccountGoneAnswersInvalid()
+    public void TestAFailureWhileMakingTheProposalsAgainIsLoggedAndNeverThrows()
     {
-        Kill(A, 1, 17, Rabbit);
-        Assert.Equal((200, "attached"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
-        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")));
-        Assert.True(state.RemoveShot(state.ListShots(A).Single().Id));
-        Assert.False(Directory.Exists(Path.Combine(tmp, "shots")));
-        Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 6)));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
+        using (var con = state.Store.Open(A))
+            con.Exec("INSERT INTO extras (account_id, path, body) VALUES ($a, 'Public_user_expedition__bad.json', 'not json')");  // the saved hunts cannot be read
+        state.RematchShots(A);  // after a committed restore: nothing here may fail it
+        Assert.Single(state.ListShots(null));
+    }
+
+    [Fact]
+    public void TestRejectingWhenTheShotsFolderIsGoneDoesNotThrowAndAnAccountGoneAnswersInvalid()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg()));
         Directory.Delete(Path.Combine(tmp, "shots"), true);  // the folder is gone (a restore of the volume, a clean-up)
-        Assert.True(state.RemoveShot(state.ListShots(B).Single().Id));
+        Assert.True(state.RemoveShot(state.ListShots(A).Single().Id));
+        Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 6)));
+        Directory.Delete(Path.Combine(tmp, "shots"), true);
         new Uploads(state, tmp).Delete(B);  // and an account delete finds nothing to delete either
+        Assert.Empty(state.ListShots(null));
     }
 
     [Fact]
@@ -473,25 +543,11 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     public void TestAFileNameKeepsNoFormatCharacterThatCouldReorderOrHideWhatTheOperatorReads()
     {
         var name = Name(Rabbit, "Test Rabbit").Replace("Test", "\u202ETest\u200B");  // a right-to-left override and a zero-width space
+        Kill(A, 1, 17, Rabbit);
         Assert.Equal((200, "review"), Send(A, name, Jpeg(fill: 1)));
-        Assert.Equal(Name(Rabbit, "Test Rabbit"), state.ListShots(null).Single().Name);
-        Kill(A, 1, 17, Rabbit);
-        Assert.Equal((200, "attached"), Send(A, name, Jpeg(fill: 2)));  // the marks did not change what the name says
-    }
-
-    [Fact]
-    public void TestAFileThatCannotBeReadAfterARestoreStaysKeptAndTheRematchDoesNotThrow()
-    {
-        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 1)));
-        Kill(A, 1, 17, Rabbit);
-        var kept = Directory.GetFiles(Path.Combine(tmp, "shots")).Single();
-        using (new FileStream(kept, FileMode.Open, FileAccess.Read, FileShare.None))  // held by another program: reading it fails
-            state.RematchShots(A);
-        Assert.Single(state.ListShots(null));
-        Assert.Empty(Gallery(A));
-        state.RematchShots(A);  // the next restore finds it readable
-        Assert.Empty(state.ListShots(null));
-        Assert.Single(Gallery(A));
+        var row = state.ListShots(null).Single();
+        Assert.Equal(Name(Rabbit, "Test Rabbit"), row.Name);
+        Assert.Equal(1L, Proposed(row));  // the marks did not change what the name says
     }
 
     [Fact]

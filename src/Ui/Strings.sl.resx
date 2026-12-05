@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Naloži drugo varnostno kopijo</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Zdaj ne morete naložiti druge varnostne kopije: dosežena je omejitev zipov, shranjenih za operaterja, ali pa je nalaganje ustavljeno. Poskusite znova, ko jih operater pregleda.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Dodajte svoje fotografije trofej</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Igra je vsako fotografijo trofeje shranila kot sliko na tem računalniku. Dodajte jih, da se slike vrnejo k vašim odstrelom.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Igra je vsako fotografijo trofeje shranila kot sliko na tem računalniku. Pošljite jih: operater vsako preveri, preden se prikaže pri vašem odstrelu.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Slike fotografij trofej</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Poišči jih na tem računalniku</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Pošiljanje {0} od {1}…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} od {1} slik dodanih k vašim odstrelom.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Dodano k vašemu odstrelu</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} od {1} slik poslanih v pregled.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Ta odstrel že ima sliko</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>Ne ustreza nobenemu vašemu odstrelu: shranjeno za operaterja, ni prikazano</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Poslano v pregled: prikaže se, ko jo operater odobri</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Že poslano</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>To ni fotografija trofeje iz igre</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>Danes preveč datotek: poskusite jutri</value></data>

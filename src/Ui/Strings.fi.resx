@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Lähetä toinen varmuuskopio</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Et voi nyt lähettää toista varmuuskopiota: operaattorille säilytettävien zippien raja on täynnä, tai lähetykset on keskeytetty. Yritä uudelleen, kun operaattori on tarkistanut ne.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Lisää trofeekuvasi</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Peli tallensi jokaisen trofeekuvan kuvana tälle koneelle. Lisää ne palauttaaksesi kuvat kaatoihisi.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Peli tallensi jokaisen trofeekuvan kuvana tälle koneelle. Lähetä ne: ylläpitäjä tarkistaa jokaisen, ennen kuin se näkyy kaadossasi.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Trofeekuvat</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Etsi ne tältä koneelta</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Lähetetään {0} / {1}…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} / {1} kuvaa lisätty kaatoihisi.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Lisätty kaatoosi</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} / {1} kuvaa lähetetty tarkistettavaksi.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Tällä kaadolla on jo kuva</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>Ei sovi mihinkään kaatoosi: säilytetty ylläpitäjälle, ei näytetä</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Lähetetty tarkistettavaksi: näkyy, kun ylläpitäjä hyväksyy sen</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Lähetetty jo</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>Ei pelin trofeekuva</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>Liian monta tiedostoa tänään: yritä huomenna uudelleen</value></data>

@@ -334,6 +334,7 @@ public static class AccountApi
                 // the limits come before the body is read: a refused request costs no memory
                 if (Oversized(ctx, State.ShotMaxBytes)) return Refuse(413, "too_large", $"A trophy shot is at most {State.ShotMaxBytes >> 20} MB.");
                 if (!state.ShotRoom(account)) return Refuse(429, "limit", $"At most {State.ShotsPerDay} files a day. Send the rest tomorrow.");
+                if (!state.ShotDiskRoom(State.ShotMaxBytes)) return Outcome(State.ShotPaused);
                 if (!state.EnterShot(account)) return Refuse(429, "busy", "Send one file at a time.");
                 try
                 {
@@ -347,9 +348,10 @@ public static class AccountApi
                 }
             }))
             .WithName("AccountShots").WithSummary("Send one trophy shot the game saved on the player's PC (raw JPEG body, query `name`: the file's name)")
-            .WithDescription($"The body is the picture, at most {State.ShotMaxBytes >> 20} MB, one file a request; `name` is its file name, `<date> <time> - <reserve> - <animal> (<score>).jpg`. The picture is stored as the trophy shot of the player's own kill "
-                             + "it shows (the species, the reserve and a time that fits the kill's, a kill with no picture yet). Answers `{status, message}`: `attached`, `has_picture` (the kill has one: nothing stored), "
-                             + $"`review` (it fits no kill of the player: kept for the operator, never shown), `already`, `invalid` (not a name or a picture of the game's), `busy` (more than 2 files at once), `full` ({State.ShotReviewMax} files wait for the operator), `limit` ({State.ShotsPerDay} files a day) or `too_large`.")
+            .WithDescription($"The body is the picture, at most {State.ShotMaxBytes >> 20} MB, one file a request; `name` is its file name, `<date> <time> - <reserve> - <animal> (<score>).jpg`. The picture must be one the game's encoder wrote "
+                             + "(a filter, not a proof). It is never shown by itself: it is kept for an operator, with the player's own kill it looks like the picture of when exactly one kill fits (the animal, the reserve and a time that fits) and that has no picture yet. "
+                             + "Answers `{status, message}`: `review` (kept; shown once an operator approves it), `has_picture` (every kill it fits has one: nothing kept), `already`, `invalid` (not a name or a picture of the game's), "
+                             + $"`busy` (more than {State.ShotsAtOnce} files at once), `full` ({State.ShotReviewMax} files wait for the operator), `limit` ({State.ShotsPerDay} files a day), `paused` (the data volume is nearly full, 503) or `too_large`.")
             .QueryParams(("name", "The file's name"))
             .Produces(200, contentType: "application/json");
 

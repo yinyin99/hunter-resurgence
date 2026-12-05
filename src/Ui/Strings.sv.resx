@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Ladda upp en annan säkerhetskopia</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Du kan inte ladda upp en annan säkerhetskopia just nu: gränsen för zip-filer som sparas åt operatören är nådd, eller så är uppladdningarna pausade. Försök igen när en operatör har granskat dem.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Lägg till dina trofébilder</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Spelet sparade varje trofébild som en bild på den här datorn. Lägg till dem för att få tillbaka bilderna på dina fällningar.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Spelet sparade varje trofébild som en bild på den här datorn. Skicka dem: en operatör kontrollerar varje bild innan den visas på din fällning.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Trofébilder</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Hitta dem på den här datorn</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Skickar {0} av {1}…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} av {1} bilder tillagda till dina fällningar.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Tillagd till din fällning</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} av {1} bilder skickade för granskning.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Den här fällningen har redan en bild</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>Passar ingen av dina fällningar: sparad för operatören, visas inte</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Skickad för granskning: visas när en operatör godkänner den</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Redan skickad</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>Inte en trofébild från spelet</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>För många filer i dag: försök igen i morgon</value></data>

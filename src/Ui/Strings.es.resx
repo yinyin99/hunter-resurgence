@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Subir otra copia de seguridad</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Ahora no puedes subir otra copia de seguridad: se alcanzó el límite de zips guardados para el operador, o las subidas están en pausa. Inténtalo de nuevo cuando un operador los haya revisado.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Añade tus fotos de trofeo</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>El juego guardó cada foto de trofeo como imagen en este PC. Añádelas para recuperar las imágenes de tus muertes.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>El juego guardó cada foto de trofeo como imagen en este PC. Envíalas: un operador revisa cada una antes de que aparezca en tu muerte.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Imágenes de fotos de trofeo</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Buscarlas en este PC</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Enviando {0} de {1}…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} de {1} imágenes añadidas a tus muertes.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Añadida a tu muerte</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} de {1} imágenes enviadas para revisión.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Esa muerte ya tiene una imagen</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>No corresponde a ninguna de tus muertes: guardada para el operador, no se muestra</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Enviada para revisión: aparece cuando un operador la apruebe</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Ya enviada</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>No es una foto de trofeo del juego</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>Demasiados archivos hoy: inténtalo mañana</value></data>

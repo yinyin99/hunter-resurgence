@@ -1525,14 +1525,13 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Nog een back-up uploaden</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Je kunt nu geen nieuwe back-up uploaden: de limiet van voor de operator bewaarde zips is bereikt, of uploaden is gepauzeerd. Probeer het opnieuw zodra een operator ze heeft bekeken.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Voeg je trofeefoto's toe</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>Het spel heeft elke trofeefoto als afbeelding op deze pc opgeslagen. Voeg ze toe om de afbeeldingen terug te zetten bij je afschot.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>Het spel heeft elke trofeefoto als afbeelding op deze pc opgeslagen. Stuur ze op: een beheerder controleert elke afbeelding voordat die bij je afschot verschijnt.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Afbeeldingen van trofeefoto's</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Zoek ze op deze pc</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>{0} van {1} verzenden…</value></data>
-  <data name="Shots.Summary" xml:space="preserve"><value>{0} van {1} afbeeldingen toegevoegd aan je afschot.</value></data>
-  <data name="Shots.attached" xml:space="preserve"><value>Toegevoegd aan je afschot</value></data>
+  <data name="Shots.Summary" xml:space="preserve"><value>{0} van {1} afbeeldingen ter controle verzonden.</value></data>
   <data name="Shots.has_picture" xml:space="preserve"><value>Dit afschot heeft al een afbeelding</value></data>
-  <data name="Shots.review" xml:space="preserve"><value>Past bij geen enkel afschot van jou: bewaard voor de beheerder, niet getoond</value></data>
+  <data name="Shots.review" xml:space="preserve"><value>Ter controle verzonden: verschijnt zodra een beheerder het goedkeurt</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Al verzonden</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>Geen trofeefoto van het spel</value></data>
   <data name="Shots.limit" xml:space="preserve"><value>Te veel bestanden vandaag: probeer het morgen opnieuw</value></data>

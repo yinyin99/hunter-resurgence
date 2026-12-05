@@ -173,7 +173,7 @@
             }
             else if (shotResults.Count > 0)
             {
-                <p class="note" role="status">@L["Shots.Summary", shotResults.Count(r => r.Status == "attached"), shotResults.Count]</p>
+                <p class="note" role="status">@L["Shots.Summary", shotResults.Count(r => r.Status == "review"), shotResults.Count]</p>
             }
             @if (shotResults.Count > 0)
             {
@@ -181,7 +181,7 @@
                     <tbody>
                         @foreach (var r in shotResults)
                         {
-                            <tr data-tone="@(r.Status == "attached" ? "ok" : r.Status is "has_picture" or "already" ? "idle" : r.Status == "review" ? "wait" : "bad")">
+                            <tr data-tone="@(r.Status == "review" ? "wait" : r.Status is "has_picture" or "already" ? "idle" : "bad")">
                                 <td>@r.Name</td>
                                 <td>@ShotText(r.Status)</td>
                             </tr>
@@ -307,7 +307,7 @@
 
     Task FindShots() => SendShots([.. finder!.Find()]);
 
-    /// <summary>One file at a time, as the server answers each; the game's thumbnail copies are left out. A day's limit, a signed-out session or a server that does not answer ends it: nothing more would be taken.</summary>
+    /// <summary>One file at a time, as the server answers each; the game's thumbnail copies are left out. A day's limit, a full waiting list, a server short of room, a signed-out session or a server that does not answer ends it: nothing more would be taken.</summary>
     async Task SendShots(List<LocalShotFile> files)
     {
         files = [.. files.Where(f => !f.Name.Contains("thumbnail", StringComparison.OrdinalIgnoreCase))];
@@ -326,12 +326,12 @@
             shotResults.Add(new(f.Name, status));
             shotsDone++;
             await InvokeAsync(StateHasChanged);
-            if (status is "limit" or "signed_out" or "unavailable") break;
+            if (status is "limit" or "full" or "paused" or "signed_out" or "unavailable") break;
         }
         shotsBusy = false;
     }
 
-    string ShotText(string status) => L["Shots." + (status switch { "too_large" => "invalid", "busy" or "signed_out" => "unavailable", _ => status })].Value;
+    string ShotText(string status) => L["Shots." + (status switch { "too_large" => "invalid", "busy" or "paused" or "signed_out" => "unavailable", _ => status })].Value;
 
     int warning; // the Modal.Serial of the warning this page opened
 
