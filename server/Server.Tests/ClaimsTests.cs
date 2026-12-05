@@ -506,6 +506,18 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.True(Owns(player, 9001));
     }
 
+    // #1268: a claim that gives the account the archived name reserves the name it leaves, like a rename, without starting his own cooldown
+    [Fact]
+    public void TestAClaimThatChangesTheNameReservesTheNameItLeaves()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal("Alpha", state.Store.HandleOf(player));
+        Assert.Equal("player", state.Store.FormerHandle(player, (long)state.Clock(), 30));
+        Assert.True(state.Store.Reserved("player", null, (long)state.Clock(), 30));
+        Assert.Null(state.Store.LastSelfRename(player));
+    }
+
     // #1268: a handle another player left by a rename lately is his; the archive's name is not taken from him, and he may take it back
     [Fact]
     public void TestAHandleAnotherPlayerLeftByARenameIsNotTakenForTheArchivedName()

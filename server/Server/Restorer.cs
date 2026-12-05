@@ -198,7 +198,13 @@ public static class Restorer
                 scoreBefore = State.ScoreOf(con, current);
                 if (checkFill && (con.Scalar("SELECT 1 FROM restore_audit WHERE account_id = $a AND mode = 'my-account'") is not null) != (fill is not null))
                     throw new FillChangedException();  // the account's own backup was restored since the caller looked: nothing is written, the caller decides again
-                if (fill is null && !merge) con.Exec("UPDATE accounts SET handle = ?, account = ? WHERE id = ?", handle, Py.Dumps(account), current);
+                if (fill is null && !merge)
+                {
+                    // a restore or a claim that gives the account another name: the name it leaves is reserved for it like after a rename (kind `restore`: it does not start the cooldown of a player's own)
+                    if ((string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", current)! is var left && left != handle)
+                        con.Exec("INSERT INTO handle_history (account_id, old_handle, new_handle, ts, kind) VALUES (?, ?, ?, ?, 'restore')", current, left, handle, (long)state.Clock());
+                    con.Exec("UPDATE accounts SET handle = ?, account = ? WHERE id = ?", handle, Py.Dumps(account), current);
+                }
                 Write(con);
                 con.Commit();
             }

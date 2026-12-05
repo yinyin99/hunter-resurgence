@@ -149,6 +149,17 @@ public class SelfRenameTests : StateTestBase
     }
 
     [Fact]
+    public void AWaitingBackupZipBlocksARenameLikeAWaitingClaim()
+    {
+        using (var con = state.Store.Open(8))
+            con.Exec("INSERT INTO uploads (account_id, ts, zip_sha256, user_id, note) VALUES ($a, 0, 'x', 7, '')");
+        Assert.Equal(("claim", 0), Own(8, "Alpha"));
+        using (var con = state.Store.Open(8))
+            con.Exec("DELETE FROM uploads WHERE account_id = $a");  // decided
+        Assert.Equal(("ok", 0), Own(8, "Alpha"));
+    }
+
+    [Fact]
     public void DeletingTheAccountDropsItsHistoryAndAReIdMovesIt()
     {
         Assert.Equal(("ok", 0), Own(8, "Alpha"));
