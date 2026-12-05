@@ -38,7 +38,7 @@ public sealed class ServerCache<T> where T : class
     /// signed-in players: the caller asks only with one). Null when the server does not
     /// answer, answers an error, or sends a reply that is not <paramref name="complete"/> (it would break every page until it expires): the caller shows nothing, never the mock.
     /// <paramref name="force"/> reads again at once, whatever is held and without waiting out the <see cref="Pause"/> (a player's "Try again").
-    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): a 4xx (a 401 of the asking player's own session, a 404 of a Host the server does not know) is that request's own, so it never pauses this shared cache: only no answer, a 5xx and an incomplete reply do.</summary>
+    /// <see cref="Status"/> is the answer's HTTP status of a failed read (0: no answer or no complete reply, or nothing was asked): for a read with a <c>Host</c> or a cookie, a 4xx (a 401 of the asking player's own session, a 404 of a Host the server does not know) is that request's own, so it never pauses this shared cache: only no answer, a 5xx, a 429 and an incomplete reply do. A read with neither (a third party's fixed address, Discord's) is the same for everyone, so every failure pauses it.</summary>
     public async Task<(T? Value, int Status)> ReadAsync(HttpClient http, string? host, string path, Func<T, bool> complete, ILogger log, string? cookie = null, Func<T, DateTimeOffset?>? until = null, bool force = false)
     {
         var now = DateTime.UtcNow;
@@ -70,7 +70,7 @@ public sealed class ServerCache<T> where T : class
         {
             log.LogWarning("The server did not answer {Path} ({Reason}): nothing is shown", path, e.Message);
         }
-        if (status is 0 or >= 500) Fail(now);  // an answer below 500 (a 401, a 404) comes of this request's own Host or cookie: it must not pause the readers of everyone else
+        if (status is 0 or 429 or >= 500 || (host is null && cookie is null)) Fail(now);  // a 4xx to a read with a Host or cookie (a 401, a 404) is that request's own: it must not pause the readers of everyone else
         return (null, status);
     }
 

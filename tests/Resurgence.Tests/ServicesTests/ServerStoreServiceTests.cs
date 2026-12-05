@@ -430,14 +430,30 @@ public class ServerStoreServiceTests
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.ServiceUnavailable)]
-    [InlineData(HttpStatusCode.InternalServerError)]
-    public async Task AServerErrorPausesTheSharedCacheForThePause(HttpStatusCode code)
+    [InlineData(HttpStatusCode.ServiceUnavailable, "{}")]
+    [InlineData(HttpStatusCode.InternalServerError, "{}")]
+    [InlineData(HttpStatusCode.TooManyRequests, "{}")]
+    [InlineData(HttpStatusCode.OK, "{}")]  // not the store
+    [InlineData(HttpStatusCode.OK, "<html>maintenance</html>")]  // not even JSON
+    public async Task AnErrorOrAReplyThatIsNotTheStorePausesTheSharedCacheForThePause(HttpStatusCode code, string body)
     {
         var cache = new ServerCache<ServerStore>();
-        await Make(new Fake(_ => Json(code, "{}")), cache).ProblemAsync();
+        await Make(new Fake(_ => Json(code, body)), cache).ProblemAsync();
         Assert.True(Kept(cache).Paused(DateTime.UtcNow));
         Assert.False(Kept(cache).Paused(DateTime.UtcNow + ServerCache<ServerStore>.Pause));
+    }
+
+    // a read with neither Host nor cookie is a third party's (Discord): its 404, 403 or 429 is the same for everyone, so asking again at once would hammer it
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    public async Task AFailureOfAReadWithNeitherHostNorCookiePauses(HttpStatusCode code)
+    {
+        var cache = new ServerCache<ServerStore>();
+        var (store, status) = await cache.ReadAsync(new HttpClient(new Fake(_ => Json(code, "{}"))) { BaseAddress = new Uri("http://server.test:8080") }, null, "/x", _ => true, NullLogger.Instance);
+        Assert.Null(store);
+        Assert.Equal((int)code, status);
+        Assert.True(cache.Paused(DateTime.UtcNow));
     }
 
     [Fact]

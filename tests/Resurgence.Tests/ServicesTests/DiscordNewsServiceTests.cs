@@ -39,6 +39,17 @@ public class DiscordNewsServiceTests
     public async Task AWidgetThatIsOffIsNoWidget() =>
         Assert.Null(await Make(new Fake(r => Discord(r, false)), "https://discord.com/invite/abc").DiscordGuildAsync());
 
+    // Discord's 4xx is the same for everyone: a refused invite is not asked again at once (#1446)
+    [Fact]
+    public async Task ARefusedInviteIsNotAskedAgainAtOnce()
+    {
+        var fake = new Fake(_ => new(HttpStatusCode.NotFound));
+        var service = Make(fake, "https://discord.gg/abc");
+        Assert.Null(await service.DiscordGuildAsync());
+        Assert.Null(await service.DiscordGuildAsync());
+        Assert.Single(fake.Seen);
+    }
+
     [Fact]
     public async Task WithoutAnInviteDiscordIsNotAsked()
     {
