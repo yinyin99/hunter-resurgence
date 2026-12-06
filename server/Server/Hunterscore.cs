@@ -45,8 +45,8 @@ public sealed partial class State
     /// <summary>The counts of an account's archived ranks reply (`game_user_<uid>_ranks.json` of its extras: `[{category_id, id, value}]`) by row `id`, as the base of the rank rows
     /// when the account has no statistics row (a claim whose archive held only the public pages); null otherwise. An account with a statistics row never uses it (the statistics hold the same counts):
     /// a claim or a zip with statistics, and one whose only statistics are a minigame score, which gets an empty row; an own-mode zip with no statistics at all does use it. A row whose id is no long or the facts file lacks is ignored when
-    /// the counts are read; a value that is no number counts 0 and at most a billion; a reply that cannot be read counts no base (logged).</summary>
-    static Dictionary<long, long>? ArchivedRanks(Db con)
+    /// the counts are read; a value that is no number counts 0 and at most a billion; a reply that cannot be read counts no base (logged for `logFor`, the account whose score is written).</summary>
+    static Dictionary<long, long>? ArchivedRanks(Db con, long? logFor = null)
     {
         if (con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path GLOB 'game_user_[0-9]*_ranks.json' AND NOT EXISTS (SELECT 1 FROM statistics WHERE account_id = $a) ORDER BY path LIMIT 1") is not string body)
             return null;
@@ -59,7 +59,8 @@ public sealed partial class State
         }
         catch (Exception e) when (e is JsonException or InvalidCastException or InvalidOperationException)
         {
-            Console.WriteLine($"hunterscore: the archived ranks reply is not counted: {e.Message}");
+            if (logFor is { } account)
+                Console.WriteLine($"hunterscore of account {account}: the archived ranks reply is not counted: {e.Message}");
             return null;
         }
         return counts;
@@ -225,7 +226,7 @@ public sealed partial class State
         {
             var stats = StoredStats(con, account);
             var data = (JsonObject)stats["data"]!;
-            var archived = ArchivedRanks(con);
+            var archived = ArchivedRanks(con, account);
             var score = Score(facts, data, archived);
             con.Exec("UPDATE accounts SET account = json_set(account, '$.hunterscore', ?) WHERE id = ?", score, account);
             con.Exec("UPDATE profile SET body = json_set(body, '$.hunterscore', ?) WHERE account_id = $a", score);
