@@ -428,15 +428,15 @@ public sealed class EventPanelTests : UiContext
     [InlineData(2, new[] { true, false, false, false, false })]  // the lantern of level 2 is the one given; 3 to 5 may still be
     [InlineData(5, new[] { true, true, true, true, false })]
     [InlineData(0, new[] { false, false, false, false, false })]
-    public async Task OnlyTheReachedLanternsBelowTheHighestReachedAreCrossedOut(int reached, bool[] crossed)
+    public async Task OnlyTheReachedLanternsBelowTheHighestReachedAreReplaced(int reached, bool[] replaced)
     {
         var data = await Data();
         var cut = Window(new Fake(data with { Campaign = data.Campaign! with { Tiers = [.. data.Campaign.Tiers.Select((t, i) => t with { Reached = i < reached })] } }));
 
-        Assert.Equal(crossed, cut.FindAll(".tier").Select(t => t.ClassList.Contains("replaced")));
-        Assert.All(cut.FindAll(".tier"), t => Assert.Contains("hogs", t.GetAttribute("data-tip")));  // a crossed-out lantern keeps its tooltip
+        Assert.Equal(replaced, cut.FindAll(".tier").Select(t => t.ClassList.Contains("replaced")));
+        Assert.All(cut.FindAll(".tier"), t => Assert.Contains("hogs", t.GetAttribute("data-tip")));  // a replaced lantern keeps its tooltip
         var labels = cut.FindAll(".tier .visually-hidden").Select(l => l.TextContent).ToList();
-        Assert.Equal(crossed, labels.Select(l => l.Contains("lantern not given: a higher level is reached")));  // a screen reader hears it too
+        Assert.Equal(replaced, labels.Select(l => l.Contains("lantern not given: a higher level is reached")));  // a screen reader hears it too
     }
 
     [Fact]
