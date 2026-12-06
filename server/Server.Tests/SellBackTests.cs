@@ -381,4 +381,62 @@ public class SellBackTests : StateTestBase
         using var third = new Store(file).Open(ME);
         Assert.Equal(0L, third.Scalar("SELECT COUNT(*) FROM purchases WHERE account_id = $a"));
     }
+
+    long Granted(long item, long account = ME)
+    {
+        Assert.True(state.GrantItems(account, item));
+        using var con = state.Store.Open(account);
+        return (long)con.Scalar("SELECT MAX(guid) FROM items WHERE account_id = $a")!;
+    }
+
+    List<(long Guid, long Restored, long Paid, string Currency)> Proofs(long account = ME)
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT guid, restored, paid, currency FROM purchases WHERE account_id = $a ORDER BY guid").Select(r => ((long)r[0], (long)r[1], (long)r[2], (string)r[3]))];
+    }
+
+    /// <summary>#1450: items put into an account by hand have no `purchases` row (no_proof). `admin mark-restored` marks the copies of one account in a guid range that have none, and only those: a copy bought here keeps its price, a second run
+    /// changes nothing, another account and the copies outside the range are untouched; afterwards the sale rules decide each copy as they do for a restored one.</summary>
+    [Fact]
+    public void MarkRestoredGivesTheHandCopiedCopiesInTheRangeTheProofOfARestoredOneAndNothingElse()
+    {
+        AddGm(5000);
+        var bought = Bought(14, true);  // 400 gm$ paid here: its row stays
+        var (sellable, ammo, consumable, equipped) = (Granted(9), Granted(8), Granted(6), Granted(1));
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET slot = 4 WHERE account_id = $a AND guid = ?", equipped);
+        var outside = Granted(12);
+        var other = state.Store.NextServerId();
+        state.CreateAccount(other, "playertwo", "76561190000000002");
+        var othersCopy = Granted(9, other);
+        var before = Proofs();
+        Assert.Equal([(bought, 0L, 400L, "gm")], before);
+
+        var dry = state.MarkRestoredRange(ME, 100, equipped, apply: false);
+
+        Assert.Equal(before, Proofs());  // the dry run writes nothing
+        Assert.Equal(7, dry.Count);  // the two start copies, sellable, ammo, consumable and equipped, then the total
+        Assert.Contains(dry, l => l.EndsWith($"guid {sellable} item 9 (Test Restored): would mark restored"));
+        Assert.EndsWith("6 copy(ies) to mark restored, 1 of the 7 in guids 100 to " + equipped + " already have a purchase row: dry run, nothing written; add --apply to write", dry[^1]);
+
+        var applied = state.MarkRestoredRange(ME, 100, equipped, apply: true);
+
+        Assert.Equal($"6 copy(ies) marked restored, 1 of the 7 in guids 100 to {equipped} already have a purchase row", applied[^1]);
+        Assert.Equal([(100L, 1L, 0L, "gm"), (200L, 1L, 0L, "gm"), (bought, 0L, 400L, "gm"), (sellable, 1L, 0L, "gm"), (ammo, 1L, 0L, "gm"), (consumable, 1L, 0L, "gm"), (equipped, 1L, 0L, "gm")], Proofs());
+        Assert.Empty(Proofs(other));  // another account
+        Assert.StartsWith("0 copy(ies) marked restored", state.MarkRestoredRange(ME, 100, equipped, apply: true)[^1]);  // a second run
+        Assert.Equal(7, Proofs().Count);
+
+        var offers = state.WebInventory(ME)["items"]!.AsArray().Where(i => i!["sell"] is not null).Select(i => (long)i!["guid"]!).Order();
+        Assert.Equal(new[] { bought, sellable }.Order(), offers);  // the purchase and the marked copy sell; the rest does not
+        Assert.Equal(new State.SellBackOffer(14, "gm", 160), state.WebSell(ME, bought).Offer);  // 40 % of the 400 paid, not of the catalogue price
+        Refused(100, "start_kit");
+        Refused(200, "equipped");  // a backpack copy
+        Refused(ammo, "ammunition");
+        Refused(consumable, "consumable");
+        Refused(equipped, "equipped");
+        Refused(outside, "no_proof");  // outside the range
+        Assert.Equal(new State.SellBackOffer(9, "gm", 400), state.WebSell(ME, sellable).Offer);
+        Assert.Equal("no_proof", state.WebSell(other, othersCopy).Why);
+    }
 }
