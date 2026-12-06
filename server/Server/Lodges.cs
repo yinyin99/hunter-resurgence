@@ -26,10 +26,10 @@ public sealed partial class State
     /// <summary>The first lodge id the server makes (#1337). The original lodges' ids stay below 50,000, and the game reads an id as a signed 32-bit number: this is far from both.</summary>
     internal const long ServerLodgeBase = 10_000_000;
 
-    /// <summary>The next lodge id the server makes: one counter for all accounts (the game compares lodge ids between players), at least <see cref="ServerLodgeBase"/>. Inside a write transaction, so two grants cannot take one id. Only grants hold ids
+    /// <summary>The next lodge id the server makes: one counter for all accounts (the game compares lodge ids between players), at least <see cref="ServerLodgeBase"/>, above `restore_keep.lodge_last` too (the highest id ever granted or retired: an id whose lodge is gone is never given again, #1473). Inside a write transaction, so two grants cannot take one id. Only grants hold ids
     /// from <see cref="ServerLodgeBase"/> up (a restore refuses them: <see cref="InServerLodgeRange"/>). It throws, so the grant's transaction is dropped, rather than give an id the game cannot read (it reads a lodge id as a signed 32-bit number).</summary>
     static long NextLodgeId(Db con) =>
-        (long)con.Scalar("SELECT MAX(?, COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1) FROM lodges WHERE $a IS NOT NULL", ServerLodgeBase)! is var id && id < int.MaxValue  // every account's lodges on purpose: `$a` only satisfies the per-player table check
+        (long)con.Scalar("SELECT MAX(?, COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1, (SELECT lodge_last + 1 FROM restore_keep)) FROM lodges WHERE $a IS NOT NULL", ServerLodgeBase)! is var id && id < int.MaxValue  // every account's lodges on purpose: `$a` only satisfies the per-player table check
             ? id : throw new InvalidOperationException($"the next lodge id {id} is past what the game reads");
 
     /// <summary>Whether a stored lodge id reads, as <see cref="NextLodgeId"/> reads it (SQLite's CAST: its leading whole number), as an id of the server's range. No original lodge has one.</summary>
@@ -40,6 +40,7 @@ public sealed partial class State
     static void GrantLodge(Db con, long item, (long Engine, string Name, string Define) type)
     {
         var id = NextLodgeId(con);
+        con.Exec("UPDATE restore_keep SET lodge_last = ?", id);
         var row = new JsonObject
         {
             ["id"] = id, ["locked"] = false, ["lodge_engine_id"] = type.Engine, ["lodge_type_define"] = type.Define, ["lodge_type_id"] = item, ["name"] = type.Name, ["style_id"] = 0,

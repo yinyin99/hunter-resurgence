@@ -19,7 +19,9 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
+        var app = APP;
+        RestoreKeepTests.AddStoreItems(app);
+        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
         MakeArchive();
         var table = new HarTable();
         table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
@@ -218,7 +220,7 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.False(state.Store.AccountExists(3001));
         Assert.Equal("Alpha", state.Store.HandleOf(player));
         Assert.Null(state.Store.RestoredBy(3001));  // no restored_ids row: a zip of the same player can still be approved
-        Eq($$"""{"em": {{em.ToString(CultureInfo.InvariantCulture)}}, "gm": 20000}""", state.Wallet(player));  // the wallet stays, gm$ at least 15,000
+        Eq($$"""{"em": {{em.ToString(CultureInfo.InvariantCulture)}}, "gm": 20000}""", state.Wallet(player));  // the wallet stays
         Assert.Equal(1L, Count(player, "trophies"));
         Assert.Equal(2L, Count(player, "lodges"));
         Assert.Equal(1L, Count(player, "restore_audit"));
@@ -367,12 +369,33 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestTheGmFloorHoldsForAnAccountBelowIt()
+    public void TestAClaimKeepsTheItemsBoughtHereAndALodgeBoughtHereUnderItsOwnIdAndLeavesTheWalletAlone()
+    {
+        var (player, _) = SignedIn("player");
+        var (other, _) = SignedIn("other");
+        state.Give(player, "em", 1000);
+        Assert.NotNull(state.WebBuy(player, 6101, false, 1));
+        Assert.NotNull(state.WebBuy(player, 780, false, 1));  // lodge 10,000,000
+        Assert.NotNull(state.WebBuy(other, 780, false, 1));   // 10,000,001
+        var wallet = state.Wallet(player)!.ToJsonString();
+        Assert.Equal("restored", Make().Claim(player, "alpha", false, false).Kind);
+        Assert.True(Owns(player, 9001));  // the archived items are there
+        using (var con = state.Store.Open(player))
+        {
+            Assert.Equal([6101L, 780L], con.Rows("SELECT item_id FROM items WHERE account_id = $a AND item_id IN (6101, 780) ORDER BY guid").Select(r => (long)r[0]).Order().Reverse());
+            Assert.Equal(["61", "10000000"], con.Rows("SELECT id FROM lodges WHERE account_id = $a AND source = ? ORDER BY CAST(id AS INTEGER)", State.LodgeList).Select(r => (string)r[0]));  // the archived lodge's id as it was, the bought lodge's own
+            Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM (SELECT id FROM lodges WHERE account_id IS NOT NULL AND $a IS NOT NULL AND source = ? GROUP BY id HAVING COUNT(DISTINCT account_id) > 1)", State.LodgeList));  // unique on the whole server
+        }
+        Assert.Equal(wallet, state.Wallet(player)!.ToJsonString());  // a claim leaves the wallet as it is, and nothing was refunded
+    }
+
+    [Fact]
+    public void TestAClaimLeavesAWalletBelowTheOldFloorAsItIs()
     {
         var (player, _) = SignedIn("player");
         state.Give(player, "gm", 1 - (double)state.Wallet(player)["gm"]!);
         Assert.Equal("restored", Make().Claim(player, "alpha", false, false).Kind);
-        Assert.Equal(Restorer.GmFloor, (double)state.Wallet(player)["gm"]!);
+        Assert.Equal(1.0, (double)state.Wallet(player)["gm"]!);  // no wallet floor (#1473)
         Assert.Equal("player", state.Store.HandleOf(player));  // useOldName false: the account's own name
     }
 

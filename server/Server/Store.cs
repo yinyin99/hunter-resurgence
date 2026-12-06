@@ -353,6 +353,16 @@ public sealed class Store
             PRIMARY KEY (account_id, mission_id)) WITHOUT ROWID;
         """;
 
+    // #1473: `restore_keep` is one row: `lodge_last`, the highest lodge id the server ever granted or retired (the lodge of an item a restore refunded: State.NextLodgeId goes above it, so an id whose lodge is gone is never given again), and `since`, when this
+    // server first started with the rule that a restore keeps what was bought here (a restore after it lost nothing: State.RepairRestores looks only at the ones before). Shared, not in PlayerTables. `restore_repairs` is one row per payment
+    // (`wallet_log.n`) the repair of past restores (State.RepairRestores) handled, with the copies it gave back and the price it refunded, so a second run lists nothing; shared like `mission_rewards`
+    const string RestoreKeeps = $"""
+        CREATE TABLE IF NOT EXISTS restore_keep (lodge_last INTEGER NOT NULL, since INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS restore_repairs (
+            {A}, payment INTEGER NOT NULL, ts INTEGER NOT NULL, given INTEGER NOT NULL, refund REAL NOT NULL,
+            PRIMARY KEY (account_id, payment)) WITHOUT ROWID;
+        """;
+
     /// <summary>The first user id the server gives to an account of its own. A user id that comes from a backup is
     /// never this high, so the two never collide; the last one is int.MaxValue (the game's ids are 32-bit).</summary>
     // The highest server id ever handed out: an id in an old alert or log never names another player.
@@ -805,6 +815,8 @@ public sealed class Store
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
+        con.Script(RestoreKeeps);  // #1473, the same
+        con.Exec("INSERT INTO restore_keep SELECT 0, ? WHERE NOT EXISTS (SELECT 1 FROM restore_keep)", Now());
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS events_ts ON events (account_id, event, ts)");
         Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once
