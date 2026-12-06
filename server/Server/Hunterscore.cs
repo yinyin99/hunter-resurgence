@@ -10,12 +10,14 @@ namespace Resurgence.Server;
 public sealed partial class State
 {
     /// <summary>The hunterscore of these counts: per rank row, min(cap, value), summed (<see cref="RankValues"/>).</summary>
-    public static long Score(Facts facts, JsonObject userStats) => RankValues(facts, userStats).Sum(v => Math.Min(facts.RankCap, v));
+    public static long Score(Facts facts, JsonObject userStats, Dictionary<long, long>? archived = null) =>
+        RankValues(facts, userStats, archived).Sum(v => Math.Min(facts.RankCap, v));
 
     /// <summary>The value of every rank row of the facts file, in its order: the ethical kills of its species (the variants, 100 and up, count for
     /// theirs) or of its weapons (all ammo), or the pickups of its collectable types. userStats is the Statistics/total `data`
-    /// (`animal.<species>.ethical_kills`, `weapon.<item>.<ammo>.ethical_kills`, `collectables.<type>.collected`).</summary>
-    public static long[] RankValues(Facts facts, JsonObject userStats)
+    /// (`animal.<species>.ethical_kills`, `weapon.<item>.<ammo>.ethical_kills`, `collectables.<type>.collected`). `archived` (<see cref="ArchivedRanks"/>) is added to
+    /// the row of the same id.</summary>
+    public static long[] RankValues(Facts facts, JsonObject userStats, Dictionary<long, long>? archived = null)
     {
         // a backup's user_stats is stored verbatim: a key that is no id or a counter that is no number counts 0, and a counter
         // counts at most a billion (far above any real count), so no sum below can overflow
@@ -32,13 +34,43 @@ public sealed partial class State
             Add(weapon, id, e.Sum(ammo => ammo.Value is JsonObject a ? Count(a["ethical_kills"]) : 0));
         foreach (var (id, e) in Entries(userStats, "collectables"))
             Add(collectables, id, Count(e["collected"]));
-        return [.. facts.Ranks.Select(r => r.Category switch
+        return [.. facts.Ranks.Select(r => (r.Category switch
         {
             "animal" => animal.GetValueOrDefault(r.Ids[0]),
             "weapon" => r.Ids.Sum(weapon.GetValueOrDefault),
             _ => r.Ids.Sum(collectables.GetValueOrDefault),
-        })];
+        }) + (archived?.GetValueOrDefault(r.Id) ?? 0))];
     }
+
+    /// <summary>The counts of an account's archived ranks reply (`game_user_<uid>_ranks.json` of its extras: `[{category_id, id, value}]`) by row `id`, as the base of the rank rows
+    /// when the account has no statistics row (a claim whose archive held only the public pages); null otherwise. An account with a statistics row never uses it (the statistics hold the same counts):
+    /// a claim or a zip with statistics, and one whose only statistics are a minigame score, which gets an empty row; an own-mode zip with no statistics at all does use it. A row whose id is no long or the facts file lacks is ignored when
+    /// the counts are read; a value that is no number counts 0 and at most a billion; a reply that cannot be read counts no base (logged for `logFor`, the account whose score is written).</summary>
+    static Dictionary<long, long>? ArchivedRanks(Db con, long? logFor = null)
+    {
+        if (con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path GLOB 'game_user_[0-9]*_ranks.json' AND NOT EXISTS (SELECT 1 FROM statistics WHERE account_id = $a) ORDER BY path LIMIT 1") is not string body)
+            return null;
+        Dictionary<long, long> counts = [];
+        try
+        {
+            foreach (var row in JsonNode.Parse(body) as JsonArray ?? [])
+                if (row is JsonObject && TryKey(row["id"], out var id))
+                    counts[id] = Py.IsNum(row["value"]) ? (long)Math.Clamp(Py.D(row["value"]), 0, 1e9) : 0;
+        }
+        catch (Exception e) when (e is JsonException or InvalidCastException or InvalidOperationException)
+        {
+            if (logFor is { } account)
+                Console.WriteLine($"hunterscore of account {account}: the archived ranks reply is not counted: {e.Message}");
+            return null;
+        }
+        return counts;
+    }
+
+    /// <summary>Where an account's referral entry has the archived ranks base counted (<see cref="HunterscoreIn"/>).</summary>
+    const string RanksBaseCounted = "hunterscore_ranks_base_counted";
+
+    /// <summary><see cref="RankValues"/> of the account's counts: the single place the hunterscore, the ranks replies and the website's ranks read the rows from, so the archived base reaches all of them.</summary>
+    long[] RankValuesOf(Db con, JsonObject stats) => RankValues(facts, (JsonObject)stats["data"]!, ArchivedRanks(con));
 
     /// <summary>The expeditions whose statistics are (re)computed: the open one (its counts so far, flagged `open`, so the profile's statistics, the ranks and the hunterscore include it), a closed one that has none, and a closed one that
     /// still holds its open counts.</summary>
@@ -184,7 +216,7 @@ public sealed partial class State
     }
 
     /// <summary><see cref="UpdateHunterscore"/> inside the caller's transaction (a view of another account's, <see cref="Db.Sharing"/>, works too). A restore or claim passes `scoreBefore`, the account's hunterscore before it: what the
-    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained".</summary>
+    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained"; the archived ranks base moves it the first time it is counted, whenever that is.</summary>
     internal void HunterscoreIn(Db con, long account, bool closing, double? scoreBefore = null)
     {
         // the hunts closed since the last time carry their close as the earn time, so a hunt's page lists what it earned (several closed at once share the latest)
@@ -193,10 +225,15 @@ public sealed partial class State
         if (Online && account != LocalAccount)
         {
             var stats = StoredStats(con, account);
-            var score = Score(facts, (JsonObject)stats["data"]!);
+            var data = (JsonObject)stats["data"]!;
+            var archived = ArchivedRanks(con, account);
+            var score = Score(facts, data, archived);
             con.Exec("UPDATE accounts SET account = json_set(account, '$.hunterscore', ?) WHERE id = ?", score, account);
             con.Exec("UPDATE profile SET body = json_set(body, '$.hunterscore', ?) WHERE account_id = $a", score);
             if (scoreBefore is { } before) RebaseReferral(con, account, before, score);
+            // the first time the archived base is counted (a start recount, a heartbeat or a close, whichever comes first: a claim made before this was counted) moves the entry by it: it is never "gained"
+            if (archived is not null && PlayerRows.AddExtra(con, RanksBaseCounted, JsonValue.Create(true)) && scoreBefore is null)
+                RebaseReferral(con, account, Score(facts, data), score);
             SettleReferralOf(con, account);  // a recruit's hours and score gained may qualify him (Referrals.cs)
             if (closing)
             {
@@ -214,15 +251,16 @@ public sealed partial class State
     /// <summary>The website's milestone rows by the achievement category they come from.</summary>
     static readonly Dictionary<long, string> MilestoneKinds = new() { [0] = "animals", [1] = "weapons", [2] = "exploration", [4] = "day-mission" };
 
-    JsonObject StatisticsOf(long account)
+    (JsonObject Stats, long[] Ranks) CountsOf(long account)
     {
         using var con = Con(account);
-        return StoredStats(con, account);
+        var stats = StoredStats(con, account);
+        return (stats, RankValuesOf(con, stats));
     }
 
     /// <summary>`/game/user/&lt;id&gt;/ranks` of an account: `[{id, category_id, value}]`, one per rank row of the facts file (<see cref="RankValues"/>
-    /// over the account's statistics, the restored ones plus the server hunts (the open one so far): the same counts the hunterscore adds up, here before its cap).</summary>
-    public byte[] RanksReply(long account) => Py.DumpBytes(new JsonArray([.. RankValues(facts, (JsonObject)StatisticsOf(account)["data"]!)
+    /// over the account's statistics, the restored ones plus the server hunts (the open one so far), or the archived ranks reply plus the server hunts when the account has no restored statistics): the same counts the hunterscore adds up, here before its cap).</summary>
+    public byte[] RanksReply(long account) => Py.DumpBytes(new JsonArray([.. CountsOf(account).Ranks
         .Zip(facts.Ranks, (v, r) => (JsonNode?)new JsonObject { ["id"] = r.Id, ["category_id"] = RankCategory(r), ["value"] = v })]));
 
     /// <summary>The picture of an achievement definition, its `icon_url` without the extension (the website's slot `ach-icon-&lt;icon&gt;`); null without one.</summary>
@@ -235,8 +273,8 @@ public sealed partial class State
     /// group's title, its own `title` and `description` as `stepTitle` and `stepText` (format strings with "%d" for a step's threshold, "" without one), its `icon_url` without the extension (null without one), its `triggers` thresholds and the counter its `value` path names (<see cref="AchievementValue"/>, whole).</summary>
     public JsonObject PublicRanks(long account)
     {
-        var stats = StatisticsOf(account);
-        var ranks = RankValues(facts, (JsonObject)stats["data"]!).Zip(facts.Ranks, (v, r) => (JsonNode?)new JsonObject
+        var (stats, counts) = CountsOf(account);
+        var ranks = counts.Zip(facts.Ranks, (v, r) => (JsonNode?)new JsonObject
         {
             ["id"] = r.Id, ["category"] = RankKinds[RankCategory(r) - 1], ["name"] = r.Title, ["value"] = v,
         });
