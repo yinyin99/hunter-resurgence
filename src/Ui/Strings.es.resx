@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Tus datos</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Restaurar tu copia de seguridad</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Sube el zip que creó la herramienta de copia de seguridad. Un operador lo revisa a mano y, si todo está bien, restaura tu inventario, cartera, habilidades, estadísticas, logros y trofeos en este servidor.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Subir una copia de seguridad reemplaza tu perfil en este servidor: objetos, cartera, habilidades, estadísticas, logros, trofeos y refugios. Las cacerías que jugaste aquí se conservan.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Subir una copia de seguridad reemplaza tu perfil en este servidor: objetos, cartera, habilidades, estadísticas, logros, trofeos y refugios. Las cacerías que jugaste aquí se conservan, y también los objetos que compraste aquí en la tienda.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Usa una copia hecha en el modo «Mi cuenta». Al operador se le muestra si se hizo para la cuenta de Steam con la que has iniciado sesión; es una pista, no una prueba.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Una copia solo se puede restaurar una vez. Si aún no has jugado en este servidor, tu cuenta adopta entonces el id de usuario y el nombre de la copia.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Cada zip se conserva para que un operador lo revise a mano. No se restaura nada automáticamente, así que puede tardar un poco.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>sí</value></data>
   <data name="Claim.No" xml:space="preserve"><value>no</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Usar mi nombre antiguo</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Esto sustituye tus objetos, habilidades, logros, trofeos y cotos en este servidor por el perfil antiguo. Si ya restauraste tu propia copia de seguridad, no se sustituye nada de ella: la reclamación solo añade lo que a la copia le falta. Las cacerías, las piezas y las fotos que hiciste aquí se conservan. Solo puedes reclamar un perfil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Esto sustituye tus objetos, habilidades, logros, trofeos y cotos en este servidor por el perfil antiguo. Los objetos que compraste aquí en la tienda se conservan. Si ya restauraste tu propia copia de seguridad, no se sustituye nada de ella: la reclamación solo añade lo que a la copia le falta. Las cacerías, las piezas y las fotos que hiciste aquí se conservan. Solo puedes reclamar un perfil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Reclamar este perfil</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Tu solicitud para {0} (hecha el {1}) espera a un operador.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Tu perfil antiguo {0} se restauró ({1}).</value></data>
