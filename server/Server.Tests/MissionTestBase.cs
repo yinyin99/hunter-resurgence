@@ -38,7 +38,7 @@ public abstract class MissionTestBase : StateTestBase
     ];
 
     // places by their English name (docs/server.md, "Missions"): the reserve's first location, where a hunt at a tent is recorded; the tower; a lodge with an umlaut; two campsites of Test Reserve, one's name inside the other's, and one of the second reserve; an
-    // interest point with an accent and an apostrophe
+    // interest point with an accent and an apostrophe; a lodge whose title gives its coordinates
     static readonly string[] ExtraPlaces =
     [
         """{"id": 100, "define": "TEST_RESERVE_TENT_MEADOW", "name": "Test Tent Meadow", "type": "LODGE", "reserve": 2, "pos": {"x": 5, "y": 0, "z": 5}}""",
@@ -48,6 +48,8 @@ public abstract class MissionTestBase : StateTestBase
         """{"id": 105, "define": "TEST_RESERVE_CAMPSITE_1", "name": "Test Camp", "type": "CAMPSITE", "reserve": 2, "pos": {"x": 50, "y": 0, "z": 60}}""",
         """{"id": 106, "define": "TEST_SECOND_CAMPSITE_0", "name": "Test Camp", "type": "CAMPSITE", "reserve": 3, "pos": {"x": 70, "y": 0, "z": 80}}""",
         """{"id": 107, "define": "TEST_RESERVE_CAIRN_2", "name": "Zélan's Cairn", "type": "INTEREST", "reserve": 2, "pos": {"x": 90, "y": 0, "z": 100}}""",
+        """{"id": 108, "define": "TEST_RESERVE_BRINDLE_LODGE", "name": "Brindle Lodge", "type": "LODGE", "reserve": 2, "pos": {"x": -4633, "y": 0, "z": -11152}}""",
+        """{"id": 109, "define": "TEST_RESERVE_RUNE_09", "name": "Whistle Stone", "type": "INTEREST", "reserve": 2, "pos": {"x": -4633, "y": 0, "z": -11152}}""",
     ];
 
     /// <summary>A state on `file` whose catalogue is made of these missions (the JSON of the catalogue's `missions`) and the species and items above. `permitted`: no ammunition rule

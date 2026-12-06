@@ -85,7 +85,7 @@ public sealed partial class State
                 if (stated.Kind == Kind.Arrive)
                 {
                     // an arrive entry keeps the title's reserves (a point or a place of the title is met only in the mission's reserves); a `place:` entry is met by that name in any reserve unless the title's point stays (the game's area may be
-                    // smaller or larger than 200 m); `places:`, a point or a bare `arrive` are still met by the title's words (the game's areas the catalogue lacks), so they keep the title's text
+                    // smaller or larger than 200 m); `places:`, a point or a bare `arrive` are still met by the title's words (the game's areas the catalogue lacks), so they keep the title's text (with a point, but an area put relative to the place, `north of <place>`, is not)
                     var reserves = title.Zone?.Reserves ?? [];
                     rule = rule with
                     {
