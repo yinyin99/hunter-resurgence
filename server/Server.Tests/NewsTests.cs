@@ -223,27 +223,25 @@ public class NewsTests : IDisposable
     }
 
     [Fact]
-    public void TheFirstThreePostsAreSeededWithEveryTranslationTheyHad()
+    public void TheFirstPostsAreSeededWithEveryTranslationTheyHad()
     {
         var posts = news.List();
 
-        Assert.Equal([3L, 2L, 1L], posts.Select(p => p.Id));  // newest first
+        Assert.Equal([3L, 1L], posts.Select(p => p.Id));  // newest first
         Assert.All(posts, p =>
         {
             Assert.Equal(19, p.Texts.Count);
             Assert.All(p.Texts.Values, t => Assert.False(string.IsNullOrWhiteSpace(t.Title) || string.IsNullOrWhiteSpace(t.Body) || string.IsNullOrWhiteSpace(t.LinkText)));
             Assert.False(p.Hidden || p.Pinned);
         });
-        Assert.Equal(["link:source", "link:backup", "link:source"], posts.Select(p => p.Link));
+        Assert.Equal(["link:source", "link:source"], posts.Select(p => p.Link));
         // each keeps the picture slot the feed showed it with, which the feed gives as slot:<name>, and the server has no file for
-        Assert.Equal(["slot:competition-hero-170039", "slot:competition-hero-170031", "slot:competition-hero-170026"], posts.Select(p => p.Picture));
-        Assert.Equal(["slot:competition-hero-170039", "slot:competition-hero-170031", "slot:competition-hero-170026"], news.Feed("en", NewsFixtures.T("2027-01-01T00:00:00Z"))["posts"]!.AsArray().Select(p => (string)p!["picture"]!));
+        Assert.Equal(["slot:competition-hero-170039", "slot:competition-hero-170026"], posts.Select(p => p.Picture));
+        Assert.Equal(["slot:competition-hero-170039", "slot:competition-hero-170026"], news.Feed("en", NewsFixtures.T("2027-01-01T00:00:00Z"))["posts"]!.AsArray().Select(p => (string)p!["picture"]!));
         Assert.Null(news.Picture(3, NewsFixtures.T("2027-01-01T00:00:00Z")));
         Assert.Equal(new[] { "cs", "da", "de", "en", "es", "fi", "fr", "hu", "it", "nb", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "sl", "sv", "tr" }.Order(StringComparer.Ordinal), posts[0].Texts.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(NewsFixtures.T("2026-11-17T20:00:00Z"), posts[0].Published);
-        Assert.Equal("Les serveurs officiels sont fermés", news.Get(2)!.Texts["fr"].Title);
-        Assert.Equal(["Launcher 0.31: Game check and \"Report a problem\" feature added", "The official servers have closed", "Hunter Resurgence is in development"], Feed("en", "2027-01-01T00:00:00Z"));
-        Assert.Equal("Les serveurs officiels sont fermés", Feed("fr", "2027-01-01T00:00:00Z")[1]);
+        Assert.Equal(["Launcher 0.31: Game check and \"Report a problem\" feature added", "Hunter Resurgence is in development"], Feed("en", "2027-01-01T00:00:00Z"));
     }
 
     [Fact]
@@ -259,12 +257,12 @@ public class NewsTests : IDisposable
         }
         var migrated = new Store(file);
         var posts = new News(migrated, tmp);
-        Assert.Equal([3L, 2L, 1L], posts.List().Select(p => p.Id));
+        Assert.Equal([3L, 1L], posts.List().Select(p => p.Id));
         var mine = posts.Add(new("mine", "text"));
         posts.Edit(1, new NewsPatch(Title: "Edited"));
 
         var again = new Store(file);  // the step is done: nothing is added or changed
-        Assert.Equal([1L, 2L, 3L, mine], new News(again, tmp).List().Select(p => p.Id).Order());
+        Assert.Equal([1L, 3L, mine], new News(again, tmp).List().Select(p => p.Id).Order());
         Assert.Equal("Edited", new News(again, tmp).Get(1)!.Texts["en"].Title);
 
         // right whatever order the schema steps were merged in: a database that already has the tables keeps its rows and is not seeded again, whatever its version
@@ -272,7 +270,7 @@ public class NewsTests : IDisposable
         {
             using (var con = again.Open()) con.Exec($"PRAGMA user_version = {version}");
             var third = new Store(file);
-            Assert.Equal(4, new News(third, tmp).List().Count);
+            Assert.Equal(3, new News(third, tmp).List().Count);
             using var check = third.Open();
             Assert.Equal((long)Store.Version, check.Scalar("PRAGMA user_version"));
         }
@@ -288,7 +286,7 @@ public class NewsTests : IDisposable
             con.Exec("DROP TABLE news");
             Assert.Equal((long)Store.Version, con.Scalar("PRAGMA user_version"));  // another branch's steps raised the version past the one that has no news
         }
-        Assert.Equal([3L, 2L, 1L], new News(new Store(file), tmp).List().Select(p => p.Id));
+        Assert.Equal([3L, 1L], new News(new Store(file), tmp).List().Select(p => p.Id));
     }
 }
 

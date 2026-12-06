@@ -9,9 +9,8 @@ services:
     environment:
       FORWARDED_TRUSTED: 172.30.10.2 # Caddy's fixed address on the internal network below, nothing else
       SERVER_URL: http://server:8080 # the website's server-side calls to the community server
-      LINK_BACKUP: ${LINK_BACKUP:-} # written into .env by every deploy (docs/deploy.md); empty: settings.json decides
-      LINK_DISCORD: ${LINK_DISCORD:-} # the Discord invite, written like LINK_BACKUP: the feed's widget, the footer icon and the support tab's line
-      LINK_SOURCE: ${LINK_SOURCE:-} # the project's repository, written like LINK_BACKUP: the feed's posts that link `link:source` and the download page link it
+      LINK_DISCORD: ${LINK_DISCORD:-} # the Discord invite, written into .env by every deploy (docs/deploy.md; empty: settings.json decides): the feed's widget, the footer icon and the support tab's line
+      LINK_SOURCE: ${LINK_SOURCE:-} # the project's repository, written like LINK_DISCORD: the feed's posts that link `link:source` and the download page link it
       IMAGES_DIR: /images # the operator's pictures, never committed (docs/images.md); an empty folder: the labelled boxes
     volumes: ["dataprotection:/home/app/.aspnet/DataProtection-Keys", "${SERVER_DIR}/images:/images:ro"] # cookie-signing keys, kept across deploys; SERVER_DIR/images: the slot pictures
     networks:
