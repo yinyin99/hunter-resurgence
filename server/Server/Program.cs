@@ -33,6 +33,7 @@ const string AdminUsage = """
     Without --apply it is the list: one JSON line per lodge (account, lodge, newId, rows, trophies, contents) and a total line (total, skipped, applied); it opens an existing database of this schema, takes no write lock and writes nothing; --apply changes each lodge in its own short transaction and prints its line after the commit; a second run lists nothing. Originals are never moved: an account whose restore history cannot be read completely is left alone with a {account, skipped} line, and the exit code is 1 when anything was skipped. Run it with nobody in a lodge and no restore or claim running (a running game saves a lodge to the id it loaded), after `backup` (docs/server.md#lodge-ids).
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
+    admin mark-restored --account <id or handle> --from <guid> --to <guid> [--apply] (#1450) lets items put into an account by hand be sold back (docs/server.md#selling-back): each copy of the account with a guid from --from to --to (inclusive) that has no purchase row gets the restored mark a restored copy has. It prints one line per copy and a total line; a copy bought here keeps its price, a second run marks nothing, other accounts are untouched, and the sale rules (start kit, equipped, ammunition...) still decide each copy. Without --apply nothing is written.
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
     It prints one line per account and family that changes (the rows before and after, ascending by account, then family), one line per family (accounts that change, accounts with a row that rises, how many of them on an item the Skills tab shows, the largest and total rise in XP) and a total line. Without --apply nothing is written; --apply
     changes each account in one transaction; a second run changes nothing. It never runs at start. Run it once, with the server stopped, after `backup` (docs/server.md#one-shooting-skill-per-weapon-type).
@@ -540,6 +541,19 @@ void Admin(string[] a)
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
         foreach (var line in loaded.MoveMisfitAmmo(apply, only)) Console.WriteLine(line);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "mark-restored")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ["--account", var name, "--from", var lo, "--to", var hi]
+            || !long.TryParse(lo, out var first) || !long.TryParse(hi, out var last) || first < 1 || last < first) { Die(AdminUsage); return; }
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        if (AdminApi.ResolveAccount(loaded, name) is not { } target || !loaded.Store.AccountExists(target)) { Die($"no account {name}"); return; }
+        foreach (var line in loaded.MarkRestoredRange(target, first, last, apply)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "weapon-skills")

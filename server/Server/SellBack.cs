@@ -82,6 +82,27 @@ public sealed partial class State
             : con.Scalar("SELECT 1 FROM wallet WHERE account_id = $a AND currency = ?", currency) is not null;
     }
 
+    /// <summary>`admin mark-restored` (#1450): items put into an account by hand (no `admin` command copies items) have no row in `purchases`, so each answers `no_proof`. Marks every copy of `account` with a guid from `from` to `to`
+    /// (inclusive) that has no `purchases` row as restored (<see cref="PlayerRows.MarkRestored"/>), so <see cref="SellCheck"/> judges it like a restored one (start kit, slot, ammunition, consumables... still apply).
+    /// A copy with a purchase row keeps it, so a second run marks nothing. One line per copy, then a total line. Without `apply` nothing is written and no write lock is taken; with it one transaction reads and writes.</summary>
+    public List<string> MarkRestoredRange(long account, long from, long to, bool apply)
+    {
+        using var con = Con(account);
+        con.Begin(apply);
+        var rows = con.Rows("SELECT guid, item_id FROM items WHERE account_id = $a AND guid BETWEEN ? AND ? AND guid NOT IN (SELECT guid FROM purchases WHERE account_id = $a) ORDER BY guid", from, to)
+            .Select(r => (Guid: (long)r[0], Item: (long)r[1])).ToList();
+        var lines = new List<string>();
+        foreach (var (guid, item) in rows)
+        {
+            lines.Add($"account {account} guid {guid} item {item} ({ItemName(item)}): {(apply ? "marked" : "would mark")} restored");
+            if (apply) PlayerRows.MarkRestored(con, guid, item);
+        }
+        var held = (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND guid BETWEEN ? AND ?", from, to)!;
+        if (apply) con.Commit();
+        lines.Add($"{rows.Count} copy(ies) {(apply ? "marked" : "to mark")} restored, {held - rows.Count} of the {held} in guids {from} to {to} already have a purchase row{(apply ? "" : ": dry run, nothing written; add --apply to write")}");
+        return lines;
+    }
+
     /// <summary>The website's and the launcher's sale (`POST /account/sell`): the copy <paramref name="guid"/> of the account's own inventory is removed and its refund paid, with the wallet row `Sold: <item>`;
     /// the running game gets the new balance with its next heartbeat and the inventory at its next connect. The offer and the new balance, or null and the reason key (<see cref="SellCheck"/>; `unknown` for a copy the account does not hold).</summary>
     public (SellBackOffer? Offer, JsonNode? Balance, string Why) WebSell(long account, long guid)
