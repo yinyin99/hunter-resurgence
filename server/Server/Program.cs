@@ -542,6 +542,19 @@ void Admin(string[] a)
         foreach (var line in loaded.MoveMisfitAmmo(apply, only)) Console.WriteLine(line);
         return;
     }
+    if (a.Length > 0 && a[0] == "restore-repair")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        foreach (var line in loaded.RepairRestores(apply, only)) Console.WriteLine(line);
+        return;
+    }
     if (a.Length > 0 && a[0] == "weapon-skills")
     {
         var apply = a.Contains("--apply");

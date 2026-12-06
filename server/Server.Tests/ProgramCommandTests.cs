@@ -245,6 +245,7 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["no referral"], Ok("admin", "referral", "list"));
         Assert.Equal(["0 stack(s) to move: dry run, nothing written; add --apply to write"], Ok("admin", "ammo-fit"));
         Assert.Equal(["0 stack(s) moved"], Ok("admin", "ammo-fit", "--apply"));
+        Assert.Equal(["""{"accounts":0,"given":0,"refunded":0,"refundEm":0,"refundGm":0,"skippedConsumables":0,"skippedBundles":0,"applied":false}"""], Ok("admin", "restore-repair"));
         Assert.Equal(["0 account(s) to change, 0 family(ies): dry run, nothing written; add --apply to write"], Ok("admin", "weapon-skills"));
         Assert.Equal(["0 account(s) changed, 0 family(ies)"], Ok("admin", "weapon-skills", "--apply", "--account", "bob"));
         Assert.Equal(["would move 0 harvests (gm$ 0 stay with the harvesters, none are moved), would reopen 0 mission objectives; kept 0 second harvests (dry run: nothing written, --apply writes)"], Ok("admin", "mp-harvests"));
