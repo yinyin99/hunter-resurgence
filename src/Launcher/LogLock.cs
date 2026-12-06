@@ -976,6 +976,81 @@ public sealed record RackDraw(string ExeSha256, uint Site, uint Back, (uint At, 
 }
 
 /// <summary>
+/// A shotgun round's pellets are handled one by one. The first pellet that hits an animal creates the animal's hit record for the shot (organ ids, the Hits: text, the damage) and sends the shot's one hit event; a later pellet of the same shot that finds the record
+/// before its damage is applied merges its organ names into the record's text and adds its damage, but never its organ ids. The Confirm kill screen draws one red overlay per organ id of the record, so it showed only the first pellet's organs while the Hits: line named them all (#1481).
+/// At each start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points the instruction pair that stores the merged damage at a small routine in a page of the game's memory. The routine runs the two replaced instructions, then appends to the record's
+/// organ ids every organ id of the later pellet that the record does not hold yet, in the pellet's order, with the game's own vector append, and goes back. Each organ is listed once.
+/// What changes is only what the Confirm kill screen draws (and the organ list of a wounded animal that other players receive): the Hits: text, the damage and the shot's hit event are the same, so missions, challenges and the score do not change. A shot with one projectile, and a pellet that finds no record or one whose damage is already applied, never reach the site.
+/// The routine holds no absolute address: its jump and call are relative, computed from the image base and the page. It keeps every register, the stack and the stored damage. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the eight bytes that are replaced by a jump to the routine and filler.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back.</param>
+/// <param name="Push">Offset of the game's vector append, which the routine calls (value pointer in eax, vector in edi).</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin where the pellet's hit copy lies in the shot function's frame, the replaced bytes with the code around them (the record's address, the frame, the game's code after the site and that nothing there reads the flags),
+/// the pellet's organ id list in that frame, the record's organ id list as the Confirm kill screen reads it, a call of the vector append with the registers the routine uses, and the whole vector append.</param>
+public sealed record PelletOrgans(string ExeSha256, uint Site, uint Back, uint Push, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly PelletOrgans Known = new(LogLock.Known.ExeSha256, Site: 2436699, Back: 2436707, Push: 2906864, Checks: [
+        // the pellet's hit copy lies at the same place of the frame as the one the routine reads its organ ids from
+        (2434777, "8D 84 24 C4 00 00 00 8B F9 50"),
+        // the record's address and offset in registers, the frame's damage slot, the replaced bytes, the game's code after them and the compare that sets the flags
+        (2436670, "8B 44 24 1C 8B 88 54 13 00 00 8B 54 24 18 F3 0F 10 84 24 D8 00 00 00 F3 0F 58 44 11 14 8D 44 11 14 F3 0F 11 00 C6 84 24 58 02 00 00 00 C7 44 24 68 0F 00 00 00 C7 44 24 64 00 00 00 00 C6 44 24 54 00 39 BC 24 84 00 00 00"),
+        // the pellet's organ id list: last and first
+        (2436811, "8B 84 24 68 01 00 00 2B 84 24 64 01 00 00"),
+        // a record's organ id list: first, last (the Confirm kill screen's own read)
+        (725768, "8B 94 31 A4 00 00 00 2B 94 31 A0 00 00 00 8D 84 31 A0 00 00 00"),
+        // the game appends to a vector with the value pointer in eax and the vector in edi; its call target pins the append's offset
+        (2224525, "8D 84 24 90 00 00 00 8D BC 24 0C 02 00 00 E8 50 69 0A 00"),
+        // the vector append itself: the registers it uses and the vector's layout
+        (2906864, "56 8B F0 8B 47 04 3B F0 73 30 8B 0F 3B CE 77 2A 2B F1 C1 FE 02 3B 47 08 75 0C B9 01 00 00 00 8B C7 E8 CA 47 00 00 8B 47 04 85 C0 74 29 8B 0F 8B 14 B1 89 10 83 47 04 04 5E C3 3B 47 08 75 0C B9 01 00 00 00 8B C7 E8 A5 47 00 00 8B 47 04 85 C0 74 04 8B 0E 89 08 83 47 04 04 5E C3"),
+    ]);
+
+    /// <summary>The size of the routine, the whole page.</summary>
+    public const int Size = 69;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // the replaced code: eax = the damage slot of the record, store the merged damage
+        .. H("8D441114 F30F1100"),
+        // keep every register; edi = the record's organ id list (its distance from the damage slot is the difference of two distances in the checked bytes); esi = the pellet's first organ id (its frame slot plus the 32 bytes just pushed)
+        .. H("60 8DB88C000000 8BB424 84010000"),
+        // until the pellet's last organ id (the frame slot plus 32): load the id, look for it among the record's ids (first and last are read again after every append)
+        .. H("3BB424 88010000 7320 8B06 8B0F 8B5704 3BCA 7309 3901 740C 83C104 EBF3"),
+        // not found: append it with the game's own append (the value is the pellet's own slot, so the append never reads from the vector it grows), then the next id
+        .. H("8BC6 E8"), .. D(unchecked(image + Push - (page + 58))), .. H("83C604 EBD7"),
+        // restore the registers (eax is the damage slot again) and go back
+        .. H("61 E9"), .. D(unchecked(image + Back - (page + Size))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // after the routine, in one write: jmp to the page, then three filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("909090")]) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's pellet organ patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's pellet organ patch is applied");
+    }
+}
+
+/// <summary>
 /// The door of a trophy lodge runs an action when a player enters or leaves, and the host's answer to it sets the player's "in a lodge" mark: the game computes the new value as the opposite of the player's current mark (a toggle)
 /// instead of taking the direction the action already knows (enter or leave) (#1311). With one door action per entry the toggle is right. A second player who is let into the same lodge lands at its door with the mark already set, and the
 /// action he then runs at the door toggles it off while he stands inside: his mark is then the opposite of the other player's, and the game hides each of the two bodies from the other (a leave sets it again, and it stays inverted until the
