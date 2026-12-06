@@ -1602,7 +1602,7 @@ public sealed partial class State
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
     /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar}]}`, the notice sender's first, then the restored ones as saved; `avatar` is the partner's
-    /// (<see cref="AvatarUrl"/>, on `site`) when they have an account here, else null. Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
+    /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
     /// conversation saved unread can never be marked read, so it is sent as read.</summary>
     public JsonObject WebConversations(long account, string site) =>
         new()
@@ -1611,9 +1611,23 @@ public sealed partial class State
         {
             ["handle"] = Plain(c?["handle"]), ["preview"] = Plain(c?["preview"]), ["ts"] = Time(c?["ts"]),
             ["unread"] = Py.IsNum(c?["user_id"]) && Py.L(c?["user_id"]) == SYSTEM_SENDER && !Py.Truthy(c?["read"]),
-            ["avatar"] = long.TryParse(Plain(c?["user_id"]), out var partner) && PublicAccount(partner) is { } other ? AvatarUrl(other, site) : null,
+            ["avatar"] = ConversationAvatar(c, site),
         })])
         };
+
+    /// <summary>The picture a page draws for a conversation: the notice sender's, the partner's own when they have an account here, else the avatar of the game's list the backup saved for them
+    /// (the saved address of one that is none of the list, an upload on the original's host, is gone: null, the page's default).</summary>
+    string? ConversationAvatar(JsonNode? c, string site)
+    {
+        if (long.TryParse(Plain(c?["user_id"]), out var partner))
+        {
+            if (partner == SYSTEM_SENDER) return $"{site}/images/avatars/256/{SenderAvatar}.png";
+            if (PublicAccount(partner) is { } other) return AvatarUrl(other, site);
+        }
+        var saved = Plain(c?["avatar"]);
+        if (saved.EndsWith($"/256/{SenderAvatar}.png", StringComparison.Ordinal)) return $"{site}/images/avatars/256/{SenderAvatar}.png";  // the original's own notice sender, restored as a conversation
+        return new ItemCatalogue(items, avatars).AvatarId(saved) is { } id ? $"{site}/images/avatars/256/{id}.png" : null;
+    }
 
     /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
     /// thread read, as the game's read does (a restored one stays as saved). Null for a handle that is no conversation.

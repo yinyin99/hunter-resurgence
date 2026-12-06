@@ -595,6 +595,30 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(401, (await Get("web.test", "/account/messages/thread?handle=Fern")).Status);
     }
 
+    // the pictures of the conversations: the notice sender's own, a partner's when they have an account here, else the avatar of the game's list the backup saved (an upload on the original's host is gone)
+    [Fact]
+    public async Task TestTheConversationsCarryTheirPictures()
+    {
+        var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
+        var me = state.Store.Listed("one", null)!.Value;
+        state.CreateAccount(9, "Third");
+        state.Store.SetAvatar(9, Picked, 1000001);
+        using (var con = state.Store.Open(me))
+        {
+            con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'welcome', 1)", State.SYSTEM_SENDER);
+            PlayerRows.SetExtra(con, "Chat_conversations.json", JsonNode.Parse("""
+                [{"handle": "Third", "user_id": 9, "read": 1, "ts": 5, "preview": "a", "avatar": "https://gameserver.test/media/avatar/256/1000000.png"},
+                 {"handle": "Listed", "user_id": 501, "read": 1, "ts": 4, "preview": "b", "avatar": "https://avatar.test/256/1000001.png"},
+                 {"handle": "Advisor", "user_id": 10000000, "read": 1, "ts": 3, "preview": "c", "avatar": "https://avatar.test/256/10000000.png"},
+                 {"handle": "Uploaded", "user_id": 502, "read": 1, "ts": 2, "preview": "d", "avatar": "https://avatar.test/uploads/thumb/242x242/502.jpg?x=1"},
+                 {"handle": "Grey", "user_id": 503, "read": 1, "ts": 1, "preview": "e", "avatar": "https://avatar.test/256/avatar_grey.jpg"}]
+                """));
+        }
+        var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
+        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png"], ["Third", "{{PickedSite}}"], ["Listed", "{{PickedSite}}"], ["Advisor", "https://web.test/images/avatars/256/10000000.png"], ["Uploaded", null], ["Grey", null]]""",
+            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone()))]));
+    }
+
     // the launcher and the website mark a thread read when the player opens it, as the game's read does: the status bar's dot and the game's counter go; reading it alone (the page's poll) marks nothing
     [Fact]
     public async Task TestOpeningTheNoticeThreadOnTheWebsiteMarksItRead()
