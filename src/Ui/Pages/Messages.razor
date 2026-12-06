@@ -12,9 +12,9 @@
 
 <PageTitle>@L["Msg.Title"]</PageTitle>
 
-<div class="page-min">
+<div class="page-min msgs">
     <h2 class="page-title">@(L["Msg.Title"].Value.ToUpper(System.Globalization.CultureInfo.CurrentCulture))</h2>
-    @if (!Mode.Live)  @* the live site reads the messages only: nothing is sent, and the setting is the game's *@
+    @if (!ReadOnly)
     {
         <label class="check"><input class="tick" type="checkbox" id="receive-private-messages" checked="@onlyFriends" disabled="@savingOnly" @onchange="OnlyFriends" /> @L["Msg.OnlyFriends"]</label>
         <a class="btn btn-primary new" href="/new-message">@L["Msg.New"]</a>
@@ -22,37 +22,49 @@
     <div class="cols">
         <aside>
             <h4>@L["Msg.Conversations"]</h4>
-            @if (conversations.Count == 0) { <p class="empty">@L["Msg.Empty"]</p> }
             <ul>
                 @foreach (var c in conversations)
                 {
                     <li class="@(c.Handle == current ? "on" : "")">
-                        <a class="hover-tint" href="/messages/@c.Handle"><AssetSlot Name="@c.Avatar" Width="40" Height="40" Class="av" /><span class="who">@c.Handle</span><span class="last">@c.Last</span>@if (c.Unread) { <i class="dot"></i> }</a>
+                        <a class="hover-tint" href="/messages/@c.Handle" aria-current="@(c.Handle == current ? "true" : null)">
+                            <AssetSlot Name="@c.Avatar" Width="40" Height="40" Class="av" />
+                            <span class="txt">
+                                <span class="top"><span class="who">@c.Handle</span><time class="when" datetime="@c.When.ToString("O")" title="@Fmt.Stamp(c.When, Zone)">@Fmt.Ago(L, DateTime.UtcNow - c.When)</time></span>
+                                <span class="bot"><span class="last">@c.Last</span>@if (c.Unread) { <i class="dot" aria-hidden="true"></i> }</span>
+                            </span>
+                        </a>
                     </li>
                 }
             </ul>
         </aside>
         <section>
-            @if (composing) { <h3>@L["Msg.New"]</h3> } else { <h4>@current</h4> }
+            @if (composing) { <h3>@L["Msg.New"]</h3> }
+            else if (current.Length > 0) { <h4 class="head">@if (Linked(current)) { <a href="/profile/@current">@current</a> } else { @current }</h4> }
+            @if (ReadOnly && !composing) { <p class="note"><Icon Name="lock" /> @L["Msg.ReadOnly"]</p> }
             @if (composing)
             {
                 <input id="message-recipient" class="field-light to" list="friends" placeholder="@L["Msg.To"]" @bind="recipient" @bind:event="oninput" />
                 <datalist id="friends">@foreach (var f in friends) { <option value="@f.Handle"></option> }</datalist>
             }
-            @if (!Mode.Live)
+            @if (!ReadOnly)
             {
-                <textarea class="field-light" id="message" placeholder="@L["Msg.Text"]" maxlength="2048" @bind="text" @bind:event="oninput"></textarea>
-                <button id="sendMessage" type="button" class="send" disabled="@(!canSend || sending)" @onclick="Send">@L["Msg.Send"]</button>
-                <span class="count">@text.Length / 1024</span>
+                <div class="composer">
+                    <textarea class="field-light" id="message" placeholder="@L["Msg.Text"]" maxlength="2048" @bind="text" @bind:event="oninput"></textarea>
+                    <div class="bar">
+                        <button id="sendMessage" type="button" class="btn btn-primary send" disabled="@(!canSend || sending)" @onclick="Send">@L["Msg.Send"]</button>
+                        <span class="count @(text.Length > 1024 ? "over" : "")" aria-live="polite">@text.Length / 1024</span>
+                    </div>
+                </div>
             }
             @if (!composing)
             {
+                @if (conversations.Count == 0) { <p class="empty">@(ReadOnly ? L["Msg.EmptyReadOnly"] : L["Msg.Empty"])</p> }
                 <div class="thread">
                     @foreach (var m in thread)
                     {
                         <div class="@(m.Mine ? "me" : "you")">
-                            <a href="/profile/@(m.Mine ? me : current)" class="h">@(m.Mine ? me : current)</a>
-                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small>@L["Msg.Sent", Fmt.Ago(L, m.Ago)]</small></div></div>
+                            @if (m.Mine || Linked(current)) { <a href="/profile/@(m.Mine ? me : current)" class="h">@(m.Mine ? me : current)</a> } else { <span class="h">@current</span> }
+                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small title="@Fmt.Stamp(DateTime.UtcNow - m.Ago, Zone)">@L["Msg.Sent", Fmt.Ago(L, m.Ago)]</small></div></div>
                         </div>
                     }
                 </div>
@@ -69,7 +81,14 @@
     string text = "", recipient = "", me = "", meAvatar = Avatars.Default, current = "";
     bool onlyFriends, savingOnly, sending;
 
+    /// <summary>The live site reads the messages only (nothing is sent, and the setting is the game's); the mock shows it with "messages:readonly".</summary>
+    bool ReadOnly => Mode.Live || Mode.Mock?.StartsWith("messages:readonly", StringComparison.Ordinal) == true;
+
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+
     [Parameter] public string? Handle { get; set; }
+    // the server's notices come from no player: their name is no link to a profile
+    bool Linked(string handle) => !Avatars.IsSender(conversations.FirstOrDefault(c => c.Handle == handle)?.Avatar);
     bool composing => Nav.Uri.Contains("/new-message");
     string partnerAvatar => conversations.FirstOrDefault(c => c.Handle == current)?.Avatar ?? Avatars.Default;
     bool canSend => text.Trim().Length is > 0 and <= 1024 && (!composing || recipient.Trim().Length > 0);

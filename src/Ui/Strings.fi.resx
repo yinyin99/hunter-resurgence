@@ -893,6 +893,8 @@
   <data name="Msg.Send" xml:space="preserve"><value>Lähetä viesti</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Kenelle:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Lähetetty {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Voit lukea viestisi täällä, mutta et vastata niihin: tällä palvelimella ei ole pelaajien välisiä yksityisviestejä.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ei vielä viestejä. Palvelimen ilmoitukset, kuten varmuuskopion palautuksen tulos, näkyvät tässä.</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Et ole vielä lähettänyt tai vastaanottanut viestejä. Kun aloitat keskustelun toisen metsästäjän kanssa, se näkyy tässä.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Käyttäjää ei löydy.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Et voi lähettää viestejä itsellesi.</value></data>

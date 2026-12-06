@@ -893,6 +893,8 @@
   <data name="Msg.Send" xml:space="preserve"><value>Wyślij wiadomość</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Do:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Wysłano {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Wiadomości możesz tu czytać, ale nie możesz na nie odpowiadać: ten serwer nie obsługuje prywatnych wiadomości między graczami.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Brak wiadomości. Powiadomienia z serwera, na przykład wynik przywracania kopii zapasowej, pojawią się tutaj.</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Nie wysłano ani nie otrzymano jeszcze żadnych wiadomości. Gdy rozpoczniesz rozmowę z innym myśliwym, pojawi się tutaj.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Nie ma takiego użytkownika.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nie możesz wysyłać wiadomości do samego siebie.</value></data>

@@ -893,6 +893,8 @@
   <data name="Msg.Send" xml:space="preserve"><value>Mesaj gönder</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Kime:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Gönderildi: {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Mesajlarınızı burada okuyabilirsiniz ama yanıtlayamazsınız: bu sunucuda oyuncular arasında özel mesaj yoktur.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Henüz mesaj yok. Sunucunun bildirimleri, örneğin bir yedeğin geri yüklenmesinin sonucu, burada görünür.</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Henüz hiç mesaj göndermediniz veya almadınız. Başka bir avcıyla sohbet başlattığınızda burada görünecek.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Böyle bir kullanıcı yok.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Kendinize mesaj gönderemezsiniz.</value></data>

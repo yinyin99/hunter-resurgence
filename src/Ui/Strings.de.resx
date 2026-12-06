@@ -893,6 +893,8 @@
   <data name="Msg.Send" xml:space="preserve"><value>Nachricht senden</value></data>
   <data name="Msg.To" xml:space="preserve"><value>An:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Gesendet {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Sie können Ihre Nachrichten hier lesen, aber nicht antworten: Dieser Server hat keine privaten Nachrichten zwischen Spielern.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Noch keine Nachrichten. Hinweise des Servers, etwa zum Ergebnis einer Wiederherstellung, erscheinen hier.</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Sie haben noch keine Nachrichten gesendet oder erhalten. Wenn Sie einen Chat mit einem anderen Jäger beginnen, erscheint er hier.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Benutzer nicht gefunden.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Sie können keine Nachrichten an sich selbst senden.</value></data>

@@ -171,6 +171,75 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
+    public void TheReadOnlyInboxSaysWhyNothingCanBeSentAndDrawsTheNoticeSenderAsNoPlayer()
+    {
+        Messages("messages:readonly");
+        Services.GetRequiredService<HostMode>().Mock = "messages:readonly";
+        var cut = Render<Messages>();
+
+        Assert.Equal(["Server", "Moss_Walker", "Ranger_Test"], cut.FindAll("aside .who").Select(e => e.TextContent));
+        Assert.Equal(T("Msg.ReadOnly"), cut.Find("section .note").TextContent.Trim());
+        Assert.Empty(cut.FindAll("#message, #sendMessage, #receive-private-messages, a.new"));
+        // the notices come from the server: its picture is the website's stock copy, its name is no profile link, in the header or above a message
+        Assert.EndsWith("/images/avatars/256/10000000.png", cut.Find("aside li img").GetAttribute("src"));
+        Assert.Equal("Server", cut.Find("section h4").TextContent);
+        Assert.Empty(cut.FindAll("section h4 a, .thread a.h"));
+        Assert.Equal(["Server", "Server", "Server"], cut.FindAll(".thread .h").Select(e => e.TextContent));
+    }
+
+    [Fact]
+    public void WithNoMessageTheReadOnlyInboxSaysWhatCanArrive()
+    {
+        Messages("messages:readonly-empty");
+        Services.GetRequiredService<HostMode>().Mock = "messages:readonly-empty";
+        var cut = Render<Messages>();
+        Assert.Equal(T("Msg.EmptyReadOnly"), cut.Find("section p.empty").TextContent);
+        Assert.NotEmpty(cut.FindAll("section .note"));
+        Assert.Empty(cut.FindAll("aside li"));
+    }
+
+    [Fact]
+    public void APlayersNameIsAProfileLinkInTheHeader()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        Assert.Equal("/profile/Moss_Walker", cut.Find("section h4 a").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void ARowSaysHowLongAgoAndTheExactTimeOnHover()
+    {
+        Messages("messages:readonly");
+        Services.GetRequiredService<HostMode>().Mock = "messages:readonly";
+        var when = Render<Messages>().Find("aside li time");
+        Assert.Equal(T("Fmt.AgoHours", 5), when.TextContent);
+        Assert.Matches(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC", when.GetAttribute("title"));
+    }
+
+    [Fact]
+    public void TheCounterWarnsAbove1024()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        cut.Find("#message").Input(new string('x', 1024));
+        Assert.Empty(cut.FindAll(".count.over"));
+        cut.Find("#message").Input(new string('x', 1025));
+        Assert.Single(cut.FindAll(".count.over"));
+    }
+
+    [Fact]
+    public void ALongTextAndALongWordStayInTheirBoxAndAreAllThere()
+    {
+        Messages("messages:many");
+        Nav.NavigateTo("/messages/Moss_Walker");
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Moss_Walker"));
+        var texts = cut.FindAll(".thread .msg p").Select(p => p.TextContent).ToList();
+        Assert.Equal(1024, texts[0].Length);
+        Assert.StartsWith("WWWW", texts[2]);
+        Assert.Equal(31, cut.FindAll("aside li").Count);
+    }
+
+    [Fact]
     public void WithNoConversationThePageSaysSo()
     {
         Messages();

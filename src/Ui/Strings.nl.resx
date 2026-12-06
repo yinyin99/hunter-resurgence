@@ -893,6 +893,8 @@
   <data name="Msg.Send" xml:space="preserve"><value>Bericht sturen</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Aan:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Verstuurd {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Je kunt je berichten hier lezen, maar niet beantwoorden: deze server heeft geen privéberichten tussen spelers.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Nog geen berichten. Meldingen van de server, zoals het resultaat van een herstelde back-up, verschijnen hier.</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Je hebt nog geen berichten verstuurd of ontvangen. Wanneer je een chat met een andere jager start, verschijnt die hier.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Gebruiker bestaat niet.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Je kunt jezelf geen berichten sturen.</value></data>
