@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Közösségi cél</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Közösség: {0} disznó - még {1} a következő szintig</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Minden díj elérve! Az esemény végén kapjátok meg őket.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>{0}. szint jutalma: {1} disznó, +{2} em$, lámpás</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>{0}. szint jutalma: {1} disznó, összesen +{2} em$, lámpás</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>elérve</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>a lámpás nem jár: magasabb szintet értek el</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Ejts el minél több disznót!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Pontszámod: {0} disznó - még {1} a kvalifikációig</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Kvalifikáltál a közösségi díjakra!</value></data>

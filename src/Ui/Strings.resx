@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Community goal</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Community: {0} hogs - {1} until next level</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>All prizes reached! They are awarded at the end of the event.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Level {0} reward: {1} hogs, +{2} em$, lantern</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Level {0} reward: {1} hogs, +{2} em$ in all, lantern</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>reached</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>lantern not given: a higher level is reached</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Bring down as many hogs as you can!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Your score: {0} hogs - {1} to qualify</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Qualified for the community prizes!</value></data>

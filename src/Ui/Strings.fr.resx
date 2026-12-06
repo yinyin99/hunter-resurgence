@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Objectif de la communauté</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Communauté : {0} cochons - encore {1} avant le niveau suivant</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Toutes les récompenses sont atteintes ! Elles sont remises à la fin de l'événement.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Récompense du niveau {0} : {1} cochons, +{2} em$, lanterne</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Récompense du niveau {0} : {1} cochons, +{2} em$ au total, lanterne</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>atteint</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>lanterne non donnée : un niveau supérieur est atteint</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Abattez le plus de cochons possible !</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Votre score : {0} cochons - encore {1} pour vous qualifier</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Qualifié pour les récompenses communautaires !</value></data>

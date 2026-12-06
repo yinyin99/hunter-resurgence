@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Cíl komunity</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Komunita: {0} prasat - {1} do další úrovně</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Všechny ceny jsou splněny! Udělují se na konci události.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Odměna úrovně {0}: {1} prasat, +{2} em$, lucerna</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Odměna úrovně {0}: {1} prasat, celkem +{2} em$, lucerna</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>dosaženo</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>lucerna se neuděluje: byla dosažena vyšší úroveň</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Ulov co nejvíc prasat!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Tvé skóre: {0} prasat - {1} do kvalifikace</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Máš nárok na komunitní ceny!</value></data>
