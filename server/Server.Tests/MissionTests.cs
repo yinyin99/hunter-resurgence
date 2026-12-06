@@ -238,7 +238,9 @@ public class MissionTests : StateTestBase
         Call("activate", "mission_id=6");
         Hb(Enter("TEST_RESERVE_TEST_POND", "leave"), Enter("TEST_RESERVE_OTHER_PLACE"));
         Assert.Equal("", Ids(Missions()["completed"]));
-        Hb(Enter("TEST_RESERVE_TEST_POND"));
+        Hb(Enter("TEST_RESERVE_TEST_POND"));  // a title with coordinates: an area named like the place, 5 km away, is not the place
+        Assert.Equal("", Ids(Missions()["completed"]));
+        Hb(O("""{"event": 101, "location_name": "TEST_RESERVE_OTHER_PLACE", "direction": "enter", "player_x": 5000, "player_y": 2, "player_z": 6000}"""));
         Assert.Equal("6", Ids(Missions()["completed"]));
     }
 

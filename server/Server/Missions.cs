@@ -82,7 +82,7 @@ public sealed partial class State
     readonly Dictionary<long, long[]> missionGroups = [];  // group id → its mission ids
     /// <summary>A place of the catalogue (a lodge, a campsite, a tower, a point of interest): its reserve, its English name and the define the game sends when the player enters it (`Words`: that
     /// define <see cref="Normalise"/>d, as an arrival carries it); `Lodge`: the place is a lodge, the only kind a hunt starts at and a `Start at ...` objective names.</summary>
-    sealed record Location(long Reserve, string Name, string Define, string Words, bool Lodge);
+    sealed record Location(long Reserve, string Name, string Define, string Words, bool Lodge, (double X, double Z)? At = null);
 
     readonly Dictionary<long, Location> catalogueLocations = [];  // location id → the place; the name is <see cref="Normalise"/>d
 
@@ -178,9 +178,9 @@ public sealed partial class State
             ? new(place, NumOf(e, "player_x"), NumOf(e, "player_z"), new(() => ReserveAt(con, eventId))) : null;
 
     /// <summary>The defines of the catalogue's places of `reserves` (none: any) whose English name the title holds as the whole of a place name, those with the longest name only: the title of `the Upper Test
-    /// Camp` does not name `Test Camp` too. A name that a capitalised word of the title continues (`Test Hill Watchtower` where the catalogue lists `Test Hill` only) is not the place the title means.
+    /// Camp` does not name `Test Camp` too. With `near` (a title's coordinates) a place whose catalogue position is more than 200 m from it is not that place: the coordinates win (#1414). A name that a capitalised word of the title continues (`Test Hill Watchtower` where the catalogue lists `Test Hill` only) is not the place the title means.
     /// The game sends a place's define when the player enters it (docs/server.md, "What the stored events show").</summary>
-    static string[] NamedPlaces(IEnumerable<Location> places, string title, long[] reserves)
+    static string[] NamedPlaces(IEnumerable<Location> places, string title, long[] reserves, (double X, double Z)? near = null)
     {
         // each word of the title with: whether its token has a capital, ends in punctuation (a comma, a full stop, a closing bracket) and, for its first word, starts with one (an opening bracket): the end of a place name
         var words = title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
@@ -197,7 +197,7 @@ public sealed partial class State
                     return true;
             return false;
         }
-        var named = places.Where(l => (reserves.Length == 0 || reserves.Contains(l.Reserve)) && Named(l.Name)).ToList();
+        var named = places.Where(l => (reserves.Length == 0 || reserves.Contains(l.Reserve)) && Named(l.Name) && (near is not { } n || l.At is not { } at || Math.Sqrt((at.X - n.X) * (at.X - n.X) + (at.Z - n.Z) * (at.Z - n.Z)) <= 200)).ToList();
         var longest = named.Select(l => l.Name.Length).DefaultIfEmpty().Max();
         return [.. named.Where(l => l.Name.Length == longest && l.Define.Length > 0).Select(l => l.Define).Distinct()];
     }
@@ -212,12 +212,14 @@ public sealed partial class State
     static bool NearPoint(Zone z, Arrival a) =>
         z.Point is { } n && a.X is { } ax && a.Z is { } az && Math.Sqrt((ax - n.X) * (ax - n.X) + (az - n.Z) * (az - n.Z)) <= 200 && InReserves(z, a);
 
-    /// <summary>Does the arrival meet an arrive rule: the exact place of an operator's `arrive; place: NAME` (or, when the title has coordinates, a point near them); else the place the title names
-    /// (<see cref="PlaceIn"/>) or the catalogue place whose English name it holds (<see cref="NamedPlaces"/>); else, when the hunt is in one of the mission's reserves (none listed: any), a point within
-    /// 200 m of the title's coordinates, whatever the place's name, or, for a title without coordinates, the place the title names less strictly (<see cref="PlaceLike"/>).</summary>
+    /// <summary>Does the arrival meet an arrive rule: the exact place of an operator's `arrive; place: NAME` (or, when the title has coordinates, a point near them). A title with coordinates is met by a point within
+    /// 200 m of them, in the mission's reserves (none listed: any), whatever the place's name, or by the exact define of the catalogue place whose English name it holds (<see cref="NamedPlaces"/>), never by an
+    /// area whose name only ends like the place's: the coordinates win. A title without coordinates is met by the place it names (<see cref="PlaceIn"/>), by the catalogue place whose English name it holds, or,
+    /// in the mission's reserves, by the place it names less strictly (<see cref="PlaceLike"/>).</summary>
     static bool ArrivesAt(Rule r, Arrival a) =>
         r.Tests?.FirstOrDefault(t => t.Check == Check.Place) is { } at ? a.Place == Normalise(at.Place!) || r.Zone is { } w && NearPoint(w, a)
-        : PlaceIn(r.Text, a.Place) || r.Zone is { } z && (z.Places.Any(p => Normalise(p) == a.Place) || (z.Point is null ? InReserves(z, a) && PlaceLike(r.Text, a.Place) : NearPoint(z, a)));
+        : r.Zone is { Point: not null } p ? NearPoint(p, a) || p.Places.Any(d => Normalise(d) == a.Place)
+        : PlaceIn(r.Text, a.Place) || r.Zone is { } z && (z.Places.Any(d => Normalise(d) == a.Place) || InReserves(z, a) && PlaceLike(r.Text, a.Place));
 
     /// <summary>Does an objective with this rule begin at the start place `lodge` (a catalogue location id)? Its name or its define is in the title.</summary>
     bool StartsAt(Rule r, long? lodge) => lodge is { } l && catalogueLocations.TryGetValue(l, out var p) && StartsAt(r, p);
@@ -239,7 +241,8 @@ public sealed partial class State
     {
         foreach (var loc in Arr(G(application, "locations", null)).OfType<JsonObject>().Where(l => TryKey(l["id"], out _)))
             if (Py.Str(G(loc, "name", "")) is var placeName && Py.Str(G(loc, "define", "")) is var define && Normalise(placeName + define).Length > 0)
-                catalogueLocations[Py.L(loc["id"])] = new(TryKey(loc["reserve"], out _) ? Py.L(loc["reserve"]) : -1, Normalise(placeName), define, Normalise(define), Py.Str(G(loc, "type", "")) == "LODGE");
+                catalogueLocations[Py.L(loc["id"])] = new(TryKey(loc["reserve"], out _) ? Py.L(loc["reserve"]) : -1, Normalise(placeName), define, Normalise(define), Py.Str(G(loc, "type", "")) == "LODGE",
+                    loc["pos"] is JsonObject at && Py.IsNum(at["x"]) && Py.IsNum(at["z"]) ? (Py.D(at["x"]), Py.D(at["z"])) : null);
         lodgeWords.UnionWith(catalogueLocations.Values.Where(l => l.Lodge).Select(l => l.Words));
         var names = species.Where(s => s.Key < 100 && Py.IsStr(s.Value["name"]))  // a variant (100 and up) is its species'
             .Select(s => (Id: s.Key, Name: Normalise(((string)s.Value["name"]!).Split(" (")[0]))).Where(s => s.Name.Length > 0)
@@ -304,8 +307,8 @@ public sealed partial class State
                     tests = [.. tests, new Test(Check.Permitted)];
             }
             tests = InReserves(kind, tests, places);
-            var point = Reader.PointOf(body);  // a title with coordinates is met near them, not by the name of a place beside the one it means (`Test Hill Watchtower` is not `Test Hill`)
-            return new Rule(kind, species, gender, ordered.Success, text, tests, left.Length > 0, left, kind == Kind.Arrive ? new Zone(point, places ?? [], point is null ? NamedPlaces(catalogueLocations.Values, title, places ?? []) : []) : null);
+            var point = Reader.PointOf(body);  // a title with coordinates is met near them or by the define of the place it names, not by an area whose name only ends like it (`Test Hill Watchtower` is not `Test Hill`)
+            return new Rule(kind, species, gender, ordered.Success, text, tests, left.Length > 0, left, kind == Kind.Arrive ? new Zone(point, places ?? [], NamedPlaces(catalogueLocations.Values, title, places ?? [], point)) : null);
         }
 
         foreach (var d in Arr(G(application, "missions", null)).OfType<JsonObject>())

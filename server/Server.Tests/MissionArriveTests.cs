@@ -68,6 +68,32 @@ public class MissionArriveTests : MissionTestBase
         Assert.Equal("1", Completed());
     }
 
+    /// <summary>#1414: the strict name match (the define ends with the place's words) is no longer tried first for a title with coordinates: a far area named like the place is not the place.</summary>
+    [Theory]
+    [InlineData("OTHERLAND_BRINDLE_LODGE", -1000, -2000, false)]  // an area of another region, its define ends with the place's name, 2 km away
+    [InlineData("OTHERLAND_BRINDLE_LODGE", -4600, -11100, true)]  // the same define near the coordinates
+    [InlineData("TEST_RESERVE_BRINDLE_LODGE", -1000, -2000, true)]  // the exact define of the catalogue place the title names, wherever it is entered
+    [InlineData("TEST_RESERVE_BRINDLE_LODGE_EDGE", -1000, -2000, false)]  // another area beside it
+    public void TestATitleWithCoordinatesIsMetNearThemOrByTheCataloguesDefineNotByAnAreaNamedLikeThePlace(string define, int x, int z, bool met)
+    {
+        state = New($"tail-{define}-{x}.db", Catalogue(["Then arrive at the Brindle Lodge (x -4633, y -11152)"], ", \"reserves\": [2]"));
+        ActivateAll();
+        Launch();
+        Hb(EnterAt(define, x, z));
+        Assert.Equal(met ? "1" : "", Completed());
+    }
+
+    [Theory]
+    [InlineData("OTHERLAND_ZORBEL")]  // a title without coordinates keeps its matching: the tail of a define meets it
+    [InlineData("TESTLAND_FROZEN_ZORBEL")]
+    public void TestATitleWithoutCoordinatesIsStillMetByTheTailOfAName(string define)
+    {
+        state = New($"tail-none-{define}.db", Catalogue(["Then arrive at the Zorbel"]));
+        ActivateAll();
+        Hb(EnterAt(define, -1000, -2000));
+        Assert.Equal("1", Completed());
+    }
+
     [Theory]
     [InlineData(2, true)]
     [InlineData(3, false)]  // the same name in a reserve the mission does not list
@@ -160,7 +186,9 @@ public class MissionArriveTests : MissionTestBase
     [InlineData("Visit the Test Lake, Test Camp.", "TEST_RESERVE_CAMPSITE_1", true)]  // a comma ends the word before: it is no part of the name
     [InlineData("Arrive at Test Camp (Test Reserve)", "TEST_RESERVE_CAMPSITE_1", true)]  // a bracket after the name ends it
     [InlineData("Arrive at Test Camp, Test Reserve", "TEST_RESERVE_CAMPSITE_1", true)]
-    [InlineData("Arrive at the Upper Test Camp (x 5000, y 6000)", "TEST_RESERVE_CAMPSITE_0", false)]  // a title with coordinates is met near them, not by a name
+    [InlineData("Arrive at the Upper Test Camp (x 5000, y 6000)", "TEST_RESERVE_CAMPSITE_0", false)]  // a title with coordinates far from the place's catalogue position: the coordinates win, the name does not meet
+    [InlineData("Arrive at the Upper Test Camp (x 30, y 40)", "TEST_RESERVE_CAMPSITE_0", true)]  // the same place's own define, the coordinates agree with its position
+    [InlineData("Arrive at the Upper Test Camp (x 30, y 40)", "TEST_RESERVE_CAMPSITE_1", false)]  // the shorter name is not named by the longer one
     public void TestAPlaceTheTitleNamesByItsEnglishNameIsMetByTheDefineTheGameSends(string title, string define, bool met)
     {
         state = New($"named-{Math.Abs((title + define).GetHashCode())}.db", Catalogue([title], ", \"reserves\": [2]"));
