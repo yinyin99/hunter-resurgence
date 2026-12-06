@@ -73,6 +73,7 @@ public class MissionArriveTests : MissionTestBase
     [InlineData("OTHERLAND_NORTH_OF_BRINDLE_LODGE", -1000, -2000, false)]  // another area, its define ends with the place's name, 2 km away
     [InlineData("OTHERLAND_NORTH_OF_BRINDLE_LODGE", -4600, -11100, true)]  // the same define near the coordinates
     [InlineData("OTHERLAND_NORTHWEST_NEAR_BRINDLE_LODGE", -1000, -2000, false)]
+    [InlineData("OTHERLAND_NORTH_OF_THE_BRINDLE_LODGE", -1000, -2000, false)]  // a word between `of` and the place
     [InlineData("OTHERLAND_BRINDLE_LODGE", -4333, -11152, true)]  // the place's own area, entered at its edge 300 m from the point (the game's areas are larger than 200 m)
     [InlineData(ProtocolLiterals.LocationPrefix + "OTHERLAND_BRINDLE_LODGE", -4333, -11152, true)]  // with or without the prefix some defines carry
     [InlineData("OTHERLAND_BRINDLE_LODGE_EDGE", -1000, -2000, false)]  // another area beside it
@@ -107,6 +108,16 @@ public class MissionArriveTests : MissionTestBase
         Launch(reserve);
         Hb(EnterAt("TEST_RESERVE_RUNE_09", -1000, -2000));
         Assert.Equal(met ? "1" : "", Completed());
+    }
+
+    [Fact]
+    public void TestTheCataloguesDefineWithItsPrefixMeetsATitleWithCoordinates()
+    {
+        state = New("define-prefix.db", Catalogue(["Then arrive at the Whistle Stone (x -4633, y -11152)"], ", \"reserves\": [2]"));
+        ActivateAll();
+        Launch();
+        Hb(EnterAt(ProtocolLiterals.LocationPrefix + "TEST_RESERVE_RUNE_09", -1000, -2000));
+        Assert.Equal("1", Completed());
     }
 
     [Theory]

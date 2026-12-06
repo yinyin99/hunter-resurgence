@@ -141,7 +141,7 @@ public sealed partial class State
         while (words.Count > 1 && words[^1].All(char.IsAsciiDigit))
             words.RemoveAt(words.Count - 1);
         for (var i = 0; words.Count > 0 && i < Math.Max(1, words.Count - 1); i++)
-            if (notRelative && i > 0 && words[i - 1] is "of" or "near")  // `<region> north of <place>`: an area beside the place, not the place
+            if (notRelative && words.Take(i).Any(w => w is "of" or "near"))  // `<region> north of (the) <place>`: an area beside the place, not the place
                 continue;
             else if ((" " + title + " ").Contains(" " + string.Join(' ', words.Skip(i)) + " ", StringComparison.Ordinal))
                 return true;
