@@ -32,6 +32,7 @@ const string AdminUsage = """
     admin renumber-lodge [--apply] [--account <id or handle>] (#1337) gives the lodges the server granted before new lodges took ids from one global counter (from 10000000) a number from that counter: a lodge the account holds below 10000000 that is in none of its originals (the zips and archived profiles of its restore history) is moved, with both lodge rows, the lodge_id of its stored trophies and its key in the saved lodge_contents.
     Without --apply it is the list: one JSON line per lodge (account, lodge, newId, rows, trophies, contents) and a total line (total, skipped, applied); it opens an existing database of this schema, takes no write lock and writes nothing; --apply changes each lodge in its own short transaction and prints its line after the commit; a second run lists nothing. Originals are never moved: an account whose restore history cannot be read completely is left alone with a {account, skipped} line, and the exit code is 1 when anything was skipped. Run it with nobody in a lodge and no restore or claim running (a running game saves a lodge to the id it loaded), after `backup` (docs/server.md#lodge-ids).
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
+    admin restore-repair [--apply] [--account <id or handle>] gives back the items an account bought in the store here before a restore that replaced its profile and lost them (#1473; read from the wallet history; one line per account and item, then totals by kind of restore, and a total line). It refunds nothing and takes nothing back: a copy over the item's limit, a lodge of a type the account has, a consumable, a paid service or a bundle is left and counted. Without --apply it only lists.
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
     It prints one line per account and family that changes (the rows before and after, ascending by account, then family), one line per family (accounts that change, accounts with a row that rises, how many of them on an item the Skills tab shows, the largest and total rise in XP) and a total line. Without --apply nothing is written; --apply
@@ -540,6 +541,19 @@ void Admin(string[] a)
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
         foreach (var line in loaded.MoveMisfitAmmo(apply, only)) Console.WriteLine(line);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "restore-repair")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, Table(out _), settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no recorded connect: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        foreach (var line in loaded.RepairRestores(apply, only)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "weapon-skills")

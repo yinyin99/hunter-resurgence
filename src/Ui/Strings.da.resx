@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Dine data</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Gendan din backup</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Upload den zip, som backupværktøjet har lavet. En operatør tjekker den manuelt og gendanner, hvis alt er i orden, dit inventar, din tegnebog, dine færdigheder, din statistik, dine milepæle og dine trofæer på denne server.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Når du uploader en backup, erstatter den din profil på denne server: inventar, tegnebog, færdigheder, statistik, milepæle, trofæer og jagthytter. Jagter, du har spillet her, bliver.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Når du uploader en backup, erstatter den din profil på denne server: inventar, tegnebog, færdigheder, statistik, milepæle, trofæer og jagthytter. Jagter, du har spillet her, bliver, og det samme gør genstande, du har købt i butikken her.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Brug en backup lavet i tilstanden »My account«. Operatøren kan se, om den er lavet til den Steam-konto, du loggede ind med; det er et fingerpeg, ikke et bevis.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>En backup kan kun gendannes én gang. Hvis du endnu ikke har spillet på denne server, overtager din konto så backuppens bruger-id og navn.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Hver zip gemmes, så en operatør kan tjekke den manuelt. Intet gendannes automatisk, så det kan tage et stykke tid.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>ja</value></data>
   <data name="Claim.No" xml:space="preserve"><value>nej</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Brug mit gamle navn</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Dette erstatter dine genstande, færdigheder, præstationer, trofæer og hytter på denne server med den gamle profil. Hvis du allerede har gendannet din egen sikkerhedskopi, erstattes intet af den: kravet tilføjer kun det, som sikkerhedskopien mangler. Jagter, nedlagte dyr og fotos du har lavet her bliver. Du kan kun gøre krav på én profil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Dette erstatter dine genstande, færdigheder, præstationer, trofæer og hytter på denne server med den gamle profil. Genstande, du har købt i butikken her, bliver. Hvis du allerede har gendannet din egen sikkerhedskopi, erstattes intet af den: kravet tilføjer kun det, som sikkerhedskopien mangler. Jagter, nedlagte dyr og fotos du har lavet her bliver. Du kan kun gøre krav på én profil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Gør krav på denne profil</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Din anmodning om {0} (indgivet {1}) venter på en operatør.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Din gamle profil {0} blev gendannet ({1}).</value></data>

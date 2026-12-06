@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Dina uppgifter</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Återställ din säkerhetskopia</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Ladda upp zip-filen som säkerhetskopieringsverktyget skapade. En operatör granskar den manuellt och återställer, om allt ser bra ut, ditt inventarie, din plånbok, dina färdigheter, din statistik, dina prestationer och dina troféer på den här servern.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Att ladda upp en säkerhetskopia ersätter din profil på den här servern: föremål, plånbok, färdigheter, statistik, prestationer, troféer och jaktstugor. Jakter du har spelat här finns kvar.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Att ladda upp en säkerhetskopia ersätter din profil på den här servern: föremål, plånbok, färdigheter, statistik, prestationer, troféer och jaktstugor. Jakter du har spelat här finns kvar, liksom föremål du har köpt i butiken här.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Använd en säkerhetskopia som gjorts i läget ”My account”. Operatören ser om den gjordes för det Steam-konto du loggade in med; det är en ledtråd, inte ett bevis.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>En säkerhetskopia kan återställas en gång. Om du inte har spelat på den här servern än tar ditt konto sedan över användar-id och namn från säkerhetskopian.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Varje zip-fil sparas så att en operatör kan granska den manuellt. Inget återställs automatiskt, så det kan ta en stund.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>ja</value></data>
   <data name="Claim.No" xml:space="preserve"><value>nej</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Använd mitt gamla namn</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Detta ersätter dina föremål, färdigheter, prestationer, troféer och stugor på den här servern med den gamla profilen. Om du redan har återställt din egen säkerhetskopia ersätts inget av den: anspråket lägger bara till det som kopian saknar. Jakter, fällda djur och foton du gjort här blir kvar. Du kan bara hämta en profil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Detta ersätter dina föremål, färdigheter, prestationer, troféer och stugor på den här servern med den gamla profilen. Föremål du har köpt i butiken här blir kvar. Om du redan har återställt din egen säkerhetskopia ersätts inget av den: anspråket lägger bara till det som kopian saknar. Jakter, fällda djur och foton du gjort här blir kvar. Du kan bara hämta en profil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Hämta den här profilen</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Din begäran för {0} (gjord {1}) väntar på en operatör.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Din gamla profil {0} återställdes ({1}).</value></data>

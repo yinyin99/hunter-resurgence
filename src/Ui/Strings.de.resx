@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Ihre Daten</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Ihr Backup wiederherstellen</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Laden Sie das Zip hoch, das das Backup-Tool erstellt hat. Ein Betreiber prüft es von Hand und stellt, wenn alles in Ordnung ist, Ihr Inventar, Ihren Kontostand, Ihre Fertigkeiten, Statistiken, Errungenschaften und Trophäen auf diesem Server wieder her.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Das Hochladen eines Backups ersetzt Ihr Profil auf diesem Server: Gegenstände, Kontostand, Fertigkeiten, Statistiken, Errungenschaften, Trophäen und Hütten. Jagden, die Sie hier gespielt haben, bleiben.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Das Hochladen eines Backups ersetzt Ihr Profil auf diesem Server: Gegenstände, Kontostand, Fertigkeiten, Statistiken, Errungenschaften, Trophäen und Hütten. Jagden, die Sie hier gespielt haben, bleiben, ebenso die Gegenstände, die Sie hier im Shop gekauft haben.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Verwenden Sie ein Backup, das im Modus „Mein Konto“ erstellt wurde. Dem Betreiber wird angezeigt, ob es für das Steam-Konto erstellt wurde, mit dem Sie angemeldet sind; das ist ein Hinweis, kein Beweis.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Ein Backup kann einmal wiederhergestellt werden. Wenn Sie auf diesem Server noch nicht gespielt haben, übernimmt Ihr Konto dann die Benutzer-ID und den Namen aus dem Backup.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Jedes Zip wird aufbewahrt, damit ein Betreiber es von Hand prüfen kann. Nichts wird automatisch wiederhergestellt, daher kann es eine Weile dauern.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>ja</value></data>
   <data name="Claim.No" xml:space="preserve"><value>nein</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Meinen alten Namen verwenden</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Dies ersetzt deine Gegenstände, Fähigkeiten, Erfolge, Trophäen und Hütten auf diesem Server durch das alte Profil. Hast du schon dein eigenes Backup wiederhergestellt, wird nichts davon ersetzt: Die Übernahme ergänzt nur, was dem Backup fehlt. Jagden, Abschüsse und Fotos, die du hier gemacht hast, bleiben. Du kannst nur ein Profil übernehmen.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Dies ersetzt deine Gegenstände, Fähigkeiten, Erfolge, Trophäen und Hütten auf diesem Server durch das alte Profil. Gegenstände, die du hier im Shop gekauft hast, bleiben. Hast du schon dein eigenes Backup wiederhergestellt, wird nichts davon ersetzt: Die Übernahme ergänzt nur, was dem Backup fehlt. Jagden, Abschüsse und Fotos, die du hier gemacht hast, bleiben. Du kannst nur ein Profil übernehmen.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Dieses Profil übernehmen</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Deine Anfrage für {0} (gestellt am {1}) wartet auf einen Operator.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Dein altes Profil {0} wurde wiederhergestellt ({1}).</value></data>

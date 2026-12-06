@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Tietosi</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Palauta varmuuskopiosi</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Lähetä varmuuskopiotyökalun tekemä zip. Operaattori tarkistaa sen käsin ja, jos kaikki on kunnossa, palauttaa varusteesi, lompakkosi, taitosi, tilastosi, saavutuksesi ja palkintosi tälle palvelimelle.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot ja majat. Täällä pelaamasi metsästykset säilyvät.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot ja majat. Täällä pelaamasi metsästykset säilyvät, samoin täällä kaupasta ostamasi esineet.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Käytä varmuuskopiota, joka on tehty tilassa ”My account”. Operaattori näkee, onko se tehty Steam-tilille, jolla kirjauduit sisään; se on vihje, ei todiste.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Varmuuskopion voi palauttaa vain kerran. Jos et ole vielä pelannut tällä palvelimella, tilisi saa silloin varmuuskopion käyttäjätunnuksen ja nimen.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Jokainen zip säilytetään, jotta operaattori voi tarkistaa sen käsin. Mitään ei palauteta automaattisesti, joten se voi viedä hetken.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>kyllä</value></data>
   <data name="Claim.No" xml:space="preserve"><value>ei</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Käytä vanhaa nimeäni</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi ja majasi tällä palvelimella vanhalla profiililla. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi ja majasi tällä palvelimella vanhalla profiililla. Täällä kaupasta ostamasi esineet säilyvät. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Lunasta tämä profiili</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Pyyntösi ({0}, tehty {1}) odottaa operaattoria.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Vanha profiilisi {0} palautettiin ({1}).</value></data>

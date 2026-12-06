@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Vaši podatki</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Obnovitev varnostne kopije</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Naložite zip, ki ga je ustvarilo orodje za varnostno kopiranje. Operater ga preveri ročno in, če je vse v redu, na tem strežniku obnovi vaš inventar, denarnico, spretnosti, statistiko, dosežke in trofeje.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Z nalaganjem varnostne kopije se vaš profil na tem strežniku zamenja: predmeti, denarnica, spretnosti, statistika, dosežki, trofeje in koče. Lovi, odigrani tukaj, ostanejo.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Z nalaganjem varnostne kopije se vaš profil na tem strežniku zamenja: predmeti, denarnica, spretnosti, statistika, dosežki, trofeje in koče. Lovi, odigrani tukaj, ostanejo, prav tako predmeti, kupljeni tukaj v trgovini.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Uporabite varnostno kopijo, narejeno v načinu „My account“. Operater vidi, ali je bila narejena za račun Steam, s katerim ste se prijavili; to je namig, ne dokaz.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Varnostno kopijo je mogoče obnoviti enkrat. Če na tem strežniku še niste igrali, vaš račun nato prevzame uporabniški id in ime iz varnostne kopije.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Vsak zip se shrani, da ga operater preveri ročno. Nič se ne obnovi samodejno, zato lahko traja nekaj časa.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>da</value></data>
   <data name="Claim.No" xml:space="preserve"><value>ne</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Uporabi moje staro ime</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>To na tem strežniku zamenja vaše predmete, spretnosti, dosežke, trofeje in koče s starim profilom. Če ste že obnovili svojo varnostno kopijo, se nič iz nje ne zamenja: zahtevek doda le tisto, česar v kopiji ni. Lovi, odstreli in fotografije, narejene tukaj, ostanejo. Zahtevate lahko samo en profil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>To na tem strežniku zamenja vaše predmete, spretnosti, dosežke, trofeje in koče s starim profilom. Predmeti, kupljeni tukaj v trgovini, ostanejo. Če ste že obnovili svojo varnostno kopijo, se nič iz nje ne zamenja: zahtevek doda le tisto, česar v kopiji ni. Lovi, odstreli in fotografije, narejene tukaj, ostanejo. Zahtevate lahko samo en profil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Zahtevaj ta profil</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Vaša zahteva za {0} (oddana {1}) čaka na operaterja.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Vaš stari profil {0} je obnovljen ({1}).</value></data>

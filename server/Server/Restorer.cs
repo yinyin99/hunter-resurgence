@@ -15,8 +15,8 @@ public static class Restorer
     /// <summary>The account's own-backup restore changed between the caller's check and the write transaction (<see cref="Apply"/>, `checkFill`): nothing was written.</summary>
     internal sealed class FillChangedException : Exception;
 
-    /// <summary>The gm$ an account has at least after a restore: a new account starts with the same (`start.wallet` of the facts file).</summary>
-    public const double GmFloor = 15000;
+    /// <summary>The gm$ an account a restore creates has when the zip holds no wallet: a new account starts with the same (`start.wallet` of the facts file). An existing account's wallet is never raised to it (#1473).</summary>
+    public const double StartGm = 15000;
 
     /// <summary>The em$ a new account starts with (`start.wallet`): a restore never takes the part of it the account has not spent.</summary>
     public const double StartEm = 1000;
@@ -261,16 +261,14 @@ public static class Restorer
         }
         // a saved lodge is added (both of its rows) when the account has no lodge of its id and none of its type. When the account holds a lodge of that type, the saved one replaces it
         // (rows updated in place: the account's lodge id stays) only if that lodge has nothing placed (the empty lodge the server gave for a lodge item, which a claim without lodges leaves); else the account's stays
-        static long? TypeOf(JsonNode? node) =>
-            node?["lodge_type_id"] is { } t ? Py.IsNum(t) ? Py.L(t) : Py.IsStr(t) && long.TryParse((string)t!, out var n) ? n : null : null;
         static bool Placed(JsonNode? slots, string key) => slots is JsonArray a && a.OfType<JsonObject>().Any(s => s[key] is { } v && !(Py.IsNum(v) && Py.L(v) == 0));
         static bool Filled(JsonNode? node) => Placed(node?["animal_slots"], "trophy_id") || Placed(node?["weapon_slots"], "weapon_id");
         var held = con.Rows("SELECT id, node FROM lodges WHERE account_id = $a AND source IN (?, ?)", State.LodgeList, State.LodgeOne)
             .Select(r => (Id: (string)r[0], Node: JsonNode.Parse((string)r[1]))).GroupBy(r => r.Id)
-            .Select(g => (Id: g.Key, Type: g.Select(r => TypeOf(r.Node)).FirstOrDefault(t => t is not null), Filled: g.Any(r => Filled(r.Node)), Taken: false)).ToList();
+            .Select(g => (Id: g.Key, Type: g.Select(r => State.LodgeTypeOf(r.Node)).FirstOrDefault(t => t is not null), Filled: g.Any(r => Filled(r.Node)), Taken: false)).ToList();
         foreach (var lodge in m.Lodges.GroupBy(l => l.Id).OrderBy(g => g.Key.Length).ThenBy(g => g.Key, StringComparer.Ordinal))
         {
-            var type = lodge.Select(l => TypeOf(l.Node)).FirstOrDefault(t => t is not null);
+            var type = lodge.Select(l => State.LodgeTypeOf(l.Node)).FirstOrDefault(t => t is not null);
             if (held.Any(h => h.Id == lodge.Key)) continue;
             var same = type is null ? -1 : held.FindIndex(h => h.Type == type && !h.Taken && !h.Filled);
             if (type is not null && same < 0 && held.Any(h => h.Type == type)) continue;  // the account's lodge of that type has something placed, or was just replaced
@@ -308,7 +306,7 @@ public static class Restorer
         // the other side of a multiplayer harvest (#1041): the kills of this account a harvester's trophy shot links, and the trophy shots of others' kills this account's game took
         con.Exec("UPDATE harvest_links SET owner = ? WHERE owner = $a", to);
         con.Exec("UPDATE photos SET taker = ? WHERE taker = $a", to);
-        foreach (var table in new[] { "tokens", "web_sessions", "restored_ids", "claims", "claim_lookups", "community_progress", "event_prizes", "mission_rewards", "crash_reports", "admin_messages", "discord_links", "discord_rewards", "handle_history", "local_shots" })
+        foreach (var table in new[] { "tokens", "web_sessions", "restored_ids", "claims", "claim_lookups", "community_progress", "event_prizes", "mission_rewards", "restore_repairs", "crash_reports", "admin_messages", "discord_links", "discord_rewards", "handle_history", "local_shots" })
             con.Exec($"UPDATE {table} SET account_id = ? WHERE account_id = ?", to, from);
         con.Exec("UPDATE accounts SET id = ? WHERE id = ?", to, from);
         foreach (var (table, column) in new[] { ("referral_codes", "account_id"), ("referrals", "recruit_id"), ("referrals", "recruiter_id"), ("referral_payouts", "recruiter_id") })  // referrals (#929): the code, the entry and the recruits move with the account
@@ -404,6 +402,11 @@ public static class Restorer
         // a fill (an archive claim over a restore of the account's own backup) replaces nothing: only a table with no row of the account is written, and an extra only under a path it lacks
         var empty = new[] { "profile", "wallet", "items", "skills", "statistics", "achievements", "trophies", "lodges", "loadouts" }
             .Where(t => filled is null || con.Scalar($"SELECT 1 FROM {t} WHERE account_id = $a") is null).ToHashSet();
+        // the account's wallet, and what it bought here, are read before the rows are replaced: a restore without a wallet leaves the wallet, and the copies bought here are put back (#1473)
+        double? Own(string currency) => con.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = ?", currency) is { } v ? Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture) : null;
+        var (ownEm, ownGm) = (Own("em"), Own("gm"));
+        var bought = filled is null ? state.BoughtBefore(con) : null;
+        State.KeptLodges? keptLodges = null;
         if (filled is null) PlayerRows.ClearModel(con, keepPrizes: sha.StartsWith("archive:", StringComparison.Ordinal));  // a claim keeps the account's wallet, so what paid into it stays recorded
         var lines = new List<string>();
         var dropped = new List<string>();
@@ -433,16 +436,12 @@ public static class Restorer
 
         if (empty.Contains("wallet"))
         {
-            var wallet = m.Wallet ?? new Wallet(0, 0);
-            var (em, gm) = (Math.Max(wallet.Em, unspentStartEm), Math.Max(wallet.Gm, GmFloor));  // every restore leaves the player enough gm$ to start again, and the start em$ not spent yet
+            // a zip with a wallet gives it (the start em$ not spent yet stay); one without (a public zip, an archive claim) leaves the account's, a new account's start gm$ and no em$
+            var (em, gm) = m.Wallet is { } wallet ? (Math.Max(wallet.Em, unspentStartEm), wallet.Gm) : (ownEm ?? 0, ownGm ?? StartGm);
             PlayerRows.SetWallet(con, "em", em);
             PlayerRows.SetWallet(con, "gm", gm);
-            if (m.Wallet is null) dropped.Add($"not in the zip: wallet ({em} em, {gm} gm stored)");
-            else
-            {
-                if (em > wallet.Em) lines.Add($"wallet: em raised from {wallet.Em} to {em}");
-                if (gm > wallet.Gm) lines.Add($"wallet: gm raised from {wallet.Gm} to {gm}");
-            }
+            if (m.Wallet is null) dropped.Add($"not in the zip: wallet (the account's stays: {em} em, {gm} gm)");
+            else if (em > m.Wallet.Em) lines.Add($"wallet: em raised from {m.Wallet.Em} to {em}");
         }
 
         if (empty.Contains("items"))
@@ -463,8 +462,12 @@ public static class Restorer
                 PlayerRows.MarkRestored(con, i.Guid, i.ItemId);
             }
 
-            // every restore leaves at least the starting kit: each start item id the model lacks is added as a new account gets it (its slot unless taken, else the backpack)
-            var added = PlayerRows.AddMissingStart(con, kit, m.Items.Select(i => ((long)i.ItemId, (long)i.Slot)), m.Items.Select(i => i.Guid).DefaultIfEmpty(0).Max());
+            // the copies of items the account bought here come back next to the restored ones (State.KeepBought); the restored loadouts and equipped slots win
+            // a refund of a dropped copy only when the restore keeps the account's wallet: a zip's wallet replaces it, money and all
+            if (bought is not null) keptLodges = state.KeepBought(con, bought, m.Lodges.Select(l => State.LodgeTypeOf(l.Node)), refund: m.Wallet is null, lines);
+
+            // every restore leaves at least the starting kit: each start item id the account lacks is added as a new account gets it (its slot unless taken, else the backpack)
+            var added = PlayerRows.AddMissingStart(con, kit, con.Rows("SELECT item_id, slot FROM items WHERE account_id = $a").Select(r => ((long)r[0], (long)r[1])), (long)con.Scalar("SELECT COALESCE(MAX(guid), 0) FROM items WHERE account_id = $a")!);
             if (added > 0) lines.Add($"start items added: {added}");
 
             // one weapon to a weapon slot and one fitting ammunition to its ammunition slot (the zip's two inventory replies can each hold one): the others go to the lodge (#1009)
@@ -511,6 +514,7 @@ public static class Restorer
             personal += Strip(l.Node);
             PlayerRows.AddLodge(con, l.Source, l.Id, l.Node);
         }
+        if (keptLodges is not null) state.KeepLodges(con, keptLodges);  // after the restored lodges and trophies: a kept lodge never holds what the restore took
         foreach (var (path, body) in m.Extras)
         {
             personal += Strip(body);
