@@ -520,17 +520,15 @@ public class ServerProfileServiceTests
                       new Photo(6, "", 0, "https://game.test/photos/1/6-3.jpg", "https://game.test/photos/1/6-3.jpg")], page.Rows);
     }
 
+    // the number in an imported picture's file name is not a score (#1475): whatever label a server sends, the photo has none
     [Theory]
-    [InlineData("88.5", 88.5)]
-    [InlineData("", 0)]
-    [InlineData("Infinity", 0)]
-    [InlineData("-3", 0)]
-    [InlineData("abc", 0)]
-    public async Task AnImportedPictureTakesTheNumberOfItsLabelAsItsScoreAndKeepsReserveAndDate(string label, double score)
+    [InlineData("88.5")]
+    [InlineData("")]
+    public async Task AnImportedPictureHasNoScoreWhateverItsLabelAndKeepsReserveAndDate(string label)
     {
         var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"page":1,"pages":1,"total":1,"rows":[{"id":8,"type":2,"animal":"Red Deer","label":"__","imported":true,"reserve":"Test Reserve","date":"2026-11-29 21:11","url":"https://game.test/photos/1/8-2.jpg","thumbnail":"https://game.test/photos/1/8-2.jpg"}]}""".Replace("__", label)));
         var photo = Assert.Single((await Make(fake).GalleryAsync("fox", 1)).Rows);
-        Assert.Equal(new Photo(8, "Red Deer", score, "https://game.test/photos/1/8-2.jpg", "https://game.test/photos/1/8-2.jpg", Imported: new ImportedPhoto("Test Reserve", "2026-11-29 21:11")), photo);
+        Assert.Equal(new Photo(8, "Red Deer", 0, "https://game.test/photos/1/8-2.jpg", "https://game.test/photos/1/8-2.jpg", Imported: new ImportedPhoto("Test Reserve", "2026-11-29 21:11")), photo);
     }
 
     [Theory]
