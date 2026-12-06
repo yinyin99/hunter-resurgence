@@ -24,8 +24,11 @@ p { margin: 0 0 10px; font-size: 13px; line-height: 20px; color: var(--text-2); 
 .kill .pic .img ::deep .asset-slot { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; object-position: left top; }
 .kill .pic ::deep .btn, .kill .pic ::deep .done { margin-top: 8px; align-self: flex-start; }
 .pic ::deep .asset-slot { display: block; }
-/* a kill's X-ray on the right: about as tall as a full card's rows (a flex item's width cannot follow the stretched height, so a fixed square); every organ picture lies exactly over the outline */
-.kill .organs { position: relative; flex: 0 0 auto; align-self: flex-start; width: 200px; height: 200px; }
+/* a kill's X-ray at the card's right edge: as tall as the whole card, which the rows still decide (it lies over the card, out of the flow), square; every organ picture lies exactly over the outline */
+.kill { position: relative; }
+.kill header { position: relative; z-index: 1; }
+.kill .body:has(> .organs) { padding-inline-end: 330px; }
+.kill .organs { position: absolute; top: 0; inset-inline-end: 90px; height: 100%; aspect-ratio: 1 / 1; }
 .kill .organs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .kill .organs img[hidden] { display: none; }
 .antler { margin: 0 0 14px; }
