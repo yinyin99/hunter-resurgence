@@ -434,6 +434,7 @@ public sealed class EventPanelTests : UiContext
         var cut = Window(new Fake(data with { Campaign = data.Campaign! with { Tiers = [.. data.Campaign.Tiers.Select((t, i) => t with { Reached = i < reached })] } }));
 
         Assert.Equal(crossed, cut.FindAll(".tier").Select(t => t.ClassList.Contains("replaced")));
+        Assert.All(cut.FindAll(".tier"), t => Assert.Contains("hogs", t.GetAttribute("data-tip")));  // a crossed-out lantern keeps its tooltip
         var labels = cut.FindAll(".tier .visually-hidden").Select(l => l.TextContent).ToList();
         Assert.Equal(crossed, labels.Select(l => l.Contains("lantern not given: a higher level is reached")));  // a screen reader hears it too
     }
