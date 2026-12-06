@@ -49,6 +49,7 @@ public abstract class MissionTestBase : StateTestBase
         """{"id": 106, "define": "TEST_SECOND_CAMPSITE_0", "name": "Test Camp", "type": "CAMPSITE", "reserve": 3, "pos": {"x": 70, "y": 0, "z": 80}}""",
         """{"id": 107, "define": "TEST_RESERVE_CAIRN_2", "name": "Zélan's Cairn", "type": "INTEREST", "reserve": 2, "pos": {"x": 90, "y": 0, "z": 100}}""",
         """{"id": 108, "define": "TEST_RESERVE_BRINDLE_LODGE", "name": "Brindle Lodge", "type": "LODGE", "reserve": 2, "pos": {"x": -4633, "y": 0, "z": -11152}}""",
+        """{"id": 109, "define": "TEST_RESERVE_RUNE_09", "name": "Whistle Stone", "type": "INTEREST", "reserve": 2, "pos": {"x": -4633, "y": 0, "z": -11152}}""",
     ];
 
     /// <summary>A state on `file` whose catalogue is made of these missions (the JSON of the catalogue's `missions`) and the species and items above. `permitted`: no ammunition rule

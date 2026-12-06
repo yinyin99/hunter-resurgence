@@ -133,25 +133,30 @@ public sealed partial class State
 
     /// <summary>Does the title name the place (both <see cref="Normalise"/>d)? A define carries its reserve in front and a number behind (`REGION_CALM_POND`): the place's own words
     /// match, then without leading ones, down to two words (one for a one-word place).
+    /// `notRelative`: an area whose define puts the place after `of` or `near` (`<region> north of <place>`) is another area, not matched by its tail (#1414).
     /// ponytail: a title that names only the place's tail matches any place with that tail (two hunting towers).</summary>
-    static bool PlaceIn(string title, string place)
+    static bool PlaceIn(string title, string place, bool notRelative = false)
     {
         var words = place.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
         while (words.Count > 1 && words[^1].All(char.IsAsciiDigit))
             words.RemoveAt(words.Count - 1);
         for (var i = 0; words.Count > 0 && i < Math.Max(1, words.Count - 1); i++)
-            if ((" " + title + " ").Contains(" " + string.Join(' ', words.Skip(i)) + " ", StringComparison.Ordinal))
+            if (notRelative && i > 0 && words[i - 1] is "of" or "near")  // `<region> north of <place>`: an area beside the place, not the place
+                continue;
+            else if ((" " + title + " ").Contains(" " + string.Join(' ', words.Skip(i)) + " ", StringComparison.Ordinal))
                 return true;
         return false;
     }
+
+    /// <summary>The place's name without the game's location prefix, which some defines carry and the game's entered names often omit.</summary>
+    static string Bare(string place) => place.StartsWith(LocationWords, StringComparison.Ordinal) ? place[LocationWords.Length..] : place;
 
     /// <summary>Does the title name the place less strictly than <see cref="PlaceIn"/>: without the game's location prefix, with or without a final `s` of the last word, or by the last word
     /// alone unless that word (in either form) is a common one, shorter than 4 letters or a number? Only an arrival's match, and only in the objective's reserves (<see cref="ArrivesAt"/>).
     /// ponytail: a title that names only the last word matches any place of the mission's reserves that ends in it; the title's coordinates and a `place:` override are the exact ways.</summary>
     static bool PlaceLike(string title, string place)
     {
-        if (place.StartsWith(LocationWords, StringComparison.Ordinal))
-            place = place[LocationWords.Length..];
+        place = Bare(place);
         if (PlaceIn(title, place))
             return true;
         var words = place.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
@@ -212,13 +217,14 @@ public sealed partial class State
     static bool NearPoint(Zone z, Arrival a) =>
         z.Point is { } n && a.X is { } ax && a.Z is { } az && Math.Sqrt((ax - n.X) * (ax - n.X) + (az - n.Z) * (az - n.Z)) <= 200 && InReserves(z, a);
 
-    /// <summary>Does the arrival meet an arrive rule: the exact place of an operator's `arrive; place: NAME` (or, when the title has coordinates, a point near them). A title with coordinates is met by a point within
-    /// 200 m of them, in the mission's reserves (none listed: any), whatever the place's name, or by the exact define of the catalogue place whose English name it holds (<see cref="NamedPlaces"/>), never by an
-    /// area whose name only ends like the place's: the coordinates win. A title without coordinates is met by the place it names (<see cref="PlaceIn"/>), by the catalogue place whose English name it holds, or,
-    /// in the mission's reserves, by the place it names less strictly (<see cref="PlaceLike"/>).</summary>
+    /// <summary>Does the arrival meet an arrive rule: the exact place of an operator's `arrive; place: NAME` (or, when the title has coordinates, a point near them). A title with coordinates is met by a point
+    /// within 200 m of them, in the mission's reserves (none listed: any), whatever the place's name; by the define of the catalogue place whose English name it holds (<see cref="NamedPlaces"/>; only
+    /// one that lies near the coordinates), in those reserves; or by the place it names (<see cref="PlaceIn"/>), as the game names its areas, which may be entered more than 200 m from the point, except an
+    /// area put relative to the place (`north of <place>`): the coordinates win over a name that only ends like the place's. The prefix of a define is no part of the name. A title without
+    /// coordinates is met by the place it names, by the catalogue place whose English name it holds or, in the mission's reserves, by the place it names less strictly (<see cref="PlaceLike"/>).</summary>
     static bool ArrivesAt(Rule r, Arrival a) =>
         r.Tests?.FirstOrDefault(t => t.Check == Check.Place) is { } at ? a.Place == Normalise(at.Place!) || r.Zone is { } w && NearPoint(w, a)
-        : r.Zone is { Point: not null } p ? NearPoint(p, a) || p.Places.Any(d => Normalise(d) == a.Place)
+        : r.Zone is { Point: not null } p ? NearPoint(p, a) || PlaceIn(r.Text, Bare(a.Place), notRelative: true) || p.Places.Any(d => Bare(Normalise(d)) == Bare(a.Place)) && InReserves(p, a)
         : PlaceIn(r.Text, a.Place) || r.Zone is { } z && (z.Places.Any(d => Normalise(d) == a.Place) || InReserves(z, a) && PlaceLike(r.Text, a.Place));
 
     /// <summary>Does an objective with this rule begin at the start place `lodge` (a catalogue location id)? Its name or its define is in the title.</summary>

@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.Data.Sqlite;
 using Resurgence.Server;
 using static Resurgence.Server.Replay;
 using static Resurgence.Server.Tests.Fixtures;
@@ -18,7 +20,7 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
     Loopback server = null!;
 
     /// <summary>Item 811 is the loadout slot, 15 an ammunition (category 3); a bundle of three slots.</summary>
-    static JsonObject Catalogue()
+    internal static JsonObject Catalogue()
     {
         var app = APP;
         foreach (var (id, cat, price) in new[] { (811, 41, 10), (15, 3, 5) })
@@ -479,5 +481,157 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
     {
         using var con = state.Store.Open(account);
         return [.. con.Rows("SELECT name FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => (string)r[0])];
+    }
+}
+
+/// <summary>Every unit of the loadout item an account owns has a loadout, whatever way its profile came (#1402): a zip of its own backup, a public zip, an archive claim and the fill of a claim over a restored backup,
+/// and the start-up step for the accounts a public restore left short. Saved loadouts and accounts with more loadouts than units are never touched.</summary>
+public class LoadoutRestoreTests : StateTestBase
+{
+    const long Player = 2000000001;
+
+    public LoadoutRestoreTests() => state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, LoadoutTests.Catalogue(), LOCALE, TEXTURES, offline: false);
+
+    /// <summary>The inventory reply of `units` copies of the loadout item.</summary>
+    static string Inventory(int units) =>
+        $$"""{"811":[{{string.Join(",", Enumerable.Range(0, units).Select(i => $$"""{"id":{{9800 + i}},"slot":0,"units":null,"metadata":{},"location":null}"""))}}]}""";
+
+    static string Saved(params string[] names) =>
+        $"[{string.Join(",", names.Select((n, i) => $$"""{"name":"{{n}}","color":{{i + 3}},"items":[{"slot_id":3,"item_id":5}],"id":{{500 + i}}}"""))}]";
+
+    /// <summary>The account's loadouts as `name/color/number of items`, ascending by id.</summary>
+    string[] Loadouts(long account)
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT name, color, json_array_length(entries) FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => $"{r[0]}/{r[1]}/{r[2]}")];
+    }
+
+    TestZip Own(int units, string? saved = null)
+    {
+        var zip = TestZip.Own().Replace("Inventory_dict.json", Inventory(units));
+        return saved is null ? zip : zip.Reply("game_user_loadout.json", "/game/user/loadout", saved);
+    }
+
+    int zips;
+
+    string[] Import(TestZip zip, long account = 1001)
+    {
+        Restorer.Import(state, zip.Write(tmp, $"backup{zips++}.zip"), null, tmp);
+        return Loadouts(account);
+    }
+
+    [Fact]
+    public void TestABackupWithFewerLoadoutsThanUnitsGetsTheMissingOnesEmptyAndKeepsTheSavedOne() =>
+        Assert.Equal(["Mine/3/1", "sample's Loadout #2/0/0", "sample's Loadout #3/0/0"], Import(Own(3, Saved("Mine"))));
+
+    [Fact]
+    public void TestABackupWithUnitsAndNoLoadoutAtAllGetsOneEmptyLoadoutPerUnit() =>
+        Assert.Equal(["sample's Loadout #1/0/0", "sample's Loadout #2/0/0"], Import(Own(2)));
+
+    [Fact]
+    public void TestABackupWithMoreLoadoutsThanUnitsOrNoUnitKeepsThemAllAndAddsNone()
+    {
+        Assert.Equal(["A/3/1", "B/4/1", "C/5/1"], Import(Own(1, Saved("A", "B", "C"))));
+        Assert.Equal(["A/3/1", "B/4/1"], Import(Own(0, Saved("A", "B"))));  // the same account again: a restore replaces its loadouts
+    }
+
+    [Fact]
+    public void TestAPublicZipGetsAnEmptyLoadoutForEachUnit() =>
+        Assert.Equal(["user-1001's Loadout #1/0/0", "user-1001's Loadout #2/0/0"], Import(TestZip.Public().Replace("Inventory_dict.json", Inventory(2))));
+
+    [Fact]
+    public void TestARestoreAgainDoesNotAddLoadoutsTwice()
+    {
+        var zip = Own(2);
+        Assert.Equal(Import(zip), Import(zip));
+    }
+
+    void MakeArchive(string inventory)
+    {
+        using var con = new SqliteConnection($"Data Source={Path.Combine(tmp, "archive.db")};Pooling=False");
+        con.Open();
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); INSERT INTO meta VALUES ('format', '1');"
+            + "CREATE TABLE player(uid INTEGER PRIMARY KEY, handle TEXT NOT NULL, hostname TEXT NOT NULL, hunterscore INTEGER NOT NULL);"
+            + "CREATE UNIQUE INDEX player_hostname ON player(hostname);"
+            + "CREATE TABLE reply(uid INTEGER NOT NULL, path TEXT NOT NULL, endpoint TEXT NOT NULL, params TEXT NOT NULL, status INTEGER NOT NULL, body BLOB NOT NULL, PRIMARY KEY(uid, path));"
+            + "INSERT INTO player VALUES (3001, 'Alpha', 'alpha', 500);"
+            + "INSERT INTO reply VALUES (3001, 'Public_user_getByHostname__hostname=Alpha.json', '/v1/Public_user/getByHostname', '{\"hostname\":\"Alpha\"}', 200, CAST('{\"id\":3001,\"handle\":\"Alpha\",\"hostname\":\"alpha\",\"hunterscore\":500}' AS BLOB));"
+            + "INSERT INTO reply VALUES (3001, 'Inventory_dict__user_id=3001.json', '/v1/Inventory/dict', '{\"user_id\":\"3001\"}', 200, CAST($inventory AS BLOB));";
+        cmd.Parameters.AddWithValue("$inventory", Encoding.UTF8.GetBytes(inventory));
+        cmd.ExecuteNonQuery();
+    }
+
+    Claims Claims()
+    {
+        state.CreateAccount(Player, "player", "76561190000001000");
+        return new(state, new Archive(Path.Combine(tmp, "archive.db")), tmp) { Alert = _ => { } };
+    }
+
+    [Fact]
+    public void TestAnArchiveClaimGetsAnEmptyLoadoutForEachUnit()
+    {
+        MakeArchive(Inventory(2));
+        Assert.Equal("restored", Claims().Claim(Player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal(["Alpha's Loadout #1/0/0", "Alpha's Loadout #2/0/0"], Loadouts(Player));
+    }
+
+    [Fact]
+    public void TestTheFillOfAClaimOverARestoredBackupAddsTheMissingLoadoutsAndKeepsTheBackupsOwn()
+    {
+        MakeArchive(Inventory(0));
+        var claims = Claims();
+        using (var con = state.Store.Open(Player))
+        {
+            con.Begin();  // the account's own backup: two units of the loadout item and one saved loadout
+            PlayerRows.ClearModel(con);
+            PlayerRows.AddItem(con, 7001, 811, 0, null, []);
+            PlayerRows.AddItem(con, 7002, 811, 0, null, []);
+            con.Exec("INSERT INTO loadouts (account_id, name, color, entries) VALUES ($a, 'mine', 3, '[{\"slot_id\":3,\"item_id\":5}]')");
+            PlayerRows.AddAudit(con, new string('b', 64), "my-account", "restored: 2");
+            con.Commit();
+        }
+        Assert.Equal("restored", claims.Claim(Player, "alpha", useOldName: true, confirmOverwrite: false).Kind);
+        Assert.Equal(["mine/3/1", "player's Loadout #2/0/0"], Loadouts(Player));
+    }
+
+    /// <summary>The database as the live one was: accounts that own units of the loadout item and the restore that left them no loadout row, one with all its loadouts, one with more loadouts than units.</summary>
+    [Fact]
+    public void TestTheFirstStartAddsTheMissingRowsOnceAndLeavesEveryOtherLoadoutAlone()
+    {
+        var file = Path.Combine(tmp, "live.db");
+        List<string> saved;  // every column of the saved loadouts, before the first start
+        using (var con = new Store(file).Open())
+        {
+            con.Begin();
+            foreach (var (id, units, loadouts) in new[] { (1L, 1, 0), (2L, 2, 0), (3L, 2, 2), (4L, 0, 3), (5L, 3, 1) })
+            {
+                con.Exec("INSERT INTO accounts (id, steam_id64, handle, created_ts, account) VALUES (?, ?, ?, 0, '{}')", id, "7656119000000000" + id, "h" + id);
+                for (var u = 0; u < units; u++)
+                    con.Sharing(id).Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, ?, 811, 0, '{}')", id * 10 + u);
+                for (var l = 0; l < loadouts; l++)
+                    con.Sharing(id).Exec("INSERT INTO loadouts (account_id, name, color, entries) VALUES ($a, ?, 4, '[{\"slot_id\":3,\"item_id\":5}]')", $"saved {id}.{l}");
+            }
+            con.Exec("DELETE FROM schema_marks WHERE version = 1402");  // a database that never ran the step
+            saved = [.. Enumerable.Range(1, 5).SelectMany(id => con.Sharing(id).Rows("SELECT * FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => string.Join("|", r)))];
+            con.Commit();
+        }
+        string Rows()
+        {
+            using var con = new Store(file).Open();
+            return string.Join(";", Enumerable.Range(1, 5).SelectMany(id => con.Sharing(id).Rows("SELECT * FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => string.Join("|", r))));
+        }
+        string first = "";
+        var lines = ConsoleLines(() => first = Rows());
+        Assert.Equal("loadouts: 5 empty loadouts added for 3 accounts that own more loadout slots than loadouts", Assert.Single(lines, l => l.StartsWith("loadouts:")));
+        Assert.Equal(["1:1", "2:2", "3:2", "4:3", "5:3"], first.Split(';').GroupBy(r => r.Split('|')[1]).Select(g => $"{g.Key}:{g.Count()}"));
+        Assert.Equal(saved, first.Split(';').Where(saved.Contains));  // every saved row is there, in every column as before
+        Assert.Equal(5, first.Split(';').Length - saved.Count);
+        Assert.Contains("|2|h2's Loadout #1|0|[]", first);
+        Assert.Contains("|5|h5's Loadout #2|0|[]", first);
+        Assert.Contains("|5|h5's Loadout #3|0|[]", first);
+        string second = "";
+        Assert.DoesNotContain(ConsoleLines(() => second = Rows(), mayBeEmpty: true), l => l.StartsWith("loadouts:"));  // the second start adds none
+        Assert.Equal(first, second);
     }
 }

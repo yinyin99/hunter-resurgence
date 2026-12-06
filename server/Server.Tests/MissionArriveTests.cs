@@ -68,18 +68,44 @@ public class MissionArriveTests : MissionTestBase
         Assert.Equal("1", Completed());
     }
 
-    /// <summary>#1414: the strict name match (the define ends with the place's words) is no longer tried first for a title with coordinates: a far area named like the place is not the place.</summary>
+    /// <summary>#1414: a title with coordinates is not met by an area put relative to the place (`north of <place>`), however far its define's tail matches; its own area is met wherever the game's area is entered.</summary>
     [Theory]
-    [InlineData("OTHERLAND_BRINDLE_LODGE", -1000, -2000, false)]  // an area of another region, its define ends with the place's name, 2 km away
-    [InlineData("OTHERLAND_BRINDLE_LODGE", -4600, -11100, true)]  // the same define near the coordinates
-    [InlineData("TEST_RESERVE_BRINDLE_LODGE", -1000, -2000, true)]  // the exact define of the catalogue place the title names, wherever it is entered
-    [InlineData("TEST_RESERVE_BRINDLE_LODGE_EDGE", -1000, -2000, false)]  // another area beside it
-    public void TestATitleWithCoordinatesIsMetNearThemOrByTheCataloguesDefineNotByAnAreaNamedLikeThePlace(string define, int x, int z, bool met)
+    [InlineData("OTHERLAND_NORTH_OF_BRINDLE_LODGE", -1000, -2000, false)]  // another area, its define ends with the place's name, 2 km away
+    [InlineData("OTHERLAND_NORTH_OF_BRINDLE_LODGE", -4600, -11100, true)]  // the same define near the coordinates
+    [InlineData("OTHERLAND_NORTHWEST_NEAR_BRINDLE_LODGE", -1000, -2000, false)]
+    [InlineData("OTHERLAND_BRINDLE_LODGE", -4333, -11152, true)]  // the place's own area, entered at its edge 300 m from the point (the game's areas are larger than 200 m)
+    [InlineData(ProtocolLiterals.LocationPrefix + "OTHERLAND_BRINDLE_LODGE", -4333, -11152, true)]  // with or without the prefix some defines carry
+    [InlineData("OTHERLAND_BRINDLE_LODGE_EDGE", -1000, -2000, false)]  // another area beside it
+    [InlineData("TEST_RESERVE_BRINDLE_LODGE", -1000, -2000, true)]  // the exact define of the catalogue place, whose position is the title's point
+    public void TestATitleWithCoordinatesIsNotMetByAnAreaPutRelativeToThePlace(string define, int x, int z, bool met)
     {
         state = New($"tail-{define}-{x}.db", Catalogue(["Then arrive at the Brindle Lodge (x -4633, y -11152)"], ", \"reserves\": [2]"));
         ActivateAll();
         Launch();
         Hb(EnterAt(define, x, z));
+        Assert.Equal(met ? "1" : "", Completed());
+    }
+
+    [Fact]
+    public void TestAnOwnAreaOfATitleWithCoordinatesButNoCataloguePlaceIsMetAtItsEdge()
+    {
+        state = New("own-area.db", Catalogue(["Then arrive at the Zorbel Hollow (x -4633, y -11152)"]));
+        ActivateAll();
+        Hb(EnterAt("OTHERLAND_NORTH_OF_ZORBEL_HOLLOW", -1000, -2000));
+        Assert.Equal("", Completed());
+        Hb(EnterAt("OTHERLAND_ZORBEL_HOLLOW", -4333, -11152));
+        Assert.Equal("1", Completed());
+    }
+
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]  // the define of a place the title names by another word than the define's: met in the mission's reserves only
+    public void TestTheCataloguesDefineOfAPlaceMeetsATitleWithCoordinatesInItsReservesOnly(int reserve, bool met)
+    {
+        state = New($"define-reserve-{reserve}.db", Catalogue(["Then arrive at the Whistle Stone (x -4633, y -11152)"], ", \"reserves\": [2]"));
+        ActivateAll();
+        Launch(reserve);
+        Hb(EnterAt("TEST_RESERVE_RUNE_09", -1000, -2000));
         Assert.Equal(met ? "1" : "", Completed());
     }
 
@@ -187,8 +213,6 @@ public class MissionArriveTests : MissionTestBase
     [InlineData("Arrive at Test Camp (Test Reserve)", "TEST_RESERVE_CAMPSITE_1", true)]  // a bracket after the name ends it
     [InlineData("Arrive at Test Camp, Test Reserve", "TEST_RESERVE_CAMPSITE_1", true)]
     [InlineData("Arrive at the Upper Test Camp (x 5000, y 6000)", "TEST_RESERVE_CAMPSITE_0", false)]  // a title with coordinates far from the place's catalogue position: the coordinates win, the name does not meet
-    [InlineData("Arrive at the Upper Test Camp (x 30, y 40)", "TEST_RESERVE_CAMPSITE_0", true)]  // the same place's own define, the coordinates agree with its position
-    [InlineData("Arrive at the Upper Test Camp (x 30, y 40)", "TEST_RESERVE_CAMPSITE_1", false)]  // the shorter name is not named by the longer one
     public void TestAPlaceTheTitleNamesByItsEnglishNameIsMetByTheDefineTheGameSends(string title, string define, bool met)
     {
         state = New($"named-{Math.Abs((title + define).GetHashCode())}.db", Catalogue([title], ", \"reserves\": [2]"));
