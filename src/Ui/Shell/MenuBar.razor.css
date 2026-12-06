@@ -23,3 +23,8 @@
 .in-bar .store { height: 34px; padding-top: 7px; font-size: 18px; }
 .in-bar .store { margin-left: 31px; padding: 7px 11px 5px 28px; }
 .in-bar .items { margin-left: 22px; line-height: 55px; }
+.items .locked { position: relative; }
+.items .locked .item { color: var(--fg-disabled); text-shadow: none; cursor: not-allowed; }
+.items .locked .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.items .locked .tip { visibility: hidden; opacity: 0; position: absolute; top: 100%; inset-inline-end: 0; z-index: var(--z-menu); padding: 5px 10px; border: 1px solid #444; border-radius: var(--r-2); background: #000; color: #fff; font-size: 16px; line-height: 20px; letter-spacing: normal; text-transform: none; text-shadow: none; white-space: nowrap; transition: opacity var(--t-base) var(--ease), visibility var(--t-base); }
+.items .locked:hover .tip, .items .locked:focus-within .tip { visibility: visible; opacity: 1; }

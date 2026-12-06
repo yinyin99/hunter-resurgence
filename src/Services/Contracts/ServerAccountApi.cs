@@ -122,7 +122,7 @@ public sealed record ServerEvents(bool Play, ServerEvent? Event);
 /// <summary><see cref="ServerAccountApi.Discord"/>: <c>First</c> is true the first time the account is asked.</summary>
 public sealed record ServerDiscordInvite(bool First);
 
-/// <summary><see cref="ServerAccountApi.Donate"/>: <c>MinHours</c> is the server's <c>donate_min_hours</c>, <c>Seconds</c> the hunt time of the profile's statistics, the rest each way's setting (null: unset).</summary>
+/// <summary><see cref="ServerAccountApi.Donate"/>: <c>MinHours</c> is the server's <c>donate_min_hours</c>, <c>Seconds</c> the player's playtime on this server only (the statistics' <c>huntSecondsHere</c>), the rest each way's setting (null: unset).</summary>
 public sealed record ServerDonate(int MinHours, long Seconds, string? Btc, string? Eth, string? Sol, string? Ltc, string? Kofi);
 
 /// <summary><see cref="ServerAccountApi.RestoreOffer"/>: <c>First</c> is true the first time the account is asked and it has neither restored a backup zip nor an upload.</summary>

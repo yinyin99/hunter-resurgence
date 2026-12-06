@@ -1975,6 +1975,11 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="GM.Bait" xml:space="preserve"><value>Przynęta</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>WESPRZYJ</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Zagraj jeszcze {0} godzinę w Resurgence, aby uzyskać dostęp</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Zagraj jeszcze {0} godzin w Resurgence, aby uzyskać dostęp</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Zagraj jeszcze {0} godziny w Resurgence, aby uzyskać dostęp</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Zagraj jeszcze {0} godzin w Resurgence, aby uzyskać dostęp</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Zagraj jeszcze {0} godzin w Resurgence, aby uzyskać dostęp</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Wesprzyj</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Twoja darowizna wspiera mnie osobiście, osobę, która prowadzi Hunter Resurgence. To dar, a nie zakup.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Nie otrzymujesz niczego w zamian: żadnych em$, gm$, przedmiotów, członkostwa, rangi, odznaki ani innej korzyści w grze czy na stronie.</value></data>
@@ -1988,6 +1993,7 @@ Zamknij program, który go używa (inny serwer lub druga kopia launchera), i uru
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Zeskanuj kod QR portfelem lub skopiuj do niego adres.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Wesprzyj przez moją stronę Ko-fi w przeglądarce.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi otworzy się w nowej karcie, gdzie możesz wysłać darowiznę.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Zapłać przez PayPal, kartą, Apple Pay lub Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Brak danych w tej tabeli wyników</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Nietypowe odnogi</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Prawa tyka</value></data>

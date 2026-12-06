@@ -1975,6 +1975,11 @@ Numele:</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Momeală</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stare</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONEAZĂ</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Jucați încă {0} oră pe Resurgence pentru a avea acces</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Jucați încă {0} de ore pe Resurgence pentru a avea acces</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Jucați încă {0} ore pe Resurgence pentru a avea acces</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Jucați încă {0} de ore pe Resurgence pentru a avea acces</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Jucați încă {0} de ore pe Resurgence pentru a avea acces</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Donează</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Donația dumneavoastră mă sprijină personal pe mine, persoana care administrează Hunter Resurgence. Este un dar, nu o achiziție.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Nu primiți nimic în schimb: nici em$, gm$, obiecte, abonament, rang, insignă sau orice alt avantaj în joc ori pe site.</value></data>
@@ -1988,6 +1993,7 @@ Numele:</value></data>
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scanați codul QR cu portofelul sau copiați adresa în el.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Donați prin pagina mea de Ko-fi, în browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se deschide într-o filă nouă, unde puteți trimite donația.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Plătiți cu PayPal, cardul, Apple Pay sau Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Nu există date disponibile pentru acestă pagina de scor</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Puncte anormale</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Ramura dreaptă</value></data>

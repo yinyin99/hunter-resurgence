@@ -1975,6 +1975,11 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="GM.Bait" xml:space="preserve"><value>Appât</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Statut</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DON</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Jouez encore {0} heure sur Resurgence pour y accéder</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Jouez encore {0} heures sur Resurgence pour y accéder</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Jouez encore {0} heures sur Resurgence pour y accéder</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Jouez encore {0} heures sur Resurgence pour y accéder</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Jouez encore {0} heures sur Resurgence pour y accéder</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Faire un don</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Votre don me soutient personnellement, moi, la personne qui fait tourner Hunter Resurgence. C'est un cadeau, pas un achat.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Vous ne recevez rien en échange : ni em$, ni gm$, ni objets, ni abonnement, ni rang, ni badge, ni aucun autre avantage dans le jeu ou sur le site.</value></data>
@@ -1988,6 +1993,7 @@ Fermez le programme qui l'utilise (un autre serveur, ou une seconde copie du lau
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannez le QR code avec votre portefeuille ou copiez-y l'adresse.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Donnez via ma page Ko-fi, dans votre navigateur.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi s'ouvre dans un nouvel onglet, où vous pouvez envoyer votre don.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Payez avec PayPal, par carte, Apple Pay ou Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Pas de données disponibles pour cette feuille de score</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Pointes anormales</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Merrain droit</value></data>

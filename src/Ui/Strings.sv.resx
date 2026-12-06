@@ -1975,6 +1975,11 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="GM.Bait" xml:space="preserve"><value>Bete</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONERA</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Spela {0} timme till på Resurgence för att få tillgång</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Spela {0} timmar till på Resurgence för att få tillgång</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Spela {0} timmar till på Resurgence för att få tillgång</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Spela {0} timmar till på Resurgence för att få tillgång</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Spela {0} timmar till på Resurgence för att få tillgång</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Donera</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Din donation stöder mig personligen, personen som driver Hunter Resurgence. Det är en gåva, inte ett köp.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Du får inget i gengäld: inga em$, gm$, föremål, medlemskap, rang, märke eller någon annan fördel i spelet eller på webbplatsen.</value></data>
@@ -1988,6 +1993,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Skanna QR-koden med din plånbok eller kopiera adressen in i den.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Ge via min Ko-fi-sida i webbläsaren.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öppnas i en ny flik där du kan skicka din gåva.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Betala med PayPal, kort, Apple Pay eller Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Ingen data tillgänglig</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnorma taggar</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Höger horn</value></data>

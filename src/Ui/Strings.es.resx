@@ -1975,6 +1975,11 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="GM.Bait" xml:space="preserve"><value>Cebo</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Estado</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONAR</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Juega {0} hora más en Resurgence para acceder</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Juega {0} horas más en Resurgence para acceder</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Juega {0} horas más en Resurgence para acceder</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Juega {0} horas más en Resurgence para acceder</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Juega {0} horas más en Resurgence para acceder</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Donar</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Tu donación me apoya a mí personalmente, a la persona que dirige Hunter Resurgence. Es un regalo, no una compra.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>No recibes nada a cambio: ni em$, ni gm$, ni objetos, ni membresía, ni rango, ni insignia, ni ninguna otra ventaja en el juego o en el sitio web.</value></data>
@@ -1988,6 +1993,7 @@ Cierra el programa que lo usa (otro servidor o una segunda copia del launcher) y
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Escanea el código QR con tu monedero o copia la dirección en él.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Dona a través de mi página de Ko-fi, en tu navegador.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se abre en una pestaña nueva, donde puedes enviar tu regalo.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Paga con PayPal, tarjeta, Apple Pay o Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>No hay datos disponibles para este acta</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Puntos anormales</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Cuerna Derecha</value></data>
