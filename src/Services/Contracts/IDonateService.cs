@@ -10,7 +10,7 @@ public sealed record DonateWay(string Id, string Address)
     public bool Shows => Id != "kofi" || IsSecureLink(Address);
 }
 
-/// <summary>What the Donate page needs: the threshold (the server's <c>donate_min_hours</c>, 0 is off for everyone), the seconds the player has played (the figure of the profile's statistics) and the ways that are set.</summary>
+/// <summary>What the Donate page needs: the threshold (the server's <c>donate_min_hours</c>, 0 is off for everyone), the seconds the player has played on this server (the statistics' <c>huntSecondsHere</c>, not the restored time) and the ways that are set.</summary>
 public sealed record Donation(int MinHours, long Seconds, IReadOnlyList<DonateWay> Ways)
 {
     /// <summary>The page and its menu entry show: the threshold is on, the player has played that long and there is a way to donate that can be shown.</summary>

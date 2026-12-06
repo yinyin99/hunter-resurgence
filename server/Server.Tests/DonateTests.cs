@@ -4,20 +4,21 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>`GET /account/donate`: the settings of the Donate page and the player's time played, the profile's own figure.</summary>
+/// <summary>`GET /account/donate`: the settings of the Donate page and the player's time played on this server, not the restored time.</summary>
 public class DonateTests : StateTestBase
 {
     static JsonObject WebCfg() => new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
 
     [Fact]
-    public async Task TestItGivesTheSettingsAndTheSecondsTheProfileShowsAndRefusesASignedOutVisitor()
+    public async Task TestItGivesTheSettingsAndTheSecondsPlayedHereAndRefusesASignedOutVisitor()
     {
         var cfg = WebCfg();
         cfg["donate_min_hours"] = 12L;  // the settings file stores a long
         cfg["donate_btc"] = new string('b', 30);
         cfg["donate_kofi"] = "https://ko-fi.test/hunter";
         var s = new State(Path.Combine(tmp, "donate.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
-        using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 11 * 3600 + 59 * 60, null, null);
+        using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);  // restored: not counted
+        HuntHere(s, ME, 11 * 3600 + 59 * 60);
         await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
 
@@ -25,7 +26,6 @@ public class DonateTests : StateTestBase
         var read = await server.SendAsync("GET", "web.test", "/account/donate", [cookie]);
         Assert.Equal(200, read.Status);
         var reply = JsonNode.Parse(read.Body)!;
-        Assert.Equal((int)s.StatisticsPage(ME)["huntSeconds"]!, (long)reply["seconds"]!);  // the hours the profile shows
         Assert.Equal((12L, 43140L, new string('b', 30), null, null, null, "https://ko-fi.test/hunter"),
                      ((long)reply["minHours"]!, (long)reply["seconds"]!, (string?)reply["btc"], (string?)reply["eth"], (string?)reply["sol"], (string?)reply["ltc"], (string?)reply["kofi"]));
     }
@@ -41,27 +41,29 @@ public class DonateTests : StateTestBase
         Assert.Equal((12L, null), ((long)reply["minHours"]!, (string?)reply["btc"]));
     }
 
-    // the cheap sum is the figure the statistics tab shows: the restored duration plus every stored hunt, the open one so far, and a hunt that cannot be read as JSON counts 0
-    [Fact]
-    public void TestTheHoursAreTheStatisticsTabsHuntSecondsWithoutBuildingThem()
+    /// <summary>A closed hunt of `seconds` that started after the opening day, the playtime of this server.</summary>
+    static void HuntHere(State s, long account, long seconds, bool open = false)
     {
-        var s = new State(Path.Combine(tmp, "hours.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        using (var con = s.Store.Open(ME))
-        {
-            PlayerRows.SetStatistics(con, O("{}"), 0, 5000, null, null);
-            foreach (var stats in new[]
-            {
-                """{"duration": 3600, "distance": 0, "data": {"animal": {}, "weapon": {}, "collectables": {}}}""",
-                """{"duration": 1800.5, "open": 1, "distance": 0, "data": {"animal": {}, "weapon": {}, "collectables": {}}}""",
-            })
-                con.Insert("INSERT INTO expeditions (account_id, reserve, start_ts, end_ts, last_seen, stats) VALUES ($a, 2, 1, 2, 2, ?)", stats);
-            con.Insert("INSERT INTO expeditions (account_id, reserve, start_ts, end_ts, last_seen, stats) VALUES ($a, 2, 1, 2, 2, ?)", "not json");
-            con.Insert("INSERT INTO expeditions (account_id, reserve, start_ts, end_ts, last_seen) VALUES ($a, 2, 1, 2, 2)");
-        }
+        var start = State.DefaultPlaytimeSince + 1000;
+        using var con = s.Store.Open(account);
+        con.Insert("INSERT INTO expeditions (account_id, reserve, start_ts, end_ts, last_seen) VALUES ($a, 2, ?, ?, ?)", start, open ? null : start + seconds, start + seconds);
+    }
 
-        Assert.Equal(5000 + 3600 + 1800, s.HuntSecondsTotal(ME));
-        Assert.Equal(s.HuntSecondsTotal(ME), (long)(int)s.StatisticsPage(ME)["huntSeconds"]!);
-        Assert.Equal(0, s.HuntSecondsTotal(ME + 1000));  // an account with nothing
+    [Fact]
+    public async Task TestTheSecondsAreTheHuntsHereWhateverWasRestored()
+    {
+        var cfg = WebCfg();
+        cfg["donate_min_hours"] = 12L;
+        cfg["donate_btc"] = new string('b', 30);
+        var s = new State(Path.Combine(tmp, "here.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
+        using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);
+        HuntHere(s, ME, 12 * 3600);
+        HuntHere(s, ME, 1800, open: true);  // an open hunt counts so far
+        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
+
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        Assert.Equal(12L * 3600 + 1800, (long)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/donate", [cookie])).Body)!["seconds"]!);
+        Assert.Equal(0, s.HuntSecondsHereOf(ME + 1000));  // an account with nothing
     }
 
     // off (0 hours) or no way set: the page is off whatever the player has played, so the reply does not read the hours
