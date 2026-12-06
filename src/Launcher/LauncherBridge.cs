@@ -598,9 +598,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     cause = "mods";
                     log?.LogWarning("The game aborted after {Seconds} s with files in its folder that are not the game's: {Files}", (int)elapsed.TotalSeconds, string.Join(", ", mods.Extra.Concat(mods.Changed)));
                 }
-                // #1466: access denied within the early time is Windows' loader refusing the game a file before any of its code ran: the file is named for the problem report (none found: something refuses the game itself)
+                // #1466: access denied within the early time is Windows' loader refusing the game a file before any of its code ran: the file is named for the problem report (none found: something refuses the game itself). Only a
+                // log line: whatever goes wrong in it must not keep the dialog from showing
                 if (early && code == AccessDenied)
-                    log?.LogWarning("Windows refused the game access at its start: {File}", StartFiles.Refused(g.ClientExe) ?? "every file it loads at start opens for the launcher, so a security program or policy refuses the game itself");
+                    try { log?.LogWarning("Windows refused the game access at its start: {File}", StartFiles.Refused(g.ClientExe) ?? "every start file opened; the refusal comes from elsewhere (a security program or policy?)"); }
+                    catch (Exception e) { log?.LogWarning(e, "The files of the game's start could not be checked"); }
                 // the game closed while it looked for the router (#1217): the netlog is the evidence, so it wins over the clock and the display warning. Only the exits of a frozen window the player or Windows ended: 0 (closed), 1 (Task Manager's End task),
                 // -805306369 (Windows ending the window that does not respond); a real crash keeps its crash advice, and a game the watch ended (no window) never is a router close
                 var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;

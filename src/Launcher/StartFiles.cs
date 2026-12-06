@@ -18,7 +18,7 @@ public static class StartFiles
     /// </summary>
     public static string? Refused(string exe, IEnumerable<string>? after = null, IReadOnlySet<string>? mapped = null)
     {
-        var folders = after?.Prepend(Path.GetDirectoryName(exe)!).ToArray() ?? [Path.GetDirectoryName(exe)!, .. Searched()];
+        var folders = after?.Prepend(Path.GetDirectoryName(exe)!).ToArray() ?? [Path.GetDirectoryName(exe)!, .. Searched(Environment.GetEnvironmentVariable("PATH"))];
         mapped ??= KnownDlls();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var todo = new Queue<string>(Imports(exe));
@@ -37,14 +37,22 @@ public static class StartFiles
         return null;
     }
 
-    /// <summary>Where a 32-bit game's loader looks after the exe's folder: the 32-bit system folder, the 16-bit one, Windows, then the <c>PATH</c> the game inherits.</summary>
-    static IEnumerable<string> Searched() =>
-    [
-        Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System"),
-        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-        .. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-    ];
+    /// <summary>
+    /// Where a 32-bit game's loader looks after the exe's folder: the 32-bit system folder, the 16-bit one, Windows, then the folders of the <paramref name="path"/> the game inherits, as the game sees them (Windows shows a
+    /// 32-bit process the 32-bit system folder in place of <c>System32</c> and its subfolders).
+    /// </summary>
+    internal static IEnumerable<string> Searched(string? path)
+    {
+        var (system, x86) = (Environment.SystemDirectory.TrimEnd('\\'), Environment.GetFolderPath(Environment.SpecialFolder.SystemX86));
+        return
+        [
+            x86,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System"),
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+            .. (path ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(f => f.TrimEnd('\\') is var d && (d.Equals(system, StringComparison.OrdinalIgnoreCase) || d.StartsWith(system + '\\', StringComparison.OrdinalIgnoreCase)) ? x86 + d[system.Length..] : f),
+        ];
+    }
 
     static IReadOnlySet<string> KnownDlls()
     {
@@ -60,12 +68,12 @@ public static class StartFiles
         {
             using var pe = new PEReader(File.OpenRead(path));
             if (pe.PEHeaders.PEHeader?.ImportTableDirectory is not { RelativeVirtualAddress: > 0 and var table }) return names;
-            // each import descriptor is five 32-bit fields, the fourth the address of the DLL's name; a zero name ends the table
+            // each import descriptor is five 32-bit fields, the fourth the address of the DLL's name; a zero name ends the table, and so does one no file can have (2 GB or more: the reader refuses it)
             for (var r = pe.GetSectionData(table).GetReader(); r.RemainingBytes >= 20; r.Offset += 4)
             {
                 r.Offset += 12;
                 var name = r.ReadInt32();
-                if (name == 0) break;
+                if (name <= 0) break;
                 var s = pe.GetSectionData(name).GetReader();
                 if (s.IndexOf(0) is var length and > 0) names.Add(s.ReadUTF8(length));
             }

@@ -16,7 +16,7 @@ public sealed class StartFilesTests : IDisposable
 
     public StartFilesTests()
     {
-        // the exe imports a mapped DLL (never opened), one of its own that imports a system DLL, and one found nowhere
+        // the exe imports a known DLL (mapped by Windows, never looked for), one of its own that imports a system DLL, and one found nowhere
         Pe(Path.Combine(Game, "game.exe"), "kernel32.dll", "own.dll", "missing.dll");
         Pe(Path.Combine(Game, "own.dll"), "sys.dll");
         Pe(Path.Combine(SystemDir, "sys.dll"));
@@ -34,13 +34,44 @@ public sealed class StartFilesTests : IDisposable
         var shadow = Path.Combine(Game, "sys.dll");
         Pe(shadow);
         Assert.Null(Refused());
+        Deny(shadow);
+        File.ReadAllBytes(shadow); // still readable
+        Assert.Equal(shadow, Refused());
+    }
 
-        var file = new FileInfo(shadow);
+    [Fact]
+    public void ARefusedCopyOfAKnownDllIsNotNamedWindowsNeverOpensIt()
+    {
+        var known = Path.Combine(Game, "kernel32.dll");
+        Pe(known);
+        Deny(known);
+        Assert.Null(Refused());
+    }
+
+    [Fact]
+    public void AnImportNameAddressOf2GbOrMoreEndsTheTableInsteadOfThrowing()
+    {
+        var exe = Path.Combine(Game, "game.exe");
+        var b = File.ReadAllBytes(exe);
+        BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(512 + 12), int.MinValue); // the first descriptor's name
+        File.WriteAllBytes(exe, b);
+        Assert.Null(Refused());
+    }
+
+    [Fact]
+    public void APathFolderInSystem32IsTheOneTheGameSeesIn32BitSystem()
+    {
+        var x86 = Environment.GetFolderPath(Environment.SpecialFolder.SystemX86);
+        var path = $@"{Environment.SystemDirectory.ToUpperInvariant()}\;{Environment.SystemDirectory}\Wbem;{dir}";
+        Assert.Equal(new[] { x86, $@"{x86}\Wbem", dir }, StartFiles.Searched(path).TakeLast(3));
+    }
+
+    static void Deny(string path)
+    {
+        var file = new FileInfo(path);
         var acl = file.GetAccessControl();
         acl.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ExecuteFile, AccessControlType.Deny));
         file.SetAccessControl(acl);
-        File.ReadAllBytes(shadow); // still readable
-        Assert.Equal(shadow, Refused());
     }
 
     /// <summary>A small PE32 file whose import table names <paramref name="imports"/>: one section at 0x1000 holding the descriptors, then the names.</summary>
