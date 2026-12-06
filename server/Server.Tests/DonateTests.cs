@@ -41,7 +41,7 @@ public class DonateTests : StateTestBase
         Assert.Equal((12L, null), ((long)reply["minHours"]!, (string?)reply["btc"]));
     }
 
-    /// <summary>A closed hunt of `seconds` that started after the opening day, the playtime of this server.</summary>
+    /// <summary>A hunt of `seconds` that started after the opening day, the playtime of this server: closed, or open (so far) with `open`.</summary>
     static void HuntHere(State s, long account, long seconds, bool open = false)
     {
         var start = State.DefaultPlaytimeSince + 1000;
@@ -77,6 +77,7 @@ public class DonateTests : StateTestBase
         if (btc is not null) cfg["donate_btc"] = btc;
         var s = new State(Path.Combine(tmp, "off.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);
+        HuntHere(s, ME, 12 * 3600);  // 12 h here: the reply still reads 0 while the page is off
         await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
 
