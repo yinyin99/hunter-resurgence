@@ -808,6 +808,9 @@ public sealed class Store
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS events_ts ON events (account_id, event, ts)");
         Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once
+        // #1458, every start and guarded by the column and by its own `ts IS NULL` (not by the version), like the steps above: `photos.ts`, the time the gallery is ordered by, is added and every picture without one gets it (State.FillPhotoTimes); a second start sets none
+        if (State.FillPhotoTimes(con) is var (photoTimes, photoTimesImported) && photoTimes > 0)
+            Console.WriteLine($"photo times set: {photoTimes} ({photoTimesImported} imported)");
         if (version < Version)
             con.Script($"PRAGMA user_version = {Version}");
         con.Commit();

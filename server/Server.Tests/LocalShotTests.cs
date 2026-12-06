@@ -253,6 +253,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Contains("no kill is proposed", state.AttachShot(kept[0].Id, null, false));  // an operator names the kill, whatever the name says
         Assert.Null(state.AttachShot(kept[0].Id, 1, false));
         Assert.Single(Gallery(A));
+        using (var con = state.Store.Open(A))
+            Assert.Equal((double)state.Clock(), con.Scalar("SELECT ts FROM photos WHERE account_id = $a AND kill_id = 1"));  // a picture approved for a kill is ordered by the approval
         Assert.Equal((200, "review"), Send(B, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 5)));
         Assert.Equal(1L, Proposed(state.ListShots(B).Single()));  // B's own kill
     }
@@ -649,6 +651,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         var shown = Assert.Single(Gallery(A))!;
         Assert.Equal(("Test Dog", "251.3", true, Reserve, "2026-11-29 21:11"), ((string?)shown["animal"], (string?)shown["label"], (bool?)shown["imported"], (string?)shown["reserve"], (string?)shown["date"]));
         Assert.Null(shown["kill"]);
+        using (var con = state.Store.Open(A))
+            Assert.Equal((double)new DateTimeOffset(2026, 11, 29, 21, 11, 0, TimeSpan.Zero).ToUnixTimeSeconds(), con.Scalar("SELECT ts FROM photos WHERE account_id = $a AND saved IS NOT NULL"));  // at its file's date, read as UTC
         Assert.Equal(data, File.ReadAllBytes(Assert.Single(Stored(A))));
         Assert.False(File.Exists(row.Path));  // the kept file went
         using (var con = state.Store.Open(A))

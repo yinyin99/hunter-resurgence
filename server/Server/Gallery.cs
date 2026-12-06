@@ -54,11 +54,51 @@ public sealed partial class State
         }
     }
 
-    /// <summary>The account's gallery pictures, newest first, each `{id, type, url, thumbnail, label, animal}` with the account whose picture it is (`Owner`): its own (<see cref="OwnRows"/>), and the trophy shots
+    /// <summary>`photos.ts`, the time a picture is ordered by (Unix seconds, UTC; #1458), made at every start (Store.Migrate, in its transaction; not guarded by the schema version, an older server ignores the column): added when missing, then every row
+    /// without one gets it: an imported picture its file's date (`saved.date`, read as UTC: <see cref="ShotUnix"/>), a picture taken here the receive time of the event 4 that uploaded it (same `hash`, in the account whose game took it), any other the `ts` of the
+    /// row with the nearest lower id of its account that has one (restored pictures keep their order), else 0. A start that finds no row without `ts` changes nothing. Returns the rows set, and how many of them were imported.</summary>
+    internal static (long Set, long Imported) FillPhotoTimes(Db con)
+    {
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('photos') WHERE name = 'ts'")! == 0)
+            con.Script("ALTER TABLE photos ADD COLUMN ts REAL");
+        long set = 0, imported = 0;
+        var uploads = new Dictionary<long, Dictionary<long, double>>();  // per account: the receive time of its first event 4 of each hash
+        Dictionary<long, double> UploadsOf(long account) => uploads.TryGetValue(account, out var u) ? u : uploads[account] = con.Sharing(account)
+            .Rows("SELECT json_extract(body, '$.hash'), MIN(ts) FROM events WHERE account_id = $a AND event = 4 AND ts IS NOT NULL GROUP BY 1").Where(r => r[0] is long && r[1] is double).ToDictionary(r => (long)r[0], r => (double)r[1]);
+        foreach (var account in con.Rows("SELECT id FROM accounts").Select(r => (long)r[0]).ToList())
+        {
+            var mine = con.Sharing(account);
+            if ((long)mine.Scalar("SELECT COUNT(*) FROM photos WHERE account_id = $a AND ts IS NULL")! == 0)
+                continue;
+            double last = 0;
+            foreach (var r in mine.Rows("SELECT id, hash, taker, ts, json_extract(saved, '$.imported'), json_extract(saved, '$.date') FROM photos WHERE account_id = $a ORDER BY id").ToList())
+            {
+                if (r[3] is double have)
+                {
+                    last = have;
+                    continue;
+                }
+                double? ts = null;
+                if (r[4] is 1L && r[5] is string date && DateTime.TryParseExact(date, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+                {
+                    ts = ShotUnix(local);
+                    imported++;
+                }
+                else if (r[1] is long hash && UploadsOf(r[2] is long taker ? taker : account).TryGetValue(hash, out var at))
+                    ts = at;
+                mine.Exec("UPDATE photos SET ts = ? WHERE account_id = $a AND id = ?", ts ?? last, r[0]);
+                last = ts ?? last;
+                set++;
+            }
+        }
+        return (set, imported);
+    }
+
+    /// <summary>The account's gallery pictures, newest first (by `photos.ts`, then `id`; a NULL `ts` last), each `{id, type, url, thumbnail, label, animal}` with the account whose picture it is (`Owner`): its own (<see cref="OwnRows"/>), and the trophy shots
     /// its game took of other members' kills (`taker`), which are theirs, but not those of a banned member (hidden like everywhere else, <see cref="Store.Listed"/>); with `kills` such a row also has `hunter`, the handle of the member whose kill it shows.</summary>
     List<(long Owner, JsonObject Row)> GalleryRows(long account, string? site = null, bool kills = false)
     {
-        var rows = OwnRows(account, site, kills).Select(r => (Owner: account, Row: r)).ToList();
+        var rows = OwnRows(account, site, kills).Select(r => (Owner: account, r.Ts, r.Row)).ToList();
         List<object[]> taken;
         using (var con = Con(account))
             taken = con.Rows("SELECT account_id, id FROM photos WHERE taker = $a AND file IS NOT NULL");
@@ -67,26 +107,26 @@ public sealed partial class State
             if (Store.Listed(owner.Key, null) is null)
                 continue;
             var handle = Store.HandleOf(owner.Key);
-            foreach (var row in OwnRows(owner.Key, site, kills).Where(r => owner.Contains((long)r["id"]!)))
+            foreach (var row in OwnRows(owner.Key, site, kills).Where(r => owner.Contains((long)r.Row["id"]!)))
             {
-                if (kills) row["hunter"] = handle;
-                rows.Add((owner.Key, row));
+                if (kills) row.Row["hunter"] = handle;
+                rows.Add((owner.Key, row.Ts, row.Row));
             }
         }
-        return [.. rows.OrderByDescending(r => (long)r.Row["id"]!)];
+        return [.. rows.OrderByDescending(r => r.Ts ?? double.MinValue).ThenByDescending(r => (long)r.Row["id"]!).Select(r => (r.Owner, r.Row))];
     }
 
-    /// <summary>The account's own gallery pictures, newest first, each `{id, type, url, thumbnail, label, animal}`: an uploaded camera photo or trophy shot (<see cref="GalleryTypes"/>), or a picture a restore unpacked;
+    /// <summary>The account's own gallery pictures, newest first (`photos.ts`, then `id`; a NULL `ts` last), each with its `Ts` and `{id, type, url, thumbnail, label, animal}`: an uploaded camera photo or trophy shot (<see cref="GalleryTypes"/>), or a picture a restore unpacked;
     /// `animal` is the species of the kill the photo shows (its `kill_id`, a trophy shot another member took of the kill, else the kill with the photo's individual; "" without one), `label` that kill's score ("" without one); an imported picture
-    /// (an operator put a kept trophy shot here with no kill, <see cref="AttachShot"/>) has no kill: its `animal`, `label` (the score text of its file's name), `reserve` and local `date` are as saved, and the row says `imported` (true); `thumbnail` is the
+    /// (an operator put a kept trophy shot here with no kill, <see cref="AttachShot"/>) has no kill: its `animal`, `label` (the score text of its file's name, the game's own figure: shown, never counted), `reserve` and local `date` are as saved, and the row says `imported` (true); `thumbnail` is the
     /// picture's own link when the game sent no thumbnail; with `kills`, `kill` is the id of the kill whose score sheet page the website has (<see cref="PublicSheet"/>), else null. The links are on the game's host, or on `site` (the website's) when given. ponytail: the whole gallery is read and each thumbnail looked up on disk per request; page it in SQL if galleries grow past a few hundred photos.</summary>
-    List<JsonObject> OwnRows(long account, string? site, bool kills)
+    List<(double? Ts, JsonObject Row)> OwnRows(long account, string? site, bool kills)
     {
         using var con = Con(account);
-        return [.. con.Rows("SELECT p.id, p.photo_type, p.file, k.species, json_extract(h.body, '$.score'), p.saved, k.kill_id FROM photos p"
+        return [.. con.Rows("SELECT p.id, p.photo_type, p.file, k.species, json_extract(h.body, '$.score'), p.saved, k.kill_id, p.ts FROM photos p"
                             + " LEFT JOIN kills k ON k.account_id = $a AND (k.kill_id = p.kill_id OR k.individual = p.individual AND p.spawn = " + KillSpawn("k.individual", "k.harvest") + ")"
                             + " LEFT JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id"
-                            + $" WHERE p.account_id = $a AND p.file IS NOT NULL AND (p.photo_type IN ({GalleryTypes}) OR p.saved IS NOT NULL) GROUP BY p.id ORDER BY p.id DESC")
+                            + $" WHERE p.account_id = $a AND p.file IS NOT NULL AND (p.photo_type IN ({GalleryTypes}) OR p.saved IS NOT NULL) GROUP BY p.id ORDER BY p.ts DESC, p.id DESC")
             .Select(r =>
             {
                 var file = (string)r[2];
@@ -107,7 +147,7 @@ public sealed partial class State
                 }
                 if (kills)
                     row["kill"] = r[6] is not DBNull ? (long?)(long)r[6] : long.TryParse((string?)saved?["kill_id"], out var kill) && SavedPage(account, kill) is not null ? kill : (long?)null;
-                return row;
+                return (r[7] is double ts ? ts : (double?)null, row);
             })];
     }
 
