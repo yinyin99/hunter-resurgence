@@ -6,16 +6,36 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The items one objective asks for, each a kind (`weapon`, `ammo`, `sight`) and the ids of which the player needs one: the weapons of a rule that names weapons (a class, `any weapon but`
-    /// and `no sight` name none), the ammunition and the sights it names. Only items the store shows; a requirement with none is left out.</summary>
+    /// <summary>The items one objective asks for, each a kind (`weapon`, `ammo`, `sight`) and the ids of which the player needs one: the weapons of a rule that names weapons or a class of one calibre or model (<see cref="OneCalibreOrModel"/>; a broad class,
+    /// `any weapon but` and `no sight` name none), the weapons that fire the ammunition of a rule with no weapon condition (when they are one calibre or model too), the ammunition and the sights it names. Only items the store shows; a requirement with none is left out.</summary>
     IEnumerable<(string Kind, long[] Ids)> Needs(Rule r)
     {
-        long[] Shown(IEnumerable<long> ids) => [.. ids.Where(i => items.TryGetValue(i, out var item) && !Py.Truthy(G(item, "hidden", null))).Order()];
-        if (WeaponsOf(r) is { Basis: WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish } w && Shown(w.Ids) is { Length: > 0 } weapons)
-            yield return ("weapon", weapons);
+        long[] Shown(IEnumerable<long> ids) => [.. ids.Where(i => items.TryGetValue(i, out var item) && !Py.Truthy(G(item, "hidden", null))).Distinct().Order()];
+        var w = WeaponsOf(r);
+        IEnumerable<long[]> weapons = w switch
+        {
+            { Basis: WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish } => [Shown(w.Value.Ids)],
+            { Basis: WeaponBasis.Class } when OneCalibreOrModel(w.Value.Ids) => [Shown(w.Value.Ids)],
+            null => (r.Tests ?? []).Where(t => t.Check == Check.Ammo).Select(t => Shown(t.Ids!.SelectMany(FiringWeapons))).Where(OneCalibreOrModel),
+            _ => [],
+        };
+        foreach (var ids in weapons.Where(i => i.Length > 0))
+            yield return ("weapon", ids);
         foreach (var t in r.Tests ?? [])
             if ((t.Check == Check.Ammo || t.Check == Check.Scope && t.Ids is not null) && Shown(t.Ids!) is { Length: > 0 } ids)
                 yield return (t.Check == Check.Ammo ? "ammo" : "sight", ids);
+    }
+
+    /// <summary>The weapons the catalogue lists as firing an ammunition: the weapons of its `fit` list, as the item's page shows them.</summary>
+    IEnumerable<long> FiringWeapons(long ammunition) =>
+        Arr((items.GetValueOrDefault(ammunition)?["fit"] as JsonObject)?[WeaponCategory.ToString()]).Select(f => Py.L(f!["id"]));
+
+    /// <summary>Do these weapons share one calibre (the first word of a name that starts with a digit or a point: `.300`, `12`, `7mm`) or one model (the rest of the name: `Bolt Action Rifle`,
+    /// `Anschütz 1780 D FL Bolt Action Rifle`, the whole name when it has no calibre)? Then they are a few weapons, not a class (`any shotgun`, `any bow`).</summary>
+    bool OneCalibreOrModel(long[] ids)
+    {
+        var names = ids.Select(ItemName).Distinct().Select(n => n.IndexOf(' ') is > 0 and var sp && (n[0] == '.' || char.IsAsciiDigit(n[0])) ? (Calibre: n[..sp], Model: n[(sp + 1)..]) : (Calibre: "", Model: n)).ToList();
+        return names.Count > 0 && (names.Select(n => n.Model).Distinct().Count() == 1 || names[0].Calibre != "" && names.Select(n => n.Calibre).Distinct().Count() == 1);
     }
 
     /// <summary>The names of the reserves an objective's rule asks the hunt to be in (a `reserve` condition or a place's reserves); none for an objective that can be done anywhere or that the rule does not tie to one.</summary>
