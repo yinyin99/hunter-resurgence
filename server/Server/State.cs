@@ -1001,16 +1001,12 @@ public sealed partial class State
             RecountHunterscores();
     }
 
-    /// <summary>Every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also after a server update: each account in a transaction of its own (a start pass, <see cref="StartPasses"/>). A rise it makes to a recruit's hunterscore is not "gained" (<see cref="RebaseReferral"/>).</summary>
+    /// <summary>Every closed hunt has its statistics, and the stored hunterscores follow the rank table and the counts of today, also after a server update: each account in a transaction of its own (a start pass, <see cref="StartPasses"/>).</summary>
     public void RecountHunterscores()
     {
         foreach (var id in Store.AccountIds())
             using (var con = Store.Open(id))
-            {
-                con.Begin();
-                HunterscoreIn(con, id, true, ScoreOf(con, id), riseOnly: true);  // a recruit's entry moves with a rise of the recount: what a new rule or a restored base adds is not score gained, a drop is not made up
-                con.Commit();
-            }
+                UpdateHunterscore(con, id);
     }
 
     /// <summary>The start's `account`: the template of every new account. Never the recorded one when there is a start.</summary>

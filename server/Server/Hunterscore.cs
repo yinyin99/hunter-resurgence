@@ -43,18 +43,30 @@ public sealed partial class State
     }
 
     /// <summary>The counts of an account's archived ranks reply (`game_user_<uid>_ranks.json` of its extras: `[{category_id, id, value}]`) by row `id`, as the base of the rank rows
-    /// when the account has no restored statistics (a claim whose archive held only the public pages); null otherwise. A claim with statistics, a backup zip and a new account never use it
-    /// (the statistics hold the same counts). A row whose id the facts file lacks is ignored when the counts are read; a value that is no number counts 0 and at most a billion.</summary>
+    /// when the account has no statistics row (a claim whose archive held only the public pages); null otherwise. An account with a statistics row never uses it (the statistics hold the same counts):
+    /// a claim or a zip with statistics, and one whose only statistics are a minigame score, which gets an empty row; an own-mode zip with no statistics at all does use it. A row whose id is no long or the facts file lacks is ignored when
+    /// the counts are read; a value that is no number counts 0 and at most a billion; a reply that cannot be read counts no base (logged).</summary>
     static Dictionary<long, long>? ArchivedRanks(Db con)
     {
         if (con.Scalar("SELECT body FROM extras WHERE account_id = $a AND path GLOB 'game_user_[0-9]*_ranks.json' AND NOT EXISTS (SELECT 1 FROM statistics WHERE account_id = $a) ORDER BY path LIMIT 1") is not string body)
             return null;
         Dictionary<long, long> counts = [];
-        foreach (var row in JsonNode.Parse(body) as JsonArray ?? [])
-            if (row is JsonObject && TryKey(row["id"], out var id))
-                counts[id] = Py.IsNum(row["value"]) ? (long)Math.Clamp(Py.D(row["value"]), 0, 1e9) : 0;
+        try
+        {
+            foreach (var row in JsonNode.Parse(body) as JsonArray ?? [])
+                if (row is JsonObject && TryKey(row["id"], out var id))
+                    counts[id] = Py.IsNum(row["value"]) ? (long)Math.Clamp(Py.D(row["value"]), 0, 1e9) : 0;
+        }
+        catch (Exception e) when (e is JsonException or InvalidCastException or InvalidOperationException)
+        {
+            Console.WriteLine($"hunterscore: the archived ranks reply is not counted: {e.Message}");
+            return null;
+        }
         return counts;
     }
+
+    /// <summary>Where an account's referral entry has the archived ranks base counted (<see cref="HunterscoreIn"/>).</summary>
+    const string RanksBaseCounted = "hunterscore_ranks_base_counted";
 
     /// <summary><see cref="RankValues"/> of the account's counts: the single place the hunterscore, the ranks replies and the website's ranks read the rows from, so the archived base reaches all of them.</summary>
     long[] RankValuesOf(Db con, JsonObject stats) => RankValues(facts, (JsonObject)stats["data"]!, ArchivedRanks(con));
@@ -203,8 +215,8 @@ public sealed partial class State
     }
 
     /// <summary><see cref="UpdateHunterscore"/> inside the caller's transaction (a view of another account's, <see cref="Db.Sharing"/>, works too). A restore or claim passes `scoreBefore`, the account's hunterscore before it: what the
-    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained"; `riseOnly` (the start's recount) moves it only when the score rose.</summary>
-    internal void HunterscoreIn(Db con, long account, bool closing, double? scoreBefore = null, bool riseOnly = false)
+    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained"; the archived ranks base moves it the first time it is counted, whenever that is.</summary>
+    internal void HunterscoreIn(Db con, long account, bool closing, double? scoreBefore = null)
     {
         // the hunts closed since the last time carry their close as the earn time, so a hunt's page lists what it earned (several closed at once share the latest)
         var closedAt = closing ? con.Scalar("SELECT MAX(end_ts) FROM expeditions WHERE account_id = $a AND " + ClosedUnstored) : null;
@@ -212,10 +224,15 @@ public sealed partial class State
         if (Online && account != LocalAccount)
         {
             var stats = StoredStats(con, account);
-            var score = Score(facts, (JsonObject)stats["data"]!, ArchivedRanks(con));
+            var data = (JsonObject)stats["data"]!;
+            var archived = ArchivedRanks(con);
+            var score = Score(facts, data, archived);
             con.Exec("UPDATE accounts SET account = json_set(account, '$.hunterscore', ?) WHERE id = ?", score, account);
             con.Exec("UPDATE profile SET body = json_set(body, '$.hunterscore', ?) WHERE account_id = $a", score);
-            if (scoreBefore is { } before) RebaseReferral(con, account, before, score, riseOnly);
+            if (scoreBefore is { } before) RebaseReferral(con, account, before, score);
+            // the first time the archived base is counted (a start recount, a heartbeat or a close, whichever comes first: a claim made before this was counted) moves the entry by it: it is never "gained"
+            if (archived is not null && PlayerRows.AddExtra(con, RanksBaseCounted, JsonValue.Create(true)) && scoreBefore is null)
+                RebaseReferral(con, account, Score(facts, data), score);
             SettleReferralOf(con, account);  // a recruit's hours and score gained may qualify him (Referrals.cs)
             if (closing)
             {

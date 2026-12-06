@@ -899,6 +899,21 @@ public class HunterscoreTests : StateTestBase
     }
 
     [Fact]
+    public void TestAnArchivedRanksReplyThatCannotBeReadCountsNoBase()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        using (var con = state.Store.Open(B))
+        {
+            con.Exec("INSERT INTO extras (account_id, path, body) VALUES ($a, 'game_user_3001_ranks.json', ?)", """[{"category_id": 1, "id": 1, "value": Infinity}]""");  // how a restored 1e400 is stored
+            state.UpdateHunterscore(con, B);  // never throws: a restore, a close and the start's recount call it
+        }
+        state.RecountHunterscores();
+        Assert.Equal(0, Stored(B));
+        Eq("""[{"id": 1, "category_id": 1, "value": 0}, {"id": 2, "category_id": 1, "value": 0}, {"id": 3, "category_id": 2, "value": 0}]""", JsonNode.Parse(state.RanksReply(B)));
+    }
+
+    [Fact]
     public void TestArchivedRanksOfAnAccountWithStatisticsAreIgnored()
     {
         state = Online();

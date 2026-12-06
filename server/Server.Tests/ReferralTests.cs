@@ -786,18 +786,21 @@ public class ReferralRestoreTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void AFallOfTheStartRecountDoesNotMoveTheEntry()
+    public void AnArchivedRanksBaseIsNotGainedWhicheverRequestCountsItFirst()
     {
         var (a, b) = (Account("alice"), Account("bob"));
         Recruit(a, b);
+        Play(b, 3);
         using (var con = state.Store.Open(b))
+        {
             PlayerRows.SetExtra(con, "game_user_3001_ranks.json", JsonNode.Parse("""[{"category_id": 1, "id": 1, "value": 500}]"""));
-        state.RecountHunterscores();
+            state.UpdateHunterscore(con, b, closing: false);  // a heartbeat during the start passes counts the base before the recount does
+        }
         Assert.Equal((500.0, 500.0), Scores(b));
-        using (var con = state.Store.Open(b))  // a deploy that lowers it (the rank table, the base)
-            PlayerRows.SetExtra(con, "game_user_3001_ranks.json", JsonNode.Parse("""[{"category_id": 1, "id": 1, "value": 100}]"""));
-        state.RecountHunterscores();
-        Assert.Equal((500.0, 100.0), Scores(b));  // the entry stays: the drop is not made up
+        Assert.False((bool)Only(a)["qualified"]!);
+        state.RecountHunterscores();  // the recount sees no change and moves nothing again
+        Assert.Equal((500.0, 500.0), Scores(b));
+        Assert.False((bool)Only(a)["qualified"]!);
     }
 
     [Fact]
