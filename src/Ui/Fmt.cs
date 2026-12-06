@@ -206,4 +206,19 @@ public static class Fmt
         parts.AddRange((r.Items ?? []).Select(i => $"{i.Count}× {i.Name}"));
         return string.Join(", ", parts);
     }
+
+    /// <summary>The CLDR plural category of a whole number in a language (the interface languages only): One, Two, Few, Many or Other, the suffix of a plural string of the catalogue.</summary>
+    public static string Plural(string language, long n) => language switch
+    {
+        "fr" or "pt-BR" => n is 0 or 1 ? "One" : "Other",
+        "cs" => n == 1 ? "One" : n is >= 2 and <= 4 ? "Few" : "Other",
+        "ru" => n % 10 == 1 && n % 100 != 11 ? "One" : n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? "Few" : "Many",
+        "pl" => n == 1 ? "One" : n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? "Few" : "Many",
+        "ro" => n == 1 ? "One" : n == 0 || n % 100 is >= 1 and <= 19 ? "Few" : "Other",
+        "sl" => (n % 100) switch { 1 => "One", 2 => "Two", 3 or 4 => "Few", _ => "Other" },
+        _ => n == 1 ? "One" : "Other",
+    };
+
+    /// <summary>"Play 3 more hours on Resurgence to access": the text of the greyed Donate entry and of the page below the threshold, in the plural form of the language.</summary>
+    public static string PlayMore(this IStringLocalizer l, int hours) => l["Donate.Locked." + Plural(Languages.Current.Code, hours), hours];
 }

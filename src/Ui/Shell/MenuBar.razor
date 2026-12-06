@@ -46,7 +46,18 @@ else
                 <li><a href="/download" class="@Active("download")">@L["Menu.Downloads"]</a></li>
             }
             <li><a href="/help" class="@Active("help")">@L["Menu.Help"]</a></li>
-            @if (donate) { <li><a href="/donate" class="@Active("donate")">@L["Menu.Donate"]</a></li> }
+            @if (donation is { Offered: true } offer)
+            {
+                if (offer.Open) { <li><a href="/donate" class="@Active("donate")">@L["Menu.Donate"]</a></li> }
+                else
+                {
+                    @* below the threshold: greyed out and no link; hover or keyboard focus shows how many hours are left *@
+                    <li class="locked">
+                        <span class="item" tabindex="0" aria-disabled="true" aria-describedby="donate-locked@(InBar ? "-bar" : "")">@L["Menu.Donate"]</span>
+                        <span class="tip" id="donate-locked@(InBar ? "-bar" : "")" role="tooltip">@L.PlayMore(offer.HoursLeft)</span>
+                    </li>
+                }
+            }
         </ul>
     </nav>
 }
@@ -59,9 +70,9 @@ else
     /// <summary>A signed-out visitor sees the news, the downloads and the help, and HUNT NOW as a link only: the store, competitions, missions and leaderboards are for signed-in players (<see cref="LauncherGuard.NeedsSession"/>).</summary>
     [Parameter] public bool SignedIn { get; set; }
 
-    bool donate;
+    Donation? donation;
 
-    // right of Help, for a signed-in player who has played the server's threshold: asked again on each page (the service keeps the answer a minute)
+    // right of Help, for a signed-in player while the page is on: a link once the player has played the server's threshold, else greyed out; asked again on each page (the service keeps the answer a minute)
     protected override async Task OnParametersSetAsync() => await ReadDonate();
 
     protected override void OnInitialized()
@@ -72,7 +83,7 @@ else
 
     void Scrolled() => _ = InvokeAsync(StateHasChanged);
 
-    async Task ReadDonate() => donate = SignedIn && await Donations.GetAsync() is { Open: true };
+    async Task ReadDonate() => donation = SignedIn ? await Donations.GetAsync() : null;
 
     async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {

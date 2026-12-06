@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Vaše údaje</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Obnovit zálohu</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Nahrajte zip, který vytvořil zálohovací nástroj. Operátor jej ručně zkontroluje a pokud je vše v pořádku, obnoví na tomto serveru váš inventář, peněženku, dovednosti, statistiky, achievementy a trofeje.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Nahrání zálohy nahradí váš profil na tomto serveru: předměty, peněženku, dovednosti, statistiky, achievementy, trofeje a chaty. Lovy odehrané zde zůstanou.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Nahrání zálohy nahradí váš profil na tomto serveru: předměty, peněženku, dovednosti, statistiky, achievementy, trofeje a chaty. Lovy odehrané zde zůstanou a stejně tak předměty, které jste zde koupili v obchodě.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Použijte zálohu vytvořenou v režimu „My account“. Operátor uvidí, zda byla vytvořena pro účet na Steamu, kterým jste se přihlásili; je to jen nápověda, ne důkaz.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Zálohu lze obnovit jen jednou. Pokud jste na tomto serveru ještě nehráli, váš účet pak převezme id uživatele a jméno ze zálohy.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Každý zip se uchovává, aby ho operátor ručně zkontroloval. Nic se neobnovuje automaticky, takže to může chvíli trvat.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>ano</value></data>
   <data name="Claim.No" xml:space="preserve"><value>ne</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Použít mé staré jméno</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Tím se vaše předměty, dovednosti, úspěchy, trofeje a chaty na tomto serveru nahradí starým profilem. Pokud jste už obnovili vlastní zálohu, nic z ní se nenahradí: nárok pouze doplní to, co v záloze chybí. Lovy, zásahy a fotky vytvořené zde zůstanou. Získat zpět můžete jen jeden profil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Tím se vaše předměty, dovednosti, úspěchy, trofeje a chaty na tomto serveru nahradí starým profilem. Předměty, které jste zde koupili v obchodě, zůstanou. Pokud jste už obnovili vlastní zálohu, nic z ní se nenahradí: nárok pouze doplní to, co v záloze chybí. Lovy, zásahy a fotky vytvořené zde zůstanou. Získat zpět můžete jen jeden profil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Získat tento profil</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Vaše žádost o {0} (podaná {1}) čeká na operátora.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Váš starý profil {0} byl obnoven ({1}).</value></data>
@@ -1975,6 +1975,11 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="GM.Bait" xml:space="preserve"><value>Návnada</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stav</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>PODPOŘIT</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Pro přístup odehrajte na Resurgence ještě {0} hodinu</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Pro přístup odehrajte na Resurgence ještě {0} hodin</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Pro přístup odehrajte na Resurgence ještě {0} hodiny</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Pro přístup odehrajte na Resurgence ještě {0} hodin</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Pro přístup odehrajte na Resurgence ještě {0} hodin</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Podpořit</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Váš dar podporuje osobně mě, člověka, který provozuje Hunter Resurgence. Je to dar, nikoli nákup.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Na oplátku nedostanete nic: žádné em$, gm$, předměty, členství, hodnost, odznak ani jinou výhodu ve hře či na webu.</value></data>
@@ -1988,6 +1993,7 @@ Zavřete program, který jej používá (jiný server nebo druhá kopie launcher
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Naskenujte QR kód peněženkou nebo do ní zkopírujte adresu.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Přispějte přes mou stránku na Ko-fi v prohlížeči.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi se otevře na nové kartě, kde můžete poslat svůj dar.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Plaťte přes PayPal, kartou, Apple Pay nebo Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Pro tuto hodnotitelskou tabulku trofeje nejsou k dispozici žádná data</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnormální výsady</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Pravý paroh</value></data>

@@ -102,7 +102,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
             if (!confirmOverwrite && Store.Played(account))
                 return new(409, "confirm", BackupRestored(account)
                     ? "This account has played and restored its own backup. A claim replaces nothing of that backup: it only adds what the backup lacks; hunts, kills and photos made here stay. Confirm to go on."
-                    : "This account has played. A claim replaces its items, skills, achievements, trophies and lodges; hunts, kills and photos made here stay. Confirm to go on.");
+                    : "This account has played. A claim replaces its items, skills, achievements, trophies and lodges; items bought in the store here, hunts, kills and photos made here stay. Confirm to go on.");
             if (player.Hunterscore >= ReviewScore) return Review(account, player, useOldName, $"waiting for the operator: hunterscore {ReviewScore} or more");
             using (var con = Store.Open())
                 if (con.Scalar("SELECT 1 FROM claims WHERE archived_uid = ? AND account_id <> ? AND state <> 'revoked'", player.Uid, account) is not null)
@@ -140,12 +140,6 @@ public sealed class Claims(State state, Archive archive, string dataDir)
         return con.Scalar("SELECT 1 FROM restore_audit WHERE account_id = $a AND mode = 'my-account'") is not null;
     }
 
-    double Balance(long account, string currency)
-    {
-        using var con = Store.Open(account);
-        return con.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = ?", currency) is double d ? d : 0;
-    }
-
     /// <summary>Called after a claim has decided whether the account's own backup is restored and before it writes (a seam for the test of a backup approved in that gap).</summary>
     public Action? BeforeWrite { get; init; }
 
@@ -181,7 +175,6 @@ public sealed class Claims(State state, Archive archive, string dataDir)
         BeforeWrite?.Invoke();
         var adopt = fill is null && useOldName && NameFree(account, p.Handle);
         var handle = adopt ? p.Handle : current;
-        var (em, gm) = (Balance(account, "em"), Math.Max(Balance(account, "gm"), Restorer.GmFloor));  // an archived profile has no wallet: the account keeps its own (gm$ at least the floor)
         var m = read.Model;
         var text = fill is null
             ? $"Your old profile was restored: {m.Items.Count} items, {m.Trophies.Count} trophies and {m.Lodges.Count} lodges, and its skills, statistics and achievements where the archive had them. "
@@ -199,11 +192,6 @@ public sealed class Claims(State state, Archive archive, string dataDir)
                 con.Exec("INSERT INTO claims (account_id, archived_uid, handle, hunterscore, state, ts, decided_ts, note, keep_handle) VALUES (?1, ?2, ?3, ?4, 'restored', ?5, ?5, '', ?6) "
                          + "ON CONFLICT (account_id) DO UPDATE SET archived_uid = ?2, handle = ?3, hunterscore = ?4, state = 'restored', decided_ts = ?5, note = '', keep_handle = ?6",
                          account, p.Uid, p.Handle, p.Hunterscore, Store.Now(), useOldName ? 0L : 1L);
-                if (fill is null)
-                {
-                    PlayerRows.SetWallet(con, "em", em);
-                    PlayerRows.SetWallet(con, "gm", gm);
-                }
                 Uploads.Notify(con, text);
             }, links, fill: fill, checkFill: true);
         }
@@ -386,6 +374,6 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     {
         ["huntsSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM expeditions WHERE account_id = $a AND start_ts >= ?", since)!,
         ["eventsSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a AND ts >= ?", since)!,
-        ["walletChangesSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM wallet_log WHERE account_id = $a AND ts >= ?", since)!,
+        ["walletChangesSinceRestore"] = (long)mine.Scalar("SELECT COUNT(*) FROM wallet_log WHERE account_id = $a AND ts >= ? AND summary NOT LIKE ?", since, State.REFUNDED + "%")!,  // the restore's own refunds are no play
     };
 }

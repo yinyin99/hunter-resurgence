@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Adataid</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Mentés visszaállítása</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Töltsd fel a mentőeszköz által készített zipet. Egy üzemeltető kézzel ellenőrzi, és ha minden rendben van, visszaállítja a felszerelésedet, a pénztárcádat, a készségeidet, a statisztikáidat, az eredményeidet és a trófeáidat ezen a szerveren.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>A mentés feltöltése lecseréli a profilodat ezen a szerveren: a tárgyakat, a pénztárcát, a készségeket, a statisztikákat, az eredményeket, a trófeákat és a vadászházakat. Az itt lejátszott vadászatok megmaradnak.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>A mentés feltöltése lecseréli a profilodat ezen a szerveren: a tárgyakat, a pénztárcát, a készségeket, a statisztikákat, az eredményeket, a trófeákat és a vadászházakat. Az itt lejátszott vadászatok megmaradnak, és az itt az üzletben vásárolt tárgyak is.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Olyan mentést használj, amely a „My account” módban készült. Az üzemeltető látja, hogy a mentés arra a Steam-fiókra készült-e, amellyel bejelentkeztél; ez támpont, nem bizonyíték.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>A mentés egyszer állítható vissza. Ha még nem játszottál ezen a szerveren, a fiókod ezután átveszi a mentés felhasználói azonosítóját és nevét.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Minden zipet megőrzünk, hogy egy üzemeltető kézzel ellenőrizhesse. Semmi sem áll vissza automatikusan, ezért ez eltarthat egy ideig.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>igen</value></data>
   <data name="Claim.No" xml:space="preserve"><value>nem</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Régi nevem használata</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Ez a régi profilra cseréli a tárgyaidat, képességeidet, teljesítményeidet, trófeáidat és vadászházaidat ezen a szerveren. Ha már visszaállítottad a saját mentésedet, abból semmi nem cserélődik le: az igénylés csak azt adja hozzá, ami a mentésből hiányzik. Az itt végzett vadászatok, lövések és fotók megmaradnak. Csak egy profilt igényelhetsz.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Ez a régi profilra cseréli a tárgyaidat, képességeidet, teljesítményeidet, trófeáidat és vadászházaidat ezen a szerveren. Az itt az üzletben vásárolt tárgyak megmaradnak. Ha már visszaállítottad a saját mentésedet, abból semmi nem cserélődik le: az igénylés csak azt adja hozzá, ami a mentésből hiányzik. Az itt végzett vadászatok, lövések és fotók megmaradnak. Csak egy profilt igényelhetsz.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Profil igénylése</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>A(z) {0} profilra (igényelve: {1}) vonatkozó kérésed operátorra vár.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>A régi profilod ({0}) vissza lett állítva ({1}).</value></data>
@@ -1975,6 +1975,11 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="GM.Bait" xml:space="preserve"><value>Csali</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Állapot</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>ADOMÁNY</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Játssz még {0} órát a Resurgence-en a hozzáféréshez</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Játssz még {0} órát a Resurgence-en a hozzáféréshez</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Játssz még {0} órát a Resurgence-en a hozzáféréshez</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Játssz még {0} órát a Resurgence-en a hozzáféréshez</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Játssz még {0} órát a Resurgence-en a hozzáféréshez</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Adományozás</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Az adományod személyesen engem támogat, aki a Hunter Resurgence-t üzemeltetem. Ajándék, nem vásárlás.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Cserébe semmit sem kapsz: sem em$-t, sem gm$-t, sem tárgyat, tagságot, rangot, jelvényt, sem semmilyen más előnyt a játékban vagy a weboldalon.</value></data>
@@ -1988,6 +1993,7 @@ Zárd be a programot, amely használja (másik szerver vagy az indító második
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Olvasd be a QR-kódot a pénztárcáddal, vagy másold bele a címet.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Adományozz a Ko-fi oldalamon keresztül, a böngészőben.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>A Ko-fi új lapon nyílik meg, ahol elküldheted az adományodat.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Fizetés: PayPal, kártya, Apple Pay vagy Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Nincs elérhető adat ehhez a táblázathoz</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Rendellenes Pontok</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Jobb Agancs</value></data>

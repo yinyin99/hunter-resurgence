@@ -261,8 +261,8 @@ public class RestoreTests : StateTestBase
     {
         Restorer.Import(state, Zip(TestZip.Own()), null, tmp);
         Restorer.Import(state, Zip(TestZip.Public(), "public.zip"), 1001, tmp);
-        // the public zip has no wallet or skills: new-player values, and nothing of the first zip is left
-        Eq("""{"em": 0.0, "gm": 15000.0}""", state.Wallet(1001));
+        // the public zip has no wallet: the account's own stays; no skills: new-player values, and nothing else of the first zip is left
+        Eq("""{"em": 12.5, "gm": 20000.25}""", state.Wallet(1001));
         using var con = state.Store.Open(1001);
         Assert.DoesNotContain(con.Rows("SELECT path FROM extras WHERE account_id = $a"), r => (string)r[0] is "loadout.json" or "Me_me.json");
         Assert.Equal(118L, Count(1001, "skills"));
@@ -296,7 +296,7 @@ public class RestoreTests : StateTestBase
         Assert.Equal(before8, Snapshot(8));
         Assert.NotEqual(before7, Snapshot(ME));
         Eq("""{"em": 12.5, "gm": 20000.25}""", state.Wallet(1001));
-        Eq("""{"em": 182.0, "gm": 15000.0}""", state.Wallet(ME));  // the zip's 1 em$ is under the account's unspent start em$
+        Eq("""{"em": 182.0, "gm": 2.0}""", state.Wallet(ME));  // the zip's 1 em$ is under the account's unspent start em$; its 2 gm$ stay, no floor
         Eq("7", state.Store.AccountJson(ME)["user_id"]);  // the account keeps its id
     }
 
@@ -351,11 +351,11 @@ public class RestoreTests : StateTestBase
     }
 
     [Fact]
-    public void TestARestoreLeavesAtLeastTheGmFloorAndKeepsAnEm()
+    public void TestARestoreHasNoGmFloorAndKeepsAnEm()
     {
         var result = Restorer.Import(state, Zip(TestZip.Own("\"ems\":5.5,\"gms\":2.0")), null, tmp);
-        Eq("""{"em": 5.5, "gm": 15000.0}""", state.Wallet(1001));
-        Assert.Contains("wallet: gm raised from 2 to 15000", result.Report);
+        Eq("""{"em": 5.5, "gm": 2.0}""", state.Wallet(1001));
+        Assert.DoesNotContain("raised", result.Report);
     }
 
     [Theory]

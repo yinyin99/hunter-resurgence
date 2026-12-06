@@ -1467,7 +1467,7 @@
   <data name="Footer.YourData" xml:space="preserve"><value>Tietosi</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Palauta varmuuskopiosi</value></data>
   <data name="Restore.Intro" xml:space="preserve"><value>Lähetä varmuuskopiotyökalun tekemä zip. Operaattori tarkistaa sen käsin ja, jos kaikki on kunnossa, palauttaa varusteesi, lompakkosi, taitosi, tilastosi, saavutuksesi ja palkintosi tälle palvelimelle.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot ja majat. Täällä pelaamasi metsästykset säilyvät.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot ja majat. Täällä pelaamasi metsästykset säilyvät, samoin täällä kaupasta ostamasi esineet.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Käytä varmuuskopiota, joka on tehty tilassa ”My account”. Operaattori näkee, onko se tehty Steam-tilille, jolla kirjauduit sisään; se on vihje, ei todiste.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Varmuuskopion voi palauttaa vain kerran. Jos et ole vielä pelannut tällä palvelimella, tilisi saa silloin varmuuskopion käyttäjätunnuksen ja nimen.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Jokainen zip säilytetään, jotta operaattori voi tarkistaa sen käsin. Mitään ei palauteta automaattisesti, joten se voi viedä hetken.</value></data>
@@ -1572,7 +1572,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>kyllä</value></data>
   <data name="Claim.No" xml:space="preserve"><value>ei</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Käytä vanhaa nimeäni</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi ja majasi tällä palvelimella vanhalla profiililla. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi ja majasi tällä palvelimella vanhalla profiililla. Täällä kaupasta ostamasi esineet säilyvät. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Lunasta tämä profiili</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Pyyntösi ({0}, tehty {1}) odottaa operaattoria.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Vanha profiilisi {0} palautettiin ({1}).</value></data>
@@ -1975,6 +1975,11 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="GM.Bait" xml:space="preserve"><value>Syötti</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Tila</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>LAHJOITA</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Pelaa Resurgencea vielä {0} tunti saadaksesi pääsyn</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Pelaa Resurgencea vielä {0} tuntia saadaksesi pääsyn</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Pelaa Resurgencea vielä {0} tuntia saadaksesi pääsyn</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Pelaa Resurgencea vielä {0} tuntia saadaksesi pääsyn</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Pelaa Resurgencea vielä {0} tuntia saadaksesi pääsyn</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Lahjoita</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Lahjoituksesi tukee minua henkilökohtaisesti, Hunter Resurgencea ylläpitävää henkilöä. Se on lahja, ei osto.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Et saa vastineeksi mitään: et em$- tai gm$-summia, esineitä, jäsenyyttä, arvoa, merkkiä etkä mitään muutakaan etua pelissä tai verkkosivustolla.</value></data>
@@ -1988,6 +1993,7 @@ Sulje ohjelma, joka käyttää sitä (toinen palvelin tai launcherin toinen kopi
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Skannaa QR-koodi lompakollasi tai kopioi osoite sinne.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Lahjoita Ko-fi-sivuni kautta selaimessa.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi aukeaa uuteen välilehteen, jossa voit lähettää lahjasi.</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Maksa: PayPal, kortti, Apple Pay tai Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Tästä pistetaulukosta ei ole saatavilla tietoja</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Epänormaaleja piikkejä</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Oikea sarvi</value></data>

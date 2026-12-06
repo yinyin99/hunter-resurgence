@@ -41,6 +41,13 @@ public sealed partial class State
     /// <summary>The seconds the account hunted on this server since <see cref="PlaytimeSince"/> (`huntSecondsHere`); the open hunt up to its last heartbeat.</summary>
     public long HuntSecondsHere(Db con) => (long)ServerHunts(con).Sum(h => h.Seconds);
 
+    /// <summary><see cref="HuntSecondsHere"/> of one account, for the Donate page: the hours there are this server's playtime, not the restored time of the original.</summary>
+    public long HuntSecondsHereOf(long account)
+    {
+        using var con = Con(account);
+        return HuntSecondsHere(con);
+    }
+
     sealed class Cell { public double Seconds, Gm, Base; public long Harvests; }
 
     /// <summary>One account's hunting figures: its server playtime, per reserve the playtime, harvest gm$ and harvests of the hunts there, per species and reserve the harvests and their gm$, and the other gm$ rewards by kind.</summary>
