@@ -170,7 +170,7 @@ The website offered the backup tool twice on every page (signed in or out) until
 
 The dialog also opened by itself on a browser's first visit, unless another dialog was open. The `backup_tool` cookie (one year) remembers that it was shown.
 
-The download button links `link_backup` from `settings.json`, meant to be `https://github.com/<owner>/<repo>/releases/latest/download/backup-win-x64.zip` (always the newest non-prerelease release zip). The `LINK_BACKUP` environment variable wins over it; the live site gets it from the repository secret `LINK_BACKUP` at every deploy ([deploy.md](deploy.md#deploys)). Without the key and the variable, neither the banner link, the orange button nor the dialog was shown.
+The download button links `link_backup` from `settings.json`, which was meant to be `https://github.com/<owner>/<repo>/releases/latest/download/backup-win-x64.zip` (the latest release no longer holds the zip: leave it unset). The `LINK_BACKUP` environment variable wins over it; the live site gets it from the repository secret `LINK_BACKUP` at every deploy ([deploy.md](deploy.md#deploys)). Without the key and the variable, neither the banner link, the orange button nor the dialog was shown.
 
 From 2026-11-12 00:00 UTC all are hidden (`BackupDialog.Offered`), whatever the key holds: the tool cannot reach the official servers any more ([player guide](guide.md#1-back-up-your-profile)).
 
