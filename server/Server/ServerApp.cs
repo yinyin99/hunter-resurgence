@@ -28,6 +28,13 @@ public static class ServerApp
 
     static bool IsLocal(HttpContext ctx) => LocalHosts.Contains(ctx.Request.Host.Host, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The User-Agent every release of the archived backup tool sends (`tools/backup/Engine.cs`), exactly. The game never sends it: its own requests say `Hunter &lt;version&gt;`, and its in-game browser
+    /// is Chromium's, which writes the version as `Chrome/&lt;major&gt;.0.0.0` (`Chrome/144.0.0.0`, the old launcher `Chrome/25.0.1364.152`), never `Chrome/120`. A request with it to a `/v1/` path is refused.</summary>
+    internal const string BackupToolAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
+
+    static readonly Reply BackupToolRefused = new(403, [("Content-Type", "text/plain; charset=utf-8"), ("Cache-Control", "no-store")],
+        "The backup tool does not work with this server: it saved a profile from the official servers, which closed on 2026-11-11.\n"u8.ToArray(), "denied", "backup tool");
+
     const long AdminMaxBodyBytes = 64 * 1024;
     static readonly Regex NewsPicturePath = new(@"\A/admin/news/\d+/picture\z", RegexOptions.ECMAScript);
     /// <summary>How often the server closes the hunts nobody has sent a heartbeat for, and forgets the places of the addresses it looked up that are too old (<see cref="Places.Expire"/>).</summary>
@@ -180,6 +187,12 @@ public static class ServerApp
                     await own.ExecuteAsync(ctx);
                     return;
                 }
+            }
+            // the archived backup tool (every release, every API host: its first request is a /v1/ one), by its fixed User-Agent; one console line, no miss-log line
+            if (ctx.Request.Path.StartsWithSegments("/v1") && ctx.Request.Headers.UserAgent == BackupToolAgent)
+            {
+                await BackupToolRefused.ExecuteAsync(ctx);
+                return;
             }
             await NewBuild.Rewrite(ctx, o.Game);  // the current build's one-host requests, before routing
             // the crash host's envelopes, every way in (the crash host itself, and the direct and game web hosts' envelope path, NewBuild.Rewrite): a body cap of their own, far below the others'

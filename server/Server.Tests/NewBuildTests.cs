@@ -383,6 +383,35 @@ public class NewBuildTests : StateTestBase, IAsyncLifetime
         Assert.Equal(("state", 404), (reply.Source, reply.Status));  // the state's own "no such upload"
     }
 
+    [Theory]
+    [InlineData(Host, "/v1/me/me")]  // the current tool: the web host, the path in any case
+    [InlineData(Host, "/v1/Me/me")]
+    [InlineData("api.test", "/v1/Me/me")]  // the first releases: the API host
+    public async Task TheBackupToolsUserAgentIsRefusedOnTheApiPaths(string host, string path)
+    {
+        var reply = await server.SendAsync("POST", host, path, [("User-Agent", ServerApp.BackupToolAgent)], []);
+        Assert.Equal((403, "denied", "backup tool"), (reply.Status, reply.Source, reply.Note));
+    }
+
+    /// <summary>What the game sends (its own requests; the in-game browser of the current build and of the old launcher) and a browser's near miss: never refused.</summary>
+    [Theory]
+    [InlineData("Hunter 4894428")]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36")]
+    [InlineData("Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.22 (KHTML, like Gecko) Chrome/25.0.1364.152 Safari/537.22")]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")]
+    public async Task OtherUserAgentsAreNotRefusedOnTheApiPaths(string agent)
+    {
+        var reply = await server.SendAsync("POST", Host, "/v1/me/me", [("User-Agent", agent)], []);
+        Assert.NotEqual("backup tool", reply.Note);
+    }
+
+    [Fact]
+    public async Task TheBackupToolsUserAgentIsNotRefusedOnAPage()
+    {
+        var reply = await server.SendAsync("GET", Host, "/client", [("User-Agent", ServerApp.BackupToolAgent)]);
+        Assert.NotEqual("backup tool", reply.Note);
+    }
+
     [Fact]
     public void TestARecordingOfTheCurrentBuildIsFoundUnderTheHandlersKeys()
     {

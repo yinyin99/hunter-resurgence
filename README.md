@@ -130,7 +130,7 @@ No. It is an unofficial fan project, see the [disclaimer](#disclaimer-and-licens
 > [!WARNING]
 > **The backup tool no longer works.** It saved a profile from the official servers, which closed on 2026-11-11. Backup zips it made before then can still be [restored](#get-your-old-profile-back).
 
-It was a small Windows app that saved a player's profile (statistics, inventory, trophies, hunt history and more) as a zip on their PC. It stays in the releases (`backup-win-x64.zip`) and its source stays here. What it saved, and how to check a download: [docs/backup.md](docs/backup.md).
+It was a small Windows app that saved a player's profile (statistics, inventory, trophies, hunt history and more) as a zip on their PC. It is no longer published: new releases carry no zip, and a copy from an older release only works against the official servers, which are closed (it stops at once on the community server). Its source stays here. What it saved, and how to check a download: [docs/backup.md](docs/backup.md).
 
 ## For contributors
 

@@ -27,12 +27,12 @@ public sealed class NewsFeedTests : UiContext
     [Fact]
     public void TheFeedShowsTheMockPostsNewestFirstEachWithItsLink()
     {
-        Services.AddSingleton(new Branding(new() { ["link_backup"] = "https://example.test/backup.zip", ["link_source"] = "https://example.test/repo" }));
+        Services.AddSingleton(new Branding(new() { ["link_source"] = "https://example.test/repo" }));
         var cut = Render<Feed>();
 
         var posts = cut.FindAll(".news article");
-        Assert.Equal(["news-3", "news-2", "news-1"], posts.Select(a => a.Id));
-        Assert.Equal(["https://example.test/repo", "https://example.test/backup.zip", "https://example.test/repo"], posts.Select(a => a.QuerySelector("p.excerpt a")!.GetAttribute("href")));
+        Assert.Equal(["news-3", "news-1"], posts.Select(a => a.Id));
+        Assert.Equal(["https://example.test/repo", "https://example.test/repo"], posts.Select(a => a.QuerySelector("p.excerpt a")!.GetAttribute("href")));
         Assert.Empty(cut.FindAll(".archive"));
     }
 
@@ -81,22 +81,22 @@ public sealed class NewsFeedTests : UiContext
         var cut = Render<FeedCarousel>(p => p.Add(c => c.Posts, posts));
 
         Assert.Equal("#news-3", cut.Find(".caption a").GetAttribute("href"));
-        Assert.Equal(3, cut.FindAll(".thumb").Count);
+        Assert.Equal(2, cut.FindAll(".thumb").Count);
 
-        cut.FindAll(".thumb")[2].Click();
+        cut.FindAll(".thumb")[1].Click();
 
         Assert.Equal("#news-1", cut.Find(".caption a").GetAttribute("href"));
     }
 
     [Fact]
-    public async Task TheFirstThreePostsKeepThePictureSlotsTheyHadAndNotTheDefaultOne()
+    public async Task TheFirstPostsKeepThePictureSlotsTheyHadAndNotTheDefaultOne()
     {
         var posts = await Services.GetRequiredService<INewsFeedService>().PostsAsync("en");
         var cut = Render<FeedCarousel>(p => p.Add(c => c.Posts, posts));
 
-        Assert.Equal(["competition-hero-170039", "competition-hero-170031", "competition-hero-170026"], posts.Select(p => p.Picture!["slot:".Length..]));
+        Assert.Equal(["competition-hero-170039", "competition-hero-170026"], posts.Select(p => p.Picture!["slot:".Length..]));
         Assert.Equal("competition-hero-170039", cut.Find(".slide .asset-slot").GetAttribute("aria-label"));
-        Assert.Equal(["competition-hero-170039", "competition-hero-170031", "competition-hero-170026"], cut.FindAll(".thumb .asset-slot").Select(s => s.GetAttribute("aria-label")));
+        Assert.Equal(["competition-hero-170039", "competition-hero-170026"], cut.FindAll(".thumb .asset-slot").Select(s => s.GetAttribute("aria-label")));
         Assert.DoesNotContain("news-default", cut.Markup);
     }
 

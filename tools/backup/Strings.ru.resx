@@ -355,6 +355,9 @@
   <data name="Err_Refused" xml:space="preserve">
     <value>Сессия игры отклонена: начните охоту, чтобы обновить её</value>
   </data>
+  <data name="Err_Redirected" xml:space="preserve">
+    <value>Имена серверов игры ведут на этот ПК или в частную сеть (настройка лаунчера или запись в файле hosts), а не на официальные серверы, которые закрылись 11.11.2026. Ничего не сохранено.</value>
+  </data>
   <data name="Err_Lookup" xml:space="preserve">
     <value>Поиск не удался (неизвестный ник?)</value>
   </data>

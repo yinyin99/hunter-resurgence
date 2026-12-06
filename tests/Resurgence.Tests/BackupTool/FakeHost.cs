@@ -141,5 +141,8 @@ static class Hosts
 
     public static Engine Make(Fake f, string keyPath, Action<string>? log = null) => new(
         new("web.test", "fakeclient.exe", ["photo.test", "avatar.test"], "ckey-secret-9", null, "avatar.test"), new HttpClient(f), log ?? (_ => { }), (_, _) => { }, keyPath)
-    { PaceMs = 0, BackoffMs = 0, SteamAccount = () => 100 };
+    { PaceMs = 0, BackoffMs = 0, SteamAccount = () => 100, Resolve = Public };
+
+    /// <summary>Every name resolves to a public address (the run's redirect check), whatever this PC's network says.</summary>
+    public static Task<System.Net.IPAddress[]> Public(string _) => Task.FromResult(new[] { System.Net.IPAddress.Parse("203.0.113.7") });
 }

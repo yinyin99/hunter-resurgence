@@ -355,6 +355,9 @@
   <data name="Err_Refused" xml:space="preserve">
     <value>the game session was refused: start a hunt to refresh</value>
   </data>
+  <data name="Err_Redirected" xml:space="preserve">
+    <value>the game's host names lead to this PC or a private network (the launcher's setup or a hosts-file entry), not to the official servers, which closed on 2026-11-11. Nothing was saved.</value>
+  </data>
   <data name="Err_Lookup" xml:space="preserve">
     <value>lookup failed (unknown handle?)</value>
   </data>

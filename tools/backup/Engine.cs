@@ -58,6 +58,8 @@ sealed partial class Engine(Settings s, HttpClient http, Action<string> log, Act
     public int PaceMs = 1000, BackoffMs = 5000;
     /// <summary>A host lane that gave up on this many requests in a row is spent: its other requests are not sent and count as failed, the other hosts run on; the longest wait a Retry-After header can ask for.</summary>
     public int GiveUpLimit = 20, RetryAfterCapMs = 120_000;
+    /// <summary>How a host name is resolved by the redirect check that starts every run (null: the system resolver, which reads the hosts file); a field so the tests do not depend on this PC's network.</summary>
+    public Func<string, Task<System.Net.IPAddress[]>>? Resolve;
     /// <summary>The Steam account id of the signed-in Steam user, 0 = nobody. Read-only registry; a field so the tests do not depend on this PC.</summary>
     public Func<uint> SteamAccount = ReadSteamAccount;
     /// <summary>The API refused the token (errorCode 5 or 11) or it is missing: the UI says "start a hunt to refresh".</summary>
@@ -120,6 +122,7 @@ sealed partial class Engine(Settings s, HttpClient http, Action<string> log, Act
     public async Task<string> Run(string outRoot, string idText, Func<string?>? tokenOf, ISet<string> groups, bool resume, bool zip, CancellationToken ct)
     {
         (this.tokenOf, this.resume, this.ct, own) = (tokenOf, resume, ct, idText.Length == 0);
+        if (await Connection.Redirected(s, Resolve, ct)) throw new InvalidOperationException(Loc.S("Err_Redirected")); // the official servers are gone: a run would only read the community server through the player kit's hosts block
         token = tokenOf?.Invoke();
         http.Timeout = TimeSpan.FromSeconds(120); // player queries are slow
         http.DefaultRequestHeaders.UserAgent.ParseAdd(UA);

@@ -3,7 +3,8 @@ using System.Net.Sockets;
 
 namespace Backup;
 
-/// <summary>"Check connection": one anonymous GET per server, no token. Kinds: ok, down, redirected (official only: a host name of settings.json resolves to this PC or a private network, e.g. the player kit's hosts block), unset (community only).</summary>
+/// <summary>"Check connection": one anonymous GET per server, no token. Kinds: ok, down, redirected (official only: a host name of settings.json resolves to this PC or a private network, e.g. the player kit's hosts block), unset (community only).
+/// Every backup run makes the same redirect check first and refuses to start when it says redirected (<see cref="Redirected"/>).</summary>
 static class Connection
 {
     public sealed record Result(string Official, string Community);
@@ -17,15 +18,22 @@ static class Connection
         return new(await official, await community);
     }
 
-    static async Task<string> Official(Settings s, HttpClient http, Func<string, Task<IPAddress[]>> resolve, CancellationToken ct)
+    static async Task<string> Official(Settings s, HttpClient http, Func<string, Task<IPAddress[]>>? resolve, CancellationToken ct)
     {
-        var names = s.Hosts.Append(s.WebHost).Distinct().ToList();
-        foreach (var n in names)
-        {
-            try { if ((await resolve(n)).Any(Local)) return "redirected"; }
-            catch (Exception e) when (e is SocketException or ArgumentException) { } // no such name: the request below says "down"
-        }
+        if (await Redirected(s, resolve, ct)) return "redirected";
         return await Reach(http, $"https://{s.WebHost}/", ct) == "ok" ? "ok" : "down";
+    }
+
+    /// <summary>A host name of settings.json resolves to this PC or a private network. A name that does not resolve is not redirected (the request says "down").</summary>
+    public static async Task<bool> Redirected(Settings s, Func<string, Task<IPAddress[]>>? resolve = null, CancellationToken ct = default)
+    {
+        resolve ??= h => Dns.GetHostAddressesAsync(h, ct);
+        foreach (var n in s.Hosts.Append(s.WebHost).Distinct())
+        {
+            try { if ((await resolve(n)).Any(Local)) return true; }
+            catch (Exception e) when (e is SocketException or ArgumentException) { }
+        }
+        return false;
     }
 
     static async Task<string> Reach(HttpClient http, string url, CancellationToken ct)

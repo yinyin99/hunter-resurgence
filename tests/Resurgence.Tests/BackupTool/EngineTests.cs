@@ -304,4 +304,21 @@ public class EngineTests
         var third = await Backup();
         Assert.True(third.Key.Length == 32 && !third.Key.SequenceEqual(first.Key) && third.Hash == Convert.ToHexStringLower(SHA256.HashData(third.Key)) && File.ReadAllBytes(key).SequenceEqual(third.Key), "a damaged key is replaced by a new 32-byte key, kept for the next backups");
     }
+
+    /// <summary>The redirect check that "Check connection" makes also starts every run (the player kit's hosts block sends the official names to the community server): nothing is asked, nothing is written.</summary>
+    [Theory]
+    [InlineData("", "127.0.0.1")]
+    [InlineData("hh", "192.168.1.20")]
+    public async Task ARunRefusesToStartWhenAHostNameIsRedirected(string who, string ip)
+    {
+        Prepare(out var t, out var tmp, out var key, out var dir);
+        using var _ = t;
+        var f = new Fake(Tok);
+        var e = Hosts.Make(f, key);
+        e.Resolve = h => Task.FromResult(new[] { System.Net.IPAddress.Parse(h == "photo.test" ? ip : "203.0.113.7") }); // only a side host is redirected
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => e.Run(tmp, who, () => Tok, Hosts.AllGroups, true, false, TestContext.Current.CancellationToken));
+        Assert.Equal(Loc.S("Err_Redirected"), ex.Message);
+        Assert.Empty(f.Seen);
+        Assert.False(Directory.Exists(dir));
+    }
 }
