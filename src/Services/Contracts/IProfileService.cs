@@ -82,9 +82,9 @@ public sealed record PersonalBest(string Status, IReadOnlyList<BestRow> Rows);
 /// <param name="Kill">The id of the kill the photo shows when the profile has its score sheet page (<c>/profile/&lt;handle&gt;/score/&lt;kill&gt;</c>); null otherwise.</param>
 /// <param name="Share">The link the Share window hands out (the owner's own photos: the bare link, shown to signed-in players only); null: <see cref="Url"/>.</param>
 /// <param name="Hunter">The handle of the hunter whose kill the photo shows when it is not the profile's own (a trophy shot of another member's kill in a multiplayer hunt): the photo is his, <see cref="Kill"/> is on his profile.</param>
-/// <param name="Imported">Set on a picture an operator put in the gallery with no kill (an imported trophy shot): it has no kill sheet; its score is the number its file's name said (<see cref="Photo.Score"/>, 0 when that was no number), <see cref="ImportedPhoto"/> is the rest of what the name said.</param>
+/// <param name="Imported">Set on a picture an operator put in the gallery with no kill (an imported trophy shot): it has no kill sheet and no score (<see cref="Photo.Score"/> is 0: the number in its file's name is not a trophy score); <see cref="ImportedPhoto"/> is what the name said of the reserve and the date.</param>
 public sealed record Photo(long Id, string Animal, double Score, string Url, string? Thumbnail = null, long? Kill = null, string? Share = null, string? Hunter = null, ImportedPhoto? Imported = null);
-/// <summary>What the file name of an imported picture says besides the animal and the score: the reserve and the PC's local date and minute (<c>yyyy-MM-dd HH:mm</c>, no time zone), shown as text; the gallery places the picture at that date read as UTC.</summary>
+/// <summary>What the file name of an imported picture says besides the animal: the reserve and the PC's local date and minute (<c>yyyy-MM-dd HH:mm</c>, no time zone), shown as text; the gallery places the picture at that date read as UTC.</summary>
 public sealed record ImportedPhoto(string Reserve, string Date);
 /// <param name="CompetitionId">Set when the trophy was won in a competition.</param>
 /// <param name="Image">The picture's file name without its extension, which names the slot <c>trophy-&lt;image&gt;</c> (null: the mock's, by <see cref="Name"/>).</param>

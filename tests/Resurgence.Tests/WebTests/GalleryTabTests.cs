@@ -171,28 +171,15 @@ public sealed class GalleryTabTests : UiPageContext
     }
 
     [Fact]
-    public void AnImportedPictureShowsItsScoreLikeAKillPictureAndLinksNoKill()
+    public void AnImportedPictureShowsTheAnimalAloneAndLinksNoKill()  // its score is 0: the number in its file's name is not one (#1475)
     {
         Profile();
-        spy!.Replace[nameof(IProfileService.GalleryAsync)] = _ => Task.FromResult(new Page<Photo>([new(8, "Test Deer", 92.8, "https://example.test/full8.jpg", "https://example.test/thumb8.jpg", Imported: new ImportedPhoto("Test Reserve", "2026-11-29 21:11"))], 1, 1));
-        var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
-
-        Assert.Equal("Test Deer 92.8000", cut.Find("li > span").TextContent.Trim());
-        Assert.Equal("Test Deer: 92.8000 (Test Reserve, 2026-11-29 21:11)", cut.Find("li > a").GetAttribute("title"));  // the reserve and the date stay in the title
-        Assert.Empty(cut.FindAll("li > span a"));  // no kill sheet to link
-        cut.Find("li > a").Click();
-        Assert.Equal(["Test Deer: 92.8000"], (List<string>)Modal.Parameters!["Titles"]!);
-    }
-
-    [Fact]
-    public void AnImportedPictureWithoutAScoreShowsTheAnimalAlone()  // the score is 0 when the file's label was empty or no number
-    {
-        Profile();
-        spy!.Replace[nameof(IProfileService.GalleryAsync)] = _ => Task.FromResult(new Page<Photo>([new(8, "Test Deer", 0, "https://example.test/full8.jpg", "https://example.test/thumb8.jpg", Imported: new ImportedPhoto("", "2026-11-29 21:11"))], 1, 1));
+        spy!.Replace[nameof(IProfileService.GalleryAsync)] = _ => Task.FromResult(new Page<Photo>([new(8, "Test Deer", 0, "https://example.test/full8.jpg", "https://example.test/thumb8.jpg", Imported: new ImportedPhoto("Test Reserve", "2026-11-29 21:11"))], 1, 1));
         var cut = Render<GalleryTab>(p => p.Add(g => g.Handle, "Hunter01").Add(g => g.Own, true));
 
         Assert.Equal("Test Deer", cut.Find("li > span").TextContent.Trim());
-        Assert.Equal("Test Deer (2026-11-29 21:11)", cut.Find("li > a").GetAttribute("title"));
+        Assert.Empty(cut.FindAll("li > span a"));  // no kill sheet to link
+        Assert.Equal("Test Deer (Test Reserve, 2026-11-29 21:11)", cut.Find("li > a").GetAttribute("title"));  // the reserve and the date stay in the title
         cut.Find("li > a").Click();
         Assert.Equal(["Test Deer"], (List<string>)Modal.Parameters!["Titles"]!);
     }

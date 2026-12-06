@@ -649,7 +649,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
 
         Assert.Null(state.AttachShot(row.Id, null, true));
         var shown = Assert.Single(Gallery(A))!;
-        Assert.Equal(("Test Dog", "251.3", true, Reserve, "2026-11-29 21:11"), ((string?)shown["animal"], (string?)shown["label"], (bool?)shown["imported"], (string?)shown["reserve"], (string?)shown["date"]));
+        Assert.Equal(("Test Dog", "", true, Reserve, "2026-11-29 21:11"), ((string?)shown["animal"], (string?)shown["label"], (bool?)shown["imported"], (string?)shown["reserve"], (string?)shown["date"]));
         Assert.Null(shown["kill"]);
         using (var con = state.Store.Open(A))
             Assert.Equal((double)new DateTimeOffset(2026, 11, 29, 21, 11, 0, TimeSpan.Zero).ToUnixTimeSeconds(), con.Scalar("SELECT ts FROM photos WHERE account_id = $a AND saved IS NOT NULL"));  // at its file's date, read as UTC
@@ -685,6 +685,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), Jpeg(fill: 2)));
         Assert.Null(Approve());
         Assert.Equal([true, false], state.ListShots(A).Select(r => r.Imported));
+        // the file's number is not a score (#1475): the imported row sends none, the kill's row keeps its score
+        Assert.Equal([("", true), ("38", false)], Gallery(A).Select(r => ((string?)r!["label"], r["imported"] is not null)).OrderBy(x => x.Item1));
     }
 
     [Fact]

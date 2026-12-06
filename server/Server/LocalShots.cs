@@ -95,7 +95,7 @@ public sealed partial class State
     static readonly TimeSpan ShotCacheFor = TimeSpan.FromSeconds(60);
 
     /// <summary>What a file's name says: `YYYY-MM-DD HHMM - &lt;reserve&gt; - &lt;species&gt; (&lt;score&gt;).jpg`, the PC's local time to the minute. `Label` is the score text of the name, at most <see cref="ShotLabelMax"/> characters with no control
-    /// character: shown as text on an imported picture, never parsed and never compared (it is the game's own figure, not the kill's stored score).</summary>
+    /// character: saved with an imported picture but never sent or shown, never parsed and never compared (it is a figure of the game's, not the kill's trophy score).</summary>
     public sealed record ShotName(DateTime Local, string Reserve, string Species, string Label);
 
     const int ShotLabelMax = 20;

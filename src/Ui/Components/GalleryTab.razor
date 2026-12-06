@@ -67,7 +67,7 @@ else if (photos is not null)
     // the tile's title and alt text: the caption, and for an imported picture what its file's name said of the reserve and the date
     string Name(Photo p) => Caption(p, ": ") is { Length: > 0 } c ? c + (p.Imported is { } i ? " (" + string.Join(", ", new[] { i.Reserve, i.Date }.Where(x => x != "")) + ")" : "") : "#" + p.Id;
 
-    // a photo shows the animal and its score; an imported one has no kill, so its score is the number its file's name said and it links no score sheet; one without a score the animal alone, one without either nothing but the picture
+    // a photo shows the animal and its score; an imported one has no kill and no score (the number in its file's name is not one), so it shows the animal alone and links no score sheet; one without either nothing but the picture
     string Caption(Photo p, string separator) => L.Term(p.Animal) + (p.Score > 0 ? separator + Fmt.Score(p.Score) : "");
 
     // the page goes on from the list the service has left; a page that is now empty gives way to the one before
