@@ -317,11 +317,11 @@ public sealed partial class State
                 if (link is not null)
                     con.Exec("DELETE FROM harvest_links WHERE account_id = $a AND id = ?", link[0]);
                 var photoId = link is null
-                    ? con.Insert("INSERT INTO photos (account_id, hash, photo_type, shot_id, individual, spawn)"
-                                 + " VALUES ($a, ?, ?, ?, ?, (SELECT MAX(id) FROM events WHERE account_id = $a AND event = 7 AND individual = ?5))",
-                                 e["hash"], e["photo_type"], e["shot_id"], e["individual"], e["individual"])
-                    : con.Sharing((long)link[1]).Insert("INSERT INTO photos (account_id, hash, photo_type, shot_id, individual, kill_id, taker) VALUES ($a, ?, ?, ?, ?, ?, ?)",
-                                                         e["hash"], e["photo_type"], e["shot_id"], e["individual"], link[2], con.Account);
+                    ? con.Insert("INSERT INTO photos (account_id, hash, photo_type, shot_id, individual, spawn, ts)"
+                                 + " VALUES ($a, ?, ?, ?, ?, (SELECT MAX(id) FROM events WHERE account_id = $a AND event = 7 AND individual = ?5), ?6)",
+                                 e["hash"], e["photo_type"], e["shot_id"], e["individual"], e["individual"], now)
+                    : con.Sharing((long)link[1]).Insert("INSERT INTO photos (account_id, hash, photo_type, shot_id, individual, kill_id, taker, ts) VALUES ($a, ?, ?, ?, ?, ?, ?, ?)",
+                                                         e["hash"], e["photo_type"], e["shot_id"], e["individual"], link[2], con.Account, now);
                 var update = new JsonObject
                 {
                     ["url"] = uploadUrl(photoId, ""), ["photo_type"] = C(e["photo_type"]), ["hash"] = C(e["hash"]), ["update"] = 11,

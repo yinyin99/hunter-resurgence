@@ -820,6 +820,9 @@ public sealed class Store
             con.Exec("INSERT INTO schema_marks VALUES (1402, ?, 0)", Now());  // last_event is the schema-41 mark's; unused here
             if (rows > 0) Console.WriteLine($"loadouts: {rows} empty loadouts added for {accounts} accounts that own more loadout slots than loadouts");
         }
+        // #1458, every start and guarded by the column and by its own `ts IS NULL` (not by the version), like the steps above: `photos.ts`, the time the gallery is ordered by, is added and every picture without one gets it (State.FillPhotoTimes); a second start sets none
+        if (State.FillPhotoTimes(con) is var (photoTimes, photoTimesImported) && photoTimes > 0)
+            Console.WriteLine($"photo times set: {photoTimes} ({photoTimesImported} imported)");
         if (version < Version)
             con.Script($"PRAGMA user_version = {Version}");
         con.Commit();

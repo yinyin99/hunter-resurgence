@@ -366,7 +366,7 @@ public static class GameApi
                .Body<UserForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, GALLERY_LIST, r => !s.Online ? null : Own(game, r, a => s.GalleryListReply(a, r.Body) is { } reply ? new(200, JsonAnyOrigin(), reply, "state") : null))
                .WithName("GalleryList").WithSummary("A player's gallery photos, one page")
-               .WithDescription("`{total, photos: [{id, type, url, thumbnail, label, animal}]}` of the `user_id` (the player's own without one) from the photos the game uploaded, newest first, `offset` and `limit` page it; "
+               .WithDescription("`{total, photos: [{id, type, url, thumbnail, label, animal}]}` of the `user_id` (the player's own without one) from the photos the game uploaded, newest first by their time (`photos.ts`), `offset` and `limit` page it; "
                                 + "a player he may see is listed too (his friends, whoever a board shows him); the empty reply for anyone else and an unknown or banned one.")
                .Body<UserForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, GALLERY_DELETE, r => !s.Online ? null : Own(game, r, a => new(200, JsonAnyOrigin(),

@@ -117,10 +117,14 @@ public sealed partial class State
     /// <summary>The species a name can mean: all of it, and without a trailing bracket ("Mule Deer (Typical)" is "Mule Deer" in a file's name).</summary>
     static string[] ShotSpecies(string name) => name.IndexOf('(') is > 0 and var cut && ShotKey(name[..cut]) is { Length: > 0 } plain ? [ShotKey(name), plain] : [ShotKey(name)];
 
+    /// <summary>A file's date, `local` as the file's name writes it (the PC's local time, no zone), read as UTC at that minute: Unix seconds. ponytail: the real time is up to about 14 hours off (the zone is unknown), so pictures of one day,
+    /// or a picture taken here that day, can swap places in the gallery; `saved.date` keeps the text, so a better rule can recompute `photos.ts` later.</summary>
+    internal static long ShotUnix(DateTime local) => new DateTimeOffset(DateTime.SpecifyKind(local, DateTimeKind.Utc)).ToUnixTimeSeconds();
+
     /// <summary>The seconds from a kill (Unix seconds, UTC) to the picture of a file named `local`, when the two fit under a time zone; null when they fit under none.</summary>
     internal static long? ShotDelay(DateTime local, long killTs)
     {
-        var secs = new DateTimeOffset(DateTime.SpecifyKind(local, DateTimeKind.Utc)).ToUnixTimeSeconds() - killTs;
+        var secs = ShotUnix(local) - killTs;
         foreach (var zone in ShotZones)
             if (secs - zone * 60L is var d and >= -ShotBefore and <= ShotAfter) return d;
         return null;
@@ -327,7 +331,7 @@ public sealed partial class State
             }
             var saved = kill is null ? Py.Dumps(new JsonObject { ["imported"] = true, ["animal"] = imported!.Species, ["reserve"] = imported.Reserve, ["date"] = imported.Local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), ["label"] = imported.Label })
                       : kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
-            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved) VALUES ($a, ?, ?, ?)", TrophyShot, kill is { Played: true } ? (long?)kill.Id : null, saved);
+            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved, ts) VALUES ($a, ?, ?, ?, ?)", TrophyShot, kill is { Played: true } ? (long?)kill.Id : null, saved, kill is null ? ShotUnix(imported!.Local) : Clock());
             var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
             con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
             Directory.CreateDirectory(AccountPhotos(account));
