@@ -336,6 +336,25 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal((double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!, (double)kill["harvestValue"]!);
     }
 
+    /// <summary>A kill gives what its X-ray needs (#1472): the species id of the outline, and the distinct organ ids of all its hits (bit index + 1; a vein, which has no picture, is left out), none for a kill with no organ bits.</summary>
+    [Fact]
+    public void TestAKillListsTheSpeciesIdAndTheDistinctOrgansOfAllItsHits()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 81, "species": 1, "gender": 1, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "organ2": 3}"""),  // heart and right lung
+            O("""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "organ2": 1282}"""),  // right lung again, a vein (bit 8) and the 3rd spine
+            O("""{"event": 3, "individual": 81, "extended_species": 1}"""),
+            O("""{"event": 7, "individual": 82, "species": 2, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 1, "individual": 82, "weapon_id": 5, "ammunition_id": 10}"""),
+            O("""{"event": 3, "individual": 82, "extended_species": 2}""")));
+        var kills = state.PublicHunt(B, null)!["kills"]!.AsArray();
+        Eq("""[[2, []], [1, [1, 2, 11]]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["speciesId"], k["organs"])).ToArray()));
+    }
+
     /// <summary>A kill names its animal's picture: the typical species' define (a non-typical rack shows the typical animal), the gender and the texture, "common" for texture 0, 1 and one the website does not know.</summary>
     [Fact]
     public void TestAKillNamesItsPictureBySpeciesGenderAndTexture()

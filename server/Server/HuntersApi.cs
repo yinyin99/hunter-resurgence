@@ -1,6 +1,7 @@
-// The hunterscore board, the hunters' profiles and the minigames' boards, on the website's host: every /hunters/ route for a signed-in player only (the session cookie; a hunt page also shows his own taxidermy offers).
+// The hunterscore board, the hunters' profiles and the minigames' boards, on the website's host: every /hunters/ route for a signed-in player only (the session cookie; a hunt page also shows his own taxidermy offers), but the organ pictures of the kill cards.
 // No board lists every player: each shows its top 100 and his own window (docs/server.md#who-sees-whom). The website's server calls them over SERVER_URL, the launcher on the public domain: the reverse proxy routes /hunters/ and the boards under /leaderboards/ here. Online only.
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using static Resurgence.Server.Replay;
 
 namespace Resurgence.Server;
@@ -8,6 +9,8 @@ namespace Resurgence.Server;
 public static class HuntersApi
 {
     public const int PageSize = 30;
+
+    static readonly Regex OrganPicture = new(@"\A\d{1,4}/(?:male|female|\d{1,3})\.png\z", RegexOptions.ECMAScript);
 
     /// <summary>The species boards: the rows of the overview for each species and of a page of a species' top 100.</summary>
     public const int OverviewTop = 3, SpeciesPage = 25;
@@ -221,6 +224,21 @@ public static class HuntersApi
                              + "The imported avatar (`avatar.jpg`) is served to anyone, with `Cache-Control: public, max-age=14400`. The game's host serves the originals to the game as before.")
             .QueryParams(("viewer", "the account the link is for"), ("until", "Unix seconds the link holds until"), ("key", "the server's key of the link"))
             .Produces(200, contentType: "image/jpeg").Produces(401, contentType: "application/json").Produces(429, contentType: "application/json").Produces(404);
+
+        // the organ pictures of a hunt page's kill card (#1472), on the website's own host: the game's kill screen pictures read by the same code as the game host's route (the install's archive, else the mirror), so
+        // the same names and the same 404. No session: a launcher's picture sends no cookie, and the pictures are the game's, no player's
+        app.MapGet("/hunters/animal_organs/{species}/{file}", (string species, string file) =>
+            {
+                var reply = OrganPicture.IsMatch($"{species}/{file}") ? game.Fallback(new Req("GET", game.GameWeb, $"/content/animal_organs/{species}/{file}", "", _ => null, [], true)) : null;
+                return reply is { Status: 200, Source: "archive" or "mirror" }
+                    ? new Reply(200, [("Content-Type", "image/png"), ("Cache-Control", "public, max-age=14400"), ("X-Content-Type-Options", "nosniff")], reply.Body, reply.Source)
+                    : new Reply(404, [], [], "state");
+            })
+            .RequireHost(game.Web).WithGroupName("game").WithTags("Hunters (web_host)")
+            .WithName("AnimalOrgan").WithSummary("An organ picture of a hunt page's kill card, on the website's host")
+            .WithDescription("`<species id>/male.png` or `female.png`: the animal's outline; `<species id>/<organ id>.png`: one organ in red over it, the same size. The pictures of the game's Confirm kill screen (`/content/animal_organs/` on the game's host): the install's archive, "
+                             + "else the mirror. Served to anyone, with `Cache-Control: public, max-age=14400`; 404 for a species or organ the archive has no picture of.")
+            .Produces(200, contentType: "image/png").Produces(404);
 
         var boards = app.MapGroup("/leaderboards").RequireHost(game.Web).WithGroupName("game").WithTags("Hunters (web_host)")
             .AddEndpointFilter(async (f, next) => SignedIn(f.HttpContext) is null ? SignedOut : await next(f));

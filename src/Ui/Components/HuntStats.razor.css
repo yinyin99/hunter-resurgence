@@ -24,6 +24,11 @@ p { margin: 0 0 10px; font-size: 13px; line-height: 20px; color: var(--text-2); 
 .kill .pic .img ::deep .asset-slot { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; object-position: left top; }
 .kill .pic ::deep .btn, .kill .pic ::deep .done { margin-top: 8px; align-self: flex-start; }
 .pic ::deep .asset-slot { display: block; }
+/* a kill's X-ray on the right: the outline sets the size, every organ picture is the same size and lies over it */
+.kill .organs { position: relative; flex: 0 0 auto; align-self: flex-start; }
+.kill .organs img { display: block; height: 128px; width: auto; }
+.kill .organs img.organ { position: absolute; inset: 0; }
+.kill .organs img[hidden] { display: none; }
 .antler { margin: 0 0 14px; }
 .kill dl, .antler dl { flex: 1; min-width: 0; margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
 .kill dl > div, .antler dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }

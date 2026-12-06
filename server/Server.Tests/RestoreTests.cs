@@ -445,6 +445,25 @@ public class RestoreTests : StateTestBase
         Eq("""["Test Deer (Typical)", 9100]""", T(state.PublicAntler(1001, 1099511627781)!["species"], state.PublicAntler(1001, 1099511627781)!["expeditionId"]));
     }
 
+    /// <summary>A restored hunt's kill gives the card's X-ray as a made-here one: its species id and the organs of its hits when they carry the organ value, none when they do not (#1472).</summary>
+    [Fact]
+    public void TestARestoredKillListsItsSpeciesIdAndTheOrgansOfItsHits()
+    {
+        state = new State(Path.Combine(tmp, "saved.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
+        var zip = TestZip.Own()
+            .Reply("Expedition_list__user_id=1001__offset=0__limit=2.json", "/v1/Expedition/list",
+                   """{"total":1,"expeditions":[{"id":9100,"kills":2,"collectables":0,"start_ts":1700000100,"end_ts":1700003700,"reserve":2,"location_id":101}]}""", ("offset", "0"), ("limit", "2"))
+            .Reply("Public_user_expedition__user_id=1001__expedition_id=9100.json", "/v1/Public_user/expedition", """
+                {"stats":{"duration":3600,"distance":4000,"data":{}},
+                 "kills":[{"id":777,"species":1,"gender":1,"speciesName":"Test Deer","weight":64350,"kill":{"score":120.5,"confirmTs":1700000500},"hits":[{"distance":82000,"weapon_id":5,"ammo_id":10,"organ":3},{"distance":50000,"weapon_id":5,"ammo_id":10,"organ":1026}]},
+                          {"id":778,"species":1,"gender":0,"speciesName":"Test Deer","weight":64350,"kill":{"score":100,"confirmTs":1700000600},"hits":[{"distance":82000,"weapon_id":5,"ammo_id":10}]}],
+                 "expedition":{"id":9100,"reserve":2,"location_id":101,"start_ts":1700000100,"end_ts":1700003700}}
+                """, ("user_id", "1001"), ("expedition_id", "9100"));
+        Restorer.Import(state, Zip(zip), null, tmp);
+        var kills = state.PublicHunt(1001, 9100)!["kills"]!.AsArray();
+        Eq("""[[1, [1, 2, 11]], [1, []]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["speciesId"], k["organs"])).ToArray()));  // a hit saved without the organ value has none
+    }
+
     JsonArray Gallery(long account) => JsonNode.Parse(state.GalleryListReply(account, []))!["photos"]!.AsArray();
 
     static string Link(JsonNode? url) => new Uri((string)url!).AbsolutePath;

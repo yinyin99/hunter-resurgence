@@ -12,11 +12,15 @@ public sealed class AssetImages
     const int MaxMissing = 10_000;
 
     readonly Dictionary<string, string> urls = [];
+
+    /// <summary>What the website's addresses start with: "" on the website itself, the server's address in the launcher. The hunt page's organ pictures (<c>/hunters/animal_organs/</c>) are on it.</summary>
+    public string Origin { get; }
     readonly ConcurrentDictionary<string, string> missing = new(StringComparer.Ordinal);
 
     /// <summary>The pictures of <paramref name="index"/> (file name → version, as <see cref="Index"/> gives it) at <paramref name="origin"/>/images/; "" is this site.</summary>
     public AssetImages(IReadOnlyDictionary<string, string> index, string origin = "")
     {
+        Origin = origin;
         // the launcher's index comes from the network: only picture names, and name and version escaped, so a URL stays one /images/ file
         // and cannot leave the url('...') of MapPlaceholder
         foreach (var (file, version) in index.OrderBy(e => e.Key, StringComparer.Ordinal))
