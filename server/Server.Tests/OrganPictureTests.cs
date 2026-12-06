@@ -51,18 +51,18 @@ public class OrganPictureTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task TestTheWebsiteServesAnOrganOverlayFromTheArchiveAndAnOutlineFromTheMirrorToAnyone()
     {
-        var overlay = await server.SendAsync("GET", "web.test", "/hunters/animal_organs/24/5.png");
+        var overlay = await server.SendAsync("GET", "web.test", "/hunters/_organs/24/5.png");
         Assert.Equal((200, "organ", "image/png"), (overlay.Status, Encoding.ASCII.GetString(overlay.Body), overlay.Headers.Single(h => h.Name == "Content-Type").Value));
-        var outline = await server.SendAsync("GET", "web.test", "/hunters/animal_organs/26/female.png");
+        var outline = await server.SendAsync("GET", "web.test", "/hunters/_organs/26/female.png");
         Assert.Equal((200, "outline"), (outline.Status, Encoding.ASCII.GetString(outline.Body)));
     }
 
     [Theory]
-    [InlineData("/hunters/animal_organs/25/5.png")]  // another species' overlay of that name
-    [InlineData("/hunters/animal_organs/24/0.png")]  // an unrelated archived 0.png
-    [InlineData("/hunters/animal_organs/24/male.png")]  // no such outline
-    [InlineData("/hunters/animal_organs/24/5.jpg")]
-    [InlineData("/hunters/animal_organs/24/5.png.x")]
+    [InlineData("/hunters/_organs/25/5.png")]  // another species' overlay of that name
+    [InlineData("/hunters/_organs/24/0.png")]  // an unrelated archived 0.png
+    [InlineData("/hunters/_organs/24/male.png")]  // no such outline
+    [InlineData("/hunters/_organs/24/5.jpg")]
+    [InlineData("/hunters/_organs/24/5.png.x")]
     public async Task TestAPictureTheArchiveAndTheMirrorLackIsA404(string path)
     {
         var reply = await server.SendAsync("GET", "web.test", path);

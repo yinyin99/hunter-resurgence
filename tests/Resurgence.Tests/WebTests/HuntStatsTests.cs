@@ -132,8 +132,8 @@ public sealed class HuntStatsTests : UiContext
         var block = Assert.Single(Show(Hunt(kills: Hit([1, 2, 2, 11]))).FindAll("section.kill"));
         Assert.Equal("dl", block.QuerySelector(".organs")!.PreviousElementSibling!.TagName.ToLowerInvariant());  // after the facts: on the right
         var outline = Assert.Single(block.QuerySelectorAll(".organs img.outline"));
-        Assert.Equal("/hunters/animal_organs/26/female.png", outline.GetAttribute("src"));
-        Assert.Equal(["/hunters/animal_organs/26/1.png", "/hunters/animal_organs/26/2.png", "/hunters/animal_organs/26/11.png"], block.QuerySelectorAll(".organs img.organ").Select(i => i.GetAttribute("src")));
+        Assert.Equal("/hunters/_organs/26/female.png", outline.GetAttribute("src"));
+        Assert.Equal(["/hunters/_organs/26/1.png", "/hunters/_organs/26/2.png", "/hunters/_organs/26/11.png"], block.QuerySelectorAll(".organs img.organ").Select(i => i.GetAttribute("src")));
         Assert.Equal("this.parentNode.hidden=true", outline.GetAttribute("onerror"));  // no outline: nothing, not a broken picture
         Assert.All(block.QuerySelectorAll(".organs img.organ"), i => Assert.Equal("this.hidden=true", i.GetAttribute("onerror")));  // no overlay: skipped
     }
@@ -143,7 +143,7 @@ public sealed class HuntStatsTests : UiContext
     {
         Assert.Empty(Assert.Single(Show(Hunt(kills: Hit([]))).FindAll("section.kill")).QuerySelectorAll(".organs img.organ"));
         var older = Assert.Single(Show(Hunt(kills: Hit(null, 1, "male"))).FindAll("section.kill .organs img"));  // an older server's kill has no list
-        Assert.Equal("/hunters/animal_organs/1/male.png", older.GetAttribute("src"));
+        Assert.Equal("/hunters/_organs/1/male.png", older.GetAttribute("src"));
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class HuntStatsTests : UiContext
     {
         Services.AddSingleton(new AssetImages(new Dictionary<string, string>(), "https://server.example"));
         var outline = Show(Hunt(kills: Hit([1]))).Find(".organs img.outline");
-        Assert.Equal("https://server.example/hunters/animal_organs/26/female.png", outline.GetAttribute("src"));
+        Assert.Equal("https://server.example/hunters/_organs/26/female.png", outline.GetAttribute("src"));
     }
 
     [Fact]

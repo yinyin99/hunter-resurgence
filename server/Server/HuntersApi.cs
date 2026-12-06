@@ -227,7 +227,8 @@ public static class HuntersApi
 
         // the organ pictures of a hunt page's kill card (#1472), on the website's own host: the game's kill screen pictures read by the same code as the game host's route (the install's archive, else the mirror), so
         // the same names and the same 404. No session: a launcher's picture sends no cookie, and the pictures are the game's, no player's
-        app.MapGet("/hunters/animal_organs/{species}/{file}", (string species, string file) =>
+        // `_organs` and not a name: no handle starts with `_` (Auth.Valid), so the route never hides a player
+        app.MapGet("/hunters/_organs/{species}/{file}", (string species, string file) =>
             {
                 var reply = OrganPicture.IsMatch($"{species}/{file}") ? game.Fallback(new Req("GET", game.GameWeb, $"/content/animal_organs/{species}/{file}", "", _ => null, [], true)) : null;
                 return reply is { Status: 200, Source: "archive" or "mirror" }

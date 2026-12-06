@@ -67,7 +67,7 @@ else
 {
     @foreach (var k in Hunt.Kills)
     {
-        <section class="kill">
+        <section class="kill" @key="k.Id">
             <header>
                 <span class="species">@L.Term(k.Species)@if (k.Texture != "common") { <text> (@L.Texture(k.Texture))</text> }@if (k.Gender != "") { <text> (@(k.Gender == "male" ? "M" : "F"))</text> }</span>
                 @{ var score = (Fmt.Score(k.Score) + " " + k.ScoreType).TrimEnd(); }
@@ -100,7 +100,7 @@ else
                 </dl>
                 @if (k.SpeciesId > 0 && k.Gender != "")  @* the X-ray of the original: the species' outline and one red picture per organ a hit crossed, stacked. A picture the server has not (an organ of no archive, a species without outline) is hidden, never shown broken *@
                 {
-                    var organs = $"{Images.Origin}/hunters/animal_organs/{k.SpeciesId}";
+                    var organs = $"{Images.Origin}/hunters/_organs/{k.SpeciesId}";
                     <div class="organs" aria-hidden="true">
                         <img class="outline" src="@($"{organs}/{k.Gender}.png")" alt="" loading="lazy" decoding="async" onerror="this.parentNode.hidden=true" />
                         @foreach (var organ in (k.Organs ?? []).Distinct())
