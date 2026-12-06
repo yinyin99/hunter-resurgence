@@ -136,6 +136,8 @@ The website's `/v1/` paths are the API's, in any case. Empty replies are the sha
 
 ## The current build
 
+<a id="the-tool-is-refused"></a>**The archived backup tool is refused.** Every release of the [backup tool](backup.md) sends one fixed `User-Agent` (`ServerApp.BackupToolAgent`), and a request with exactly that value to a `/v1/` path, on any host, gets `403` with a short plain-text reason before `NewBuild.Rewrite` and the handlers see it: one console line (source `denied`, note `backup tool`), no miss-log line. The game cannot send it: its own requests say `Hunter <version>`, and its in-game browser is Chromium's, which writes `Chrome/<major>.0.0.0` (`Chrome/144.0.0.0` in the current build, `Chrome/25.0.1364.152` in the old launcher's), never `Chrome/120`. A rebuilt tool with another User-Agent is not stopped by this. The tool's own redirect check is in [backup.md](backup.md).
+
 The current client build sends all its traffic to `game_web_host`, with lower-case paths and JSON bodies. `NewBuild.Rewrite` (before routing) turns a request for that host into the one the handlers know, so every handler, recording and rule below is the old one:
 
 | Request on `game_web_host` | Becomes |
