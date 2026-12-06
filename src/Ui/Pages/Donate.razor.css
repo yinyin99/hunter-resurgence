@@ -15,6 +15,8 @@ p { margin: 0; }
 .way:hover { background: var(--surface-4); border-color: var(--text-4); }
 .way[aria-pressed="true"] { background: var(--surface-5); border-color: var(--text-1); cursor: default; }
 .way .name { color: #fff; font-size: var(--fs-h3); line-height: 32px; }
+.way .pay, .panel > .pay { color: var(--text-2); font-size: 16px; line-height: 24px; }
+.panel > .pay { margin-block-end: 12px; }
 .way .hint { color: var(--text-3); font-size: 14px; line-height: 20px; }
 .ways + .panel { margin-block-start: 24px; }
 
@@ -47,3 +49,6 @@ p { margin: 0; }
 /* the Ko-fi panel: its line and the button, side by side while there is room */
 .kofi-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .kofi-row p { flex: 1 1 320px; max-width: 60ch; color: var(--text-2); font-size: 16px; line-height: 24px; }
+
+/* below the threshold: the hours left instead of the page */
+.locked { color: var(--accent); font-size: 18px; line-height: 28px; }

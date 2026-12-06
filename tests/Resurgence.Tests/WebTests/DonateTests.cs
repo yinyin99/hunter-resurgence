@@ -25,6 +25,14 @@ public sealed class DonateTests : UiContext
 
     static Donation Open(params DonateWay[] ways) => new Donation(12, 12 * 3600, ways);
 
+    /// <summary>The thread's interface language for a test (this PC is French): the texts and the plural forms follow it.</summary>
+    sealed class CultureScope : IDisposable
+    {
+        readonly System.Globalization.CultureInfo old = System.Globalization.CultureInfo.CurrentUICulture;
+        public CultureScope(string code) => System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(code);
+        public void Dispose() => System.Globalization.CultureInfo.CurrentUICulture = old;
+    }
+
     string T(string key) => Services.GetRequiredService<IStringLocalizer<Strings>>()[key].Value;
 
     IRenderedComponent<Donate> Page(Donation? donation)
@@ -56,19 +64,34 @@ public sealed class DonateTests : UiContext
         var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
 
         // two equal options, the crypto one first; no address, QR code or Ko-fi button yet
-        Assert.Equal([T("Donate.Crypto") + T("Donate.CryptoHint"), "Ko-fi" + T("Donate.KofiHint")], cut.FindAll(".ways .way").Select(w => w.TextContent));
+        Assert.Equal([T("Donate.Crypto") + T("Donate.CryptoHint"), "Ko-fi" + T("Donate.KofiPay") + T("Donate.KofiHint")], cut.FindAll(".ways .way").Select(w => w.TextContent));
         Assert.Equal(["false", "false"], cut.FindAll(".way").Select(w => w.GetAttribute("aria-pressed")));
         Assert.Empty(cut.FindAll(".panel, .qr, .address, a.btn"));
 
         cut.FindAll(".way")[1].Click();  // Ko-fi: its line and its button, no coin
         Assert.Equal(["false", "true"], cut.FindAll(".way").Select(w => w.GetAttribute("aria-pressed")));
-        Assert.Equal(T("Donate.KofiText"), cut.Find(".panel.kofi p").TextContent);
+        Assert.Equal(T("Donate.KofiText"), cut.Find(".panel.kofi .kofi-row p").TextContent);
         Assert.Equal("https://ko-fi.test/a", cut.Find(".panel.kofi a.btn").GetAttribute("href"));
         Assert.Empty(cut.FindAll(".qr, .address, .choice"));
 
         cut.FindAll(".way")[0].Click();  // crypto: the coins, no Ko-fi button
         Assert.NotEmpty(cut.FindAll(".choice .seg"));
         Assert.Empty(cut.FindAll("a.btn, .panel.kofi"));
+    }
+
+    // the operator's Ko-fi takes PayPal and cards: a fixed line under the Ko-fi title, in the first choice and in the Ko-fi view, and only where Ko-fi is offered
+    [Fact]
+    public void TheKofiOptionAndViewSayPayWithPayPalOrACardAndTheCoinsDoNot()
+    {
+        using var _ = new CultureScope("en");
+        var cut = Page(Open(new("btc", Btc), new("kofi", "https://ko-fi.test/a")));
+
+        var kofiWay = cut.FindAll(".way")[1];
+        Assert.Equal("Pay with PayPal, a card, Apple Pay or Google Pay", kofiWay.QuerySelector(".name + .pay")!.TextContent);  // right under the title
+        Assert.Empty(cut.FindAll(".way")[0].QuerySelectorAll(".pay"));
+        kofiWay.Click();
+        Assert.Equal("Pay with PayPal, a card, Apple Pay or Google Pay", cut.Find(".panel.kofi > .pay").TextContent);
+        Assert.Empty(cut.FindAll("img, svg.logo"));  // no logo files: text only
     }
 
     [Fact]
@@ -78,6 +101,7 @@ public sealed class DonateTests : UiContext
         Assert.Empty(crypto.FindAll(".ways"));
         Assert.Equal("donate-btc", Assert.Single(crypto.FindAll("div.coin")).Id);
         Assert.Empty(crypto.FindAll("a.btn"));
+        Assert.DoesNotContain("PayPal", crypto.Markup);  // no Ko-fi set: no payment line
     }
 
     [Fact]
@@ -87,6 +111,7 @@ public sealed class DonateTests : UiContext
 
         Assert.Empty(cut.FindAll(".ways, .choice, .qr"));
         Assert.Equal("https://ko-fi.test/a", cut.Find(".panel.kofi a.btn").GetAttribute("href"));
+        Assert.Equal(T("Donate.KofiPay"), cut.Find(".panel.kofi > .pay").TextContent);  // directly: the line is there without the choice too
     }
 
     [Fact]
@@ -171,15 +196,29 @@ public sealed class DonateTests : UiContext
         Assert.Equal(entry, Items(Open(new DonateWay("kofi", link)), true).Contains("/donate"));
 
     [Theory]
-    [InlineData(11 * 3600 + 59 * 60, 12, false)]  // 11 h 59 min: not yet
     [InlineData(12 * 3600, 12, true)]
-    [InlineData(100 * 3600, 0, false)]            // 0 is off for everyone
-    public void OnlyThePlayerWhoPlayedTheThresholdSeesThePageElseItIsTheFeed(long seconds, int minHours, bool shown)
+    [InlineData(100 * 3600, 0, false)]  // 0 is off for everyone: the feed
+    public void OnlyThePlayerWhoPlayedTheThresholdSeesThePageElseTheHoursLeftOrTheFeed(long seconds, int minHours, bool shown)
     {
         var cut = Page(new(minHours, seconds, [new("btc", Btc)]));
 
-        Assert.Equal(shown, cut.FindAll(".donate").Count == 1);
+        Assert.Equal(shown, cut.FindAll(".notice").Count == 1);
         if (!shown) Assert.Equal("/feed", Landed());
+    }
+
+    // below the threshold, with the page on, /donate stays and says what the menu entry says: no notice, no way to donate
+    [Theory]
+    [InlineData(11 * 3600 + 59 * 60, "Play 1 more hour on Resurgence to access")]
+    [InlineData(0, "Play 12 more hours on Resurgence to access")]
+    public void BelowTheThresholdThePageShowsTheHoursLeftInsteadOfTheWaysToDonate(long seconds, string text)
+    {
+        using var _ = new CultureScope("en");
+        var cut = Page(new(12, seconds, [new("btc", Btc), new("kofi", "https://ko-fi.test/a")]));
+
+        Assert.Equal(text, cut.Find("p.locked").TextContent);
+        Assert.Equal(T("Donate.Title"), cut.Find("h2").TextContent);
+        Assert.Empty(cut.FindAll(".notice, .way, .coin, a.btn"));
+        Assert.Equal("/", Landed());  // no redirect
     }
 
     [Fact]
@@ -193,31 +232,100 @@ public sealed class DonateTests : UiContext
         Assert.Equal("/feed", Landed());
     }
 
-    List<string> Items(Donation? donation, bool signedIn)
+    IRenderedComponent<MenuBar> Menu(Donation? donation, bool signedIn)
     {
         Services.AddSingleton<IDonateService>(new Fake(donation));
-        var cut = Render<MenuBar>(p => p.Add(m => m.SignedIn, signedIn));
-        return cut.FindAll("ul.items a").Select(a => a.GetAttribute("href")!).ToList();
+        return Render<MenuBar>(p => p.Add(m => m.SignedIn, signedIn));
     }
 
+    List<string> Items(Donation? donation, bool signedIn) => Menu(donation, signedIn).FindAll("ul.items a").Select(a => a.GetAttribute("href")!).ToList();
+
     [Theory]
-    [InlineData(11 * 3600 + 59 * 60, true, false)]
     [InlineData(12 * 3600, true, true)]
-    [InlineData(12 * 3600, false, false)]  // signed out: no entry whatever the service says
-    public void TheMenuEntryIsRightOfHelpAtTheThresholdForASignedInPlayer(long seconds, bool signedIn, bool entry)
+    [InlineData(11 * 3600 + 59 * 60, true, false)]  // below: greyed out, no link
+    [InlineData(12 * 3600, false, false)]           // signed out: no entry whatever the service says
+    public void TheMenuEntryIsRightOfHelpAtTheThresholdForASignedInPlayer(long seconds, bool signedIn, bool link)
     {
         var items = Items(new(12, seconds, [new("btc", Btc)]), signedIn);
 
-        Assert.Equal(entry, items.Contains("/donate"));
-        if (entry) Assert.Equal(["/help", "/donate"], items.Skip(items.IndexOf("/help")));
+        Assert.Equal(link, items.Contains("/donate"));
+        if (link) Assert.Equal(["/help", "/donate"], items.Skip(items.IndexOf("/help")));
         else Assert.Equal("/help", items[^1]);
     }
 
     [Theory]
     [InlineData(0, 1)]   // the threshold is off
     [InlineData(12, 0)]  // no way is set
-    public void TheMenuHasNoEntryWhenTheThresholdIsOffOrNoWayIsSet(int minHours, int ways) =>
-        Assert.DoesNotContain("/donate", Items(new(minHours, 100 * 3600, [.. Enumerable.Range(0, ways).Select(_ => new DonateWay("btc", Btc))]), true));
+    public void TheMenuHasNoEntryAtAllWhenTheThresholdIsOffOrNoWayIsSet(int minHours, int ways)
+    {
+        var cut = Menu(new(minHours, 100 * 3600, [.. Enumerable.Range(0, ways).Select(_ => new DonateWay("btc", Btc))]), true);
+
+        Assert.DoesNotContain("/donate", cut.FindAll("ul.items a").Select(a => a.GetAttribute("href")));
+        Assert.Empty(cut.FindAll("li.locked"));
+    }
+
+    [Fact]
+    public void SignedOutThereIsNoGreyedEntryEither() => Assert.Empty(Menu(new(12, 0, [new("btc", Btc)]), false).FindAll("li.locked"));
+
+    // below the threshold the entry is greyed out text, not a link, with the hours left (rounded up, at least 1, singular for 1) as its tooltip
+    [Theory]
+    [InlineData(11 * 3600 + 59 * 60, "Play 1 more hour on Resurgence to access")]  // 1 min left: 1, not 0
+    [InlineData(11 * 3600, "Play 1 more hour on Resurgence to access")]
+    [InlineData(10 * 3600 + 1, "Play 2 more hours on Resurgence to access")]       // 1 h 59 min 59 s left: 2
+    [InlineData(0, "Play 12 more hours on Resurgence to access")]
+    public void BelowTheThresholdTheEntryIsGreyedOutNotALinkAndSaysTheHoursLeft(long seconds, string text)
+    {
+        using var _ = new CultureScope("en");
+        var cut = Menu(new(12, seconds, [new("btc", Btc)]), true);
+
+        var entry = Assert.Single(cut.FindAll("ul.items li.locked"));
+        Assert.Empty(entry.QuerySelectorAll("a"));
+        var label = entry.QuerySelector(".item")!;
+        Assert.Equal((T("Menu.Donate"), "true", "0"), (label.TextContent, label.GetAttribute("aria-disabled"), label.GetAttribute("tabindex")));  // focusable, so the keyboard shows the text too
+        var tip = entry.QuerySelector("[role=tooltip]")!;
+        Assert.Equal(text, tip.TextContent);
+        Assert.Equal(tip.Id, label.GetAttribute("aria-describedby"));
+        Assert.Equal("/help", entry.PreviousElementSibling!.QuerySelector("a")!.GetAttribute("href"));
+    }
+
+    // the plural form of the hours left in the languages that need more than "one" and "other" (CLDR, whole numbers)
+    [Theory]
+    [InlineData("en", 1, "One")]
+    [InlineData("en", 2, "Other")]
+    [InlineData("fr", 0, "One")]
+    [InlineData("fr", 2, "Other")]
+    [InlineData("cs", 3, "Few")]
+    [InlineData("cs", 5, "Other")]
+    [InlineData("pl", 1, "One")]
+    [InlineData("pl", 22, "Few")]
+    [InlineData("pl", 12, "Many")]
+    [InlineData("pl", 5, "Many")]
+    [InlineData("ru", 21, "One")]
+    [InlineData("ru", 3, "Few")]
+    [InlineData("ru", 11, "Many")]
+    [InlineData("ru", 12, "Many")]
+    [InlineData("ru", 25, "Many")]
+    [InlineData("ro", 1, "One")]
+    [InlineData("ro", 5, "Few")]
+    [InlineData("ro", 19, "Few")]
+    [InlineData("ro", 20, "Other")]
+    [InlineData("sl", 101, "One")]
+    [InlineData("sl", 2, "Two")]
+    [InlineData("sl", 4, "Few")]
+    [InlineData("sl", 5, "Other")]
+    public void ThePluralFormFollowsTheLanguage(string language, long n, string form) => Assert.Equal(form, Fmt.Plural(language, n));
+
+    [Fact]
+    public void EveryLanguageHasEveryPluralFormOfTheGreyedEntryText()
+    {
+        var l = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        foreach (var language in Languages.All)
+        {
+            using var _ = new CultureScope(language.Code);
+            foreach (var n in Enumerable.Range(1, 120))
+                Assert.Contains(n.ToString(), l.PlayMore(n));  // a form that is missing would give the key, which has no number
+        }
+    }
 
     // what the page draws: the dark runs of its path, row by row, as the modules of the code (the empty border is not drawn)
     static bool[][] Drawn(string path)

@@ -13,8 +13,14 @@ public sealed record DonateWay(string Id, string Address)
 /// <summary>What the Donate page needs: the threshold (the server's <c>donate_min_hours</c>, 0 is off for everyone), the seconds the player has played on this server (the statistics' <c>huntSecondsHere</c>, not the restored time) and the ways that are set.</summary>
 public sealed record Donation(int MinHours, long Seconds, IReadOnlyList<DonateWay> Ways)
 {
-    /// <summary>The page and its menu entry show: the threshold is on, the player has played that long and there is a way to donate that can be shown.</summary>
-    public bool Open => MinHours > 0 && Seconds >= MinHours * 3600L && Ways.Any(w => w.Shows);
+    /// <summary>The page is on: the threshold is above 0 and there is a way to donate that can be shown. A player below the threshold still sees the menu entry, greyed out.</summary>
+    public bool Offered => MinHours > 0 && Ways.Any(w => w.Shows);
+
+    /// <summary>The page opens and its menu entry is a link: it is on and the player has played the threshold.</summary>
+    public bool Open => Offered && Seconds >= MinHours * 3600L;
+
+    /// <summary>The whole hours still to play on this server, rounded up and at least 1 (what the greyed entry says).</summary>
+    public int HoursLeft => (int)Math.Max(1, (MinHours * 3600L - Seconds + 3599) / 3600);
 }
 
 /// <summary>The Donate page's settings for the signed-in player (docs/website.md#donate).</summary>

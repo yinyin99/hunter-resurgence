@@ -4,8 +4,15 @@
 
 <PageTitle>@L["Donate.Title"]</PageTitle>
 
-@* for a signed-in player who has played the threshold (the menu entry has the same rule: Donation.Open); anyone else is sent to the feed *@
-@if (donation is not null)
+@* for a signed-in player while the page is on (Donation.Offered; the menu entry has the same rule): the page once the threshold is played (Donation.Open), else the hours left; anyone else is sent to the feed *@
+@if (donation is { Open: false })
+{
+    <div class="page-min donate">
+        <h2 class="page-title">@L["Donate.Title"]</h2>
+        <p class="locked" role="status">@L.PlayMore(donation.HoursLeft)</p>
+    </div>
+}
+else if (donation is not null)
 {
     <div class="page-min donate">
         <h2 class="page-title">@L["Donate.Title"]</h2>
@@ -24,7 +31,7 @@
                     <span class="name">@L["Donate.Crypto"]</span><span class="hint">@L["Donate.CryptoHint"]</span>
                 </button>
                 <button type="button" class="way" aria-pressed="@(way == "kofi" ? "true" : "false")" @onclick='() => selectedWay = "kofi"'>
-                    <span class="name">Ko-fi</span><span class="hint">@L["Donate.KofiHint"]</span>
+                    <span class="name">Ko-fi</span><span class="pay">@L["Donate.KofiPay"]</span><span class="hint">@L["Donate.KofiHint"]</span>
                 </button>
             </div>
         }
@@ -63,6 +70,7 @@
         {
             <section class="panel kofi" aria-label="Ko-fi">
                 @if (!choosing) { <h3>Ko-fi</h3> }
+                <p class="pay">@L["Donate.KofiPay"]</p>
                 <div class="kofi-row">
                     <p>@L["Donate.KofiText"]</p>
                     <a class="btn btn-primary btn-large" href="@kofi" target="_blank" rel="noopener">@L["Donate.Kofi"]</a>
@@ -96,12 +104,13 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (await Donations.GetAsync() is not { Open: true } open)
+        if (await Donations.GetAsync() is not { Offered: true } open)
         {
             Nav.NavigateTo("/feed", replace: true);
             return;
         }
         donation = open;
+        if (!open.Open) return;
         coins = [.. Coins.Select(c => (Coin: c, Way: open.Ways.FirstOrDefault(w => w.Id == c.Id))).Where(c => c.Way is not null).Select(c => (c.Coin, c.Way!))];
         // a link only opens when it is a web address (DonateWay.Shows: the same rule that lets the page open)
         kofi = open.Ways.FirstOrDefault(w => w.Id == "kofi") is { Shows: true } link ? link.Address : null;

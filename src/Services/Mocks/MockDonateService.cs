@@ -1,6 +1,6 @@
 namespace Resurgence.Services.Mocks;
 
-/// <summary>Invented addresses and a link, and 12 hours played on this server; nothing while signed out. Mock "donate:short" is 11 h 59 min played here, "donate:off" has the threshold 0 and "donate:bare" has no way set.</summary>
+/// <summary>Invented addresses and a link, and 12 hours played on this server; nothing while signed out. Mock "donate:short" is 11 h 59 min played here (the entry greyed out), "donate:off" has the threshold 0 and "donate:bare" has no way set.</summary>
 public sealed class MockDonateService(ISessionService sessions, string? mock = null) : IDonateService
 {
     static readonly DonateWay[] Ways =
