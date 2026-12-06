@@ -1975,11 +1975,11 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GM.Bait" xml:space="preserve"><value>Isco</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Estado</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DOAR</value></data>
-  <data name="Donate.Locked.One" xml:space="preserve"><value>Joga mais {0} hora no Resurgence para aceder</value></data>
-  <data name="Donate.Locked.Two" xml:space="preserve"><value>Joga mais {0} horas no Resurgence para aceder</value></data>
-  <data name="Donate.Locked.Few" xml:space="preserve"><value>Joga mais {0} horas no Resurgence para aceder</value></data>
-  <data name="Donate.Locked.Many" xml:space="preserve"><value>Joga mais {0} horas no Resurgence para aceder</value></data>
-  <data name="Donate.Locked.Other" xml:space="preserve"><value>Joga mais {0} horas no Resurgence para aceder</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Jogue mais {0} hora no Resurgence para aceder</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Jogue mais {0} horas no Resurgence para aceder</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Jogue mais {0} horas no Resurgence para aceder</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Jogue mais {0} horas no Resurgence para aceder</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Jogue mais {0} horas no Resurgence para aceder</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Doar</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>O seu donativo apoia-me pessoalmente, a pessoa que gere o Hunter Resurgence. É uma oferta, não uma compra.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Não recebe nada em troca: nem em$, gm$, itens, subscrição, patente, distintivo ou qualquer outra vantagem no jogo ou no site.</value></data>
@@ -1993,7 +1993,7 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Leia o código QR com a sua carteira ou copie o endereço para ela.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Doe através da minha página do Ko-fi, no navegador.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>O Ko-fi abre num novo separador, onde pode enviar o seu donativo.</value></data>
-  <data name="Donate.KofiPay" xml:space="preserve"><value>Paga com PayPal, cartão, Apple Pay ou Google Pay</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Pague com PayPal, cartão, Apple Pay ou Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Não há dados disponíveis para este registo de partida</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Pontas Anormais</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Armação Direita</value></data>

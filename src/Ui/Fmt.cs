@@ -214,7 +214,7 @@ public static class Fmt
         "cs" => n == 1 ? "One" : n is >= 2 and <= 4 ? "Few" : "Other",
         "ru" => n % 10 == 1 && n % 100 != 11 ? "One" : n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? "Few" : "Many",
         "pl" => n == 1 ? "One" : n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? "Few" : "Many",
-        "ro" => n == 1 ? "One" : n == 0 || n % 100 is >= 2 and <= 19 ? "Few" : "Other",
+        "ro" => n == 1 ? "One" : n == 0 || n % 100 is >= 1 and <= 19 ? "Few" : "Other",
         "sl" => (n % 100) switch { 1 => "One", 2 => "Two", 3 or 4 => "Few", _ => "Other" },
         _ => n == 1 ? "One" : "Other",
     };

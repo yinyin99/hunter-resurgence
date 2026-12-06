@@ -1975,11 +1975,11 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="GM.Bait" xml:space="preserve"><value>Köder</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>SPENDEN</value></data>
-  <data name="Donate.Locked.One" xml:space="preserve"><value>Spiele noch {0} Stunde auf Resurgence, um Zugriff zu erhalten</value></data>
-  <data name="Donate.Locked.Two" xml:space="preserve"><value>Spiele noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
-  <data name="Donate.Locked.Few" xml:space="preserve"><value>Spiele noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
-  <data name="Donate.Locked.Many" xml:space="preserve"><value>Spiele noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
-  <data name="Donate.Locked.Other" xml:space="preserve"><value>Spiele noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
+  <data name="Donate.Locked.One" xml:space="preserve"><value>Spielen Sie noch {0} Stunde auf Resurgence, um Zugriff zu erhalten</value></data>
+  <data name="Donate.Locked.Two" xml:space="preserve"><value>Spielen Sie noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
+  <data name="Donate.Locked.Few" xml:space="preserve"><value>Spielen Sie noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
+  <data name="Donate.Locked.Many" xml:space="preserve"><value>Spielen Sie noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
+  <data name="Donate.Locked.Other" xml:space="preserve"><value>Spielen Sie noch {0} Stunden auf Resurgence, um Zugriff zu erhalten</value></data>
   <data name="Donate.Title" xml:space="preserve"><value>Spenden</value></data>
   <data name="Donate.Notice1" xml:space="preserve"><value>Ihre Spende unterstützt mich persönlich, die Person, die Hunter Resurgence betreibt. Sie ist ein Geschenk, kein Kauf.</value></data>
   <data name="Donate.Notice2" xml:space="preserve"><value>Sie erhalten nichts dafür: keine em$, gm$, Gegenstände, Mitgliedschaft, keinen Rang, kein Abzeichen und keinen sonstigen Vorteil im Spiel oder auf der Website.</value></data>
@@ -1993,7 +1993,7 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="Donate.CryptoHint" xml:space="preserve"><value>Scannen Sie den QR-Code mit Ihrer Wallet oder kopieren Sie die Adresse hinein.</value></data>
   <data name="Donate.KofiHint" xml:space="preserve"><value>Spenden Sie über meine Ko-fi-Seite im Browser.</value></data>
   <data name="Donate.KofiText" xml:space="preserve"><value>Ko-fi öffnet sich in einem neuen Tab, wo Sie Ihre Spende senden können.</value></data>
-  <data name="Donate.KofiPay" xml:space="preserve"><value>Zahle mit PayPal, Karte, Apple Pay oder Google Pay</value></data>
+  <data name="Donate.KofiPay" xml:space="preserve"><value>Zahlen Sie mit PayPal, Karte, Apple Pay oder Google Pay</value></data>
   <data name="Sheet.score_no_data_available" xml:space="preserve"><value>Keine Daten für diesen Bewertungsbogen verfügbar</value></data>
   <data name="Sheet.score_deer_abnormal_points" xml:space="preserve"><value>Abnormale Sprossen</value></data>
   <data name="Sheet.score_deer_right_antler" xml:space="preserve"><value>Rechte Geweihstange</value></data>
