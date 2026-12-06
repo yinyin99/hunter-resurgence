@@ -1,4 +1,5 @@
 @implements IDisposable
+@inject AssetImages Images
 @* the statistics of one expedition: the last hunt of a hunter, or one expedition of the history. A hunt in progress shows what its events have made so far, its distance empty until it ends, and is read again every minute *@
 <div class="head">
     <span class="where">@string.Join(" - ", new[] { Hunt.Reserve, L.Lodge(Hunt.Lodge, Hunt.LodgeUnknown) }.Where(n => !string.IsNullOrEmpty(n)))</span>
@@ -66,7 +67,7 @@ else
 {
     @foreach (var k in Hunt.Kills)
     {
-        <section class="kill">
+        <section class="kill" @key="k.Id">
             <header>
                 <span class="species">@L.Term(k.Species)@if (k.Texture != "common") { <text> (@L.Texture(k.Texture))</text> }@if (k.Gender != "") { <text> (@(k.Gender == "male" ? "M" : "F"))</text> }</span>
                 @{ var score = (Fmt.Score(k.Score) + " " + k.ScoreType).TrimEnd(); }
@@ -97,6 +98,17 @@ else
                     <div><dt>@L["Stat.Range"]</dt><dd>@Fmt.Metres(k.DistanceM, Imperial)</dd></div>
                     <div><dt>@L["Stat.WeaponsUsed"]</dt><dd>@string.Join(", ", k.WeaponsUsed ?? [k.Weapon])</dd></div>
                 </dl>
+                @if (k.SpeciesId > 0 && k.Gender != "")  @* the X-ray of the original: the species' outline and one red picture per organ a hit crossed, stacked. A picture the server has not (an organ of no archive, a species without outline) is hidden, never shown broken *@
+                {
+                    var organs = $"{Images.Origin}/hunters/_organs/{k.SpeciesId}";
+                    <div class="organs" aria-hidden="true">
+                        <img class="outline" src="@($"{organs}/{k.Gender}.png")" alt="" loading="lazy" decoding="async" onerror="this.parentNode.hidden=true" />
+                        @foreach (var organ in (k.Organs ?? []).Distinct())
+                        {
+                            <img class="organ" src="@($"{organs}/{organ}.png")" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                        }
+                    </div>
+                }
             </div>
         </section>
     }

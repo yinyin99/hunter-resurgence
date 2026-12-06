@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
+using Resurgence.Ui;
 using Resurgence.Ui.Components;
 
 namespace Resurgence.Tests.WebTests;
@@ -119,6 +121,44 @@ public sealed class HuntStatsTests : UiContext
         Assert.Equal("Mule Deer (M)", blocks[0].QuerySelector("header .species")!.TextContent);
         Assert.Empty(blocks[1].QuerySelectorAll(".pic"));
         Assert.Equal("#999", blocks[1].QuerySelector("header .species")!.TextContent);  // an older server sends no gender: no letter
+    }
+
+    static Kill Hit(IReadOnlyList<int>? organs, int species = 26, string gender = "female") =>
+        new(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer", Gender: gender, SpeciesId: species, Organs: organs);
+
+    [Fact]
+    public void AKillDrawsItsOutlineOnTheRightWithOneRedPicturePerOrganOnceAndHidesWhatTheServerLacks()
+    {
+        var block = Assert.Single(Show(Hunt(kills: Hit([1, 2, 2, 11]))).FindAll("section.kill"));
+        Assert.Equal("dl", block.QuerySelector(".organs")!.PreviousElementSibling!.TagName.ToLowerInvariant());  // after the facts: on the right
+        var outline = Assert.Single(block.QuerySelectorAll(".organs img.outline"));
+        Assert.Equal("/hunters/_organs/26/female.png", outline.GetAttribute("src"));
+        Assert.Equal(["/hunters/_organs/26/1.png", "/hunters/_organs/26/2.png", "/hunters/_organs/26/11.png"], block.QuerySelectorAll(".organs img.organ").Select(i => i.GetAttribute("src")));
+        Assert.Equal("this.parentNode.hidden=true", outline.GetAttribute("onerror"));  // no outline: nothing, not a broken picture
+        Assert.All(block.QuerySelectorAll(".organs img.organ"), i => Assert.Equal("this.hidden=true", i.GetAttribute("onerror")));  // no overlay: skipped
+    }
+
+    [Fact]
+    public void AKillWithNoOrganDrawsTheOutlineAlone()
+    {
+        Assert.Empty(Assert.Single(Show(Hunt(kills: Hit([]))).FindAll("section.kill")).QuerySelectorAll(".organs img.organ"));
+        var older = Assert.Single(Show(Hunt(kills: Hit(null, 1, "male"))).FindAll("section.kill .organs img"));  // an older server's kill has no list
+        Assert.Equal("/hunters/_organs/1/male.png", older.GetAttribute("src"));
+    }
+
+    [Fact]
+    public void AKillOfAnOlderServerOrWithNoGenderDrawsNoOutlineAndNoPicture()
+    {
+        Assert.Empty(Show(Hunt(kills: Hit([1], species: 0))).FindAll(".organs"));
+        Assert.Empty(Show(Hunt(kills: Hit([1], gender: ""))).FindAll(".organs"));
+    }
+
+    [Fact]
+    public void TheLauncherLoadsTheOrganPicturesFromTheServerAndTheWebsiteFromItsOwnHost()
+    {
+        Services.AddSingleton(new AssetImages(new Dictionary<string, string>(), "https://server.example"));
+        var outline = Show(Hunt(kills: Hit([1]))).Find(".organs img.outline");
+        Assert.Equal("https://server.example/hunters/_organs/26/female.png", outline.GetAttribute("src"));
     }
 
     [Fact]

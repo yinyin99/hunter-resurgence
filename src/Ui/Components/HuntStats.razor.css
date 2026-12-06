@@ -24,9 +24,19 @@ p { margin: 0 0 10px; font-size: 13px; line-height: 20px; color: var(--text-2); 
 .kill .pic .img ::deep .asset-slot { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; object-position: left top; }
 .kill .pic ::deep .btn, .kill .pic ::deep .done { margin-top: 8px; align-self: flex-start; }
 .pic ::deep .asset-slot { display: block; }
+/* a kill's X-ray at the card's right edge: as tall as the whole card, which the rows still decide (it lies over the card, out of the flow), square; every organ picture lies exactly over the outline */
+.kill { position: relative; }
+.kill header { position: relative; z-index: 1; }
+.kill .body:has(> .organs) { padding-inline-end: 330px; }
+.kill .organs { position: absolute; top: 0; inset-inline-end: 90px; height: 100%; aspect-ratio: 1 / 1; }
+.kill .organs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.kill .organs img[hidden] { display: none; }
+@media (max-width: 700px) { .kill .body:has(> .organs) { padding-inline-end: 0; } .kill .organs { display: none; } }
 .antler { margin: 0 0 14px; }
 .kill dl, .antler dl { flex: 1; min-width: 0; margin: 0 0 6px; font-size: var(--fs-btn); color: var(--text-2); }
-.kill dl > div, .antler dl > div { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.kill dl > div, .antler dl > div { display: flex; gap: 12px; padding: 5px 0; }
+.antler dl > div { border-top: 1px solid var(--line); }
+.kill dl > div { padding: 4px 0; }
 .kill dt, .antler dt { flex: 0 0 11em; color: var(--text-3); }
 .kill dd, .antler dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .tip { margin-inline-start: 6px; color: var(--text-4); }

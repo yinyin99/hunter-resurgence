@@ -39,6 +39,9 @@ public static class ScorePage
         (29, "animal_organ_hip_bone", null),
     ];
 
+    /// <summary>The organ ids of a hit's `organ` mask, the names of the organ pictures of the game's kill screen: the bit's index plus one (heart 1, spine 3 is 11, skull 29), for the organs <see cref="OrganKeys"/> names, which are the ones the archive has a picture for.</summary>
+    public static IEnumerable<int> OrganIds(long organ) => ORGANS.Where(o => (organ >> o.Bit & 1) != 0).Select(o => o.Bit + 1);
+
     static readonly Regex TextureValue = new($@"\b{ProtocolLiterals.TexturePrefix}([A-Z0-9_]+):(-?\d+)");
     static readonly Regex TextureCase = new($@"case n\(""{ProtocolLiterals.TexturePrefix}([A-Z0-9_]+)""\):return""(\w+)""");
 
