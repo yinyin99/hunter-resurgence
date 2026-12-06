@@ -25,14 +25,15 @@ public class MissionItemsTests : MissionTestBase
         """{"id": 400, "name": "Test Priced Rifle", "variationname": "Wood", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 10, "silver_price": 170}""",
         """{"id": 401, "name": "Test Priced Rifle", "variationname": "Camo", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12, "silver_price": 200}""",
         """{"id": 402, "name": "Test Hidden ammunition", "cat": 3, "hidden": 1, "price": 1}""",
+        """{"id": 412, "name": "20 GA Test Pump Shotgun", "cat": 1, "subcat": {"id": 1, "name": "Shotguns"}, "price": 12}""",  // a second shotgun of another calibre: "any shotgun" is a class, not one weapon
     ];
 
     // packs: 1, 2 and 5 together, then 6, 7 and the event's 4 apart; 3 is in none; "Test Reserve" is the fixture's reserve 2
     static string WithPacks(string catalogue) => catalogue[..^1] + ", \"mission_groups\": [{\"id\": 10, \"title\": \"Test Pack\", \"missions\": [1, 2, 5]}, {\"id\": 11, \"title\": \"Other Pack\", \"missions\": [7, 4, 6]}]}";
 
-    JsonNode Page(string file, Facts? facts = null, ItemTexts? texts = null, string? lang = null)
+    JsonNode Page(string file, Facts? facts = null, ItemTexts? texts = null, string? lang = null, string[]? titles = null, string[]? extra = null)
     {
-        state = New(file, WithPacks(Catalogue(Titles, ", \"reserves\": [2]")), items: Extra, facts: facts, itemTexts: texts);
+        state = New(file, WithPacks(Catalogue(titles ?? Titles, ", \"reserves\": [2]")), items: extra ?? Extra, facts: facts, itemTexts: texts);
         return state.WebMissionItems(lang)!;
     }
 
@@ -86,6 +87,56 @@ public class MissionItemsTests : MissionTestBase
             expected = [.. expected.Where(e => !e.EndsWith(':'))];
             Assert.Equal(expected.Order(), Needs(page, mission).Order());
         }
+    }
+
+    // 410 and 411 two .300 rifles of different models; 413 an ammunition only 414 and 415 fire, 416 one every shotgun fires; 417 a hidden rifle that fires 413; 420 and 421 one model in two calibres, 422 a hidden one that is none of them; 423 and 424 12 GA shotguns of two models, one with a brand before its calibre;
+    // 427 an ammunition a handgun (102) and a rifle (60) fire
+    static readonly string[] WeaponItems =
+    [
+        """{"id": 410, "name": ".300 Test Bolt Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 10}""",
+        """{"id": 411, "name": ".300 Test Lever Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12}""",
+        """{"id": 413, "name": "Test HMR Round", "cat": 3, "price": 1, "fit": {"1": [{"id": 414}, {"id": 415}, {"id": 417}]}}""",
+        """{"id": 414, "name": ".17 Test Bolt Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 10}""",
+        """{"id": 415, "name": ".17 Test Lever Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12}""",
+        """{"id": 416, "name": "Test Pellet Cartridge", "cat": 3, "price": 1, "fit": {"1": [{"id": 51}, {"id": 412}]}}""",
+        """{"id": 417, "name": ".22 Test Hidden Rifle", "cat": 1, "hidden": 1, "price": 10}""",
+        """{"id": 420, "name": ".270 Test Bolt Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 10}""",
+        """{"id": 421, "name": ".338 Test Bolt Rifle", "cat": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12}""",
+        """{"id": 422, "name": ".338 Test Hidden Lever Rifle", "cat": 1, "hidden": 1, "subcat": {"id": 0, "name": "Rifles"}, "price": 12}""",
+        """{"id": 423, "name": "Maker 12 GA Test Pump Shotgun", "cat": 1, "subcat": {"id": 1, "name": "Shotguns"}, "price": 12}""",
+        """{"id": 424, "name": "12 GA Test Side Shotgun", "cat": 1, "subcat": {"id": 1, "name": "Shotguns"}, "price": 12}""",
+        """{"id": 427, "name": "Test Magnum Round", "cat": 3, "price": 1, "fit": {"1": [{"id": 102}, {"id": 60}]}}""",
+    ];
+
+    /// <summary>A weapon named by its calibre or model is a need (#1459): `any .300 rifle` lists the .300 rifles (a class of one calibre), `any shotgun` still none (calibres and models differ), an objective that names only an ammunition lists
+    /// the weapons that fire it (the hidden one is no item) and none when those are a broad class (the buckshot every shotgun fires).</summary>
+    [Fact]
+    public void TestACalibreOrModelAndAnAmmunitionOnlyObjectiveNeedAWeapon()
+    {
+        var page = Page("calibre.db", titles:
+        [
+            "Harvest a Test Deer with any .300 rifle",                              // 1 one calibre
+            "Harvest a Test Deer with any shotgun",                                  // 2 a broad class
+            "Harvest a Test Deer using Test HMR Round ammunition",                   // 3 only an ammunition: the rifles that fire it
+            "Harvest a Test Deer using Test Pellet Cartridge ammunition",                 // 4 only an ammunition every shotgun fires
+            "Harvest a Test Deer with the Test Carbine using Test HMR Round ammunition",  // 5 names a weapon: that weapon only
+            "Harvest a Test Deer with any .270 or .338 rifle",                       // 6 one model in two calibres (a hidden .338 of another model does not count)
+            "Harvest a Test Deer with any .270 or .223 rifle",                       // 7 two calibres and two models
+            "Harvest a Test Deer with any 12 GA shotgun",                            // 8 one calibre in two models, one with a brand before it
+            "Harvest a Test Deer with any handgun using Test Magnum Round ammunition", // 9 a broad class, an ammunition one handgun fires
+        ], extra: [.. Extra, .. WeaponItems]);
+        Assert.Equal(["mission 1 objective 0: class: 410 .300 Test Bolt Rifle; 411 .300 Test Lever Rifle"], state.WeaponLines().Where(l => l.StartsWith("mission 1 ", StringComparison.Ordinal)));  // read as a class, not by name
+        Assert.Equal(["weapon:410,411"], Needs(page, 1));
+        Assert.Equal([], Needs(page, 2));
+        Assert.Equal(["weapon:414,415", "ammo:413"], Needs(page, 3));
+        Assert.Equal(["ammo:416"], Needs(page, 4));
+        Assert.Equal(["weapon:50", "ammo:413"], Needs(page, 5));
+        Assert.Contains("422 .338 Test Hidden Lever Rifle", state.WeaponLines().Single(l => l.StartsWith("mission 6 ", StringComparison.Ordinal)));  // the rule accepts the hidden one, the page does not list it
+        Assert.Equal(["weapon:420,421"], Needs(page, 6));
+        Assert.Equal([], Needs(page, 7));
+        Assert.Equal(["weapon:423,424"], Needs(page, 8));
+        Assert.Equal(["weapon:102", "ammo:427"], Needs(page, 9));
+        Assert.Equal(["50:weapon", "102:weapon", "410:weapon", "411:weapon", "413:ammo", "414:weapon", "415:weapon", "416:ammo", "420:weapon", "421:weapon", "423:weapon", "424:weapon", "427:ammo"], page["items"]!.AsArray().Select(i => $"{i!["id"]}:{i["kind"]}"));  // the new weapons are items of the list, the hidden rifle and the shotguns are not
     }
 
     [Fact]
