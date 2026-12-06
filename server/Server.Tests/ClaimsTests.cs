@@ -871,6 +871,17 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void TestARefundTheRestoreMadeIsNotPlayAndDoesNotRefuseTheRevoke()
+    {
+        var (player, _) = SignedIn("player");
+        Assert.Equal("restored", Make().Claim(player, "alpha", true, false).Kind);
+        using (var con = state.Store.Open(player))  // what a restore that dropped an over-limit copy wrote, in the restore's own second
+            con.Exec("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids) VALUES ($a, ?, 'em', 100, 100, ?, '[6101]')", Store.Now(), State.REFUNDED + "Test Bow");
+        var done = Revoke(player, apply: true, "why");
+        Assert.Equal((200, true, 0L), (done.Status, done.Applied, done.Counts["walletChangesSinceRestore"]));
+    }
+
+    [Fact]
     public void TestAnAccountThatPlayedSinceTheRestoreIsRefusedUnlessForcedAndKeepsItsHunts()
     {
         var (player, _) = SignedIn("player");

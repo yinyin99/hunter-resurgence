@@ -26,7 +26,7 @@ public static class PlayerRows
     }
 
     /// <summary>guid comes from the zip; the client sees it as is. metadata carries anything else the item row has.</summary>
-    public static void AddItem(Db con, long guid, long itemId, long slot, long? units, JsonObject metadata) =>
+    public static void AddItem(Db con, long guid, long itemId, long slot, object? units, JsonObject metadata) =>
         con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
                  guid, itemId, slot, Py.Dumps(metadata), units);
 

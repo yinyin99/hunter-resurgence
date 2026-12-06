@@ -359,7 +359,7 @@ public sealed class Store
     const string RestoreKeeps = $"""
         CREATE TABLE IF NOT EXISTS restore_keep (lodge_last INTEGER NOT NULL, since INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS restore_repairs (
-            {A}, payment INTEGER NOT NULL, ts INTEGER NOT NULL, given INTEGER NOT NULL, refund REAL NOT NULL,
+            {A}, payment INTEGER NOT NULL, ts INTEGER NOT NULL, given INTEGER NOT NULL,
             PRIMARY KEY (account_id, payment)) WITHOUT ROWID;
         """;
 
@@ -816,7 +816,8 @@ public sealed class Store
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same
-        con.Exec("INSERT INTO restore_keep SELECT 0, ? WHERE NOT EXISTS (SELECT 1 FROM restore_keep)", Now());
+        // the lodge counter starts at the highest lodge id any account holds now: a granted lodge a restore deletes later never gives its id back
+        con.Script($"INSERT INTO restore_keep SELECT * FROM (SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0), {Now()} FROM lodges) WHERE NOT EXISTS (SELECT 1 FROM restore_keep)");
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS events_ts ON events (account_id, event, ts)");
         Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once

@@ -464,6 +464,7 @@ public sealed partial class State
         if (saved?.Any(kv => KeyId(kv.Key) == to) == true) throw new InvalidOperationException($"the saved lodge contents already hold a lodge {to}");
         if (write)
         {
+            con.Exec("UPDATE restore_keep SET lodge_last = MAX(lodge_last, ?)", to);  // the counter's own ids are never given again
             for (var i = 0; i < judged.Count; i++)
             {
                 lodgeNodes[i]["id"] = to;

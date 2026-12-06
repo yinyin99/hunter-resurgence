@@ -406,6 +406,7 @@ public static class Restorer
         double? Own(string currency) => con.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = ?", currency) is { } v ? Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture) : null;
         var (ownEm, ownGm) = (Own("em"), Own("gm"));
         var bought = filled is null ? state.BoughtBefore(con) : null;
+        State.KeptLodges? keptLodges = null;
         if (filled is null) PlayerRows.ClearModel(con, keepPrizes: sha.StartsWith("archive:", StringComparison.Ordinal));  // a claim keeps the account's wallet, so what paid into it stays recorded
         var lines = new List<string>();
         var dropped = new List<string>();
@@ -462,7 +463,8 @@ public static class Restorer
             }
 
             // the copies of items the account bought here come back next to the restored ones (State.KeepBought); the restored loadouts and equipped slots win
-            if (bought is not null) state.KeepBought(con, bought, m.Lodges.Select(l => State.LodgeTypeOf(l.Node)), lines);
+            // a refund of a dropped copy only when the restore keeps the account's wallet: a zip's wallet replaces it, money and all
+            if (bought is not null) keptLodges = state.KeepBought(con, bought, m.Lodges.Select(l => State.LodgeTypeOf(l.Node)), refund: m.Wallet is null, lines);
 
             // every restore leaves at least the starting kit: each start item id the account lacks is added as a new account gets it (its slot unless taken, else the backpack)
             var added = PlayerRows.AddMissingStart(con, kit, con.Rows("SELECT item_id, slot FROM items WHERE account_id = $a").Select(r => ((long)r[0], (long)r[1])), (long)con.Scalar("SELECT COALESCE(MAX(guid), 0) FROM items WHERE account_id = $a")!);
@@ -512,6 +514,7 @@ public static class Restorer
             personal += Strip(l.Node);
             PlayerRows.AddLodge(con, l.Source, l.Id, l.Node);
         }
+        if (keptLodges is not null) state.KeepLodges(con, keptLodges);  // after the restored lodges and trophies: a kept lodge never holds what the restore took
         foreach (var (path, body) in m.Extras)
         {
             personal += Strip(body);
