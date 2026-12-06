@@ -600,6 +600,7 @@ public class LoadoutRestoreTests : StateTestBase
     public void TestTheFirstStartAddsTheMissingRowsOnceAndLeavesEveryOtherLoadoutAlone()
     {
         var file = Path.Combine(tmp, "live.db");
+        List<string> saved;  // every column of the saved loadouts, before the first start
         using (var con = new Store(file).Open())
         {
             con.Begin();
@@ -612,22 +613,23 @@ public class LoadoutRestoreTests : StateTestBase
                     con.Sharing(id).Exec("INSERT INTO loadouts (account_id, name, color, entries) VALUES ($a, ?, 4, '[{\"slot_id\":3,\"item_id\":5}]')", $"saved {id}.{l}");
             }
             con.Exec("DELETE FROM schema_marks WHERE version = 1402");  // a database that never ran the step
+            saved = [.. Enumerable.Range(1, 5).SelectMany(id => con.Sharing(id).Rows("SELECT * FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => string.Join("|", r)))];
             con.Commit();
         }
         string Rows()
         {
             using var con = new Store(file).Open();
-            return string.Join(";", Enumerable.Range(1, 5).SelectMany(id => con.Sharing(id).Rows("SELECT account_id, name, color, entries FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => string.Join("|", r))));
+            return string.Join(";", Enumerable.Range(1, 5).SelectMany(id => con.Sharing(id).Rows("SELECT * FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => string.Join("|", r))));
         }
         string first = "";
         var lines = ConsoleLines(() => first = Rows());
         Assert.Equal("loadouts: 5 empty loadouts added for 3 accounts that own more loadout slots than loadouts", Assert.Single(lines, l => l.StartsWith("loadouts:")));
-        Assert.Equal(["1:1", "2:2", "3:2", "4:3", "5:3"], first.Split(';').GroupBy(r => r.Split('|')[0]).Select(g => $"{g.Key}:{g.Count()}"));
-        Assert.Contains("h2's Loadout #1|0|[]", first);
-        Assert.Contains("h5's Loadout #2|0|[]", first);
-        Assert.Contains("h5's Loadout #3|0|[]", first);
-        Assert.Contains("saved 5.0|4|", first);  // the saved ones are as they were
-        Assert.Equal(3, first.Split(';').Count(r => r.StartsWith("4|saved 4.")));  // more loadouts than units: all kept
+        Assert.Equal(["1:1", "2:2", "3:2", "4:3", "5:3"], first.Split(';').GroupBy(r => r.Split('|')[1]).Select(g => $"{g.Key}:{g.Count()}"));
+        Assert.Equal(saved, first.Split(';').Where(saved.Contains));  // every saved row is there, in every column as before
+        Assert.Equal(5, first.Split(';').Length - saved.Count);
+        Assert.Contains("|2|h2's Loadout #1|0|[]", first);
+        Assert.Contains("|5|h5's Loadout #2|0|[]", first);
+        Assert.Contains("|5|h5's Loadout #3|0|[]", first);
         string second = "";
         Assert.DoesNotContain(ConsoleLines(() => second = Rows(), mayBeEmpty: true), l => l.StartsWith("loadouts:"));  // the second start adds none
         Assert.Equal(first, second);
