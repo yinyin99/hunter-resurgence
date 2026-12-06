@@ -41,14 +41,18 @@
             {
                 <section class="community" aria-label="@L["Events.CommunityTitle"]">
                     <ol class="tiers">
-                        @foreach (var t in campaign.Tiers)
+                        @{ var top = campaign.Tiers.Count(t => t.Reached); var total = 0L; }
+                        @foreach (var (i, t) in campaign.Tiers.Index())
                         {
-                            var tip = L["Events.TierTip", t.Level, t.Min.ToString("N0"), t.Em.ToString("N0")].Value;
+                            total += t.Em;  // what the player gets when the community reaches this level: the em$ of every level up to it (the lantern is the highest level's only)
+                            var replaced = t.Reached && i < top - 1;
+                            var tip = L["Events.TierTip", t.Level, t.Min.ToString("N0"), total.ToString("N0")].Value;
                             var label = t.Reached ? $"{tip} ({L["Events.TierReached"]})" : tip;
-                            <li class="tier @(t.Reached ? "reached" : "")" data-tip="@tip">
+                            if (replaced) label += $" ({L["Events.TierReplaced"]})";
+                            <li class="tier @(t.Reached ? "reached" : "") @(replaced ? "replaced" : "")" data-tip="@tip">
                                 <AssetSlot Name="@t.Trophy" Width="128" Height="128" />
                                 <span class="min">@t.Min.ToString("N0")</span>
-                                <span class="em">+@t.Em.ToString("N0") em$</span>
+                                <span class="em">+@total.ToString("N0") em$</span>
                                 <span class="visually-hidden">@label</span>
                             </li>
                         }

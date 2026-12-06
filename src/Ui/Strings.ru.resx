@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Цель сообщества</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Сообщество: {0} свиней - ещё {1} до следующего уровня</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Все призы достигнуты! Их вручат по окончании события.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} свиней, +{2} em$, фонарь</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} свиней, всего +{2} em$, фонарь</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>достигнут</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>фонарь не выдаётся: достигнут более высокий уровень</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Добудьте как можно больше свиней!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} свиней - ещё {1} до квалификации</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Вы прошли квалификацию на призы сообщества!</value></data>

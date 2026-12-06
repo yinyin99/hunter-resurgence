@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Communitydoel</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Community: {0} varkens - nog {1} tot het volgende niveau</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Alle prijzen behaald! Ze worden aan het einde van het evenement uitgereikt.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} varkens, +{2} em$, lantaarn</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} varkens, in totaal +{2} em$, lantaarn</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>behaald</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>de lantaarn wordt niet gegeven: een hoger niveau is bereikt</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Schiet zoveel mogelijk varkens!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Jouw score: {0} varkens - nog {1} om je te kwalificeren</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Gekwalificeerd voor de communityprijzen!</value></data>

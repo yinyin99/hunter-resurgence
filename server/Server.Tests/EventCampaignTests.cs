@@ -242,6 +242,24 @@ public class EventCampaignTests : StateTestBase
         Assert.Equal(0L, con.Scalar("SELECT COUNT(*) FROM event_prizes"));
     }
 
+    // the launcher's event window adds the panel's per-level em$ of the reached levels (EventModal): the sum is what the prizes pay each account
+    [Theory]
+    [InlineData(5, 5, 150)]  // 10 hogs: level 1
+    [InlineData(10, 10, 450)]  // 20 hogs: levels 1 and 2
+    [InlineData(15, 15, 800)]  // 30 hogs: all three
+    public void TestThePanelsReachedEmSumIsWhatThePrizesPayEachAccount(int hogsA, int hogsB, int paid)
+    {
+        state = New(40);
+        Hogs(A, hogsA);
+        Hogs(B, hogsB);
+        var shown = Campaign()["tiers"]!.AsArray().Where(t => t!["reached"]!.GetValue<bool>()).Sum(t => t!["em"]!.GetValue<long>());
+        state.Clock = () => End;
+        var lines = state.EventPrizes(false);
+        var pays = lines.Where(l => l.Contains("would give")).Select(l => Regex.Match(l, @"would give (\d+) em\$").Groups[1].Value).ToList();
+        Assert.Equal(paid, shown);
+        Assert.Equal([paid.ToString(), paid.ToString(), paid.ToString()], pays);  // each account, then the summary line
+    }
+
     [Fact]
     public void TestApplyGivesTheSumOfTheTiersAndOnlyTheHighestLanternOnceToTheQualifiedWhoPlay()
     {
