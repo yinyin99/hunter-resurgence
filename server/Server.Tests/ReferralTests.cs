@@ -765,6 +765,27 @@ public class ReferralRestoreTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void AnArchivedRanksBaseCountedByTheStartRecountIsNotHunterscoreGained()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(a, b);
+        Play(b, 3);
+        using (var con = state.Store.Open(b))  // a claim from before the base was counted: the archive held its ranks page and no statistics
+            PlayerRows.SetExtra(con, "game_user_3001_ranks.json", JsonNode.Parse("""[{"category_id": 1, "id": 1, "value": 500}]"""));
+        state.RecountHunterscores();  // the start pass: the score becomes 500
+        Assert.Equal((0L, 3.0), ((long)Only(a)["score"]!, (double)Only(a)["hours"]!));
+        Assert.Equal((500.0, 500.0), Scores(b));
+        Assert.False((bool)Only(a)["qualified"]!);
+        using (var con = state.Store.Open(b))  // 10 kills of its hunts here
+        {
+            con.Exec("INSERT INTO expeditions (account_id, start_ts, end_ts, last_seen, stats) VALUES ($a, ?, ?, ?, ?)", at, at + 2 * Hour, at + 2 * Hour,
+                     """{"data": {"animal": {"1": {"ethical_kills": 10}}, "weapon": {}, "collectables": {}}, "duration": 0, "distance": 0}""");
+            state.UpdateHunterscore(con, b);
+        }
+        Assert.True((bool)Only(a)["qualified"]!);
+    }
+
+    [Fact]
     public void AnArchiveClaimIsNotHunterscoreGainedSinceTheEntry()
     {
         var archive = Path.Combine(tmp, "archive.db");

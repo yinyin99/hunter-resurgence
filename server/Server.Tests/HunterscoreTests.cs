@@ -855,4 +855,58 @@ public class HunterscoreTests : StateTestBase
             Assert.Equal(row is long id ? State.HuntEvent(con, id) : default, State.HarvestEvent(con, harvest));
         }
     }
+
+    const string ArchivedRanks = """[{"category_id": 1, "id": 1, "value": 1500}, {"category_id": 1, "id": 2, "value": 7}, {"category_id": 2, "id": 3, "value": 10}, {"category_id": 3, "id": 99, "value": 5000}]""";
+
+    void SetArchivedRanks(long account)
+    {
+        using var con = state.Store.Open(account);
+        PlayerRows.SetExtra(con, "game_user_3001_ranks.json", JsonNode.Parse(ArchivedRanks));
+        state.UpdateHunterscore(con, account);
+    }
+
+    [Fact]
+    public void TestArchivedRanksAreTheBaseOfAnAccountWithoutStatistics()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        Kill(B, 81, 1, 10);
+        state.Disconnect(B, "{}"u8.ToArray());
+        Assert.Equal(2, Stored(B));  // the hunt's species row and weapon row, before the base
+        SetArchivedRanks(B);
+        // per row min(1000, archived + here): 1500 + 1, 7 + 0, 10 + 1; the row id 99 is not in the facts file
+        Assert.Equal(1000 + 7 + 11, Stored(B));
+        Eq("""[{"id": 1, "category_id": 1, "value": 1501}, {"id": 2, "category_id": 1, "value": 7}, {"id": 3, "category_id": 2, "value": 11}]""", JsonNode.Parse(state.RanksReply(B)));
+        Eq("""[{"id": 1, "category": "animals", "name": "One", "value": 1501}, {"id": 2, "category": "animals", "name": "Rabbit", "value": 7}, {"id": 3, "category": "weapons", "name": "Five", "value": 11}]""", state.PublicRanks(B)["ranks"]);
+        using (var con = state.Store.Open(B))  // the statistics page stays the hunts' only
+            Assert.Equal(1L, Py.L(RestoredReads.StatisticsTotal(con)["data"]!["animal"]!["1"]!["ethical_kills"]));
+        state = Online();  // the start's recount gives the same
+        Assert.Equal(1000 + 7 + 11, Stored(B));
+    }
+
+    [Fact]
+    public void TestArchivedRanksOfAnAccountWithStatisticsAreIgnored()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        using (var con = state.Store.Open(B))
+            PlayerRows.SetStatistics(con, O("""{"animal": {"1": {"ethical_kills": 3}}}"""), 0, 0, null, null);
+        SetArchivedRanks(B);
+        Assert.Equal(3, Stored(B));
+        Eq("""[{"id": 1, "category_id": 1, "value": 3}, {"id": 2, "category_id": 1, "value": 0}, {"id": 3, "category_id": 2, "value": 0}]""", JsonNode.Parse(state.RanksReply(B)));
+    }
+
+    [Fact]
+    public void TestAnAccountWithNeitherIsUnchanged()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.CreateAccount(9, "third");
+        using (var con = state.Store.Open(9))  // an extra that is no ranks reply
+            PlayerRows.SetExtra(con, "game_user_3001_profile.json", JsonNode.Parse(ArchivedRanks));
+        state.RecountHunterscores();
+        Assert.Equal((0L, 0L), (Stored(B), Stored(9)));
+        Eq("""[{"id": 1, "category_id": 1, "value": 0}, {"id": 2, "category_id": 1, "value": 0}, {"id": 3, "category_id": 2, "value": 0}]""", JsonNode.Parse(state.RanksReply(9)));
+    }
 }
