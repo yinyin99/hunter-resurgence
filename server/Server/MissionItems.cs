@@ -1,21 +1,54 @@
 // The items the regular missions ask for and the ammunition each animal permits, as the website's and the launcher's "Mission items" and "Permitted ammunition" pages read them
 // (GET /catalog/mission-items, GET /catalog/permitted-ammo). Both come from what the server already holds: the objectives' rules, the store and the ammunition rule. docs/server.md, "Mission items".
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The items one objective asks for, each a kind (`weapon`, `ammo`, `sight`) and the ids of which the player needs one: the weapons of a rule that names weapons (a class, `any weapon but`
-    /// and `no sight` name none), the ammunition and the sights it names. Only items the store shows; a requirement with none is left out.</summary>
+    /// <summary>The items one objective asks for, each a kind (`weapon`, `ammo`, `sight`) and the ids of which the player needs one: the weapons of a rule that names weapons or a class of one calibre or model (<see cref="OneCalibreOrModel"/>; a broad class,
+    /// `any weapon but` and `no sight` name none), else, for each ammunition it names, the weapons that fire it (those of the weapon condition among them, when it has a broad one) when they are one calibre or model too, then the ammunition and the sights
+    /// it names. Only items the store shows; a requirement with none is left out.</summary>
     IEnumerable<(string Kind, long[] Ids)> Needs(Rule r)
     {
-        long[] Shown(IEnumerable<long> ids) => [.. ids.Where(i => items.TryGetValue(i, out var item) && !Py.Truthy(G(item, "hidden", null))).Order()];
-        if (WeaponsOf(r) is { Basis: WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish } w && Shown(w.Ids) is { Length: > 0 } weapons)
-            yield return ("weapon", weapons);
+        long[] Shown(IEnumerable<long> ids) => [.. ids.Where(i => items.TryGetValue(i, out var item) && !Py.Truthy(G(item, "hidden", null))).Distinct().Order()];
+        var w = WeaponsOf(r);
+        var named = w is { } && Shown(w.Value.Ids) is var shown && (w.Value.Basis is WeaponBasis.Name or WeaponBasis.NameAndClass or WeaponBasis.Finish || w.Value.Basis == WeaponBasis.Class && OneCalibreOrModel(shown));
+        if (named)
+        {
+            if (Shown(w!.Value.Ids) is { Length: > 0 } weapons)
+                yield return ("weapon", weapons);
+        }
+        else
+            foreach (var t in (r.Tests ?? []).Where(t => t.Check == Check.Ammo))
+                if (Shown(t.Ids!.SelectMany(FiringWeapons).Where(i => w is null || w.Value.Ids.Contains(i))) is { Length: > 0 } firing && OneCalibreOrModel(firing))
+                    yield return ("weapon", firing);
         foreach (var t in r.Tests ?? [])
             if ((t.Check == Check.Ammo || t.Check == Check.Scope && t.Ids is not null) && Shown(t.Ids!) is { Length: > 0 } ids)
                 yield return (t.Check == Check.Ammo ? "ammo" : "sight", ids);
+    }
+
+    /// <summary>The weapons the catalogue lists as firing an ammunition: the weapons of its `fit` list, as the item's page shows them.</summary>
+    IEnumerable<long> FiringWeapons(long ammunition) =>
+        Arr((items.GetValueOrDefault(ammunition)?["fit"] as JsonObject)?[WeaponCategory.ToString()]).Select(f => Py.L(f!["id"]));
+
+    // a calibre word of a weapon's name: `.300`, `12`, `7mm`, `8x57`, `6.5x55`, `.30-06`, `9.3x74R`, `16GA/9.3x74R`; a bare number of three digits or more (`1780`) is a model number
+    static readonly Regex CalibreWord = new(@"^\.?\d+\w*(?:[.\-/]\w+)*$", RegexOptions.CultureInvariant);
+
+    /// <summary>A weapon's name as its calibre (the first calibre word, wherever it stands: `Maisto 12 GA Semi-Automatic Shotgun` is a 12) and its model (what follows the calibre and its `GA` or `IS`; the whole name for a weapon with no calibre).</summary>
+    static (string? Calibre, string Model) CalibreAndModel(string name)
+    {
+        var words = name.Split(' ');
+        var at = Array.FindIndex(words, w => CalibreWord.IsMatch(w) && !(w.Length >= 3 && w.All(char.IsAsciiDigit)));
+        return at < 0 ? (null, name) : (words[at].ToLowerInvariant(), string.Join(' ', words.Skip(at + 1).SkipWhile(w => w is "GA" or "IS")));
+    }
+
+    /// <summary>Do these weapons share one calibre or one model (<see cref="CalibreAndModel"/>: `.300 Bolt Action Rifle` and `.300 Lever Action Rifle`, or `.270 Bolt Action Rifle` and `.243 Bolt Action Rifle`)? Then they are a few weapons, not a class (`any shotgun`, `any bow`).</summary>
+    bool OneCalibreOrModel(long[] ids)
+    {
+        var names = ids.Select(ItemName).Distinct().Select(CalibreAndModel).ToList();
+        return names.Count > 0 && (names.Select(n => n.Model).Distinct().Count() == 1 || names.All(n => n.Calibre is not null) && names.Select(n => n.Calibre).Distinct().Count() == 1);
     }
 
     /// <summary>The names of the reserves an objective's rule asks the hunt to be in (a `reserve` condition or a place's reserves); none for an objective that can be done anywhere or that the rule does not tie to one.</summary>
