@@ -252,9 +252,9 @@ public sealed partial class State
     }
 
     /// <summary>A restore or claim changed the account's hunterscore by what the backup held (<see cref="Restorer"/>): the same amount moves the score its entry counted from, so what the backup brought is not gained.</summary>
-    internal void RebaseReferral(Db con, long recruit, double scoreBefore, double score)
+    internal void RebaseReferral(Db con, long recruit, double scoreBefore, double score, bool riseOnly = false)
     {
-        var delta = score - scoreBefore;
+        var delta = riseOnly ? Math.Max(0, score - scoreBefore) : score - scoreBefore;
         if (delta != 0) con.Exec("UPDATE referrals SET score_at_entry = score_at_entry + ? WHERE recruit_id = ?", delta, recruit);
     }
 

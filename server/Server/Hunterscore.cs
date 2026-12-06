@@ -51,8 +51,8 @@ public sealed partial class State
             return null;
         Dictionary<long, long> counts = [];
         foreach (var row in JsonNode.Parse(body) as JsonArray ?? [])
-            if (row is JsonObject && Py.IsNum(row["id"]))
-                counts[Py.L(row["id"])] = Py.IsNum(row["value"]) ? (long)Math.Clamp(Py.D(row["value"]), 0, 1e9) : 0;
+            if (row is JsonObject && TryKey(row["id"], out var id))
+                counts[id] = Py.IsNum(row["value"]) ? (long)Math.Clamp(Py.D(row["value"]), 0, 1e9) : 0;
         return counts;
     }
 
@@ -203,8 +203,8 @@ public sealed partial class State
     }
 
     /// <summary><see cref="UpdateHunterscore"/> inside the caller's transaction (a view of another account's, <see cref="Db.Sharing"/>, works too). A restore or claim passes `scoreBefore`, the account's hunterscore before it: what the
-    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained".</summary>
-    internal void HunterscoreIn(Db con, long account, bool closing, double? scoreBefore = null)
+    /// backup added moves the score a referral entry counts from (<see cref="RebaseReferral"/>), so it is never "gained"; `riseOnly` (the start's recount) moves it only when the score rose.</summary>
+    internal void HunterscoreIn(Db con, long account, bool closing, double? scoreBefore = null, bool riseOnly = false)
     {
         // the hunts closed since the last time carry their close as the earn time, so a hunt's page lists what it earned (several closed at once share the latest)
         var closedAt = closing ? con.Scalar("SELECT MAX(end_ts) FROM expeditions WHERE account_id = $a AND " + ClosedUnstored) : null;
@@ -212,10 +212,10 @@ public sealed partial class State
         if (Online && account != LocalAccount)
         {
             var stats = StoredStats(con, account);
-            var score = RankValuesOf(con, stats).Sum(v => Math.Min(facts.RankCap, v));
+            var score = Score(facts, (JsonObject)stats["data"]!, ArchivedRanks(con));
             con.Exec("UPDATE accounts SET account = json_set(account, '$.hunterscore', ?) WHERE id = ?", score, account);
             con.Exec("UPDATE profile SET body = json_set(body, '$.hunterscore', ?) WHERE account_id = $a", score);
-            if (scoreBefore is { } before) RebaseReferral(con, account, before, score);
+            if (scoreBefore is { } before) RebaseReferral(con, account, before, score, riseOnly);
             SettleReferralOf(con, account);  // a recruit's hours and score gained may qualify him (Referrals.cs)
             if (closing)
             {

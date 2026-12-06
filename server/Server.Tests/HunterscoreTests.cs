@@ -886,6 +886,19 @@ public class HunterscoreTests : StateTestBase
     }
 
     [Fact]
+    public void TestArchivedRanksRowsWithAnIdNoLongHoldsAreSkipped()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        using (var con = state.Store.Open(B))
+        {
+            PlayerRows.SetExtra(con, "game_user_3001_ranks.json", JsonNode.Parse("""[{"id": 99999999999999999999, "value": 5}, {"id": "x", "value": 5}, 7, {"id": 2, "value": 9}]"""));
+            state.UpdateHunterscore(con, B);  // never throws, as the restore and the start's recount call it
+        }
+        Assert.Equal(9, Stored(B));
+    }
+
+    [Fact]
     public void TestArchivedRanksOfAnAccountWithStatisticsAreIgnored()
     {
         state = Online();
