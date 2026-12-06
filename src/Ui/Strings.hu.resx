@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Üzenet küldése</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Címzett:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Elküldve: {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Itt elolvashatod az üzeneteidet, de válaszolni nem tudsz: ezen a szerveren nincsenek privát üzenetek a játékosok között.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Még nincs üzeneted. A szerver értesítései, például egy biztonsági mentés visszaállításának eredménye, itt jelennek meg.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Olvasatlan</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Még nem küldtél és nem kaptál üzenetet. Ha csevegést kezdesz egy másik vadásszal, itt fog megjelenni.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Nincs ilyen felhasználó.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nem küldhetsz üzenetet saját magadnak.</value></data>

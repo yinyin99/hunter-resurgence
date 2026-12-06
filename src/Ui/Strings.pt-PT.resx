@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Enviar mensagem</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Para:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Enviada {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Podes ler as tuas mensagens aqui, mas não responder: este servidor não tem mensagens privadas entre jogadores.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ainda não há mensagens. Os avisos do servidor, como o resultado do restauro de uma cópia de segurança, aparecem aqui.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Não lida</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Ainda não enviaste nem recebeste mensagens. Quando iniciares uma conversa com outro caçador, ela aparecerá aqui.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Utilizador não encontrado.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Não podes enviar mensagens a ti próprio.</value></data>

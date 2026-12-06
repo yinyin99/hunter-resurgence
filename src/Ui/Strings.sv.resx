@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Skicka meddelande</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Till:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Skickat {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Du kan läsa dina meddelanden här men inte svara: den här servern har inga privata meddelanden mellan spelare.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Inga meddelanden ännu. Aviseringar från servern, till exempel resultatet av en återställning av en säkerhetskopia, visas här.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Oläst</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Du har inte skickat eller tagit emot några meddelanden ännu. När du startar en chatt med en annan jägare visas den här.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Användaren finns inte.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Du kan inte skicka meddelanden till dig själv.</value></data>

@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Send besked</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Til:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sendt {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Du kan læse dine beskeder her, men ikke svare: denne server har ingen private beskeder mellem spillere.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ingen beskeder endnu. Meddelelser fra serveren, for eksempel resultatet af en gendannelse af en sikkerhedskopi, vises her.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Ulæst</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Du har endnu ikke sendt eller modtaget nogen beskeder. Når du starter en samtale med en anden jæger, vises den her.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Brugeren findes ikke.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Du kan ikke sende beskeder til dig selv.</value></data>

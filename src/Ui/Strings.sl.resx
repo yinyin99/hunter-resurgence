@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Pošlji sporočilo</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Prejemnik:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Poslano {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Tukaj lahko bereš svoja sporočila, a ne moreš odgovoriti: ta strežnik nima zasebnih sporočil med igralci.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Zaenkrat ni sporočil. Obvestila strežnika, na primer rezultat obnovitve varnostne kopije, se prikažejo tukaj.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Neprebrano</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Zaenkrat nimaš poslanih ali prejetih sporočil. Ko začneš pogovor z drugim lovcem, se bo prikazal tukaj.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Takega uporabnika ni.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Sporočila sebi ni mogoče poslati.</value></data>

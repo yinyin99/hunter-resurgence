@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Send message</value></data>
   <data name="Msg.To" xml:space="preserve"><value>To:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sent {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>You can read your messages here, but not reply: this server has no private messages between players.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>No messages yet. Notices from the server, such as the result of a backup restore, appear here.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Unread</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>You haven't sent or received any messages yet. When you start a chat with another hunter, it will appear here.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>No such user.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>You can't send messages to yourself.</value></data>

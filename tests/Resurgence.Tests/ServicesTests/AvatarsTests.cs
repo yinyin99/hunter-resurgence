@@ -11,11 +11,23 @@ public class AvatarsTests
     [InlineData("https://web.test/media/avatar/256/1000005.png", "avatar-1000005")]
     [InlineData("https://site.test/photos/7/avatar.jpg", "https://site.test/photos/7/avatar.jpg")]  // a picture the player imported is a link
     [InlineData("http://site.test/photos/7/avatar.jpg", "avatar-default")]  // only https is drawn as a link
+    [InlineData("https://site.test/images/avatars/256/10000000.png", "https://site.test/images/avatars/256/10000000.png")]  // the notice sender's stock copy: no slot, a link
+    [InlineData("https://site.test/images/avatars/256/10000001.png", "avatar-10000001")]
+    [InlineData("/images/avatars/256/10000000.png", "/images/avatars/256/10000000.png")]  // the mock's: this site's own copy
+    [InlineData("/images/avatars/256/1000005.png", "avatar-default")]
     [InlineData("https://avatars.test/uploads/a.jpg", "avatar-default")]
     [InlineData("https://avatars.test/uploads/thumb/242x242/123.jpg?v=1", "avatar-default")]
     [InlineData("not a url", "avatar-default")]
     [InlineData(null, "avatar-default")]
     public void TheServersAddressIsASlotOrALink(string? url, string drawn) => Assert.Equal(drawn, Avatars.Slot(url));
+
+    [Theory]
+    [InlineData("https://site.test/images/avatars/256/10000000.png", true)]
+    [InlineData("/images/avatars/256/10000000.png", true)]
+    [InlineData("https://site.test/photos/7/avatar.jpg", true)]
+    [InlineData("avatar-1000005", false)]
+    [InlineData("/images/avatars/256/1000005.png", false)]
+    public void ALinkIsDrawnAsAPictureAndASlotNameIsNot(string slot, bool link) => Assert.Equal(link, Avatars.IsLink(slot));
 
     [Theory]
     [InlineData("avatar-1000005", "1000005")]

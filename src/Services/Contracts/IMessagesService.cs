@@ -1,7 +1,8 @@
 namespace Resurgence.Services;
 
 /// <param name="Avatar">The slot or link of the partner's picture (<see cref="Avatars.Slot"/>).</param>
-public sealed record Conversation(string Handle, string Last, DateTime When, bool Unread, string Avatar = Avatars.Default);
+/// <param name="Profile">Whether the partner is a player with a profile to link to (the server's notice sender and a restored partner without an account there are not).</param>
+public sealed record Conversation(string Handle, string Last, DateTime When, bool Unread, string Avatar = Avatars.Default, bool Profile = true);
 
 /// <summary>One message of a thread, newest first; <see cref="Ago"/> is how long ago it was sent.</summary>
 public sealed record Message(bool Mine, string Text, TimeSpan Ago);

@@ -893,6 +893,9 @@
   <data name="Msg.Send" xml:space="preserve"><value>Poslat zprávu</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Komu:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Odesláno {0}</value></data>
+  <data name="Msg.ReadOnly" xml:space="preserve"><value>Své zprávy si tu můžete přečíst, ale nemůžete na ně odpovídat: tento server nemá soukromé zprávy mezi hráči.</value></data>
+  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Zatím žádné zprávy. Oznámení od serveru, například výsledek obnovení zálohy, se zobrazí tady.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Nepřečteno</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Zatím jste neodeslali ani nepřijali žádné zprávy. Až začnete chatovat s jiným lovcem, objeví se tady.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Takový uživatel neexistuje.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nemůžete posílat zprávy sami sobě.</value></data>
