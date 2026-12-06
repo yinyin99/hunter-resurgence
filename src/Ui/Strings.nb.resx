@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Fellesskapets mål</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Fellesskapet: {0} svin - {1} til neste nivå</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Alle premier er nådd! De deles ut når arrangementet er over.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Belønning for nivå {0}: {1} svin, +{2} em$, lykt</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Belønning for nivå {0}: {1} svin, til sammen +{2} em$, lykt</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>nådd</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>lykten gis ikke: et høyere nivå er nådd</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Fell så mange svin du kan!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Din poengsum: {0} svin - {1} igjen for å kvalifisere deg</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Kvalifisert til fellesskapets premier!</value></data>

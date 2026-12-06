@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiectivul comunității</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Comunitate: {0} porci - încă {1} până la nivelul următor</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Toate premiile au fost atinse! Se oferă la sfârșitul evenimentului.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa nivelului {0}: {1} porci, +{2} em$, lanternă</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa nivelului {0}: {1} porci, +{2} em$ în total, lanternă</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>atins</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>lanterna nu se oferă: a fost atins un nivel mai înalt</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Doboară cât mai mulți porci!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Scorul tău: {0} porci - încă {1} pentru calificare</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Calificat pentru premiile comunității!</value></data>

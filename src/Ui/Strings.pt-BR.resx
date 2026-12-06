@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Meta da comunidade</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Comunidade: {0} porcos - faltam {1} para o próximo nível</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Todos os prêmios alcançados! Eles são entregues no fim do evento.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa do nível {0}: {1} porcos, +{2} em$, lanterna</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa do nível {0}: {1} porcos, +{2} em$ no total, lanterna</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>alcançado</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>a lanterna não é dada: um nível superior foi alcançado</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Abata o máximo de porcos que puder!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Sua pontuação: {0} porcos - faltam {1} para se qualificar</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Qualificado para os prêmios da comunidade!</value></data>

@@ -400,11 +400,42 @@ public sealed class EventPanelTests : UiContext
         var cut = Window(await Service("events:running", true));
 
         Assert.Equal([true, true, false, false, false], cut.FindAll(".tier").Select(t => t.ClassList.Contains("reached")));
-        Assert.Equal("Level 1 reward: 500 hogs, +150 em$, lantern", cut.FindAll(".tier")[0].GetAttribute("data-tip"));
-        Assert.Equal("Level 5 reward: 2,500 hogs, +500 em$, lantern", cut.FindAll(".tier")[4].GetAttribute("data-tip"));
+        Assert.Equal(["+150 em$", "+450 em$", "+800 em$", "+1,200 em$", "+1,700 em$"], cut.FindAll(".tier .em").Select(e => e.TextContent));  // each level's prize is the sum of it and the lower ones
+        Assert.Equal("Level 1 reward: 500 hogs, +150 em$ in all, lantern", cut.FindAll(".tier")[0].GetAttribute("data-tip"));
+        Assert.Equal("Level 3 reward: 1,500 hogs, +800 em$ in all, lantern", cut.FindAll(".tier")[2].GetAttribute("data-tip"));
+        Assert.Equal("Level 5 reward: 2,500 hogs, +1,700 em$ in all, lantern", cut.FindAll(".tier")[4].GetAttribute("data-tip"));
+        Assert.Equal("Level 3 reward: 1,500 hogs, +800 em$ in all, lantern", cut.FindAll(".tier .visually-hidden")[2].TextContent);
         Assert.Equal("trophy-halloween-2026-campaign-gold", cut.FindAll(".tier .asset-slot")[4].GetAttribute("aria-label"));
         Assert.Equal("width:49.6%", cut.Find(".community .bar i").GetAttribute("style"));  // two levels of five (40%) and 240 of the 500 hogs to the third
         Assert.Equal("Community: 1,240 hogs - 260 until next level", cut.Find(".community .line").TextContent);
+    }
+
+    [Fact]
+    public async Task TheLevelsEmIsTheSumOfTheLevelsUpToItWhateverTheFacts()
+    {
+        using var _ = new Culture("en-US").Set();
+        var data = await Data();
+        int[] ems = [10, 20, 40, 5, 1];
+        var own = data with { Campaign = data.Campaign! with { Tiers = [.. data.Campaign.Tiers.Select((t, i) => t with { Em = ems[i] })] } };
+
+        var cut = Window(new Fake(own));
+
+        Assert.Equal(["+10 em$", "+30 em$", "+70 em$", "+75 em$", "+76 em$"], cut.FindAll(".tier .em").Select(e => e.TextContent));
+        Assert.Contains("+70 em$ in all", cut.FindAll(".tier")[2].GetAttribute("data-tip"));
+    }
+
+    [Theory]
+    [InlineData(2, new[] { true, false, false, false, false })]  // the lantern of level 2 is the one given; 3 to 5 may still be
+    [InlineData(5, new[] { true, true, true, true, false })]
+    [InlineData(0, new[] { false, false, false, false, false })]
+    public async Task OnlyTheReachedLanternsBelowTheHighestReachedAreCrossedOut(int reached, bool[] crossed)
+    {
+        var data = await Data();
+        var cut = Window(new Fake(data with { Campaign = data.Campaign! with { Tiers = [.. data.Campaign.Tiers.Select((t, i) => t with { Reached = i < reached })] } }));
+
+        Assert.Equal(crossed, cut.FindAll(".tier").Select(t => t.ClassList.Contains("replaced")));
+        var labels = cut.FindAll(".tier .visually-hidden").Select(l => l.TextContent).ToList();
+        Assert.Equal(crossed, labels.Select(l => l.Contains("lantern not given: a higher level is reached")));  // a screen reader hears it too
     }
 
     [Fact]

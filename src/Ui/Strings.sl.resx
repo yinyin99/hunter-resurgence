@@ -110,8 +110,9 @@
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Cilj skupnosti</value></data>
   <data name="Events.CommunityLine" xml:space="preserve"><value>Skupnost: {0} svinj - še {1} do naslednje ravni</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Vse nagrade so dosežene! Podelijo se ob koncu dogodka.</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Nagrada ravni {0}: {1} svinj, +{2} em$, svetilka</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Nagrada ravni {0}: {1} svinj, skupaj +{2} em$, svetilka</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>doseženo</value></data>
+  <data name="Events.TierReplaced" xml:space="preserve"><value>svetilka se ne podeli: dosežena je višja raven</value></data>
   <data name="Events.Bring" xml:space="preserve"><value>Ulovi čim več svinj!</value></data>
   <data name="Events.OwnScore" xml:space="preserve"><value>Tvoj rezultat: {0} svinj - še {1} do kvalifikacije</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Kvalificiran za nagrade skupnosti!</value></data>
