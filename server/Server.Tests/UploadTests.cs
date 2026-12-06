@@ -131,6 +131,17 @@ public class UploadTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestApprovingABackupThatAdoptsItsUserIdLeavesAnEmptyLoadoutForEachUnitOfTheLoadoutItemUnderTheNewId()
+    {
+        var zip = TestZip.Own().Replace("Inventory_dict.json", """{"811":[{"id":9800,"slot":0,"units":null,"metadata":{},"location":null},{"id":9801,"slot":0,"units":null,"metadata":{},"location":null}]}""");
+        Assert.Equal("restored", Operator.Approve(await Keep(zip, "mine.zip", player, cookie)).Kind);
+        Assert.False(state.Store.AccountExists(player));  // the account is 1001 now
+        using var con = state.Store.Open(1001);
+        Assert.Equal(["sample's Loadout #1", "sample's Loadout #2"], con.Rows("SELECT name FROM loadouts WHERE account_id = $a ORDER BY id").Select(r => (string)r[0]));
+        Assert.Equal(0L, Count(player, "loadouts"));
+    }
+
+    [Fact]
     public async Task TestApprovingAPublicSaveOnAnArchiveClaimLogsNoSlotWrite()
     {
         using (var con = state.Store.Open(player))

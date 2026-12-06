@@ -520,9 +520,10 @@ public static class Restorer
         State.EnsureMissions(con);  // the saved mission states become the account's rows (the account's own, when it has them)
         con.Exec(Store.RestoredChallenges);  // the saved completed challenges too (a challenge the account has stays)
         var loadouts = filled is null || (filled.Contains("game_user_loadout.json") && empty.Contains("loadouts")) ? con.Exec(Store.RestoredLoadouts) : 0;  // the saved loadouts, now under this server's ids
+        var loadoutsAdded = State.AddMissingLoadouts(con);  // a zip with fewer loadouts than units of the loadout item, a public restore or an archive claim (no loadouts at all) still gets one empty loadout per unit
 
         lines.Add($"{(filled is null ? "stored" : "offered, stored only where the account had no row")}: items {m.Items.Count}, wallet 2, skills {skills}, profile 1, statistics {(m.Stats is null ? 0 : 1)}, achievements {m.Achievements.Count}, "
-                  + $"trophies {m.Trophies.Count}, lodges {m.Lodges.Count}, extras {m.Extras.Count}, loadouts {loadouts}");
+                  + $"trophies {m.Trophies.Count}, lodges {m.Lodges.Count}, extras {m.Extras.Count}, loadouts {loadouts}, loadouts added for the owned loadout slots {loadoutsAdded}");
         lines.Add(pictures);
         if (personal > 0) dropped.Add($"{personal} personal field(s) (e-mail, real name, address, phone) in the saved replies");
         dropped.Add("e-mail, Facebook id and the other login-only fields of the account: this server's accounts keep none");

@@ -8,7 +8,8 @@ public sealed partial class State
 {
     /// <summary>The store item "Inventory Loadout": every unit an account owns is one loadout, so a delivery adds a default loadout per unit.
     /// A placed item is no part of a loadout (<see cref="PLACED_SLOT"/>); weapons are the catalogue's category 1 and ammunition its category 3.</summary>
-    const long LoadoutItem = 811, AmmoCategory = 3;
+    internal const long LoadoutItem = 811;
+    const long AmmoCategory = 3;
     internal const long WeaponCategory = 1;
     const int MinName = 2, MaxName = 50, MaxColor = 11, MaxItems = 200;  // the limits of the page's rename box, its 12 colours, and a loadout's items
 
@@ -113,6 +114,16 @@ public sealed partial class State
         var handle = con.Scalar("SELECT handle FROM accounts WHERE id = $a");
         var n = (long)con.Scalar("SELECT COUNT(*) FROM loadouts WHERE account_id = $a")! + 1;
         con.Exec("INSERT INTO loadouts (account_id, name, color, entries) VALUES ($a, ?, 0, '[]')", $"{handle}'s Loadout #{n}");
+    }
+
+    /// <summary>Every unit of <see cref="LoadoutItem"/> the account owns is one loadout: adds an empty default one (<see cref="AddLoadout"/>) for each unit that has none, inside the caller's transaction; returns how many.
+    /// The loadouts the account has (saved, restored, filled or empty) are never changed, and an account with more loadouts than units keeps them all (#1402: a profile restored from public data brings the item and no loadout).</summary>
+    internal static long AddMissingLoadouts(Db con)
+    {
+        var missing = (long)con.Scalar("SELECT (SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = ?) - (SELECT COUNT(*) FROM loadouts WHERE account_id = $a)", LoadoutItem)!;
+        for (var i = 0L; i < missing; i++)
+            AddLoadout(con);
+        return Math.Max(missing, 0);
     }
 
     /// <summary>The launch's `loadout_id`, inside the launch's transaction: the account's loadout of that id sets the item slots as the page does when it is clicked.
