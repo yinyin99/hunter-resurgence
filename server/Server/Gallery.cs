@@ -61,6 +61,9 @@ public sealed partial class State
     {
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('photos') WHERE name = 'ts'")! == 0)
             con.Script("ALTER TABLE photos ADD COLUMN ts REAL");
+        // one existence check for every start after the first (`main.` keeps the per-account guard of Db, which wants `$a`, out of a read that returns no row of anyone)
+        if (con.Scalar("SELECT 1 FROM main.photos WHERE ts IS NULL LIMIT 1") is null)
+            return (0, 0);
         long set = 0, imported = 0;
         var uploads = new Dictionary<long, Dictionary<long, double>>();  // per account: the receive time of its first event 4 of each hash
         Dictionary<long, double> UploadsOf(long account) => uploads.TryGetValue(account, out var u) ? u : uploads[account] = con.Sharing(account)
