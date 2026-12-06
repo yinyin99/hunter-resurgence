@@ -355,6 +355,9 @@
   <data name="Err_Refused" xml:space="preserve">
     <value>A sessão do jogo foi recusada: inicie uma caçada para renová-la</value>
   </data>
+  <data name="Err_Redirected" xml:space="preserve">
+    <value>Os nomes de host do jogo levam a este PC ou a uma rede privada (a configuração do launcher ou uma entrada do arquivo hosts), não aos servidores oficiais, que foram encerrados em 11/11/2026. Nada foi salvo.</value>
+  </data>
   <data name="Err_Lookup" xml:space="preserve">
     <value>A consulta falhou (apelido desconhecido?)</value>
   </data>

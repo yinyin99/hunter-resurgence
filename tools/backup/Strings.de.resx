@@ -355,6 +355,9 @@
   <data name="Err_Refused" xml:space="preserve">
     <value>Die Spiel-Session wurde abgelehnt: Starten Sie eine Jagd, um sie zu erneuern</value>
   </data>
+  <data name="Err_Redirected" xml:space="preserve">
+    <value>Die Hostnamen des Spiels führen zu diesem PC oder einem privaten Netzwerk (Einrichtung des Launchers oder ein Eintrag der hosts-Datei), nicht zu den offiziellen Servern, die am 11.11.2026 geschlossen wurden. Es wurde nichts gespeichert.</value>
+  </data>
   <data name="Err_Lookup" xml:space="preserve">
     <value>Abfrage fehlgeschlagen (unbekannter Nickname?)</value>
   </data>
