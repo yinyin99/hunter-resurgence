@@ -1601,9 +1601,10 @@ public sealed partial class State
     static string Plain(JsonNode? n) => n is JsonValue v ? v.ToString() : "";
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
-    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar}]}`, the notice sender's first, then the restored ones as saved; `avatar` is the partner's
+    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar, profile}]}`, the notice sender's first, then the restored ones as saved; `avatar` is the partner's
     /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
-    /// conversation saved unread can never be marked read, so it is sent as read.</summary>
+    /// conversation saved unread can never be marked read, so it is sent as read. `profile` is whether the partner is a player of this server (the notice sender and a partner of the backup with no
+    /// account here have no profile to link to).</summary>
     public JsonObject WebConversations(long account, string site) =>
         new()
         {
@@ -1611,7 +1612,7 @@ public sealed partial class State
         {
             ["handle"] = Plain(c?["handle"]), ["preview"] = Plain(c?["preview"]), ["ts"] = Time(c?["ts"]),
             ["unread"] = Py.IsNum(c?["user_id"]) && Py.L(c?["user_id"]) == SYSTEM_SENDER && !Py.Truthy(c?["read"]),
-            ["avatar"] = ConversationAvatar(c, site),
+            ["avatar"] = ConversationAvatar(c, site), ["profile"] = long.TryParse(Plain(c?["user_id"]), out var who) && PublicAccount(who) is not null,
         })])
         };
 

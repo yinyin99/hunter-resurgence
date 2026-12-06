@@ -28,7 +28,7 @@ else
 
     protected override void OnParametersSet()
     {
-        src = Name.StartsWith("https://", StringComparison.Ordinal) ? Name : Images.Url(Name);  // a link is a picture the player imported (Avatars.Slot), drawn as it is
+        src = Avatars.IsLink(Name) ? Name : Images.Url(Name);  // a link is a picture the player imported (Avatars.Slot), drawn as it is
         if (src is null) Images.NoteMissing(Name, new Uri(Nav.Uri).AbsolutePath);
     }
 

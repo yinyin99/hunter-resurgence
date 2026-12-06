@@ -895,6 +895,7 @@
   <data name="Msg.Sent" xml:space="preserve"><value>Envoyé {0}</value></data>
   <data name="Msg.ReadOnly" xml:space="preserve"><value>Vous pouvez lire vos messages ici, mais pas y répondre : ce serveur n’a pas de messages privés entre joueurs.</value></data>
   <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Aucun message pour l’instant. Les avis du serveur, comme le résultat d’une restauration de sauvegarde, apparaissent ici.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Non lu</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Vous n’avez encore envoyé ni reçu de message. Quand vous démarrez une discussion avec un autre chasseur, elle apparaît ici.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Utilisateur introuvable.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Vous ne pouvez pas vous envoyer de message.</value></data>

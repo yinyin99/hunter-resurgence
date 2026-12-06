@@ -103,8 +103,8 @@ public static class ServerAccountApi
     public static string InLanguage(string path) => Language is { Length: > 0 } language ? $"{path}?lang={Uri.EscapeDataString(language)}" : path;
 }
 
-/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds.</summary>
-public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null);
+/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds, <c>Profile</c> whether the partner is a player of this server (a profile to link to); a server that does not say has one.</summary>
+public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null, bool Profile = true);
 
 public sealed record ServerConversations(ServerConversation[] Conversations);
 

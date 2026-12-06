@@ -615,8 +615,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
                 """));
         }
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png"], ["Third", "{{PickedSite}}"], ["Listed", "{{PickedSite}}"], ["Advisor", "https://web.test/images/avatars/256/10000000.png"], ["Uploaded", null], ["Grey", null]]""",
-            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone()))]));
+        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true], ["Listed", "{{PickedSite}}", false], ["Advisor", "https://web.test/images/avatars/256/10000000.png", false], ["Uploaded", null, false], ["Grey", null, false]]""",
+            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // a profile to link to only for a player of this server
     }
 
     // the launcher and the website mark a thread read when the player opens it, as the game's read does: the status bar's dot and the game's counter go; reading it alone (the page's poll) marks nothing

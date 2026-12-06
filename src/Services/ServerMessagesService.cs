@@ -12,7 +12,7 @@ public sealed class ServerMessagesService(HttpClient http, ServerCookie cookie, 
     public event Action? Changed;
 
     public async Task<IReadOnlyList<Conversation>> ConversationsAsync() =>
-        [.. (await GetAsync<ServerConversations>(ServerAccountApi.Messages))?.Conversations?.Select(c => new Conversation(c.Handle, c.Preview, When(c.Ts), c.Unread, Avatars.Slot(c.Avatar))) ?? []];
+        [.. (await GetAsync<ServerConversations>(ServerAccountApi.Messages))?.Conversations?.Select(c => new Conversation(c.Handle, c.Preview, When(c.Ts), c.Unread, Avatars.Slot(c.Avatar), c.Profile)) ?? []];
 
     public async Task<IReadOnlyList<Message>> ThreadAsync(string handle) =>
         [.. (await GetAsync<ServerThread>(ServerAccountApi.MessagesThread, $"?handle={Uri.EscapeDataString(handle)}"))?.Messages?.Select(m => new Message(m.Mine, m.Content, DateTime.UtcNow - When(m.Ts))) ?? []];

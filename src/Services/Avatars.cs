@@ -12,14 +12,15 @@ public static class Avatars
     /// <summary>The server's avatar URL (<c>…/&lt;id&gt;.png</c> of the game's list, or a link on its <c>/photos/</c>) as what a page draws; <see cref="Default"/> for null or any other address.</summary>
     public static string Slot(string? url)
     {
+        if (url == SenderPath) return url;  // the mock's: this site's own copy
         if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return Default;
         if (u.Scheme == Uri.UriSchemeHttps && (u.AbsolutePath.StartsWith("/photos/", StringComparison.Ordinal) || u.AbsolutePath == SenderPath)) return u.AbsoluteUri;
         var file = Path.GetFileName(u.AbsolutePath);
         return file.EndsWith(".png", StringComparison.Ordinal) && file[..^4] is { Length: > 0 } id && id.All(char.IsAsciiDigit) ? "avatar-" + id : Default;
     }
 
-    /// <summary>Is <paramref name="slot"/> the picture of the server's notice sender (and so of a conversation that is no player's)?</summary>
-    public static bool IsSender(string? slot) => slot is not null && slot.StartsWith("https://", StringComparison.Ordinal) && slot.EndsWith(SenderPath, StringComparison.Ordinal);
+    /// <summary>Is <paramref name="slot"/> a link to draw as a picture (an imported picture, the notice sender's) and not the name of a slot?</summary>
+    public static bool IsLink(string slot) => slot.StartsWith("https://", StringComparison.Ordinal) || slot == SenderPath;
 
     /// <summary>The server's id of an avatar choice (<c>avatar-&lt;id&gt;</c>) the other way: the id; null for the imported picture (a link) or anything else.</summary>
     public static string? IdOf(string slot) => slot.StartsWith("avatar-", StringComparison.Ordinal) && slot[7..] is { Length: > 0 } id && id.All(char.IsAsciiDigit) ? id : null;

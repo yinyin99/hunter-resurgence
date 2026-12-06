@@ -895,6 +895,7 @@
   <data name="Msg.Sent" xml:space="preserve"><value>Отправлено {0}</value></data>
   <data name="Msg.ReadOnly" xml:space="preserve"><value>Здесь можно читать сообщения, но нельзя отвечать: на этом сервере нет личных сообщений между игроками.</value></data>
   <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Сообщений пока нет. Уведомления сервера, например результат восстановления резервной копии, появятся здесь.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Не прочитано</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Вы ещё не отправляли и не получали сообщений. Когда вы начнёте чат с другим охотником, он появится здесь.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Такого пользователя нет.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Нельзя отправлять сообщения самому себе.</value></data>

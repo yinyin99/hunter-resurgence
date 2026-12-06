@@ -3,15 +3,15 @@ namespace Resurgence.Services.Mocks;
 /// <summary>
 /// Conversations kept per circuit (the website) or per run (the launcher). Mock "messages:unread" starts with one unread conversation, "messages:incoming" lets a message
 /// arrive five seconds after the start. A hunter named like "nobody" does not exist, "Hunter01" is oneself and a name starting with "error" makes the send fail.
-/// "messages:readonly" is the live site's inbox: the server's notice conversation first, then the restored ones, nothing is sent ("messages:readonly-empty": none); "messages:many" has 30 conversations
+/// "messages:readonly" is the live site's inbox: the server's notice conversation first, then the restored ones, nothing is sent ("messages:readonly-empty": none); "messages:many" has 31 conversations
 /// and a thread with the longest texts a restored one holds; "messages:empty" none.
 /// </summary>
 public sealed class MockMessagesService(string? mock = null) : IMessagesService
 {
     static readonly Message[] Seed = [new(false, "Most recent message.", TimeSpan.FromMinutes(1)), new(true, "A reply in the same thread.", TimeSpan.FromHours(1)), new(false, "Placeholder text used only to show the thread layout.", TimeSpan.FromDays(1))];
 
-    /// <summary>The notice sender's picture as the live site's reply gives it: the website's stock copy on an invented host.</summary>
-    static readonly string SenderPicture = Avatars.Slot("https://web.example/images/avatars/256/10000000.png");
+    /// <summary>The notice sender's picture: this site's own stock copy (the live site's reply names it on its host).</summary>
+    static readonly string SenderPicture = Avatars.Slot("/images/avatars/256/10000000.png");
 
     static readonly string Longest = string.Concat(Enumerable.Repeat("This is a long message of exactly one thousand and twenty-four characters, written to see how the box holds it. ", 10))[..1024];
 
@@ -26,7 +26,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
         var many = mock is "messages:many" or "messages:readonly-many";
         List<Conversation> list =
             [new("Moss_Walker", "Hey there. I heard you had a bit of trouble finding an animal you winged out there...", new(2026, 1, 3), mock == "messages:unread", "avatar-1000003"), new("Ranger_Test", "See you there", new(2026, 1, 1), false, "avatar-1000008")];
-        if (readOnly) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture));
+        if (readOnly) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false));
         if (many)
         {
             list.Insert(0, new("Long_Name_Hunter_2026_X", "A very long unbroken preview text that keeps going and going without any ending at all", DateTime.UtcNow.AddDays(-1), false, "avatar-1000011"));

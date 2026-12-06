@@ -188,6 +188,26 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
+    public void APartnerWithoutAProfileIsNoLinkInTheHeaderOrAboveAMessage()
+    {
+        Messages();
+        spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>([new("Gone_Hunter", "Hello", new DateTime(2026, 1, 3), false, Avatars.Default, Profile: false)]);
+        var cut = Render<Messages>();
+        Assert.Equal("Gone_Hunter", cut.Find("section h4").TextContent);
+        Assert.Empty(cut.FindAll("section h4 a"));
+        Assert.Equal(["Gone_Hunter", "Hunter01", "Gone_Hunter"], cut.FindAll(".thread .h").Select(e => e.TextContent));
+        Assert.Equal(["SPAN", "A", "SPAN"], cut.FindAll(".thread .h").Select(e => e.TagName));  // the player's own name stays a link
+    }
+
+    [Fact]
+    public void AnUnreadRowSaysSoToAScreenReader()
+    {
+        Messages("messages:unread");
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Assert.Equal(T("Msg.Unread"), cut.Find("aside li .vh").TextContent);
+    }
+
+    [Fact]
     public void WithNoMessageTheReadOnlyInboxSaysWhatCanArrive()
     {
         Messages("messages:readonly-empty");

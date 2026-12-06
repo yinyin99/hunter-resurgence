@@ -895,6 +895,7 @@
   <data name="Msg.Sent" xml:space="preserve"><value>Trimis {0}</value></data>
   <data name="Msg.ReadOnly" xml:space="preserve"><value>Aici puteți citi mesajele, dar nu puteți răspunde: acest server nu are mesaje private între jucători.</value></data>
   <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Niciun mesaj încă. Notificările serverului, de exemplu rezultatul restaurării unei copii de rezervă, apar aici.</value></data>
+  <data name="Msg.Unread" xml:space="preserve"><value>Necitit</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Nu ați trimis și nu ați primit încă niciun mesaj. Când începeți o conversație cu un alt vânător, aceasta va apărea aici.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Utilizator inexistent.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nu puteți trimite mesaje către propriul cont.</value></data>
