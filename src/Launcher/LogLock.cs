@@ -909,7 +909,7 @@ public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint S
 }
 
 /// <summary>
-/// While a dog carries a bird to its owner, a confirm kill of that bird (the owner's own, or another game's over the peer network) clears the dog's bird pointer but leaves the retrieve action in its carry step (#1483).
+/// While a dog carries a bird to its owner, its bird pointer can become empty while the retrieve action is still in its carry step (#1483). One known way is a confirm kill of that bird (the owner's own, or another game's over the peer network), which clears the pointer but leaves the action in its carry step.
 /// When the dog has not got closer to its goal for 3 s, that step moves the dog 10 m toward the player and then moves the bird into the dog's mouth; the second move uses the bird pointer with no check, so with the bird gone the game closed with an access violation.
 /// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the two instructions that load the bird and its character at a routine in a page of the game's memory.
 /// The routine moves the bird as before when the dog has a bird and the bird has a character; otherwise it skips the move and goes on to the game's own next instruction, which resets the stuck timer. The dog then walks on to its owner, sits and the retrieve ends as it does when the dog is not stuck.
