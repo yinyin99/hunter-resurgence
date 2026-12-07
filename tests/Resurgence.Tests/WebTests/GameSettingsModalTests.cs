@@ -197,24 +197,28 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(1, saved);
     }
 
-    // #1497: the labels show the date and time now in the pages' time zone (Tokyo is a day ahead of the Pacific, so a label in UTC would show); the minute may turn while the test runs
+    // #1497: the labels show the date and time now in the pages' zone. 2026-12-12 14:30 UTC is 23:30 in Tokyo, the same day; on the 12th day/month and month/day read the same, so the labels carry their pattern
+    sealed class Fixed(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     static readonly TimeZoneInfo Tokyo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo");
 
-    static IEnumerable<string> Labels(IRenderedComponent<GameSettingsModal> cut, string select) => cut.FindAll($"#{select} option").Select(o => o.TextContent);
+    IRenderedComponent<GameSettingsModal> AtNoon() => Render<GameSettingsModal>(p => p.Add(m => m.Clock, new Fixed(new(2026, 12, 12, 14, 30, 0, TimeSpan.Zero))).AddCascadingValue("Zone", Tokyo));
 
-    // three date formats, each labelled with today's date in it, saved only when changed
+    // three date formats, each labelled with today's date in it and its pattern (no two labels are the same), saved only when changed
     [Fact]
-    public void TheDateFormatIsOneOfThreeLabelledWithTodayInThePagesZoneAndIsSavedOnlyWhenChanged()
+    public void TheDateFormatIsOneOfThreeLabelledWithTodayAndItsPatternAndIsSavedOnlyWhenChanged()
     {
         var account = Services.GetRequiredService<IAccountService>();
         var saved = 0;
         account.Changed += () => saved++;
-        var before = Fmt.Local(DateTime.UtcNow, Tokyo);
-        var cut = Render<GameSettingsModal>(p => p.AddCascadingValue("Zone", Tokyo));
-        var after = Fmt.Local(DateTime.UtcNow, Tokyo);
+        var cut = AtNoon();
         Assert.Equal(DisplayFormats.Dates, cut.FindAll("#date_format option").Select(o => o.GetAttribute("value")));
-        foreach (var (format, label) in DisplayFormats.Dates.Zip(Labels(cut, "date_format")))
-            Assert.Contains(label, new[] { Fmt.Date(before, format), Fmt.Date(after, format) });
+        var labels = cut.FindAll("#date_format option").Select(o => o.TextContent).ToList();
+        Assert.Equal(["2026-12-12 (yyyy-MM-dd)", "12/12/2026 (dd/MM/yyyy)", "12/12/2026 (MM/dd/yyyy)"], labels);
+        Assert.Equal(labels.Count, labels.Distinct().Count());
 
         cut.Find(".btn-primary").Click();
         Assert.Equal(0, saved);  // nothing changed: nothing sent
@@ -230,12 +234,9 @@ public sealed class GameSettingsModalTests : UiContext
         var account = Services.GetRequiredService<IAccountService>();
         var saved = 0;
         account.Changed += () => saved++;
-        var before = Fmt.Local(DateTime.UtcNow, Tokyo);
-        var cut = Render<GameSettingsModal>(p => p.AddCascadingValue("Zone", Tokyo));
-        var after = Fmt.Local(DateTime.UtcNow, Tokyo);
+        var cut = AtNoon();
         Assert.Equal(DisplayFormats.Times, cut.FindAll("#time_format option").Select(o => o.GetAttribute("value")));
-        foreach (var (format, label) in DisplayFormats.Times.Zip(Labels(cut, "time_format")))
-            Assert.Contains(label, new[] { Fmt.Time(before, format), Fmt.Time(after, format) });
+        Assert.Equal(["23:30", "11:30 PM"], cut.FindAll("#time_format option").Select(o => o.TextContent));
         var rows = cut.FindAll(".row > span").Select(s => s.TextContent).ToList();
         Assert.Equal(["Time zone", "Date format", "Time format"], rows.SkipWhile(t => t != "Time zone").Take(3));
 

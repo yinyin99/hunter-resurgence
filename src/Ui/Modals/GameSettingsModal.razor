@@ -41,10 +41,10 @@
                         @foreach (var z in zones) { <option value="@z">@z</option> }
                     </select>
                 </label>
-                @* how every date of the pages is written: the labels show today's date in each format *@
+                @* how every date of the pages is written: the labels show today's date in each format, with its pattern (on the 12th of a month day/month and month/day read the same) *@
                 <label class="row"><span>@L["GameSettings.DateFormat"]</span>
                     <select class="field-sel" id="date_format" @bind="dateFormat">
-                        @foreach (var f in DisplayFormats.Dates) { <option value="@f">@Fmt.Date(Now, f)</option> }
+                        @foreach (var f in DisplayFormats.Dates) { <option value="@f">@Fmt.Date(Now, f) (@f)</option> }
                     </select>
                 </label>
                 @* how every time of the pages is written: the labels show the time now in each format *@
@@ -111,7 +111,9 @@
 
     /// <summary>The zone of the pages' times (the shell's), whose date and time the format labels show.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
-    DateTime Now => Fmt.Local(DateTime.UtcNow, Zone);
+    /// <summary>The clock of the labels (the system's; a test sets one).</summary>
+    [Parameter] public TimeProvider? Clock { get; set; }
+    DateTime Now => Fmt.Local((Clock ?? TimeProvider.System).GetUtcNow().UtcDateTime, Zone);
 
     /// <summary>The "Initial setup" variant: only a Start game button, the pending game start goes on when it is pressed.</summary>
     [Parameter] public bool FirstStart { get; set; }

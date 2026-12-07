@@ -74,7 +74,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
 
     public Task<Result> SetTimeFormatAsync(string format) => PostAsync(ServerAccountApi.Settings, "time_format", format);
 
-    /// <summary>A one-field form to the server as the signed-in player; <see cref="Changed"/> after it was accepted (the bar and the pages take the new avatar or units).</summary>
+    /// <summary>A one-field form to the server as the signed-in player; <see cref="Changed"/> after it was accepted (the bar and the pages take the new avatar, units, time zone, date format or time format).</summary>
     async Task<Result> PostAsync(string path, string field, string value, bool announce = true)
     {
         if (cookie.Value is null) return Result.Fail("Store.Oops");
@@ -86,7 +86,7 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode)
             {
-                cookie.ForgetSession();  // the avatar, the units and the zone are in the session read
+                cookie.ForgetSession();  // the avatar, the units, the zone and the date and time formats are in the session read
                 if (announce) Changed?.Invoke();
                 return Result.Success;
             }
