@@ -43,7 +43,7 @@ public sealed partial class State
 
     /// <summary>The starting data of an account: items and wallet from src (a connect reply), skills from its levels and
     /// list (the player's Skill/list reply). The one source an importer's rows replace (call inside the account's transaction).</summary>
-    void Seed(Db con, JsonObject src, JsonNode? list)
+    void Seed(Db con, JsonObject src)
     {
         var rows = src["inventory"]!["items"]!.AsArray();
         // never more of an item than a player may own (OwnLimit): the kit may be a recorded connect
@@ -53,8 +53,7 @@ public sealed partial class State
                      long.Parse(Py.Str(i!["guid"])), i["item_id"], i["slot"], Py.Dumps(i["metadata"]), i["units"]);
         foreach (var (currency, amount) in src["wallet"] as JsonObject ?? new JsonObject())
             con.Exec("INSERT INTO wallet (account_id, currency, amount) VALUES ($a, ?, ?)", currency, amount);
-        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject(),
-                                Py.Truthy(list) ? list!.AsObject() : new JsonObject());
+        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject(), new JsonObject());
         foreach (var (kind, key, xp) in seeded.Where(r => r.Kind != "weapon"))
             con.Exec("INSERT OR IGNORE INTO skills (account_id, kind, key, xp) VALUES ($a, ?, ?, ?)", kind, key, xp);
         foreach (var (key, xp) in OneSkillPerWeaponType(seeded.Where(r => r.Kind == "weapon").Select(r => (r.Key, r.Xp))))
@@ -758,7 +757,6 @@ public sealed partial class State
     readonly string photosDir, baseUrl, iconUrl, avatarBase;
     readonly JsonObject application;
     readonly JsonArray avatars;  // the recorded Avatar/getAvatars list: [{id, url, ...}]
-    readonly JsonNode? skillList;
     readonly bool offline;
     /// <summary>A community server: every request needs a token, and the sign-in, start page and issued tokens are on.</summary>
     public bool Online => !offline;
@@ -856,28 +854,26 @@ public sealed partial class State
 
     /// <summary>baseUrl: scheme+host this server answers on; upload and photo URLs point there.
     /// iconUrl: image shown in the toast queued on connect and in skill level-up toasts.
-    /// application: the recorded Application/application reply (species, items, reserves, locations);
-    /// locale: the recorded English locale strings ({key: text}); textures: {texture id: name} (ScorePage);
+    /// application: the Application/application reply (`catalogue.json`, else the install's: species, items, reserves, locations);
+    /// locale: the English locale strings ({key: text}); textures: {texture id: name} (ScorePage);
     /// sampleInfos: item definitions of the
-    /// json_inventory.json sample (`infos`); reserveConnects: {reserve id: connect body recorded after a Launch/start of
-    /// that reserve}, the source of that reserve's RESERVE_KEYS; skillList: the player's recorded Skill/list reply, seeds
-    /// the skills; itemDefs: the py_data item.json, whose `parent` chain groups weapon variants into the family
+    /// json_inventory.json sample (`infos`); reserveConnects: {reserve id: connect body of that reserve (the facts file's)},
+    /// the source of that reserve's RESERVE_KEYS; itemDefs: the py_data item.json, whose `parent` chain groups weapon variants into the family
     /// that shares one weapon skill. offline: a request no token resolves is the local account's (a local server);
-    /// false: it is refused (a community server). startBody: the neutral connect (Install.Connect) every new account
-    /// starts from; null: connectBody is that start (no recorded connect). facts: the facts file (its rank table scores the hunterscore).
+    /// false: it is refused (a community server). connectBody is the neutral connect (Install.Connect) every new account
+    /// starts from. facts: the facts file (its rank table scores the hunterscore).
     /// seasonal: the event the connect reply announces while its window runs, to the players who play events. missionRules: the operator's `mission_rules.json` (ReadMissionRules),
     /// which replaces the rules of single objectives; a bad entry throws. spawnNamedAnimals: settings.json `spawn_named_animals`, the hunt's reply places the animals named objectives ask for
     /// (<see cref="PlaceNamedAnimals"/>); off, the 1000 m guess meets them.</summary>
     public State(string dbPath, byte[] connectBody, string baseUrl, string iconUrl, JsonObject application, JsonObject locale,
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
-                 Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
-                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
+                 Dictionary<int, byte[]>? reserveConnects = null, JsonArray? itemDefs = null, bool offline = true,
+                 Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
                  bool recount = true, bool migrate = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
         this.avatars = avatars ?? [];
-        this.skillList = skillList;
         this.offline = offline;
         Spawns = new Spawner(Path.Combine(Path.GetDirectoryName(dbPath) ?? "", "spawn.json"));
         photosDir = Path.Combine(Path.GetDirectoryName(dbPath) ?? "", "photos");
@@ -913,7 +909,7 @@ public sealed partial class State
         this.locale = locale;
         this.textures = textures;
         connect = JsonNode.Parse(connectBody)!.AsObject();
-        start = startBody is null ? connect : JsonNode.Parse(startBody)!.AsObject();
+        start = connect;
         foreach (var (r, body) in reserveConnects ?? [])
         {
             var data = new JsonObject();
@@ -976,7 +972,7 @@ public sealed partial class State
         LocalAccount = Py.L(G(local, "user_id", 1));
         Boards = new(Store, LocalAccount);
         if (migrate && !Store.AccountExists(LocalAccount))  // `migrate` false (a command that must not write, #1337): the local account is not seeded
-            Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
+            Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
         // its first start after the ban is lifted)
         // `upkeep` false (an admin command, #1199): the passes of the server's start that write (this one, the expired rows above, the hunterscores below, the store's data passes) are left to `serve`, which
@@ -1039,7 +1035,7 @@ public sealed partial class State
     /// <summary>A new account with the server's starting data (the neutral start, never the recorded connect). id is the game's user id; throws when the
     /// id, the handle or the Steam id is taken.</summary>
     public void CreateAccount(long id, string handle, string? steamId64 = null) =>
-        Store.CreateAccount(id, handle, NewAccount(id, handle), steamId64, con => Seed(con, start, ReferenceEquals(start, connect) ? skillList : null), facts.StartVersion());
+        Store.CreateAccount(id, handle, NewAccount(id, handle), steamId64, con => Seed(con, start), facts.StartVersion());
 
     /// <summary>Give the account back a new account's profile, inside the caller's transaction on the account's own Db (an operator's revoke of a restore): the profile rows go as before a restore
     /// (<see cref="PlayerRows.ClearModel"/>), the start kit, wallet and skills are written as <see cref="CreateAccount"/> writes them, and its `account` object is a new account's under `handle`.
@@ -1048,7 +1044,7 @@ public sealed partial class State
     {
         var wallet = keepWallet ? con.Rows("SELECT currency, amount FROM wallet WHERE account_id = $a").Select(r => ((string)r[0], Convert.ToDouble(r[1], CultureInfo.InvariantCulture))).ToList() : [];
         PlayerRows.ClearModel(con, keepPrizes: keepWallet);
-        Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
+        Seed(con, start);
         foreach (var (currency, amount) in wallet) PlayerRows.SetWallet(con, currency, amount);
         con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);
     }

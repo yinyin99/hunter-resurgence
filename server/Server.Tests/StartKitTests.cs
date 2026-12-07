@@ -36,7 +36,7 @@ public class StartKitTests : StateTestBase
         return Py.DumpBytes(connect);
     }
 
-    State Open(string facts = FactsJson) => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: Neutral(), facts: Facts.Parse(facts));
+    State Open(string facts = FactsJson) => new(Db, Neutral(), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, facts: Facts.Parse(facts));
 
     /// <summary>The account's items as `item/slot/units`, by guid.</summary>
     string Own(long account) => string.Join(" ", state.Inventory(account).Select(i => $"{i!["item_id"]}/{i["slot"]}/{i["units"]}"));
@@ -108,7 +108,7 @@ public class StartKitTests : StateTestBase
         var connect = (JsonObject)JsonNode.Parse(Neutral())!;
         connect["inventory"]!["items"]!.AsArray().Add(JsonNode.Parse("""{"item_id": 91, "slot": 0, "guid": "4", "metadata": {}, "units": null}"""));
         var v2 = Facts.Parse(FactsJson.Replace("\"start\": {", "\"start\": {\"version\": 2, "));
-        State Open2() => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: Py.DumpBytes(connect), facts: v2);
+        State Open2() => new(Db, Py.DumpBytes(connect), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, facts: v2);
         state = Open2();
         Assert.Equal("90/2/ 10/8/10 15/0/10 91/0/", Own(A));
         using (var con = state.Store.Open(A))
@@ -150,7 +150,7 @@ public class StartKitTests : StateTestBase
     [Fact]
     public void UnderUnlimitedAmmunitionAHuntFillsTheFreeAmmunitionToOneBox()
     {
-        state = new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: Neutral(), facts: Facts.Parse(FactsJson)) { UnlimitedAmmo = true };
+        state = new(Db, Neutral(), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, facts: Facts.Parse(FactsJson)) { UnlimitedAmmo = true };
         state.CreateAccount(A, "alpha");
         using (var con = state.Store.Open(A))
             con.Exec("UPDATE items SET units = 3 WHERE account_id = $a AND item_id = 15");
