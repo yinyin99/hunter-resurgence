@@ -1863,6 +1863,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiska (yd, lbs)</value></data>
   <data name="GameSettings.TimeZone" xml:space="preserve"><value>Tidszon</value></data>
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatisk (webbläsare)</value></data>
+  <data name="GameSettings.DateFormat" xml:space="preserve"><value>Datumformat</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Värdens nätverk</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Inte nåbar än</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Du kan inte gå med i det här spelet: värdens anslutning stöds inte (spelet kan inte ansluta via IPv6). Be värden uppdatera launchern och starta spelet igen.</value></data>

@@ -85,7 +85,7 @@ public sealed class ShellRerenderTests : UiContext
         cut.InvokeAsync(() => { cut.Instance.Zone = Paris; cut.Instance.Again(); });   // the shell rendered again, in another zone
 
         Assert.Equal((lists, jumps), (store.Lists, Jumps));
-        Assert.Equal("Sale ends Nov 30th 08:00 UTC+1", cut.Find(".card .ends").TextContent);   // the times still follow the zone
+        Assert.Equal("Sale ends 11-30 08:00 UTC+1", cut.Find(".card .ends").TextContent);   // the times still follow the zone
 
         key = "weapons";
         cut.InvokeAsync(cut.Instance.Again);
@@ -120,7 +120,7 @@ public sealed class ShellRerenderTests : UiContext
 
         cut.InvokeAsync(() => { cut.Instance.Zone = Paris; cut.Instance.Again(); });
         Assert.Equal(1, store.Items);
-        Assert.Equal("Sale ends Nov 30th 08:00 UTC+1", cut.Find(".ends").TextContent);
+        Assert.Equal("Sale ends 11-30 08:00 UTC+1", cut.Find(".ends").TextContent);
 
         id = 6;
         cut.InvokeAsync(cut.Instance.Again);

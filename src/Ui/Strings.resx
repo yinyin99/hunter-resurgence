@@ -1863,6 +1863,7 @@ Close the program that uses it (another server, or a second copy of the launcher
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
   <data name="GameSettings.TimeZone" xml:space="preserve"><value>Time zone</value></data>
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatic (browser)</value></data>
+  <data name="GameSettings.DateFormat" xml:space="preserve"><value>Date format</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Host's network</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Not reachable yet</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>You cannot join this game: the host's connection is not supported (the game cannot connect over IPv6). Ask the host to update the launcher and start the game again.</value></data>

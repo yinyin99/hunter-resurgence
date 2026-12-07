@@ -29,7 +29,7 @@ public sealed class MaintenanceBannerTests : UiContext
     {
         Serve(new(new DateTimeOffset(2041, 3, 10, 11, 5, 0, TimeSpan.Zero), 20, "New release"));
         var banner = Render<MaintenanceBanner>().Find("#maintenance-banner");
-        Assert.Equal(["Server maintenance planned: Mar 10th 11:05 UTC. Finish your hunt before then.", "Expected length: about 20 min.", "New release"], banner.Children.Select(c => c.TextContent));
+        Assert.Equal(["Server maintenance planned: 03-10 11:05 UTC. Finish your hunt before then.", "Expected length: about 20 min.", "New release"], banner.Children.Select(c => c.TextContent));
     }
 
     [Fact]
@@ -37,8 +37,8 @@ public sealed class MaintenanceBannerTests : UiContext
     {
         Serve(new(new DateTimeOffset(2041, 3, 10, 11, 5, 0, TimeSpan.Zero), null, null));
         string Text(TimeZoneInfo zone) => Render<MaintenanceBanner>(p => p.AddCascadingValue("Zone", zone)).Find("#maintenance-banner .text").TextContent;
-        Assert.Equal("Server maintenance planned: Mar 10th 12:05 UTC+1. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("one", TimeSpan.FromHours(1), "one", "one")));
-        Assert.Equal("Server maintenance planned: Mar 10th 06:35 UTC-4:30. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("odd", TimeSpan.FromMinutes(-270), "odd", "odd")));
+        Assert.Equal("Server maintenance planned: 03-10 12:05 UTC+1. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("one", TimeSpan.FromHours(1), "one", "one")));
+        Assert.Equal("Server maintenance planned: 03-10 06:35 UTC-4:30. Finish your hunt before then.", Text(TimeZoneInfo.CreateCustomTimeZone("odd", TimeSpan.FromMinutes(-270), "odd", "odd")));
     }
 
     [Fact]

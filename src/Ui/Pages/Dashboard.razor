@@ -63,7 +63,7 @@
                 <h4>@L["Hunt.LatestAchievement"]</h4>
                 @if (progress.Latest is { } a)
                 {
-                    <p><b>@a.Title</b> <span class="when">@a.Date.ToString("yyyy-MM-dd")</span></p>
+                    <p><b>@a.Title</b> <span class="when">@Fmt.Date(a.Date, DateFormat)</span></p>
                     <p>@a.Description</p>
                 }
                 else { <p>@L["Hunt.NoAchievements"]</p> }
@@ -106,6 +106,7 @@
 </div>
 
 @code {
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     IReadOnlyList<Mission>? missions;
     IReadOnlyList<Friend>? online;
     Progress? progress;

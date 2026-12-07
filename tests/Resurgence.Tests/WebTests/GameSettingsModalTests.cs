@@ -197,6 +197,25 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(1, saved);
     }
 
+    // #1497: three formats, each labelled with today's date in it, saved only when changed
+    [Fact]
+    public void TheDateFormatIsOneOfThreeLabelledWithTodayAndIsSavedOnlyWhenChanged()
+    {
+        var account = Services.GetRequiredService<IAccountService>();
+        var saved = 0;
+        account.Changed += () => saved++;
+        var cut = Render<GameSettingsModal>();
+        var today = DateTime.UtcNow;
+        string[] formats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"];
+        Assert.Equal(formats.Select(f => (f, today.ToString(f, System.Globalization.CultureInfo.InvariantCulture))), cut.FindAll("#date_format option").Select(o => (o.GetAttribute("value")!, o.TextContent)));
+
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(0, saved);  // nothing changed: nothing sent
+        cut.Find("#date_format").Change("dd/MM/yyyy");
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, saved);
+    }
+
     [Fact]
     public async Task ASignedOutPlayerHasNoUnits()
     {

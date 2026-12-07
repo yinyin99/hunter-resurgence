@@ -5,7 +5,7 @@
 <div class="carousel">
     <div class="slide">
         <NewsPicture Picture="@cur.Picture" Width="805" Height="380" Class="image" />
-        <span class="date">@Fmt.MonthDay(Fmt.Local(cur.Published.UtcDateTime, Zone))</span>
+        <span class="date">@Fmt.ShortDate(Fmt.Local(cur.Published.UtcDateTime, Zone), DateFormat)</span>
         <div class="caption">
             <h2>@cur.Title</h2>
             <p>
@@ -28,6 +28,7 @@
 @code {
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     /// <summary>One slide per post, in the feed's order; at least one.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<NewsPost> Posts { get; set; } = [];
 

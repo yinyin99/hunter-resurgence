@@ -38,7 +38,7 @@
         {
             <article id="@post.Anchor">
                 <h4>@post.Title</h4>
-                <p class="when">@Fmt.Stamp(post.Published.UtcDateTime, Zone)</p>
+                <p class="when">@Fmt.Stamp(post.Published.UtcDateTime, Zone, DateFormat)</p>
                 <NewsBody Text="@post.Body" />
                 @* a link of the project's own (link:<key>) is the one settings.json holds, plain text without it; any other is an https address *@
                 @if (post.Link is { } link && post.LinkText is { } linkText)
@@ -61,6 +61,7 @@
 @code {
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [SupplyParameterFromQuery(Name = "ref")] public string? Ref { get; set; }
 
     const string BrandLink = "link:";

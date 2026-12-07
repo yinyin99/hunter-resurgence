@@ -29,7 +29,7 @@
                         <a class="hover-tint" href="/messages/@c.Handle" aria-current="@(c.Handle == current ? "true" : null)">
                             <AssetSlot Name="@c.Avatar" Width="40" Height="40" Class="av" />
                             <span class="txt">
-                                <span class="top"><span class="who">@c.Handle</span><time class="when" datetime="@c.When.ToString("O")" title="@Fmt.Stamp(c.When, Zone)">@Fmt.Ago(L, DateTime.UtcNow - c.When)</time></span>
+                                <span class="top"><span class="who">@c.Handle</span><time class="when" datetime="@c.When.ToString("O")" title="@Fmt.Stamp(c.When, Zone, DateFormat)">@Fmt.Ago(L, DateTime.UtcNow - c.When)</time></span>
                                 <span class="bot"><span class="last">@c.Last</span>@if (c.Unread) { <i class="dot" aria-hidden="true"></i><span class="vh">@L["Msg.Unread"]</span> }</span>
                             </span>
                         </a>
@@ -64,7 +64,7 @@
                     {
                         <div class="@(m.Mine ? "me" : "you")">
                             @if (m.Mine || Linked) { <a href="/profile/@(m.Mine ? me : current)" class="h">@(m.Mine ? me : current)</a> } else { <span class="h">@current</span> }
-                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small title="@Fmt.Stamp(DateTime.UtcNow - m.Ago, Zone)">@L["Msg.Sent", Fmt.Ago(L, m.Ago)]</small></div></div>
+                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small title="@Fmt.Stamp(DateTime.UtcNow - m.Ago, Zone, DateFormat)">@L["Msg.Sent", Fmt.Ago(L, m.Ago)]</small></div></div>
                         </div>
                     }
                 </div>
@@ -85,6 +85,7 @@
     bool ReadOnly => Mode.Live || Mode.Mock?.StartsWith("messages:readonly", StringComparison.Ordinal) == true;
 
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
 
     [Parameter] public string? Handle { get; set; }
     // the server's notices and a restored partner without an account there have no profile: their name is no link

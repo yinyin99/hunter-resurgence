@@ -21,12 +21,12 @@ public class FmtTests
     public void TheZoneIsTheAccountsThenTheBrowsersThenUtcAndATimeIsOnThatClock()
     {
         var harvest = new DateTime(2026, 10, 2, 13, 42, 0);  // UTC
-        Assert.Equal("2026-10-02 15:42", Fmt.Zoned(harvest, Fmt.Zone("Europe/Paris", "Asia/Tokyo")));
-        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone(null, "Asia/Tokyo")));
-        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone("Not/AZone", "Asia/Tokyo")));
-        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, Fmt.Zone("", null)));
-        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, null));
-        Assert.Equal("2026-01-02 14:42", Fmt.Zoned(new DateTime(2026, 1, 2, 13, 42, 0), Fmt.Zone("Europe/Paris", null)));  // winter time
+        Assert.Equal("2026-10-02 15:42", Fmt.Zoned(harvest, Fmt.Zone("Europe/Paris", "Asia/Tokyo"), null));
+        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone(null, "Asia/Tokyo"), null));
+        Assert.Equal("2026-10-02 22:42", Fmt.Zoned(harvest, Fmt.Zone("Not/AZone", "Asia/Tokyo"), null));
+        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, Fmt.Zone("", null), null));
+        Assert.Equal("2026-10-02 13:42", Fmt.Zoned(harvest, null, null));
+        Assert.Equal("2026-01-02 14:42", Fmt.Zoned(new DateTime(2026, 1, 2, 13, 42, 0), Fmt.Zone("Europe/Paris", null), null));  // winter time
     }
 
     // a time that could be misread names its zone by the offset it has at that time
@@ -34,13 +34,13 @@ public class FmtTests
     public void ATimeNamesItsZoneByItsOffsetThen()
     {
         var paris = Fmt.Zone("Europe/Paris", null);
-        Assert.Equal("Oct 21st 09:00 UTC+2", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), paris));
-        Assert.Equal("Dec 21st 08:00 UTC+1", Fmt.Clock(new DateTime(2026, 12, 21, 7, 0, 0), paris));
-        Assert.Equal("Oct 21st 07:00 UTC", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), null));
-        Assert.Equal("Oct 21st 2026, 12:30 UTC+5:30", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Asia/Kolkata", null)));
-        Assert.Equal("Oct 20th 2026, 21:00 UTC-10", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Pacific/Honolulu", null)));  // the date moves with the zone
-        Assert.Equal("2026-10-02 15:42:09 UTC+2", Fmt.Stamp(new DateTime(2026, 10, 2, 13, 42, 9), paris));
-        Assert.Equal("2026-10-02 15:42 UTC+2", Fmt.Named(new DateTime(2026, 10, 2, 13, 42, 0), paris));
+        Assert.Equal("10-21 09:00 UTC+2", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), paris, null));
+        Assert.Equal("12-21 08:00 UTC+1", Fmt.Clock(new DateTime(2026, 12, 21, 7, 0, 0), paris, null));
+        Assert.Equal("10-21 07:00 UTC", Fmt.Clock(new DateTime(2026, 10, 21, 7, 0, 0), null, null));
+        Assert.Equal("2026-10-21, 12:30 UTC+5:30", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Asia/Kolkata", null), null));
+        Assert.Equal("2026-10-20, 21:00 UTC-10", Fmt.ClockLong(new DateTime(2026, 10, 21, 7, 0, 0), Fmt.Zone("Pacific/Honolulu", null), null));  // the date moves with the zone
+        Assert.Equal("2026-10-02 15:42:09 UTC+2", Fmt.Stamp(new DateTime(2026, 10, 2, 13, 42, 9), paris, null));
+        Assert.Equal("2026-10-02 15:42 UTC+2", Fmt.Named(new DateTime(2026, 10, 2, 13, 42, 0), paris, null));
     }
 
     // a bonus event's days are the days of the viewer's zone: Saturday 23:00 UTC is already Sunday in Paris
@@ -48,9 +48,35 @@ public class FmtTests
     public void AnEventLineShowsTheDaysOfTheZone()
     {
         var e = new HuntingEvent("Made-up", new(2026, 11, 21, 23, 0, 0, TimeSpan.Zero), new(2026, 11, 23, 23, 0, 0, TimeSpan.Zero), 2);
-        Assert.Equal("×2, 21–23 Nov", Fmt.EventLine(e, null));
-        Assert.Equal("×2, 22–23 Nov", Fmt.EventLine(e, Fmt.Zone("Europe/Paris", null)));
+        Assert.Equal("×2, 11-21 – 11-23", Fmt.EventLine(e, null, null));
+        Assert.Equal("×2, 22/11 – 23/11", Fmt.EventLine(e, Fmt.Zone("Europe/Paris", null), "dd/MM/yyyy"));
+        Assert.Equal("×2, 11/22 – 11/23", Fmt.EventLine(e, Fmt.Zone("Europe/Paris", null), "MM/dd/yyyy"));
     }
+
+    // #1497: a date whose day is 12 or less, so a swapped day and month shows; the pages' text is the same in every language
+    [Theory]
+    [InlineData("yyyy-MM-dd", "2026-03-04", "03-04", "2026-03-04 15:42", "2026-03-04, 15:42 UTC+1")]
+    [InlineData("dd/MM/yyyy", "04/03/2026", "04/03", "04/03/2026 15:42", "04/03/2026, 15:42 UTC+1")]
+    [InlineData("MM/dd/yyyy", "03/04/2026", "03/04", "03/04/2026 15:42", "03/04/2026, 15:42 UTC+1")]
+    public void ADateIsWrittenInTheFormatTheAccountChose(string format, string date, string withoutYear, string zoned, string clockLong) => In("fr-FR", "fr", () =>
+    {
+        var paris = Fmt.Zone("Europe/Paris", null);
+        var utc = new DateTime(2026, 3, 4, 14, 42, 0);
+        Assert.Equal(date, Fmt.Date(new DateTime(2026, 3, 4), format));
+        Assert.Equal(date, Fmt.Date(new DateOnly(2026, 3, 4), format));
+        Assert.Equal(withoutYear, Fmt.ShortDate(utc, format));
+        Assert.Equal(zoned, Fmt.Zoned(utc, paris, format));
+        Assert.Equal(withoutYear + " 15:42 UTC+1", Fmt.Clock(utc, paris, format));
+        Assert.Equal(clockLong, Fmt.ClockLong(utc, paris, format));
+        Assert.Equal(zoned + ":00 UTC+1", Fmt.Stamp(utc, paris, format));
+        Assert.Equal(zoned + " UTC+1", Fmt.Named(utc, paris, format));
+    });
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("d/M/yy")]
+    public void NoFormatOrAnUnknownOneIsTheDefault(string? format) => Assert.Equal("2026-03-04", Fmt.Date(new DateTime(2026, 3, 4), format));
 
     [Fact]
     public void NumbersKeepTheirPointInAComaCulture() => In("fr-FR", "en", () =>
@@ -63,19 +89,6 @@ public class FmtTests
         Assert.Equal("13", Fmt.Board("hunterscore", 12.7));
         Assert.Equal("12.7000", Fmt.Board("other", 12.7));
     });
-
-    [Theory]
-    [InlineData(1, "Jul 1st")]
-    [InlineData(2, "Jul 2nd")]
-    [InlineData(3, "Jul 3rd")]
-    [InlineData(4, "Jul 4th")]
-    [InlineData(11, "Jul 11th")]
-    [InlineData(12, "Jul 12th")]
-    [InlineData(13, "Jul 13th")]
-    [InlineData(21, "Jul 21st")]
-    [InlineData(22, "Jul 22nd")]
-    [InlineData(23, "Jul 23rd")]
-    public void MonthDayIsEnglishWithItsSuffix(int day, string expected) => In("fr-FR", "fr", () => Assert.Equal(expected, Fmt.MonthDay(new DateTime(2026, 7, day))));
 
     [Fact]
     public void DaysLeftIsLessThanOneUpToADay()

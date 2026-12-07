@@ -334,6 +334,51 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal("", await Me());
     }
 
+    // #1497
+    [Fact]
+    public async Task TheSettingsRouteStoresTheDateFormatOfTheAccountAndAuthMeSaysIt()
+    {
+        await using var server = await Start();
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        var own = ("X-Requested-With", "XMLHttpRequest");
+        Task<Reply> Post(string form) => server.SendAsync("POST", "web.test", "/account/settings", [cookie, own], Encoding.ASCII.GetBytes(form));
+        async Task<string> Me() => (string)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/auth/me", [cookie])).Body)!["dateFormat"]!;
+
+        Assert.Equal("yyyy-MM-dd", await Me());  // today's look until one is chosen
+        Assert.Equal("dd/MM/yyyy", (string)JsonNode.Parse((await Post("date_format=dd%2FMM%2Fyyyy")).Body)!["date_format"]!);
+        Assert.Equal("dd/MM/yyyy", await Me());
+        Assert.False(state.Store.UsesImperial(ME));  // the units are left alone
+        Assert.Equal(200, (await Post("use_imperial=1&time_zone=Europe%2FParis&date_format=MM%2Fdd%2Fyyyy")).Status);  // all at once
+        Assert.Equal("MM/dd/yyyy", await Me());
+        Assert.Equal("Europe/Paris", state.Store.TimeZoneOf(ME));
+        Assert.Equal(400, (await Post("date_format=dd-MM-yyyy")).Status);  // not one of the three
+        Assert.Equal(400, (await Post("date_format=")).Status);
+        Assert.Equal(400, (await Post("date_format=yyyy-MM-dd%0A")).Status);
+        Assert.Equal(400, (await Post("use_imperial=1&date_format=nope")).Status);
+        Assert.True(state.Store.UsesImperial(ME));
+        Assert.Equal("MM/dd/yyyy", await Me());  // a refused value changes nothing
+    }
+
+    [Fact]
+    public void ADatabaseWithoutTheDateFormatColumnGetsItAndKeepsTheVersion()
+    {
+        var file = Path.Combine(tmp, "date-format.db");
+        var store = new Store(file);
+        store.CreateAccount(5, "old", new JsonObject());
+        long version;
+        using (var con = store.Open())
+        {
+            con.Exec("ALTER TABLE accounts DROP COLUMN date_format");
+            version = (long)con.Scalar("PRAGMA user_version")!;
+        }
+        var migrated = new Store(file);
+        Assert.Equal("yyyy-MM-dd", migrated.DateFormatOf(5));
+        migrated.SetDateFormat(5, "dd/MM/yyyy");
+        Assert.Equal("dd/MM/yyyy", migrated.DateFormatOf(5));
+        using var check = migrated.Open();
+        Assert.Equal(version, check.Scalar("PRAGMA user_version"));
+    }
+
     [Fact]
     public void ADatabaseAtVersion37WithoutTheUnitsColumnGetsIt()
     {

@@ -47,10 +47,21 @@ public sealed class StoreSaleTests : UiContext
         Assert.Equal("SALE -25%", cut.Find(".card .ribbon").TextContent);
         Assert.Equal(["was 100 em$", "was 200 gm$"], Texts(cut.FindAll(".sp .was")));
         Assert.Equal(["75 em$", "150 gm$"], Texts(cut.FindAll(".sp .sale")));
-        Assert.Equal("Sale ends Nov 30th 07:00 UTC", cut.Find(".card .ends").TextContent);
+        Assert.Equal("Sale ends 11-30 07:00 UTC", cut.Find(".card .ends").TextContent);
         Assert.NotNull(cut.Find(".card .sp + .ends"));   // the end comes after the prices
         Assert.Equal(["75 em$", "150 gm$"], Texts(cut.FindAll(".sp .now")));   // em$ first
         Assert.Equal("or", cut.Find(".sp .or").TextContent);
+    }
+
+    [Theory]
+    [InlineData("dd/MM/yyyy", "Sale ends 30/11 08:00 UTC+1")]
+    [InlineData("MM/dd/yyyy", "Sale ends 11/30 08:00 UTC+1")]
+    public void TheSaleEndsInTheAccountsDateFormat(string format, string expected)
+    {
+        Services.AddSingleton<IStoreService>(new One(new StoreItem(5, "Made-up Rifle", "", "0", 75, 100, 150, 0, true, 0, "", WasGms: 200, Sale: Weekend)));
+        var cut = Render<ItemDetail>(p => p.Add(i => i.Id, 5).AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")).AddCascadingValue("DateFormat", format));
+
+        Assert.Equal(expected, cut.Find(".ends").TextContent);
     }
 
     [Fact]
@@ -59,7 +70,7 @@ public sealed class StoreSaleTests : UiContext
         Services.AddSingleton<IStoreService>(new One(new StoreItem(5, "Made-up Rifle", "", "0", 75, 100, 150, 0, true, 0, "", WasGms: 200, Sale: Weekend)));
         var cut = Render<ItemDetail>(p => p.Add(i => i.Id, 5).AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
 
-        Assert.Equal("Sale ends Nov 30th 08:00 UTC+1", cut.Find(".ends").TextContent);
+        Assert.Equal("Sale ends 11-30 08:00 UTC+1", cut.Find(".ends").TextContent);
     }
 
     [Fact]
@@ -112,7 +123,7 @@ public sealed class StoreSaleTests : UiContext
         Assert.Equal("SALE -25%", cut.Find(".item .ribbon").TextContent);
         Assert.Equal(["was 100 em$", "was 200 gm$"], Texts(cut.FindAll(".buy .was")));
         Assert.Equal(["75 em$", "150 gm$"], Texts(cut.FindAll(".buy .now")));   // em$ first
-        Assert.Equal("Sale ends Nov 30th 07:00 UTC", cut.Find(".ends").TextContent);
+        Assert.Equal("Sale ends 11-30 07:00 UTC", cut.Find(".ends").TextContent);
     }
 
     [Fact]
@@ -141,12 +152,12 @@ public sealed class StoreSaleTests : UiContext
         Assert.Equal("SALE -25%", list.Find(".card .ribbon").TextContent);
         Assert.Equal(["was 90 em$"], Texts(list.FindAll(".sp .was")));
         Assert.Equal(["72 em$"], Texts(list.FindAll(".sp .sale")));
-        Assert.Equal("Sale ends Nov 30th 07:00 UTC", list.Find(".card .ends").TextContent);
+        Assert.Equal("Sale ends 11-30 07:00 UTC", list.Find(".card .ends").TextContent);
 
         var page = Render<BundleDetail>(p => p.Add(b => b.Id, 7));
         Assert.Equal("SALE -25%", page.Find(".item .ribbon").TextContent);
         Assert.Equal(["was 90 em$"], Texts(page.FindAll(".buy .was")));
-        Assert.Equal("Sale ends Nov 30th 07:00 UTC", page.Find(".ends").TextContent);
+        Assert.Equal("Sale ends 11-30 07:00 UTC", page.Find(".ends").TextContent);
     }
 
     [Fact]

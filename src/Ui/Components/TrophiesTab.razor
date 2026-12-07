@@ -13,7 +13,7 @@
                 else { <h4>@t.Competition</h4> }
                 <AssetSlot Name="@(t.Image is { } image ? $"trophy-{image}" : $"trophy-{t.Name}")" Width="147" Height="147" />
                 <p>@t.Name</p>
-                @if (t.Date != default) { <h5>@t.Date.ToString("yyyy-MM-dd")</h5> }
+                @if (t.Date != default) { <h5>@Fmt.Date(t.Date, DateFormat)</h5> }
             </li>
         }
     </ul>
@@ -23,6 +23,7 @@
 @code {
     Page<Trophy>? page;
 
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter] public string? Sub { get; set; }
 

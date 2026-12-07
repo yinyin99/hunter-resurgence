@@ -32,12 +32,13 @@
         <h3>@L["Invite.Recruits"]</h3>
         <table class="recruits tbl">
             <thead><tr><th>@L["Invite.User"]</th><th>@L["Invite.Joined"]</th><th>@L["Invite.Reward"]</th></tr></thead>
-            <tbody>@foreach (var c in data.Recruits) { <tr><td><a href="/profile/@c.Handle">@c.Handle</a></td><td>@c.Joined.ToString("yyyy-MM-dd")</td><td>@c.Reward</td></tr> }</tbody>
+            <tbody>@foreach (var c in data.Recruits) { <tr><td><a href="/profile/@c.Handle">@c.Handle</a></td><td>@Fmt.Date(c.Joined, DateFormat)</td><td>@c.Reward</td></tr> }</tbody>
         </table>
     }
 </div>
 
 @code {
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     Recruiting? data;
     bool link;
 

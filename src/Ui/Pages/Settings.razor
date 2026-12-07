@@ -39,7 +39,7 @@
                         @if (change.Formerly is { } was) { <p class="hint" id="name-formerly">@L["Set.NameFormerly", was]</p> }
                         @if (done is not null) { <p class="done" id="name-done" role="status">@done</p> }
                         @if (change.Blocked is { } why) { <p class="error" id="name-blocked" role="alert">@L[Text(why)]</p> }
-                        else if (change.NextAt is { } next && next > DateTimeOffset.UtcNow) { <p class="hint" id="name-wait">@L["Set.NameCooldown", Fmt.ClockLong(next.UtcDateTime, Zone)]</p> }
+                        else if (change.NextAt is { } next && next > DateTimeOffset.UtcNow) { <p class="hint" id="name-wait">@L["Set.NameCooldown", Fmt.ClockLong(next.UtcDateTime, Zone, DateFormat)]</p> }
                         <h5><label for="new-name">@L["Set.NameNew"]</label></h5>
                         <input id="new-name" class="field" maxlength="30" autocomplete="off" value="@typed" @oninput="Typed" aria-describedby="new-name-note" aria-invalid="@(verdict is { Ok: false } ? "true" : null)" disabled="@(change.Blocked is not null || busy)" />
                         @if (verdict is { Ok: false } bad) { <p id="new-name-note" class="error" role="alert">@Problem(bad)</p> }
@@ -68,7 +68,7 @@
                                 <li>
                                     <AssetSlot Name="@b.Avatar" Width="48" Height="48" />
                                     <a href="/profile/@b.Handle" class="handle">@b.Handle</a>
-                                    <span class="date">@Fmt.Local(b.When, Zone).ToString("yyyy-MM-dd")</span>
+                                    <span class="date">@Fmt.Date(Fmt.Local(b.When, Zone), DateFormat)</span>
                                     <span class="buttons"><button type="button" class="btn btn-inverse" @onclick="() => Unban(b)">@L["Set.BansUnban"]</button></span>
                                 </li>
                             }
@@ -141,6 +141,7 @@
 @code {
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     static readonly (string Key, string Label)[] tabs =
     [
         ("email", "Set.TabEmail"), ("avatar", "Set.TabAvatar"), ("name", "Set.TabName"), ("language", "Set.TabLocale"), ("purchases", "Wal.History"), ("bans", "Set.TabBans"),
@@ -220,7 +221,7 @@
     async Task Rename()
     {
         var name = typed.Trim();
-        if (!await Modal.Confirm(L["Set.NameConfirm", name, Fmt.ClockLong(DateTimeOffset.UtcNow.AddDays(change!.CooldownDays).UtcDateTime, Zone)])) return;
+        if (!await Modal.Confirm(L["Set.NameConfirm", name, Fmt.ClockLong(DateTimeOffset.UtcNow.AddDays(change!.CooldownDays).UtcDateTime, Zone, DateFormat)])) return;
         busy = true;
         var answer = await Service.RenameAsync(name, check: false);
         busy = false;
@@ -228,7 +229,7 @@
         (typed, verdict) = ("", null);
         change = await Service.NameChangeAsync();
         handle = change?.Handle ?? name;
-        done = L["Set.NameDone", handle, Fmt.ClockLong((answer.NextAt ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)];
+        done = L["Set.NameDone", handle, Fmt.ClockLong((answer.NextAt ?? DateTimeOffset.UtcNow).UtcDateTime, Zone, DateFormat)];
     }
 
     // the text key of a refusal that holds before any name is typed (hunt, banned, claim) or of the check of one
@@ -238,7 +239,7 @@
         "hunt" => "Set.NameHunt", "banned" => "Set.NameBanned", "claim" => "Set.NameClaim", "rate_limited" => "Set.NameLimited", _ => "Set.NameError",
     };
 
-    string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.ClockLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime, Zone)] : L[Text(o.Status)];
+    string Problem(RenameOutcome o) => o.Status == "cooldown" ? L["Set.NameCooldown", Fmt.ClockLong((o.Until ?? DateTimeOffset.UtcNow).UtcDateTime, Zone, DateFormat)] : L[Text(o.Status)];
 
     async Task Unban(GameBan b)
     {

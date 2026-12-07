@@ -73,6 +73,7 @@ else
     IReadOnlyList<Milestone> milestones = [];
     IReadOnlyList<Challenge> challenges = [];
 
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter] public string? Sub { get; set; }
     // the live site has no challenges (no server source); the categories' pages come from the ranks reply's milestones
@@ -100,6 +101,6 @@ else
     RenderFragment Item(string title, string text, DateOnly? date) => @<div class="item">
         <AssetSlot Name="@($"ach-badge-{title}")" Width="90" Height="90" Class="badge" />
         <div class="text"><b>@title</b><span>@text</span></div>
-        @if (date is { } d) { <time>@d.ToString("yyyy-MM-dd")</time> }
+        @if (date is { } d) { <time>@Fmt.Date(d, DateFormat)</time> }
     </div>;
 }
