@@ -284,6 +284,9 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         return true;
     }
 
+    /// <summary>The next starts use the player kit because of a failure: the mark holds and the kit is set up. False after a first 12007 (<see cref="Ended"/>), which marks nothing.</summary>
+    public bool Holds => Failed() && kitSetUp();
+
     /// <summary>A failure holds now. A mark of another launcher version or for another announced name is cleared; a mark past its hold (or ahead of a clock set back) does not hold but is kept, so the next failure counts as a repeat.</summary>
     bool Failed()
     {

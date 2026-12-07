@@ -1140,6 +1140,27 @@ public class DirectStartTests
     }
 
     [Fact]
+    public async Task AFirst12007WithABlockedSetupCheckSaysNothingAndASecondOneSaysTheNextStartUsesTheKit()
+    {
+        using var pc = new Pc { Probe = _ => Reached, Direct = () => new(new GameConnectTests.Fake(0, 12007).Game()) };
+        var mode = pc.Mode();
+        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
+            direct: g => mode.KitReason(g.ClientExe) is null);
+        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
+            poll: TimeSpan.FromMilliseconds(1), connectEvery: TimeSpan.FromMilliseconds(1), direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
+        // the kit start cannot be made, but nothing is marked: no word of the old setup, the next start is direct
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(mode.KitReason(pc.Exe));
+        // a second one within the day is marked: the next start does use it
+        pc.Now = T0 + TimeSpan.FromHours(1);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
+    }
+
+    [Fact]
     public void TheKitStartAfterARefusedPatchRunsTheSetupCheckAgain()
     {
         using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
@@ -1326,8 +1347,8 @@ public class DirectStartTests
         Assert.Equal((null, 1), (plan.Host, calls));
     }
 
-    /// <summary>A game that exited 0 after 8 s: its netlog has only the first line and the connection to the server's name, no connect request (the shape of a real report).</summary>
-    const string NoConnectLine = "08:15:02.100\tLog initialized at local time: TZ(Romance Standard Time) 09:15:02.100 + Bias(-60)min = UTC\n08:15:02.900\tWINHTTP - Connected\n";
+    /// <summary>A game that exited 0 after 8 s: its netlog has only the first line and the WinHTTP connection to the server, no connect request (the shape of a real report).</summary>
+    const string NoConnectLine = "08:15:02.100\tLog initialized at local time: TZ(Romance Standard Time) 09:15:02.100 + Bias(-60)min = UTC\n08:15:02.900\tWINHTTP - Connected to server successfully\n";
 
     [Fact]
     public void AnExitZeroSessionWithNoConnectRequestIsNotMarkedFailed()
