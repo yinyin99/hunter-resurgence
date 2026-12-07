@@ -15,16 +15,16 @@ public class MissionHalloweenWordTests : MissionTestBase
     const string Female = "Harvest a Halloween Test Deer.", Dark = "Harvest a Dark Test Deer.", Seen = "Spot a Halloween Test Deer.";
 
     /// <summary>A hunt, with the event or without it.</summary>
-    void Hunt(bool withEvent)
+    void Hunt(bool withEvent, string name = "halloween_2026")
     {
         Launch();
         using var con = state.Store.Open(ME);
-        con.Exec("UPDATE expeditions SET event = ? WHERE account_id = $a AND id = (SELECT MAX(id) FROM expeditions WHERE account_id = $a)", withEvent ? "halloween_2026" : "");
+        con.Exec("UPDATE expeditions SET event = ? WHERE account_id = $a AND id = (SELECT MAX(id) FROM expeditions WHERE account_id = $a)", withEvent ? name : "");
     }
 
-    void Start()
+    void Start(Facts? facts = null)
     {
-        state = New("halloween.db", Catalogue([Female, Dark, Seen]), facts: Season);
+        state = New("halloween.db", Catalogue([Female, Dark, Seen]), facts: facts ?? Season);
         ActivateAll();
     }
 
@@ -41,6 +41,16 @@ public class MissionHalloweenWordTests : MissionTestBase
         Assert.Equal("3", Completed());
         Hb(Shot(4, gender: 1, texture: 3, ammunition: 52));
         Assert.Equal("1,3", Completed());
+    }
+
+    [Fact]
+    public void TestAnotherKindOfEventDoesNotMakeAnAnimalMeetHalloween()
+    {
+        Start(Facts.Parse("""{"format": 1, "events": {"spring_2027": {"title": "Spring", "missions": [], "items": [], "community": [], "ethical": {"ammo": [52], "species": [1]}}}}"""));
+        Hunt(withEvent: true, "spring_2027");
+        Hb(Shot(1, gender: 1, texture: 3, ammunition: 52));  // possessed by the spring event, as the kill rule says
+        Hb(Spot(2, gender: 1, texture: 3));
+        Assert.Equal("", Completed());
     }
 
     [Fact]
