@@ -909,6 +909,80 @@ public sealed record PredatorSelf(string ExeSha256, uint Site, uint Back, uint S
 }
 
 /// <summary>
+/// While a dog carries a bird to its owner, a confirm kill of that bird (the owner's own, or another game's over the peer network) clears the dog's bird pointer but leaves the retrieve action in its carry step (#1483).
+/// When the dog has not got closer to its goal for 3 s, that step moves the dog 10 m toward the player and then moves the bird into the dog's mouth; the second move uses the bird pointer with no check, so with the bird gone the game closed with an access violation.
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the two instructions that load the bird and its character at a routine in a page of the game's memory.
+/// The routine moves the bird as before when the dog has a bird and the bird has a character; otherwise it skips the move and goes on to the game's own next instruction, which resets the stuck timer. The dog then walks on to its owner, sits and the retrieve ends as it does when the dog is not stuck.
+/// So only a carry step whose bird is gone changes; every other case runs the replaced instructions as before. The routine keeps every register but the one the replaced instructions load, and the stack. Nothing it skips is read by the code after the skip before that code writes it.
+/// It holds no absolute address: its jumps are relative, computed from the image base and the page, so it is built for any base. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the nine bytes that are replaced by a jump to the routine and filler: the load of the bird and the call to the function that returns its character.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back: the bird's move, which needs the character.</param>
+/// <param name="Skip">Offset of the game's reset of the stuck timer after the bird's move, which the routine jumps to when there is nothing to move.</param>
+/// <param name="Character">Offset of the function that returns a bird's character (the bird in <c>eax</c>, the character in <c>eax</c>, none when it has no character), which the routine calls as the replaced code did.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin the dog's bird pointer and where the step keeps it on the stack, the call before the site,
+/// the replaced bytes with the bird's move, the timer reset after it and the function the routine calls, which touches only the register it returns in.</param>
+public sealed record EmptyFetch(string ExeSha256, uint Site, uint Back, uint Skip, uint Character, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly EmptyFetch Known = new(LogLock.Known.ExeSha256, Site: 3765498, Back: 3765507, Skip: 3765519, Character: 2473728, Checks: [
+        // the dog's animal record and the dog data getter
+        (3765303, "8B 8B 74 04 00 00 E8 1E 61 EC FF"),
+        // the bird pointer is the dog data's field
+        (3765322, "8B 80 A0 00 00 00"),
+        // the bird is stored on the stack
+        (3765361, "89 44 24 1C"),
+        // the call before the site
+        (3765493, "E8 66 48 30 00"),
+        // the replaced bytes, the bird's move through its table, and the stuck timer reset the routine skips to
+        (3765498, "8B 44 24 1C E8 FD 49 EC FF 8B 10 8B 52 74 8B CE 51 8B C8 FF D2 8B 44 24 24 0F 57 C0 F3 0F 11 80 B0 00 00 00"),
+        // the function that returns the character
+        (2473728, "8B 80 6C 12 00 00 85 C0 74 0D 8B 40 0C 85 C0 74 06 05 4C FF FF FF C3 33 C0 C3"),
+    ]);
+
+    /// <summary>The size of the routine, the whole page.</summary>
+    public const int Size = 27;
+
+    /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // load the bird (replaced code); with no bird, go to the skip
+        .. H("8B44241C 85C0 740E"),
+        // the call to the character function (replaced code); with no character, go to the skip
+        .. H("E8"), .. D(unchecked(image + Character - (page + 13))), .. H("85C0 7405"),
+        // a bird with a character: back to the bird's move
+        .. H("E9"), .. D(unchecked(image + Back - (page + 22))),
+        // nothing to move: the timer reset
+        .. H("E9"), .. D(unchecked(image + Skip - (page + Size))),
+    ];
+
+    /// <summary>Checks every place, then writes the routine and points the site at it; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        var page = game.Allocate(Size);
+        if (page == 0) return "no memory could be allocated in the game";
+        if (!game.Write(page, Code(image, page))) return "the routine could not be written";
+        // after the routine, in one write: jmp to the page, then four filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("90909090")]) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's empty fetch patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's empty fetch patch is applied");
+    }
+}
+
+/// <summary>
 /// A trophy animal's rack (antlers, horns, tusks) is built from the trophy's seed and score percentage, for every species with such a rack but the moose, whenever an animal appears or re-appears and whenever a lodge mount or preview is made (#1424).
 /// One value of that build sets the rotations of the tines and horns, and so the three spreads. The game draws it from a normal random generator that makes two values at a time and keeps the second for the next build of the same species;
 /// the game reseeds before each build but never drops the kept value. So every second build of a species got the previous animal's value instead of its own, and the same trophy could show one rack on the wall mount, another on the full-body mount and another in the hunt.
