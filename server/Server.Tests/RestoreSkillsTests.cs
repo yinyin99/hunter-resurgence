@@ -28,6 +28,30 @@ public class RestoreSkillsTests : StateTestBase
         Assert.Equal((null, null), Skills.Estimate(O("""{"spots":0,"tracks":"x","kills":9}""")));  // no count, no estimate
         Assert.Equal((null, null), Skills.Estimate(null));
         Assert.Equal((null, 2.1), Skills.Estimate(O("""{"spots":1}""")));
+        Assert.Equal((null, null), Skills.Estimate(O("""{"spots":"5","tracks":"5"}""")));  // a count in text is none
+    }
+
+    /// <summary>The preview and the report (HasSkillCounts) and the estimate read the counts and the slot keys the same way: JSON numbers only, canonical slot keys 0 to 58.</summary>
+    [Fact]
+    public void TestThePreviewAndTheEstimateAgreeOnTextCountsAndOddSlotKeys()
+    {
+        static Resurgence.Restore.StatsBlock Block(string animal) => new(O("{\"animal\":" + animal + "}"), 0, 0, null, null);
+        string[] none =
+        [
+            """{"5":{"spots":"5","tracks":"5"}}""",  // counts in text
+            """{"05":{"spots":5,"tracks":5}}""",  // a key the restore never looks up
+            """{"59":{"spots":5}}""",  // no skill slot
+            """{"5":{"spots":0,"tracks":-3,"kills":9}}""",
+            """{"5":{"spots":true}}""",
+        ];
+        foreach (var animal in none)
+        {
+            var block = Block(animal);
+            Assert.False(block.HasSkillCounts(), animal);
+            Assert.Equal((null, null), Skills.Estimate(block.UserStats["animal"]!["5"]));  // the restore's lookup of slot 5: no estimate either
+        }
+        Assert.True(Block("""{"5":{"spots":2}}""").HasSkillCounts());
+        Assert.Equal((null, 4.1), Skills.Estimate(O("""{"spots":2}""")));
     }
 
     void MakeArchive()
