@@ -1,5 +1,5 @@
 // The client's replies built from the rows a restore wrote (Restorer): the profile, statistics and achievements tables.
-// An account without a profile row has no restored rows, and these return null: the caller's recorded reply stands. The
+// An account without a profile row has no restored rows, and these return null: the caller's base reply stands. The
 // statistics add this server's hunts (the open one so far) on top of the restored ones.
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -14,12 +14,12 @@ public static class RestoredReads
 
     public static bool Has(Db con) => con.Scalar("SELECT 1 FROM profile WHERE account_id = $a") is not null;
 
-    /// <summary>me plus every key of the recorded reply that me lacks, empty of the recorded value's kind: a zip that held
+    /// <summary>me plus every key of the base reply that me lacks, empty of the base value's kind: a zip that held
     /// no Me/me (a public one) must not show another player's records.</summary>
-    public static JsonObject FillMissing(JsonObject me, JsonObject recorded)
+    public static JsonObject FillMissing(JsonObject me, JsonObject baseReply)
     {
         var reply = (JsonObject)me.DeepClone();
-        foreach (var (key, value) in recorded)
+        foreach (var (key, value) in baseReply)
             if (!reply.ContainsKey(key))
                 reply[key] = value switch
                 {
