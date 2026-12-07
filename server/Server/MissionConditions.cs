@@ -48,7 +48,7 @@ public sealed partial class State
     /// happened in, and, when asked for, whether a hit was not permitted, the score, its trophy event (22; {} when it has none) and whether the player was in a place the game names.
     /// A clue has its own event (12) and, when asked for, the clues of its animal in its hunt up to it. `Id` is its stored event; `Steps` the harvests (a clue: the clues) of its hunt up to it.</summary>
     sealed class Kill(JsonObject e3, JsonObject e7, Func<List<JsonObject>> hits, long? reserve, Func<(bool Disqualified, double? Score)> scored, Func<JsonObject>? trophy = null,
-                      JsonObject? e12 = null, Func<List<(long Id, JsonObject Body)>>? clues = null, long id = 0, Func<long, bool, List<Step>>? steps = null, Func<string, bool>? region = null)
+                      JsonObject? e12 = null, Func<List<(long Id, JsonObject Body)>>? clues = null, long id = 0, Func<long, bool, List<Step>>? steps = null, Func<string, bool>? region = null, Func<bool>? possessed = null)
     {
         public readonly JsonObject E3 = e3, E7 = e7, E12 = e12 ?? new();
         public readonly long? Reserve = reserve;
@@ -57,6 +57,8 @@ public sealed partial class State
         public readonly Lazy<List<(long Id, JsonObject Body)>> Clues = new(clues ?? (() => []));
         public readonly Lazy<(bool Disqualified, double? Score)> Scored = new(scored);
         public readonly Lazy<JsonObject> Trophy = new(trophy ?? (() => new JsonObject()));
+        /// <summary>Is its animal possessed by the seasonal event of its hunt, as the kill rule decides it (<see cref="KindOf"/>)? What the coat word `Halloween` asks beyond the event's coats.</summary>
+        public readonly Lazy<bool> Possessed = new(possessed ?? (() => false));
         readonly Dictionary<(long, bool), List<Step>> runs = [];
         readonly Dictionary<string, bool> places = [];
 
@@ -99,6 +101,14 @@ public sealed partial class State
     static double? Tusk(JsonObject e22, string side) =>
         e22[side] is JsonObject s && s["points"] is JsonArray points && points.OfType<JsonObject>().FirstOrDefault(p => NumOf(p, "type") == 0) is { } tusk ? NumOf(tusk, "length") : null;
 
+    /// <summary>Does the coat test name `Halloween`? It is met by the event's coats and by an animal the kill rule makes possessed (a female axis deer has no event coat).</summary>
+    static bool IsHalloween(Test t) => t.Ids!.IsSupersetOf(Reader.Halloween);
+
+    /// <summary>Is the animal `e7` of the event row `eventId` possessed in its hunt by a Halloween event: the decision of the kill rule (<see cref="KindOf"/>); an undecided hunt (the schema-41 step could not tell) proves nothing.
+    /// ponytail: the word is read for any event named `halloween_*`; another event kind would need its own word (the only event today is `halloween_2026`).</summary>
+    Func<bool> PossessedAt(Db con, JsonObject e7, long eventId) =>
+        () => KindOf(e7["species"], e7["texture"], HuntEvent(con, eventId)) is ({ } ev, not "undecided") && ev.StartsWith("halloween", StringComparison.Ordinal);
+
     static bool Meets(Test t, Kill k, long after = 0, Rule? rule = null)
     {
         var hits = k.Hits.Value;
@@ -128,8 +138,8 @@ public sealed partial class State
             Check.Named => t.Ids is not null ? NumOf(k.E7, "population") is { } population && t.Ids.Contains((long)population) : t.Place is not null ? k.In(t.Place) || Near(k, t.X, t.Z, 500) : double.IsInfinity(t.X) ? NumOf(k.E7, "special") is { } special && special != 0 : Near(k, t.X, t.Z),
             Check.Species => AnimalOf(k.E7, Py.IsNum(k.E3["extended_species"]) ? k.E3["extended_species"] : k.E7["species"]).Species is { } species && t.Ids!.Contains(species),
             Check.Clue => ClueIs(t, k.E12, k.E7) && (t.Min <= 1 || k.Clues.Value.Count(c => c.Id > after && ClueIs(t, c.Body, k.E7)) >= t.Min),
-            Check.Coat => Has(NumOf(k.E7, "texture")),
-            Check.NotCoat => NumOf(k.E7, "texture") is { } coat && !t.Ids!.Contains((long)coat),  // an animal with no spawn has no coat: it is no other coat either
+            Check.Coat => Has(NumOf(k.E7, "texture")) || IsHalloween(t) && k.Possessed.Value,
+            Check.NotCoat => NumOf(k.E7, "texture") is { } coat && !t.Ids!.Contains((long)coat) && !(IsHalloween(t) && k.Possessed.Value),  // an animal with no spawn has no coat: it is no other coat either
             Check.Within or Check.Each or Check.SameShot or Check.Different => rule is not null && Sequenced(t, k, after, rule) >= t.Min,
             // a clue of footprints of each of the species, each within the radius of the point, in the mission (since `after`); the clue met now is one of them
             Check.EachSpecies => t.Ids!.Any(s => FootprintNear(k, s, t)) && t.Ids!.All(s => k.Steps(after, true).Any(st => FootprintNear(st.Kill, s, t))),
@@ -192,11 +202,13 @@ public sealed partial class State
     Kill KillOf(Db con, JsonObject e3, long eventId, JsonObject? e7 = null)
     {
         var (individual, harvest) = (e3["individual"], Py.Dumps(e3));
-        return new(e3, e7 ?? SpawnBefore(con, individual, eventId), () => HitsBefore(con, individual, eventId), ReserveAt(con, eventId), () =>
+        e7 ??= SpawnBefore(con, individual, eventId);
+        return new(e3, e7, () => HitsBefore(con, individual, eventId), ReserveAt(con, eventId), () =>
         {
             var r = ScoreKill(con, e3, harvest, Trophy, AmmoCheck);
             return (r.Disqualified, Py.IsNum(r.Score) ? Py.D(r.Score) : null);
-        }, () => TrophyOf(con, individual, eventId), id: eventId, steps: (after, across) => StepsOf(con, 3, eventId, after, across), region: place => InPlace(con, place, individual, eventId, shot: true));
+        }, () => TrophyOf(con, individual, eventId), id: eventId, steps: (after, across) => StepsOf(con, 3, eventId, after, across), region: place => InPlace(con, place, individual, eventId, shot: true),
+            possessed: PossessedAt(con, e7, eventId));
     }
 
     /// <summary>Was the player in the place `name` at the event `eventId` (a harvest: at its killing hit, the last hit on its animal `individual`)? The game sends an event 101 when the player
@@ -234,13 +246,14 @@ public sealed partial class State
 
     /// <summary>A spotted animal (event 11, stored as event `eventId`) as a kill with one hit: the spot itself, which carries the player's stand.</summary>
     Kill SpotOf(Db con, JsonObject e11, long eventId, JsonObject e7) =>
-        new(new JsonObject(), e7, () => [e11], ReserveAt(con, eventId), () => (false, null), id: eventId, steps: (after, across) => StepsOf(con, 11, eventId, after, across), region: place => InPlace(con, place, null, eventId, shot: false));
+        new(new JsonObject(), e7, () => [e11], ReserveAt(con, eventId), () => (false, null), id: eventId, steps: (after, across) => StepsOf(con, 11, eventId, after, across), region: place => InPlace(con, place, null, eventId, shot: false),
+            possessed: PossessedAt(con, e7, eventId));
 
     /// <summary>A found clue (event 12 `e12`, stored as event `eventId`) as a kill with no hit: the reserve of its hunt, its kind, the clues of the same animal in that hunt and the places
     /// the player was in can be checked.</summary>
     Kill ClueOf(Db con, long eventId, JsonObject e12, JsonObject e7) =>
         new(new JsonObject(), e7, () => [], ReserveAt(con, eventId), () => (false, null), e12: e12, clues: () => ClueEvents(con, e12["individual"], eventId), id: eventId,
-            steps: (after, across) => StepsOf(con, 12, eventId, after, across), region: place => InPlace(con, place, null, eventId, shot: false));
+            steps: (after, across) => StepsOf(con, 12, eventId, after, across), region: place => InPlace(con, place, null, eventId, shot: false), possessed: PossessedAt(con, e7, eventId));
 
     // the first event of the hunt that the event `?2` is in (0 before any hunt)
     const string HuntFrom = "COALESCE((SELECT first_event FROM expeditions WHERE account_id = $a AND COALESCE(first_event, 0) < ?2 ORDER BY id DESC LIMIT 1), 0)";
@@ -470,9 +483,10 @@ public sealed partial class State
         ];
 
         // the words for a coat that the names lack: `blue` is the game's short name of `Common Blue` (the snow goose's blue phase, its only coat of that name); `halloween` is any coat
-        // the game's Halloween 2026 event gives an animal (each species there has its own, and no animal has one of them outside the event)
-        static readonly (string Word, long[] Ids)[] CoatWords =
-            [("blue", [23]), ("halloween", [43, 44, 45, 46, 47, 48, 54, 55, 56, 57, 58, 59, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82])];
+        // the game's Halloween 2026 event gives an animal (each species there has its own, and no animal has one of them outside the event), and also an animal its hunt's event possesses
+        // without one (<see cref="Kill.Possessed"/>)
+        public static readonly long[] Halloween = [43, 44, 45, 46, 47, 48, 54, 55, 56, 57, 58, 59, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82];
+        static readonly (string Word, long[] Ids)[] CoatWords = [("blue", [23]), ("halloween", Halloween)];
 
         // a species' coats that the titles tell apart and the game does not: the Grey Wolf's (36) four common coats are all `Common`; by their colour 0 is grey (the title's
         // `common`), 1 and 42 (black and tan) dark and 3 brown
