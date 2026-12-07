@@ -10,6 +10,8 @@ public static class StatsApi
 {
     /// <summary>A launcher version's numeric core, `0.48.1` of `0.48.1-test.654` or `0.48.1+abc`.</summary>
     public static readonly Regex LauncherVersion = new(@"\A\d{1,9}\.\d{1,9}\.\d{1,9}\z", RegexOptions.ECMAScript);
+    /// <summary>The reason a launcher gives for its connection (`connection_why` of `POST /auth/launch`: a short English phrase of the launcher's own list); anything else is not kept.</summary>
+    public static readonly Regex ConnectionWhy = new(@"\A[A-Za-z0-9 _,.'-]{1,100}\z", RegexOptions.ECMAScript);
     /// <summary>The launcher's User-Agent product (`HunterResurgence-Launcher/&lt;version&gt;`, src/Launcher/LauncherServices.cs), its version's numeric core in `v`.</summary>
     static readonly Regex LauncherAgent = new(@"(?:^|\s)HunterResurgence-Launcher/(?<v>\d{1,9}\.\d{1,9}\.\d{1,9})(?:[-+]\S*)?(?:\s|$)", RegexOptions.ECMAScript);
 

@@ -167,6 +167,29 @@ public class LaunchCatalogueTests : StateTestBase
     }
 
     [Fact]
+    public async Task TheHuntKeepsTheConnectionReasonOfTheLaunchOnlyWhenItIsAPlainPhrase()
+    {
+        string? Why()
+        {
+            using var con = state.Store.Open(ME);
+            return con.Scalar("SELECT connection_why FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
+        }
+        string Form(string why) => $"reserve=1&lodge=11&connection=kit&connection_why={Uri.EscapeDataString(why)}";
+        await Launch(Form("game_web_host is not set"));
+        Assert.Equal("game_web_host is not set", Why());
+        await Launch(Form("the last direct start could not connect"));
+        Assert.Equal("the last direct start could not connect", Why());
+        await Launch(Form("x&lodge_id=12"));  // a field of its own in the stored form: refused
+        Assert.Null(Why());
+        await Launch(Form(new string('a', 101)));
+        Assert.Null(Why());
+        await Launch("reserve=1&lodge=11");  // an older launcher sends neither field
+        Assert.Null(Why());
+        using var con = state.Store.Open(ME);
+        Assert.Null(con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND connection IS NOT NULL LIMIT 1"));  // no game connected: the launch alone records no mode
+    }
+
+    [Fact]
     public async Task TheLoadoutIsPutOnAsAtStartSinglePlayer()
     {
         long id = 0;

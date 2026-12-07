@@ -209,6 +209,32 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.Equal([0xff, 0xd8, 0, 1], directHunt[3].Body);
     }
 
+    // run by DirectHostConsoleTests: the lines are the server's, written on its own threads
+    internal async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
+    {
+        (string, string)[] Client() =>
+            [("Authorization", "Bearer " + game.Tokens!.Access(Account, GameTokens.GameScope)), ("Content-Type", "application/json"), ("X-Hun-Session", state.Store.CreateToken(Account, Lifetimes.Session)), ("X-App-Id", "client")];
+        string? Stored()
+        {
+            using var con = state.Store.Open(Account);
+            return con.Scalar("SELECT connection FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
+        }
+        var body = Json("""{"client_version": 1, "g_data": {}, "suspicious_dll": 0}""");
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);  // the server's lines never reach Fixtures.ConsoleText: the routes run on the loopback server's threads
+        try
+        {
+            Assert.Equal(200, (await Fetch(Direct, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);
+            Assert.Equal("direct", Stored());
+            Assert.Equal(200, (await Fetch(Canonical, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);  // the same hunt, reached through the old setup's name
+            Assert.Equal("kit", Stored());
+        }
+        finally { Console.SetOut(old); }
+        var lines = output.ToString().Split('\n').Select(l => l.Trim()).ToList();
+        Assert.Contains($"connect account {Account} via direct", lines);
+        Assert.Contains($"connect account {Account} via kit", lines);
+    }
+
     [Fact]
     public async Task TestThePagesOriginIsTheDirectHostsForADirectRequestAndAForeignOneIsStillRefused()
     {
@@ -526,5 +552,18 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.False((await Fetch(Canonical, "GET", "/content/plain.html")).NoTransform);  // the canonical host's reply is as it was
         foreach (var path in new[] { "/static/app/1.0/client.js", "/manifest.webmanifest", "/content/recorded.json", "/content/pictures/deer.png", "/robots.txt", "/store", "/stats/game" })
             Assert.False((await Fetch(Direct, "GET", path)).NoTransform, path);  // scripts, JSON, pictures, the redirect and robots.txt are no HTML
+    }
+}
+
+/// <summary>The direct host test that reads the console: a server writes its lines on threads of its own, which only the console itself holds, so it runs alone (`ProcessState`) in the class above.</summary>
+[Collection("ProcessState")]
+public class DirectHostConsoleTests
+{
+    [Fact]
+    public async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
+    {
+        await using var direct = new DirectHostTests();
+        await direct.InitializeAsync();
+        await direct.TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt();
     }
 }

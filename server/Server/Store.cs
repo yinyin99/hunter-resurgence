@@ -802,6 +802,12 @@ public sealed class Store
         // `POST /auth/launch` that opened the hunt (NULL: a start the game made itself, a browser's or no User-Agent, and every hunt before this column)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'launcher'")! == 0)
             con.Script("ALTER TABLE expeditions ADD COLUMN launcher TEXT");
+        // additive columns (#1489), guarded by the column and not by the version (every start); an older server ignores them, so `Version` stays: `connection` is how the hunt's game reached the server, `direct` (the direct host) or
+        // `kit` (the old connection setup), set by the connect (NULL: a hunt that never connected, and every hunt before this column); `connection_why` is the reason the launcher gave at the launch for that connection
+        // (NULL: a start the game made itself, an older launcher's)
+        foreach (var column in new[] { "connection", "connection_why" })
+            if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
+                con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
