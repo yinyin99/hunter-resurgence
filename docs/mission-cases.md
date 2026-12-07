@@ -205,7 +205,7 @@ When the wording itself has two readings and the pass or a near miss depends on 
 - **Places**: the catalogue lists lodges, towers and points of interest; the areas of many titles (`the ... area`, `north of ...`) are only known by the name the game sends there. Without it, write a `doubt`.
 - **Named animals**: by default the harness runs with `spawn_named_animals` off, so the server meets a named animal by its species near the title's place (1000 m); add the near misses of the placed animal with `placed`.
 - **Arrivals with coordinates** are met by the place's name too: a near miss far away must use another name.
-- **Halloween animals** are a species with a Halloween coat: `coat <id>`; their permitted ammunition is the event's, not the species'.
+- **Halloween animals** are a species with a Halloween coat: `coat <id>`; their permitted ammunition is the event's, not the species'. A title with the word `Halloween` is also met by any animal the hunt's event possesses (`State.KindOf`), whatever its coat.
 - **Item names that end in a generic word** (`... Arrows`, `... Shells`): the reader names an ammunition by its name without those words, so an invented `Test Arrows` would be read in every title that says "test".
 
 ## What the harness cannot express yet

@@ -19,7 +19,7 @@ public class MissionHalloweenWordTests : MissionTestBase
     {
         Launch();
         using var con = state.Store.Open(ME);
-        con.Exec("UPDATE expeditions SET event = ? WHERE account_id = $a", withEvent ? "halloween_2026" : "");
+        con.Exec("UPDATE expeditions SET event = ? WHERE account_id = $a AND id = (SELECT MAX(id) FROM expeditions WHERE account_id = $a)", withEvent ? "halloween_2026" : "");
     }
 
     void Start()
@@ -41,6 +41,20 @@ public class MissionHalloweenWordTests : MissionTestBase
         Assert.Equal("3", Completed());
         Hb(Shot(4, gender: 1, texture: 3, ammunition: 52));
         Assert.Equal("1,3", Completed());
+    }
+
+    [Fact]
+    public void TestNotHalloweenRefusesAPossessedAnimalAndTakesTheOthers()
+    {
+        state = New("nothalloween.db", Catalogue(["Harvest a Test Deer not in a Halloween coat."]), facts: Season, rules: Rules(("1/0", "harvest; species: Test Deer; not coat: halloween")));
+        ActivateAll();
+        Hunt(withEvent: true);
+        Hb(Shot(1, gender: 1, texture: 3));  // possessed by the hunt's event, no event coat
+        Hb(Shot(2, texture: 57));  // an event coat
+        Assert.Equal("", Completed());
+        Hunt(withEvent: false);
+        Hb(Shot(3, gender: 1, texture: 3));  // the same female, a normal animal here
+        Assert.Equal("1", Completed());
     }
 
     [Fact]

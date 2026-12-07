@@ -104,8 +104,10 @@ public sealed partial class State
     /// <summary>Does the coat test name `Halloween`? It is met by the event's coats and by an animal the kill rule makes possessed (a female axis deer has no event coat).</summary>
     static bool IsHalloween(Test t) => t.Ids!.IsSupersetOf(Reader.Halloween);
 
-    /// <summary>Is the animal `e7` of the event row `eventId` possessed in its hunt: the decision of the kill rule (<see cref="KindOf"/>); an undecided hunt (the schema-41 step could not tell) proves nothing.</summary>
-    Func<bool> PossessedAt(Db con, JsonObject e7, long eventId) => () => KindOf(e7["species"], e7["texture"], HuntEvent(con, eventId)) is ({ }, not "undecided");
+    /// <summary>Is the animal `e7` of the event row `eventId` possessed in its hunt by a Halloween event: the decision of the kill rule (<see cref="KindOf"/>); an undecided hunt (the schema-41 step could not tell) proves nothing.
+    /// ponytail: the word is read for any event named `halloween_*`; another event kind would need its own word (the only event today is `halloween_2026`).</summary>
+    Func<bool> PossessedAt(Db con, JsonObject e7, long eventId) =>
+        () => KindOf(e7["species"], e7["texture"], HuntEvent(con, eventId)) is ({ } ev, not "undecided") && ev.StartsWith("halloween", StringComparison.Ordinal);
 
     static bool Meets(Test t, Kill k, long after = 0, Rule? rule = null)
     {
