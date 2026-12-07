@@ -46,9 +46,9 @@ public interface IAccountService
     Task<Result> SetImperialAsync(bool imperial);
     /// <summary>Saves the time zone the pages show times in (a tz database name; empty follows the browser's) on the account; raises <see cref="Changed"/> (<see cref="Session.TimeZone"/>).</summary>
     Task<Result> SetTimeZoneAsync(string zone);
-    /// <summary>Saves how the pages write a date (one of <see cref="Fmt.DateFormats"/>) on the account; raises <see cref="Changed"/> (<see cref="Session.DateFormat"/>).</summary>
+    /// <summary>Saves how the pages write a date (one of <see cref="DisplayFormats.Dates"/>) on the account; raises <see cref="Changed"/> (<see cref="Session.DateFormat"/>).</summary>
     Task<Result> SetDateFormatAsync(string format);
-    /// <summary>Saves how the pages write a time (one of <see cref="Fmt.TimeFormats"/>) on the account; raises <see cref="Changed"/> (<see cref="Session.TimeFormat"/>).</summary>
+    /// <summary>Saves how the pages write a time (one of <see cref="DisplayFormats.Times"/>) on the account; raises <see cref="Changed"/> (<see cref="Session.TimeFormat"/>).</summary>
     Task<Result> SetTimeFormatAsync(string format);
     /// <summary>The state of the rename control; null without a session or when the server does not answer.</summary>
     Task<NameChange?> NameChangeAsync();

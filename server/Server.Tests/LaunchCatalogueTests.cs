@@ -359,6 +359,14 @@ public class LaunchCatalogueTests : StateTestBase
         Assert.Equal("MM/dd/yyyy", await Me());  // a refused value changes nothing
     }
 
+    // the pages offer the formats of DisplayFormats and the server checks them against its own copy
+    [Fact]
+    public void TheServerAcceptsExactlyTheFormatsThePagesOffer()
+    {
+        Assert.Equal(Resurgence.Services.DisplayFormats.Dates, Store.DateFormats);
+        Assert.Equal(Resurgence.Services.DisplayFormats.Times, Store.TimeFormats);
+    }
+
     [Fact]
     public async Task TheSettingsRouteStoresTheTimeFormatOfTheAccountAndAuthMeSaysIt()
     {

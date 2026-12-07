@@ -1056,7 +1056,7 @@ public sealed class Store
         con.Exec("UPDATE accounts SET time_zone = ? WHERE id = ?", zone, id);
     }
 
-    /// <summary>The date formats a player can choose for the pages (<c>Fmt.DateFormats</c> of the pages): year-month-day, day/month/year, month/day/year; the first is the default.</summary>
+    /// <summary>The date formats a player can choose for the pages (<c>DisplayFormats.Dates</c> of the pages; a test keeps the two lists equal): year-month-day, day/month/year, month/day/year; the first is the default.</summary>
     public static readonly string[] DateFormats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"];
 
     /// <summary>How the account's pages write a date, one of <see cref="DateFormats"/> (<see cref="SetDateFormat"/>); the default until one is chosen.</summary>
@@ -1072,7 +1072,7 @@ public sealed class Store
         con.Exec("UPDATE accounts SET date_format = ? WHERE id = ?", format, id);
     }
 
-    /// <summary>The time formats a player can choose for the pages (<c>Fmt.TimeFormats</c> of the pages): 24-hour <c>14:30</c>, 12-hour <c>2:30 PM</c>; the first is the default.</summary>
+    /// <summary>The time formats a player can choose for the pages (<c>DisplayFormats.Times</c> of the pages; a test keeps the two lists equal): 24-hour <c>14:30</c>, 12-hour <c>2:30 PM</c>; the first is the default.</summary>
     public static readonly string[] TimeFormats = ["HH:mm", "h:mm tt"];
 
     /// <summary>How the account's pages write a time, one of <see cref="TimeFormats"/> (<see cref="SetTimeFormat"/>); the default until one is chosen.</summary>

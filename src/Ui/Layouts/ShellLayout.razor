@@ -60,7 +60,7 @@
     string? browserZone;
     /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
     TimeZoneInfo zone = TimeZoneInfo.Utc;
-    /// <summary>How the pages write a date and a time: the account's choices (<see cref="Fmt.DateFormats"/>, <see cref="Fmt.TimeFormats"/>), null until signed in (the default).</summary>
+    /// <summary>How the pages write a date and a time: the account's choices (<see cref="DisplayFormats"/>), null until signed in (the default).</summary>
     string? dateFormat, timeFormat;
 
     /// <summary>The website without a session shows the public top bar (and the menu, as the original).</summary>

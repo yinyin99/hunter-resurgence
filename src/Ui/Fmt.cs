@@ -4,25 +4,19 @@ using Resurgence.Services;
 
 namespace Resurgence.Ui;
 
-/// <summary>How the pages write dates and times: one date format and one time format the player chose (<see cref="DateFormats"/>, <see cref="TimeFormats"/>; a null or unknown one is the default), the same in every language.</summary>
+/// <summary>How the pages write dates and times: one date format and one time format the player chose (<see cref="DisplayFormats"/>; a null or unknown one is the default), the same in every language.</summary>
 public static class Fmt
 {
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
 
-    /// <summary>The date formats a player can choose in Game settings, the first is the default (the server's <c>Store.DateFormats</c>).</summary>
-    public static readonly string[] DateFormats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"];
-
-    /// <summary>The time formats a player can choose in Game settings, the first is the default: 24-hour 14:30, 12-hour 2:30 PM (the server's <c>Store.TimeFormats</c>).</summary>
-    public static readonly string[] TimeFormats = ["HH:mm", "h:mm tt"];
-
     /// <summary>14:30 or 2:30 PM; with <paramref name="seconds"/> 14:30:05 or 2:30:05 PM. A null or unknown format is the default.</summary>
     public static string Time(DateTime d, string? format, bool seconds = false)
     {
-        var pattern = format is not null && TimeFormats.Contains(format) ? format : TimeFormats[0];
+        var pattern = format is not null && DisplayFormats.Times.Contains(format) ? format : DisplayFormats.Times[0];
         return d.ToString(seconds ? pattern.Replace("mm", "mm:ss") : pattern, English);
     }
 
-    static string Pattern(string? format) => format is not null && DateFormats.Contains(format) ? format : DateFormats[0];
+    static string Pattern(string? format) => format is not null && DisplayFormats.Dates.Contains(format) ? format : DisplayFormats.Dates[0];
 
     /// <summary>2026-07-09, 09/07/2026 or 07/09/2026: a day in the player's format.</summary>
     public static string Date(DateOnly d, string? format) => d.ToString(Pattern(format), English);

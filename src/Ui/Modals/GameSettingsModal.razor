@@ -44,13 +44,13 @@
                 @* how every date of the pages is written: the labels show today's date in each format *@
                 <label class="row"><span>@L["GameSettings.DateFormat"]</span>
                     <select class="field-sel" id="date_format" @bind="dateFormat">
-                        @foreach (var f in Fmt.DateFormats) { <option value="@f">@Fmt.Date(DateTime.UtcNow, f)</option> }
+                        @foreach (var f in DisplayFormats.Dates) { <option value="@f">@Fmt.Date(Now, f)</option> }
                     </select>
                 </label>
                 @* how every time of the pages is written: the labels show the time now in each format *@
                 <label class="row"><span>@L["GameSettings.TimeFormat"]</span>
                     <select class="field-sel" id="time_format" @bind="timeFormat">
-                        @foreach (var f in Fmt.TimeFormats) { <option value="@f">@Fmt.Time(DateTime.UtcNow, f)</option> }
+                        @foreach (var f in DisplayFormats.Times) { <option value="@f">@Fmt.Time(Now, f)</option> }
                     </select>
                 </label>
             }
@@ -103,11 +103,15 @@
     string language = GameLanguages.Default, savedLanguage = GameLanguages.Default;
     bool signedIn, imperial, savedImperial;
     string timeZone = "", savedTimeZone = "";
-    string dateFormat = Fmt.DateFormats[0], savedDateFormat = Fmt.DateFormats[0];
-    string timeFormat = Fmt.TimeFormats[0], savedTimeFormat = Fmt.TimeFormats[0];
+    string dateFormat = DisplayFormats.Dates[0], savedDateFormat = DisplayFormats.Dates[0];
+    string timeFormat = DisplayFormats.Times[0], savedTimeFormat = DisplayFormats.Times[0];
     IReadOnlyList<string> zones = [];
     string? error;
     IReadOnlyList<string>? ignoredMods;
+
+    /// <summary>The zone of the pages' times (the shell's), whose date and time the format labels show.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    DateTime Now => Fmt.Local(DateTime.UtcNow, Zone);
 
     /// <summary>The "Initial setup" variant: only a Start game button, the pending game start goes on when it is pressed.</summary>
     [Parameter] public bool FirstStart { get; set; }
@@ -129,8 +133,8 @@
         {
             (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
             timeZone = savedTimeZone = session.TimeZone ?? "";
-            dateFormat = savedDateFormat = session.DateFormat ?? Fmt.DateFormats[0];
-            timeFormat = savedTimeFormat = session.TimeFormat ?? Fmt.TimeFormats[0];
+            dateFormat = savedDateFormat = session.DateFormat ?? DisplayFormats.Dates[0];
+            timeFormat = savedTimeFormat = session.TimeFormat ?? DisplayFormats.Times[0];
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
             zones = await module.InvokeAsync<string[]?>("timeZones") ?? [];
             // a zone the browser's list lacks (chosen on another PC) stays selectable

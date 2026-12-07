@@ -5,8 +5,8 @@ namespace Resurgence.Services;
 /// <param name="DiscordLinked">Whether the hunter has linked a Discord account (Linked Roles): the pages offer the link only for false; null is a server without Linked Roles.</param>
 /// <param name="Imperial">The player chose imperial units (yards, pounds): the pages show them as the game does (<see cref="IAccountService.SetImperialAsync"/>).</param>
 /// <param name="TimeZone">The time zone the player chose for the times of the pages (a tz database name, <see cref="IAccountService.SetTimeZoneAsync"/>); null follows the browser's.</param>
-/// <param name="DateFormat">How the pages write a date (<see cref="IAccountService.SetDateFormatAsync"/>, one of <see cref="Fmt.DateFormats"/>); null is the default.</param>
-/// <param name="TimeFormat">How the pages write a time (<see cref="IAccountService.SetTimeFormatAsync"/>, one of <see cref="Fmt.TimeFormats"/>); null is the default.</param>
+/// <param name="DateFormat">How the pages write a date (<see cref="IAccountService.SetDateFormatAsync"/>, one of <see cref="DisplayFormats.Dates"/>); null is the default.</param>
+/// <param name="TimeFormat">How the pages write a time (<see cref="IAccountService.SetTimeFormatAsync"/>, one of <see cref="DisplayFormats.Times"/>); null is the default.</param>
 /// <param name="SteamLicence">Whether the player's Steam account owns the game, as the server's licence check says: <c>owned</c>, <c>not_owned</c> or <c>unknown</c> (also null: an older server). The launcher says it next to its "Install with Steam" button.</param>
 /// <param name="DiscordVeteranAt">The HunterScore of the Discord server's "Veteran" role (the server's `discord_veteran_at`); null is a server without Linked Roles.</param>
 public sealed record Session(string Handle, int HunterScore, bool Membership = false, string Avatar = Avatars.Default, bool Imperial = false, bool? DiscordLinked = null, int? DiscordVeteranAt = null, string? SteamLicence = null, string? TimeZone = null, string? DateFormat = null, string? TimeFormat = null);
