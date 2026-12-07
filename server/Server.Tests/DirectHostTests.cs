@@ -220,11 +220,19 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
             return con.Scalar("SELECT connection FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
         }
         var body = Json("""{"client_version": 1, "g_data": {}, "suspicious_dll": 0}""");
-        Assert.Equal(200, (await Fetch(Direct, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);
-        Assert.Equal("direct", Stored());
-        Assert.Equal(200, (await Fetch(Canonical, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);  // the same hunt, reached through the old setup's name
-        Assert.Equal("kit", Stored());
-        Assert.Contains($"connect account {Account} via direct", Fixtures.ConsoleText(() => state.ConnectReply(Account, null, null, "direct")));
+        var (old, output) = (Console.Out, new StringWriter());
+        Console.SetOut(output);  // the server's lines never reach Fixtures.ConsoleText: the routes run on the loopback server's threads
+        try
+        {
+            Assert.Equal(200, (await Fetch(Direct, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);
+            Assert.Equal("direct", Stored());
+            Assert.Equal(200, (await Fetch(Canonical, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);  // the same hunt, reached through the old setup's name
+            Assert.Equal("kit", Stored());
+        }
+        finally { Console.SetOut(old); }
+        var lines = output.ToString().Split('\n').Select(l => l.Trim()).ToList();
+        Assert.Contains($"connect account {Account} via direct", lines);
+        Assert.Contains($"connect account {Account} via kit", lines);
     }
 
     [Fact]

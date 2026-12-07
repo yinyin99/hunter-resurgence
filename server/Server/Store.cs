@@ -806,7 +806,7 @@ public sealed class Store
         // `kit` (the old connection setup), set by the connect (NULL: a hunt that never connected, and every hunt before this column); `connection_why` is the reason the launcher gave at the launch for that connection
         // (NULL: a start the game made itself, an older launcher's)
         foreach (var column in new[] { "connection", "connection_why" })
-            if ((long)con.Scalar($"SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = '{column}'")! == 0)
+            if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
                 con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock

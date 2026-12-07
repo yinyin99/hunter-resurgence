@@ -635,7 +635,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         List<(string, string)> fields = tent != "" ? [("start", tent), ("loctype", "TENT")] : [("lodge_id", lodge)];
         fields.AddRange([("time", time), ("loadout_id", loadout)]);
         if (StatsApi.LauncherOf(r.Header("User-Agent")) is { } launcher) fields.Add(("launcher", launcher));  // digits and dots: the hunt's row keeps it (#1447)
-        if (StatsApi.ConnectionWhy.IsMatch(F("connection_why"))) fields.Add(("connection_why", F("connection_why")));  // the launcher's reason for its connection, kept with the hunt (#1489); `connection` is what the launcher expects, the connect records the real one
+        fields.Add(("connection_why", F("connection_why")));  // the launcher's reason for its connection, kept with the hunt when State.NoteLaunch accepts it (#1489); `connection` is what the launcher expects, the connect records the real one
         if (mp == "")
         {
             fields.Add(("reserve", reserve));
