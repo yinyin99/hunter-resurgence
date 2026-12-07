@@ -615,4 +615,39 @@ public class ImporterTests
         Assert.Contains("Statistics_total", r.Report.Rejected[0]);
         Assert.Throws<RestoreException>(() => Importer.FromReplies("not-digits", "sample", []));
     }
+
+    /// <summary>The archive's final crawl saved only the owner's lists and the public profile: its `stats` has the shape of Statistics/total and is the statistics when that reply was not saved (#1511); a saved Statistics/total wins.</summary>
+    [Fact]
+    public void FromRepliesReadsTheStatisticsOfTheProfileReplyWhenStatisticsTotalIsMissing()
+    {
+        static ArchivedReply R(string path, string endpoint, string body, params (string Key, string Value)[] ps) =>
+            new(path, endpoint, ps.ToDictionary(p => p.Key, p => p.Value), 200, Encoding.UTF8.GetBytes(body));
+        const string Profile = """
+            {"membership":"Hunter","handle":"sample","avatar":"https://site.example/a.png","online":false,
+             "stats":{"duration":371470,"distance":237589,"data":{
+               "collectables":{"1":{"collected":8,"max":"897.752","sum":"10956.099","max_id":0}},
+               "weapon":{"5":{"10":{"distance":131980,"misses":14,"hits":56,"kills":50,"ethical_kills":49}}},
+               "animal":{"1":{"ethical_kills":76,"tracks":112,"spots":146,"kills":76}}}},
+             "hostname":"sample","id":1001,"rank":119139,"hunterscore":351}
+            """;
+        var profile = R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", Profile, ("hostname", "sample"));
+
+        var r = Importer.FromReplies("1001", "sample", [profile]);
+        Assert.Contains("statistics (from Public_user/getByHostname)", r.Report.Restored);
+        Assert.DoesNotContain("statistics (not in the zip)", r.Report.Missing);
+        var st = r.Model.Stats!;
+        Assert.Equal((237589.0, 371470.0), (st.Distance, st.Duration));
+        Assert.Equal(146, (int)st.UserStats["animal"]!["1"]!["spots"]!);
+        Assert.Equal(49, (int)st.UserStats["weapon"]!["5"]!["10"]!["ethical_kills"]!);
+        Assert.Contains("Public_user_getByHostname__hostname=sample.json", r.Model.Extras.Keys);  // the profile reply stays whole in Extras: an account restored before this reads it again
+
+        var total = R("Statistics_total__user_id=1001.json", "/v1/Statistics/total", """{"duration":9,"distance":8,"data":{"collectables":{},"weapon":{},"animal":{},"daily_missions":{}}}""", ("user_id", "1001"));
+        var both = Importer.FromReplies("1001", "sample", [profile, total]);
+        Assert.Contains("statistics", both.Report.Restored);
+        Assert.Equal((8.0, 9.0), (both.Model.Stats!.Distance, both.Model.Stats.Duration));
+
+        var noData = Importer.FromReplies("1001", "sample", [R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", """{"id":1001,"handle":"sample","stats":[]}""", ("hostname", "sample"))]);
+        Assert.Null(noData.Model.Stats);
+        Assert.Contains("statistics (not in the zip)", noData.Report.Missing);
+    }
 }

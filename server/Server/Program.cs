@@ -38,6 +38,8 @@ const string AdminUsage = """
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
     It prints one line per account and family that changes (the rows before and after, ascending by account, then family), one line per family (accounts that change, accounts with a row that rises, how many of them on an item the Skills tab shows, the largest and total rise in XP) and a total line. Without --apply nothing is written; --apply
     changes each account in one transaction; a second run changes nothing. It never runs at start. Run it once, with the server stopped, after `backup` (docs/server.md#one-shooting-skill-per-weapon-type).
+    admin restore-stats [--apply] [--account <id or handle>] (#1511) gives the accounts whose archive claim found no statistics (their latest restore says `statistics (not in the zip)`, and they have no statistics row) the statistics of the `Public_user/getByHostname` reply that claim kept, without restoring them again: skills, wallet and play stay.
+    It prints one JSON line per account (account, hunterscoreBefore, hunterscoreAfter, achievementsChanged, thresholdsEarned) and a total line (accounts, skipped, applied); `skipped` counts the qualifying accounts whose kept reply has no statistics (nothing to restore). Without --apply nothing is written and no write lock is taken; --apply changes each account in one transaction and counts its hunterscore and achievements as a restore does; a second run lists nothing. Run it once, with the server stopped, after `backup` (docs/server.md#restore-stats).
     admin weapon-families prints the table of every weapon item of the catalogue (Markdown, ascending by id): id, name, finish, the family (its representative's id) and why the item is in it (name, chain, shares, alone), then a count line. It writes nothing and the same catalogue prints the same bytes (docs/server.md#weapon-families).
     admin mission-weapons <folder> writes the two audit tables of the weapons the mission objectives accept into the folder: mission-objectives.md (every objective, its weapon condition and the accepted weapons) and weapon-missions.md (every weapon and the objectives that accept it). A community server's catalogue only; the same catalogue gives the same bytes (docs/server.md#weapons-of-a-mission).
     admin ban <account: user id or handle | Steam id (17 digits)> [reason] bans the Steam id for good (no sign-in with it, deleting the account does not lift it) and sets banned on its current account, if any. The player reads the reason on the sign-in page: write it for him.
@@ -573,6 +575,19 @@ void Admin(string[] a)
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
         foreach (var line in loaded.MergeWeaponSkills(apply, only)) Console.WriteLine(line);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "restore-stats")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        foreach (var line in loaded.RestoreStatistics(apply, only)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "weapon-families")
