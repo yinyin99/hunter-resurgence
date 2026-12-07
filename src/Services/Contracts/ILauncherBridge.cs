@@ -70,8 +70,8 @@ public interface ILauncherBridge
     string? LastStartMode { get; }
     /// <summary>A text key the start's note line shows instead of the Steam one: <c>Launch.DirectRetry</c> once a direct session that could not connect was started again with the old connection setup; null until then, and again at the next start.</summary>
     string? StartNote => null;
-    /// <summary>The connection the next start is expected to use and why, as the problem report tells it (<c>Mode</c> <c>direct</c> or <c>kit</c>); <c>POST /auth/launch</c> sends both so the server keeps the reason with the hunt (#1489). Null: unknown (the website, a launcher without a game).</summary>
-    (string Mode, string Why)? NextConnection => null;
+    /// <summary>The connection the next start is expected to use and why, as the problem report tells it (<c>Mode</c> <c>direct</c> or <c>kit</c>); <c>POST /auth/launch</c> sends both so the server keeps the reason with the hunt (#1489). Reads the server's announcement of the direct host first, as the start does (#1499). Null: unknown (the website, a launcher without a game).</summary>
+    Task<(string Mode, string Why)?> NextConnectionAsync() => Task.FromResult<(string Mode, string Why)?>(null);
     /// <summary>Builds the problem report zip (never throws; a missing file is listed as missing).</summary>
     Task<ProblemReport> BuildReportAsync(string trigger);
     /// <summary>Sends a built report to the community server.</summary>
