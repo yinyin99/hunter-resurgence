@@ -1197,7 +1197,7 @@ public class DirectStartTests
         using var pc = new Pc();
         var bridge = pc.Bridge();
         Assert.Equal(("direct", "the server announces it"), bridge.NextConnection);
-        pc.Prefs.OldConnection = true;
+        (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
         Assert.Equal(("kit", "the player chose the old connection setup"), bridge.NextConnection);
     }
 
