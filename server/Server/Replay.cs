@@ -353,7 +353,7 @@ public static class Replay
             people=o("<div>").addClass("hr-others").css("margin-bottom","15px"),theirs=o("<div>").addClass("hr-others").css({"max-height":"calc(100% - 180px)",overflow:"auto"});
             function show(u){var mine=++seq;theirs.empty();r.v1("GET","/game/user/"+u.id+"/lodges",null,hd).then(function(ls){ls=(ls||[]).filter(function(l){return!l.locked});
             return Promise.all(ls.map(function(l){return type(l)})).then(function(imgs){if(mine!==seq)return;theirs.empty();
-            if(!ls.length)return theirs.text(d("hun_webgui_trophy_lodge_selector_no_lodges"));
+            if(!ls.length){var t=d("hun_webgui_trophy_lodge_selector_no_lodges_other");return theirs.text((/^\[/.test(t)?"{name} doesn't own any lodges yet.":t).replace("{name}",function(){return u.name}))}
             var box=o("<div>").attr("data-owner",u.id).appendTo(theirs);
             ls.forEach(function(l,k){o("<div>").addClass("lodge-select__item").append(o("<img>").addClass("lodge-select__image").attr({src:imgs[k],alt:""}),
             o("<button>").addClass("btn btn-ui lodge-select__open").attr({"data-lodge-id":l.id,"data-lodge-name":l.name,"data-locked":"false"}).text(l.name)).appendTo(box)})})
@@ -524,7 +524,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         }
 
         static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/([a-z_]+)\.js\z", RegexOptions.ECMAScript);
-        const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", Opening = "hunterSetLocale({";
+        const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", NoLodgesKey = "\"hun_webgui_trophy_lodge_selector_no_lodges_other\"", Opening = "hunterSetLocale({";
 
         /// <summary>The door page's Players tab label (#1311), "Players Lodges" beside the game's "Friends Lodges": the game's locale scripts have no such text, so each is served with it, by the script's language (the file name); an unknown language gets the English.
         /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label. A language whose game texts for "My Lodges" and "Friends Lodges" are English (Czech, Danish, Dutch, Romanian, Slovenian, Turkish) has none here, so its bar is not mixed: it gets the English. The page falls back to the English too when the label comes back as the bracketed key (a locale script cached before it was served).</summary>
@@ -536,8 +536,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sv_se"] = "Spelares stugor",
         };
 
-        /// <summary>The lodge selection page labels its hide button, and its Players tab, with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
-        /// (the hide label in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
+        /// <summary>The lodge selection page labels its hide button, its Players tab and the empty list of another player's lodges (#1495, `{name}` is his handle) with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
+        /// (the hide label and the empty list's in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
         internal static string Labelled(string code, string text)
         {
             if (!text.StartsWith(Opening, StringComparison.Ordinal)) return text;
@@ -545,6 +545,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             if (!text.Contains(HideKey, StringComparison.Ordinal)) add.Append(HideKey).Append(": \"Hide\",");
             if (!text.Contains(PlayersKey, StringComparison.Ordinal))
                 add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(code, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
+            if (!text.Contains(NoLodgesKey, StringComparison.Ordinal)) add.Append(NoLodgesKey).Append(": \"{name} doesn't own any lodges yet.\",");
             return add.Length == 0 ? text : Opening + "\n" + add + text[Opening.Length..];
         }
 

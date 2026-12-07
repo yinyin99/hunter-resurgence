@@ -289,6 +289,9 @@ public class ReplayTests : IAsyncLifetime
         Assert.Contains("/game/user/\"+u.id+\"/lodges", text);
         Assert.Contains("toggleClass(\"active\",j===i)", text);  // the chosen tab is marked, and the chosen person the same way (#1311)
         Assert.Contains("o(this).addClass(\"active\").siblings().removeClass(\"active\");show(u)", text);
+        Assert.Contains("d(\"hun_webgui_trophy_lodge_selector_no_lodges_other\")", text);  // a list of another player's lodges that is empty names him (#1495); the page's own key is the player's own list's, which the page's template shows
+        Assert.DoesNotContain("d(\"hun_webgui_trophy_lodge_selector_no_lodges\")", text);
+        Assert.Contains(".replace(\"{name}\",function(){return u.name})", text);
         Assert.Contains(ProtocolLiterals.PageBridge + ".isHost()", text);  // the host and single player get the tabs at once
         Assert.Contains("\"/game/user/lodge_join\"", text);  // a joining player only when the server says his launcher patches his game
         // a script the rewrite already changed, and one missing any one of its three places, are served as they are (all or none)
@@ -693,10 +696,10 @@ public class ReplayTests : IAsyncLifetime
         Put("fr_fr.js", "hunterSetLocale({\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n");
         Put("xx_xx.js", "hunterSetLocale({\n\"a\": \"A\"\n});\n");
         Put("yy_yy.js", "something else");
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hr_players_lodges\": \"Players Lodges\",\n\"a\": \"A\"\n});\n"), await Get("en_us"));
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hr_players_lodges\": \"\\u0417\\u0430\\u043b\\u044b \\u0438\\u0433\\u0440\\u043e\\u043a\\u043e\\u0432\",\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n"), await Get("ru_ru"));  // the language's own words, as escapes
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n"), await Get("de_de"));  // an existing label stays
-        Assert.Equal("mirror", (await Get("fr_fr")).Source);
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hr_players_lodges\": \"Players Lodges\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"a\": \"A\"\n});\n"), await Get("en_us"));
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hr_players_lodges\": \"\\u0417\\u0430\\u043b\\u044b \\u0438\\u0433\\u0440\\u043e\\u043a\\u043e\\u0432\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n"), await Get("ru_ru"));  // the language's own words, as escapes
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n"), await Get("de_de"));  // an existing label stays
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n"), await Get("fr_fr"));  // only the label it lacks is added
         Assert.Contains("\"hr_players_lodges\": \"Players Lodges\"", (await Get("xx_xx")).Text);  // an unknown language: English
         Assert.Equal("mirror", (await Get("yy_yy")).Source);
         // every page language has its own text
@@ -720,7 +723,7 @@ public class ReplayTests : IAsyncLifetime
             Directory.CreateDirectory(Path.GetDirectoryName(f)!);
             File.WriteAllText(f, text);
         }
-        const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n";
+        const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n});\n";
         Put("fr_fr.js", French);
         Put("cs_cz.js", French.Replace("Cach\\u00e9s", "Done"));
         var folder = Path.Combine(tmp, "page-texts");
@@ -738,9 +741,9 @@ public class ReplayTests : IAsyncLifetime
         File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{\"filter\": \"Filtre \u00e9\", \"done\": \"Fait\"}");
         await using var own = await Loopback.StartAsync(new Game(Cfg, null, mirror) { PageTexts = PageTexts.Load(folder) });
         var fr = Encoding.Latin1.GetString(await Body(own, "fr_fr"));
-        Assert.Equal("hunterSetLocale({\n\"filter\": \"Filtre \\u00e9\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n", fr);  // the English one is ours, the original's text stays
+        Assert.Equal("hunterSetLocale({\n\"filter\": \"Filtre \\u00e9\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n});\n", fr);  // the English one is ours, the original's text stays
         var parsed = PageTexts.ReadScript(fr);
-        Assert.Equal(["filter", "done", "hun_web_gui_hide", "hr_players_lodges"], parsed.Keys);
+        Assert.Equal(["filter", "done", "hun_web_gui_hide", "hr_players_lodges", "hun_webgui_trophy_lodge_selector_no_lodges_other"], parsed.Keys);
         Assert.Equal("Hotovo", PageTexts.ReadScript(Encoding.Latin1.GetString(await Body(own, "cs_cz")))["done"]);  // Czech is served the same way
         Assert.Equal(await Body(plain, "cs_cz"), await Body(without, "cs_cz"));
     }
