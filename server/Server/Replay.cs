@@ -617,7 +617,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         }
 
         /// <summary>The links of a JSON reply to the original's avatar host (`avatar_host`: `https://&lt;host&gt;/…` or `http://`, also JSON-escaped; the scheme is required, so a protocol-relative address, `wss://` and a typed text stay) are this server's own: `https://&lt;game_web_host&gt;/media/avatar/…`, the rest of the address as it was. What the game
-        /// and its pages show of the other players (boards, friends, the multiplayer list, a profile, a conversation) holds such links where a player's picture, or a recorded reply, names the original's host, which the publisher may switch off and which
+        /// and its pages show of the other players (boards, friends, the multiplayer list, a profile, a conversation) holds such links where a player's picture, or a data file, names the original's host, which the publisher may switch off and which
         /// is told that a player plays. The pictures are answered here (<see cref="AvatarPicture"/>). A reply without the host is returned as it is, the same instance.</summary>
         public Reply OwnAvatars(Reply reply)
         {

@@ -8,7 +8,7 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The recorded catalogue and the achievement definitions of the connect reply as text (<see cref="StartPasses.Stamp"/>).</summary>
+    /// <summary>The catalogue and the achievement definitions of the connect reply as text (<see cref="StartPasses.Stamp"/>).</summary>
     internal string CatalogueText() => application.ToJsonString() + (connect["achievements"]?.ToJsonString() ?? "");
 }
 

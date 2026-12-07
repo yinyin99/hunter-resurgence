@@ -41,8 +41,7 @@ public sealed partial class State
     static readonly string[] RESERVE_KEYS = ["populations", "species_ammo"];
     const long COLOUR = 4294967040;
 
-    /// <summary>The starting data of an account: items and wallet from src (a connect reply), skills from its levels and
-    /// list (the player's Skill/list reply). The one source an importer's rows replace (call inside the account's transaction).</summary>
+    /// <summary>The starting data of an account: items and wallet from src (a connect reply), skills from its levels. The one source an importer's rows replace (call inside the account's transaction).</summary>
     void Seed(Db con, JsonObject src)
     {
         var rows = src["inventory"]!["items"]!.AsArray();
@@ -53,7 +52,7 @@ public sealed partial class State
                      long.Parse(Py.Str(i!["guid"])), i["item_id"], i["slot"], Py.Dumps(i["metadata"]), i["units"]);
         foreach (var (currency, amount) in src["wallet"] as JsonObject ?? new JsonObject())
             con.Exec("INSERT INTO wallet (account_id, currency, amount) VALUES ($a, ?, ?)", currency, amount);
-        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject(), new JsonObject());
+        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject());
         foreach (var (kind, key, xp) in seeded.Where(r => r.Kind != "weapon"))
             con.Exec("INSERT OR IGNORE INTO skills (account_id, kind, key, xp) VALUES ($a, ?, ?, ?)", kind, key, xp);
         foreach (var (key, xp) in OneSkillPerWeaponType(seeded.Where(r => r.Kind == "weapon").Select(r => (r.Key, r.Xp))))
@@ -137,28 +136,20 @@ public sealed partial class State
         return [.. guids];
     }
 
-    /// <summary>skills rows from the connect's integer `skills` levels and Skill/list numbers: the
-    /// Skill/list XP, raised to the start of the connect's level when that connect is newer.</summary>
-    public static List<(string Kind, long Key, double Xp)> SeedSkills(JsonObject levels, JsonObject numbers)
+    /// <summary>skills rows from the connect's integer `skills` levels: the start XP of each level, at least a fresh skill's.</summary>
+    public static List<(string Kind, long Key, double Xp)> SeedSkills(JsonObject levels)
     {
-        static (string, long, double) Row(string kind, long key, JsonNode? level, JsonNode? number)
-        {
-            var a = Py.Truthy(number) ? Skills.Xp(Py.D(number)) : Skills.FRESH_XP;
-            var b = Skills.Threshold(Py.L(level));
-            return (kind, key, b > a ? b : a);
-        }
+        static (string, long, double) Row(string kind, long key, JsonNode? level) => (kind, key, Math.Max(Skills.Threshold(Py.L(level)), Skills.FRESH_XP));
         var rows = new List<(string, long, double)>();
         foreach (var kind in new[] { "spotting", "tracking" })
         {
-            var seen = Py.Truthy(numbers[kind]) ? numbers[kind]!.AsArray() : new JsonArray();
             var lv = G(levels, kind, new JsonArray())!.AsArray();
             for (var i = 0; i < lv.Count; i++)
-                rows.Add(Row(kind, i, lv[i], i < seen.Count ? seen[i] : null));
+                rows.Add(Row(kind, i, lv[i]));
         }
-        var seenW = Py.Truthy(numbers["weapon"]) ? numbers["weapon"]!.AsObject() : new JsonObject();
         if (Py.Truthy(levels["weapon"]))
             foreach (var (w, level) in levels["weapon"]!.AsObject())
-                rows.Add(Row("weapon", long.Parse(w), level, seenW[w]));
+                rows.Add(Row("weapon", long.Parse(w), level));
         return rows;
     }
 

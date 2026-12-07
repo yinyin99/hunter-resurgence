@@ -202,6 +202,8 @@ An unset secret removes its line; spaces and line breaks around a value are trim
 
 Tag an older commit of `main` with the next version and push it: `git tag -a server-1.1.1 <older sha> -m "Roll back to server-1.0.0"`. The deploy rolls that commit out like any other (its image is rebuilt from the commit). A tag is never moved or reused.
 
+**Rolling back to an image from before #1494** (the server that read HAR recordings): that server ignores the data files and reads `recordings_dir`, so keep `~/server/recordings/` until no such rollback is wanted. Before the rollback put back what it reads: `recordings_dir` (`"recordings"`) in `settings.json`, the three HAR files in `~/server/recordings/` (they are still there), and the current `mission_rules.json` copied from `~/server/data-files/` into `~/server/recordings/` (the old one in that folder is older if the rules changed since). Then the old server starts as it did.
+
 A deploy whose containers are not healthy rolls itself back, unless the new server already migrated the database (below; [Deploys](#deploys)). For a rollback that cannot wait for a run, the running versions are the `WEB_TAG`, `SERVER_TAG` and `NATPT_TAG` lines of `~/web/.env`, and every pushed sha stays in GHCR; find an older one in the list of `deploy` runs on GitHub, on the package page, or with `docker images` on the VPS. Then:
 
 ```
@@ -264,7 +266,7 @@ ssh deploy@<vps> "cd ~/web && docker compose restart web"
 
 - `web_host`: the website's public domain, `<domain>` (`SITE_DOMAIN`). The server and the website share it: the website forwards the browser's `Host`, and the server's cookies and Steam return links are made for it.
 - the other host keys: `game_web_host` (required) and the rest, the game's real host names; a key left out is a placeholder ([server.md](server.md#run-it)).
-- `install_dir`: `install`; `data_dir`: `/data` (the volume, which also holds the [data files](#data-files-of-the-community-server)); `mirror_dir`, `images_dir`, `variants_file` as in the folder above. A `recordings_dir` left in the file is ignored.
+- `install_dir`: `install`; `data_dir`: `/data` (the volume, which also holds the [data files](#data-files-of-the-community-server)); `mirror_dir`, `images_dir`, `variants_file` as in the folder above. A `recordings_dir` left in the file is ignored by the current server; keep it, and the `recordings/` folder, until no rollback to an older image is wanted ([Rollback](#rollback)).
 - `listeners`: `[{ "address": "0.0.0.0", "port": 8080 }]`: plain HTTP, no `cert`, no `admin` (the admin API is for a person at the machine and is never behind the proxy).
   The admin commands that matter on the VPS are therefore command-line ones, run in the running container, e.g. `cd ~/web && docker compose exec -T server dotnet server.dll admin rescore --account <id> --kill <kill id>` (a dry run; `--apply` writes: take a [backup](#backups) first; [server.md](server.md#admin-api)).
   <a id="admin-commands-on-the-vps"></a>**Which admin commands are safe on the running server** (#1199): an admin command opens the database with the schema step only and none of the start's writing passes, and a dry run reads in a deferred transaction, so none of these holds the write lock a player's request waits for ([server.md](server.md#admin-commands-lock)).
@@ -301,7 +303,7 @@ cp recordings/mission_rules.json data-files/
 docker run --rm -v web_serverdata:/data -v ~/server/data-files:/in:ro alpine sh -c 'cp /in/*.json /data/'
 ```
 
-The file has the same bytes as the recorded text, so the game gets the same replies; check the first start's log for `catalogue.json: read from data_dir (<n> bytes)` and its two siblings, and that `missions: <n> objective rules from mission_rules.json` is still there. `-j` writes no trailing newline; a HAR whose `content` has `"encoding": "base64"` is not this case (the three live files are plain text). Keep `~/server/data-files/` (the volume is not in the `backup` and `rollout.sh` leaves it alone) and delete `recordings/` after the first deploy that reads the files has been checked. A later change of a file is the same `cp` into `/data` and `cd ~/web && docker compose restart server`; edit `mission_rules.json` in `~/server/data-files/` and copy it the same way (a copy left in `recordings/` is no longer read).
+The file has the same bytes as the recorded text, so the game gets the same replies; check the first start's log for `catalogue.json: read from data_dir (<n> bytes)` and its two siblings, and that `missions: <n> objective rules from mission_rules.json` is still there. `-j` writes no trailing newline; a HAR whose `content` has `"encoding": "base64"` is not this case (the three live files are plain text). Keep `~/server/data-files/` (the volume is not in the `backup` and `rollout.sh` leaves it alone) and keep `recordings/` too: only an image from before #1494 reads it, and a rollback to one needs it ([Rollback](#rollback)). Delete it when no such rollback is wanted. A later change of a file is the same `cp` into `/data` and `cd ~/web && docker compose restart server`; edit `mission_rules.json` in `~/server/data-files/` and copy it the same way (a copy left in `recordings/` is no longer read).
 
 ## The game's direct host
 
@@ -314,7 +316,7 @@ The launcher can start the game pointed at `play.<domain>` instead of using the 
    `cp ~/server/settings.json ~/server/settings.new.json`, edit `~/server/settings.new.json`, then
    `cd ~/web && docker compose exec -T server dotnet server.dll --settings /srv/settings.new.json check-hosts`.
    The server reads the settings first and stops at once on a wrong value, saying which rule it breaks (`game_direct_host: must not contain ...`); fix the file and run it again. The check reads the database read-only, so it is safe in the live container.
-3. **`check-hosts`.** The run of step 2 prints its report ([server.md](server.md#the-game-without-the-player-kit)). It must exit 0: decide every source and name it lists (a body the rewrite skips that holds the game's host, a longer name or another name under the domain) and give the ones that are fine to `--allow`; anything else is fixed in the mirror, the recordings or the data first.
+3. **`check-hosts`.** The run of step 2 prints its report ([server.md](server.md#the-game-without-the-player-kit)). It must exit 0: decide every source and name it lists (a body the rewrite skips that holds the game's host, a longer name or another name under the domain) and give the ones that are fine to `--allow`; anything else is fixed in the mirror or the data files first.
 4. **Restart with the new value.**
    `cp ~/server/settings.json ~/server/settings.old.json && mv ~/server/settings.new.json ~/server/settings.json && cd ~/web && docker compose restart server`.
    `cd ~/web && docker compose ps server` shows it running and `docker compose logs --tail 30 server` has no error; if it does not come up, put the old file back:
