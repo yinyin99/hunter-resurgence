@@ -90,6 +90,22 @@ public class GameSettingsServiceTests
         Assert.True((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.RemoteKill);
     }
 
+    [Fact]
+    public async Task TheOldConnectionBoxTellsItsOwnerWhatItWasAndIsAtEachSave()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        var heard = new List<(bool Was, bool On)>();
+        var prefs = new Prefs();
+        var svc = new GameSettingsService(Config(), prefs, temp.Path, () => { }, oldConnectionSaved: (was, on) => heard.Add((was, on)));
+        var options = (await svc.ReadAsync()).Options;
+        Assert.True((await svc.SaveAsync(options with { OldConnection = true })).Ok);
+        Assert.True((await svc.SaveAsync(options with { OldConnection = true })).Ok);
+        Assert.True((await svc.SaveAsync(options with { OldConnection = false })).Ok);
+        Assert.Equal([(false, true), (true, true), (true, false)], heard);
+    }
+
     // #1271: the box is checked by default and survives a reload through launcher.json
     [Fact]
     public async Task TheMinimizeLauncherBoxIsOnByDefaultAndSurvivesAReload()

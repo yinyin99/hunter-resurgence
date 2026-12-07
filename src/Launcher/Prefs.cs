@@ -20,6 +20,8 @@ public sealed class Prefs
     public bool StartWithSteam { get; set; } = true;
     /// <summary>The Game settings' "Use the old connection setup" box: every start uses the player kit instead of the direct connection (<see cref="DirectMode"/>), so support can move a player back.</summary>
     public bool OldConnection { get; set; }
+    /// <summary>The launcher version that set or kept the box (<see cref="DirectMode.OldConnectionSaved"/>); another version clears the box once (<see cref="DirectMode.KitReason"/>). Null: the box is off, or was ticked by a launcher that did not record it.</summary>
+    public string? OldConnectionVersion { get; set; }
     /// <summary>The Game settings' multiplayer test box: every start of the known exe gets the remote kill patch (<see cref="Launcher.RemoteKill"/>). Off by default until it is proven in real multiplayer hunts.</summary>
     public bool RemoteKill { get; set; }
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
@@ -37,6 +39,8 @@ public sealed class Prefs
     public string? DirectFailedLauncher { get; set; }
     public string? DirectFailedHost { get; set; }
     public int DirectFailures { get; set; }
+    /// <summary>When a direct start last failed with 12007 (name not resolved) after a pre-flight that reached the name, and was not marked as a failure for it (<see cref="DirectMode.Ended"/>); a second one within the hold marks it.</summary>
+    public DateTimeOffset? DirectNameLookup { get; set; }
     /// <summary>The Game settings were saved once: the first game start no longer asks for them.</summary>
     public bool GameSettingsSaved { get; set; }
     /// <summary>The game's language (a code of <see cref="GameLanguages"/>, the launch URL's <c>lang</c>); null until the player chooses or switches the launcher's language to one the game has (<see cref="LauncherLanguageSwitcher"/>), then the launcher's language when the game has it (<see cref="GameSettingsService.LanguageAsync"/>).</summary>

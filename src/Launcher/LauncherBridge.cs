@@ -573,7 +573,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection, so the direct session is not marked failed and nothing is started again
                 var skipVerdict = windowless || retried && !window;
                 var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
-                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
+                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read, held.Preflight) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
                 var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
