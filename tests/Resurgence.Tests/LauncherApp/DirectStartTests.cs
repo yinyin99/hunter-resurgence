@@ -1170,6 +1170,16 @@ public class DirectStartTests
     }
 
     [Fact]
+    public void TheBridgeTellsTheNextConnectionAndWhyAsTheProblemReportDoes()
+    {
+        using var pc = new Pc();
+        var bridge = pc.Bridge();
+        Assert.Equal(("direct", "the server announces it"), bridge.NextConnection);
+        pc.Prefs.OldConnection = true;
+        Assert.Equal(("kit", "the player chose the old connection setup"), bridge.NextConnection);
+    }
+
+    [Fact]
     public async Task TheServerAnnouncesTheNameAnAnswerWithoutItTurnsItOffAndNoAnswerKeepsTheSavedOne()
     {
         using var pc = new Pc();

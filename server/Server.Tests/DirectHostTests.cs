@@ -210,6 +210,24 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
+    {
+        (string, string)[] Client() =>
+            [("Authorization", "Bearer " + game.Tokens!.Access(Account, GameTokens.GameScope)), ("Content-Type", "application/json"), ("X-Hun-Session", state.Store.CreateToken(Account, Lifetimes.Session)), ("X-App-Id", "client")];
+        string? Stored()
+        {
+            using var con = state.Store.Open(Account);
+            return con.Scalar("SELECT connection FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
+        }
+        var body = Json("""{"client_version": 1, "g_data": {}, "suspicious_dll": 0}""");
+        Assert.Equal(200, (await Fetch(Direct, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);
+        Assert.Equal("direct", Stored());
+        Assert.Equal(200, (await Fetch(Canonical, "POST", ProtocolLiterals.WebRpcBase + "/connect", Client(), body)).Status);  // the same hunt, reached through the old setup's name
+        Assert.Equal("kit", Stored());
+        Assert.Contains($"connect account {Account} via direct", Fixtures.ConsoleText(() => state.ConnectReply(Account, null, null, "direct")));
+    }
+
+    [Fact]
     public async Task TestThePagesOriginIsTheDirectHostsForADirectRequestAndAForeignOneIsStillRefused()
     {
         Assert.Equal(204, (await Fetch(Direct, "POST", "/auth/signout", [("Origin", "https://" + Direct)])).Status);
