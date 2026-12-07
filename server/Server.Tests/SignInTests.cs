@@ -556,6 +556,9 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Eq("""{"categories": [], "unlocked": 0, "recent": []}""", JsonNode.Parse((await Get("web.test", "/hunters/one/achievements")).Body));  // no definitions in the sample connect
         Assert.Equal(404, (await Get("web.test", "/hunters/nobody/achievements")).Status);
         Assert.Equal(404, (await Get("web.test", "/hunters/banned/achievements")).Status);
+        Eq("""{"rows": []}""", JsonNode.Parse((await Get("web.test", "/hunters/one/challenges")).Body));  // no definitions in the sample connect
+        Assert.Equal(404, (await Get("web.test", "/hunters/nobody/challenges")).Status);
+        Assert.Equal(404, (await Get("web.test", "/hunters/banned/challenges")).Status);
     }
 
     [Fact]
@@ -1118,7 +1121,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var latest = await server.SendAsync("GET", "web.test", "/hunters/Hunter_One/hunts/latest", [Ck("hr_session", cookie)]);
         var antlerId = (long)JsonNode.Parse(latest.Body)!["antlers"]!.AsArray().Single()!["id"]!;
         foreach (var path in new[] { "/hunters/Hunter_One", "/hunters/Hunter_One/statistics", "/hunters/Hunter_One/skills", "/hunters/Hunter_One/trophies", "/hunters/Hunter_One/dogs",
-                                     "/hunters/Hunter_One/ranks", "/hunters/Hunter_One/achievements", "/hunters/Hunter_One/best", "/hunters/Hunter_One/hunts", "/hunters/Hunter_One/hunts/latest",
+                                     "/hunters/Hunter_One/ranks", "/hunters/Hunter_One/achievements", "/hunters/Hunter_One/challenges", "/hunters/Hunter_One/best", "/hunters/Hunter_One/hunts", "/hunters/Hunter_One/hunts/latest",
                                      "/hunters/Hunter_One/score/1", $"/hunters/Hunter_One/antler/{antlerId}", "/hunters/nobody" })
         {
             SignedOut(await server.SendAsync("GET", "web.test", path, []));

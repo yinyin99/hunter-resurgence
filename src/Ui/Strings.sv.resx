@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Använda vapen</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Inga bilder att visa.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Inga troféer att visa.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Inga utmaningar att visa.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Den här jägaren har inga hundar.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Inga vänner att visa.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Ladda ner galleriet</value></data>

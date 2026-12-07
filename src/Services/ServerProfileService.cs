@@ -97,7 +97,11 @@ public sealed class ServerProfileService(HttpClient http, ServerCookie cookie, I
     public async Task<IReadOnlyList<Milestone>> MilestonesAsync(string handle, string kind) => await GetRanksAsync(handle) is { } r
         ? [.. r.Milestones.Where(m => m.Category == kind).Select(m => new Milestone(m.Title, m.Steps.Count(s => m.Value >= s), [.. m.Steps.Select(Count)], Count(m.Value), m.Icon, m.StepTitle ?? "", m.StepText ?? ""))]
         : [];
-    public Task<IReadOnlyList<Challenge>> ChallengesAsync(string handle) => mock.ChallengesAsync(handle);
+    /// <summary><c>GET /hunters/&lt;handle&gt;/challenges</c>: every challenge of the server's list, each with whether the hunter completed it and the completion day (none when not done or the row has no date). A failed answer is none, never the mock's.</summary>
+    public async Task<IReadOnlyList<Challenge>> ChallengesAsync(string handle) =>
+        await GetAsync<ServerChallenges>($"{ServerSessionApi.Hunters}/{Uri.EscapeDataString(handle)}{ServerSessionApi.ChallengesSuffix}", "challenges") is { Rows: not null } c
+            ? [.. c.Rows.Select(r => new Challenge(r.Title, r.Description, DateOnly.TryParseExact(r.Date, "yyyy-MM-dd", out var d) ? d : null, r.Done))]
+            : [];
     /// <summary><c>GET /hunters/&lt;handle&gt;/skills</c>: the species with their spotting and tracking rings, or the weapons grouped by their category with a shooting ring. A failed answer is no skills.</summary>
     public async Task<IReadOnlyList<Skill>> SkillsAsync(string handle, string kind)
     {

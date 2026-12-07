@@ -485,6 +485,20 @@ public class ServerProfileServiceTests
     }
 
     [Fact]
+    public async Task TheChallengesAreTheServersListWithTheCompletedOnesAndTheirDay()
+    {
+        var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"rows":[{"id":15,"title":"Assassin","description":"Kill three animals within 5 minutes.","done":true,"date":"2024-05-16"},{"id":17,"title":"Truffle Pig","description":"Find five mushrooms in one hunt.","done":false,"date":null},{"id":25,"title":"Lucky Luke","description":"Kill an albino.","done":true,"date":null}]}"""));
+        var rows = await Make(fake).ChallengesAsync("fox");
+        Assert.Equal("/hunters/fox/challenges", Assert.Single(fake.Seen).RequestUri!.AbsolutePath);
+        Assert.Equal([new Challenge("Assassin", "Kill three animals within 5 minutes.", new DateOnly(2024, 5, 16)), new Challenge("Truffle Pig", "Find five mushrooms in one hunt.", null, false), new Challenge("Lucky Luke", "Kill an albino.")], rows);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "{}")]
+    [InlineData(HttpStatusCode.OK, "<html>")]
+    public async Task AFailedChallengesAnswerIsNoChallenges(HttpStatusCode code, string body) => Assert.Empty(await Make(new Fake(_ => Json(code, body))).ChallengesAsync("fox"));
+
+    [Fact]
     public void TheAchievementsTabHasAServerSource() => Assert.Contains("achievements", ServerProfileService.Tabs);
 
     [Fact]

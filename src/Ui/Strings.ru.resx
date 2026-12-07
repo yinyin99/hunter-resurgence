@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Использованное оружие</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Нет изображений для показа.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Нет трофеев для показа.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Нет испытаний для показа.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>У этого охотника нет собак.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Нет друзей для показа.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Скачать галерею</value></data>
