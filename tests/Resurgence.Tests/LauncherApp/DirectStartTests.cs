@@ -1192,13 +1192,26 @@ public class DirectStartTests
     }
 
     [Fact]
-    public void TheBridgeTellsTheNextConnectionAndWhyAsTheProblemReportDoes()
+    public async Task TheBridgeTellsTheNextConnectionAndWhyAsTheProblemReportDoes()
     {
         using var pc = new Pc();
         var bridge = pc.Bridge();
-        Assert.Equal(("direct", "the server announces it"), bridge.NextConnection);
+        Assert.Equal(("direct", "the server announces it"), await bridge.NextConnectionAsync());
         (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
-        Assert.Equal(("kit", "the player chose the old connection setup"), bridge.NextConnection);
+        Assert.Equal(("kit", "the player chose the old connection setup"), await bridge.NextConnectionAsync());
+    }
+
+    [Fact]
+    public async Task AFreshInstallTellsTheNextConnectionAfterReadingTheAnnouncement()
+    {
+        using var pc = new Pc();
+        pc.Prefs.DirectHost = null;  // nothing saved yet: the first launch comes before the first read
+        pc.Read = () => { pc.Prefs.DirectHost = Host; return Task.FromResult(true); };
+        Assert.Equal(("direct", "the server announces it"), await pc.Bridge().NextConnectionAsync());
+        // a server that does not announce it still says so
+        pc.Prefs.DirectHost = null;
+        pc.Read = () => Task.FromResult(true);
+        Assert.Equal(("kit", "the server does not announce it"), await pc.Bridge().NextConnectionAsync());
     }
 
     [Fact]
