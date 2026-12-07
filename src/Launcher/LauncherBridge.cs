@@ -761,7 +761,16 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
     public string? StartNote => startNote;
-    public (string Mode, string Why)? NextConnection => install() is { } g && direct is not null ? Pair(direct.Describe(g.ClientExe)) : null;
+    public async Task<(string Mode, string Why)?> NextConnectionAsync()
+    {
+        if (install() is not { } g || direct is null) return null;
+        // the server's announcement first (#1499): a fresh install has no saved name yet, and the start reads it as this does; off the UI thread, as PlanAsync is
+        return await Task.Run(async () =>
+        {
+            await direct.ReachAsync();
+            return Pair(direct.Describe(g.ClientExe));
+        });
+    }
     static (string, string) Pair(Connection c) => (c.Mode, c.Why);
     public event Action? StartStateChanged;
     public void StartWithoutSteam() { if (waitingForSteam) skipSteam.Set(); }
