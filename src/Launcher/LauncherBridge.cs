@@ -54,7 +54,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         pictures: Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), clearBrowser: MainWindow.ClearBrowserCache,
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
-        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
+        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser, machineCompat: Microsoft.Win32.Registry.LocalMachine, log: bridgeLog).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
         movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), endCrashed: ids => GameFiles.EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), bridgeLog).GetAwaiter().GetResult(), prefs: env.Prefs, savePrefs: env.Save)
     { }

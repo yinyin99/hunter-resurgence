@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using Resurgence.Services;
 
@@ -7,9 +8,9 @@ namespace Resurgence.Launcher;
 /// The Game settings dialog on the game's real files (<see cref="GameFiles"/>). Nothing is written while the client runs. The client reads another graphics file with <c>/steam</c> than without
 /// (<see cref="Settings.GraphicsFileNoSteam"/>): the file of the mode the game starts in is read and written, both when <paramref name="plannedMode"/> cannot tell
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
-/// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> (HKCU in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets. <paramref name="oldConnectionSaved"/> hears of the old connection box at each save (it was, it is: <see cref="DirectMode.OldConnectionSaved"/>).
+/// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets. <paramref name="oldConnectionSaved"/> hears of the old connection box at each save (it was, it is: <see cref="DirectMode.OldConnectionSaved"/>).
 /// </summary>
-public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Action<bool, bool>? oldConnectionSaved = null, Func<string?>? clientExe = null, RegistryKey? compat = null) : IGameSettingsService
+public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Action<bool, bool>? oldConnectionSaved = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null) : IGameSettingsService
 {
     static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, false, true);
 
@@ -65,7 +66,8 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
                 prefs.DisplayMode = mode;
                 savePrefs();
             }
-            if (mode != DisplayMode.Fullscreen && compat is not null && clientExe?.Invoke() is { } exe) DpiCompat.Set(compat, exe);
+            if (mode != DisplayMode.Fullscreen && compat is not null && machineCompat is not null && clientExe?.Invoke() is { } exe && DpiCompat.Set(compat, machineCompat, exe) is { } dpiError)
+                log?.LogWarning("The game could not be marked DPI-aware for the start: {Error}", dpiError);
             if (mode != DisplayMode.Borderless) return (false, null);
             var b = g ?? GameFiles.DefaultGraphics();
             b = ToGraphics(b, Native(ToOptions(b, null, mode)));

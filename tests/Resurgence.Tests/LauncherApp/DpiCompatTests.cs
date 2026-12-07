@@ -5,18 +5,20 @@ using static Resurgence.Tests.LauncherApp.Files;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>#1509: the game's exe is marked DPI-aware before a Borderless or Windowed start, on a temporary key instead of HKCU.</summary>
+/// <summary>#1509: the game's exe is marked DPI-aware before a Borderless or Windowed start, on temporary keys instead of HKCU and HKLM.</summary>
 public class DpiCompatTests
 {
     const string Exe = @"C:\Games\client\client.exe";
     const string Layers = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
 
-    static void WithRoot(Action<RegistryKey> test)
+    static void WithRoots(Action<RegistryKey, RegistryKey> test)
     {
-        var name = @"Software\resurgence-test-" + Guid.NewGuid().ToString("N");
-        using var root = Registry.CurrentUser.CreateSubKey(name);
-        try { test(root); }
-        finally { Registry.CurrentUser.DeleteSubKeyTree(name, false); }
+        var id = Guid.NewGuid().ToString("N");
+        var (u, m) = (@"Software\resurgence-test-u-" + id, @"Software\resurgence-test-m-" + id);
+        using var user = Registry.CurrentUser.CreateSubKey(u);
+        using var machine = Registry.CurrentUser.CreateSubKey(m);
+        try { test(user, machine); }
+        finally { Registry.CurrentUser.DeleteSubKeyTree(u, false); Registry.CurrentUser.DeleteSubKeyTree(m, false); }
     }
 
     static void Seed(RegistryKey root, string? flags) { if (flags is not null) root.CreateSubKey(Layers).SetValue(Exe, flags); }
@@ -26,36 +28,50 @@ public class DpiCompatTests
     [Theory]
     [InlineData(null, "~ HIGHDPIAWARE")]
     [InlineData("~ RUNASADMIN", "~ RUNASADMIN HIGHDPIAWARE")]
-    [InlineData("WIN7RTM", "~ WIN7RTM HIGHDPIAWARE")]
+    [InlineData("WIN7RTM", "WIN7RTM HIGHDPIAWARE")] // the player's text stays as it is
+    [InlineData("~ PERPROCESSSYSTEMDPIFORCEOFF", "~ PERPROCESSSYSTEMDPIFORCEOFF HIGHDPIAWARE")]
     [InlineData("~ DPIUNAWARE", "~ DPIUNAWARE")]
-    [InlineData("~ RUNASADMIN GDIDPISCALING DPIUNAWARE", "~ RUNASADMIN GDIDPISCALING DPIUNAWARE")]
+    [InlineData("~ RUNASADMIN gdidpiscaling DPIUNAWARE", "~ RUNASADMIN gdidpiscaling DPIUNAWARE")]
     [InlineData("~ HIGHDPIAWARE", "~ HIGHDPIAWARE")]
-    [InlineData("~ PERPROCESSSYSTEMDPIFORCEOFF", "~ PERPROCESSSYSTEMDPIFORCEOFF")]
-    public void TheFlagIsMergedAndAnExistingDpiChoiceStays(string? before, string after) => WithRoot(root =>
+    public void TheFlagIsAppendedAndAnExistingScalingChoiceStays(string? before, string after) => WithRoots((user, machine) =>
     {
-        Seed(root, before);
-        DpiCompat.Set(root, Exe);
-        Assert.Equal(after, Flags(root));
+        Seed(user, before);
+        Assert.Null(DpiCompat.Set(user, machine, Exe));
+        Assert.Equal(after, Flags(user));
     });
 
     [Fact]
-    public void OtherExesKeepTheirFlags() => WithRoot(root =>
+    public void AScalingChoiceInTheMachineKeyIsLeftAloneAndNothingIsWrittenThere() => WithRoots((user, machine) =>
     {
-        root.CreateSubKey(Layers).SetValue(@"C:\other.exe", "~ RUNASADMIN");
-        DpiCompat.Set(root, Exe);
-        Assert.Equal("~ RUNASADMIN", root.OpenSubKey(Layers)!.GetValue(@"C:\other.exe"));
+        Seed(machine, "~ GDIDPISCALING");
+        Assert.Null(DpiCompat.Set(user, machine, Exe));
+        Assert.Null(Flags(user));
+        Assert.Equal("~ GDIDPISCALING", Flags(machine));
+
+        Seed(machine, "~ RUNASADMIN"); // another flag there does not count
+        Assert.Null(DpiCompat.Set(user, machine, Exe));
+        Assert.Equal("~ HIGHDPIAWARE", Flags(user));
+        Assert.Equal("~ RUNASADMIN", Flags(machine));
+    });
+
+    [Fact]
+    public void OtherExesKeepTheirFlags() => WithRoots((user, machine) =>
+    {
+        user.CreateSubKey(Layers).SetValue(@"C:\other.exe", "~ RUNASADMIN");
+        DpiCompat.Set(user, machine, Exe);
+        Assert.Equal("~ RUNASADMIN", user.OpenSubKey(Layers)!.GetValue(@"C:\other.exe"));
     });
 
     [Theory]
     [InlineData(DisplayMode.Borderless, true)]
     [InlineData(DisplayMode.Windowed, true)]
     [InlineData(DisplayMode.Fullscreen, false)]
-    public void OnlyBorderlessAndWindowedStartsSetTheFlag(DisplayMode mode, bool set) => WithRoot(root =>
+    public void OnlyBorderlessAndWindowedStartsSetTheFlag(DisplayMode mode, bool set) => WithRoots((user, machine) =>
     {
         using var temp = new TempDir("resurgence-test-");
         Write(Path.Combine(temp.Path, "g.cfg"), "129\n0\n1920 1080 60\n2\n0\n0\n0\n0\n0\n");
-        var svc = new GameSettingsService(new("1", "no-such-client.exe", "g.cfg", "o.bin", "fake_"), new Prefs { DisplayMode = mode }, temp.Path, () => { }, monitor: () => (2560, 1440, 144), clientExe: () => Exe, compat: root);
+        var svc = new GameSettingsService(new("1", "no-such-client.exe", "g.cfg", "o.bin", "fake_"), new Prefs { DisplayMode = mode }, temp.Path, () => { }, monitor: () => (2560, 1440, 144), clientExe: () => Exe, compat: user, machineCompat: machine);
         svc.PrepareStart(true);
-        Assert.Equal(set ? "~ HIGHDPIAWARE" : null, Flags(root));
+        Assert.Equal(set ? "~ HIGHDPIAWARE" : null, Flags(user));
     });
 }

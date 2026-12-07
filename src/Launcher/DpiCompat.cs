@@ -9,21 +9,27 @@ namespace Resurgence.Launcher;
 static class DpiCompat
 {
     const string Path = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
+    static readonly string[] Scaling = ["HIGHDPIAWARE", "DPIUNAWARE", "GDIDPISCALING"];
+
+    static bool Chooses(object? flags) => (flags as string ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(f => Scaling.Contains(f, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Adds <c>HIGHDPIAWARE</c> to the flags of <paramref name="exe"/>, keeping the others; an existing DPI choice (<c>DPIUNAWARE</c>, <c>GDIDPISCALING</c>, <c>HIGHDPIAWARE</c>, the <c>PERPROCESSSYSTEMDPI</c> pair: every flag with DPI in its name) is left alone.
-    /// A key that cannot be written is skipped: the picture stays as it was.
+    /// Appends <c>HIGHDPIAWARE</c> to the flags of <paramref name="exe"/> (<c>~ HIGHDPIAWARE</c> when it has none), keeping the text already there. A scaling choice of the player's (<c>HIGHDPIAWARE</c>, <c>DPIUNAWARE</c>, <c>GDIDPISCALING</c>),
+    /// in HKCU or, read only, in HKLM, is left alone. Null when done or not needed, else the error of a key that could not be written (the picture stays as it was).
     /// </summary>
-    /// <param name="root">HKCU in the launcher; a temporary key in the tests.</param>
-    public static void Set(RegistryKey root, string exe)
+    /// <param name="user">HKCU in the launcher; a temporary key in the tests.</param>
+    /// <param name="machine">HKLM in the launcher (read only); a temporary key in the tests.</param>
+    public static string? Set(RegistryKey user, RegistryKey machine, string exe)
     {
         try
         {
-            using var k = root.CreateSubKey(Path);
-            var flags = (k.GetValue(exe) as string ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(f => f != "~").ToList();
-            if (flags.Any(f => f.Contains("DPI", StringComparison.OrdinalIgnoreCase))) return;
-            k.SetValue(exe, "~ " + string.Join(' ', flags.Append("HIGHDPIAWARE")));
+            using (var m = machine.OpenSubKey(Path)) if (Chooses(m?.GetValue(exe))) return null;
+            using var k = user.CreateSubKey(Path);
+            var had = k.GetValue(exe) as string;
+            if (Chooses(had)) return null;
+            k.SetValue(exe, string.IsNullOrWhiteSpace(had) ? "~ HIGHDPIAWARE" : had.TrimEnd() + " HIGHDPIAWARE");
+            return null;
         }
-        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return e.Message; }
     }
 }
