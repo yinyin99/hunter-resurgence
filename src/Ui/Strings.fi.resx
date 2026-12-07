@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Käytetyt aseet</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ei näytettäviä kuvia.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ei näytettäviä trofeita.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Ei näytettäviä haasteita.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Tällä metsästäjällä ei ole koiria.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Ei näytettäviä kavereita.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Lataa galleria</value></data>

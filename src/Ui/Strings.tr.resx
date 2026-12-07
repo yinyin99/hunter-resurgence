@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Kullanılan Silahlar</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Gösterilecek görsel yok.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Gösterilecek trofe yok</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Gösterilecek zorluk yok.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Bu avcının hiç köpeği yok.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Gösterilecek arkadaş yok.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Galeriyi İndir</value></data>

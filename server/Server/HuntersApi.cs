@@ -125,6 +125,14 @@ public static class HuntersApi
                              + "have an earn time, `unlocked` counts them all, `recent` the last ten by earn time (`date` UTC, yyyy-MM-dd); 404 for a handle that is unknown or banned.")
             .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
 
+        group.MapGet("/{handle}/challenges", (string handle) => state.PublicAccount(handle) is { } id
+                ? Json(200, state.PublicChallenges(id))
+                : Json(404, new JsonObject { ["error"] = "not found" }))
+            .WithName("HunterChallenges").WithSummary("The challenges and which of them a hunter completed")
+            .WithDescription("`{rows: [{id, title, description, done, date}]}`, one per challenge of the recorded challenge list, by challenge id (`done` whether the hunter completed it, "
+                             + "`date` the completion day yyyy-MM-dd or null); 404 for a handle that is unknown or banned.")
+            .Produces(200, contentType: "application/json").Produces(404, contentType: "application/json");
+
         group.MapGet("/{handle}/best", (string handle, HttpContext ctx) =>
             {
                 var seasons = state.Store.Seasons();

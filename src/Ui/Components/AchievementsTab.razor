@@ -1,5 +1,4 @@
 @inject IProfileService Service
-@inject HostMode Mode
 
 <SubPills Items="pills" Active="@sub" Base="@("/profile/" + Handle + "/achievements")" />
 @if (sub == "")
@@ -28,7 +27,11 @@
         @foreach (var a in summary.Recent) { @Item(a.Title, a.Description, a.Date) }
     }
 }
-else if (sub == "challenges") { @foreach (var a in challenges) { @Item(a.Title, a.Description, null) } }
+else if (sub == "challenges")
+{
+    @if (challenges.Count == 0) { <p class="empty">@L["Prof.ChallengesEmpty"]</p> }
+    @foreach (var a in challenges) { @Item(a.Title, a.Description, a.Date, a.Done) }
+}
 else
 {
     @foreach (var (m, mi) in milestones.Select((m, mi) => (m, mi)))
@@ -65,7 +68,7 @@ else
 }
 
 @code {
-    static readonly (string Key, string Label)[] subs =
+    static readonly (string Key, string Label)[] pills =
     [
         ("", "Prof.Overview"), ("animals", "Prof.Animals"), ("weapons", "Prof.Weapons"), ("exploration", "Prof.Exploration"), ("day-mission", "Prof.DailyMissions"), ("challenges", "Prof.Challenges"),
     ];
@@ -76,8 +79,7 @@ else
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter] public string? Sub { get; set; }
-    // the live site has no challenges (no server source); the categories' pages come from the ranks reply's milestones
-    IReadOnlyList<(string Key, string Label)> pills => Mode.Live ? subs[..^1] : subs;
+    // the challenges are the server's list, the hunter's completed ones lit; the categories' pages come from the ranks reply's milestones
     // the old addresses write the daily missions as day_mission as well
     string sub => Sub == "summary" ? "" : Sub?.Replace('_', '-') is { } s && pills.Any(x => x.Key == s) ? s : "";
 
@@ -98,9 +100,10 @@ else
 
     static string F(double v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
 
-    RenderFragment Item(string title, string text, DateOnly? date) => @<div class="item">
+    RenderFragment Item(string title, string text, DateOnly? date, bool done = true) => @<div class="@(done ? "item" : "item todo")">
         <AssetSlot Name="@($"ach-badge-{title}")" Width="90" Height="90" Class="badge" />
         <div class="text"><b>@title</b><span>@text</span></div>
+        @if (done) { <span class="sr">@L["Mis.Completed"]</span> }
         @if (date is { } d) { <time>@Fmt.Date(d, DateFormat)</time> }
     </div>;
 }

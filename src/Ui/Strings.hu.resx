@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Használt Fegyverek</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nincs megjeleníthető kép.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Nincs megjeleníthető trófea.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Nincs megjeleníthető kihívás.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ennek a vadásznak nincsenek kutyái.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Nincs megjeleníthető barát.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Galéria letöltése</value></data>

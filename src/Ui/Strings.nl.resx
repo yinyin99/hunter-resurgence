@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Wapens Gebruikt</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Geen afbeeldingen om weer te geven.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Geen trofeeën om weer te geven.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Geen uitdagingen om weer te geven.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Deze jager heeft geen honden.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Geen vrienden om weer te geven.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Galerij downloaden</value></data>
