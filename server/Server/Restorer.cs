@@ -21,6 +21,12 @@ public static class Restorer
     /// <summary>The em$ a new account starts with (`start.wallet`): a restore never takes the part of it the account has not spent.</summary>
     public const double StartEm = 1000;
 
+    /// <summary>The line of a restore's dropped list when the zip had no skills: what `admin restore-skills` looks for.</summary>
+    public const string SkillsNotInTheZip = "not in the zip: skills (a new player's levels stored)";
+
+    /// <summary>The same when the statistics gave tracking and spotting an estimate (the weapon skills are a new player's).</summary>
+    public const string SkillsNotInTheZipEstimated = "not in the zip: weapon skills (a new player's levels stored); tracking and spotting estimated from statistics";
+
     /// <summary>Keys dropped from every JSON reply that is stored: the accounts of this server keep no e-mail, real name, address or phone.</summary>
     static readonly string[] Personal = ["email", "first_name", "last_name", "real_name", "address", "phone"];
 
@@ -476,12 +482,13 @@ public static class Restorer
         }
 
         var skills = 0;
-        void Skill(string kind, long key, double number)
+        void SkillXp(string kind, long key, double xp)
         {
             if (!empty.Contains("skills")) return;
-            PlayerRows.SetSkill(con, kind, key, Skills.Xp(number));
+            PlayerRows.SetSkill(con, kind, key, xp);
             skills++;
         }
+        void Skill(string kind, long key, double number) => SkillXp(kind, key, Skills.Xp(number));
         if (m.Skills is { } s)
         {
             // one weapon skill per weapon type: the variants a zip holds at different levels end with the highest, under the family's representative
@@ -491,12 +498,17 @@ public static class Restorer
         }
         else if (empty.Contains("skills"))
         {
+            // no Skill/list: tracking and spotting follow the statistics' counts where there are any (Skills.Estimate), a new player's level elsewhere; the weapon skills are a new player's
+            var animal = m.Stats?.UserStats["animal"] as JsonObject;
+            var estimated = 0;
             for (var k = 0; k < 59; k++)
             {
-                Skill("tracking", k, 1);
-                Skill("spotting", k, 1);
+                var (tracking, spotting) = Skills.Estimate(animal?[k.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+                SkillXp("tracking", k, tracking ?? Skills.Xp(1));
+                SkillXp("spotting", k, spotting ?? Skills.Xp(1));
+                estimated += (tracking is null ? 0 : 1) + (spotting is null ? 0 : 1);
             }
-            dropped.Add("not in the zip: skills (a new player's levels stored)");
+            dropped.Add(estimated == 0 ? SkillsNotInTheZip : SkillsNotInTheZipEstimated);
         }
 
         if (m.Stats is { } st && empty.Contains("statistics"))

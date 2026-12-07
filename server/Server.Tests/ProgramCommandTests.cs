@@ -249,6 +249,7 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["0 account(s) to change, 0 family(ies): dry run, nothing written; add --apply to write"], Ok("admin", "weapon-skills"));
         Assert.Equal(["0 account(s) changed, 0 family(ies)"], Ok("admin", "weapon-skills", "--apply", "--account", "bob"));
         Assert.Equal(["""{"accounts":0,"skipped":0,"applied":false}"""], Ok("admin", "restore-stats"));
+        Assert.Equal(["""{"accounts":0,"rows":0,"skipped":0,"applied":false}"""], Ok("admin", "restore-skills"));
         Assert.Equal(["would move 0 harvests (gm$ 0 stay with the harvesters, none are moved), would reopen 0 mission objectives; kept 0 second harvests (dry run: nothing written, --apply writes)"], Ok("admin", "mp-harvests"));
         Assert.Equal(["no event with a campaign is set: nothing to give"], Ok("admin", "event-prizes"));
         Assert.Equal(["dry run: would give the items and trophy of completed event missions to 0 mission rows; add --apply to give"], Ok("admin", "mission-rewards"));

@@ -7,10 +7,10 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The latest restore of the account that is not a merge, when it was an archive claim: the archived user id and its report (`restore_audit`); null for any other latest restore or none.</summary>
-    static (string Uid, string Report)? LatestArchiveRestore(Db con) =>
-        con.Rows("SELECT zip_sha256, report FROM restore_audit WHERE account_id = $a AND mode <> 'merge' ORDER BY id DESC LIMIT 1") is [var r] && ((string)r[0]).StartsWith("archive:", StringComparison.Ordinal)
-            ? (((string)r[0])["archive:".Length..], (string)r[1]) : null;
+    /// <summary>The latest restore of the account that is not a merge, when it was an archive claim: its `restore_audit` row, the archived user id and the report; null for any other latest restore or none.</summary>
+    static (long Id, string Uid, string Report)? LatestArchiveRestore(Db con) =>
+        con.Rows("SELECT id, zip_sha256, report FROM restore_audit WHERE account_id = $a AND mode <> 'merge' ORDER BY id DESC LIMIT 1") is [var r] && ((string)r[1]).StartsWith("archive:", StringComparison.Ordinal)
+            ? ((long)r[0], ((string)r[1])["archive:".Length..], (string)r[2]) : null;
 
     /// <summary>`admin restore-stats` (#1511): the statistics row of an account whose archive claim found no `Statistics/total` (its latest restore, not a merge, reported `statistics (not in the zip)`) and that has no statistics row, written from
     /// the `stats` of the `Public_user/getByHostname` reply its restore kept (read as a restore reads it, <see cref="Importer.FromReplies"/>). The account is not restored again: its skills, wallet and play stay. One JSON line per account

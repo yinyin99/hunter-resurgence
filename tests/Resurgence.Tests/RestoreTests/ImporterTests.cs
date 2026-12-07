@@ -650,4 +650,23 @@ public class ImporterTests
         Assert.Null(noData.Model.Stats);
         Assert.Contains("statistics (not in the zip)", noData.Report.Missing);
     }
+
+    /// <summary>Without a Skill/list but with statistics the report says the server estimates tracking and spotting (#1512); the model holds no skills (the estimate is the server's, Skills.Estimate), and a Skill/list leaves no such line.</summary>
+    [Fact]
+    public void FromRepliesReportsTheEstimateOnlyWhenStatisticsAreThereAndASkillListIsNot()
+    {
+        static ArchivedReply R(string path, string endpoint, string body, params (string Key, string Value)[] ps) =>
+            new(path, endpoint, ps.ToDictionary(p => p.Key, p => p.Value), 200, Encoding.UTF8.GetBytes(body));
+        var profile = R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname",
+            """{"handle":"sample","hostname":"sample","id":1001,"stats":{"duration":1,"distance":2,"data":{"collectables":{},"weapon":{},"animal":{"5":{"ethical_kills":3,"tracks":100,"spots":100,"kills":3}}}}}""", ("hostname", "sample"));
+        var skills = R("Skill_list__user_id=1001.json", "/v1/Skill/list", """{"weapon":{"200":10.2},"tracking":[],"spotting":[]}""", ("user_id", "1001"));
+        const string Line = "skills: tracking and spotting estimated from statistics";
+
+        var estimated = Importer.FromReplies("1001", "sample", [profile]);
+        Assert.Contains(Line, estimated.Report.Restored);
+        Assert.Null(estimated.Model.Skills);
+        Assert.DoesNotContain(Line, Importer.FromReplies("1001", "sample", [profile, skills]).Report.Restored);
+        var noStats = Importer.FromReplies("1001", "sample", [R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", """{"handle":"sample","hostname":"sample","id":1001}""", ("hostname", "sample"))]);
+        Assert.DoesNotContain(Line, noStats.Report.Restored);
+    }
 }

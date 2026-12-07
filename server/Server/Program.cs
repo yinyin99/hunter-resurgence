@@ -40,6 +40,8 @@ const string AdminUsage = """
     changes each account in one transaction; a second run changes nothing. It never runs at start. Run it once, with the server stopped, after `backup` (docs/server.md#one-shooting-skill-per-weapon-type).
     admin restore-stats [--apply] [--account <id or handle>] (#1511) gives the accounts whose archive claim found no statistics (their latest restore says `statistics (not in the zip)`, and they have no statistics row) the statistics of the `Public_user/getByHostname` reply that claim kept, without restoring them again: skills, wallet and play stay.
     It prints one JSON line per account (account, hunterscoreBefore, hunterscoreAfter, achievementsChanged, thresholdsEarned) and a total line (accounts, skipped, applied); `skipped` counts the qualifying accounts whose kept reply has no statistics (nothing to restore). Without --apply nothing is written and no write lock is taken; --apply changes each account in one transaction and counts its hunterscore and achievements as a restore does; a second run lists nothing. Run it once, with the server stopped, after `backup` (docs/server.md#restore-stats).
+    admin restore-skills [--apply] [--account <id or handle>] (#1512) gives the accounts whose archive claim stored a new player's skills (their latest restore says `not in the zip: skills`) and that have statistics (run restore-stats first) an estimate of their tracking and spotting: per species the estimate of its counts (spotting 0.1 + 2 x spots, tracking 0.1 + 0.8 x 2.31 x tracks XP, at most the top level) plus the XP earned here since the restore; a skill is never lowered, a species with no count is left.
+    It prints one JSON line per account and species that changes (account, species, name, trackingBefore, trackingAfter, spottingBefore, spottingAfter: the numbers of Skill/list) and a total line (accounts, rows, skipped, applied); `skipped` counts the qualifying accounts with no statistics row. Without --apply nothing is written and no write lock is taken; --apply changes each account in one transaction and marks its restore (a line in its report), so a second run lists nothing. Run it once, with the server stopped, after `backup` (docs/server.md#restore-skills).
     admin weapon-families prints the table of every weapon item of the catalogue (Markdown, ascending by id): id, name, finish, the family (its representative's id) and why the item is in it (name, chain, shares, alone), then a count line. It writes nothing and the same catalogue prints the same bytes (docs/server.md#weapon-families).
     admin mission-weapons <folder> writes the two audit tables of the weapons the mission objectives accept into the folder: mission-objectives.md (every objective, its weapon condition and the accepted weapons) and weapon-missions.md (every weapon and the objectives that accept it). A community server's catalogue only; the same catalogue gives the same bytes (docs/server.md#weapons-of-a-mission).
     admin ban <account: user id or handle | Steam id (17 digits)> [reason] bans the Steam id for good (no sign-in with it, deleting the account does not lift it) and sets banned on its current account, if any. The player reads the reason on the sign-in page: write it for him.
@@ -588,6 +590,19 @@ void Admin(string[] a)
         long? only = null;
         if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
         foreach (var line in loaded.RestoreStatistics(apply, only)) Console.WriteLine(line);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "restore-skills")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        foreach (var line in loaded.RestoreSkills(apply, only)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "weapon-families")
