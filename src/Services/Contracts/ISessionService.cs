@@ -6,9 +6,10 @@ namespace Resurgence.Services;
 /// <param name="Imperial">The player chose imperial units (yards, pounds): the pages show them as the game does (<see cref="IAccountService.SetImperialAsync"/>).</param>
 /// <param name="TimeZone">The time zone the player chose for the times of the pages (a tz database name, <see cref="IAccountService.SetTimeZoneAsync"/>); null follows the browser's.</param>
 /// <param name="DateFormat">How the pages write a date (<see cref="IAccountService.SetDateFormatAsync"/>, one of <see cref="Fmt.DateFormats"/>); null is the default.</param>
+/// <param name="TimeFormat">How the pages write a time (<see cref="IAccountService.SetTimeFormatAsync"/>, one of <see cref="Fmt.TimeFormats"/>); null is the default.</param>
 /// <param name="SteamLicence">Whether the player's Steam account owns the game, as the server's licence check says: <c>owned</c>, <c>not_owned</c> or <c>unknown</c> (also null: an older server). The launcher says it next to its "Install with Steam" button.</param>
 /// <param name="DiscordVeteranAt">The HunterScore of the Discord server's "Veteran" role (the server's `discord_veteran_at`); null is a server without Linked Roles.</param>
-public sealed record Session(string Handle, int HunterScore, bool Membership = false, string Avatar = Avatars.Default, bool Imperial = false, bool? DiscordLinked = null, int? DiscordVeteranAt = null, string? SteamLicence = null, string? TimeZone = null, string? DateFormat = null);
+public sealed record Session(string Handle, int HunterScore, bool Membership = false, string Avatar = Avatars.Default, bool Imperial = false, bool? DiscordLinked = null, int? DiscordVeteranAt = null, string? SteamLicence = null, string? TimeZone = null, string? DateFormat = null, string? TimeFormat = null);
 
 /// <summary>Where the launcher goes at start: on to the game, to the username step of a new account, or to the sign-in.</summary>
 public enum StartOutcome { LoggedIn, NeedsSignup, LoggedOut }

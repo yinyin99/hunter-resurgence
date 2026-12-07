@@ -1864,6 +1864,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="GameSettings.TimeZone" xml:space="preserve"><value>Tidszone</value></data>
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatisk (browser)</value></data>
   <data name="GameSettings.DateFormat" xml:space="preserve"><value>Datoformat</value></data>
+  <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Tidsformat</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Værtens netværk</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Ikke tilgængelig endnu</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Du kan ikke deltage i dette spil: værtens forbindelse understøttes ikke (spillet kan ikke forbinde via IPv6). Bed værten om at opdatere launcheren og starte spillet igen.</value></data>

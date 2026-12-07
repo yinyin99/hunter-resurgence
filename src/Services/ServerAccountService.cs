@@ -72,6 +72,8 @@ public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, M
 
     public Task<Result> SetDateFormatAsync(string format) => PostAsync(ServerAccountApi.Settings, "date_format", format);
 
+    public Task<Result> SetTimeFormatAsync(string format) => PostAsync(ServerAccountApi.Settings, "time_format", format);
+
     /// <summary>A one-field form to the server as the signed-in player; <see cref="Changed"/> after it was accepted (the bar and the pages take the new avatar or units).</summary>
     async Task<Result> PostAsync(string path, string field, string value, bool announce = true)
     {

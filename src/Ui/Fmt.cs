@@ -4,13 +4,23 @@ using Resurgence.Services;
 
 namespace Resurgence.Ui;
 
-/// <summary>How the pages write dates and times: one date format the player chose (<see cref="DateFormats"/>, a null or unknown one is the default), the same in every language.</summary>
+/// <summary>How the pages write dates and times: one date format and one time format the player chose (<see cref="DateFormats"/>, <see cref="TimeFormats"/>; a null or unknown one is the default), the same in every language.</summary>
 public static class Fmt
 {
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
 
     /// <summary>The date formats a player can choose in Game settings, the first is the default (the server's <c>Store.DateFormats</c>).</summary>
     public static readonly string[] DateFormats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"];
+
+    /// <summary>The time formats a player can choose in Game settings, the first is the default: 24-hour 14:30, 12-hour 2:30 PM (the server's <c>Store.TimeFormats</c>).</summary>
+    public static readonly string[] TimeFormats = ["HH:mm", "h:mm tt"];
+
+    /// <summary>14:30 or 2:30 PM; with <paramref name="seconds"/> 14:30:05 or 2:30:05 PM. A null or unknown format is the default.</summary>
+    public static string Time(DateTime d, string? format, bool seconds = false)
+    {
+        var pattern = format is not null && TimeFormats.Contains(format) ? format : TimeFormats[0];
+        return d.ToString(seconds ? pattern.Replace("mm", "mm:ss") : pattern, English);
+    }
 
     static string Pattern(string? format) => format is not null && DateFormats.Contains(format) ? format : DateFormats[0];
 
@@ -57,19 +67,19 @@ public static class Fmt
     }
 
     /// <summary>10-21 07:00 UTC+2 (21/10 07:00 UTC+2): a time without its year, with its zone.</summary>
-    public static string Clock(DateTime utc, TimeZoneInfo? zone, string? format) => $"{ShortDate(Local(utc, zone), format)} {Local(utc, zone):HH:mm} {ZoneName(utc, zone)}";
+    public static string Clock(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => $"{ShortDate(Local(utc, zone), format)} {Time(Local(utc, zone), timeFormat)} {ZoneName(utc, zone)}";
 
     /// <summary>2026-10-02 15:42 UTC+2: one time on its own, with its zone.</summary>
-    public static string Named(DateTime utc, TimeZoneInfo? zone, string? format) => $"{Zoned(utc, zone, format)} {ZoneName(utc, zone)}";
+    public static string Named(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => $"{Zoned(utc, zone, format, timeFormat)} {ZoneName(utc, zone)}";
 
     /// <summary>The corner ribbon of something on sale: SALE, with the discount when it has a sale: SALE -25%.</summary>
     public static string SaleTag(this IStringLocalizer l, StoreSale? s) => s is not null ? $"{l["Store.SaleTag"]} -{s.Percent}%" : l["Store.SaleTag"];
 
     /// <summary>Sale ends 11-30 07:00 UTC+1</summary>
-    public static string SaleEnds(this IStringLocalizer l, StoreSale s, TimeZoneInfo? zone, string? format) => l["Store.SaleEnds", Clock(s.Until.UtcDateTime, zone, format)];
+    public static string SaleEnds(this IStringLocalizer l, StoreSale s, TimeZoneInfo? zone, string? format, string? timeFormat) => l["Store.SaleEnds", Clock(s.Until.UtcDateTime, zone, format, timeFormat)];
 
     /// <summary>2026-10-21, 07:00 UTC+2</summary>
-    public static string ClockLong(DateTime utc, TimeZoneInfo? zone, string? format) => $"{Date(Local(utc, zone), format)}, {Local(utc, zone):HH:mm} {ZoneName(utc, zone)}";
+    public static string ClockLong(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => $"{Date(Local(utc, zone), format)}, {Time(Local(utc, zone), timeFormat)} {ZoneName(utc, zone)}";
 
     /// <summary>A leaderboard value: scores with 4 decimals, ranges as 508.8m (1669.3ft), the other boards whole numbers; <paramref name="imperial"/> puts the yards first: 556.4yd (508.8m).</summary>
     public static string Board(string kind, double v, bool imperial = false) => kind switch
@@ -94,10 +104,10 @@ public static class Fmt
         new[] { chosen, browser }.Select(name => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone) ? zone : null).FirstOrDefault(zone => zone is not null) ?? TimeZoneInfo.Utc;
 
     /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC); no zone named, for the times of a table or a sheet.</summary>
-    public static string Zoned(DateTime utc, TimeZoneInfo? zone, string? format) => Local(utc, zone).ToString(Pattern(format) + " HH:mm", English);
+    public static string Zoned(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => Date(Local(utc, zone), format) + " " + Time(Local(utc, zone), timeFormat);
 
     /// <summary>2026-08-19 15:26:35 UTC+2: a UTC time on the clock of <paramref name="zone"/> (null: UTC), with its zone.</summary>
-    public static string Stamp(DateTime utc, TimeZoneInfo? zone, string? format) => Local(utc, zone).ToString(Pattern(format) + " HH:mm:ss", English) + " " + ZoneName(utc, zone);
+    public static string Stamp(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => Date(Local(utc, zone), format) + " " + Time(Local(utc, zone), timeFormat, seconds: true) + " " + ZoneName(utc, zone);
 
     /// <summary>The name is a zone this machine knows.</summary>
     public static bool Known(string? name) => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out _);

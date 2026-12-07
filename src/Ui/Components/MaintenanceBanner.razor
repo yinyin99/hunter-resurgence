@@ -6,7 +6,7 @@
 @if (plan is { } p && p.Pending(DateTimeOffset.UtcNow))
 {
     <div id="maintenance-banner" class="maintenance" role="status">
-        <span class="text">@L["Maintenance.Banner", Fmt.Clock(p.At.UtcDateTime, Zone, DateFormat)]</span>
+        <span class="text">@L["Maintenance.Banner", Fmt.Clock(p.At.UtcDateTime, Zone, DateFormat, TimeFormat)]</span>
         @if (p.Minutes is { } minutes) { <span>@L["Maintenance.Length", minutes]</span> }
         @if (p.Note is { } note) { <span class="note">@note</span> }
     </div>
@@ -16,6 +16,7 @@
     /// <summary>The zone the time is shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
 
     PlannedMaintenance? plan;
 

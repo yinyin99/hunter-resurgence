@@ -77,8 +77,8 @@
             <h4>@L["Comp.Special"]</h4><p>@d.Special</p>
             <h4>@L["Comp.Gamemode"]</h4><p>@d.Gamemode</p>
             <div class="when">
-                <p>@L["Comp.Starts"]: @(c.Start is { } s ? Fmt.ClockLong(s, Zone, DateFormat) : "")</p>
-                <p>@L["Comp.Ends"]: @(c.End is { } e ? Fmt.ClockLong(e, Zone, DateFormat) : "")</p>
+                <p>@L["Comp.Starts"]: @(c.Start is { } s ? Fmt.ClockLong(s, Zone, DateFormat, TimeFormat) : "")</p>
+                <p>@L["Comp.Ends"]: @(c.End is { } e ? Fmt.ClockLong(e, Zone, DateFormat, TimeFormat) : "")</p>
                 <p>@L["Comp.Attempts"]: *@d.Used / @d.Max</p>
                 <p>* @L["Comp.Disclaimer"]</p>
             </div>
@@ -91,6 +91,7 @@
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     CompetitionDetails? d;
     IReadOnlyList<Participant> participants = [];
     int page = 1, pages = 1, total;

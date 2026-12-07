@@ -11,7 +11,7 @@
     if (sheet.Kind == "shed")
     {
         // a shed antler keeps no measured tines: its short sheet is the species, the type, the score, the harvest time (a link to its hunt) and the hunter
-        var picked = sheet.When > DateTime.UnixEpoch ? Fmt.Zoned(sheet.When, Zone, DateFormat) : "--";  // a time the server did not know reads 0
+        var picked = sheet.When > DateTime.UnixEpoch ? Fmt.Zoned(sheet.When, Zone, DateFormat, TimeFormat) : "--";  // a time the server did not know reads 0
         <div class="sheet">
             <div class="logo"><AssetSlot Name="@(Boone(sheet.Species) ? "sheet-logo-bc" : "sheet-logo")" Width="460" Height="64" /></div>
             <div class="guide shed">
@@ -155,7 +155,7 @@
                 <div><dt>@L["Sheet.score_locality"]</dt><dd>@sheet.ShotLocation</dd></div>
                 <div><dt>@L["Sheet.statistics_weapon_stats_column_shots"]</dt><dd>@sheet.Shots</dd></div>
                 @* a kill with no hunt (expeditionId 0, a tutorial kill) has no hunt page to open *@
-                <div><dt>@L["Sheet.score_harvest_time"]</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@Fmt.Zoned(sheet.When, Zone, DateFormat)</a> } else { @Fmt.Zoned(sheet.When, Zone, DateFormat) }</dd></div>
+                <div><dt>@L["Sheet.score_harvest_time"]</dt><dd>@if (sheet.ExpeditionId > 0) { <a href="/profile/@Handle/expedition/@sheet.ExpeditionId">@Fmt.Zoned(sheet.When, Zone, DateFormat, TimeFormat)</a> } else { @Fmt.Zoned(sheet.When, Zone, DateFormat, TimeFormat) }</dd></div>
                 <div><dt>@L["Sheet.score_hunter"]</dt><dd>@Handle</dd></div>
             </dl>
             <div class="aside">
@@ -201,6 +201,7 @@
     /// <summary>The zone the harvest time is shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     ScoreSheet? sheet;
     bool map;
 

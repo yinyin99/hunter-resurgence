@@ -15,6 +15,7 @@
 @* the website's page picture (slot page-bg), as the original's body:not(.client): top centre, once, black below; the launcher shows it too *@
 <CascadingValue Name="Zone" Value="zone">
 <CascadingValue Name="DateFormat" Value="dateFormat">
+<CascadingValue Name="TimeFormat" Value="timeFormat">
 <div class="shell @(Mode.Launcher ? "launcher" : "web")" style="@(pageBg is null ? null : $"background:url('{pageBg}') no-repeat center 0 #000")">
     <WipBanner />
     <BackupButton />
@@ -44,6 +45,7 @@
 </div>
 </CascadingValue>
 </CascadingValue>
+</CascadingValue>
 
 @code {
     IJSObjectReference? module;
@@ -58,8 +60,8 @@
     string? browserZone;
     /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
     TimeZoneInfo zone = TimeZoneInfo.Utc;
-    /// <summary>How the pages write a date: the account's choice (<see cref="Fmt.DateFormats"/>), null until signed in (the default).</summary>
-    string? dateFormat;
+    /// <summary>How the pages write a date and a time: the account's choices (<see cref="Fmt.DateFormats"/>, <see cref="Fmt.TimeFormats"/>), null until signed in (the default).</summary>
+    string? dateFormat, timeFormat;
 
     /// <summary>The website without a session shows the public top bar (and the menu, as the original).</summary>
     bool isPublic => !Mode.Launcher && session is null;
@@ -74,7 +76,7 @@
     {
         session = await Sessions.CurrentAsync();
         zone = Fmt.Zone(session?.TimeZone, browserZone = Mode.Zone);
-        dateFormat = session?.DateFormat;
+        (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
         readAt = Nav.Uri;
         loaded = true;
         if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
@@ -82,7 +84,7 @@
         {
             session = await Sessions.CurrentAsync();
             zone = Fmt.Zone(session?.TimeZone, browserZone);
-            dateFormat = session?.DateFormat;
+            (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
             StateHasChanged();
         });
         Account.Changed += changed;  // the avatar and the units are the account's

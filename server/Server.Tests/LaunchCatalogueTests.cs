@@ -360,6 +360,50 @@ public class LaunchCatalogueTests : StateTestBase
     }
 
     [Fact]
+    public async Task TheSettingsRouteStoresTheTimeFormatOfTheAccountAndAuthMeSaysIt()
+    {
+        await using var server = await Start();
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        var own = ("X-Requested-With", "XMLHttpRequest");
+        Task<Reply> Post(string form) => server.SendAsync("POST", "web.test", "/account/settings", [cookie, own], Encoding.ASCII.GetBytes(form));
+        async Task<string> Me() => (string)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/auth/me", [cookie])).Body)!["timeFormat"]!;
+
+        Assert.Equal("HH:mm", await Me());  // today's look until one is chosen
+        Assert.Equal("h:mm tt", (string)JsonNode.Parse((await Post("time_format=h%3Amm%20tt")).Body)!["time_format"]!);
+        Assert.Equal("h:mm tt", await Me());
+        Assert.Equal("yyyy-MM-dd", state.Store.DateFormatOf(ME));  // the date format is left alone
+        Assert.Equal(200, (await Post("date_format=dd%2FMM%2Fyyyy&time_format=HH%3Amm")).Status);  // both at once
+        Assert.Equal("HH:mm", await Me());
+        Assert.Equal("dd/MM/yyyy", state.Store.DateFormatOf(ME));
+        Assert.Equal(400, (await Post("time_format=h%3Amm")).Status);  // not one of the two
+        Assert.Equal(400, (await Post("time_format=")).Status);
+        Assert.Equal(400, (await Post("time_format=HH%3Amm%0A")).Status);
+        Assert.Equal(400, (await Post("date_format=MM%2Fdd%2Fyyyy&time_format=nope")).Status);
+        Assert.Equal("dd/MM/yyyy", state.Store.DateFormatOf(ME));  // a refused value changes nothing
+        Assert.Equal("HH:mm", await Me());
+    }
+
+    [Fact]
+    public void ADatabaseWithoutTheTimeFormatColumnGetsItAndKeepsTheVersion()
+    {
+        var file = Path.Combine(tmp, "time-format.db");
+        var store = new Store(file);
+        store.CreateAccount(5, "old", new JsonObject());
+        long version;
+        using (var con = store.Open())
+        {
+            con.Exec("ALTER TABLE accounts DROP COLUMN time_format");
+            version = (long)con.Scalar("PRAGMA user_version")!;
+        }
+        var migrated = new Store(file);
+        Assert.Equal("HH:mm", migrated.TimeFormatOf(5));
+        migrated.SetTimeFormat(5, "h:mm tt");
+        Assert.Equal("h:mm tt", migrated.TimeFormatOf(5));
+        using var check = migrated.Open();
+        Assert.Equal(version, check.Scalar("PRAGMA user_version"));
+    }
+
+    [Fact]
     public void ADatabaseWithoutTheDateFormatColumnGetsItAndKeepsTheVersion()
     {
         var file = Path.Combine(tmp, "date-format.db");

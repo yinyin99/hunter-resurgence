@@ -47,6 +47,12 @@
                         @foreach (var f in Fmt.DateFormats) { <option value="@f">@Fmt.Date(DateTime.UtcNow, f)</option> }
                     </select>
                 </label>
+                @* how every time of the pages is written: the labels show the time now in each format *@
+                <label class="row"><span>@L["GameSettings.TimeFormat"]</span>
+                    <select class="field-sel" id="time_format" @bind="timeFormat">
+                        @foreach (var f in Fmt.TimeFormats) { <option value="@f">@Fmt.Time(DateTime.UtcNow, f)</option> }
+                    </select>
+                </label>
             }
             <label class="row"><span>@L["GameSettings.Display"]</span>
                 <select class="field-sel" id="window_mode" @bind="display">
@@ -98,6 +104,7 @@
     bool signedIn, imperial, savedImperial;
     string timeZone = "", savedTimeZone = "";
     string dateFormat = Fmt.DateFormats[0], savedDateFormat = Fmt.DateFormats[0];
+    string timeFormat = Fmt.TimeFormats[0], savedTimeFormat = Fmt.TimeFormats[0];
     IReadOnlyList<string> zones = [];
     string? error;
     IReadOnlyList<string>? ignoredMods;
@@ -123,6 +130,7 @@
             (signedIn, imperial, savedImperial) = (true, session.Imperial, session.Imperial);
             timeZone = savedTimeZone = session.TimeZone ?? "";
             dateFormat = savedDateFormat = session.DateFormat ?? Fmt.DateFormats[0];
+            timeFormat = savedTimeFormat = session.TimeFormat ?? Fmt.TimeFormats[0];
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
             zones = await module.InvokeAsync<string[]?>("timeZones") ?? [];
             // a zone the browser's list lacks (chosen on another PC) stays selectable
@@ -152,6 +160,7 @@
         if (signedIn && imperial != savedImperial && await Account.SetImperialAsync(imperial) is { Ok: false } refused) { error = refused.Error; return; }
         if (signedIn && timeZone != savedTimeZone && await Account.SetTimeZoneAsync(timeZone) is { Ok: false } notSaved) { error = notSaved.Error; return; }
         if (signedIn && dateFormat != savedDateFormat && await Account.SetDateFormatAsync(dateFormat) is { Ok: false } notWritten) { error = notWritten.Error; return; }
+        if (signedIn && timeFormat != savedTimeFormat && await Account.SetTimeFormatAsync(timeFormat) is { Ok: false } notTimed) { error = notTimed.Error; return; }
         Done?.SetResult(true);
         Modal.Close();
     }

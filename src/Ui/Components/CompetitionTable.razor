@@ -43,6 +43,7 @@
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     /// <summary>The competitions the player has activated (with attempts and position) ...</summary>
     [Parameter] public IReadOnlyList<Enrolled>? Enrolled { get; set; }
     /// <summary>... or a plain list with a join button.</summary>
@@ -52,7 +53,7 @@
     [Parameter] public EventCallback<int> OnJoin { get; set; }
     [Parameter] public EventCallback<int> OnLeave { get; set; }
 
-    string Date(DateTime? d) => d is { } v ? Fmt.Clock(v, Zone, DateFormat) : "";
+    string Date(DateTime? d) => d is { } v ? Fmt.Clock(v, Zone, DateFormat, TimeFormat) : "";
 
     // the server's English status words, shown in the player's language
     string Status(Competition c) => c.Status switch { "Started" => L["Comp.StatusStarted"], "Finished" => L["Comp.StatusFinished"], "Signup" => L["Comp.StatusSignup"], var s => s ?? "" };

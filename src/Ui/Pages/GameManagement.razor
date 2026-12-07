@@ -88,6 +88,7 @@
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
     const string TopUpKey = "feederTopUp";
 
@@ -127,7 +128,7 @@
 
     // the deadline on the clock of the pages' zone, named; a full feeder has none, an empty or never filled one has no deadline to name
     string? Tip(FeederRow f) => f.BaitAmount >= f.BaitMax ? L["GM.Full"]
-        : f.EmptyAt is { } t && f.BaitAmount > 0 ? L["GM.EmptyOn", Fmt.ClockLong(DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime, Zone, DateFormat)] : null;
+        : f.EmptyAt is { } t && f.BaitAmount > 0 ? L["GM.EmptyOn", Fmt.ClockLong(DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime, Zone, DateFormat, TimeFormat)] : null;
 
     async Task Save(LodgeRow l, string name, bool locked)
     {

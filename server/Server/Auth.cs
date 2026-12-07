@@ -587,7 +587,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             ["rank"] = Store.Rank(account, state.LocalAccount), ["avatar"] = state.AvatarUrl(account, siteHost is not null ? "https://" + siteHost : Origin(r)),
             ["steamLicence"] = Licence is null ? SteamLicence.Unknown : await Licence.OfAsync(account, Store.SteamId64(account)),
             ["ems"] = wallet["em"] is { } em && Py.IsNum(em) ? Py.L(em) : 0, ["gms"] = wallet["gm"] is { } gm && Py.IsNum(gm) ? Py.L(gm) : 0,
-            ["imperial"] = Store.UsesImperial(account), ["timeZone"] = Store.TimeZoneOf(account), ["dateFormat"] = Store.DateFormatOf(account), ["discordLinked"] = DiscordVeteranAt is null ? null : Store.DiscordLinked(account), ["discordVeteranAt"] = DiscordVeteranAt,
+            ["imperial"] = Store.UsesImperial(account), ["timeZone"] = Store.TimeZoneOf(account), ["dateFormat"] = Store.DateFormatOf(account), ["timeFormat"] = Store.TimeFormatOf(account), ["discordLinked"] = DiscordVeteranAt is null ? null : Store.DiscordLinked(account), ["discordVeteranAt"] = DiscordVeteranAt,
         });
     }
 

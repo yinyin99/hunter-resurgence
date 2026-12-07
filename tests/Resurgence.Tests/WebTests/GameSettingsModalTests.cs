@@ -216,6 +216,30 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(1, saved);
     }
 
+    // #1497: two time formats, each labelled with the time now in it (the minute may turn while the test runs), saved only when changed
+    [Fact]
+    public void TheTimeFormatIs24HoursOrTwelveAndIsSavedOnlyWhenChanged()
+    {
+        var account = Services.GetRequiredService<IAccountService>();
+        var saved = 0;
+        account.Changed += () => saved++;
+        var before = DateTime.UtcNow;
+        var cut = Render<GameSettingsModal>();
+        var after = DateTime.UtcNow;
+        Assert.Equal(["HH:mm", "h:mm tt"], cut.FindAll("#time_format option").Select(o => o.GetAttribute("value")));
+        var labels = cut.FindAll("#time_format option").Select(o => o.TextContent).ToList();
+        Assert.Contains(labels[0], new[] { Fmt.Time(before, "HH:mm"), Fmt.Time(after, "HH:mm") });
+        Assert.Contains(labels[1], new[] { Fmt.Time(before, "h:mm tt"), Fmt.Time(after, "h:mm tt") });
+        Assert.Equal("Date format", cut.FindAll(".row > span").Select(s => s.TextContent).SkipWhile(t => t != "Time zone").Skip(1).First());
+        Assert.Equal("Time format", cut.FindAll(".row > span").Select(s => s.TextContent).SkipWhile(t => t != "Date format").Skip(1).First());
+
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(0, saved);  // nothing changed: nothing sent
+        cut.Find("#time_format").Change("h:mm tt");
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, saved);
+    }
+
     [Fact]
     public async Task ASignedOutPlayerHasNoUnits()
     {

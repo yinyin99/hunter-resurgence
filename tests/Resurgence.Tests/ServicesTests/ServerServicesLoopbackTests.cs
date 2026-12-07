@@ -78,7 +78,7 @@ public class ServerServicesLoopbackTests
         var cookie = Cookie("abc");
         using var server = new Loopback(r => (r.Method.Method, r.Path) switch
         {
-            ("GET", "/auth/me") => (200, """{"userId": 1, "handle": "Hunter01", "hunterscore": 74, "avatar": null, "timeZone": "Europe/Paris", "dateFormat": "dd/MM/yyyy"}"""),
+            ("GET", "/auth/me") => (200, """{"userId": 1, "handle": "Hunter01", "hunterscore": 74, "avatar": null, "timeZone": "Europe/Paris", "dateFormat": "dd/MM/yyyy", "timeFormat": "h:mm tt"}"""),
             ("POST", "/auth/signout") => (204, ""),
             _ => (404, "{}"),
         });
@@ -89,7 +89,7 @@ public class ServerServicesLoopbackTests
         var current = (await session.CurrentAsync())!;
         await session.SignOutAsync();
 
-        Assert.Equal(("Hunter01", 74, "Europe/Paris", "dd/MM/yyyy"), (current.Handle, current.HunterScore, current.TimeZone, current.DateFormat));
+        Assert.Equal(("Hunter01", 74, "Europe/Paris", "dd/MM/yyyy", "h:mm tt"), (current.Handle, current.HunterScore, current.TimeZone, current.DateFormat, current.TimeFormat));
         Assert.Equal(["GET /auth/me", "POST /auth/signout"], server.Requests.Select(r => $"{r.Method} {r.Path}"));
         Assert.Equal([false, true], server.Requests.Select(r => r.Marked));
         Assert.Null(cookie.Value);

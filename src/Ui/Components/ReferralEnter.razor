@@ -10,7 +10,7 @@ else if (Data.CanEnter)
     <details class="enter" open="@(Prefill is not null || !Compact)">
         <summary><span class="chev"><Icon Name="chevron-right" /></span>@L["Referral.EnterTitle"]</summary>
         <form @onsubmit="Submit">
-            @if (Data.EnterUntil is { } until) { <p class="note">@L["Referral.EnterUntil", Fmt.Clock(DateTimeOffset.FromUnixTimeSeconds(until).UtcDateTime, Zone, DateFormat)]</p> }
+            @if (Data.EnterUntil is { } until) { <p class="note">@L["Referral.EnterUntil", Fmt.Clock(DateTimeOffset.FromUnixTimeSeconds(until).UtcDateTime, Zone, DateFormat, TimeFormat)]</p> }
             <div class="row">
                 <label class="sr" for="referral-enter">@L["Referral.EnterLabel"]</label>
                 <input id="referral-enter" class="field" type="text" @bind="code" @bind:event="oninput" maxlength="24" autocomplete="off" spellcheck="false" aria-invalid="@(error is not null ? "true" : null)" />
@@ -30,6 +30,7 @@ else if (!Compact)
     /// <summary>The zone the deadline is shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     [Parameter, EditorRequired] public Referral Data { get; set; } = null!;
     /// <summary>A code to fill in (the invitation link's).</summary>
     [Parameter] public string? Prefill { get; set; }

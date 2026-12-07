@@ -28,7 +28,7 @@
                 else if (!item.Buyable || item.DisabledByServices || item.LimitReached) { <button class="btn btn-tall" disabled>@L["Store.NotBuyable"]</button> }
                 else { <button id="buy-item" class="btn btn-tall btn-primary" @onclick="Buy">@L["Store.Buy"]</button> }
             </div>
-            @if (signedIn && item.Sale is { } sale) { <p class="ends">@L.SaleEnds(sale, Zone, DateFormat)</p> }
+            @if (signedIn && item.Sale is { } sale) { <p class="ends">@L.SaleEnds(sale, Zone, DateFormat, TimeFormat)</p> }
             <h1>@item.Name</h1>
             <h3>@item.Variant</h3>
             @if (item.Capacity > 0 || item.Contents is not null)
@@ -100,6 +100,7 @@
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     StoreItem? item;
     bool loaded, signedIn;
     (int, bool) shown;  // what was last loaded for: the shell sets the parameters again whenever it renders

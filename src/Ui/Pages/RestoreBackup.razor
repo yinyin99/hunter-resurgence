@@ -205,6 +205,7 @@
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     /// <summary>The tone colours the card and the badge: ok (green), wait (blue), warn (amber), bad (red), idle.</summary>
     sealed record Card(string Tone, string Icon, string Title, string Detail, string Next);
 
@@ -265,7 +266,7 @@
         busy = false;
     }
 
-    string At(long ts) => Fmt.Named(DateTimeOffset.FromUnixTimeSeconds(ts).UtcDateTime, Zone, DateFormat);
+    string At(long ts) => Fmt.Named(DateTimeOffset.FromUnixTimeSeconds(ts).UtcDateTime, Zone, DateFormat, TimeFormat);
 
     void Picked(InputFileChangeEventArgs e)
     {
