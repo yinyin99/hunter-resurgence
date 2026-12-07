@@ -486,6 +486,36 @@ public sealed partial class State
         return null;
     }
 
+    /// <summary>The ids of `review shots <ids>`: one id, a comma list and/or ranges (`226-275`, `226,230,240-245`), in the order written. Null: malformed, a reversed range or more than 10000 ids.</summary>
+    public static long[]? ParseShotIds(string text)
+    {
+        List<long> ids = [];
+        foreach (var part in text.Split(','))
+        {
+            var (lo, hi) = part.Split('-') switch { [var one] => (one, one), [var from, var to] => (from, to), _ => ("", "") };
+            if (!long.TryParse(lo, NumberStyles.None, CultureInfo.InvariantCulture, out var first) || !long.TryParse(hi, NumberStyles.None, CultureInfo.InvariantCulture, out var last)
+                || last < first || last - first >= MaxShotIds - ids.Count) return null;
+            for (var i = 0L; i <= last - first; i++) ids.Add(first + i);
+        }
+        return [.. ids];
+    }
+
+    const int MaxShotIds = 10000;
+
+    /// <summary>`review shots <ids> approve|reject` in one process: each id in turn through <see cref="AttachShot"/> (`killId`, `gallery`) or <see cref="RemoveShot"/>, one refusal never stopping the others. `report` gets each id and the
+    /// reason it was refused (null: done) as it is done. Returns how many were refused.</summary>
+    public int ReviewShots(IEnumerable<long> ids, bool approve, long? killId, bool gallery, Action<long, string?> report)
+    {
+        var refused = 0;
+        foreach (var id in ids)
+        {
+            var why = approve ? AttachShot(id, killId, gallery) : RemoveShot(id);
+            if (why is not null) refused++;
+            report(id, why);
+        }
+        return refused;
+    }
+
     /// <summary>Whether the photo is an imported picture: `saved` says so (a gallery picture of no kill).</summary>
     static bool IsImported(Db con, long photo) => con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
 
