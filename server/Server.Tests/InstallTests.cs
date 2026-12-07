@@ -451,4 +451,18 @@ public class InstallTests : IDisposable
         File.WriteAllText(Path.Combine(DataDir(), "avatars.json"), "[1,");
         Assert.StartsWith("avatars.json: not JSON: ", Assert.Throws<InvalidDataException>(() => LoadState(cfg, tmp)).Message);
     }
+
+    /// <summary>`null` is what the documented conversion writes when a recording holds no reply of the endpoint: valid JSON, but no reply.</summary>
+    [Theory]
+    [InlineData("catalogue.json", "null", "not a JSON object")]
+    [InlineData("catalogue.json", "[]", "not a JSON object")]
+    [InlineData("avatars.json", "null", "not a JSON list")]
+    [InlineData("avatars.json", "{}", "not a JSON list")]
+    [InlineData("challenges.json", "\"x\"", "not a JSON list")]
+    public void ADataFileOfTheWrongShapeStopsTheStartNamingTheFile(string file, string json, string why)
+    {
+        cfg["data_dir"] = DataDir();
+        File.WriteAllText(Path.Combine(DataDir(), file), json);
+        Assert.Equal($"{file}: {why}", Assert.Throws<InvalidDataException>(() => LoadState(cfg, tmp)).Message);
+    }
 }

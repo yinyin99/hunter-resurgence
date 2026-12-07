@@ -1,4 +1,4 @@
-// Challenges on a community server: the definitions of the recorded `Challenge/get_challenges` list, the account's completed ones (table `challenges`,
+// Challenges on a community server: the definitions of the `challenges.json` list, the account's completed ones (table `challenges`,
 // filled from a restored `Challenge_get_user_challenges` page at the restore), the reply of Challenge/get_user_challenges and the completions the
 // hunt's events make. A definition's rule is its `conditions` string: a Python expression over the animal `a`, the events `e` and the constants `c`.
 // <see cref="RuleParser"/> reads the subset the definitions use, <see cref="Hunt"/> answers its calls from the account's events (docs/server.md, "Challenges").
@@ -25,7 +25,7 @@ public sealed partial class State
 
     readonly Dictionary<long, ChallengeDef> challenges = [];
 
-    /// <summary>Read the recorded challenge list (a community server; none without a recording). An objective whose event type or condition is not understood is left out: it never completes.</summary>
+    /// <summary>Read the challenge list of `challenges.json` (a community server; none without the file). An objective whose event type or condition is not understood is left out: it never completes.</summary>
     void LoadChallenges(JsonArray? list)
     {
         var byDefine = new Dictionary<string, long>();
@@ -51,7 +51,7 @@ public sealed partial class State
 
         foreach (var d in Arr(list).OfType<JsonObject>().Where(d => TryKey(d["id"], out _)))
         {
-            var text = Py.IsStr(d["objectives"]) ? (string)d["objectives"]! : Py.Dumps(d["objectives"]);  // the page sends a JSON text; a recording may hold the list itself
+            var text = Py.IsStr(d["objectives"]) ? (string)d["objectives"]! : Py.Dumps(d["objectives"]);  // the page sends a JSON text; a data file may hold the list itself
             JsonNode? objectives;
             try { objectives = JsonNode.Parse(text); }
             catch (JsonException) { continue; }

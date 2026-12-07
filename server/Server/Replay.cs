@@ -198,8 +198,8 @@ public static class Replay
     /// <summary>The path of one of the operator's data files (`catalogue.json`, `avatars.json`, `challenges.json`, `mission_rules.json`) in `data_dir`; null without the setting.</summary>
     public static string? DataPath(JsonObject cfg, string name) => cfg["data_dir"] is JsonValue dir ? System.IO.Path.Combine((string)dir!, name) : null;
 
-    /// <summary>One of the operator's reply files in data_dir: the file's bytes, which the game gets unchanged, and its JSON. Both null when the file is absent (`log` then names what runs without it). A file that is not JSON stops the start, named.</summary>
-    static (byte[]? Body, JsonNode? Json) DataFile(JsonObject cfg, string name, TextWriter? log, string without)
+    /// <summary>One of the operator's reply files in data_dir: the file's bytes, which the game gets unchanged, and its JSON. Both null when the file is absent (`log` then names what runs without it). A file that is not JSON, or is JSON of another shape than its reply's (an object for the catalogue, a list for the others: `null` is none of them), stops the start, named.</summary>
+    static (byte[]? Body, JsonNode? Json) DataFile<T>(JsonObject cfg, string name, TextWriter? log, string without) where T : JsonNode
     {
         if (DataPath(cfg, name) is not { } path || !File.Exists(path))
         {
@@ -210,6 +210,7 @@ public static class Replay
         try
         {
             var json = JsonNode.Parse(body);
+            if (json is not T) throw new InvalidDataException($"{name}: not {(typeof(T) == typeof(JsonObject) ? "a JSON object" : "a JSON list")}");
             log?.WriteLine($"{name}: read from data_dir ({body.Length} bytes)");
             return (body, json);
         }
@@ -227,9 +228,9 @@ public static class Replay
         var connect = Install.Connect(cfg, facts, item);  // what every new account starts from
         var offline = (bool?)cfg["offline_mode"] ?? true;
         if (connect is null) return null;
-        var (catalogue, catalogueJson) = DataFile(cfg, "catalogue.json", log, "the store has the install's items only, and there are no missions, bundles or achievements");
-        var (avatarsFile, avatarsJson) = DataFile(cfg, "avatars.json", log, "there is no avatar list");
-        var (challengesFile, challengesJson) = DataFile(cfg, "challenges.json", log, "there are no challenges");
+        var (catalogue, catalogueJson) = DataFile<JsonObject>(cfg, "catalogue.json", log, "the store has the install's items only, and there are no missions, bundles or achievements");
+        var (avatarsFile, avatarsJson) = DataFile<JsonArray>(cfg, "avatars.json", log, "there is no avatar list");
+        var (challengesFile, challengesJson) = DataFile<JsonArray>(cfg, "challenges.json", log, "there are no challenges");
         // the operator's rules of single objectives: read only with the catalogue, whose missions they name
         var missionRules = catalogue is not null ? DataPath(cfg, State.MissionRulesFile) : null;
         var sample = System.IO.Path.Combine(S(cfg, "install_dir"), "game", "json_inventory.json");  // item definitions update 10 sends
