@@ -1,4 +1,4 @@
-// `admin restore-skills` (#1512): the tracking and spotting of an archive claim made without a Skill/list, estimated from its statistics (docs/restore.md#skills).
+// `admin restore-skills` (#1512): the tracking and spotting of an archive claim made without a Skill/list, estimated from its statistics (docs/restore.md#storing-the-model).
 using System.Globalization;
 using System.Text.Json.Nodes;
 
@@ -44,7 +44,7 @@ public sealed partial class State
                     var result = xp is { } e ? Math.Min(Skills.Xp(Skills.MAX_LEVEL), Py.Round(e + Math.Max(0, now - start), 1)) : now;  // the estimate and the XP earned here
                     line[kind + "Before"] = Skills.Value(now);
                     line[kind + "After"] = Skills.Value(Math.Max(now, result));
-                    if (result <= now || !held.ContainsKey((kind, species))) continue;
+                    if (result <= now) continue;
                     changed = true;
                     rows++;
                     if (apply) PlayerRows.SetSkill(con, kind, species, result);

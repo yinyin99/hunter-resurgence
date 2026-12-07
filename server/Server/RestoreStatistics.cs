@@ -1,4 +1,4 @@
-// `admin restore-stats` (#1511): the statistics of an archive claim made before the restore read the saved Public_user/getByHostname `stats` (docs/restore.md#statistics).
+// `admin restore-stats` (#1511): the statistics of an archive claim made before the restore read the saved Public_user/getByHostname `stats` (docs/restore.md#storing-the-model).
 using System.Text;
 using System.Text.Json.Nodes;
 using Resurgence.Restore;
@@ -48,8 +48,9 @@ public sealed partial class State
                 continue;
             }
             var before = ScoreOf(con, account);
-            var after = Score(facts, (JsonObject)RestoredReads.StatisticsTotal(con, true, block)["data"]!);
-            var plan = AchievementPlan(con, (JsonObject)RestoredReads.StatisticsTotal(con, false, block), (long)Clock());
+            var total = (JsonObject)RestoredReads.StatisticsTotal(con, true, block);  // no hunt is open or uncounted here (pending, above): with and without the open hunt are the same
+            var after = Score(facts, (JsonObject)total["data"]!);
+            var plan = AchievementPlan(con, total, (long)Clock());
             if (apply)
             {
                 PlayerRows.SetStatistics(con, block.UserStats, block.Distance, block.Duration, null, null);

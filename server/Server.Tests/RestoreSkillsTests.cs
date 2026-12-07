@@ -180,6 +180,29 @@ public class RestoreSkillsTests : StateTestBase
         Assert.Equal(["""{"accounts":0,"rows":0,"skipped":0,"applied":false}"""], Lines(state.RestoreSkills(false)));
     }
 
+    /// <summary>A claimant who later uploads his own backup gets a `merge` row after the claim's: the account still qualifies and the mark lands on the claim's row.</summary>
+    [Fact]
+    public void TestAMergeRestoreAfterTheClaimDoesNotMoveTheMark()
+    {
+        Online();
+        var account = Claim("Bravo");
+        MadeBeforeTheEstimate(account);
+        using (var con = state.Store.Open(account))
+        {
+            con.Begin();
+            PlayerRows.AddAudit(con, "merged", "merge", "account: archive claim kept, missing parts added");
+            con.Commit();
+        }
+
+        Assert.Equal("""{"accounts":1,"rows":4,"skipped":0,"applied":true}""", state.RestoreSkills(true).Last());
+        using var check = state.Store.Open(account);
+        var reports = check.Rows("SELECT mode, report FROM restore_audit WHERE account_id = $a ORDER BY id").Select(r => ((string)r[0], (string)r[1])).ToList();
+        Assert.Equal(["public by handle", "merge"], reports.Select(r => r.Item1));
+        Assert.Contains("(admin restore-skills)", reports[0].Item2);  // the claim's row
+        Assert.DoesNotContain("(admin restore-skills)", reports[1].Item2);
+        Assert.Equal(["""{"accounts":0,"rows":0,"skipped":0,"applied":true}"""], state.RestoreSkills(true).ToList());
+    }
+
     [Fact]
     public void TestAnAccountWithoutStatisticsIsCountedAndAnAccountThatEstimatedAtItsClaimIsLeftAlone()
     {
