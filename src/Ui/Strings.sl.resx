@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Uporabljeno orožje</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ni slik za prikaz.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ni trofej za prikaz.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Ni izzivov za prikaz.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ta lovec nima nobenega psa.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Ni prijateljev za prikaz.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Prenesi galerijo</value></data>

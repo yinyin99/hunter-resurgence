@@ -37,13 +37,13 @@ public class ServerServicesWithoutAnswerTests
         Assert.Equal(Result<TaxidermyDone>.Fail("Taxidermy.Failed"), await Profile(Garbage()).TaxidermizeAsync(1107254527, "skull", "gms"));
 
     [Fact]
-    public async Task TheChallengesTheProgressAndTheExpeditionCountOfAProfileAreTheMocks()
+    public async Task TheProgressAndTheExpeditionCountOfAProfileAreTheMocksAndTheChallengesAreNone()
     {
         var profile = Profile(Off);
 
         var mock = new MockProfileService();
 
-        Assert.Equal(await mock.ChallengesAsync("Hunter02"), await profile.ChallengesAsync("Hunter02"));
+        Assert.Empty(await profile.ChallengesAsync("Hunter02"));  // never the mock's list
         Assert.Equal(await mock.ProgressAsync(), await profile.ProgressAsync());
         Assert.Equal(await mock.ExpeditionCountAsync(), await profile.ExpeditionCountAsync());
     }

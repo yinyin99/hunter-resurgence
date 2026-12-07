@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Armele folosite</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Nicio imagine de afișat.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Niciun trofeu de afișat.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Nicio provocare de afișat.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Acest vânător nu are câini.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Niciun prieten de afișat.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Descărcați galeria</value></data>

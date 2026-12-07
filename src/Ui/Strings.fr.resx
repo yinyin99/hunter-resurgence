@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Arme(s) utilisée(s)</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Aucune image à afficher.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Aucun trophée à afficher.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Aucun challenge à afficher.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Ce chasseur n’a pas de chien.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Aucun ami à afficher.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Télécharger la galerie</value></data>

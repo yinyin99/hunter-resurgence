@@ -14,7 +14,9 @@ public sealed record Achievement(string Title, string Description, DateOnly Date
 /// <summary>The "Your progress" widget: score out of the next goal, rank and the newest achievement (null when none).</summary>
 public sealed record Progress(int Score, int Max, int Rank, Achievement? Latest);
 
-public sealed record Challenge(string Title, string Description);
+/// <param name="Date">The completion day (null: none is shown).</param>
+/// <param name="Done">False: not completed yet, shown greyed out.</param>
+public sealed record Challenge(string Title, string Description, DateOnly? Date = null, bool Done = true);
 public sealed record AchievementSummary(IReadOnlyList<RankBar> Categories, int Unlocked, IReadOnlyList<Achievement> Recent);
 /// <summary>A row of milestones: <see cref="Steps"/> are the goals, <see cref="Value"/> the player's count, <see cref="Done"/> of the steps reached;
 /// <see cref="Icon"/> the achievement's picture path without extension (the live site), null on the mock; <see cref="StepTitle"/> and <see cref="StepText"/> the

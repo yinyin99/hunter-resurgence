@@ -171,11 +171,11 @@ public sealed class LiveSiteTests : UiContext
     }
 
     /// <summary>Answers the skills, statistics, dogs, ranks, achievements, trophies, hunts, score and best paths with theirs and every other with the profile header.</summary>
-    sealed class Server(string header, string skills, string statistics = "{}", string dogs = "{}", string ranks = "{}", string achievements = "{}", string hunts = "{}", string hunt = "{}", string score = "{}", string best = "{}", string trophies = "{}") : HttpMessageHandler
+    sealed class Server(string header, string skills, string statistics = "{}", string dogs = "{}", string ranks = "{}", string achievements = "{}", string hunts = "{}", string hunt = "{}", string score = "{}", string best = "{}", string trophies = "{}", string challenges = "{}") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-            { Content = new StringContent(request.RequestUri!.AbsolutePath switch { var p when p.EndsWith("/skills") => skills, var p when p.EndsWith("/statistics") => statistics, var p when p.EndsWith("/dogs") => dogs, var p when p.EndsWith("/ranks") => ranks, var p when p.EndsWith("/achievements") => achievements, var p when p.EndsWith("/trophies") => trophies, var p when p.EndsWith("/best") => best, var p when p.EndsWith("/hunts") => hunts, var p when p.Contains("/hunts/") => hunt, var p when p.Contains("/score/") => score, _ => header }, System.Text.Encoding.UTF8, "application/json") });
+            { Content = new StringContent(request.RequestUri!.AbsolutePath switch { var p when p.EndsWith("/skills") => skills, var p when p.EndsWith("/statistics") => statistics, var p when p.EndsWith("/dogs") => dogs, var p when p.EndsWith("/ranks") => ranks, var p when p.EndsWith("/achievements") => achievements, var p when p.EndsWith("/trophies") => trophies, var p when p.EndsWith("/challenges") => challenges, var p when p.EndsWith("/best") => best, var p when p.EndsWith("/hunts") => hunts, var p when p.Contains("/hunts/") => hunt, var p when p.Contains("/score/") => score, _ => header }, System.Text.Encoding.UTF8, "application/json") });
     }
 
     [Fact]
@@ -402,7 +402,7 @@ public sealed class LiveSiteTests : UiContext
 
 
     [Fact]
-    public void TheAchievementsTabShowsTheServersOverviewAndMilestonePagesButNoChallenges()
+    public void TheAchievementsTabShowsTheServersOverviewMilestonePagesAndChallenges()
     {
         var (c, u) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
         (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("en"));  // the texts' separators follow the culture
@@ -411,10 +411,18 @@ public sealed class LiveSiteTests : UiContext
             const string header = """{"handle":"Fox","hunterscore":5,"rank":3}""";
             const string achievements = """{"categories":[{"name":"Animals","level":1,"done":4,"total":5}],"unlocked":4,"recent":[{"title":"25 Mule Deer","description":"25 Mule Deer harvested.","date":"2023-11-15"}]}""";
             const string ranks = """{"cap":1000,"ranks":[],"milestones":[{"category":"weapons","title":"Test Rifle","stepTitle":"%d Test Rifle","stepText":"%d Test Rifle harvests in the reserve.","icon":"1/82_90","steps":[1,25],"value":3}]}""";
-            Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(new Server(header, "{}", ranks: ranks, achievements: achievements)) { BaseAddress = new Uri("http://server.test") },
+            const string challenges = """{"rows":[{"id":15,"title":"Assassin","description":"Kill three animals within 5 minutes.","done":true,"date":"2024-05-16"},{"id":17,"title":"Truffle Pig","description":"Find five mushrooms in one hunt.","done":false,"date":null},{"id":25,"title":"Lucky Luke","description":"Kill an albino.","done":true,"date":null}]}""";
+            Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(new Server(header, "{}", ranks: ranks, achievements: achievements, challenges: challenges)) { BaseAddress = new Uri("http://server.test") },
                 new ServerCookie(), new MockSessionService(() => null), new MockProfileService(), NullLogger<ServerProfileService>.Instance));
             Live(true);
-            var cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges"));  // a mock page: the overview shows
+            var cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges"));  // the server's list: title and description, the day of a completed one that has it
+            cut.WaitForAssertion(() => Assert.Equal(["Assassin", "Truffle Pig", "Lucky Luke"], cut.FindAll("div.item .text b").Select(b => b.TextContent)));
+            Assert.Equal(["Kill three animals within 5 minutes.", "Find five mushrooms in one hunt.", "Kill an albino."], cut.FindAll("div.item .text span").Select(s => s.TextContent));
+            Assert.Equal(["item", "item todo", "item"], cut.FindAll("div.item").Select(i => i.ClassName));  // the one not completed is greyed out
+            Assert.Equal(["2024-05-16"], cut.FindAll("div.item time").Select(t => t.TextContent));  // and has no day, as the completed one without a day
+            Assert.Equal(["Completed", "", "Completed"], cut.FindAll("div.item").Select(i => i.QuerySelector(".sr")?.TextContent ?? ""));  // a screen reader hears which are completed
+            Assert.Empty(cut.FindAll("p.empty"));
+            cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox"));
             cut.WaitForAssertion(() => Assert.Equal("25 Mule Deer", cut.Find("div.item .text b").TextContent));
             Assert.Contains("2023-11-15", cut.Find("div.item time").TextContent);
             Assert.Contains("4", cut.Find("p.line").TextContent);
@@ -426,7 +434,7 @@ public sealed class LiveSiteTests : UiContext
             Assert.Equal("Animals", bar.GetAttribute("aria-label"));
             Assert.Equal("tip-ov-0", bar.GetAttribute("aria-describedby"));
             Assert.Equal(bar.GetAttribute("aria-describedby"), bar.QuerySelector(".tip")!.Id);
-            Assert.Equal(5, cut.FindAll("ul.pills a").Count);
+            Assert.Equal(6, cut.FindAll("ul.pills a").Count);
             cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "weapons"));
             cut.WaitForAssertion(() => Assert.Contains("Test Rifle", cut.Find("div.row h4").TextContent));
             Assert.Contains("ach-icon-1/82_90", cut.Find("div.row").TextContent);  // the labelled box names its slot
@@ -441,6 +449,20 @@ public sealed class LiveSiteTests : UiContext
             Assert.Null(tips[0].QuerySelector(".meter"));
         }
         finally { (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (c, u); }
+    }
+
+    // no challenges in the list, and an answer that fails, show the empty state: never the mock's eight challenges
+    [Theory]
+    [InlineData("""{"rows":[]}""")]
+    [InlineData("<html>")]
+    public void TheChallengesPageWithNoListOrAFailedAnswerIsTheEmptyStateNotTheMocks(string challenges)
+    {
+        Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(new Server("""{"handle":"Fox","hunterscore":5,"rank":3}""", "{}", challenges: challenges)) { BaseAddress = new Uri("http://server.test") },
+            new ServerCookie(), new MockSessionService(() => null), new MockProfileService(), NullLogger<ServerProfileService>.Instance));
+        Live(true);
+        var cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges"));
+        cut.WaitForAssertion(() => Assert.Equal("No challenges to display.", cut.Find("p.empty").TextContent));
+        Assert.Empty(cut.FindAll("div.item"));
     }
 
     /// <summary>The profile of <see cref="Inner"/> with only <see cref="Tabs"/> shown.</summary>

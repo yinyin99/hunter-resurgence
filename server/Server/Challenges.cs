@@ -12,8 +12,9 @@ public sealed partial class State
 {
     delegate object? Expr(Hunt h);
 
-    /// <summary>`Objectives` is the definition's `objectives` text as recorded; `Rules` the objectives that can be evaluated: the heartbeat event that tries it, its index in the list, its condition.</summary>
-    sealed record ChallengeDef(long Id, string Message, string Objectives, string Hash, (long Event, int Index, Expr Rule)[] Rules);
+    /// <summary>`Objectives` is the definition's `objectives` text as recorded; `Rules` the objectives that can be evaluated: the heartbeat event that tries it, its index in the list, its condition.
+    /// `Title` and `Description` are what the profile's challenges list shows.</summary>
+    sealed record ChallengeDef(long Id, string Message, string Objectives, string Hash, (long Event, int Index, Expr Rule)[] Rules, string Title, string Description);
 
     static readonly Dictionary<string, long> EventTypes = new() { ["KILL"] = 2, ["CONFIRMKILL"] = 3, ["SHOT_HIT"] = 1, ["CLUE"] = 12, ["COLLECTABLE"] = 24 };
 
@@ -62,7 +63,8 @@ public sealed partial class State
                     try { rules.Add((kind, i, RuleParser.Parse((string)data["conditions"]!, Constant))); }
                     catch (FormatException) { }
             challenges[Py.L(d["id"])] = new(Py.L(d["id"]),
-                Py.IsStr(d["update_message"]) ? (string)d["update_message"]! : $"Challenge: {Py.Str(G(d, "title", ""))} completed", text, Py.Str(G(d, "objectives_hash", "")), [.. rules]);
+                Py.IsStr(d["update_message"]) ? (string)d["update_message"]! : $"Challenge: {Py.Str(G(d, "title", ""))} completed", text, Py.Str(G(d, "objectives_hash", "")), [.. rules],
+                Py.Str(G(d, "title", "")), Py.Str(G(d, "description", "")));
         }
     }
 
@@ -75,6 +77,21 @@ public sealed partial class State
             return "{}"u8.ToArray();
         using var con = Con(account);
         return Py.DumpBytes(ChallengeRows(con));
+    }
+
+    /// <summary>What a profile page's challenges list shows of an account: `rows` [{id, title, description, done, date}], every challenge of the recorded list by challenge id
+    /// (`done` whether the account completed it, `date` its completion day, null when not done or the row has none). A completed challenge the list does not define is left out.</summary>
+    public JsonObject PublicChallenges(long account)
+    {
+        using var con = Con(account);
+        var days = con.Rows("SELECT challenge_id, challenge_date FROM challenges WHERE account_id = $a").ToDictionary(r => (long)r[0], r => r[1] as string);
+        var rows = new JsonArray();
+        foreach (var d in challenges.Values.OrderBy(d => d.Id))
+            rows.Add(new JsonObject
+            {
+                ["id"] = d.Id, ["title"] = d.Title, ["description"] = d.Description, ["done"] = days.ContainsKey(d.Id), ["date"] = days.GetValueOrDefault(d.Id) is { Length: > 0 } day ? day : null,
+            });
+        return new JsonObject { ["rows"] = rows };
     }
 
     /// <summary>The account's completed challenges by challenge id, as the game's API sends its rows; a challenge never completed has no entry.</summary>
