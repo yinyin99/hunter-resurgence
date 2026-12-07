@@ -58,17 +58,6 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.OldConnection);
     }
 
-    // #1143: the multiplayer test box is shown to every player, off by default, and saved with the other settings
-    [Fact]
-    public async Task TheRemoteKillBoxIsOffByDefaultAndSaved()
-    {
-        var cut = Render<GameSettingsModal>();
-        Assert.False(cut.Find("#remote_kill").HasAttribute("checked"));
-        cut.Find("#remote_kill").Change(true);
-        cut.Find(".btn-primary").Click();
-        Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.RemoteKill);
-    }
-
     // #1271: the box is checked by default and saved with the other settings
     [Fact]
     public async Task TheMinimizeLauncherBoxIsCheckedByDefaultAndSaved()
@@ -80,18 +69,17 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.False((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.MinimizeLauncher);
     }
 
-    // the tutorial's graphics dialog saves the same options: what it does not show (the four launcher boxes) stays as it was
+    // the tutorial's graphics dialog saves the same options: what it does not show (the launcher boxes) stays as it was
     [Fact]
     public async Task ATutorialSaveKeepsTheLauncherBoxes()
     {
         var service = Services.GetRequiredService<IGameSettingsService>();
-        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, RemoteKill = true, MinimizeLauncher = false });
+        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, MinimizeLauncher = false });
         var cut = Render<TutorialDialog>();
         cut.Find("form").Submit();
         var saved = (await service.ReadAsync()).Options;
         Assert.True(saved.OldConnection);
         Assert.False(saved.StartWithSteam);
-        Assert.True(saved.RemoteKill);
         Assert.False(saved.MinimizeLauncher);
     }
 
