@@ -303,6 +303,25 @@ public class ChallengeTests : StateTestBase
     }
 
     [Fact]
+    public void TestTheProfileListsEveryChallengeWithWhichOnesAreDoneAndTheirDay()
+    {
+        var saved = TestZip.Own().Reply("Challenge_get_user_challenges__user_id=1001.json", "/v1/Challenge/get_user_challenges", Saved, ("user_id", "1001"));
+        var account = Restorer.Import(state, saved.Write(tmp, "a.zip"), null, tmp).Account;
+        using (var con = state.Store.Open(account))
+            con.Exec("INSERT INTO challenges (account_id, challenge_id, objectives, objectives_hash) VALUES ($a, 12345, '[]', '')");  // a challenge the list does not define
+        var rows = state.PublicChallenges(account)["rows"]!.AsArray();
+        Assert.Equal(Rules.Select(r => (long)r.Id), rows.Select(r => (long)r!["id"]!));  // the whole list by id, not the unknown 12345
+        Eq("""{"id": 901, "title": "Test Challenge 901", "description": "A made-up goal.", "done": true, "date": "2024-02-03"}""", rows[0]);
+        Eq("""{"id": 902, "title": "Test Challenge 902", "description": "A made-up goal.", "done": false, "date": null}""", rows[1]);
+        Eq("""{"id": 903, "title": "Test Challenge 903", "description": "A made-up goal.", "done": true, "date": null}""", rows[2]);  // done, the row has no day
+        Assert.Equal("901,903", string.Join(",", rows.Where(r => (bool)r!["done"]!).Select(r => (long)r!["id"]!)));
+        state.CreateAccount(9, "newcomer");
+        var fresh = state.PublicChallenges(9)["rows"]!.AsArray();
+        Assert.Equal(Rules.Length, fresh.Count);
+        Assert.All(fresh, r => { Assert.False((bool)r!["done"]!); Assert.Null(r["date"]); });
+    }
+
+    [Fact]
     public void TestTheSchemaOfVersion13ReadsTheRestoredChallengesOfEveryAccount()
     {
         var file = Path.Combine(tmp, "v13.db");

@@ -23,6 +23,8 @@ public static class ServerSessionApi
     public const string DogsSuffix = "/dogs";
     /// <summary>GET <c>/hunters/&lt;handle&gt;/achievements</c>: 200 <see cref="ServerAchievements"/> or 404. With the cookie.</summary>
     public const string AchievementsSuffix = "/achievements";
+    /// <summary>GET <c>/hunters/&lt;handle&gt;/challenges</c>: 200 <see cref="ServerChallenges"/> or 404. With the cookie.</summary>
+    public const string ChallengesSuffix = "/challenges";
     /// <summary>GET <c>/hunters/&lt;handle&gt;/trophies?page=n</c>: 200 <see cref="ServerTrophies"/> or 404. With the cookie.</summary>
     public const string TrophiesSuffix = "/trophies";
     /// <summary>GET <c>/hunters/&lt;handle&gt;/ranks</c>: 200 <see cref="ServerRanks"/> or 404. With the cookie.</summary>
@@ -130,6 +132,13 @@ public sealed record ServerAchievementCategory(string Name, int Level, int Done,
 
 /// <param name="Date">The day, yyyy-MM-dd.</param>
 public sealed record ServerAchievement(string Title, string Description, string Date, string? Icon = null, int Value = 0);
+
+/// <summary>A hunter's completed challenges of <see cref="ServerSessionApi.ChallengesSuffix"/>.</summary>
+public sealed record ServerChallenges(ServerChallenge[] Rows);
+
+/// <param name="Done">Whether the hunter completed it.</param>
+/// <param name="Date">The completion day, yyyy-MM-dd; null when not done or the row has none.</param>
+public sealed record ServerChallenge(string Title, string Description, bool Done, string? Date = null);
 
 /// <summary>One page of a hunter's friends of <see cref="ServerSessionApi.FriendsSuffix"/>.</summary>
 public sealed record ServerFriendsPage(int Page, int Pages, int Total, ServerFriendRow[] Rows);

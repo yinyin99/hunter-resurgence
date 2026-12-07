@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Våben brugt</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Ingen billeder at vise.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Ingen trofæer at vise.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Ingen udfordringer at vise.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Denne jæger har ingen hunde.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Ingen venner at vise.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Download galleri</value></data>

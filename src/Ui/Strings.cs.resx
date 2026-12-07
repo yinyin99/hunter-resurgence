@@ -1149,6 +1149,7 @@
   <data name="Stat.WeaponsUsed" xml:space="preserve"><value>Použité zbraně</value></data>
   <data name="Prof.GalleryEmpty" xml:space="preserve"><value>Žádné obrázky k zobrazení.</value></data>
   <data name="Prof.TrophiesEmpty" xml:space="preserve"><value>Žádné trofeje k zobrazení.</value></data>
+  <data name="Prof.ChallengesEmpty" xml:space="preserve"><value>Žádné výzvy k zobrazení.</value></data>
   <data name="Prof.DogsEmpty" xml:space="preserve"><value>Tento lovec nemá žádné psy.</value></data>
   <data name="Prof.FriendsEmpty" xml:space="preserve"><value>Žádní přátelé k zobrazení.</value></data>
   <data name="Prof.DownloadGallery" xml:space="preserve"><value>Stáhnout galerii</value></data>
