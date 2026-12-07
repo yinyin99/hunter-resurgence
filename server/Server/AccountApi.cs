@@ -504,14 +504,19 @@ public static class AccountApi
                 var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync(), keepBlank: true);
                 var imperial = form.TryGetValue("use_imperial", out var units) ? units[0] : null;
                 var zone = form.TryGetValue("time_zone", out var tz) ? tz[0] : null;
-                if (imperial is null && zone is null || imperial is not (null or "1" or "0") || zone is not null && !Store.ValidTimeZone(zone))
-                    return Refuse(400, "invalid", "This needs use_imperial=1 or use_imperial=0, and/or time_zone=<a tz database name, or empty for the browser's>.");
+                var dateFormat = form.TryGetValue("date_format", out var df) ? df[0] : null;
+                var timeFormat = form.TryGetValue("time_format", out var tf) ? tf[0] : null;
+                if (imperial is null && zone is null && dateFormat is null && timeFormat is null || imperial is not (null or "1" or "0") || zone is not null && !Store.ValidTimeZone(zone)
+                    || dateFormat is not null && !Store.DateFormats.Contains(dateFormat) || timeFormat is not null && !Store.TimeFormats.Contains(timeFormat))
+                    return Refuse(400, "invalid", "This needs use_imperial=1 or use_imperial=0, and/or time_zone=<a tz database name, or empty for the browser's>, and/or date_format=<yyyy-MM-dd, dd/MM/yyyy or MM/dd/yyyy>, and/or time_format=<HH:mm or h:mm tt>.");
                 if (imperial is not null) state.Store.SetUsesImperial(account, imperial == "1");
                 if (zone is not null) state.Store.SetTimeZone(account, zone);
-                return Json(200, new JsonObject { ["use_imperial"] = state.Store.UsesImperial(account), ["time_zone"] = state.Store.TimeZoneOf(account) });
+                if (dateFormat is not null) state.Store.SetDateFormat(account, dateFormat);
+                if (timeFormat is not null) state.Store.SetTimeFormat(account, timeFormat);
+                return Json(200, new JsonObject { ["use_imperial"] = state.Store.UsesImperial(account), ["time_zone"] = state.Store.TimeZoneOf(account), ["date_format"] = state.Store.DateFormatOf(account), ["time_format"] = state.Store.TimeFormatOf(account) });
             })
-            .WithName("AccountSettings").WithSummary("Imperial units or metric (form `use_imperial=1` or `use_imperial=0`) and the time zone of the pages' times (form `time_zone=Europe/Paris`, empty for the browser's); either or both")
-            .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial` and the time zone as `timeZone` (empty: the browser's). Answers `{use_imperial, time_zone}`.")
+            .WithName("AccountSettings").WithSummary("Imperial units or metric (form `use_imperial=1` or `use_imperial=0`), the time zone of the pages' times (form `time_zone=Europe/Paris`, empty for the browser's) and how the pages write a date (form `date_format=dd/MM/yyyy`) and a time (form `time_format=h:mm tt`); any of them")
+            .WithDescription("Stored with the account, so it follows the player to another PC. The game's next connect carries `account.use_imperial` (1 or 0: it shows yards and pounds when non-zero), and `GET /auth/me` says it as `imperial`, the time zone as `timeZone` (empty: the browser's) and the date format as `dateFormat` (`yyyy-MM-dd`, `dd/MM/yyyy` or `MM/dd/yyyy`; the first until one is chosen) and the time format as `timeFormat` (`HH:mm` or `h:mm tt`, the first until one is chosen). Answers `{use_imperial, time_zone, date_format, time_format}`.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/rename", (HttpContext ctx) =>

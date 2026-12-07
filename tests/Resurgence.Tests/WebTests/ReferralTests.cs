@@ -123,8 +123,8 @@ public sealed class ReferralTests : UiContext
         var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
         var cut = Render<ReferralBlock>(p => p.AddCascadingValue("Zone", paris));
 
-        Assert.Equal(T("Referral.EnterUntil", Fmt.Clock(utc, paris)), cut.Find("form .note").TextContent);
-        Assert.EndsWith("UTC+1", Fmt.Clock(new DateTime(2026, 12, 1, 9, 0, 0), paris));
+        Assert.Equal(T("Referral.EnterUntil", Fmt.Clock(utc, paris, null, null)), cut.Find("form .note").TextContent);
+        Assert.EndsWith("UTC+1", Fmt.Clock(new DateTime(2026, 12, 1, 9, 0, 0), paris, null, null));
     }
 
     [Fact]

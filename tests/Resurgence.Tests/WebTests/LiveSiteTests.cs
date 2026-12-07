@@ -420,6 +420,8 @@ public sealed class LiveSiteTests : UiContext
             Assert.Equal(["Kill three animals within 5 minutes.", "Find five mushrooms in one hunt.", "Kill an albino."], cut.FindAll("div.item .text span").Select(s => s.TextContent));
             Assert.Equal(["item", "item todo", "item"], cut.FindAll("div.item").Select(i => i.ClassName));  // the one not completed is greyed out
             Assert.Equal(["2024-05-16"], cut.FindAll("div.item time").Select(t => t.TextContent));  // and has no day, as the completed one without a day
+            cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges").AddCascadingValue("DateFormat", "dd/MM/yyyy"));  // #1497: the day follows the account's date format
+            cut.WaitForAssertion(() => Assert.Equal(["16/05/2024"], cut.FindAll("div.item time").Select(t => t.TextContent)));
             Assert.Equal(["Completed", "", "Completed"], cut.FindAll("div.item").Select(i => i.QuerySelector(".sr")?.TextContent ?? ""));  // a screen reader hears which are completed
             Assert.Empty(cut.FindAll("p.empty"));
             cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox"));

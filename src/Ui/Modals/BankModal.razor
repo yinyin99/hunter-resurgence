@@ -15,7 +15,7 @@
         @if (redeem is not null) { <button type="button" class="back" @onclick='() => Show(Tab)'><Icon Name="angle-left" /> @L["Bank.Back"]</button> }
         <span class="info">
             @L["Bank.Balance"] <b>@balances?.Ems</b>
-            @if (membership is not null) { <span>@L["Bank.MembershipType"] <b>@membership.Type</b></span><span>@L["Bank.Expires"] <b>@(membership.Expires is { } e ? e.ToString("yyyy-MM-dd") : L["Bank.Never"])</b></span> }
+            @if (membership is not null) { <span>@L["Bank.MembershipType"] <b>@membership.Type</b></span><span>@L["Bank.Expires"] <b>@(membership.Expires is { } e ? Fmt.Date(e, DateFormat) : L["Bank.Never"])</b></span> }
         </span>
         @if (discount is not null) { <span class="active">@L["Bank.Active"] <b>@discount.Name</b> <button type="button" id="remove-code" @onclick="() => discount = null">@L["Bank.Deactivate"]</button></span> }
         else { <button type="button" id="redeem-code" @onclick="() => asking = true">@L["Bank.Redeem"] <Icon Name="chevron-right" /></button> }
@@ -92,6 +92,7 @@
 </div>
 
 @code {
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     readonly CancellationTokenSource gone = new();
     readonly HashSet<string> opened = [];
     BankCatalog? catalog;

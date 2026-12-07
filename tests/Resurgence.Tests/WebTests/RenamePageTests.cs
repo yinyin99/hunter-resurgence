@@ -68,7 +68,7 @@ public sealed class RenamePageTests : UiContext
         Serve("""{"handle":"Fox","cooldownDays":30,"nextAt":1900000000,"blocked":null,"formerly":null}""");  // 2030-03-17 17:46 UTC
         Services.GetRequiredService<HostMode>().Live = true;
         var cut = Render<Settings>(p => p.Add(s => s.Tab, "name").AddCascadingValue("Zone", TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris")));
-        cut.WaitForAssertion(() => Assert.Equal("You can change your name again on Mar 17th 2030, 18:46 UTC+1.", cut.Find("#name-wait").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("You can change your name again on 2030-03-17, 18:46 UTC+1.", cut.Find("#name-wait").TextContent));
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public sealed class RenamePageTests : UiContext
     [InlineData(HttpStatusCode.TooManyRequests, """{"status":"rate_limited"}""", "Too many tries. Try again later.", true)]
     [InlineData(HttpStatusCode.Conflict, """{"status":"same"}""", "This is already your name.", true)]
     [InlineData(HttpStatusCode.BadRequest, """{"status":"invalid"}""", "A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.", true)]
-    [InlineData(HttpStatusCode.Conflict, """{"status":"cooldown","until":1900000000}""", "You can change your name again on Mar 17th 2030, 17:46 UTC.", true)]
+    [InlineData(HttpStatusCode.Conflict, """{"status":"cooldown","until":1900000000}""", "You can change your name again on 2030-03-17, 17:46 UTC.", true)]
     public void TheTypedNameIsCheckedWithTheServerAndTheReasonIsShown(HttpStatusCode code, string reply, string text, bool refused)
     {
         var fake = Serve("""{"handle":"Fox","cooldownDays":30,"nextAt":null,"blocked":null,"formerly":null}""", _ => (code, reply));

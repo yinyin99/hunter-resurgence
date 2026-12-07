@@ -76,6 +76,7 @@ else
     IReadOnlyList<Milestone> milestones = [];
     IReadOnlyList<Challenge> challenges = [];
 
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter] public string? Sub { get; set; }
     // the challenges are the server's list, the hunter's completed ones lit; the categories' pages come from the ranks reply's milestones
@@ -103,6 +104,6 @@ else
         <AssetSlot Name="@($"ach-badge-{title}")" Width="90" Height="90" Class="badge" />
         <div class="text"><b>@title</b><span>@text</span></div>
         @if (done) { <span class="sr">@L["Mis.Completed"]</span> }
-        @if (date is { } d) { <time>@d.ToString("yyyy-MM-dd")</time> }
+        @if (date is { } d) { <time>@Fmt.Date(d, DateFormat)</time> }
     </div>;
 }

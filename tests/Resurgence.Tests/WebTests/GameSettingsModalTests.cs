@@ -197,6 +197,56 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(1, saved);
     }
 
+    // #1497: the labels show the date and time now in the pages' zone. 2026-12-12 14:30 UTC is 23:30 in Tokyo, the same day; on the 12th day/month and month/day read the same, so the labels carry their pattern
+    sealed class Fixed(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    static readonly TimeZoneInfo Tokyo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo");
+
+    IRenderedComponent<GameSettingsModal> AtNoon() => Render<GameSettingsModal>(p => p.Add(m => m.Clock, new Fixed(new(2026, 12, 12, 14, 30, 0, TimeSpan.Zero))).AddCascadingValue("Zone", Tokyo));
+
+    // three date formats, each labelled with today's date in it and its pattern (no two labels are the same), saved only when changed
+    [Fact]
+    public void TheDateFormatIsOneOfThreeLabelledWithTodayAndItsPatternAndIsSavedOnlyWhenChanged()
+    {
+        var account = Services.GetRequiredService<IAccountService>();
+        var saved = 0;
+        account.Changed += () => saved++;
+        var cut = AtNoon();
+        Assert.Equal(DisplayFormats.Dates, cut.FindAll("#date_format option").Select(o => o.GetAttribute("value")));
+        var labels = cut.FindAll("#date_format option").Select(o => o.TextContent).ToList();
+        Assert.Equal(["2026-12-12 (yyyy-MM-dd)", "12/12/2026 (dd/MM/yyyy)", "12/12/2026 (MM/dd/yyyy)"], labels);
+        Assert.Equal(labels.Count, labels.Distinct().Count());
+
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(0, saved);  // nothing changed: nothing sent
+        cut.Find("#date_format").Change("dd/MM/yyyy");
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, saved);
+    }
+
+    // two time formats, each labelled with the time now, saved only when changed, the row after Date format
+    [Fact]
+    public void TheTimeFormatIs24HoursOrTwelveInThePagesZoneAndIsSavedOnlyWhenChanged()
+    {
+        var account = Services.GetRequiredService<IAccountService>();
+        var saved = 0;
+        account.Changed += () => saved++;
+        var cut = AtNoon();
+        Assert.Equal(DisplayFormats.Times, cut.FindAll("#time_format option").Select(o => o.GetAttribute("value")));
+        Assert.Equal(["23:30", "11:30 PM"], cut.FindAll("#time_format option").Select(o => o.TextContent));
+        var rows = cut.FindAll(".row > span").Select(s => s.TextContent).ToList();
+        Assert.Equal(["Time zone", "Date format", "Time format"], rows.SkipWhile(t => t != "Time zone").Take(3));
+
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(0, saved);  // nothing changed: nothing sent
+        cut.Find("#time_format").Change("h:mm tt");
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, saved);
+    }
+
     [Fact]
     public async Task ASignedOutPlayerHasNoUnits()
     {

@@ -73,7 +73,7 @@
         else
         {
             <p class="timer">@L[left > 0 ? "Mis.EndsIn" : "Mis.Ended"] <b>@Fmt.Elapsed(L, Math.Max(left, 0))</b></p>
-            <p class="protection">@(d.ProtectionFrom is { } again ? L["Mis.ProtectionUsed", again.ToString("yyyy-MM-dd")] : L["Mis.ProtectionReady"])</p>
+            <p class="protection">@(d.ProtectionFrom is { } again ? L["Mis.ProtectionUsed", Fmt.Date(again, DateFormat)] : L["Mis.ProtectionReady"])</p>
         }
     </section>
     }
@@ -82,6 +82,7 @@ else { <div class="skeleton skeleton-page"></div> }
 </div>
 
 @code {
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     DailyCalendar? d;
     IReadOnlyList<(string, string)> tabs = [];
     int left;

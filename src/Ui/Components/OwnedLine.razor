@@ -4,13 +4,14 @@ else if (Fuel) { <p class="own">@L["Store.UnlimitedFuel"]</p> }
 else if (Expires is { } end)
 {
     @if (end == 0) { <p class="own">@L["Store.UnlimitedLicense"]</p> }
-    else if (end > DateTimeOffset.UtcNow.ToUnixTimeSeconds()) { <p class="own">@(Full ? L["Store.LicenseUntil"] : L["Store.Expires"]) @DateTimeOffset.FromUnixTimeSeconds(Math.Min(end, 253402300799)).ToString("yyyy-MM-dd")</p> }
+    else if (end > DateTimeOffset.UtcNow.ToUnixTimeSeconds()) { <p class="own">@(Full ? L["Store.LicenseUntil"] : L["Store.Expires"]) @Fmt.Date(DateTimeOffset.FromUnixTimeSeconds(Math.Min(end, 253402300799)).UtcDateTime, DateFormat)</p> }
 }
 else if (DaysLeft is { } days) { <p class="own">@L["Store.Own"] @Fmt.DaysLeft(days) @L["Store.Days"]</p> }
 else if (Owned == 1 && !Counted) { <p class="own">@L["Store.Owned"]</p> }
 else if (Owned > 0) { <p class="own">@L["Store.Own"] @Owned</p> }
 
 @code {
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
     [Parameter] public int Owned { get; set; }
     /// <summary>The amount is units (a counted item), so one is "You own: 1".</summary>
     [Parameter] public bool Counted { get; set; }

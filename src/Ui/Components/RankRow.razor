@@ -10,13 +10,15 @@
     @if (Detail)
     {
         <td class="weapon">@R.Weapon</td>
-        <td class="when">@(R.When is { } w ? Fmt.Zoned(w.UtcDateTime, Zone) : "")</td>
+        <td class="when">@(R.When is { } w ? Fmt.Zoned(w.UtcDateTime, Zone, DateFormat, TimeFormat) : "")</td>
     }
 </tr>
 
 @code {
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     /// <summary>The viewer chose imperial units (<see cref="Session.Imperial"/>, cascaded by the shell).</summary>
     [CascadingParameter(Name = "Imperial")] bool Imperial { get; set; }
     [Parameter, EditorRequired] public Ranked R { get; set; } = null!;

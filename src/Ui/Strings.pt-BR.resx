@@ -1864,6 +1864,8 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>
   <data name="GameSettings.TimeZone" xml:space="preserve"><value>Fuso horário</value></data>
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automático (navegador)</value></data>
+  <data name="GameSettings.DateFormat" xml:space="preserve"><value>Formato de data</value></data>
+  <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Rede do anfitrião</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Ainda não acessível</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Você não pode entrar neste jogo: a conexão do anfitrião não é compatível (o jogo não consegue se conectar por IPv6). Peça ao anfitrião para atualizar o launcher e iniciar o jogo de novo.</value></data>

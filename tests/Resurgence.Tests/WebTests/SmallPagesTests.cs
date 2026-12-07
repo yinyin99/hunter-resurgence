@@ -13,6 +13,19 @@ public sealed class SmallPagesTests : UiPageContext
 {
     static readonly TimeSpan Wait = TimeSpan.FromSeconds(8);
 
+    // #1497: the day a recruit joined is written in the account's date format (the shell cascades it)
+    [Theory]
+    [InlineData("dd/MM/yyyy", "09/03/2026")]
+    [InlineData("MM/dd/yyyy", "03/09/2026")]
+    public void ARecruitsDayFollowsTheAccountsDateFormat(string format, string expected)
+    {
+        Services.AddSingleton(ServiceSpy<IAccountService>.Wrap(new MockAccountService(), out var spy));
+        spy.Replace[nameof(IAccountService.RecruitingAsync)] = _ => Task.FromResult(new Recruiting("https://site.test/join/ABC", [], [new("Hunter02", new DateOnly(2026, 3, 9), "100 gm$")]));
+        var cut = Render<InviteFriends>(p => p.AddCascadingValue("DateFormat", format));
+
+        Assert.Equal(expected, cut.Find("table.recruits tbody tr td:nth-child(2)").TextContent);
+    }
+
     [Fact]
     public void TheInviteButtonShowsTheLinkAndTheTablesListRewardsAndRecruits()
     {

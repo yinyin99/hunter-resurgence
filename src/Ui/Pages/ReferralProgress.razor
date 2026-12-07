@@ -86,6 +86,8 @@
 @code {
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     /// <summary>The code of the invitation link, <c>/join/&lt;code&gt;</c>.</summary>
     [Parameter] public string? Code { get; set; }
 
@@ -127,7 +129,7 @@
                     @if (r.Qualified)
                     {
                         <span class="tag done">@L["Referral.Qualified"]</span>
-                        @if (r.QualifiedAt is { } at) { <span class="when">@Fmt.Zoned(DateTimeOffset.FromUnixTimeSeconds(at).UtcDateTime, Zone)</span> }
+                        @if (r.QualifiedAt is { } at) { <span class="when">@Fmt.Zoned(DateTimeOffset.FromUnixTimeSeconds(at).UtcDateTime, Zone, DateFormat, TimeFormat)</span> }
                     }
                     @if (r.DiscordLinked) { <span class="tag">@L["Referral.DiscordLinked"]</span> }
                 </div>

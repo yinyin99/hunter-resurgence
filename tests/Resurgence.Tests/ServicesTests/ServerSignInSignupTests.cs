@@ -136,6 +136,36 @@ public class ServerSignInSignupTests
     }
 
     [Fact]
+    public async Task ChoosingADateFormatPostsItAsAFormAndTellsThePages()
+    {
+        var fake = new Canned(HttpStatusCode.OK, "{}");
+        var account = new ServerAccountService(fake.Client(), new ServerCookie { Value = "abc" }, new MockAccountService(), NullLogger<ServerAccountService>.Instance);
+        var changed = 0;
+        account.Changed += () => changed++;
+
+        Assert.True((await account.SetDateFormatAsync("dd/MM/yyyy")).Ok);
+
+        var seen = Assert.Single(fake.Requests);
+        Assert.Equal((HttpMethod.Post, "/account/settings", true, "date_format=dd%2FMM%2Fyyyy"), (seen.Method, seen.Path, seen.Marked, seen.Body));
+        Assert.Equal(1, changed);
+    }
+
+    [Fact]
+    public async Task ChoosingATimeFormatPostsItAsAFormAndTellsThePages()
+    {
+        var fake = new Canned(HttpStatusCode.OK, "{}");
+        var account = new ServerAccountService(fake.Client(), new ServerCookie { Value = "abc" }, new MockAccountService(), NullLogger<ServerAccountService>.Instance);
+        var changed = 0;
+        account.Changed += () => changed++;
+
+        Assert.True((await account.SetTimeFormatAsync("h:mm tt")).Ok);
+
+        var seen = Assert.Single(fake.Requests);
+        Assert.Equal((HttpMethod.Post, "/account/settings", true, "time_format=h%3Amm+tt"), (seen.Method, seen.Path, seen.Marked, seen.Body));
+        Assert.Equal(1, changed);
+    }
+
+    [Fact]
     public async Task AChangeToADownServerFailsAndTheHeaderPicturesAreNone()
     {
         var account = new ServerAccountService(new Down().Client(), new ServerCookie { Value = "abc" }, new MockAccountService(), NullLogger<ServerAccountService>.Instance);

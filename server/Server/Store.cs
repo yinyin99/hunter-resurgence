@@ -743,6 +743,12 @@ public sealed class Store
         // additive column (#938), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the profile header picture the player chose ('' keeps the default one)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'header_picture'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN header_picture TEXT NOT NULL DEFAULT ''");
+        // additive column (#1497), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: how the pages write a date (NULL is the default, year-month-day)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'date_format'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN date_format TEXT");
+        // additive column (#1497), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: how the pages write a time (NULL is the default, 24-hour)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'time_format'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN time_format TEXT");
         // schema 38, every start and guarded by its own IF NOT EXISTS (not by the version): what the pass at start removed, and the mark that it has run
         con.Script(OwnLimitRemovals);
         con.Script(HandleHistoryTable);  // #1268, every start and guarded by its own IF NOT EXISTS (not by the version): an older server ignores the table, so `Version` stays
@@ -1048,6 +1054,38 @@ public sealed class Store
     {
         using var con = Open();
         con.Exec("UPDATE accounts SET time_zone = ? WHERE id = ?", zone, id);
+    }
+
+    /// <summary>The date formats a player can choose for the pages (<c>DisplayFormats.Dates</c> of the pages; a test keeps the two lists equal): year-month-day, day/month/year, month/day/year; the first is the default.</summary>
+    public static readonly string[] DateFormats = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy"];
+
+    /// <summary>How the account's pages write a date, one of <see cref="DateFormats"/> (<see cref="SetDateFormat"/>); the default until one is chosen.</summary>
+    public string DateFormatOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT date_format FROM accounts WHERE id = ?", id) as string ?? DateFormats[0];
+    }
+
+    public void SetDateFormat(long id, string format)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET date_format = ? WHERE id = ?", format, id);
+    }
+
+    /// <summary>The time formats a player can choose for the pages (<c>DisplayFormats.Times</c> of the pages; a test keeps the two lists equal): 24-hour <c>14:30</c>, 12-hour <c>2:30 PM</c>; the first is the default.</summary>
+    public static readonly string[] TimeFormats = ["HH:mm", "h:mm tt"];
+
+    /// <summary>How the account's pages write a time, one of <see cref="TimeFormats"/> (<see cref="SetTimeFormat"/>); the default until one is chosen.</summary>
+    public string TimeFormatOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT time_format FROM accounts WHERE id = ?", id) as string ?? TimeFormats[0];
+    }
+
+    public void SetTimeFormat(long id, string format)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET time_format = ? WHERE id = ?", format, id);
     }
 
     /// <summary>The file name of the profile header picture the account chose (<see cref="State.SetHeaderPicture"/>); empty for the default one.</summary>

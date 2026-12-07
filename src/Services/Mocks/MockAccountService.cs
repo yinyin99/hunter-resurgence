@@ -34,6 +34,8 @@ public sealed class MockAccountService : IAccountService
     // the mock session (MockSessionService) is metric: only the call and the change event are the real ones
     public Task<Result> SetImperialAsync(bool imperial) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
     public Task<Result> SetTimeZoneAsync(string zone) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
+    public Task<Result> SetDateFormatAsync(string format) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
+    public Task<Result> SetTimeFormatAsync(string format) { Changed?.Invoke(); return Task.FromResult(Result.Success); }
 
     // the rename control: a name starting with "taken" is in use, anything not 3 to 30 letters, digits, - or _ is invalid; the first rename is free, the next waits 30 days
     string name = "Hunter01";

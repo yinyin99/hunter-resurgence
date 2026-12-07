@@ -144,7 +144,7 @@ public sealed class HuntingStatisticsTests : UiContext
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".base")));
         Assert.Equal("gm$ at the normal rate, bonuses left out.", cut.Find(".base p").TextContent);
-        Assert.Equal(["×2, 21–23 Nov", "×1.25, 24–27 Nov"], cut.FindAll(".base .events li").Select(x => x.TextContent));
+        Assert.Equal(["×2, 11-21 – 11-23", "×1.25, 11-24 – 11-27"], cut.FindAll(".base .events li").Select(x => x.TextContent));
     });
 
     static string Events(string events) => Fixture[..Fixture.IndexOf("\"events\"")] + "\"events\":[" + events + "]}";
@@ -170,7 +170,7 @@ public sealed class HuntingStatisticsTests : UiContext
                 {"name":"b","kind":"gm_bonus","start":"2026-11-29T00:00:00Z","end":"2026-12-02T00:00:00Z","multiplier":1.5}
                 """), out _);
 
-            cut.WaitForAssertion(() => Assert.Equal(["×3, 22 Nov", "×1.5, 29 Nov–1 Dec"], cut.FindAll(".events li").Select(x => x.TextContent)));  // one day; across two months
+            cut.WaitForAssertion(() => Assert.Equal(["×3, 11-22", "×1.5, 11-29 – 12-01"], cut.FindAll(".events li").Select(x => x.TextContent)));  // one day; across two months
         }
         finally { (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (c, u); }
     }

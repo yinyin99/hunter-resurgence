@@ -187,6 +187,6 @@ public sealed class ItemDetailTests : UiContext
         Assert.Equal("SALE -20%", cut.Find(".item .ribbon").TextContent);
         Assert.Equal(["was 3 em$", "was 100 gm$"], cut.FindAll(".buy .was").Select(s => s.TextContent.Trim()));
         Assert.Equal(["2 em$", "80 gm$"], cut.FindAll(".buy .sale").Select(s => s.TextContent.Trim()));
-        Assert.Equal("Sale ends Nov 30th 07:00 UTC", cut.Find(".ends").TextContent);
+        Assert.Equal("Sale ends 11-30 07:00 UTC", cut.Find(".ends").TextContent);
     }
 }
