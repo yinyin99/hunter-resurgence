@@ -78,7 +78,7 @@ else
 
     [Parameter, EditorRequired] public string Handle { get; set; } = "";
     [Parameter] public string? Sub { get; set; }
-    // the challenges are the hunter's completed ones (the original's list); the categories' pages come from the ranks reply's milestones
+    // the challenges are the server's list, the hunter's completed ones lit; the categories' pages come from the ranks reply's milestones
     // the old addresses write the daily missions as day_mission as well
     string sub => Sub == "summary" ? "" : Sub?.Replace('_', '-') is { } s && pills.Any(x => x.Key == s) ? s : "";
 
@@ -102,6 +102,7 @@ else
     RenderFragment Item(string title, string text, DateOnly? date, bool done = true) => @<div class="@(done ? "item" : "item todo")">
         <AssetSlot Name="@($"ach-badge-{title}")" Width="90" Height="90" Class="badge" />
         <div class="text"><b>@title</b><span>@text</span></div>
+        @if (done) { <span class="sr">@L["Mis.Completed"]</span> }
         @if (date is { } d) { <time>@d.ToString("yyyy-MM-dd")</time> }
     </div>;
 }

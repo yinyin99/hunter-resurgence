@@ -133,7 +133,7 @@ public sealed record ServerAchievementCategory(string Name, int Level, int Done,
 /// <param name="Date">The day, yyyy-MM-dd.</param>
 public sealed record ServerAchievement(string Title, string Description, string Date, string? Icon = null, int Value = 0);
 
-/// <summary>A hunter's completed challenges of <see cref="ServerSessionApi.ChallengesSuffix"/>.</summary>
+/// <summary>The challenges of <see cref="ServerSessionApi.ChallengesSuffix"/>: every one of the server's list, with whether the hunter completed it.</summary>
 public sealed record ServerChallenges(ServerChallenge[] Rows);
 
 /// <param name="Done">Whether the hunter completed it.</param>

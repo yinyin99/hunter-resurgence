@@ -402,7 +402,7 @@ public sealed class LiveSiteTests : UiContext
 
 
     [Fact]
-    public void TheAchievementsTabShowsTheServersOverviewMilestonePagesAndCompletedChallenges()
+    public void TheAchievementsTabShowsTheServersOverviewMilestonePagesAndChallenges()
     {
         var (c, u) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
         (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("en"));  // the texts' separators follow the culture
@@ -415,11 +415,12 @@ public sealed class LiveSiteTests : UiContext
             Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(new Server(header, "{}", ranks: ranks, achievements: achievements, challenges: challenges)) { BaseAddress = new Uri("http://server.test") },
                 new ServerCookie(), new MockSessionService(() => null), new MockProfileService(), NullLogger<ServerProfileService>.Instance));
             Live(true);
-            var cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges"));  // the completed ones: title, description and day, none for a row without one
+            var cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox").Add(a => a.Sub, "challenges"));  // the server's list: title and description, the day of a completed one that has it
             cut.WaitForAssertion(() => Assert.Equal(["Assassin", "Truffle Pig", "Lucky Luke"], cut.FindAll("div.item .text b").Select(b => b.TextContent)));
             Assert.Equal(["Kill three animals within 5 minutes.", "Find five mushrooms in one hunt.", "Kill an albino."], cut.FindAll("div.item .text span").Select(s => s.TextContent));
             Assert.Equal(["item", "item todo", "item"], cut.FindAll("div.item").Select(i => i.ClassName));  // the one not completed is greyed out
             Assert.Equal(["2024-05-16"], cut.FindAll("div.item time").Select(t => t.TextContent));  // and has no day, as the completed one without a day
+            Assert.Equal(["Completed", "", "Completed"], cut.FindAll("div.item").Select(i => i.QuerySelector(".sr")?.TextContent ?? ""));  // a screen reader hears which are completed
             Assert.Empty(cut.FindAll("p.empty"));
             cut = Render<AchievementsTab>(p => p.Add(a => a.Handle, "Fox"));
             cut.WaitForAssertion(() => Assert.Equal("25 Mule Deer", cut.Find("div.item .text b").TextContent));
