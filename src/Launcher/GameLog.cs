@@ -72,7 +72,10 @@ static class GameLog
         return (end < 0 ? rest : rest[..end]).Trim().EndsWith("/connect", StringComparison.Ordinal);
     }
 
-    /// <summary>The text of the newest <c>*.netlog</c> in <paramref name="folder"/> when it was written since <paramref name="since"/>; null otherwise or when it cannot be read.</summary>
+    /// <summary>Each game process writes this line first: a netlog that more than one start wrote has an earlier session's lines before the last one.</summary>
+    const string SessionStart = "Log initialized";
+
+    /// <summary>The text of the newest <c>*.netlog</c> in <paramref name="folder"/> when it was written since <paramref name="since"/>, from its last <see cref="SessionStart"/> line (the last session's); null otherwise or when it cannot be read.</summary>
     static string? Read(string folder, DateTimeOffset since)
     {
         try
@@ -80,7 +83,8 @@ static class GameLog
             var newest = new DirectoryInfo(folder).EnumerateFiles("*.netlog").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
             using var r = new StreamReader(new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
-            return r.ReadToEnd();
+            var text = r.ReadToEnd();
+            return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // an empty, missing or invalid folder: unknown, never a throw into the exit path
     }

@@ -32,6 +32,7 @@ public class DirectStartTests
         /// <summary>The pre-flight of the announced name; null: none.</summary>
         public Func<string, Task<Preflight>>? Probe;
         public TimeSpan? PreflightWithin;
+        public ILogger? Log;
         /// <summary>"kit" or "direct:&lt;name&gt;" for each start.</summary>
         public readonly List<string> Starts = [];
         /// <summary>The game's arguments of each start.</summary>
@@ -68,7 +69,7 @@ public class DirectStartTests
         }
 
         public string Folder => dir.Path;
-        public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock, read: Read, probe: Probe, preflightWithin: PreflightWithin);
+        public DirectMode Mode() => new(Prefs, () => { }, Version, Canonical, () => Kit, _ => Sha, () => Now, () => HostsBlock, read: Read, probe: Probe, preflightWithin: PreflightWithin, log: Log);
 
         /// <summary>Another copy of the game runs (started by the player, Steam or the launcher's next start), started after the last game ended.</summary>
         public bool Running;
@@ -186,7 +187,7 @@ public class DirectStartTests
 
         // a kit start never changes it, block or not
         pc.HostsBlock = false;
-        pc.Prefs.OldConnection = true;
+        (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(["direct:" + Host, "direct:" + Host, "direct:" + Host, "kit"], pc.Starts);
         Assert.DoesNotContain(LauncherBridge.NoCrashReports, pc.Args[^1]);
@@ -258,7 +259,7 @@ public class DirectStartTests
         using var off = new Pc();
         off.Prefs.DirectHost = null;
         using var pref = new Pc();
-        pref.Prefs.OldConnection = true;
+        (pref.Prefs.OldConnection, pref.Prefs.OldConnectionVersion) = (true, pref.Version);
         using var unknown = new Pc { Sha = new string('0', 64) };
         using var unreadable = new Pc { Sha = null };
         foreach (var pc in new[] { off, pref, unknown, unreadable })
@@ -778,7 +779,7 @@ public class DirectStartTests
         Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict(null, 0, five, twoHundred));
         Assert.Equal(new DirectVerdict(true, "game memory status 200"), DirectMode.Verdict((true, null), 0, TimeSpan.FromMinutes(30), twoHundred)); // a long session whose answer line was lost
         // another read status leaves it to the rest
-        Assert.Equal(new DirectVerdict(false, "netlog connect without answer"), DirectMode.Verdict((true, null), 0, five, new ConnectResult(403, 0)));
+        Assert.Equal(new DirectVerdict(false, "netlog connect without answer"), DirectMode.Verdict((true, null), 0, TimeSpan.FromSeconds(40), new ConnectResult(403, 0)));
         Assert.Equal(new DirectVerdict(null, "none"), DirectMode.Verdict(null, 0, five, new ConnectResult(403, 0)));
         Assert.Equal(new DirectVerdict(null, "exit code 3221225781, the game did not start"), DirectMode.Verdict(null, LauncherBridge.DllNotFound, TimeSpan.FromSeconds(1), failed));
     }
@@ -1139,6 +1140,27 @@ public class DirectStartTests
     }
 
     [Fact]
+    public async Task AFirst12007WithABlockedSetupCheckSaysNothingAndASecondOneSaysTheNextStartUsesTheKit()
+    {
+        using var pc = new Pc { Probe = _ => Reached, Direct = () => new(new GameConnectTests.Fake(0, 12007).Game()) };
+        var mode = pc.Mode();
+        var checks = new InstallChecks(() => new(pc.Folder, pc.Exe), "1", () => Task.FromResult<long?>(null), () => true, () => null, _ => false, blocks: () => [], portUser: p => p == 443 ? "webserver" : null,
+            direct: g => mode.KitReason(g.ClientExe) is null);
+        var b = new LauncherBridge(() => new(pc.Folder, pc.Exe), Rest, _ => false, _ => { pc.Starts.Add("kit"); return Exited(0); }, LauncherFakes.Signed, null, checks: checks, startWithSteam: () => false,
+            poll: TimeSpan.FromMilliseconds(1), connectEvery: TimeSpan.FromMilliseconds(1), direct: mode, startDirect: (_, host) => { pc.Starts.Add("direct:" + host); return pc.Direct(); });
+        // the kit start cannot be made, but nothing is marked: no word of the old setup, the next start is direct
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(mode.KitReason(pc.Exe));
+        // a second one within the day is marked: the next start does use it
+        pc.Now = T0 + TimeSpan.FromHours(1);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal("kit", (await b.WhenGameExitsAsync())!.Direct);
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
+    }
+
+    [Fact]
     public void TheKitStartAfterARefusedPatchRunsTheSetupCheckAgain()
     {
         using var pc = new Pc { Direct = () => new(null, "place 3 holds other values") };
@@ -1175,7 +1197,7 @@ public class DirectStartTests
         using var pc = new Pc();
         var bridge = pc.Bridge();
         Assert.Equal(("direct", "the server announces it"), bridge.NextConnection);
-        pc.Prefs.OldConnection = true;
+        (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion) = (true, pc.Version);
         Assert.Equal(("kit", "the player chose the old connection setup"), bridge.NextConnection);
     }
 
@@ -1251,6 +1273,183 @@ public class DirectStartTests
         Assert.Contains("\"connection\": \"direct\"", json);
         Assert.Contains($"\"direct_host\": \"{Host}\"", json);
         Assert.Contains($"\"exe_sha256\": \"{LogLock.Known.ExeSha256}\"", json);
+    }
+
+    [Fact]
+    public void TheOldConnectionBoxIsLoggedKeptForItsVersionAndClearedOnceByAnother()
+    {
+        var log = new GooseCallTests.Lines();
+        using var pc = new Pc { Log = log };
+        var mode = pc.Mode();
+        mode.Ended(0, TimeSpan.FromMinutes(6), (true, 200));
+        pc.Prefs.OldConnection = true;
+        mode.OldConnectionSaved(false, true);
+        Assert.Contains(log.Seen, l => l.Contains("box was ticked") && l.Contains("true, netlog status 200"));
+        Assert.Equal("1.0.0", pc.Prefs.OldConnectionVersion);
+        // the same version keeps it, in this run and in the next
+        Assert.Equal("the player chose the old connection setup", mode.KitReason(pc.Exe));
+        Assert.Equal("the player chose the old connection setup", pc.Mode().KitReason(pc.Exe));
+        mode.OldConnectionSaved(true, true); // saved again with the box left ticked: no new line
+        Assert.Single(log.Seen, l => l.Contains("old connection setup box was"));
+
+        // another version clears it, once, with its line
+        pc.Version = "1.0.1";
+        var next = pc.Mode();
+        Assert.Null(next.KitReason(pc.Exe));
+        Assert.Equal((false, null), (pc.Prefs.OldConnection, pc.Prefs.OldConnectionVersion));
+        Assert.Contains(log.Seen, l => l.Contains("ticked under launcher 1.0.0: cleared for 1.0.1"));
+        // the player ticks it again: it holds for that version; clearing it is logged too
+        pc.Prefs.OldConnection = true;
+        next.OldConnectionSaved(false, true);
+        Assert.NotNull(next.KitReason(pc.Exe));
+        pc.Prefs.OldConnection = false;
+        next.OldConnectionSaved(true, false);
+        Assert.Contains(log.Seen, l => l.Contains("box was cleared"));
+        Assert.Null(pc.Prefs.OldConnectionVersion);
+    }
+
+    [Fact]
+    public void ABoxTickedByALauncherThatDidNotRecordItsVersionIsClearedOnce()
+    {
+        using var pc = new Pc();
+        pc.Prefs.OldConnection = true; // as an older launcher.json has it
+        Assert.Null(pc.Mode().KitReason(pc.Exe));
+        Assert.False(pc.Prefs.OldConnection);
+    }
+
+    static Func<string, Task<Preflight>> Probes(params Task<Preflight>[] answers)
+    {
+        var next = 0;
+        return _ => answers[Math.Min(next++, answers.Length - 1)];
+    }
+
+    static readonly Task<Preflight> Never = new TaskCompletionSource<Preflight>().Task;
+    static readonly Task<Preflight> Reached = Task.FromResult(new Preflight(true, "HTTP 200"));
+
+    [Fact]
+    public async Task APreflightThatTimesOutIsAskedOnceMoreAndOnlyATimeOutIs()
+    {
+        // the first request after the launcher opens is slow, the second gets through: direct
+        var calls = 0;
+        using var slow = new Pc { PreflightWithin = TimeSpan.FromMilliseconds(30) };
+        var probe = Probes(Never, Reached);
+        slow.Probe = h => { calls++; return probe(h); };
+        var plan = await slow.Mode().PlanAsync(slow.Exe);
+        Assert.Equal((Host, "reachable: HTTP 200", 2), (plan.Host, plan.Preflight, calls));
+
+        // the probe's own time-out (HttpClient) counts as one too
+        using var own = new Pc();
+        own.Probe = Probes(Task.FromResult(new Preflight(false, "TaskCanceledException/TimeoutException", true)), Reached);
+        Assert.Equal(Host, (await own.Mode().PlanAsync(own.Exe)).Host);
+
+        // two time-outs: the old setup
+        calls = 0;
+        using var twice = new Pc { PreflightWithin = TimeSpan.FromMilliseconds(30) };
+        twice.Probe = h => { calls++; return Never; };
+        plan = await twice.Mode().PlanAsync(twice.Exe);
+        Assert.Equal((null, DirectMode.Unreachable, "unreachable: TimeoutException", 2), (plan.Host, plan.Why, plan.Preflight, calls));
+
+        // another error is final at once, as before
+        calls = 0;
+        using var refused = new Pc();
+        refused.Probe = h => { calls++; return Task.FromResult(new Preflight(false, "SocketException 10061")); };
+        plan = await refused.Mode().PlanAsync(refused.Exe);
+        Assert.Equal((null, 1), (plan.Host, calls));
+    }
+
+    /// <summary>A game that exited 0 after 8 s: its netlog has only the first line and the WinHTTP connection to the server, no connect request (the shape of a real report).</summary>
+    const string NoConnectLine = "08:15:02.100\tLog initialized at local time: TZ(Romance Standard Time) 09:15:02.100 + Bias(-60)min = UTC\n08:15:02.900\tWINHTTP - Connected to server successfully\n";
+
+    [Fact]
+    public void AnExitZeroSessionWithNoConnectRequestIsNotMarkedFailed()
+    {
+        using var pc = new Pc();
+        var mode = pc.Mode();
+        var netlog = GameLog.Connect(NoConnectLine);
+        Assert.Equal((false, (int?)null), netlog);
+        var verdict = mode.Ended(0, TimeSpan.FromSeconds(8), netlog);
+        Assert.Equal(new(null, "none"), verdict);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(mode.KitReason(pc.Exe));
+        // even a connect request that is there is no failure in a session shorter than the game's connect wait: the player may have closed it
+        Assert.Equal(new(null, "netlog connect without answer, under 30 seconds"), mode.Ended(0, TimeSpan.FromSeconds(8), (true, null)));
+        Assert.Null(pc.Prefs.DirectFailed);
+        // it outlived the wait without an answer: failed
+        Assert.Equal(new(false, "netlog connect without answer"), mode.Ended(0, TimeSpan.FromSeconds(31), (true, null)));
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
+    }
+
+    [Fact]
+    public void ANetlogTwoStartsWroteIsReadFromTheLastSessionsFirstLine()
+    {
+        using var dir = new TempDir("netlog-");
+        var start = new DateTimeOffset(2026, 3, 4, 12, 0, 0, TimeSpan.Zero);
+        // the earlier start's connect request and answer are in the file before the last start's first line
+        var path = Path.Combine(dir.Path, "100_20260304_1200.netlog");
+        File.WriteAllText(path, Netlog(200) + NoConnectLine);
+        File.SetLastWriteTimeUtc(path, new DateTime(2026, 3, 4, 12, 0, 20, DateTimeKind.Utc));
+        Assert.Equal((false, (int?)null), GameLog.Connect(dir.Path, start));
+        File.WriteAllText(path, NoConnectLine + Netlog(0));
+        File.SetLastWriteTimeUtc(path, new DateTime(2026, 3, 4, 12, 0, 20, DateTimeKind.Utc));
+        Assert.Equal((true, (int?)0), GameLog.Connect(dir.Path, start));
+    }
+
+    static readonly ConnectResult NameNotResolved = new(0, 12007);
+
+    [Fact]
+    public void AFirst12007AfterAReachablePreflightMarksNothingAndASecondOneHolds()
+    {
+        const string Reachable = "reachable: HTTP 200";
+        var log = new GooseCallTests.Lines();
+        using var pc = new Pc { Log = log };
+        var mode = pc.Mode();
+        // still not connected (the old setup starts at once), but no hold
+        var first = mode.Ended(0, TimeSpan.FromSeconds(35), (false, null), NameNotResolved, Reachable);
+        Assert.Equal(new(false, "game memory status 0, Windows error 12007 (name not resolved)"), first);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.Null(mode.KitReason(pc.Exe));
+        Assert.Contains(log.Seen, l => l.Contains("12007") && l.Contains("stay direct"));
+        // a second one within the 24 hours is a failure as any other
+        pc.Now = T0 + TimeSpan.FromHours(2);
+        Assert.False(mode.Ended(0, TimeSpan.FromSeconds(35), (false, null), NameNotResolved, Reachable).Connected);
+        Assert.Equal(pc.Now, pc.Prefs.DirectFailed);
+        Assert.Equal("the last direct start could not connect", mode.KitReason(pc.Exe));
+
+        // past the window the next one is a first again; a session that lasted clears the record
+        using var later = new Pc();
+        var m = later.Mode();
+        m.Ended(0, TimeSpan.FromSeconds(35), null, NameNotResolved, Reachable);
+        later.Now = T0 + DirectMode.FailedKept;
+        m.Ended(0, TimeSpan.FromSeconds(35), null, NameNotResolved, Reachable);
+        Assert.Null(later.Prefs.DirectFailed);
+        m.Ended(0, TimeSpan.FromMinutes(6), (true, 200));
+        Assert.Null(later.Prefs.DirectNameLookup);
+
+        // no hold-free pass without a reachable pre-flight, nor for another error
+        foreach (var (read, preflight) in new (ConnectResult, string?)[] { (NameNotResolved, null), (NameNotResolved, "unreachable: TimeoutException"), (new(0, 12029), Reachable) })
+        {
+            using var other = new Pc();
+            Assert.False(other.Mode().Ended(0, TimeSpan.FromSeconds(35), null, read, preflight).Connected);
+            Assert.Equal(T0, other.Prefs.DirectFailed);
+        }
+    }
+
+    [Fact]
+    public async Task ASingle12007StartsAgainWithTheKitAndTheNextStartIsDirect()
+    {
+        using var pc = new Pc { Probe = _ => Reached };
+        pc.Direct = () => new(new GameConnectTests.Fake(0, 12007).Game());
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host, "kit"], pc.Starts);
+        Assert.Null(pc.Prefs.DirectFailed);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "kit", "direct:" + Host], pc.Starts);
+        await b.WhenGameExitsAsync();
+        // the second one within the day holds
+        Assert.Equal(["direct:" + Host, "kit", "direct:" + Host, "kit"], pc.Starts);
+        Assert.Equal(T0, pc.Prefs.DirectFailed);
     }
 
     static HttpClient Reply(HttpStatusCode code, string body) => new(new Stub(code, body)) { BaseAddress = new("https://server.example.test") };

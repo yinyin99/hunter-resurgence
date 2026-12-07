@@ -573,7 +573,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection, so the direct session is not marked failed and nothing is started again
                 var skipVerdict = windowless || retried && !window;
                 var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
-                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read) : null;
+                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read, held.Preflight) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
                 var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
@@ -607,8 +607,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 // -805306369 (Windows ending the window that does not respond); a real crash keeps its crash advice, and a game the watch ended (no window) never is a router close
                 var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
                 var ahead = early && code == 0 && !router ? clock?.Ahead : null;
-                // a direct session that did not connect, early or not: with the kit set up (its start again failed) the next starts use it; without it the player is told whether the server answers the launcher (then the old setup is offered) or not
-                var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? "kit" : await direct.ReachAsync() ? "setup" : "offline";
+                // a direct session that did not connect, early or not: with the kit set up (its start again failed) and the failure marked the next starts use it (a first 12007 marks nothing: the next start is direct, nothing is said); without the kit the player is told whether the server answers the launcher (then the old setup is offered) or not
+                var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? direct.Holds ? "kit" : null : await direct.ReachAsync() ? "setup" : "offline";
                 if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
                 {
                     "kit" => "the next starts use the old connection setup",
@@ -625,7 +625,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
 
     /// <summary>
     /// A direct session did not connect and the kit is set up: as after a refused host patch, the <c>setup</c> check runs again (it passed only because the start was direct), then the same start (server, number, Steam or not)
-    /// with the kit, at once, and the note says so (<see cref="StartNote"/>). Null when the check blocks or the game does not start: the mark holds, the next start uses the kit. Never tried twice: the kit start is not judged.
+    /// with the kit, at once, and the note says so (<see cref="StartNote"/>). Null when the check blocks or the game does not start: the mark holds, the next start uses the kit (a first 12007 left no mark: the next start is direct). Never tried twice: the kit start is not judged.
     /// Nothing is started when another copy of the game runs (the player or Steam started it: a process of the exe started after the game was seen <paramref name="ended"/>), a newer start was made (<paramref name="generation"/>:
     /// the count of starts when this watch began) or the player closed the game from the launcher.
     /// </summary>

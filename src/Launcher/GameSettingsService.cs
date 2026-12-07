@@ -7,9 +7,9 @@ namespace Resurgence.Launcher;
 /// The Game settings dialog on the game's real files (<see cref="GameFiles"/>). Nothing is written while the client runs. The client reads another graphics file with <c>/steam</c> than without
 /// (<see cref="Settings.GraphicsFileNoSteam"/>): the file of the mode the game starts in is read and written, both when <paramref name="plannedMode"/> cannot tell
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
-/// <paramref name="monitor"/> (the primary display's mode, where the game starts).
+/// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="oldConnectionSaved"/> hears of the old connection box at each save (it was, it is: <see cref="DirectMode.OldConnectionSaved"/>).
 /// </summary>
-public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null) : IGameSettingsService
+public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Action<bool, bool>? oldConnectionSaved = null) : IGameSettingsService
 {
     static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, false, true);
 
@@ -98,7 +98,9 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             prefs.GameSettingsSaved = true;
             prefs.DisplayMode = options.Display;
             prefs.StartWithSteam = options.StartWithSteam;
+            var wasOld = prefs.OldConnection;
             prefs.OldConnection = options.OldConnection;
+            oldConnectionSaved?.Invoke(wasOld, options.OldConnection);
             prefs.MinimizeWhileRunning = options.MinimizeLauncher;
             savePrefs();
             return Task.FromResult(Result.Success);
