@@ -189,33 +189,17 @@ public class RemoteKillTests
         Assert.Equal(["The game's remote kill patch is applied", "The game's remote kill patch is not applied, the game starts without it: check 8 holds other values"], log.Seen);
     }
 
-    // the Game settings' box: off (the default) the patch's places are not even read and the game's memory stays byte for byte; on, the start applies it with the other patches and resumes the game
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void AStartAppliesThePatchOnlyWithTheBoxTicked(bool ticked)
+    // every start of the known exe applies the patch (no box, #1143), with the other patches, and resumes the game
+    [Fact]
+    public void EveryStartAppliesThePatch()
     {
         var known = RemoteKill.Known;
         var game = Built(known, Image, (int)(known.Code + known.CodeSize));
-        var memory = game.Memory.ToArray();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, ticked, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, log));
         Assert.True(game.Resumed);
-        // the patch's reads: each of its 8 places, and its code section once
-        var own = game.Reads.Where(r => known.Checks.Any(c => r.Address == Image + c.At) || r == (Image + known.Code, (int)known.CodeSize)).ToList();
-        Assert.Equal(ticked ? 9 : 0, own.Count);
-        if (ticked)
-        {
-            Assert.Equal([Page, Image + known.HostSite + 1, Image + known.GuestSite + 1], game.Writes.Select(w => w.Address));
-            Assert.Contains("The game's remote kill patch is applied", log.Seen);
-        }
-        else
-        {
-            Assert.Empty(game.Writes);
-            Assert.Equal(0, game.Allocated);
-            Assert.Equal(memory, game.Memory);
-            Assert.Contains("The game's remote kill patch is off (Game settings)", log.Seen);
-        }
+        Assert.Equal([Page, Image + known.HostSite + 1, Image + known.GuestSite + 1], game.Writes.Select(w => w.Address));
+        Assert.Contains("The game's remote kill patch is applied", log.Seen);
     }
 
     static byte[] H(string hex) => Convert.FromHexString(hex.Replace(" ", ""));
