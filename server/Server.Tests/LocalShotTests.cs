@@ -711,6 +711,37 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public void TestAnIdListReadsOneIdACommaListAndRangesAndRefusesTheRest()
+    {
+        Assert.Equal([5L], State.ParseShotIds("5"));
+        Assert.Equal([226L, 227, 228, 230, 240, 241], State.ParseShotIds("226-228,230,240-241"));
+        Assert.Equal(10000, State.ParseShotIds("1-10000")!.Length);
+        foreach (var bad in new[] { "", "a", "1,", ",1", "1-", "-1", "1--2", "1-2-3", "-5", "+5", " 5", "5-3", "1-10001", "1-9000,1-1001", "9223372036854775806-9223372036854775807,0-9999", "99999999999999999999" })
+            Assert.Null(State.ParseShotIds(bad));
+    }
+
+    [Fact]
+    public void TestSeveralShotsAreApprovedInOneCallAndOneThatIsNoLongerWaitingIsRefusedWithoutStoppingTheOthers()
+    {
+        for (byte fill = 1; fill <= 4; fill++)
+            Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: fill)));
+        var rows = state.ListShots(null).Select(r => r.Id).ToArray();
+        Assert.Null(state.AttachShot(rows[2], null, true));  // one of them is approved already
+        var report = new List<string>();
+        var refused = state.ReviewShots(State.ParseShotIds($"{rows[0]}-{rows[^1]}")!, approve: true, null, gallery: true, (id, why) => report.Add($"{id}: {why ?? "done"}"));
+        Assert.Equal(1, refused);
+        Assert.Equal([$"{rows[0]}: done", $"{rows[1]}: done", $"{rows[2]}: no file waits for review as {rows[2]}", $"{rows[3]}: done"], report);
+        Assert.Equal(4, Gallery(A).Count);
+        Assert.Empty(state.ListShots(null).Where(r => r.State == "review"));
+        // a reject goes the same way: the picture of the one rejected before is refused, the others leave the gallery
+        Assert.Null(state.RemoveShot(rows[1]));
+        report.Clear();
+        Assert.Equal(1, state.ReviewShots(rows, approve: false, null, gallery: false, (id, why) => report.Add($"{id}: {why is null}")));
+        Assert.Equal([$"{rows[0]}: True", $"{rows[1]}: False", $"{rows[2]}: True", $"{rows[3]}: True"], report);
+        Assert.Empty(Gallery(A));
+    }
+
+    [Fact]
     public void TestAGalleryApprovedPictureIsNotAttachedToTheKillALaterRestoreBrings()
     {
         var name = Name(Rabbit, "Test Rabbit");

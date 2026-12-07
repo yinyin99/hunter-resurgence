@@ -125,9 +125,10 @@ const string ReviewUsage = """
     review shots --json prints the same as one JSON array, for a script or an agent: [{id, account, handle, ts, time, name, state, size, path, imported (attached rows: true for a gallery picture with no kill), proposed: {kill, animal, reserve, ts, time, score, hasPicture} or null, candidates: [every kill the name fits, as proposed], approve, approveGallery, reject}]; `approve`, `approveGallery` and `reject` are the
     arguments of the command that does it (after `review`), `approve` is null without a proposed kill (`approveGallery` is set on every kept file). --json also goes with `account`.
     review shots <id> save <file> copies a kept picture to <file> (it must not exist yet), to look at it.
-    review shots <id> approve [<kill id> | --gallery] makes a kept picture the trophy shot of the proposed kill, or of that kill of its account (one that shows no picture yet), whatever the file's name says; it shows at once. With --gallery (and no kill id) it goes to the player's
+    review shots <ids> approve [<kill id> | --gallery] makes a kept picture the trophy shot of the proposed kill, or of that kill of its account (one that shows no picture yet), whatever the file's name says; it shows at once. With --gallery (and no kill id) it goes to the player's
     gallery as an imported picture of no kill, with the date, reserve and animal of its file's name (its number is not shown): no score, rank, board or kill page changes. Use it for a picture of a kill the server does not have.
-    review shots <id> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again, except an imported (--gallery) one, which the player can send again.
+    <ids> is one id, a comma list and/or ranges (226-275, 226,230,240-245; up to 10000 ids) for approve and reject: one process does them in turn, each with its own line (`<id> approved: …`, `<id> rejected`, `<id> refused: <reason>`); a refusal does not stop the others, and the exit code is 1 when any id was refused. A kill id goes with one id only.
+    review shots <ids> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again, except an imported (--gallery) one, which the player can send again.
     """;
 
 const string ClaimUsage = """
@@ -1088,6 +1089,11 @@ void ReviewShots(string[] a)
     var json = a.Contains("--json");
     a = [.. a.Where(x => x != "--json")];
     if (!(a is ["shots"] or ["shots", "account", _] or ["shots", _, "save", _] or ["shots", _, "approve"] or ["shots", _, "approve", _] or ["shots", _, "reject"])) Die(ReviewUsage);  // `approve <kill id> --gallery` has five words: a usage error
+    long[]? ids = a is ["shots"] or ["shots", "account", _] ? [] : State.ParseShotIds(a[1]);
+    var gallery = a is [_, _, "approve", "--gallery"];
+    var kill = a is [_, _, "approve", var word] && !gallery ? word : null;  // `approve <kill id>`: one id only
+    long? killId = long.TryParse(kill, out var n) ? n : null;
+    if (ids is null || (kill != null && (killId is null || ids.Length != 1)) || (a is [_, _, "save", _] && ids.Length != 1)) { Die(ReviewUsage); return; }
     Directory.CreateDirectory(settings.DataDir);
     var state = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
     if (state == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
@@ -1113,24 +1119,20 @@ void ReviewShots(string[] a)
         if (rows.Count == 0) Console.WriteLine("no trophy shots wait for review");
         return;
     }
-    if (!long.TryParse(a[1], out var id)) { Die(ReviewUsage); return; }
-    switch (a[2])
+    if (a[2] == "save")
     {
-        case "save":
-            if (state.ShotPath(id) is not { } path) { Die($"no kept picture {id}"); return; }
-            try { File.Copy(path, a[3]); }
-            catch (IOException e) { Die($"cannot write {a[3]}: {e.Message}"); }
-            Console.WriteLine($"{id} saved to {a[3]}");
-            break;
-        case "approve":
-            var gallery = a.Length == 4 && a[3] == "--gallery";
-            if (a.Length == 4 && !gallery && !long.TryParse(a[3], out _)) { Die(ReviewUsage); return; }
-            if (state.AttachShot(id, a.Length == 4 && !gallery ? long.Parse(a[3]) : null, gallery) is { } refused) Die($"refused: {refused}");
-            else Console.WriteLine(gallery ? $"{id} approved: it is a picture in the player's gallery now, with no kill" : $"{id} approved: it is the trophy shot of its kill now");
-            break;
-        default:
-            if (state.RemoveShot(id) is { } why) Die(why);
-            else Console.WriteLine($"{id} rejected");
-            break;
+        var id = ids[0];
+        if (state.ShotPath(id) is not { } path) { Die($"no kept picture {id}"); return; }
+        try { File.Copy(path, a[3]); }
+        catch (IOException e) { Die($"cannot write {a[3]}: {e.Message}"); }
+        Console.WriteLine($"{id} saved to {a[3]}");
+        return;
     }
+    var approve = a[2] == "approve";
+    var refused = state.ReviewShots(ids, approve, killId, gallery, (id, why) =>
+    {
+        if (why is null) Console.WriteLine(!approve ? $"{id} rejected" : gallery ? $"{id} approved: it is a picture in the player's gallery now, with no kill" : $"{id} approved: it is the trophy shot of its kill now");
+        else Console.Error.WriteLine(ids.Length > 1 ? $"{id} refused: {why}" : approve ? $"refused: {why}" : why);
+    });
+    if (refused > 0) CliHooks.Exit(1);
 }

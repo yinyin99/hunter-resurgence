@@ -59,6 +59,8 @@ public class ProgramCommandTests : IDisposable
         Assert.StartsWith("Server-side admin: give the player items or currency", Fails("admin", "nonsense"));
         Assert.StartsWith("Restore a backup zip into an account of state.db", Fails("import"));
         Assert.StartsWith("The backup zips and the archive claims players sent", Fails("review", "approve"));
+        foreach (var words in new[] { new[] { "shots", "1,2", "approve", "9" }, ["shots", "3-1", "reject"], ["shots", "1,x", "approve", "--gallery"], ["shots", "1-2", "save", "out.jpg"], ["shots", "1", "approve", "9", "--gallery"] })
+            Assert.StartsWith("The backup zips and the archive claims players sent", Fails(["review", .. words]));  // a kill id with several ids, a reversed range, a malformed id, `save` of two, a kill id with --gallery
         Assert.StartsWith("Restore an archived public profile onto an account at once", Fails("claim", "alice"));
     }
 
