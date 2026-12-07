@@ -1854,8 +1854,6 @@ Numele:</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizează launcherul cât timp rulează jocul</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Folosește configurarea veche a conexiunii</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Doar când ți-o cere asistența: jocul se conectează atunci prin configurarea acestui PC (fișierul hosts, certificat și redirecționare).</value></data>
-  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Test multiplayer: doborârile gazdei</value></data>
-  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>O opțiune de test pentru multiplayer: un animal care moare în jocul gazdei moare și pentru tine. Pentru efectul complet, gazda și fiecare invitat trebuie să o bifeze. Se aplică la următoarea pornire a jocului.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniurile și paginile jocului. Se aplică la următoarea pornire a jocului.</value></data>

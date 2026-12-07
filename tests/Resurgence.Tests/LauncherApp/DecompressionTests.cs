@@ -114,27 +114,27 @@ public class DecompressionTests
 
         var direct = Started();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(direct, (HostPatchTests.Canonical, HostPatchTests.Direct), false, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(direct, (HostPatchTests.Canonical, HostPatchTests.Direct), log));
         Assert.True(Called(direct));
         Assert.Contains("The game's decompression patch is applied", log.Seen);
 
         var off = Started();
         log = new GooseCallTests.Lines();
-        Assert.True(GameProcess.Patch(off, (HostPatchTests.Canonical, HostPatchTests.Direct), false, log, compression: false).Resumed);
+        Assert.True(GameProcess.Patch(off, (HostPatchTests.Canonical, HostPatchTests.Direct), log, compression: false).Resumed);
         Assert.False(Read(off));
         Assert.False(Called(off));
         Assert.Contains("The game's decompression patch is off (server)", log.Seen);
 
         var kit = Started();
         log = new GooseCallTests.Lines();
-        Assert.True(GameProcess.Patch(kit, null, false, log).Resumed);
+        Assert.True(GameProcess.Patch(kit, null, log).Resumed);
         Assert.False(Read(kit));
         Assert.DoesNotContain(log.Seen, l => l.Contains("decompression", StringComparison.Ordinal));
 
         var refused = Started();
         refused.Memory[(int)known.Setup]++;
         log = new GooseCallTests.Lines();
-        Assert.True(GameProcess.Patch(refused, (HostPatchTests.Canonical, HostPatchTests.Direct), false, log).Resumed);
+        Assert.True(GameProcess.Patch(refused, (HostPatchTests.Canonical, HostPatchTests.Direct), log).Resumed);
         Assert.False(Called(refused));
         Assert.False(refused.Killed);
         Assert.Contains("The game's decompression patch is not applied, the game starts without it: other values in the session setup", log.Seen);

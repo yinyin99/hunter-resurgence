@@ -1854,8 +1854,6 @@ Schließe das Programm, das ihn nutzt (ein anderer Server oder eine zweite Kopie
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
   <data name="GameSettings.OldConnection" xml:space="preserve"><value>Alte Verbindungseinrichtung verwenden</value></data>
   <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Nur wenn der Support darum bittet: Das Spiel verbindet sich dann über die Einrichtung dieses PCs (hosts-Datei, Zertifikat und Weiterleitung).</value></data>
-  <data name="GameSettings.RemoteKill" xml:space="preserve"><value>Multiplayer-Test: Abschüsse des Gastgebers</value></data>
-  <data name="GameSettings.RemoteKillHelp" xml:space="preserve"><value>Eine Testoption für den Multiplayer: Ein Tier, das im Spiel des Gastgebers stirbt, stirbt auch bei dir. Für die volle Wirkung müssen der Gastgeber und jeder Gast sie anhaken. Gilt ab dem nächsten Spielstart.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menüs und Seiten des Spiels. Gilt ab dem nächsten Spielstart.</value></data>

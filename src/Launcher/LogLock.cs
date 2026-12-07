@@ -450,8 +450,7 @@ public sealed record LodgeJoin(string ExeSha256, uint Site, uint Back, uint Inst
 /// <summary>
 /// In a multiplayer game only the host decides that an animal dies, and each animal is simulated by one game, its owner: a guest owns an animal it shot, or one the host hands it because the host is far away.
 /// When the host's game killed an animal a guest's game owned, the guest's game ignored the host's death message (it handles that message only for animals it does not own): the animal stayed alive on the guest's screen,
-/// and the guest's updates of it turned the host's dead copy back to alive. At each start of the known exe (the one of <see cref="LogLock.Known"/>) with the Game settings' box ticked (<see cref="Prefs.RemoteKill"/>, off by default
-/// until it is proven in real multiplayer hunts), while the game is suspended, the launcher points two calls of the game at two routines in a page of the game's memory.
+/// and the guest's updates of it turned the host's dead copy back to alive. At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points two calls of the game at two routines in a page of the game's memory.
 /// The guest's routine, at the call of the game's handling of the death message: on a game that is not the host and owns the animal, it first hands the animal to the game that sent the death, through the game's own change of owner
 /// (which tells every other game), then jumps to the game's handling unchanged; the guest's game then plays the death like any other guest's. The host's routine, at the call of the game's state change in its handling of another game's
 /// state of an animal: on the host, an animal that is dead stays dead (only the change to "harvested" passes); every other case jumps to the game's state change unchanged. Single-player games reach neither routine.

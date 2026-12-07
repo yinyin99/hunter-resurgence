@@ -115,13 +115,13 @@ public class LodgeFarTests
         Assert.Equal(H("0F 86 BD 00 00 00"), half.Memory[3429635..3429641]);
     }
 
-    // a start applies the patch with no condition (a kit start, the remote kill box unticked; the other patches are refused on this image and logged) and resumes the game
+    // a start applies the patch with no condition (a kit start; the other patches are refused on this image and logged) and resumes the game
     [Fact]
     public void AStartAppliesTheFarLodgePatchWithNoCondition()
     {
         var game = Game();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, false, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, log));
         Assert.True(game.Resumed);
         foreach (var (site, now) in LodgeFar.Known.Writes)
             Assert.Contains(game.Writes, w => w.Address == Image + site && w.Bytes.SequenceEqual(H(now)));

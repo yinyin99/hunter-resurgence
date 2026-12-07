@@ -95,13 +95,13 @@ public class LodgeFlagTests
         Assert.Equal(H(LodgeFlag.Was), refused.Memory[(int)LodgeFlag.Known.Site..((int)LodgeFlag.Known.Site + 13)]);
     }
 
-    // a start applies the patch with no condition (a kit start, the remote kill box unticked; the other patches are refused on this image and logged) and resumes the game
+    // a start applies the patch with no condition (a kit start; the other patches are refused on this image and logged) and resumes the game
     [Fact]
     public void AStartAppliesTheLodgeMarkPatchWithNoCondition()
     {
         var game = Game();
         var log = new GooseCallTests.Lines();
-        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, false, log));
+        Assert.Equal((true, (string?)null, (bool?)null), GameProcess.Patch(game, null, log));
         Assert.True(game.Resumed);
         Assert.Contains(game.Writes, w => w.Address == Image + LodgeFlag.Known.Site && w.Bytes.SequenceEqual(H(LodgeFlag.Now)));
         Assert.Contains("The game's lodge mark patch is applied", log.Seen);
