@@ -171,12 +171,12 @@ public sealed partial class State
         return Sum((stats["data"] as JsonObject)?[segments[0] == "collectable" ? "collectables" : segments[0]], 1);
     }
 
-    /// <summary>The achievement rows <see cref="AwardAchievements"/> writes for these statistics, each with how many thresholds it newly earns: for every definition of the connect reply's
+    /// <summary>The achievement rows <see cref="AwardAchievements"/> writes for these statistics, each with how many thresholds it newly earns and whether the row is new or its counter or times change: for every definition of the connect reply's
     /// `achievements` (`value` path, `triggers` thresholds), `now` for each threshold at most its value (<see cref="AchievementValue"/>) that has no time yet (a stored 0 is none), and that value
     /// (a stored larger one stays); a row is planned when the account has one or the value is above 0. Reads only.</summary>
-    List<(long Id, long Category, long Group, JsonNode Value, JsonObject Triggers, int Earned)> AchievementPlan(Db con, JsonObject stats, long now)
+    List<(long Id, long Category, long Group, JsonNode Value, JsonObject Triggers, int Earned, bool Changed)> AchievementPlan(Db con, JsonObject stats, long now)
     {
-        var plan = new List<(long, long, long, JsonNode, JsonObject, int)>();
+        var plan = new List<(long, long, long, JsonNode, JsonObject, int, bool)>();
         foreach (var def in Arr(G(connect, "achievements", null)).OfType<JsonObject>())
         {
             if (!TryKey(def["id"], out var id) || !Py.IsStr(def["value"]))
@@ -194,8 +194,9 @@ public sealed partial class State
                     earned++;
                 }
             var stored = row is null ? null : JsonNode.Parse((string)row[1]);
-            plan.Add((id, TryKey(def["category"], out var c) ? c : 0, TryKey(def["group"], out var g) ? g : 0,
-                      Py.IsNum(stored) && Py.D(stored) > value ? stored! : (long)Math.Clamp(Math.Floor(value), 0, 1e15), triggers, earned));
+            JsonNode written = Py.IsNum(stored) && Py.D(stored) > value ? stored! : (long)Math.Clamp(Math.Floor(value), 0, 1e15);
+            plan.Add((id, TryKey(def["category"], out var c) ? c : 0, TryKey(def["group"], out var g) ? g : 0, written, triggers,
+                      earned, row is null || earned > 0 || !(Py.IsNum(stored) && Py.D(stored) == Py.D(written))));
         }
         return plan;
     }
@@ -206,7 +207,7 @@ public sealed partial class State
     /// account's rows once if that gets slow.</summary>
     void AwardAchievements(Db con, JsonObject stats, long now)
     {
-        foreach (var (id, category, group, value, triggers, _) in AchievementPlan(con, stats, now))
+        foreach (var (id, category, group, value, triggers, _, _) in AchievementPlan(con, stats, now))
             PlayerRows.AddAchievement(con, id, category, group, value, triggers);
     }
 

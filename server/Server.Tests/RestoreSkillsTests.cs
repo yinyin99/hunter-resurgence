@@ -59,6 +59,7 @@ public class RestoreSkillsTests : StateTestBase
         Player(3001, "Alpha", Stats, $$"""{"weapon":{"200":10.2},"tracking":[{{TestZip.Zeros(59, "1.5")}}],"spotting":[{{TestZip.Zeros(59, "2")}}]}""");  // a Skill/list: it wins
         Player(3002, "Bravo", Stats, null);  // only the final crawl: statistics in the profile reply, no Skill/list
         Player(3003, "Charlie", null, null);  // profile only
+        Player(3004, "Delta", """{"duration":1,"distance":2,"data":{"collectables":{},"weapon":{},"animal":{"5":{"kills":9,"ethical_kills":9,"spots":0,"tracks":0}}}}""", null);  // kills only
     }
 
     long Claim(string name)
@@ -165,5 +166,19 @@ public class RestoreSkillsTests : StateTestBase
         Assert.Equal(["""{"accounts":0,"rows":0,"skipped":1,"applied":true}"""], Lines(state.RestoreSkills(true)));
         Assert.Equal(before, Skill(estimated));
         Assert.All(Skill(none).Values, v => Assert.Equal(0.0, v));
+    }
+
+    [Fact]
+    public void TestTheClaimPreviewShowsEstimatedSkillsAndSeparatesThemFromASavedSkillListAndKillsOnly()
+    {
+        Online();
+        var archive = new Archive(ArchivePath);
+        string Flags(string name) => archive.Find(name) is { } p ? $"{p.Skills} {p.SkillsEstimated}" : "none";
+        Assert.Equal(["True True", "True False", "False False", "False False"], [Flags("Bravo"), Flags("Alpha"), Flags("Charlie"), Flags("Delta")]);
+
+        var delta = Claim("Delta");  // kills only: no estimate in the report, a new player's levels stored
+        Assert.DoesNotContain("estimated from statistics", Report(delta));
+        Assert.Contains(Restorer.SkillsNotInTheZip, Report(delta));
+        Assert.All(Skill(delta).Values, v => Assert.Equal(0.0, v));
     }
 }

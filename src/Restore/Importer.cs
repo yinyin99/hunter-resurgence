@@ -107,7 +107,7 @@ public static class Importer
         readonly HashSet<string> used = new(StringComparer.Ordinal); // fully mapped: neither in Extras nor unsupported
         readonly HashSet<string> partly = new(StringComparer.Ordinal); // mapped in part: in Extras, not unsupported
         readonly SortedDictionary<string, JsonNode?> extras = new(StringComparer.Ordinal);
-        bool own, inferred, statisticsRead;
+        bool own, inferred;
 
         IEnumerable<SavedFile> All(string endpoint) => c.Files.Where(f => f.Endpoint == endpoint);
 
@@ -148,7 +148,7 @@ public static class Importer
             var items = Items();
             var skills = Skills();
             var stats = Stats(byHandle);
-            if (skills is null && statisticsRead) restored.Add("skills: tracking and spotting estimated from statistics");  // the server's restore fills them (Skills.Estimate); a Skill/list always wins
+            if (skills is null && stats?.HasSkillCounts() == true) restored.Add("skills: tracking and spotting estimated from statistics");  // the server's restore fills them (Skills.Estimate); a Skill/list always wins
             var achievements = Achievements();
             var (trophies, lodges) = TrophiesAndLodges();
             var account = new AccountDefaults(FacebookEnabled: false, ShareOnFacebook: 0, FacebookId: null, Email: null, EmailVerified: 0, HasPassword: 0,
@@ -309,7 +309,13 @@ public static class Importer
         StatsBlock? Stats(JsonObject? byHandle)
         {
             var st = One("/v1/Statistics/total", used) as JsonObject;
+            // the public reply is a fallback only when it is this profile's own: a backup holds the owner's Me/me beside whatever public reply was saved
             var fromProfile = st is null && byHandle?["stats"] is JsonObject { } ps && ps["data"] is JsonObject;
+            if (fromProfile && Str(byHandle!["id"]) != c.Uid)
+            {
+                warnings.Add($"Public_user/getByHostname is the profile of user {Str(byHandle["id"]) ?? "?"}, not {c.Uid}: its statistics are not used");
+                fromProfile = false;
+            }
             if (fromProfile) st = (JsonObject)byHandle!["stats"]!;
             int? Score(string game)
             {
@@ -317,7 +323,6 @@ public static class Importer
                 return r is null ? null : Int(Obj(Obj(r, $"Page_content/minigames_list (game {game})")?["position"], $"Page_content/minigames_list (game {game}) position")?["score"]);
             }
             var (bust, lane) = (Score("0"), Score("1"));
-            statisticsRead = st is not null;
             if (st is null) Missing("statistics");
             else restored.Add(fromProfile ? "statistics (from Public_user/getByHostname)" : "statistics");
             if (st is null && bust is null && lane is null) return null;

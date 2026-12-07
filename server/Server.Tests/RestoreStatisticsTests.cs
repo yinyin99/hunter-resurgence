@@ -74,7 +74,7 @@ public class RestoreStatisticsTests : StateTestBase
         Assert.Equal(2, lines.Count);
         var line = Line(lines[0]);
         Assert.Equal(("8", 1017, 130, 1, 2), ($"{line["account"]}", (int)line["hunterscoreBefore"]!, (int)line["hunterscoreAfter"]!, (int)line["achievementsChanged"]!, (int)line["thresholdsEarned"]!));  // 76 + 5 + 49; the 146 spots reach 10 and 100
-        Assert.Equal("""{"accounts":1,"skipped":0,"applied":false}""", lines[1]);
+        Assert.Equal("""{"accounts":1,"skipped":0,"pending":0,"applied":false}""", lines[1]);
         Assert.False(HasStatistics(A));
         Assert.Equal(1017, Stored(A));
     }
@@ -86,7 +86,7 @@ public class RestoreStatisticsTests : StateTestBase
         Claimed(A, Profile);
         var wallet = state.Wallet(A).ToJsonString();
 
-        Assert.Equal("""{"accounts":1,"skipped":0,"applied":true}""", state.RestoreStatistics(true).Last());
+        Assert.Equal("""{"accounts":1,"skipped":0,"pending":0,"applied":true}""", state.RestoreStatistics(true).Last());
         Assert.True(HasStatistics(A));
         Assert.Equal(130, Stored(A));
         using (var con = state.Store.Open(A))
@@ -97,8 +97,8 @@ public class RestoreStatisticsTests : StateTestBase
         }
         Assert.Equal(wallet, state.Wallet(A).ToJsonString());  // not restored again
 
-        Assert.Equal(["""{"accounts":0,"skipped":0,"applied":true}"""], state.RestoreStatistics(true).ToList());
-        Assert.Equal(["""{"accounts":0,"skipped":0,"applied":false}"""], state.RestoreStatistics(false).ToList());
+        Assert.Equal(["""{"accounts":0,"skipped":0,"pending":0,"applied":true}"""], state.RestoreStatistics(true).ToList());
+        Assert.Equal(["""{"accounts":0,"skipped":0,"pending":0,"applied":false}"""], state.RestoreStatistics(false).ToList());
         Assert.Equal(130, Stored(A));
     }
 
@@ -114,9 +114,55 @@ public class RestoreStatisticsTests : StateTestBase
         var lines = state.RestoreStatistics(true).ToList();
         Assert.Equal(2, lines.Count);
         Assert.Equal(A, (long)Line(lines[0])["account"]!);
-        Assert.Equal("""{"accounts":1,"skipped":1,"applied":true}""", lines[1]);
+        Assert.Equal("""{"accounts":1,"skipped":1,"pending":0,"applied":true}""", lines[1]);
         Assert.Equal([true, false, false, false], [HasStatistics(A), HasStatistics(NoStats), HasStatistics(Played), HasStatistics(OwnZip)]);
 
-        Assert.Equal(["""{"accounts":0,"skipped":0,"applied":true}"""], state.RestoreStatistics(true, A).ToList());  // one account: it has its row now
+        Assert.Equal(["""{"accounts":0,"skipped":0,"pending":0,"applied":true}"""], state.RestoreStatistics(true, A).ToList());  // one account: it has its row now
+    }
+
+    [Fact]
+    public void TestAnAccountWithAHuntNotCountedYetIsLeftAloneUntilTheServerCountedIt()
+    {
+        state = Online();
+        Claimed(A, Profile);
+        using (var con = state.Store.Open(A))
+            con.Exec("INSERT INTO expeditions (account_id, start_ts, end_ts) VALUES ($a, 1, 2)");  // closed, its statistics not stored yet: apply would count it before scoring
+
+        var dry = state.RestoreStatistics(false).ToList();
+        Assert.Equal(2, dry.Count);
+        Assert.Contains("\"pending\"", dry[0]);
+        Assert.Equal("""{"accounts":0,"skipped":0,"pending":1,"applied":false}""", dry[1]);
+        Assert.Equal("""{"accounts":0,"skipped":0,"pending":1,"applied":true}""", state.RestoreStatistics(true).Last());
+        Assert.False(HasStatistics(A));  // nothing written
+
+        using (var con = state.Store.Open(A)) state.UpdateHunterscore(con, A);  // the server's recount stores the hunt's statistics
+        var preview = Line(state.RestoreStatistics(false).First());
+        var thresholds = (int)preview["thresholdsEarned"]!;
+        state.RestoreStatistics(true).ToList();
+        Assert.Equal((int)preview["hunterscoreAfter"]!, Stored(A));  // the preview is what apply wrote
+        using var check = state.Store.Open(A);
+        Assert.Equal((long)thresholds, Convert.ToInt64(check.Scalar("SELECT COUNT(*) FROM achievements, json_each(achievements.triggers) WHERE account_id = $a")));
+    }
+
+    [Fact]
+    public void TestACounterThatRisesBelowTheNextThresholdIsAChangedAchievementWithNoThresholdEarned()
+    {
+        state = Online();
+        Claimed(A, Profile);
+        using (var con = state.Store.Open(A))  // the achievement is held with both earned thresholds and a counter of 146 reached later: 146 stats against a stored 100
+            PlayerRows.AddAchievement(con, 7, 0, 0, JsonValue.Create(100), O("""{"10":5,"100":6}"""));
+        var line = Line(state.RestoreStatistics(false).First());
+        Assert.Equal((1, 0), ((int)line["achievementsChanged"]!, (int)line["thresholdsEarned"]!));
+        state.RestoreStatistics(true).ToList();
+        using var con2 = state.Store.Open(A);
+        Assert.Equal(146L, Convert.ToInt64(con2.Scalar("SELECT value FROM achievements WHERE account_id = $a AND id = 7")));
+    }
+
+    [Fact]
+    public void TestAProfileReplyOfAnotherUserIsNotTheStatisticsOfTheAccount()
+    {
+        state = Online();
+        Claimed(A, Profile.Replace("\"id\":3001", "\"id\":3002"));  // the kept reply names another profile than the claimed archive:3001
+        Assert.Equal("""{"accounts":0,"skipped":1,"pending":0,"applied":false}""", state.RestoreStatistics(false).Single());
     }
 }

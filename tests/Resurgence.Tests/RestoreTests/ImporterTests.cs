@@ -669,4 +669,32 @@ public class ImporterTests
         var noStats = Importer.FromReplies("1001", "sample", [R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", """{"handle":"sample","hostname":"sample","id":1001}""", ("hostname", "sample"))]);
         Assert.DoesNotContain(Line, noStats.Report.Restored);
     }
+
+    /// <summary>A backup holds the owner's Me/me beside whatever public reply was saved: a public reply of another user is never the account's statistics, and kills alone give no skills to estimate.</summary>
+    [Fact]
+    public void FromRepliesDoesNotTakeTheStatisticsOfAnotherUsersPublicReplyAndReportsNoEstimateForKillsAlone()
+    {
+        static ArchivedReply R(string path, string endpoint, string body, params (string Key, string Value)[] ps) =>
+            new(path, endpoint, ps.ToDictionary(p => p.Key, p => p.Value), 200, Encoding.UTF8.GetBytes(body));
+        static string Public(int id, string animal) =>
+            "{\"handle\":\"other\",\"hostname\":\"other\",\"id\":" + id + ",\"stats\":{\"duration\":1,\"distance\":2,\"data\":{\"collectables\":{},\"weapon\":{},\"animal\":{" + animal + "}}}}";
+        var me = R("Me_me.json", "/v1/Me/me", """{"id":1001,"handle":"sample"}""");
+        var mine = R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", Public(1001, "\"5\":{\"spots\":3,\"tracks\":2,\"kills\":1}"), ("hostname", "sample"));
+        var others = R("Public_user_getByHostname__hostname=other.json", "/v1/Public_user/getByHostname", Public(1002, "\"5\":{\"spots\":3,\"tracks\":2,\"kills\":1}"), ("hostname", "other"));
+
+        var ok = Importer.FromReplies("1001", "sample", [me, mine]);
+        Assert.Contains("statistics (from Public_user/getByHostname)", ok.Report.Restored);
+        var refused = Importer.FromReplies("1001", "sample", [me, others]);
+        Assert.Null(refused.Model.Stats);
+        Assert.Contains("statistics (not in the zip)", refused.Report.Missing);
+        Assert.Contains(refused.Report.Warnings, w => w.Contains("user 1002") && w.Contains("not used"));
+        Assert.DoesNotContain("skills: tracking and spotting estimated from statistics", refused.Report.Restored);
+
+        var kills = R("Public_user_getByHostname__hostname=sample.json", "/v1/Public_user/getByHostname", Public(1001, "\"5\":{\"kills\":9,\"ethical_kills\":9,\"spots\":0,\"tracks\":0},\"70\":{\"spots\":4}"), ("hostname", "sample"));
+        var killsOnly = Importer.FromReplies("1001", "sample", [kills]);  // species 70 is no skill slot
+        Assert.NotNull(killsOnly.Model.Stats);
+        Assert.DoesNotContain("skills: tracking and spotting estimated from statistics", killsOnly.Report.Restored);
+        Assert.False(killsOnly.Model.Stats!.HasSkillCounts());
+        Assert.True(ok.Model.Stats!.HasSkillCounts());
+    }
 }
