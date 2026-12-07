@@ -50,7 +50,7 @@ public class LoadoutTests : StateTestBase, IAsyncLifetime
                 PlayerRows.AddItem(con, guid, item, slot, null, new JsonObject());
             con.Commit();
         }
-        server = await Loopback.StartAsync(new Game(new HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

@@ -101,9 +101,14 @@ public sealed partial class State
     /// <summary>The item and bundle texts per language (display only: the rules read the English ones). Loaded from `item_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
     public ItemTexts ItemTexts { get; init; } = ItemTexts.None;
 
+    /// <summary>The operator's data files as read (Replay.LoadState): the bytes the game gets unchanged for Application/application, Avatar/getAvatars and Challenge/get_challenges; null without the file.</summary>
+    public byte[]? CatalogueFile { get; init; }
+    public byte[]? AvatarsFile { get; init; }
+    public byte[]? ChallengesFile { get; init; }
+
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>> localizedReplies = [];
 
-    /// <summary>A recorded catalogue reply in the language `lang` names: the missions' texts and the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>), parsed and written once and kept for the next request of that
+    /// <summary>A catalogue reply in the language `lang` names: the missions' texts and the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>), parsed and written once and kept for the next request of that
     /// language; the reply itself when neither has a text for it (English, or a language without texts).</summary>
     public byte[] Localized(byte[] reply, string? lang) =>
         localizedReplies.GetOrCreateValue(reply).GetOrAdd(MissionTexts.Code(lang) ?? "", code =>
@@ -242,7 +247,7 @@ public sealed partial class State
     /// holds. The game names more places than the catalogue (its areas): an arrival at one of those is met by the title's words and is reported here all the same.</summary>
     bool NoPlaceMeets(Rule r) => r is { Kind: Kind.Arrive, Zone: { Point: null, Places.Length: 0 } } && !(r.Tests ?? []).Any(t => t.Check == Check.Place) && !catalogueLocations.Values.Any(l => PlaceLike(r.Text, l.Words));
 
-    /// <summary>Read the catalogue's missions and groups (a community server; none without a recorded catalogue).</summary>
+    /// <summary>Read the catalogue's missions and groups (a community server; none without a catalogue file).</summary>
     void LoadMissions()
     {
         foreach (var loc in Arr(G(application, "locations", null)).OfType<JsonObject>().Where(l => TryKey(l["id"], out _)))
@@ -456,7 +461,7 @@ public sealed partial class State
 
     // ---- the replies
 
-    /// <summary>Mission/missions of the account; null when the catalogue has no missions (the empty reply of ReplayScope stands).</summary>
+    /// <summary>Mission/missions of the account; null when the catalogue has no missions (the empty reply of EmptyReplies stands).</summary>
     public byte[]? MissionsReply(long account)
     {
         if (missions.Count == 0)

@@ -27,9 +27,7 @@ public class AccountInventoryTests : StateTestBase
     public async Task AnAccountSeesItsOwnItemsAndNobodyElsesDo()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         Assert.True(state.GrantItems(ME, 0));
         Assert.True(state.GrantItems(ME, 2));
         using (var con = state.Store.Open(ME))
@@ -56,9 +54,7 @@ public class AccountInventoryTests : StateTestBase
     public async Task ARestoredLodgeWithNoItemIsOneOwnedCopyOfItsItem()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         using (var con = state.Store.Open(ME))
         {
             con.Begin();

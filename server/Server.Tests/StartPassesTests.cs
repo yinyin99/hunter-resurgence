@@ -55,7 +55,7 @@ public class StartPassesTests : MissionTestBase
     public void TestThePassesRunOnceAndAgainOnlyWhenTheStampChanged()
     {
         state = New("stamp-run.db", Catalogue(["Harvest a Test Deer"]));
-        var cfg = new JsonObject { ["recordings_dir"] = tmp };
+        var cfg = new JsonObject { ["data_dir"] = tmp };
 
         Assert.True(StartPasses.RunIfChanged(state, tmp, cfg));  // no marker yet
         Assert.False(StartPasses.RunIfChanged(state, tmp, cfg));  // nothing changed

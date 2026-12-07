@@ -52,7 +52,7 @@ public class LodgeTests : StateTestBase, IAsyncLifetime
             con.Exec("INSERT INTO harvests (account_id, kill_id, body) VALUES ($a, 30, ?)", """{"species": 2, "score": 5, "taxidermized": true}""");  // only a taxidermized harvest is in the trophy list (TaxidermyTests: a mounted one that is not still shows in its lodge)
             con.Commit();
         }
-        server = await Loopback.StartAsync(new Game(new HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

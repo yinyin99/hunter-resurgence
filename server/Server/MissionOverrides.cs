@@ -1,4 +1,4 @@
-// The operator's rules of single objectives: `mission_rules.json` beside the recorded catalogue (in `recordings_dir`). An entry replaces the rule the title reader made of one
+// The operator's rules of single objectives: `mission_rules.json` beside the catalogue file (in `data_dir`). An entry replaces the rule the title reader made of one
 // objective and is written in the words `coverage --rules` prints (docs/server.md, "Overridden rules"; ADR 0012). The titles, texts and rewards still come only from the catalogue.
 // A bad entry stops the start with its key: nothing in the file is ignored.
 using System.Globalization;

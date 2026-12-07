@@ -256,7 +256,7 @@ Tests: `GameConnectTests` (the result through the three pointers and its names, 
 |---|---|---|
 | the in-game browser (Chromium 144) | `www.google.com`, `safebrowsing.googleapis.com`, `update.googleapis.com`, `clients2.google.com`, `content-autofill.googleapis.com`, `android.clients.google.com`; `dns.google` when the PC's DNS server is Google's (DNS over HTTPS) | built into the browser; partly honoured, effect unproven: the launcher asks the game's browser not to run its background services; of the six switches tried the browser takes five (above) and drops `--disable-features=DnsOverHttps`; whether its requests to Google stop was not shown (#1132) |
 | a link clicked in a page | the original publisher's forum, support, news and sign-up hosts | only on a click |
-| the splash (news) and challenge pictures of the recorded replies | the original photo host | the pictures need a source; a restored player's own gallery photos are stored by the server, and no recorded reply names another player's photo |
+| the challenge pictures of `challenges.json` | the original photo host | the pictures need a source; a restored player's own gallery photos are stored by the server, and no data file names another player's photo |
 | the game's crash reporter | the original third-party crash service | off only for a direct start on a PC without the hosts block (`-nosentry`, above); with the block its reports go to the community server through the forwarder |
 | Windows | Microsoft's error reporting host, after the known helper-process crash at start and exit | Windows' own |
 

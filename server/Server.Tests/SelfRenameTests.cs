@@ -191,9 +191,7 @@ public class SelfRenameTests : StateTestBase
     [Fact]
     public async Task TheRenameRouteIsLimitedPerAccountAndAProbeOfNamesGetsOnlyTakenForAReservedOne()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         Assert.Equal(("ok", 0), Own(8, "Alpha"));  // "second" is reserved for 8
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(9, TimeSpan.FromHours(1))}");
         Task<Reply> Check(string name) => server.SendAsync("POST", "web.test", "/account/rename", [cookie, ("X-Requested-With", "XMLHttpRequest")], Encoding.ASCII.GetBytes($"handle={name}&check=1"));
@@ -222,9 +220,7 @@ public class SelfRenameTests : StateTestBase
     [Fact]
     public async Task TheRoutesCheckRenameAndSayWhenTheNextRenameIsPossible()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(8, TimeSpan.FromHours(1))}");
         var viewer = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(9, TimeSpan.FromHours(1))}");
         var own = ("X-Requested-With", "XMLHttpRequest");

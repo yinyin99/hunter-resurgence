@@ -20,7 +20,7 @@ public class AdminMessageTests : IAsyncLifetime
         state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES);
         state.CreateAccount(8, "second");
         state.CreateAccount(9, "third");
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     public async ValueTask DisposeAsync()

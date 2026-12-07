@@ -19,7 +19,7 @@ public class DonateTests : StateTestBase
         var s = new State(Path.Combine(tmp, "donate.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);  // restored: not counted
         HuntHere(s, ME, 11 * 3600 + 59 * 60);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
 
         Assert.Equal(401, (await server.SendAsync("GET", "web.test", "/account/donate", [])).Status);
@@ -34,7 +34,7 @@ public class DonateTests : StateTestBase
     public async Task TestWithoutTheSettingTheThresholdIs12Hours()
     {
         var s = new State(Path.Combine(tmp, "default.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg(), s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg(), s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
 
         var reply = JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/donate", [cookie])).Body)!;
@@ -59,7 +59,7 @@ public class DonateTests : StateTestBase
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);
         HuntHere(s, ME, 12 * 3600);
         HuntHere(s, ME, 1800, open: true);  // an open hunt counts so far
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(cfg, s, tmp), tmp);
 
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Assert.Equal(12L * 3600 + 1800, (long)JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/donate", [cookie])).Body)!["seconds"]!);
@@ -78,7 +78,7 @@ public class DonateTests : StateTestBase
         var s = new State(Path.Combine(tmp, "off.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Donation = Donate.Of(cfg) };
         using (var con = s.Store.Open(ME)) PlayerRows.SetStatistics(con, O("{}"), 0, 100 * 3600, null, null);
         HuntHere(s, ME, 12 * 3600);  // 12 h here: the reply still reads 0 while the page is off
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(cfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
 
         var reply = JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/donate", [cookie])).Body)!;

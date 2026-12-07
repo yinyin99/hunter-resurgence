@@ -8,7 +8,7 @@ namespace Resurgence.Server;
 
 public static class AdminApi
 {
-    public static void MapAdmin(this WebApplication app, Replay.Game game, int harCount, string? workDir, string[] hosts)
+    public static void MapAdmin(this WebApplication app, Replay.Game game, string? workDir, string[] hosts)
     {
         var admin = app.MapGroup("/admin").RequireHost(hosts).WithGroupName("admin").WithTags("Admin");
         var state = game.State;
@@ -17,8 +17,7 @@ public static class AdminApi
         if (app.Services.GetService<News>() is { } news) admin.MapNewsAdmin(news, game.Cfg);
 
         admin.MapGet("/status", () => TypedResults.Ok(new Status(
-                state is null || workDir is null ? null : Path.Combine(workDir, "state.db"), harCount,
-                game.Table.Entries.Keys.Count(k => k.Params is null),
+                state is null || workDir is null ? null : Path.Combine(workDir, "state.db"),
                 game.Cfg["install_dir"] is JsonValue dir ? ArcList.ArchiveIndex((string)dir!).Count : 0,
                 log.Misses().Length)))
              .WithName("GetStatus").WithSummary("What the server serves from");
@@ -396,7 +395,7 @@ public static class AdminApi
         TypedResults.Problem($"no account {who}", statusCode: 404, title: "Unknown account");
 
     static ProblemHttpResult NoState() =>
-        TypedResults.Problem("no recorded connect to seed the player state from", statusCode: 503, title: "Player state off");
+        TypedResults.Problem("no connect sample in the install to seed the player state from", statusCode: 503, title: "Player state off");
 
     /// <summary>`POST /admin/accounts/{account}/message` (account given) and `POST /admin/message` (null: every account).</summary>
     static Results<Ok<MessageSent>, ProblemHttpResult> Message(State? state, string? account, string? text)
@@ -416,8 +415,6 @@ public static class AdminApi
 
     public sealed record Status(
         [property: Description("Player state database, null when off")] string? StateDb,
-        [property: Description("Recordings loaded")] int Recordings,
-        [property: Description("Distinct method/host/path replies")] int RecordedKeys,
         [property: Description("Install archive entries served")] int ArchiveEntries,
         [property: Description("Lines in the miss log")] int Misses);
 

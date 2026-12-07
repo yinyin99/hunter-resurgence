@@ -1113,7 +1113,7 @@ public sealed partial class State
     {
         if (missions.Count == 0)
         {
-            yield return "missions: none (no recorded catalogue, or a local server)";
+            yield return "missions: none (no catalogue file, or a local server)";
             yield break;
         }
         var all = missions.Values.SelectMany(m => m.Objectives.Select(o => (Mission: m.Id, Objective: o))).ToList();

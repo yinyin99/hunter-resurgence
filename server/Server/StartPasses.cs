@@ -8,7 +8,7 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The recorded catalogue and the achievement definitions of the connect reply as text (<see cref="StartPasses.Stamp"/>).</summary>
+    /// <summary>The catalogue and the achievement definitions of the connect reply as text (<see cref="StartPasses.Stamp"/>).</summary>
     internal string CatalogueText() => application.ToJsonString() + (connect["achievements"]?.ToJsonString() ?? "");
 }
 
@@ -39,7 +39,7 @@ public static class StartPasses
     /// <summary>The start's decision and the passes (`cfg`: the settings): skipped when the stamp is the one the last complete run left, else <see cref="Run"/>. Returns whether they ran.</summary>
     public static bool RunIfChanged(State state, string dataDir, JsonObject cfg)
     {
-        var stamp = Stamp(state, cfg["recordings_dir"] is JsonValue dir ? Path.Combine((string)dir!, State.MissionRulesFile) : null, Settings(cfg));
+        var stamp = Stamp(state, Replay.DataPath(cfg, State.MissionRulesFile), Settings(cfg));
         if (Done(dataDir, stamp))
         {
             Console.WriteLine("start passes: nothing they read changed since the last start, skipped");

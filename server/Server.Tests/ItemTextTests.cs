@@ -37,9 +37,7 @@ public class ItemTextTests : StateTestBase
     async Task<Loopback> Start(ItemTexts texts)
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = texts };
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     static string Cookie(State s) => $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}";
@@ -177,13 +175,8 @@ public class ItemTextTests : StateTestBase
     [Fact]
     public async Task TestTheGamesCatalogueHasTheItemTextsOnEveryRoute()
     {
-        // the recorded reply on the api host (the old build's POST, the current build's GET and POST: three wirings) and, with no recording, the player state's own reply
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = German };
-        var recorded = new Replay.HarTable();
-        recorded.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        foreach (var method in new[] { "GET", "POST" })
-            foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
-                recorded.Entries[new(method, "api.test", path, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")], Encoding.UTF8.GetBytes(Catalogue));
+        // the catalogue file on the api host (the old build's Application/application) and the player state's own reply (the current build's client_application)
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false) { ItemTexts = German, CatalogueFile = Encoding.UTF8.GetBytes(Catalogue) };
         async Task<JsonNode> Ask(Loopback on, string method, string host, string path, string lang)
         {
             var reply = method == "GET"
@@ -192,19 +185,16 @@ public class ItemTextTests : StateTestBase
             Assert.Equal(200, reply.Status);
             return JsonNode.Parse(reply.Body)!;
         }
-        await using var server = await Loopback.StartAsync(new Replay.Game(recorded, Cfg, state, tmp), tmp);
-        foreach (var method in new[] { "POST", "GET" })
-            foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
+        foreach (var method in new[] { "POST" })
+            foreach (var path in new[] { Replay.APPLICATION })
             {
                 var german = await Ask(server, method, "api.test", path, "de_DE");
                 var english = await Ask(server, method, "api.test", path, "en_US");
                 Assert.True(("Testbüchse", "Nussbaum", "Testpaket") == ((string)german["items"]![0]!["name"]!, (string)german["items"]![0]!["variationname"]!, (string)german["bundles"]![0]!["name"]!), $"{method} {path}: {german}");
                 Assert.Equal(("Test Rifle", "Test Pack", 9001L, 100L), ((string)english["items"]![0]!["name"]!, (string)english["bundles"]![0]!["name"]!, (long)german["items"]![0]!["id"]!, (long)german["items"]![0]!["price"]!));
             }
-        var own = new Replay.HarTable();  // no recorded catalogue: the player state's own reply
-        own.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var ownServer = await Loopback.StartAsync(new Replay.Game(own, Cfg, state, tmp), tmp);
-        Assert.Equal("Testbüchse", (string)(await Ask(ownServer, "POST", "game_web.test", "/v1/application/client_application", "de_DE"))["items"]![0]!["name"]!);
+        Assert.Equal("Testbüchse", (string)(await Ask(server, "POST", "game_web.test", "/v1/application/client_application", "de_DE"))["items"]![0]!["name"]!);  // the current build: the player state's own reply
     }
 
     [Fact]

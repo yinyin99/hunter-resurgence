@@ -1,5 +1,5 @@
 // What a community server's account shows of itself where no restore filled the rows: Me/me from the account, Inventory/list
-// from the items table. A local server never calls these (it answers from its recordings).
+// from the items table. A local server never calls these.
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;

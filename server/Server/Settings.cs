@@ -19,7 +19,6 @@ public sealed class Settings
     /// <summary>The host keys of Replay.HostKeys and install_dir, as Replay.Game, ArchiveFile and Scoring read them.</summary>
     public required JsonObject Cfg { get; init; }
     public required string DataDir { get; init; }
-    public required string RecordingsDir { get; init; }
     public required string MirrorDir { get; init; }
     public string? VariantsFile { get; init; }
     public required IReadOnlyList<Listener> Listeners { get; init; }
@@ -182,9 +181,9 @@ public sealed class Settings
         var hostHeader = Text(root, "host_header") ?? DefaultHostHeader;
         var maxBody = root["max_body_bytes"] is JsonValue m ? (m.TryGetValue<long>(out var bytes) && bytes > 0 ? bytes : throw new InvalidDataException("max_body_bytes: a positive number")) : DefaultMaxBodyBytes;
         var dataDir = Path_("data_dir", "data");
+        cfg["data_dir"] = dataDir;  // the operator's data files: `catalogue.json`, `avatars.json`, `challenges.json`, `mission_rules.json` (Replay.LoadState)
         cfg["archive_db"] = Path_("archive_db", Path.Combine(dataDir, "archive.db"));  // the operator's archive of public profiles (Archive.cs); a missing file turns claims off
         cfg["avatar_uploads_dir"] = Path_("avatar_uploads_dir", "avatar-uploads");  // the saved copies of the players' uploaded avatars, `242/<uid>.jpg`: a restore reads one before it asks `avatar_uploads` (PictureLinks.LocalAvatar)
-        cfg["recordings_dir"] = Path_("recordings_dir", "recordings");  // the operator's recordings, and beside the catalogue's its `mission_rules.json` (Replay.LoadState)
         cfg["mission_texts_dir"] = Path_("mission_texts_dir", Path.Combine(dataDir, "mission-texts"));  // the missions' texts per language: game text, so not in the repository (MissionTexts.Load); a missing folder or file means English
         cfg["item_texts_dir"] = Path_("item_texts_dir", Path.Combine(dataDir, "item-texts"));  // the items' names, variants and descriptions per language: game text, so not in the repository (ItemTexts.Load); a missing folder or file means English
         cfg["page_texts_dir"] = Path_("page_texts_dir", Path.Combine(dataDir, "page-texts"));  // the in-game pages' words where the original left English: game text, so not in the repository (PageTexts.Load); a missing folder or file means the original's words
@@ -193,7 +192,6 @@ public sealed class Settings
         {
             Cfg = cfg,
             DataDir = dataDir,
-            RecordingsDir = (string)cfg["recordings_dir"]!,
             MirrorDir = Path_("mirror_dir", "mirror"),
             VariantsFile = Text(root, "variants_file") is { } v ? Path.GetFullPath(v, baseDir) : null,
             Listeners = listeners,

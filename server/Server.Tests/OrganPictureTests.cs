@@ -41,9 +41,7 @@ public class OrganPictureTests : StateTestBase, IAsyncLifetime
         var cfg = (JsonObject)Cfg.DeepClone();
         cfg["install_dir"] = tmp;
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

@@ -42,25 +42,11 @@ public static class ScorePage
     /// <summary>The organ ids of a hit's `organ` mask, the names of the organ pictures of the game's kill screen: the bit's index plus one (heart 1, spine 3 is 11, skull 29), for the organs <see cref="OrganKeys"/> names, which are the ones the archive has a picture for.</summary>
     public static IEnumerable<int> OrganIds(long organ) => ORGANS.Where(o => (organ >> o.Bit & 1) != 0).Select(o => o.Bit + 1);
 
-    static readonly Regex TextureValue = new($@"\b{ProtocolLiterals.TexturePrefix}([A-Z0-9_]+):(-?\d+)");
-    static readonly Regex TextureCase = new($@"case n\(""{ProtocolLiterals.TexturePrefix}([A-Z0-9_]+)""\):return""(\w+)""");
-
     /// <summary>html.escape(s, quote); quote=false leaves " and ' alone.</summary>
     public static string Escape(string s, bool quote = true)
     {
         s = s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
         return quote ? s.Replace("\"", "&quot;").Replace("'", "&#x27;") : s;
-    }
-
-    /// <summary>{texture id: name} from the web script's App.animal.texture switch and its texture constant values.</summary>
-    public static Dictionary<long, string> TextureNames(string script)
-    {
-        var values = new Dictionary<string, long>();
-        foreach (Match m in TextureValue.Matches(script)) values[m.Groups[1].Value] = long.Parse(m.Groups[2].Value);
-        var names = new Dictionary<long, string>();
-        foreach (Match m in TextureCase.Matches(script))
-            if (values.TryGetValue(m.Groups[1].Value, out var id)) names[id] = m.Groups[2].Value;
-        return names;
     }
 
     public static string Loc(JsonObject locale, string key, string fallback) => locale[key] is JsonValue v ? v.GetValue<string>() : fallback;  // locale.get(key, fallback)
@@ -105,7 +91,7 @@ public static class ScorePage
         Py.IsNum(tex) && Py.D(tex) is var t && t != 0 && t != 1 && t == Math.Floor(t) && textures.TryGetValue((long)t, out var tn) ? tn : "common";
 
     /// <summary>kill: the page's killData object; items: {item id: Application item}; locale: English label strings;
-    /// textures: TextureNames() of the web script (ids 0, 1 and unknown ones are "common", as on the site);
+    /// textures: the facts file's texture names (ids 0, 1 and unknown ones are "common", as on the site);
     /// sheet: the worked score sheet markup (Scoring.SheetHtml), null for the "no data" block.</summary>
     public static string Render(JsonObject kill, string handle, string speciesName, string cssClass, string reserveName,
                                 Dictionary<long, JsonObject> items, JsonObject locale, Dictionary<long, string> textures, string? sheet)

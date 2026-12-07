@@ -26,7 +26,7 @@ public class LinkedRolesEdgeTests : StateTestBase, IAsyncLifetime
             ["discord_client_id"] = "123456789012345678", ["discord_client_secret"] = "test-secret",
             ["discord_role_bot_token"] = "role-bot-token", ["discord_guild_id"] = Guild, ["discord_role_verified"] = Verified, ["discord_role_veteran"] = Veteran,
         };
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, tmp), tmp, discordHttp: new HttpClient(discord));
+        server = await Loopback.StartAsync(new Replay.Game(cfg, state, tmp), tmp, discordHttp: new HttpClient(discord));
         Roles.Log = line => { lock (log) log.Add(line); };
         discord.Members[A] = [];
         discord.UserId = A;

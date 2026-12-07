@@ -42,7 +42,7 @@ public class TaxidermyTests : StateTestBase, IAsyncLifetime
             AddHarvest(con, 20, "MULE_DEER", 1);
             con.Commit();
         }
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

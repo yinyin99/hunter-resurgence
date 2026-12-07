@@ -256,8 +256,8 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["would fix: 0 archive-restored account(s) with the restore's female body"], Ok("admin", "body-fix"));
         Assert.Equal(["dry run: nothing written; add --apply to write"], Ok("admin", "backfill-lodges"));
         Assert.Empty(Ok("admin", "gallery-details"));
-        Assert.Equal(["no missions: no recorded catalogue, or a local server"], Ok("admin", "missions-audit"));
-        Assert.Equal(["no missions: no recorded catalogue, or a local server"], Ok("admin", "missions-stuck"));
+        Assert.Equal(["no missions: no catalogue file, or a local server"], Ok("admin", "missions-audit"));
+        Assert.Equal(["no missions: no catalogue file, or a local server"], Ok("admin", "missions-stuck"));
         Assert.Equal("account 2000000001 entered no code", Fails("admin", "referral", "revoke", "alice"));
     }
 
@@ -278,14 +278,14 @@ public class ProgramCommandTests : IDisposable
         var table = Ok("admin", "weapon-families");
         Assert.Contains("| 257 | Test Shotgun |  | 257 | alone |", table);
         Assert.Equal("1 weapons, 1 families, 0 with several members.", table[^1]);
-        Assert.Equal("no missions: they need a recorded catalogue and offline_mode false", Fails("admin", "mission-weapons", Path.Combine(host.Root, "tables")));
+        Assert.Equal("no missions: they need a catalogue file and offline_mode false", Fails("admin", "mission-weapons", Path.Combine(host.Root, "tables")));
     }
 
     [Fact]
     [Trait("Category", "Integration")]
-    public void TheMissionToolsReadTheRecordedCatalogueOfACommunityServer()
+    public void TheMissionToolsReadTheCatalogueFileOfACommunityServer()
     {
-        host.RecordMissions("Harvest a Test Rabbit");
+        host.WriteMissions("Harvest a Test Rabbit");
         Seed();
         var tables = Path.Combine(host.Root, "tables");
         Assert.Empty(Ok("admin", "mission-weapons", tables));
@@ -394,11 +394,11 @@ public class ProgramCommandTests : IDisposable
 
     [Fact]
     [Trait("Category", "Integration")]
-    public void CoverageReplaysTheRecordingsAndListsWhatTheServerCannotAnswerAndTheMissionsItReads()
+    public void CoverageListsTheMissionsOfTheCatalogueFileAndHowManyObjectivesTheServerReads()
     {
-        host.RecordMissions("Harvest a Test Rabbit", "Harvest a Test Mystery");
+        host.WriteMissions("Harvest a Test Rabbit", "Harvest a Test Mystery");
         var lines = Ok("coverage", "--rules");
-        Assert.Equal(["answers:", "  har 1", "unanswered (weak/miss):"], lines[..3]);  // the one recorded reply is answered from the recording
+        Assert.Equal("missions:", lines[0]);
         Assert.Contains("  missions: 2, objectives: 2", lines);
         Assert.Contains("  understood: 1, not understood: 1 (never met until a version reads them)", lines);
         Assert.Contains("  mission 1 objective 0: Harvest a Test Rabbit => harvest; species: Test Rabbit", lines);
@@ -406,10 +406,9 @@ public class ProgramCommandTests : IDisposable
 
     [Fact]
     [Trait("Category", "Integration")]
-    public void CoverageWithoutRecordingsServesWhatTheInstallGivesAndNamesNoMissions()
+    public void CoverageWithoutACatalogueFileNamesNoMissions()
     {
-        var lines = Ok("coverage", "--no-recordings").Where(l => !l.StartsWith("table: ") && !l.StartsWith("archives: "));
-        Assert.Equal(["answers:", "unanswered (weak/miss):", "replies that differ from the recording (volatile data or wrong variant):", "missions:", "  missions: none (no recorded catalogue, or a local server)"], lines);
+        Assert.Equal(["missions:", "  missions: none (no catalogue file, or a local server)"], Ok("coverage"));
     }
 
     [Fact]

@@ -13,13 +13,13 @@ public class MissionEdgeTests : MissionTestBase
     public void AServerWithoutMissionsHasNothingToConfirmRecheckRollBackAuditOrCover()
     {
         state = New("none.db", """{"missions": []}""");
-        const string None = "no missions: no recorded catalogue, or a local server";
+        const string None = "no missions: no catalogue file, or a local server";
         Assert.Equal(0, state.ConfirmMissions());
         Assert.Equal([None], state.RecheckMissions());
         Assert.Equal([None], state.RollbackMissions(apply: false));
         Assert.Equal([None], state.AuditMissions(24));
         Assert.Equal([None], state.StuckMissions(14));
-        Assert.Equal(["missions: none (no recorded catalogue, or a local server)"], state.MissionCoverage());
+        Assert.Equal(["missions: none (no catalogue file, or a local server)"], state.MissionCoverage());
     }
 
     [Fact]

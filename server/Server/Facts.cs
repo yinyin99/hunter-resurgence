@@ -117,7 +117,7 @@ public sealed class Facts
     /// <summary>Species id → score family (Scoring).</summary>
     public readonly Dictionary<int, string> Families = [];
 
-    /// <summary>The permitted ammo of a species whose recorded connect lists none (`species_rules`, by species id): today the event creatures.</summary>
+    /// <summary>The permitted ammo of a species whose connect lists none (`species_rules`, by species id): today the event creatures.</summary>
     public readonly Dictionary<int, long[]> SpeciesAmmo = [];
 
     /// <summary>Per variant id (the species id, or 100 and up for a non-typical one): the min and max score of its trophies and the css multiplier of its gm$ (`variants`). A species with no row is not scored (the dogs, the sasquatch).</summary>

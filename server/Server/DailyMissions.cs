@@ -348,7 +348,7 @@ public sealed partial class State
 
     /// <summary>Daily_Mission/get_daily_missions_calendar: `{is_frozen, mission_end, broken_streak_info, calendar}`. The calendar is the 7 days of the streak's block (the days 1 to 7, then 8 to 14
     /// and so on) with each day's difficulty and reward, `day_number` the streak day itself (a streak on its 9th day shows the days 8 to 14, today the 2nd of them); a new streak starts at day 1. `protected` is true for a day the
-    /// streak's protection carried over (a missed day, unpaid). Only today's entry holds a mission. Null when the server has no daily missions (the empty reply of ReplayScope stands).</summary>
+    /// streak's protection carried over (a missed day, unpaid). Only today's entry holds a mission. Null when the server has no daily missions (the empty reply of EmptyReplies stands).</summary>
     public byte[]? DailyCalendarReply(long account, string? lang = null) => Calendar(account, lang, Clock()) is { } calendar ? Py.DumpBytes(calendar) : null;
 
     /// <param name="now">The second the reply is made at: the state, the end of the day and the countdown all read this one, so a read across midnight is one day's.</param>

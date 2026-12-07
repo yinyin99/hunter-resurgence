@@ -28,7 +28,7 @@ public class RoleBotTests : StateTestBase, IAsyncLifetime
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
         state.CreateAccount(8, "second");
         state.CreateAccount(9, "third");
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg(), state, tmp), tmp, discordHttp: new HttpClient(discord));
+        server = await Loopback.StartAsync(new Replay.Game(Cfg(), state, tmp), tmp, discordHttp: new HttpClient(discord));
         Roles.Log = Keep;
     }
 
@@ -204,7 +204,7 @@ public class RoleBotTests : StateTestBase, IAsyncLifetime
         var plain = Cfg();
         plain.Remove("discord_guild_id");
         discord.Members[A] = [];
-        await using var off = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), plain, state, tmp), tmp, discordHttp: new HttpClient(discord));
+        await using var off = await Loopback.StartAsync(new Replay.Game(plain, state, tmp), tmp, discordHttp: new HttpClient(discord));
         await Link(8, A, off);
         SetHunterscore(8, 30000);
         Assert.Equal(1, await off.Services.GetRequiredService<LinkedRoles>().SweepAsync());

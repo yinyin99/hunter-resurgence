@@ -66,9 +66,9 @@ public static class AuthApi
              .WithSummary("The launcher's Steam ticket: always refused, so the launcher shows the sign-in page")
              .Produces(401, contentType: "application/json");
 
-        // the launcher's start page (the launcher loads /launcher from the game's web host); offline: the recorded one
+        // the launcher's start page (the launcher loads /launcher from the game's web host); offline: the mirror's
         app.MapGet("/launcher", Do(game, r => auth.StartPage(r))).RequireHost(game.GameWeb).ExcludeFromDescription();
-        // the old launcher's start page; offline: the recorded one
+        // the old launcher's start page; offline: the mirror's
         app.MapGet("/", Do(game, r => auth.StartPage(r))).RequireHost(game.Signup).ExcludeFromDescription();
     }
 

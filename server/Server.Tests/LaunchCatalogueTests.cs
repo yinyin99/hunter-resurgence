@@ -48,9 +48,7 @@ public class LaunchCatalogueTests : StateTestBase
     async Task<Loopback> Start(JsonObject? app = null, bool offline = false, Facts? facts = null)
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app ?? Catalogue(), LOCALE, TEXTURES, offline: offline, facts: facts);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     async Task<Reply> Reserves(JsonObject? app = null, bool offline = false)

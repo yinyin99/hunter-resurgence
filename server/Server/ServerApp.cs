@@ -17,7 +17,7 @@ namespace Resurgence.Server;
 /// MaxBodyBytes: the request body limit of every endpoint but the admin API's. AdminListeners: the only listeners that
 /// serve the admin API (null: every listener). SteamHttp and DiscordHttp: how the sign-in asks Steam to confirm an assertion and how Linked Roles talk to
 /// Discord (default: a plain client; tests pass a fake one). LicenceHttp: how the licence check asks Steam's Web API (<see cref="SteamLicence"/>).</summary>
-public sealed record ServerOptions(Replay.Game Game, int HarCount, string? WorkDir, bool Console,
+public sealed record ServerOptions(Replay.Game Game, string? WorkDir, bool Console,
     IReadOnlyList<IPNetwork>? TrustedProxies = null, string HostHeader = Settings.DefaultHostHeader, long MaxBodyBytes = Settings.DefaultMaxBodyBytes,
     IReadOnlyList<(IPAddress Address, int Port)>? AdminListeners = null,
     HttpClient? SteamHttp = null, HttpClient? DiscordHttp = null, HttpClient? LicenceHttp = null);
@@ -134,7 +134,7 @@ public static class ServerApp
                 {
                     Title = "Game hosts", Version = "v1",
                     Description = "What the server answers from the player state. Every other request "
-                                  + "on these hosts replays the recordings, then the install archives and the web mirror; the rest is "
+                                  + "on these hosts is answered from the install archives and the web mirror, or with the empty reply of a per-player endpoint; the rest is "
                                   + "logged to the miss log. Bodies are parsed as the client sends them (form or JSON) "
                                   + "whatever the Content-Type. Each operation's server is its host from the settings.",
                 };
@@ -160,7 +160,7 @@ public static class ServerApp
         {
             k.AddServerHeader = false;
             k.Limits.MaxRequestBodySize = o.MaxBodyBytes;
-            k.ResponseHeaderEncodingSelector = _ => Encoding.Latin1;  // replayed header values are Latin-1, like Python's send_header
+            k.ResponseHeaderEncodingSelector = _ => Encoding.Latin1;  // header values are Latin-1: an echoed request header (the CORS origin) may hold such a byte
             listen(k);
         });
 
@@ -243,7 +243,7 @@ public static class ServerApp
         }));
         app.MapOpenApi().RequireHost(LocalHosts);
         app.MapGet("/", () => TypedResults.Redirect("/swagger")).RequireHost(LocalHosts).ExcludeFromDescription();
-        app.MapAdmin(o.Game, o.HarCount, o.WorkDir, LocalHosts);
+        app.MapAdmin(o.Game, o.WorkDir, LocalHosts);
         // localhost is not a game host: without this, the replay's fallback would answer a cross-site CORS preflight for
         // the admin API with the requesting origin echoed, and the browser would then send the POST
         app.MapFallback("/{**path}", () => TypedResults.NotFound()).RequireHost(LocalHosts).ExcludeFromDescription();
@@ -348,8 +348,8 @@ public static class ServerApp
     }
 }
 
-/// <summary>The server on an ephemeral loopback port, reached under any host name: coverage replays the recordings
-/// through the real HTTP pipeline, tests call it like the client.</summary>
+/// <summary>The server on an ephemeral loopback port, reached under any host name: tests call it like the client
+/// through the real HTTP pipeline.</summary>
 public sealed class Loopback : IAsyncDisposable
 {
     readonly WebApplication app;
@@ -364,7 +364,7 @@ public sealed class Loopback : IAsyncDisposable
     public static async Task<Loopback> StartAsync(Replay.Game game, string? workDir = null, IReadOnlyList<IPNetwork>? trustedProxies = null, long maxBodyBytes = Settings.DefaultMaxBodyBytes,
         IReadOnlyList<(IPAddress Address, int Port)>? adminListeners = null, HttpClient? steamHttp = null, HttpClient? discordHttp = null, HttpClient? licenceHttp = null, bool console = false)
     {
-        var app = ServerApp.Build(new ServerOptions(game, 0, workDir, Console: console, trustedProxies, MaxBodyBytes: maxBodyBytes, AdminListeners: adminListeners, SteamHttp: steamHttp, DiscordHttp: discordHttp, LicenceHttp: licenceHttp), k => k.Listen(IPAddress.Loopback, 0));
+        var app = ServerApp.Build(new ServerOptions(game, workDir, Console: console, trustedProxies, MaxBodyBytes: maxBodyBytes, AdminListeners: adminListeners, SteamHttp: steamHttp, DiscordHttp: discordHttp, LicenceHttp: licenceHttp), k => k.Listen(IPAddress.Loopback, 0));
         await app.StartAsync();
         var port = new Uri(app.Urls.First()).Port;
         var http = new HttpClient(new SocketsHttpHandler

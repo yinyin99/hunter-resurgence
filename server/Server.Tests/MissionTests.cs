@@ -349,7 +349,7 @@ public class MissionTests : StateTestBase
         first["weapons"] = JsonNode.Parse("[5]");
         app["mission_groups"]![0]!["title"] = "Test Pack";
         state = new State(Path.Combine(tmp, "web.db"), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
-        var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        var server = await Loopback.StartAsync(new Replay.Game(WebCfg, state, tmp), tmp);
         return (server, [("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}"), ("X-Requested-With", "XMLHttpRequest"), ("Content-Type", "application/x-www-form-urlencoded")]);
     }
 
@@ -385,7 +385,7 @@ public class MissionTests : StateTestBase
     public async Task TestWithoutMissionsTheWebsiteGetsNone()
     {
         var empty = new State(Path.Combine(tmp, "web-empty.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, empty, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, empty, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={empty.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Assert.Equal(404, (await server.SendAsync("GET", "web.test", "/account/missions", [cookie])).Status);
         Assert.Equal(404, (await server.SendAsync("POST", "web.test", "/account/missions/activate_all_available", [cookie, ("X-Requested-With", "x")], Q(""))).Status);
@@ -407,7 +407,7 @@ public class MissionApiTests : StateTestBase, IAsyncLifetime
         app["missions"] = JsonNode.Parse("""[{"id": 1, "title": "Harvest a Test Deer", "dependencies": [], "rewards": [{"text": "100 gm$"}], "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]""");
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
         token = state.Store.CreateToken(ME);
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
@@ -436,7 +436,7 @@ public class MissionApiTests : StateTestBase, IAsyncLifetime
     public async Task TestWithoutAMissionTheEmptyReplyStands()
     {
         var empty = new State(Path.Combine(tmp, "empty.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        await using var other = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, empty, tmp), tmp);
+        await using var other = await Loopback.StartAsync(new Replay.Game(Cfg, empty, tmp), tmp);
         var t = empty.Store.CreateToken(ME);
         var reply = await other.SendAsync("POST", "api.test", Replay.MISSIONS, [("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes("oauth_access_token=" + t));
         Eq("""{"active": [], "completed": [], "available": [], "states": {}}""", JsonNode.Parse(reply.Body));
