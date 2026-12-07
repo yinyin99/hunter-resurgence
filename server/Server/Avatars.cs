@@ -14,7 +14,7 @@ public sealed partial class State
     /// <summary>The game's `gender` of the male body (`m` of the avatar list): the original's default, and the body of an archive restore, which has no gender.</summary>
     internal const long MaleBody = 1;
 
-    /// <summary>The ids of the game's avatars, in the order of the recorded list (empty without one).</summary>
+    /// <summary>The ids of the game's avatars, in the order of the `avatars.json` list (empty without one).</summary>
     public List<long> AvatarIds => [.. avatars.OfType<JsonObject>().Select(a => a["id"]).Where(n => Py.IsNum(n)).Select(n => Py.L(n))];
 
     /// <summary>The avatars of the list: id, the catalogue item that unlocks it (null: free) and name.</summary>

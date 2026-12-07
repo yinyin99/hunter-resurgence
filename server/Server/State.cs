@@ -1,5 +1,5 @@
 // Player state in SQLite, one account per player in the server's one database; a new account is seeded from the
-// recorded connect reply. Every method that touches a player takes the account id; the Db it opens is scoped to it.
+// connect reply of the install. Every method that touches a player takes the account id; the Db it opens is scoped to it.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -37,24 +37,22 @@ public sealed partial class State
     public static readonly byte[] BUY_FAILED = "{\"success\": false}"u8.ToArray();  // not for sale or over the balance
     const int MaxBuyAmount = 1000;
     // connect keys that differ by launched reserve (locations and locations_descr are the
-    // same for every reserve); taken from that reserve's recorded connect
+    // same for every reserve); taken from that reserve's connect (the facts file's)
     static readonly string[] RESERVE_KEYS = ["populations", "species_ammo"];
     const long COLOUR = 4294967040;
 
-    /// <summary>The starting data of an account: items and wallet from src (a connect reply), skills from its levels and
-    /// list (the player's Skill/list reply). The one source an importer's rows replace (call inside the account's transaction).</summary>
-    void Seed(Db con, JsonObject src, JsonNode? list)
+    /// <summary>The starting data of an account: items and wallet from src (a connect reply), skills from its levels. The one source an importer's rows replace (call inside the account's transaction).</summary>
+    void Seed(Db con, JsonObject src)
     {
         var rows = src["inventory"]!["items"]!.AsArray();
-        // never more of an item than a player may own (OwnLimit): the kit may be a recorded connect
+        // never more of an item than a player may own (OwnLimit): the kit is the connect sample's
         var over = Excess<JsonNode?>(rows, i => Py.L(i!["item_id"]), i => Py.L(i!["slot"]) > 0 || i["position"] is not null, i => long.Parse(Py.Str(i!["guid"]))).ToHashSet();
         foreach (var i in rows.Where(r => !over.Contains(r)))
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
                      long.Parse(Py.Str(i!["guid"])), i["item_id"], i["slot"], Py.Dumps(i["metadata"]), i["units"]);
         foreach (var (currency, amount) in src["wallet"] as JsonObject ?? new JsonObject())
             con.Exec("INSERT INTO wallet (account_id, currency, amount) VALUES ($a, ?, ?)", currency, amount);
-        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject(),
-                                Py.Truthy(list) ? list!.AsObject() : new JsonObject());
+        var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject());
         foreach (var (kind, key, xp) in seeded.Where(r => r.Kind != "weapon"))
             con.Exec("INSERT OR IGNORE INTO skills (account_id, kind, key, xp) VALUES ($a, ?, ?, ?)", kind, key, xp);
         foreach (var (key, xp) in OneSkillPerWeaponType(seeded.Where(r => r.Kind == "weapon").Select(r => (r.Key, r.Xp))))
@@ -107,7 +105,7 @@ public sealed partial class State
     }
 
     /// <summary>Add a slot-0 row with a full stack per item id and queue their update 10 (call inside a transaction).
-    /// info(item_id) is the definition sent along; units as in every recorded row: null unless the definition has a
+    /// info(item_id) is the definition sent along; units as in every inventory row: null unless the definition has a
     /// stack size. Returns the new rows' guids, in order of the item ids; a purchase left for a guid is dropped (<see cref="Charge"/> records its own after).</summary>
     public static long[] Deliver(Db con, IEnumerable<long> itemIds, Func<long, JsonObject?> info)
     {
@@ -138,28 +136,20 @@ public sealed partial class State
         return [.. guids];
     }
 
-    /// <summary>skills rows from the connect's integer `skills` levels and a recorded Skill/list reply (numbers): the
-    /// Skill/list XP, raised to the start of the connect's level when that connect is newer.</summary>
-    public static List<(string Kind, long Key, double Xp)> SeedSkills(JsonObject levels, JsonObject numbers)
+    /// <summary>skills rows from the connect's integer `skills` levels: the start XP of each level, at least a fresh skill's.</summary>
+    public static List<(string Kind, long Key, double Xp)> SeedSkills(JsonObject levels)
     {
-        static (string, long, double) Row(string kind, long key, JsonNode? level, JsonNode? number)
-        {
-            var a = Py.Truthy(number) ? Skills.Xp(Py.D(number)) : Skills.FRESH_XP;
-            var b = Skills.Threshold(Py.L(level));
-            return (kind, key, b > a ? b : a);
-        }
+        static (string, long, double) Row(string kind, long key, JsonNode? level) => (kind, key, Math.Max(Skills.Threshold(Py.L(level)), Skills.FRESH_XP));
         var rows = new List<(string, long, double)>();
         foreach (var kind in new[] { "spotting", "tracking" })
         {
-            var seen = Py.Truthy(numbers[kind]) ? numbers[kind]!.AsArray() : new JsonArray();
             var lv = G(levels, kind, new JsonArray())!.AsArray();
             for (var i = 0; i < lv.Count; i++)
-                rows.Add(Row(kind, i, lv[i], i < seen.Count ? seen[i] : null));
+                rows.Add(Row(kind, i, lv[i]));
         }
-        var seenW = Py.Truthy(numbers["weapon"]) ? numbers["weapon"]!.AsObject() : new JsonObject();
         if (Py.Truthy(levels["weapon"]))
             foreach (var (w, level) in levels["weapon"]!.AsObject())
-                rows.Add(Row("weapon", long.Parse(w), level, seenW[w]));
+                rows.Add(Row("weapon", long.Parse(w), level));
         return rows;
     }
 
@@ -757,14 +747,13 @@ public sealed partial class State
 
     readonly string photosDir, baseUrl, iconUrl, avatarBase;
     readonly JsonObject application;
-    readonly JsonArray avatars;  // the recorded Avatar/getAvatars list: [{id, url, ...}]
-    readonly JsonNode? skillList;
+    readonly JsonArray avatars;  // the `avatars.json` list (Avatar/getAvatars): [{id, url, ...}]
     readonly bool offline;
     /// <summary>A community server: every request needs a token, and the sign-in, start page and issued tokens are on.</summary>
     public bool Online => !offline;
     /// <summary>The server's database: accounts, tokens and every player's rows.</summary>
     public readonly Store Store;
-    /// <summary>The account of the recorded connect: the one account of a local server, and the one a request that no
+    /// <summary>The account of the install's connect sample: the one account of a local server, and the one a request that no
     /// token resolves gets while offline.</summary>
     public readonly long LocalAccount;
     // installItems: the install's items the store catalogue does not list (a restored inventory may still hold one), for their definitions only
@@ -856,28 +845,26 @@ public sealed partial class State
 
     /// <summary>baseUrl: scheme+host this server answers on; upload and photo URLs point there.
     /// iconUrl: image shown in the toast queued on connect and in skill level-up toasts.
-    /// application: the recorded Application/application reply (species, items, reserves, locations);
-    /// locale: the recorded English locale strings ({key: text}); textures: {texture id: name} (ScorePage);
+    /// application: the Application/application reply (`catalogue.json`, else the install's: species, items, reserves, locations);
+    /// locale: the English locale strings ({key: text}); textures: {texture id: name} (ScorePage);
     /// sampleInfos: item definitions of the
-    /// json_inventory.json sample (`infos`); reserveConnects: {reserve id: connect body recorded after a Launch/start of
-    /// that reserve}, the source of that reserve's RESERVE_KEYS; skillList: the player's recorded Skill/list reply, seeds
-    /// the skills; itemDefs: the py_data item.json, whose `parent` chain groups weapon variants into the family
+    /// json_inventory.json sample (`infos`); reserveConnects: {reserve id: connect body of that reserve (the facts file's)},
+    /// the source of that reserve's RESERVE_KEYS; itemDefs: the py_data item.json, whose `parent` chain groups weapon variants into the family
     /// that shares one weapon skill. offline: a request no token resolves is the local account's (a local server);
-    /// false: it is refused (a community server). startBody: the neutral connect (Install.Connect) every new account
-    /// starts from; null: connectBody is that start (no recorded connect). facts: the facts file (its rank table scores the hunterscore).
+    /// false: it is refused (a community server). connectBody is the neutral connect (Install.Connect) every new account
+    /// starts from. facts: the facts file (its rank table scores the hunterscore).
     /// seasonal: the event the connect reply announces while its window runs, to the players who play events. missionRules: the operator's `mission_rules.json` (ReadMissionRules),
     /// which replaces the rules of single objectives; a bad entry throws. spawnNamedAnimals: settings.json `spawn_named_animals`, the hunt's reply places the animals named objectives ask for
     /// (<see cref="PlaceNamedAnimals"/>); off, the 1000 m guess meets them.</summary>
     public State(string dbPath, byte[] connectBody, string baseUrl, string iconUrl, JsonObject application, JsonObject locale,
                  Dictionary<long, string> textures, JsonArray? sampleInfos = null,
-                 Dictionary<int, byte[]>? reserveConnects = null, JsonNode? skillList = null, JsonArray? itemDefs = null, bool offline = true,
-                 byte[]? startBody = null, Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
+                 Dictionary<int, byte[]>? reserveConnects = null, JsonArray? itemDefs = null, bool offline = true,
+                 Facts? facts = null, JsonArray? avatars = null, JsonArray? challenges = null, SeasonalEvent? seasonal = null, JsonObject? missionRules = null, bool spawnNamedAnimals = false, bool writeNamedAnimals = true, bool upkeep = true,
                  bool recount = true, bool migrate = true)
     {
         this.facts = facts ?? Facts.Default;
         Seasonal = seasonal;
         this.avatars = avatars ?? [];
-        this.skillList = skillList;
         this.offline = offline;
         Spawns = new Spawner(Path.Combine(Path.GetDirectoryName(dbPath) ?? "", "spawn.json"));
         photosDir = Path.Combine(Path.GetDirectoryName(dbPath) ?? "", "photos");
@@ -913,7 +900,7 @@ public sealed partial class State
         this.locale = locale;
         this.textures = textures;
         connect = JsonNode.Parse(connectBody)!.AsObject();
-        start = startBody is null ? connect : JsonNode.Parse(startBody)!.AsObject();
+        start = connect;
         foreach (var (r, body) in reserveConnects ?? [])
         {
             var data = new JsonObject();
@@ -925,7 +912,7 @@ public sealed partial class State
         var connectInfos = connect["inventory"]!["infos"]!.AsArray();
         foreach (var i in Arr(sampleInfos).Concat(connectInfos))
             infos[Py.L(i!["item_id"])] = i.AsObject();
-        // The recorded definitions are older than the catalogue: an ammunition or scope names the weapons of its day, and the game's inventory offers it beside a weapon only when its own
+        // The sample's definitions are older than the catalogue: an ammunition or scope names the weapons of its day, and the game's inventory offers it beside a weapon only when its own
         // `fitItems` names that weapon (a newer finish of a weapon, #1242). Every item the catalogue's `fit` of the definition lists (the weapons an ammunition or scope fits, the ammunition
         // and scopes a weapon takes) that `fitItems` lacks is added after it.
         foreach (var (id, info) in infos)
@@ -934,7 +921,7 @@ public sealed partial class State
                     listed.Add(C(weapon));
         // permitted ammo per species id, all species (species_ammo is the reserve's subset)
         ethicalAmmo = G(connect, "ethical", null) as JsonArray ?? new JsonArray();
-        // a species the recorded connect lists with no ammo (the event creatures, in a recording from before the event) is permitted what the facts file says, not every ammo
+        // a species the connect lists with no ammo (the event creatures, in a sample from before the event) is permitted what the facts file says, not every ammo
         foreach (var (id, ammo) in this.facts.SpeciesAmmo)
         {
             while (ethicalAmmo.Count <= id) ethicalAmmo.Add(new JsonArray());
@@ -942,11 +929,11 @@ public sealed partial class State
         }
         var avatarUrl = Py.Str(G(AccountTemplate(), "avatar_url", ""));
         var (scheme, netloc) = SchemeNetloc(avatarUrl);
-        // the recorded account's picture is `<base>/256/<id>.png`: where an uploaded avatar is fetched from when `avatar_uploads` is unset (AvatarFetchUrl); every picture this server hands out is on its own host (MediaUrl)
+        // the sample account's picture is `<base>/256/<id>.png`: where an uploaded avatar is fetched from when `avatar_uploads` is unset (AvatarFetchUrl); every picture this server hands out is on its own host (MediaUrl)
         avatarBase = avatarUrl.IndexOf("/256/", StringComparison.Ordinal) is var cut and > 0 ? avatarUrl[..cut] : $"{scheme}://{netloc}";
         if (this.avatars.Count > 0)  // the list sold avatars lack: a store avatar of the facts file whose item the catalogue has, locked until the account owns the item
             foreach (var a in this.facts.StoreAvatars.Where(a => items.ContainsKey(a.Item) && !AvatarIds.Contains(a.Id)))
-                this.avatars.Add(JsonNode.Parse(new JsonObject  // parsed, like the recorded entries: every reader of the list takes a number as it comes from a file
+                this.avatars.Add(JsonNode.Parse(new JsonObject  // parsed, like the entries of the file: every reader of the list takes a number as it comes from a file
                 {
                     ["unlock_item_id"] = a.Item, ["name"] = a.Name, ["unlocked"] = false, ["url"] = $"{avatarBase}/256/{a.Id}.png",
                     ["gender"] = a.Gender, ["id"] = a.Id, ["define"] = items[a.Item]["define"]?.DeepClone(),
@@ -961,7 +948,7 @@ public sealed partial class State
                 installFit[Py.L(d["id"])] = [.. att.Where(Py.IsStr).Select(a => (string)a!).Where(itemIds.ContainsKey).Select(a => itemIds[a])];
         }
         // The game looks an item's name up in `items_locale` when it creates a placed item and closes when the id is missing: a placed
-        // event tent closes the game on entering its reserve. The sample (and a recording from before an event) lists no item newer than itself, so every catalogue item is added.
+        // event tent closes the game on entering its reserve. The sample (and a sample from before an event) lists no item newer than itself, so every catalogue item is added.
         if (connect["items_locale"] is JsonArray names)
         {
             var named = names.OfType<JsonObject>().Select(n => Py.L(n["item_id"])).ToHashSet();
@@ -976,7 +963,7 @@ public sealed partial class State
         LocalAccount = Py.L(G(local, "user_id", 1));
         Boards = new(Store, LocalAccount);
         if (migrate && !Store.AccountExists(LocalAccount))  // `migrate` false (a command that must not write, #1337): the local account is not seeded
-            Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect, skillList));
+            Store.CreateAccount(LocalAccount, Py.Str(G(local, "handle", "")), (JsonObject)local.DeepClone(), seed: con => Seed(con, connect));
         // an account whose kit is older than the facts file's (0: from before the start kit, schema 22) gets the start items it lacks, once (not a banned one: it gets them at
         // its first start after the ban is lifted)
         // `upkeep` false (an admin command, #1199): the passes of the server's start that write (this one, the expired rows above, the hunterscores below, the store's data passes) are left to `serve`, which
@@ -1009,13 +996,13 @@ public sealed partial class State
                 UpdateHunterscore(con, id);
     }
 
-    /// <summary>The start's `account`: the template of every new account. Never the recorded one when there is a start.</summary>
+    /// <summary>The start's `account`: the template of every new account. Never the sample's.</summary>
     JsonObject AccountTemplate() => G(start, "account", null) as JsonObject ?? new JsonObject();
 
     /// <summary>The connect reply's `account` object of this account.</summary>
     JsonObject Account(long account) => Store.AccountJson(account);
 
-    /// <summary>The connect `account` object of a new account: the start's shape (never the recorded one) with this user id and
+    /// <summary>The connect `account` object of a new account: the start's shape (never the sample's) with this user id and
     /// handle, and no other value of any real player (name of their page, pictures, score, ids).</summary>
     public JsonObject NewAccount(long id, string handle)
     {
@@ -1036,10 +1023,10 @@ public sealed partial class State
     /// <summary>The inventory rows a new account starts with (connect reply shape).</summary>
     public JsonArray StartItems() => start["inventory"]!["items"]!.AsArray();
 
-    /// <summary>A new account with the server's starting data (the neutral start, never the recorded connect). id is the game's user id; throws when the
+    /// <summary>A new account with the server's starting data (the neutral start). id is the game's user id; throws when the
     /// id, the handle or the Steam id is taken.</summary>
     public void CreateAccount(long id, string handle, string? steamId64 = null) =>
-        Store.CreateAccount(id, handle, NewAccount(id, handle), steamId64, con => Seed(con, start, ReferenceEquals(start, connect) ? skillList : null), facts.StartVersion());
+        Store.CreateAccount(id, handle, NewAccount(id, handle), steamId64, con => Seed(con, start), facts.StartVersion());
 
     /// <summary>Give the account back a new account's profile, inside the caller's transaction on the account's own Db (an operator's revoke of a restore): the profile rows go as before a restore
     /// (<see cref="PlayerRows.ClearModel"/>), the start kit, wallet and skills are written as <see cref="CreateAccount"/> writes them, and its `account` object is a new account's under `handle`.
@@ -1048,7 +1035,7 @@ public sealed partial class State
     {
         var wallet = keepWallet ? con.Rows("SELECT currency, amount FROM wallet WHERE account_id = $a").Select(r => ((string)r[0], Convert.ToDouble(r[1], CultureInfo.InvariantCulture))).ToList() : [];
         PlayerRows.ClearModel(con, keepPrizes: keepWallet);
-        Seed(con, start, ReferenceEquals(start, connect) ? skillList : null);
+        Seed(con, start);
         foreach (var (currency, amount) in wallet) PlayerRows.SetWallet(con, currency, amount);
         con.Exec("UPDATE accounts SET handle = ?, account = ?, start_kit = ? WHERE id = ?", handle, Py.Dumps(NewAccount(id, handle)), facts.StartVersion(), id);
     }
@@ -1310,7 +1297,7 @@ public sealed partial class State
         OneSkillPerWeaponType(rows.Where(r => (string)r[0] == "weapon").Select(r => (Convert.ToInt64(r[1]), Convert.ToDouble(r[2]))));
 
     /// <summary>Skill/list for the user_id: the player's own, and on a community server another account's the player may see
-    /// (<see cref="SeenAccount"/>); null for anyone else (a local server replays their recorded reply, a community
+    /// (<see cref="SeenAccount"/>); null for anyone else (a local server has no answer, a community
     /// server sends the empty one).</summary>
     public byte[]? SkillListReply(long account, byte[] formBody)
     {
@@ -1439,7 +1426,7 @@ public sealed partial class State
 
     /// <summary>Statistics/total for a user_id: the restored statistics plus the server hunts (the open one so far). On a community server that is
     /// the account of one the player may see (<see cref="SeenAccount"/>; a new account's base is empty), null for anyone else; on a
-    /// local server only the player's own with a restored profile, else null (the recorded reply is replayed).</summary>
+    /// local server only the player's own with a restored profile, else null.</summary>
     public byte[]? StatisticsReply(long account, byte[] formBody) => PublicReply(account, formBody, RestoredReads.StatisticsTotal);
 
     /// <summary>The reply of a per-user_id read of the restored rows: on a community server the account's of one the player may see (<see cref="SeenAccount"/>; null for anyone else), else the player's own.</summary>
@@ -1512,12 +1499,12 @@ public sealed partial class State
         return Online || RestoredReads.Has(con) ? Py.DumpBytes(read(con)) : null;
     }
 
-    /// <summary>Me/me of an account with a restored profile: its stored reply, with every key the recorded reply has and the
+    /// <summary>Me/me of an account with a restored profile: its stored reply, with every key the base reply has and the
     /// profile lacks empty (a zip without its own Me/me); null for any other account. On a community server every account
-    /// has one (a new account's is <see cref="MeOf"/>), and `recorded` is the endpoint's empty shape. On a community server
-    /// `rank` is the account's rank by hunterscore (<see cref="Store.Rank"/>) among the players, not counting the recorded
-    /// account (<see cref="LocalAccount"/>, which keeps the recorded player's hunterscore); a local server keeps the restored one.</summary>
-    public JsonObject? MeReply(long account, JsonObject recorded)
+    /// has one (a new account's is <see cref="MeOf"/>), and `baseReply` is the endpoint's empty shape. On a community server
+    /// `rank` is the account's rank by hunterscore (<see cref="Store.Rank"/>) among the players, not counting the sample
+    /// account (<see cref="LocalAccount"/>, which keeps the sample's hunterscore); a local server keeps the restored one.</summary>
+    public JsonObject? MeReply(long account, JsonObject baseReply)
     {
         using var con = Con(account);
         var me = Online ? MeOf(con, account) : RestoredReads.Me(con);
@@ -1530,7 +1517,7 @@ public sealed partial class State
         }
         if (PageLanguageOf(account) is { } launched)
             me["locale"] = launched;  // the in-game pages (Me/me) take the profile's language over the game's own: it is the game's (#1320)
-        return RestoredReads.FillMissing(me, recorded);
+        return RestoredReads.FillMissing(me, baseReply);
     }
 
     JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
@@ -1649,7 +1636,7 @@ public sealed partial class State
 
     Db Con(long account) => Store.Open(account);
 
-    /// <summary>(x, y, z) of a start location: its Application/application `pos`, else the recorded connect's.</summary>
+    /// <summary>(x, y, z) of a start location: its Application/application `pos`, else the connect sample's.</summary>
     (JsonNode? X, JsonNode? Y, JsonNode? Z) StartPosition(JsonNode? locationId)
     {
         var pos = Lookup(locations, locationId);
@@ -1660,7 +1647,7 @@ public sealed partial class State
     }
 
     /// <summary>The start of a tent start: <paramref name="at"/> the tent's position (millimetres), sent as the game reads it: metres, in front of the tent
-    /// (<see cref="TentStartSpot"/>) along the facing the reply sends (the tent's own direction, else the recorded connect's), with the tent's height.</summary>
+    /// (<see cref="TentStartSpot"/>) along the facing the reply sends (the tent's own direction, else the connect sample's), with the tent's height.</summary>
     (JsonNode? X, JsonNode? Y, JsonNode? Z) TentStart(JsonObject at, JsonObject? facing)
     {
         var (x, y, z) = (Py.D(at["x"]) / 1000, Py.D(at["y"]) / 1000, Py.D(at["z"]) / 1000);
@@ -1697,7 +1684,7 @@ public sealed partial class State
         return (best.px, best.pz);
     }
 
-    /// <summary>Connect: the recorded reply with the current inventory and the open expedition (opened here if no
+    /// <summary>Connect: the sample's reply with the current inventory and the open expedition (opened here if no
     /// Launch/start came first, e.g. a direct launch), starting at its location. `session` is the token the game connects with and `ip` the address it came from:
     /// the token of a multiplayer session (<see cref="Games"/>) gets that session's `network`, any other a single-player one. `connection` is how the game reached the server, `direct` or `kit` (null: not recorded): it is logged and
     /// kept on the open hunt (`expeditions.connection`, #1489).</summary>
@@ -1727,7 +1714,7 @@ public sealed partial class State
             var inv = (JsonObject)inventory.DeepClone();
             inv["items"] = rows;
             inv["infos"] = infosOut;
-            if (UnlimitedAmmo || UnlimitedFuel)  // exactly 1 switches a game mode on; the other services stay as recorded
+            if (UnlimitedAmmo || UnlimitedFuel)  // exactly 1 switches a game mode on; the other services stay as the sample has them
             {
                 var services = inv["active_services"] as JsonObject ?? [];
                 if (UnlimitedAmmo) services["UNLIMITED_AMMO"] = 1;
@@ -1778,7 +1765,7 @@ public sealed partial class State
         var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
         // a tent's `lodge` is its reserve's first location number: the game reads its reserve as lodge / 100
         var lodgeOut = tent is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
-        // ponytail: dir_x/dir_z stay the recorded lodge's; not in `locations`. A tent gives its own.
+        // ponytail: dir_x/dir_z stay the sample lodge's; not in `locations`. A tent gives its own.
         var expedition = (JsonObject)connect["expedition"]!.DeepClone();
         expedition["expedition_id"] = expeditionId;
         expedition["x"] = x;
@@ -1798,7 +1785,7 @@ public sealed partial class State
             (expedition["dir_x"], expedition["dir_y"], expedition["dir_z"], expedition["start_time"], expedition["weather"], expedition["end_time"], expedition["disruptive"]) =
                 (1000, 0, 0, 720, 0.1, 0, 0);
         }
-        // direct launch (no Launch/start, so no reserve): the newest recorded connect's reserve data
+        // direct launch (no Launch/start, so no reserve): the facts file's reserve data
         var reply = (JsonObject)connect.DeepClone();
         if (TryKey(reserve, out var r) && reserveData.TryGetValue((int)r, out var data))
             foreach (var (k, v) in data)
@@ -1823,8 +1810,8 @@ public sealed partial class State
         reply["skills"] = SkillNumbers(account, xp => Py.L(Skills.Value(xp)));
         using (var con = Con(account))
         {
-            // a restored account has its own stats and login data, not the recorded player's; on a community server so has every
-            // other account (a new one has empty statistics), and none shows the recorded player's address
+            // a restored account has its own stats and login data, not the sample player's; on a community server so has every
+            // other account (a new one has empty statistics), and none shows the sample player's address
             var me = Online ? MeOf(con, account) : RestoredReads.Me(con);
             if (me is not null)
             {
@@ -1839,14 +1826,14 @@ public sealed partial class State
         var mpSession = Online && session is not null ? games.Connect(Clock(), session, ip) : null;
         if (mpSession is { } mp)
             reply["network"] = Network(mp.Game, mp.Me, Store.HandleOf(mp.Me.Account), Store.HandleOf(mp.Game.Host));
-        // no seasonal event unless one runs for this player, whatever the sample or a recording carries: the reserve's ammo is the ethical list's, an event's only below
+        // no seasonal event unless one runs for this player, whatever the sample carries: the reserve's ammo is the ethical list's, an event's only below
         reply["ingame_event"] = null;
         if (reply["species_ammo"] is JsonArray ammo)
             foreach (var row in ammo.OfType<JsonObject>())
                 if (long.TryParse(Py.Str(row["species_id"]), out var sid) && sid >= 0 && sid < ethicalAmmo.Count)
                     row["ammo"] = C(ethicalAmmo[(int)sid]);
         var clientReserve = (int)(Py.L(expedition["lodge"]) / 100);  // the game's own reserve number, as it reads it
-        if (reply["populations"] is JsonArray present)  // a recorded connect may carry an event's creatures
+        if (reply["populations"] is JsonArray present)  // a sample may carry an event's creatures
             foreach (var (index, animal) in facts.EventRows(clientReserve))
                 for (var i = present.Count - 1; i >= 0; i--)
                     if (present[i] is JsonObject row && Py.L(row["index"]) == index && Py.Str(row["animal"]) == animal)
@@ -1909,7 +1896,7 @@ public sealed partial class State
         ["event"] = Seasonal is { } e && e.Running(Clock()) ? e.Json() : null,
     };
 
-    /// <summary>update 10 definition: the recorded connect's, else the install sample's, else built from the
+    /// <summary>update 10 definition: the connect sample's, else the install sample's, else built from the
     /// Application/application record (or, for an item that record lacks, the install's item definitions); null for an unknown item.</summary>
     public JsonObject? ItemInfo(long itemId)
     {
@@ -1947,7 +1934,7 @@ public sealed partial class State
         return built;
     }
 
-    /// <summary>The catalogue prices its items at 1 em$ = 17 gm$: 958 of the 962 items sold in both currencies have `silver_price` = 17 × `price`, in every category (checked 2026-11-27 against the recorded catalogue);
+    /// <summary>The catalogue prices its items at 1 em$ = 17 gm$: 958 of the 962 items sold in both currencies have `silver_price` = 17 × `price`, in every category (checked 2026-11-27 against the catalogue);
     /// only the taxidermy services (10 em$ = 2,000 gm$, 12 em$ = 2,200 gm$) differ, and they keep their own prices (they have a `silver_price`).</summary>
     public const long GmPerEm = 17;
 
@@ -1977,7 +1964,7 @@ public sealed partial class State
     }
 
     /// <summary>What the store charges for the item in a currency (<c>price</c> em$, <c>silver_price</c> gm$): the catalogue's price, or the sale price while a sale of the operator
-    /// (settings.json `store_sales`, StoreSales.cs) applies to that currency, the larger discount when two do (<see cref="Discounted"/>). The recorded Application/discounts of the original is not read.</summary>
+    /// (settings.json `store_sales`, StoreSales.cs) applies to that currency, the larger discount when two do (<see cref="Discounted"/>). The original's Application/discounts is not read.</summary>
     long Price(JsonObject item, string key)
     {
         var full = Listed(item, key);
@@ -2188,7 +2175,7 @@ public sealed partial class State
     /// <summary>The item's stack size, the catalogue's `units` of one box; null when it has none.</summary>
     long? Box(long itemId) => ItemInfo(itemId)?["units"] is { } u && Py.IsNum(u) && Py.L(u) > 0 ? Py.L(u) : null;
 
-    /// <summary>Whether unlimited ammunition is on: the setting, or a connect template that has the service (as a recorded one may).</summary>
+    /// <summary>Whether unlimited ammunition is on: the setting, or a connect template that has the service (as the sample may).</summary>
     bool UnlimitedService => UnlimitedAmmo || Py.Truthy(connect["inventory"]?["active_services"]?["UNLIMITED_AMMO"]);
 
     /// <summary>Most rows of one ammunition an account may own, copies of the lodge's stack included: a crafted request cannot grow the table without end (a backpack holds far fewer boxes).</summary>
@@ -2807,7 +2794,7 @@ public sealed partial class State
                 con.Exec("UPDATE items SET units = ?1 WHERE account_id = $a AND item_id = ?2 AND units IS NOT NULL AND units < ?1", box, id);
     }
 
-    /// <summary>The ammunition ids that fit a weapon, in order: the catalogue's `fit` list of the ammunition category, else (a server without the recorded catalogue) the ammunition among the install's attachments of the weapon.</summary>
+    /// <summary>The ammunition ids that fit a weapon, in order: the catalogue's `fit` list of the ammunition category, else (a server without a catalogue file) the ammunition among the install's attachments of the weapon.</summary>
     long[] AmmoFor(long weapon) => Arr((items.GetValueOrDefault(weapon) ?? installItems.GetValueOrDefault(weapon))?["fit"]?["3"]) is { Count: > 0 } fit
         ? [.. fit.Select(f => Py.L(f!["id"]))] : installFit.GetValueOrDefault(weapon) ?? [];
 
@@ -2868,7 +2855,7 @@ public sealed partial class State
     }
 
     /// <summary>With unlimited ammunition, at a launch, inside its transaction: the account owns a full box of every ammunition that fits a weapon it owns (a weapon with none could not be equipped, and ammunition is not sold),
-    /// as a row of its own that the connect that follows lists; only an ammunition the game has a definition for (a recorded one or the install's ballistics, as a restore needs). An equipped weapon (slots 2 to 4) whose ammunition slot
+    /// as a row of its own that the connect that follows lists; only an ammunition the game has a definition for (the catalogue's or the install's ballistics, as a restore needs). An equipped weapon (slots 2 to 4) whose ammunition slot
     /// (the weapon's slot plus 6) is empty gets a copy of its first fitting ammunition there, marked as a copy so the lodge keeps its own stack: a shot with an empty ammunition slot closes the game.
     /// Last, every ammunition the account owns has a stack in the lodge (slot 0), also when its only box is equipped: the page lists and copies only what the lodge holds. That stack is marked as a copy,
     /// so the next launch removes it once an older stack is back in the lodge (<see cref="RefillAmmo"/>).</summary>
@@ -2929,13 +2916,13 @@ public sealed partial class State
         return row is not null ? Py.DumpBytes(AsTypical(Parse(row[0]))) : Online ? RowReply(account, "trophies", "/game/user/harvest", killId.ToString()) : null;
     }
 
-    /// <summary>Public_user/expedition: the server expedition named by expedition_id (the latest without it) and its kills; else a hunt a restore saved (the newest without an id); else the recorded reply.</summary>
-    public byte[] ExpeditionReply(long account, byte[] recorded, byte[]? formBody = null)
+    /// <summary>Public_user/expedition: the server expedition named by expedition_id (the latest without it) and its kills; else a hunt a restore saved (the newest without an id); else the base reply.</summary>
+    public byte[] ExpeditionReply(long account, byte[] baseReply, byte[]? formBody = null)
     {
         var wanted = Form1(Py.ParseQs(formBody is null ? "" : Encoding.UTF8.GetString(formBody)), "expedition_id");
         long wantedId = 0;
         if (wanted != "" && !long.TryParse(wanted, out wantedId))
-            return recorded;
+            return baseReply;
         object[] row;
         JsonArray kills;
         JsonNode? stats = null;
@@ -2951,7 +2938,7 @@ public sealed partial class State
                                  + " WHERE account_id = $a" + (wanted == "" ? "" : " AND id = ?") + " ORDER BY id DESC LIMIT 1",
                                  wanted == "" ? [] : [wantedId]).FirstOrDefault();
             if (found is null)
-                return (wanted == "" ? PlayerRows.RestoredHunt(con, null) : PlayerRows.RestoredHunt(con, wantedId)) is { } saved ? Py.DumpBytes(LinkPhotos(con, account, saved)) : recorded;
+                return (wanted == "" ? PlayerRows.RestoredHunt(con, null) : PlayerRows.RestoredHunt(con, wantedId)) is { } saved ? Py.DumpBytes(LinkPhotos(con, account, saved)) : baseReply;
             row = found;
             var expeditionId = Py.FromSql(row[0]);
             var rows = con.Rows(
@@ -3073,8 +3060,8 @@ public sealed partial class State
         return new(kill, handle, speciesName, define, reserveName, sp, f, G(e7, "weight_grams", 0), entry["gender"], reserveKey);
     }
 
-    /// <summary>Expedition/list: the server expeditions (newest first), then the hunts a restore saved, else the recorded ones, paged by offset and limit.</summary>
-    public byte[] ExpeditionListReply(long account, byte[] recorded, byte[] formBody)
+    /// <summary>Expedition/list: the server expeditions (newest first), then the hunts a restore saved, paged by offset and limit.</summary>
+    public byte[] ExpeditionListReply(long account, byte[] baseReply, byte[] formBody)
     {
         var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
         var (offset, limit) = (Form1(form, "offset"), Form1(form, "limit"));
@@ -3097,7 +3084,7 @@ public sealed partial class State
             counts = rows.Select(r => Pickups(con, Py.FromSql(r[6]), r[7] is long u ? u : long.MaxValue).Count).ToList();
             restored = PlayerRows.RestoredHunts(con);
         }
-        var reply = JsonNode.Parse(recorded)!.AsObject();
+        var reply = JsonNode.Parse(baseReply)!.AsObject();
         var ours = rows.Select((r, i) => (JsonNode?)new JsonObject
         {
             ["map"] = 0, ["kills"] = Py.FromSql(r[5]), ["singleplayer"] = 1,
@@ -3119,14 +3106,14 @@ public sealed partial class State
         var theirs = Py.Truthy(reply["expeditions"]) ? reply["expeditions"]!.AsArray().Select(C).ToList() : [];
         if (skip >= ours.Count && theirs.Count > 0)
         {
-            // ponytail: a recording is one saved page, so recorded hunts at the join (or before it, with more server hunts than `limit`) are not
-            // shown; the page is the recording's own, `total` plus the server hunts. Exact merge needs the whole recorded list.
+            // ponytail: the base reply is one empty page, so saved hunts at the join (or before it, with more server hunts than `limit`) are not
+            // shown; `total` is the server hunts. An exact merge needs the whole saved list.
             var t = G(reply, "total", 0);
             reply["total"] = Py.IsInt(t) ? JsonValue.Create(Py.L(t) + ours.Count) : JsonValue.Create(Py.D(t) + ours.Count);
             return Py.DumpBytes(reply);
         }
         var take = Py.IsDigit(limit) ? (int)Math.Min(long.Parse(limit), int.MaxValue) : int.MaxValue;
-        var shown = ours.Skip(skip).Take(take).Concat(theirs).ToList();  // the recorded entries fill what the server hunts leave
+        var shown = ours.Skip(skip).Take(take).Concat(theirs).ToList();  // the saved entries fill what the server hunts leave
         reply["expeditions"] = new JsonArray(shown.Take(take).ToArray());
         var total = G(reply, "total", 0);
         reply["total"] = Py.IsInt(total) ? JsonValue.Create(Py.L(total) + ours.Count) : JsonValue.Create(Py.D(total) + ours.Count);

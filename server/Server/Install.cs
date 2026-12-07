@@ -9,7 +9,7 @@ public static class Install
 {
     public const string ConnectSample = "json_connect_results.json";  // under <install_dir>/game/
 
-    /// <summary>The user id and handle of the account a server without recordings starts with.</summary>
+    /// <summary>The user id and handle of the account a server starts with.</summary>
     public const long LocalUserId = 1;
     public const string LocalHandle = "hunter";
 

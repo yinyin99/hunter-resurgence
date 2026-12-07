@@ -42,9 +42,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Alerts.Shared = new HttpClient(hook);
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
         MakeArchive();
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Game(table, Cfg, state, tmp), tmp, steamHttp: new HttpClient(fake));  // the server looks for archive.db in the work folder
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp, steamHttp: new HttpClient(fake));  // the server looks for archive.db in the work folder
     }
 
     protected override async ValueTask StopServersAsync()

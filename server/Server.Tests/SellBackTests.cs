@@ -326,9 +326,7 @@ public class SellBackTests : StateTestBase
     [Fact]
     public async Task TheEndpointSellsForTheSignedInPlayerAndTheInventoryOffersOnlyWhatSells()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         var (sellable, equipped) = (Bought(1), Bought(1));
         using (var con = state.Store.Open(ME))
             con.Exec("UPDATE items SET slot = 3 WHERE account_id = $a AND guid = ?", equipped);

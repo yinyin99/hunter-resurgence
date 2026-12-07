@@ -13,7 +13,6 @@ public class AvatarPictureTests : StateTestBase, IAsyncLifetime
     const string Web = "game_web.test", Avatar = "avatar.test";
     static readonly byte[] Listed = [1, 2, 3], Default = [9, 9], Jpeg = [255, 216, 255, 224, 1, 2];
     readonly string images, uploads;
-    readonly HarTable table = new();
     Game game = null!;
     Loopback server = null!;
 
@@ -34,7 +33,7 @@ public class AvatarPictureTests : StateTestBase, IAsyncLifetime
         File.WriteAllBytes(Path.Combine(tmp, "secret.png"), [5]);
         File.WriteAllBytes(Path.Combine(uploads, "12345.jpg"), Jpeg);
         File.WriteAllBytes(Path.Combine(uploads, "777.jpg"), [0x89, (byte)'P', (byte)'N', (byte)'G']);  // a saved copy that is no JPEG
-        game = new Game(table, cfg, state, Path.Combine(tmp, "mirror"));
+        game = new Game(cfg, state, Path.Combine(tmp, "mirror"));
         server = await Loopback.StartAsync(game);
     }
 
@@ -95,19 +94,19 @@ public class AvatarPictureTests : StateTestBase, IAsyncLifetime
         List<(string, string)> json = [("Content-Type", "application/json; charset=utf-8")];
         var body = "{\"a\":\"https://avatar.test/256/1000002.png\",\"b\":\"//avatar.test/uploads/thumb/242x242/12345.jpg?9f\",\"c\":\"https:\\/\\/avatar.test\\/256\\/1000003.png\",\"d\":\"http://AVATAR.test/256/1.png\","
                    + "\"name\":\"Zo\u00eb\",\"e\":\"https://avatar.test.evil.test/256/1.png\",\"f\":\"https://xavatar.test/256/1.png\",\"g\":\"https://avatar.test\",\"h\":\"https://other.test/avatar.test/256/1.png\",\"w\":\"wss://avatar.test/256/1.png\"}";
-        var reply = game.OwnAvatars(new(200, json, Encoding.UTF8.GetBytes(body), "har"));
+        var reply = game.OwnAvatars(new(200, json, Encoding.UTF8.GetBytes(body), "state"));
         Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1000002.png\",\"b\":\"//avatar.test/uploads/thumb/242x242/12345.jpg?9f\",\"c\":\"https:\\/\\/game_web.test\\/media\\/avatar\\/256\\/1000003.png\","
                      + "\"d\":\"https://game_web.test/media/avatar/256/1.png\",\"name\":\"Zo\u00eb\",\"e\":\"https://avatar.test.evil.test/256/1.png\",\"f\":\"https://xavatar.test/256/1.png\",\"g\":\"https://avatar.test\","
                      + "\"h\":\"https://other.test/avatar.test/256/1.png\",\"w\":\"wss://avatar.test/256/1.png\"}", Encoding.UTF8.GetString(reply.Body));
-        Assert.Equal("har", reply.Source);
+        Assert.Equal("state", reply.Source);
         Assert.Equal(json, reply.Headers);
-        foreach (var untouched in new[] { new Reply(200, [("Content-Type", "text/html")], Encoding.UTF8.GetBytes(body), "mirror"), new Reply(200, json, "{\"a\":\"https://other.test/x.png\"}"u8.ToArray(), "har"), new Reply(204, json, [], "state") })
+        foreach (var untouched in new[] { new Reply(200, [("Content-Type", "text/html")], Encoding.UTF8.GetBytes(body), "mirror"), new Reply(200, json, "{\"a\":\"https://other.test/x.png\"}"u8.ToArray(), "state"), new Reply(204, json, [], "state") })
             Assert.Same(untouched, game.OwnAvatars(untouched));
     }
 
     [Fact]
     public void AReplyThatOnlyHasTheHostInUpperCaseIsRewrittenToo() =>
-        Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1.png\"}", Encoding.UTF8.GetString(game.OwnAvatars(new(200, [("Content-Type", "application/json")], "{\"a\":\"https://AVATAR.TEST/256/1.png\"}"u8.ToArray(), "har")).Body));
+        Assert.Equal("{\"a\":\"https://game_web.test/media/avatar/256/1.png\"}", Encoding.UTF8.GetString(game.OwnAvatars(new(200, [("Content-Type", "application/json")], "{\"a\":\"https://AVATAR.TEST/256/1.png\"}"u8.ToArray(), "state")).Body));
 
     [Fact]
     public async Task TheAvatarHostsCopyInTheMirrorServesAnUploadAndTheGreyAvatarBeforeTheDefault()
@@ -124,9 +123,10 @@ public class AvatarPictureTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task AGameReplyThatNamesTheOriginalsAvatarHostIsAnsweredWithThisServersAddress()
     {
-        table.Entries[new("POST", "api.test", "/v1/Page_content/hunterscores", null)] = new(2, "", 200, [("Content-Type", "application/json")],
+        Directory.CreateDirectory(Path.Combine(tmp, "mirror", "api.test"));
+        File.WriteAllBytes(Path.Combine(tmp, "mirror", "api.test", "hunterscores.json"),
             "{\"total\":1,\"records\":[{\"user\":{\"handle\":\"x\",\"avatar\":\"https://avatar.test/uploads/thumb/242x242/12345.jpg?9f\"}}]}"u8.ToArray());
-        var reply = await server.SendAsync("POST", "api.test", "/v1/Page_content/hunterscores", []);
+        var reply = await server.SendAsync("GET", "api.test", "/hunterscores.json", []);
         Assert.Contains("\"avatar\":\"https://game_web.test/media/avatar/uploads/thumb/242x242/12345.jpg?9f\"", Encoding.UTF8.GetString(reply.Body));
     }
 

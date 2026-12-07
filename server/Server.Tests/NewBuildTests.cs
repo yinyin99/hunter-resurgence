@@ -26,7 +26,7 @@ public class NewBuildTests : StateTestBase, IAsyncLifetime
         if (server is not null) await server.DisposeAsync();
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: offline);
         if (!offline) state.CreateAccount(Account, "tester");
-        game = new Game(new HarTable(), Cfg, state, tmp);
+        game = new Game(Cfg, state, tmp);
         server = await Loopback.StartAsync(game, tmp, steamHttp: new HttpClient(fake));
     }
 
@@ -413,19 +413,10 @@ public class NewBuildTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestARecordingOfTheCurrentBuildIsFoundUnderTheHandlersKeys()
+    public void TestAnyCaseOfAHandlersPathIsItsCanonicalOneAndAnotherPathStaysAsSent()
     {
-        var table = new HarTable();
-        var hit = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        table.Entries[new("POST", "game_web.test", "/v1/me/poll", "x")] = hit;
-        table.Entries[new("POST", "game_web.test", "/v1/wallet/bank_transactions", null)] = hit;
-        table.Entries[new("POST", "game_web.test", ProtocolLiterals.WebRpcBase + "/connect", null)] = hit;
-        table.Entries[new("GET", "game_web.test", "/client", null)] = hit;
-        NewBuild.Alias(table, Cfg);
-        Assert.Same(hit, table.Entries[new("POST", "api.test", POLL, "x")]);  // the handler's case
-        Assert.Same(hit, table.Entries[new("POST", "api.test", "/v1/wallet/bank_transactions", null)]);
-        Assert.Same(hit, table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)]);
-        Assert.False(table.Entries.ContainsKey(new("GET", "api.test", "/client", null)));  // a page stays where it is
+        Assert.Equal(POLL, NewBuild.Canonical("/v1/me/poll"));
+        Assert.Equal("/v1/Brand/new", NewBuild.Canonical("/v1/Brand/new"));
     }
 
     [Fact]
@@ -440,34 +431,32 @@ public class NewBuildTests : StateTestBase, IAsyncLifetime
         Assert.Equal("[241,14]", reply["species_ammo"]![0]!["ammo"]!.ToJsonString());
     }
 
-    // ---- what a recording may answer
+    // ---- which endpoints have an empty reply
 
     [Theory]
-    [InlineData("/v1/application/client_application", true)]
-    [InlineData("/v1/splash/feed_data", true)]
-    [InlineData("/client", true)]
-    [InlineData("/launcher", true)]
-    [InlineData("/static/app/3.0.81/client.js", true)]
-    [InlineData("/media/avatar/doc_64.jpg", true)]
-    [InlineData("/v1/game/user/loadout", false)]
-    [InlineData("/v1/mission/missions", false)]
-    [InlineData("/v1/me/poll", false)]
-    [InlineData("/v1/expedition/list", false)]
-    [InlineData("/v1/network/list", false)]
-    public void TestEveryNewPathIsClassified(string path, bool global)
+    [InlineData("/v1/application/client_application", false)]
+    [InlineData("/v1/splash/feed_data", false)]
+    [InlineData("/client", false)]
+    [InlineData("/launcher", false)]
+    [InlineData("/static/app/3.0.81/client.js", false)]
+    [InlineData("/media/avatar/doc_64.jpg", false)]
+    [InlineData("/v1/game/user/loadout", true)]
+    [InlineData("/v1/mission/missions", true)]
+    [InlineData("/v1/me/poll", true)]
+    [InlineData("/v1/expedition/list", true)]
+    [InlineData("/v1/network/list", true)]
+    public void TestEveryNewPathIsClassified(string path, bool perPlayer)
     {
         var host = path.StartsWith("/v1/", StringComparison.Ordinal) ? game.Api : game.GameWeb;
-        var rule = ReplayScope.Find(game, new Req("GET", host, path, "", _ => null, [], true));
-        Assert.NotNull(rule);
-        Assert.Equal(global, rule.Global);
+        var rule = EmptyReplies.Find(game, new Req("GET", host, path, "", _ => null, [], true));
+        Assert.Equal(perPlayer, rule is not null);
     }
 
     [Fact]
-    public void TestAPathTheTableDoesNotKnowIsPerPlayer()
+    public void TestAPathTheTableDoesNotKnowHasNoEmptyReply()
     {
         var unknown = new Req("POST", game.Api, "/v1/brand/new", "", _ => null, [], true);
-        Assert.Null(ReplayScope.Find(game, unknown));
-        Assert.True(ReplayScope.Denied(game, unknown));
+        Assert.Null(EmptyReplies.Find(game, unknown));
     }
 
     static async Task<(DefaultHttpContext Ctx, byte[] Body)> Rewritten(Game g, string target, string body, string contentType)
@@ -490,7 +479,7 @@ public class NewBuildTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task TestAJsonBodyBecomesAFormWhateverItsMembersHold()
     {
-        var g = new Game(new HarTable(), Cfg, null, tmp);
+        var g = new Game(Cfg, null, tmp);
         var (ctx, body) = await Rewritten(g, "/v1/me/poll?x=1", """{"a b&c":"x&y=z","n":null,"arr":[1,2],"b":true}""", "application/json");
         var form = Py.ParseQs(Encoding.UTF8.GetString(body));
         Assert.True(form.ContainsKey("a b&c"), Encoding.UTF8.GetString(body));

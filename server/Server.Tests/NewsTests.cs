@@ -545,7 +545,7 @@ public class NewsApiTests : IAsyncLifetime
         state.Clock = () => NewsFixtures.T("2026-12-10T00:00:00Z");
         news = new News(state.Store, tmp);
         NewsFixtures.HideSeeded(news);
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     public async ValueTask DisposeAsync()

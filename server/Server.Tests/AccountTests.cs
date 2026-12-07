@@ -250,7 +250,7 @@ public class AccountIsolationTests : StateTestBase
     {
         var connect = CONNECT;
         connect["skills"] = LEVELS;
-        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, skillList: NUMBERS, itemDefs: ITEM_DEFS);
+        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, LOCALE, TEXTURES, itemDefs: ITEM_DEFS);
         state.LoadStoreSales(SALES(19, 95));
         state.CreateAccount(B, "second");
     }
@@ -262,7 +262,7 @@ public class AccountIsolationTests : StateTestBase
         app["items"]!.AsArray().Single(i => (long)i!["id"]! == 10)!["cat"] = 3;
         var connect = CONNECT;
         connect["skills"] = LEVELS;
-        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, skillList: NUMBERS, itemDefs: ITEM_DEFS) { UnlimitedAmmo = true };
+        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, itemDefs: ITEM_DEFS) { UnlimitedAmmo = true };
         state.LoadStoreSales(SALES(19, 95));
     }
 
@@ -467,8 +467,8 @@ public class AccountIsolationTests : StateTestBase
         Hb(B, O("""{"event": 7, "individual": 9, "species": 1}"""), O("""{"event": 11, "individual": 9}"""),
            O("""{"event": 1, "individual": 9, "weapon_id": 5, "ammunition_id": 10, "animal_state": 3}"""));
         Assert.Equal(before, Py.Dumps(Numbers(A)));
-        Eq("[1.14, 1.273]", T(Numbers(B)["spotting"]![1], Numbers(B)["weapon"]!["5"]));
-        Assert.Null(state.SkillListReply(B, "user_id=7"u8.ToArray()));  // another player: the recording is replayed
+        Eq("[1.14, 1.14]", T(Numbers(B)["spotting"]![1], Numbers(B)["weapon"]!["5"]));
+        Assert.Null(state.SkillListReply(B, "user_id=7"u8.ToArray()));  // another player: no answer
         // one clue each on the same individual id: the second account's count starts at its own hunt, so both pay the same
         state.NoteLaunch(A, "start=100&reserve=2"u8.ToArray());
         state.NoteLaunch(B, "start=100&reserve=2"u8.ToArray());
@@ -504,9 +504,7 @@ public class AccountRequestTests : StateTestBase, IAsyncLifetime
         state.LoadStoreSales(SALES(19, 95));
         state.CreateAccount(8, "second");
         (tokenA, tokenB) = (state.Store.CreateToken(ME), state.Store.CreateToken(8));
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

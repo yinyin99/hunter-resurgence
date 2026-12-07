@@ -340,12 +340,8 @@ public class StoreSalesTests : StateTestBase
         });
         Assert.Null(Bundle()["was"]);
         Assert.Null(Bundle()["sale"]);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        table.Entries[new("GET", "api.test", Replay.DISCOUNTS, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")],
-            "[{\"item_id\": 9003, \"percentage\": 95, \"start_ts\": 0, \"end_ts\": 1099511627776}]"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
-        Assert.Equal("[]", Encoding.ASCII.GetString((await server.SendAsync("GET", "api.test", Replay.DISCOUNTS)).Body));  // the recording is not served
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
+        Assert.Equal("[]", Encoding.ASCII.GetString((await server.SendAsync("GET", "api.test", Replay.DISCOUNTS)).Body));
         Assert.Equal(130, Buy(3));
         Assert.Equal((130L, 1030L), Prices(3));
 

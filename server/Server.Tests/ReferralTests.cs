@@ -495,9 +495,7 @@ public class ReferralTests : StateTestBase
     [Fact]
     public async Task ARefusedCodeIsLoggedWithTheReasonTheAccountAndTheCodeAsEntered()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         var b = Account("bob");
         var headers = new List<(string, string)> { ("Content-Type", "application/json"), ("X-Requested-With", "XMLHttpRequest"), ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(b, TimeSpan.FromHours(1))}") };
         var (old, output) = (Console.Out, new StringWriter());
@@ -513,9 +511,7 @@ public class ReferralTests : StateTestBase
     [Fact]
     public async Task TheEndpointsAnswerTheSignedInPlayerAndRefuseWithTheReason()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         var (a, b) = (Account("alice"), Account("bob"));
         string Cookie(long id) => $"{SignIn.SessionCookie}={state.Store.CreateWebSession(id, TimeSpan.FromHours(1))}";
         Task<Reply> Post(long? who, string body, bool ownPage = true)
@@ -573,9 +569,7 @@ public class ReferralTests : StateTestBase
     [Fact]
     public async Task TheWebsitesServiceReadsTheServersOwnReplyIntoItsRecord()
     {
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         Referral("""{"recruit_reward": {"em": 9}, "tiers": [{"recruits": 1, "reward": {"gm": 5, "items": [{"id": 3, "count": 2}]}}, {"recruits": 3, "reward": null}]}""");
         var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
         Recruit(b, a);
@@ -682,9 +676,7 @@ public class ReferralRestoreTests : StateTestBase, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: Ranks) { Clock = () => at, PlaytimeSince = 0, LiveReferrals = true };
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

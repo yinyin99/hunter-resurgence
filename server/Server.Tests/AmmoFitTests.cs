@@ -38,7 +38,7 @@ public class AmmoFitTests : StateTestBase
     }
 
     State Make(string? start = null, bool unlimited = false) =>
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false, startBody: start is null ? null : Encoding.UTF8.GetBytes(start)) { UnlimitedAmmo = unlimited };
+        state = new State(Db, start is null ? Py.DumpBytes(CONNECT) : Encoding.UTF8.GetBytes(start), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false) { UnlimitedAmmo = unlimited };
 
     void Give(long account, params (long Guid, long Item, long Slot)[] rows)
     {

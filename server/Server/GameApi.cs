@@ -1,7 +1,7 @@
 // The game hosts' API: one endpoint per path the player state answers, documented in the "game" OpenAPI document.
 // Each handler checks the raw method and path itself (an exact path, or the pattern the routing contract had), like
-// the contract it replaces, and returns null to fall through to the replay (Replay.Game.Fallback): a local server's
-// recorded reply, a community server's empty one (ReplayScope).
+// the contract it replaces, and returns null to fall through (Replay.Game.Fallback): a community server's
+// empty reply (EmptyReplies), else the miss.
 using System.ComponentModel;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -67,10 +67,10 @@ public static class GameApi
             gs.MapExactPost(game, CONNECT, r => Own(game, r, a =>
                 {
                     log.Seen(r, a);
-                    return new(200, game.Table.Entries.TryGetValue(new("POST", game.Gs, CONNECT, null), out var recorded) ? recorded.Headers : Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip, r.DirectHost is null ? "kit" : "direct"), "state");
+                    return new(200, Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip, r.DirectHost is null ? "kit" : "direct"), "state");
                 }))
               .WithName("Connect").WithSummary("Start a hunt session")
-              .WithDescription("The connect template (the recorded reply, else the install's sample) with the saved inventory, wallet, skills and the open expedition "
+              .WithDescription("The connect template (the install's sample) with the saved inventory, wallet, skills and the open expedition "
                                + "(opened here after a direct launch); `populations` and `species_ammo` of the last launched "
                                + "reserve (from the `ethical` list), and `ingame_event` null, except for a player who plays the seasonal event "
                                + "that runs now (settings `event`), whose reply carries it with its content on its reserves; the `ethical` of a hunt whose first connect had that content "
@@ -121,7 +121,7 @@ public static class GameApi
                .Body<ActivateForm>(Form).Produces<BuyReply>();
             api.MapMethods(DISCOUNTS, ["GET", "POST"], Handle(game, r => r.Path == DISCOUNTS && r.Method is "GET" or "POST" ? new(200, JsonAnyOrigin(), s.DiscountsReply(), "state") : null))
                .WithName("Discounts").WithSummary("The store's em$ discounts of today")
-               .WithDescription("`[{item_id, percentage, start_ts, end_ts}]`: the items on sale in em$ now under the operator's `store_sales` (docs/server.md#store-sales), which the game's store takes off today's prices; `[]` without a sale. The recorded reply of the original is never used. "
+               .WithDescription("`[{item_id, percentage, start_ts, end_ts}]`: the items on sale in em$ now under the operator's `store_sales` (docs/server.md#store-sales), which the game's store takes off today's prices; `[]` without a sale. "
                                 + "A gm$ sale is not in it (the original's discounts are em$ only).")
                .Produces(200, contentType: "application/json");
             api.MapExactPost(game, REFILL_BARREL, r => !s.Online ? null : Own(game, r, a => new(200, JsonAnyOrigin(), s.RefillBarrelReply(a, r.Body), "state"), WithJsonToken(r)))
@@ -132,12 +132,12 @@ public static class GameApi
             api.MapExactPost(game, LAUNCH_START, r => Own(game, r, a =>
                 {
                     s.NoteLaunch(a, r.Body);
-                    return s.Online ? new(200, JsonAnyOrigin(), Py.DumpBytes(game.Tokens!.Launch(a)), "state") : null;  // offline: the recorded reply
+                    return s.Online ? new(200, JsonAnyOrigin(), Py.DumpBytes(game.Tokens!.Launch(a)), "state") : null;  // offline: the miss reply
                 }))
                .WithName("LaunchStart").WithSummary("Launch a hunt in a reserve")
                .WithDescription("Opens a new expedition at `start` in `reserve` (closing any open one); with a tent's define as `loctype`, `start` is the guid of one of the account's tents placed in `reserve` and the "
                                 + "connect spawns there. Reply: `{access_token, refresh_token, "
-                                + "session, status}` with fresh tokens of the player; a local server replays the recorded one. A non-zero `loadout_id` of one of the account's loadouts sets its item slots first.")
+                                + "session, status}` with fresh tokens of the player; a local server has no answer. A non-zero `loadout_id` of one of the account's loadouts sets its item slots first.")
                .Body<LaunchStartForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, LAUNCH_START_MP, r => !s.Online ? null : Own(game, r, a =>
                 {
@@ -186,11 +186,11 @@ public static class GameApi
                .WithDescription("Like StartSinglePlayer, for the catalogue's tutorial `tutorial_id` (0 is 1; 400 for any other). Opens no expedition: the session's connect "
                                 + "carries the tutorial (`mode` 1) and, until the next hunt starts, Inventory/move_multiple2 is ignored.")
                .Body<StartTutorialForm>("application/json").Produces(200, contentType: "application/json");
-            api.MapExactPost(game, CLIENT_APPLICATION, r => game.Recorded(r) is { Tier: >= 1 } ? null : new(200, JsonAnyOrigin(), s.ClientApplicationReply(MissionTexts.RequestLanguage(r)), "state"))
+            api.MapExactPost(game, CLIENT_APPLICATION, r => new(200, JsonAnyOrigin(), s.ClientApplicationReply(MissionTexts.RequestLanguage(r)), "state"))
                .WithName("ClientApplication").WithSummary("The catalogue the in-game pages read")
-               .WithDescription("The recorded reply when the operator has one, else the species, items, reserves and locations of the player state (missions only in a recording).")
+               .WithDescription("The species, items, reserves and locations of the player state (missions only with a catalogue file).")
                .Body<LangForm>("application/json").Produces(200, contentType: "application/json");
-            // the game's JWT, asked for by the game on its own host and by the pages on the API host; a local server replays the recorded one
+            // the game's JWT, asked for by the game on its own host and by the pages on the API host; a local server has no answer
             Func<Req, Reply?> jwt = r => !s.Online ? null : Own(game, r,
                 a => new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["token"] = game.Tokens!.Jwt(a) }), "state"), WithJsonToken(r));
             foreach (var (group, name) in new[] { (gs, "GameJwt"), (api, "ApiJwt") })
@@ -205,7 +205,7 @@ public static class GameApi
                .Produces(200, contentType: "application/json");
             gs.MapMethods(ProtocolLiterals.LauncherBase + "/{**rest}", ["GET", "POST"], Handle(game, r => s.Online ? LauncherCall(r) : null))
               .WithName("LauncherCalls").WithSummary("The old launcher's own calls: token, initialise, compatibleHardware, ping")
-              .WithDescription("Answered without recordings on a community server; a local server replays them.");
+              .WithDescription("Answered on a community server.");
             app.MapAuth(game);
             app.MapAccount(game);
             app.MapLinkedRoles(game);
@@ -226,21 +226,21 @@ public static class GameApi
                     : null))
                .WithName("SkillList").WithSummary("Skill numbers of a player")
                .WithDescription("The player's own skills from the state (level plus the fraction of its span); for other players a local "
-                                + "server replays the recording and a community server sends the skills of a player he may see (his friends, whoever a board shows him), else empty skills.")
+                                + "server has no answer and a community server sends the skills of a player he may see (his friends, whoever a board shows him), else empty skills.")
                .Body<UserForm>(Form).Produces<SkillNumbers>();
             api.MapExactPost(game, STATISTICS_TOTAL, r => Own(game, r, a => s.StatisticsReply(a, r.Body) is { Length: > 0 } reply
                     ? new(200, JsonAnyOrigin(), reply, "state")
                     : null))
                .WithName("StatisticsTotal").WithSummary("Statistics of a player")
                .WithDescription("The restored statistics plus the server hunts (the open one so far) (`data`, `distance`, `duration`): the player's own on a local "
-                                + "server (other players and unrestored accounts replay the recording), on a community server those of a player he may see (his friends, whoever a board shows him; anyone else, an unknown, banned or recorded user id gets empty statistics).")
+                                + "server (other players and unrestored accounts: the miss reply), on a community server those of a player he may see (his friends, whoever a board shows him; anyone else, an unknown, banned or recorded user id gets empty statistics).")
                .Body<UserForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, ACHIEVEMENT_STATS, r => Own(game, r, a => s.AchievementReply(a, r.Body) is { Length: > 0 } reply
                     ? new(200, JsonAnyOrigin(), reply, "state")
                     : null))
                .WithName("AchievementStats").WithSummary("Achievements of a player with their earn times")
                .WithDescription("The restored achievements and those earned on a community server, with their earn times: the player's own on a local "
-                                + "server (other players replay the recording, also for its unrestored accounts), on a community server those of a player he may see (`[]` for anyone else and an unknown, banned or recorded user id).")
+                                + "server (other players and unrestored accounts: the miss reply), on a community server those of a player he may see (`[]` for anyone else and an unknown, banned or recorded user id).")
                .Body<UserForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, LEADERBOARD_PERSONAL, r => Own(game, r, a => s.PersonalBestReply(a, r.Body) is { Length: > 0 } reply
                     ? new(200, JsonAnyOrigin(), reply, "state")
@@ -248,7 +248,7 @@ public static class GameApi
                .WithName("LeaderboardPersonal").WithSummary("A player's personal bests of a season")
                .WithDescription("`{status, data: [{specie, score, distance}]}` of the `user_id` and `season_no` (0 all time, 1 the restored harvests, 2 and later this server's seasons, [docs/server.md](server.md#leaderboards-and-seasons)): "
                                 + "the best score and the longest range of each species among the account's harvests of that season, `{distance` in mm, `confirm_ts`, `weapon_id`, `animal_id`, `gender`, `texture`, `score`, `species}` "
-                                + "(on a community server the player's own or a player he may see, `{status: done, data: []}` for anyone else, an unknown, banned or recorded user id and for a season with none); a local server replays the recording for other players.")
+                                + "(on a community server the player's own or a player he may see, `{status: done, data: []}` for anyone else, an unknown, banned or recorded user id and for a season with none); a local server has no answer for other players.")
                .Body<PersonalForm>(Form).Produces(200, contentType: "application/json");
             // the boards of the original's pages: a player's token, community server only, the current season (leaderboards_all, leaderboard_details, current_personal) or an ended one (hall of fame);
             // no board answers past its top 100 but the player's own window (docs/server.md#who-sees-whom)
@@ -278,41 +278,41 @@ public static class GameApi
                                 + "and for a player the token's player cannot see (docs/server.md#who-sees-whom). Needs a player's token (else the expired-token reply). Community server only.")
                .Body<UserForm>(Form).Produces(200, contentType: "application/json");
             // the season the original's pages read: the current one
-            api.MapExactPost(game, APPLICATION, r => !s.Online ? null : game.Recorded(r) is { Tier: >= 1 } hit ? new(hit.Status, hit.Headers, State.WithGmPrices(s.WithSeason(s.Localized(hit.Body, MissionTexts.RequestLanguage(r)))), "patch") : null)
+            api.MapExactPost(game, APPLICATION, r => s.CatalogueFile is not { } catalogue ? null
+                    : s.Online ? new(200, Json(), State.WithGmPrices(s.WithSeason(s.Localized(catalogue, MissionTexts.RequestLanguage(r)))), "patch") : DataReply(catalogue))
                .WithName("Application").WithSummary("The application catalogue, with the current leaderboard season and the missions, items and bundles in the game's language")
-               .WithDescription("The recorded reply with `season` the current leaderboard season ([docs/server.md](server.md#leaderboards-and-seasons)) and, for the request's `lang` (`de_DE`), the titles, descriptions and objectives of the missions and mission groups ([docs/server.md](server.md#mission-texts)) and the names, variants and descriptions of the items and bundles ([docs/server.md](server.md#item-texts)) in that language; items without a gm$ price carry 17 × their em$ price as `silver_price` (docs/server.md#the-store-catalogue); a local server replays it unchanged.")
+               .WithDescription("The `catalogue.json` file with `season` the current leaderboard season ([docs/server.md](server.md#leaderboards-and-seasons)) and, for the request's `lang` (`de_DE`), the titles, descriptions and objectives of the missions and mission groups ([docs/server.md](server.md#mission-texts)) and the names, variants and descriptions of the items and bundles ([docs/server.md](server.md#item-texts)) in that language; items without a gm$ price carry 17 × their em$ price as `silver_price` (docs/server.md#the-store-catalogue); a local server sends the file unchanged.")
                .Produces(200, contentType: "application/json");
-            api.MapExactPost(game, AVATARS, r => !s.Online || s.AvatarListReply(s.Authenticate(r.Tokens())) is not { } list ? null : new(200, JsonAnyOrigin(), list, "state"))
+            api.MapExactPost(game, AVATARS, r => !s.Online ? DataReply(s.AvatarsFile) : s.AvatarListReply(s.Authenticate(r.Tokens())) is not { } list ? null : new(200, JsonAnyOrigin(), list, "state"))
                .WithName("Avatars").WithSummary("The game's avatars, the store's included")
-               .WithDescription("`[{id, define, name, url, gender, unlocked, unlock_item_id}]`: the recorded list, then the avatars the store sells ([docs/server.md](server.md#avatars)); `unlocked` is true for a free avatar (`unlock_item_id` null) "
-                                + "and for a store avatar whose item the request's account owns (without a token: false). A local server replays the recording.")
+               .WithDescription("`[{id, define, name, url, gender, unlocked, unlock_item_id}]`: the `avatars.json` list, then the avatars the store sells ([docs/server.md](server.md#avatars)); `unlocked` is true for a free avatar (`unlock_item_id` null) "
+                                + "and for a store avatar whose item the request's account owns (without a token: false). A local server sends the file unchanged.")
+               .Produces(200, contentType: "application/json");
+            api.MapExactPost(game, CHALLENGES, r => DataReply(s.ChallengesFile))
+               .WithName("Challenges").WithSummary("The challenge definitions")
+               .WithDescription("The operator's `challenges.json` unchanged ([docs/server.md](server.md#data-files)); without the file the miss reply `null`.")
                .Produces(200, contentType: "application/json");
         }
-        api.MapExactPost(game, SPLASH, r => game.Recorded(r) is { Tier: >= 1 } hit
-                ? new(hit.Status, hit.Headers, SplashWithNotice(hit.Body), "patch")
-                : null)
-           .WithName("Splashes").WithSummary("Launcher news splashes")
-           .WithDescription("The recorded list with a server notice first.").Produces(200, contentType: "application/json");
-        api.MapGet(FEED_DATA, Handle(game, r => r.Method == "GET" && r.Path == FEED_DATA ? FeedData(game, r) : null))
+        api.MapGet(FEED_DATA, Handle(game, r => r.Method == "GET" && r.Path == FEED_DATA ? FeedData() : null))
            .WithName("FeedData").WithSummary("Launcher news: `{posts, splashes}`")
-           .WithDescription("The recorded reply with the server notice first in `splashes`; without a recording `posts` is empty.").Produces(200, contentType: "application/json");
+           .WithDescription("No `posts`; `splashes` holds the server notice.").Produces(200, contentType: "application/json");
         if (s != null)
         {
-            // Base: the recorded reply on a local server, the endpoint's empty shape on a community server (ReplayScope).
+            // Base: the endpoint's empty shape on a community server (EmptyReplies), none on a local one.
             // `user_id` of another player the token's account may see is that player's hunts, see State.HuntsOf; anyone else's is the base.
             api.MapExactPost(game, PUBLIC_EXPEDITION, r => game.Base(r) is { } hit
                     ? Own(game, r, a => s.HuntsOf(a, r.Body) is { } who ? new(hit.Status, hit.Headers, s.ExpeditionReply(who, hit.Body, r.Body), "state") : null)
                     : null)
                .WithName("LastHunt").WithSummary("One expedition (the latest, or `expedition_id`) with its kills and stats")
                .WithDescription("`stats` of a hunt that is open are those of its events so far (`duration` the time since it started, `distance` 0 until the hunt ends); `expedition_id` picks an older hunt (an unknown id and the "
-                                + "time before the first server hunt: a hunt a restore saved, else the recorded reply, a community server: `null`). "
+                                + "time before the first server hunt: a hunt a restore saved, else `null`). "
                                 + "`user_id` of another player is that player's hunt when the player may see him (his friends, whoever a board shows him); anyone else, an unknown or banned one is the base reply, so walking user ids finds nothing.")
                .Body<ExpeditionForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, EXPEDITION_LIST, r => game.Base(r) is { } hit
                     ? Own(game, r, a => s.HuntsOf(a, r.Body) is { } who ? new(hit.Status, hit.Headers, s.ExpeditionListReply(who, hit.Body, r.Body), "state") : null)
                     : null)
                .WithName("Expeditions").WithSummary("Expedition history, newest first")
-               .WithDescription("Server expeditions ahead of the hunts a restore saved, else the recorded ones, paged by `offset` and `limit` "
+               .WithDescription("Server expeditions ahead of the hunts a restore saved, paged by `offset` and `limit` "
                                 + "(a community server: empty). `user_id` of another player the player may see is that player's list; anyone else, an unknown or banned one is the base reply.")
                .Body<ExpeditionListForm>(Form).Produces(200, contentType: "application/json");
             foreach (var (path, name) in new[] { (ME, "Me"), (POLL, "Poll") })
@@ -342,7 +342,7 @@ public static class GameApi
                     });
                 api.MapExactPost(game, path, profile)
                    .WithName(name).WithSummary(name == "Me" ? "Own profile" : "Launcher poll")
-                   .WithDescription("The recorded reply (Me: the account's restored profile instead, when it has one) with `gms`, `ems` and "
+                   .WithDescription("The empty profile (Me: the account's restored profile instead, when it has one) with `gms`, `ems` and "
                                     + "`unread_messages` from the state; Poll also `last_hunt_update_ts` and the campaign keys. A community server builds them from the account alone "
                                     + "(`friend_requests`: the players who asked it to be friends), "
                                     + "except Me's `rank`: the account's place by hunterscore among the accounts not banned, the recorded player's account left out.")
@@ -351,7 +351,7 @@ public static class GameApi
                     api.MapGet(path, Handle(game, r => r.Method == "GET" && r.Path == path ? profile(r) : null)).WithName("MeGet")
                        .WithSummary("Own profile, read with the game API v2 JWT").Produces(200, contentType: "application/json");
             }
-            // community server only (a local server replays): the account's items and restored trophies, from the database; another player's item list is the empty reply, its trophy list the public one
+            // community server only: the account's items and restored trophies, from the database; another player's item list is the empty reply, its trophy list the public one
             api.MapExactPost(game, INVENTORY_LIST, r => !s.Online ? null : Own(game, r, a => s.IsOwn(a, r.Body) ? new(200, JsonAnyOrigin(), s.InventoryListReply(a), "state") : null))
                .WithName("InventoryList").WithSummary("Owned items with their definitions")
                .WithDescription("`[{item, own: [{id, slot, units, metadata, location}]}]` of the account's items; a placed item's `location` is `{reserve, pos, dir}` (`pos` in metres, `dir` the direction divided by 1000). Another player's `user_id`: `[]`.")
@@ -385,7 +385,7 @@ public static class GameApi
                .WithName("WalletSpent").WithSummary("The player's totals spent")
                .WithDescription("`{spent, silver_spent}`: em$ and gm$ paid, restored plus this server's purchases; the empty totals for another player's `user_id`.")
                .Body<TokenForm>(Form).Produces(200, contentType: "application/json");
-            // missions (community server only; without a catalogue of missions the empty replies of ReplayScope): the player's own, from the missions tables
+            // missions (community server only; without a catalogue of missions the empty replies of EmptyReplies): the player's own, from the missions tables
             api.MapExactPost(game, MISSIONS, r => !s.Online ? null : Own(game, r, a => s.MissionsReply(a) is { } reply ? new(200, JsonAnyOrigin(), reply, "state") : null))
                .WithName("Missions").WithSummary("The player's missions")
                .WithDescription("`{active, completed, available, states, auto_mission_activate, activate_only_favourite, hide_completed_favourite, favourites}` from the catalogue's missions and "
@@ -405,7 +405,7 @@ public static class GameApi
                         ? new(200, JsonAnyOrigin(), ok ? "true"u8.ToArray() : "false"u8.ToArray(), "state") : null))
                    .WithName(name).WithSummary(summary).WithDescription(description)
                    .Body<TokenForm>(Form).Produces(200, contentType: "application/json");
-            // daily missions (community server only; without them the empty replies of ReplayScope): the player's own streak
+            // daily missions (community server only; without them the empty replies of EmptyReplies): the player's own streak
             api.MapExactPost(game, DAILY_CALENDAR, r => !s.Online ? null : Own(game, r, a => s.DailyCalendarReply(a, MissionTexts.RequestLanguage(r)) is { } reply ? new(200, JsonAnyOrigin(), reply, "state") : null))
                .WithName("DailyMissionCalendar").WithSummary("The player's daily mission calendar and streak")
                .WithDescription("`{is_frozen, mission_end, broken_streak_info: {has_broken_streak, streak_larger}, calendar}`: 7 days of the streak with their difficulty and reward, "
@@ -416,7 +416,7 @@ public static class GameApi
                .WithName("DailyMissionActivate").WithSummary("Start the daily mission streak")
                .WithDescription("`{\"success\": true}`: an account frozen after a break starts day 1 today; the streak of an active account is kept.")
                .Body<TokenForm>(Form).Produces(200, contentType: "application/json");
-            // challenges (community server only; a local server replays): the completed ones of a player the token's account may see (State.SeenAccount), from the challenges table
+            // challenges (community server only): the completed ones of a player the token's account may see (State.SeenAccount), from the challenges table
             Reply? userChallenges(Req r) => !s.Online ? null : new(200, JsonAnyOrigin(), s.Authenticate(r.Tokens()) is { } a && long.TryParse(FormValue(r, "user_id"), out var id) && s.SeenAccount(a, id) is { } who
                 ? s.ChallengesReply(who.ToString(CultureInfo.InvariantCulture)) : "{}"u8.ToArray(), "state");
             api.MapExactPost(game, USER_CHALLENGES, userChallenges)
@@ -446,7 +446,7 @@ public static class GameApi
                .WithDescription("`true`, and the player is refused every join of the caller's games (`Games.Why` `banned`; the website's Settings lists the bans and lifts them); `{\"errorCode\": 400}` for the caller's own id and any id that is not a player of his multiplayer session or one he may see. "
                                 + "Posted by the game's page over http to `api.<domain>`, which ignores the reply, and followed by the game's own kick.")
                .Body<BanForm>(Form).Produces(200, contentType: "application/json");
-            // the profile reads (community server only; a local server replays): a player's token; by handle any player here (State.PublicAccount), by user id one the player may see (State.SeenAccount)
+            // the profile reads (community server only): a player's token; by handle any player here (State.PublicAccount), by user id one the player may see (State.SeenAccount)
             api.MapExactPost(game, PUBLIC_USER, r => !s.Online ? null : Own(game, r, a => new(200, JsonAnyOrigin(),
                     s.PublicAccount(FormValue(r, "hostname") ?? "") is var other && (other == a || s.ReadAllowed(a)) && other is { } o ? Py.DumpBytes(s.PublicUser(o, a)) : "null"u8.ToArray(), "state")))
                .WithName("PublicUser").WithSummary("A player's public profile, by handle")
@@ -459,7 +459,7 @@ public static class GameApi
                 if (!s.Online || r.Method != "GET" || !m.Success) return null;
                 return long.TryParse(m.Groups[1].Value, out var id) && s.Authenticate(r.Tokens()) is { } caller && s.SeenAccount(caller, id) is { } a
                     ? new(200, [("Content-Type", "application/vnd.game_data.user.profile+json"), .. Cors(r.Header)], s.UserProfileReply(a), "state")
-                    : new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
+                    : new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(EmptyReplies.Missing), "state");
             });
             api.MapGet("/v1/game/user/{id}/profile", userProfile).ExcludeFromDescription();  // the current build's path of the same page
             var userRanks = Handle(game, r =>
@@ -468,7 +468,7 @@ public static class GameApi
                 if (!s.Online || r.Method != "GET" || !m.Success) return null;
                 return long.TryParse(m.Groups[1].Value, out var id) && s.Authenticate(r.Tokens()) is { } caller && s.SeenAccount(caller, id) is { } a
                     ? new(200, [("Content-Type", "application/vnd.game_data.user.rank+json; type=collection"), .. Cors(r.Header)], s.RanksReply(a), "state")
-                    : new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
+                    : new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(EmptyReplies.Missing), "state");
             });
             api.MapGet("/v1/game/user/{id}/ranks", userRanks).ExcludeFromDescription();  // the current build's path of the same page
 
@@ -479,7 +479,7 @@ public static class GameApi
                 if (!m.Success || !long.TryParse(m.Groups[1].Value, out var id))
                     return null;
                 var taxidermize = m.Groups[2].Success;
-                var account = s.Authenticate(r.Tokens());  // a CORS preflight carries no token: with none it is the replay's
+                var account = s.Authenticate(r.Tokens());  // a CORS preflight carries no token: with none it is the fallback's
                 if (r.Method == "OPTIONS")
                     return account is { } owner && Has(s.HarvestReply(owner, id)) ? new(204, Cors(r.Header), [], "state") : null;
                 if (account is not { } a)
@@ -536,8 +536,8 @@ public static class GameApi
                     : owner is not { } o ? (null, "")
                     : own || !lodges.Groups[2].Success ? (s.LodgesReply(o, o != a), "application/vnd.game.user.trophy_lodge.lodge+json; type=collection")
                     : (long.TryParse(lodges.Groups[2].Value, out var lodge) ? s.LodgeReply(o, lodge, o != a, out hidden) : null, "application/vnd.game.user.trophy_lodge.lodge+json");
-                if (hidden)  // not found, on both routes (the replay's reply to a null is a 200 `null` under /v1)
-                    return new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(ReplayScope.Missing), "state");
+                if (hidden)  // not found, on both routes (the fallback's reply to a null is a 200 `null` under /v1)
+                    return new(404, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)], Encoding.UTF8.GetBytes(EmptyReplies.Missing), "state");
                 return Has(body) ? new(200, [("Content-Type", type), .. Cors(r.Header)], body!, "state") : null;
             });
             // the lodge pages' catalogue (the same for everyone, so no token and no player state needed): from the facts file
@@ -669,7 +669,7 @@ public static class GameApi
                .Produces(200, contentType: "text/html").Produces(401, contentType: "application/json");
         }
 
-        app.MapFallback("/{**path}", Handle(game, _ => null)).ExcludeFromDescription();  // replay, archives, mirror, misses
+        app.MapFallback("/{**path}", Handle(game, _ => null)).ExcludeFromDescription();  // archives, mirror, empty replies, misses
     }
 
     /// <summary>A crash host request: its fatal and error reports are kept for the account that sent them (<see cref="CrashReports"/>); the game gets its 204 whatever happens here.</summary>
@@ -690,7 +690,7 @@ public static class GameApi
     static RouteGroupBuilder Group(WebApplication app, string host, string tag) =>
         app.MapGroup("/").RequireHost(host).WithGroupName("game").WithTags(tag);
 
-    /// <summary>Answer with the handler, or fall back to the replay when it returns null; the links of the reply to the original's avatar host are this server's own (<see cref="Game.OwnAvatars"/>).</summary>
+    /// <summary>Answer with the handler, or fall back (<see cref="Game.Fallback"/>: archives, mirror, empty replies, misses) when it returns null; the links of the reply to the original's avatar host are this server's own (<see cref="Game.OwnAvatars"/>).</summary>
     static Func<HttpContext, Task<Reply>> Handle(Game game, Func<Req, Reply?> handle) => async ctx =>
     {
         var r = await Req.ReadAsync(ctx);
@@ -793,15 +793,12 @@ public static class GameApi
         return body is null ? null : new(200, Json(), Encoding.ASCII.GetBytes(body), "state");
     }
 
-    /// <summary>splash/feed_data `{posts, splashes}`: the recording's (posts as they were), the server's notice first in the splashes.</summary>
-    static Reply FeedData(Game game, Req r)
-    {
-        JsonObject reply = new() { ["posts"] = new JsonArray(), ["splashes"] = new JsonArray() };
-        try { if (game.Recorded(r) is { Tier: >= 1 } hit && JsonNode.Parse(hit.Body) is JsonObject recorded) reply = recorded; }
-        catch (JsonException) { }
-        reply["splashes"] = JsonNode.Parse(SplashWithNotice(Py.DumpBytes(reply["splashes"] as JsonArray ?? [])));
-        return new(200, JsonAnyOrigin(), Py.DumpBytes(reply), "patch");
-    }
+    /// <summary>splash/feed_data `{posts, splashes}`: no posts, the server's notice as the only splash.</summary>
+    static Reply FeedData() =>
+        new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["posts"] = new JsonArray(), ["splashes"] = JsonNode.Parse(SplashWithNotice(Py.DumpBytes(new JsonArray()))) }), "patch");
+
+    /// <summary>One of the operator's data files (State.CatalogueFile, AvatarsFile, ChallengesFile) as the game gets it: the file's bytes, unchanged; null (the miss reply) without the file.</summary>
+    static Reply? DataReply(byte[]? file) => file is null ? null : new(200, Json(), file, "data");
 
     /// <summary>The reply for a request without a valid token, in the shape of its host: the web API's error code 5
     /// (token expired, HTTP 200: the web client renews its token and retries), a 401 on the game API v2 and on the game
@@ -817,7 +814,7 @@ public static class GameApi
     static Reply Rejected(Game game, Req r, int status) =>
         r.Host == game.Api ? new(200, JsonAnyOrigin(), Encoding.UTF8.GetBytes($"{{\"errorCode\": {status}}}"), "state")
         : new(status, [("Content-Type", "application/vnd.goa.error"), .. Cors(r.Header)],
-            Encoding.UTF8.GetBytes(status == 404 ? ReplayScope.Missing : """{"id":"server","code":"bad_request","status":400,"detail":"bad request"}"""), "state");
+            Encoding.UTF8.GetBytes(status == 404 ? EmptyReplies.Missing : """{"id":"server","code":"bad_request","status":400,"detail":"bad request"}"""), "state");
 
     // ---- OpenAPI documentation (metadata only: requests are parsed by the handlers, never bound or content-type matched)
 

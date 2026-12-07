@@ -935,7 +935,7 @@ public class DailyMissionTests : StateTestBase
     [Fact]
     public async Task TestTheWebsiteReadsAndActivatesTheOwnersStreak()
     {
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, state, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Assert.Equal(401, (await server.SendAsync("GET", "web.test", "/account/missions/daily", [])).Status);
         Assert.Equal(401, (await server.SendAsync("POST", "web.test", "/account/missions/daily/activate", [("X-Requested-With", "x")])).Status);
@@ -977,7 +977,7 @@ public class DailyMissionTests : StateTestBase
     public async Task TestWithoutDailyMissionsTheWebsiteGetsNone()
     {
         var none = new State(Path.Combine(tmp, "web-none.db"), Py.DumpBytes(CONNECT), BASE, ICON, Application(), LOCALE, TEXTURES, offline: false, facts: Facts.Parse("""{"format": 1}"""));
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, none, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, none, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={none.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Assert.Equal(404, (await server.SendAsync("GET", "web.test", "/account/missions/daily", [cookie])).Status);
         Assert.Equal(404, (await server.SendAsync("POST", "web.test", "/account/missions/daily/activate", [cookie, ("X-Requested-With", "x")])).Status);
@@ -1245,7 +1245,7 @@ public class DailyMissionTests : StateTestBase
     [Fact]
     public async Task TestTheWebsiteOffersTheCardAndResumesWithIt()
     {
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, state, tmp), tmp);
         BreakAfterThreeDays(0);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         var ours = new[] { cookie, ("X-Requested-With", "x") };
@@ -1275,7 +1275,7 @@ public class DailyMissionApiTests : StateTestBase, IAsyncLifetime
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, DailyMissionTests.Application(), LOCALE, TEXTURES, offline: false, facts: DailyMissionTests.DailyFacts);
         token = state.Store.CreateToken(ME);
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

@@ -19,7 +19,7 @@ public class AdminApiTests : IAsyncLifetime
         var ammo = O("""{"item_id": 13, "name": "Test Cartridge", "units": 10}""");
         state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, sampleInfos: [ammo],
                           reserveConnects: new() { [2] = """{"populations": [{"key": "k", "index": 101, "animal": "mule_deer", "reserve": 2, "groups": []}], "species_ammo": []}"""u8.ToArray() });
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     public async ValueTask DisposeAsync()
@@ -234,7 +234,7 @@ public class AdminApiDevelopmentTests
         try
         {
             var state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES);
-            await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), AdminApiTests.Cfg, state, tmp), tmp);
+            await using var server = await Loopback.StartAsync(new Replay.Game(AdminApiTests.Cfg, state, tmp), tmp);
             var r = await server.Http.PostAsync("http://localhost/admin/grants/items", new StringContent("{", System.Text.Encoding.UTF8, "application/json"));
             Assert.Equal((HttpStatusCode.BadRequest, "application/problem+json"), (r.StatusCode, r.Content.Headers.ContentType?.MediaType));
         }

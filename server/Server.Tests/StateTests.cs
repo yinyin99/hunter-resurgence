@@ -514,9 +514,6 @@ public class InventoryTests : StateTestBase
     [Fact]
     public void TestScorePageLabels()
     {
-        var p = ProtocolLiterals.TexturePrefix;
-        var script = $"{p}ALBINO:2,{p}X:9;case n(\"{p}ALBINO\"):return\"albino\"";
-        Assert.Equal(new Dictionary<long, string> { [2] = "albino" }, ScorePage.TextureNames(script));
         // neck bones are "Neck", no part is "-", the space stays without organs
         Assert.Equal("Head (Neck, Neck, Skull)", ScorePage.BodyPart(LOCALE, 3, 369098752));
         Assert.Equal("- (Right Lung, Shoulder Blade)", ScorePage.BodyPart(LOCALE, 1, 8388610));
@@ -922,7 +919,7 @@ public class SkillTests : StateTestBase
         items.First(i => (long)i!["id"]! == 5)!["cat"] = 1;
         items.Add(O("""{"id": 706, "name": "Test Rifle Variant", "cat": 1}"""));
         items.Add(O("""{"id": 391, "name": "Test Shotgun", "cat": 1}"""));
-        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, skillList: NUMBERS, itemDefs: ITEM_DEFS);
+        state = new State(Db, Py.DumpBytes(connect), BASE, ICON, app, LOCALE, TEXTURES, itemDefs: ITEM_DEFS);
     }
 
     JsonNode Numbers() => Reply(state.SkillListReply(ME, "user_id=7"u8.ToArray())!);
@@ -942,9 +939,9 @@ public class SkillTests : StateTestBase
     [Fact]
     public void TestSeedAndReplies()
     {
-        Assert.Null(state.SkillListReply(ME, "user_id=8"u8.ToArray()));  // another player: replayed recording
+        Assert.Null(state.SkillListReply(ME, "user_id=8"u8.ToArray()));  // another player: no answer
         var numbers = Numbers();
-        Eq("[1.14, 2, 1.007]", T(numbers["weapon"]!["5"], numbers["spotting"]![17], numbers["spotting"]![16]));
+        Eq("[1.007, 2, 1.007]", T(numbers["weapon"]!["5"], numbers["spotting"]![17], numbers["spotting"]![16]));  // a level is its threshold, a fresh skill 0.1 XP
         Eq(LEVELS, Reply(state.ConnectReply(ME))["skills"]);
     }
 
@@ -961,7 +958,7 @@ public class SkillTests : StateTestBase
            O("""{"event": 1, "individual": 3, "weapon_id": 391, "ammunition_id": 14, "animal_state": 6}"""));
         var numbers = Numbers();
         Eq("1.14", numbers["spotting"]![1]);  // 0.1 + 2 XP
-        Eq("[1.273, 1.273]", T(numbers["weapon"]!["5"], numbers["weapon"]!["706"]));  // the family: 2.1 + 2
+        Eq("[1.14, 1.14]", T(numbers["weapon"]!["5"], numbers["weapon"]!["706"]));  // the family: 0.1 + 2
         Eq("1.207", numbers["weapon"]!["391"]);  // 0.1 + 1 + 2
     }
 
@@ -983,7 +980,7 @@ public class SkillTests : StateTestBase
     public void TestLevelUpToastNextHeartbeat()
     {
         var hit = O("""{"event": 1, "individual": 9, "weapon_id": 5, "ammunition_id": 10, "animal_state": 3}""");
-        Assert.Empty(Hb([O("""{"event": 7, "individual": 9, "species": 1}"""), .. Repeat(hit, 6)]));  // 2.1 + 12 XP
+        Assert.Empty(Hb([O("""{"event": 7, "individual": 9, "species": 1}"""), .. Repeat(hit, 7)]));  // 0.1 + 14 XP
         Assert.Empty(Hb(hit));  // 16.1 XP: level 2 from 15
         Eq(new JsonArray(new JsonObject
         {

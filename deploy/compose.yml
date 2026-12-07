@@ -29,7 +29,7 @@ services:
       LINK_DISCORD: ${LINK_DISCORD:-} # the Discord invite on the launcher's start page, written into .env by every deploy; empty: settings.json decides
     volumes:
       - serverdata:/data # the SQLite databases (ADR 0001); the image gives /data to the app user
-      - ${SERVER_DIR}:/srv:ro # the operator's files, never committed: settings.json, the game install, recordings, mirror (docs/deploy.md)
+      - ${SERVER_DIR}:/srv:ro # the operator's files, never committed: settings.json, the game install, mirror (docs/deploy.md); the data files are in the data volume
       - natptstate:/natpt:ro # the punch-through server's list of connected clients (its `clients` file), for `natpt_clients_file` of settings.json (docs/deploy.md)
     networks:
       internal: { ipv4_address: 172.30.10.4 } # fixed, see web
@@ -38,7 +38,7 @@ services:
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"] # the image has no curl
       interval: 30s
-      start_period: 300s # it loads the recordings and re-checks the missions first: 80 to 100 s on the live data, more after a schema change; rollout.sh waits as long
+      start_period: 300s # it loads the data files and re-checks the missions first: 80 to 100 s on the live data, more after a schema change; rollout.sh waits as long
       start_interval: 5s # the checks during start_period: a fast start is healthy within 5 s
   server-backup: # a consistent copy of every database once a day, seven kept (docs/deploy.md, "Backups")
     logging: *logging

@@ -42,19 +42,14 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        state = New("state.db", German);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
         var catalogue = """{"season": 1, "items": [], "missions": [{"id": 11, "title": "Harvest a Test Deer", "desc": "Easy.", "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}], "mission_groups": [{"id": 10, "title": "Deer Pack", "desc": "All.", "missions": [11]}]}"""u8.ToArray();
-        foreach (var method in new[] { "GET", "POST" })
-            foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
-                table.Entries[new(method, "api.test", path, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")], catalogue);
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        state = New("state.db", German, file: catalogue);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    State New(string db, MissionTexts texts, Facts? facts = null, bool season = false)
+    State New(string db, MissionTexts texts, Facts? facts = null, bool season = false, byte[]? file = null)
     {
         var app = APP;
         foreach (var (key, value) in O(Definitions))
@@ -62,7 +57,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
         app["locations"]![0]!["name"] = "Test Lodge";
         var s = new State(Path.Combine(tmp, db), Py.DumpBytes(CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? EventFacts,
                           seasonal: season ? new("season", "SEASON", [], Start, Start.AddDays(10)) : null)
-        { Texts = texts };
+        { Texts = texts, CatalogueFile = file };
         s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
         return s;
     }
@@ -330,7 +325,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
             Assert.Equal(200, reply.Status);
             return JsonNode.Parse(reply.Body)!;
         }
-        foreach (var method in new[] { "POST", "GET" })
+        foreach (var method in new[] { "POST" })
             foreach (var path in new[] { Replay.APPLICATION, Replay.CLIENT_APPLICATION })
             {
                 var german = await Ask(method, path, "de_DE");
@@ -338,7 +333,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
                 Assert.True(("Erlege einen Testhirsch", "<b>Leicht</b> verdient.", "Erlege einen Testhirsch", "Hirsch-Paket") ==
                             (Py.Str(german["missions"]![0]!["title"]), Py.Str(german["missions"]![0]!["desc"]), Py.Str(german["missions"]![0]!["objectives"]![0]!["title"]), Py.Str(german["mission_groups"]![0]!["title"])),
                             $"{method} {path}: {german}");
-                Assert.Equal(("Harvest a Test Deer", "Easy.", "All."), (Py.Str(english["missions"]![0]!["title"]), Py.Str(english["missions"]![0]!["desc"]), Py.Str(english["mission_groups"]![0]!["desc"])));
+                Assert.Equal(path == Replay.APPLICATION ? ("Harvest a Test Deer", "Easy.", "All.") : ("Harvest a Test Deer", "<b>Easy</b> money.", "All the deer."), (Py.Str(english["missions"]![0]!["title"]), Py.Str(english["missions"]![0]!["desc"]), Py.Str(english["mission_groups"]![0]!["desc"])));
                 Assert.Equal(11, (long)german["missions"]![0]!["id"]!);  // the ids stay
             }
         var recorded = "{}"u8.ToArray();
@@ -457,10 +452,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
             Assert.Equal(200, reply.Status);
             return JsonNode.Parse(reply.Body)!;
         }
-        var catalogueOnly = new Replay.HarTable();  // no recorded catalogue: the player state's own reply
-        catalogueOnly.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        await using var own = await Loopback.StartAsync(new Replay.Game(catalogueOnly, Cfg, state, tmp), tmp);
-        foreach (var (on, method, path) in new[] { (server, "POST", "/v1/application/client_application"), (server, "GET", "/v1/application/application"), (own, "POST", "/v1/application/client_application") })
+        foreach (var (on, method, path) in new[] { (server, "POST", "/v1/application/client_application"), (server, "POST", "/v1/application/application") })  // the player state's own reply, the catalogue file
         {
             var german = await Ask(on, method, path, "de_DE");
             var english = await Ask(on, method, path, "en_US");

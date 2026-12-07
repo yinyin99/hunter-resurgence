@@ -36,9 +36,7 @@ public class CatalogTests : StateTestBase
         state = new State(Db, Py.DumpBytes(connect ?? CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(application)!, LOCALE, TEXTURES, offline: offline, facts: facts, seasonal: seasonal);
         setup?.Invoke(state);
         state.LoadStoreSales(SALES(1, 50));  // item 1 is half price
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     /// <summary>A GET of the catalogue as the website's server sends it: signed in as ME, the store is for signed-in players only.</summary>

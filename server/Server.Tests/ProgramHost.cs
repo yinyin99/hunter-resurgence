@@ -63,7 +63,7 @@ sealed class ProgramHost : IDisposable
         }
         Config = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))))
         {
-            ["install_dir"] = Install, ["data_dir"] = Data, ["recordings_dir"] = Path.Combine(Root, "recordings"), ["mirror_dir"] = Path.Combine(Root, "mirror"),
+            ["install_dir"] = Install, ["data_dir"] = Data, ["mirror_dir"] = Path.Combine(Root, "mirror"),
             ["page_texts_dir"] = Path.Combine(Root, "page-texts"), ["offline_mode"] = offline, ["upload_min_free_bytes"] = 0,
             ["listeners"] = new JsonArray(new JsonObject { ["address"] = "127.0.0.1", ["port"] = Port, ["admin"] = true }),
         };
@@ -78,7 +78,7 @@ sealed class ProgramHost : IDisposable
         var loaded = Resurgence.Server.Settings.Load(SettingsFile);
         Directory.CreateDirectory(loaded.DataDir);
         State? state = null;
-        Fixtures.ConsoleText(() => state = Replay.LoadState(loaded.Cfg, new Replay.HarTable(), loaded.DataDir, upkeep: false), mayBeEmpty: true);  // its start-up lines are not the test's output
+        Fixtures.ConsoleText(() => state = Replay.LoadState(loaded.Cfg, loaded.DataDir, upkeep: false), mayBeEmpty: true);  // its start-up lines are not the test's output
         return state!;
     }
 
@@ -104,23 +104,18 @@ sealed class ProgramHost : IDisposable
     /// <summary>A heartbeat's body.</summary>
     public static byte[] Events(params string[] events) => Encoding.UTF8.GetBytes("{\"events\": [" + string.Join(",", events) + "]}");
 
-    /// <summary>The operator's recording of the application catalogue (a HAR file in the recordings folder) with these invented missions, one objective each, titled as the mission is: a community server then has missions, as it has with a real recording.</summary>
-    public void RecordMissions(params string[] titles)
+    /// <summary>The operator's `catalogue.json` in the data folder with these invented missions, one objective each, titled as the mission is: a community server then has missions, as it has with a real catalogue file.</summary>
+    public void WriteMissions(params string[] titles)
     {
         var missions = new JsonArray(titles.Select((t, i) => (JsonNode?)new JsonObject
         {
             ["id"] = i + 1, ["title"] = t, ["dependencies"] = new JsonArray(), ["rewards"] = new JsonArray(new JsonObject { ["text"] = "10 gm$" }),
             ["objectives"] = new JsonArray(new JsonObject { ["id"] = 0, ["title"] = t }),
         }).ToArray());
-        var catalogue = Resurgence.Server.Install.Application(Install, Facts.Default, Resurgence.Server.Install.ItemDefinitions(Install));  // what a server without a recording serves
+        var catalogue = Resurgence.Server.Install.Application(Install, Facts.Default, Resurgence.Server.Install.ItemDefinitions(Install));  // what a server without a catalogue file serves
         catalogue["missions"] = missions;
-        var entry = new JsonObject
-        {
-            ["startedDateTime"] = "2030-01-01T00:00:00", ["request"] = new JsonObject { ["method"] = "POST", ["url"] = "https://api.test" + Replay.APPLICATION },
-            ["response"] = new JsonObject { ["status"] = 200, ["headers"] = new JsonArray(), ["content"] = new JsonObject { ["text"] = catalogue.ToJsonString() } },
-        };
-        Directory.CreateDirectory(Path.Combine(Root, "recordings"));
-        File.WriteAllText(Path.Combine(Root, "recordings", "catalogue" + Recordings.Ext), new JsonObject { ["log"] = new JsonObject { ["entries"] = new JsonArray(entry) } }.ToJsonString());
+        Directory.CreateDirectory(Data);
+        File.WriteAllText(Path.Combine(Data, "catalogue.json"), catalogue.ToJsonString());
     }
 
     static int FreePort()

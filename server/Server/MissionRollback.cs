@@ -133,7 +133,7 @@ public sealed partial class State
     {
         if (missions.Count == 0)
         {
-            yield return "no missions: no recorded catalogue, or a local server";
+            yield return "no missions: no catalogue file, or a local server";
             yield break;
         }
         List<long> accounts;
@@ -314,7 +314,7 @@ public sealed partial class State
     {
         if (missions.Count == 0)
         {
-            yield return "no missions: no recorded catalogue, or a local server";
+            yield return "no missions: no catalogue file, or a local server";
             yield break;
         }
         List<long> accounts;
@@ -431,7 +431,7 @@ public sealed partial class State
     {
         if (missions.Count == 0)
         {
-            yield return "no missions: no recorded catalogue, or a local server";
+            yield return "no missions: no catalogue file, or a local server";
             yield break;
         }
         var from = Clock() - hours * 3600;
@@ -603,7 +603,7 @@ public sealed partial class State
     {
         if (missions.Count == 0)
         {
-            yield return "no missions: no recorded catalogue, or a local server";
+            yield return "no missions: no catalogue file, or a local server";
             yield break;
         }
         var from = Clock() - days * 86400;

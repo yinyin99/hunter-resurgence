@@ -1,6 +1,6 @@
 // The game's web host under the project's own public name, `game_direct_host` (docs/server.md#the-game-without-the-player-kit): the launcher points the game there, so a player's PC
-// needs no hosts block, certificate or forwarder. Such a request is routed as a `game_web_host` request (that name stays the key of the routes, the recordings and the mirror),
-// and its reply names the direct host instead: the mirror's pages and scripts, the recordings and the server's own URLs hold the canonical name, rewritten here, in one place, on the way out.
+// needs no hosts block, certificate or forwarder. Such a request is routed as a `game_web_host` request (that name stays the key of the routes and the mirror),
+// and its reply names the direct host instead: the mirror's pages and scripts, the data files and the server's own URLs hold the canonical name, rewritten here, in one place, on the way out.
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Text.Unicode;

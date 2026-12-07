@@ -9,7 +9,7 @@ public class ProxyTests
 {
     static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
 
-    static Replay.Game Game() => new(new Replay.HarTable(), Cfg, null, Path.Combine(Path.GetTempPath(), "no-mirror"));
+    static Replay.Game Game() => new(Cfg, null, Path.Combine(Path.GetTempPath(), "no-mirror"));
 
     static IReadOnlyList<IPNetwork> Nets(params string[] nets) => [.. nets.Select(n => Settings.TryNetwork(n, out var net) ? net : throw new ArgumentException(n))];
 

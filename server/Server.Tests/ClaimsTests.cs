@@ -23,9 +23,7 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         RestoreKeepTests.AddStoreItems(app);
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false);
         MakeArchive();
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Game(table, Cfg, state, tmp), tmp);  // the server looks for archive.db in the work folder
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);  // the server looks for archive.db in the work folder
     }
 
     const long Acc1 = 2000000001, Acc2 = 2000000002;

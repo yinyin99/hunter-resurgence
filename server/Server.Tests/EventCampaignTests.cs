@@ -703,7 +703,7 @@ public class EventCampaignTests : StateTestBase
         state = New(40, rewards: """[{"text": "15000 gm$"}, {"text": "Test Scope"}, {"text": "Halloween 2026 Mission"}]""");
         Hogs(A, 12);
         Hogs(B, 3);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, state, tmp), tmp);
         var browser = new Resurgence.Services.ServerCookie { Value = state.Store.CreateWebSession(A, TimeSpan.FromHours(1)), Host = "web.test" };
         var service = new Resurgence.Services.ServerSeasonalEventsService(new HttpClient(new Via(server.Http)) { BaseAddress = new Uri("http://web.test/") }, browser,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.ServerSeasonalEventsService>.Instance);
