@@ -22,7 +22,7 @@ public class ServerServersServiceTests
     sealed class Bridge : ILauncherBridge
     {
         public (string Mode, string Why)? Connection;
-        public (string Mode, string Why)? NextConnection => Connection;
+        public Task<(string Mode, string Why)?> NextConnectionAsync() => Task.FromResult(Connection);
         public List<string> Started { get; } = [];
         public bool IsSteam => false;
         public bool JoinsLodges { get; set; }
