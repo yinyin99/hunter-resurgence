@@ -221,7 +221,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
             using var request = cookie.Request(HttpMethod.Post, ServerLaunchApi.Launch);
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             var sent = form.Append(("lang", await settings.LanguageAsync()));  // the game's language rides on every start
-            if (bridge.NextConnection is var (mode, reason)) sent = sent.Append(("connection", mode)).Append(("connection_why", reason));  // #1489
+            if (await Task.Run(() => bridge.NextConnection) is var (mode, reason)) sent = sent.Append(("connection", mode)).Append(("connection_why", reason));  // #1489
             request.Content = new FormUrlEncodedContent(sent.Select(f => KeyValuePair.Create(f.Item1, f.Item2)));
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerLaunch>() is { Url.Length: > 0 } launch)

@@ -209,8 +209,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.Equal([0xff, 0xd8, 0, 1], directHunt[3].Body);
     }
 
-    [Fact]
-    public async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
+    // run by DirectHostConsoleTests: the lines are the server's, written on its own threads
+    internal async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
     {
         (string, string)[] Client() =>
             [("Authorization", "Bearer " + game.Tokens!.Access(Account, GameTokens.GameScope)), ("Content-Type", "application/json"), ("X-Hun-Session", state.Store.CreateToken(Account, Lifetimes.Session)), ("X-App-Id", "client")];
@@ -552,5 +552,18 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.False((await Fetch(Canonical, "GET", "/content/plain.html")).NoTransform);  // the canonical host's reply is as it was
         foreach (var path in new[] { "/static/app/1.0/client.js", "/manifest.webmanifest", "/content/recorded.json", "/content/pictures/deer.png", "/robots.txt", "/store", "/stats/game" })
             Assert.False((await Fetch(Direct, "GET", path)).NoTransform, path);  // scripts, JSON, pictures, the redirect and robots.txt are no HTML
+    }
+}
+
+/// <summary>The direct host test that reads the console: a server writes its lines on threads of its own, which only the console itself holds, so it runs alone (`ProcessState`) in the class above.</summary>
+[Collection("ProcessState")]
+public class DirectHostConsoleTests
+{
+    [Fact]
+    public async Task TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt()
+    {
+        await using var direct = new DirectHostTests();
+        await direct.InitializeAsync();
+        await direct.TestTheHuntKeepsHowItsGameReachedTheServerAndTheConnectLogsIt();
     }
 }
