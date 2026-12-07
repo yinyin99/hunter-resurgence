@@ -73,23 +73,6 @@ public class GameSettingsServiceTests
         Assert.False((await new GameSettingsService(s, Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.StartWithSteam);
     }
 
-    // #1143: the multiplayer test box is off by default and survives a reload through launcher.json
-    [Fact]
-    public async Task TheRemoteKillBoxIsOffByDefaultAndSurvivesAReload()
-    {
-        using var temp = new TempDir("resurgence-test-");
-        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
-        Write(Path.Combine(temp.Path, "o.bin"), Opt);
-        var json = Path.Combine(temp.Path, "launcher.json");
-        var prefs = new Prefs();
-        var svc = new GameSettingsService(Config(), prefs, temp.Path, () => prefs.Save(json));
-        var read = await svc.ReadAsync();
-        Assert.False(read.Options.RemoteKill);
-        Assert.True((await svc.SaveAsync(read.Options with { RemoteKill = true })).Ok);
-        Assert.Contains("\"remote_kill\": true", File.ReadAllText(json));
-        Assert.True((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.RemoteKill);
-    }
-
     [Fact]
     public async Task TheOldConnectionBoxTellsItsOwnerWhatItWasAndIsAtEachSave()
     {

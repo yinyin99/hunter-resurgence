@@ -150,7 +150,7 @@ public class GameMemoryTests
     {
         using var probe = new Probe();
         // GameProcess.Start for an exe that is not the known one (Process.Start), and GameProcess.Find (the handle opened by id): neither can be read for the connect result (#1150), so nothing is read from an unknown exe
-        using (var started = GameProcess.Start(probe.Info, false, null)!)
+        using (var started = GameProcess.Start(probe.Info, null)!)
         {
             AssertReadsMemory(started);
             Assert.Null(started.Read);

@@ -108,7 +108,7 @@ public sealed class ClientProcessTests : IDisposable
     {
         var probe = Probe();
         var log = new GooseCallTests.Lines();
-        using var game = GameProcess.Start(probe.Info(), false, log)!;
+        using var game = GameProcess.Start(probe.Info(), log)!;
         Assert.True(game.Id > 0);
         Assert.False(game.WindowVisible());
         Assert.Null(game.ExitCode());
@@ -135,14 +135,14 @@ public sealed class ClientProcessTests : IDisposable
     {
         var log = new GooseCallTests.Lines();
         GameProcess.StartError = 0;
-        Assert.Null(GameProcess.Start(new ProcessStartInfo(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".exe")), false, log));
+        Assert.Null(GameProcess.Start(new ProcessStartInfo(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".exe")), log));
         Assert.Equal(2, GameProcess.StartError); // ERROR_FILE_NOT_FOUND
         Assert.Contains(log.Seen, l => l.StartsWith("Process.Start failed: Windows error 2"));
 
         using var dir = new TempDir("notexe-");
         var text = Path.Combine(dir.Path, "client.exe");
         File.WriteAllText(text, "this is not a program");
-        Assert.Null(GameProcess.Start(new ProcessStartInfo(text), false, log));
+        Assert.Null(GameProcess.Start(new ProcessStartInfo(text), log));
         Assert.Contains(GameProcess.StartError, new[] { 193, 216 }); // a bad exe format: Windows says which of its two errors
     }
 }

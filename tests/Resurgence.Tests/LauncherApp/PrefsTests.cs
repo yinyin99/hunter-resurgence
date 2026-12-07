@@ -28,10 +28,23 @@ public class PrefsTests
         var path = Path.Combine(temp.Path, "launcher.json");
         new Prefs { Language = "fr", GameFolder = "x", CloseOnGameStart = true, GameSettingsSaved = true }.Save(path);
         var keys = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path)).RootElement.EnumerateObject().Select(p => p.Name);
-        Assert.Equal(["language", "game_folder", "close_on_game_start", "start_with_steam", "old_connection", "old_connection_version", "remote_kill", "minimize_while_running", "mods_ignored", "mods_answer", "direct_host", "compression", "direct_failed", "direct_failed_launcher", "direct_failed_host", "direct_failures", "direct_name_lookup", "game_settings_saved", "game_language", "host_language", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu"], keys);
+        Assert.Equal(["language", "game_folder", "close_on_game_start", "start_with_steam", "old_connection", "old_connection_version", "minimize_while_running", "mods_ignored", "mods_answer", "direct_host", "compression", "direct_failed", "direct_failed_launcher", "direct_failed_host", "direct_failures", "direct_name_lookup", "game_settings_saved", "game_language", "host_language", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu"], keys);
         Assert.False(File.Exists(path + ".part"));
         File.WriteAllText(path, "null");
         Assert.Equal("", Prefs.Load(path).Language);
+    }
+
+    // #1143: the Game settings' remote kill box is gone (the patch is always applied): a launcher.json that still has its key loads, the other choices kept, and the next save drops the key
+    [Fact]
+    public void ALauncherJsonWithTheRemovedRemoteKillKeyStillLoads()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        File.WriteAllText(path, "{ \"language\": \"fr\", \"remote_kill\": true, \"old_connection\": true }");
+        var p = Prefs.Load(path);
+        Assert.True(p is { Language: "fr", OldConnection: true });
+        p.Save(path);
+        Assert.DoesNotContain("remote_kill", File.ReadAllText(path));
     }
 
     // #1149: a second launcher reading launcher.json at its start, an antivirus scan, the search indexer: readers share write and delete

@@ -22,8 +22,6 @@ public sealed class Prefs
     public bool OldConnection { get; set; }
     /// <summary>The launcher version that set or kept the box (<see cref="DirectMode.OldConnectionSaved"/>); another version clears the box once (<see cref="DirectMode.KitReason"/>). Null: the box is off, or was ticked by a launcher that did not record it.</summary>
     public string? OldConnectionVersion { get; set; }
-    /// <summary>The Game settings' multiplayer test box: every start of the known exe gets the remote kill patch (<see cref="Launcher.RemoteKill"/>). Off by default until it is proven in real multiplayer hunts.</summary>
-    public bool RemoteKill { get; set; }
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
     public bool MinimizeWhileRunning { get; set; } = true;
     /// <summary>The extra files of the game folder the player chose "Don't ask again" for at Play (#1342): <see cref="GameFolderMods.Key"/>; the same names with other sizes ask again. Null: none.</summary>
