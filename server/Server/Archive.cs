@@ -8,7 +8,7 @@ namespace Resurgence.Server;
 
 /// <summary>An archived player and what a claim could restore: the counts are what <see cref="Importer.FromReplies"/> reads from the saved replies
 /// (all zero and false when they cannot be read).</summary>
-public sealed record ArchivedPlayer(long Uid, string Handle, long Hunterscore, int Items, int Trophies, int Lodges, bool Skills, bool Statistics, bool Achievements);
+public sealed record ArchivedPlayer(long Uid, string Handle, long Hunterscore, int Items, int Trophies, int Lodges, bool Skills, bool Statistics, bool Achievements, bool SkillsEstimated = false);
 
 public sealed class Archive(string path)
 {
@@ -44,7 +44,8 @@ public sealed class Archive(string path)
         try
         {
             var m = Importer.FromReplies(uid.ToString(System.Globalization.CultureInfo.InvariantCulture), handle, Replies(uid)).Model;
-            return new(uid, handle, score, m.Items.Count, m.Trophies.Count, m.Lodges.Count, m.Skills is not null, m.Stats is not null, m.Achievements.Count > 0);
+            var estimated = m.Skills is null && m.Stats?.HasSkillCounts() == true;  // a claim without a Skill/list estimates tracking and spotting from the statistics (Restorer)
+            return new(uid, handle, score, m.Items.Count, m.Trophies.Count, m.Lodges.Count, m.Skills is not null || estimated, m.Stats is not null, m.Achievements.Count > 0, estimated);
         }
         catch (RestoreException)  // replies over a zip's caps: the player is listed, nothing of it can be restored
         {

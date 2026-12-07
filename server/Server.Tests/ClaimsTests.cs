@@ -690,9 +690,9 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         var (reply, body) = await Call("GET", "/account/archive?name=aLpHa", cookie);
         Assert.Equal(200, reply.Status);
         Eq("""
-           {"found": true, "handle": "Alpha", "hunterscore": 500, "items": 2, "trophies": 1, "lodges": 2, "skills": true, "statistics": true, "achievements": true, "nameFree": true}
+           {"found": true, "handle": "Alpha", "hunterscore": 500, "items": 2, "trophies": 1, "lodges": 2, "skills": true, "skillsEstimated": false, "statistics": true, "achievements": true, "nameFree": true}
            """, body);
-        Eq("""{"found": true, "handle": "Bravo", "hunterscore": 12000, "items": 1, "trophies": 0, "lodges": 0, "skills": false, "statistics": false, "achievements": false, "nameFree": true}""",
+        Eq("""{"found": true, "handle": "Bravo", "hunterscore": 12000, "items": 1, "trophies": 0, "lodges": 0, "skills": false, "skillsEstimated": false, "statistics": false, "achievements": false, "nameFree": true}""",
            (await Call("GET", "/account/archive?name=bravo", cookie)).Body);
         for (var i = 0; i < 3; i++)
             Eq("""{"found": false}""", (await Call("GET", "/account/archive?name=nobody", cookie)).Body);

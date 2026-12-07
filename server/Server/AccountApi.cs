@@ -93,11 +93,11 @@ public static class AccountApi
                 return Json(200, new JsonObject
                 {
                     ["found"] = true, ["handle"] = p.Handle, ["hunterscore"] = p.Hunterscore, ["items"] = p.Items, ["trophies"] = p.Trophies, ["lodges"] = p.Lodges,
-                    ["skills"] = p.Skills, ["statistics"] = p.Statistics, ["achievements"] = p.Achievements, ["nameFree"] = found.NameFree,
+                    ["skills"] = p.Skills, ["skillsEstimated"] = p.SkillsEstimated, ["statistics"] = p.Statistics, ["achievements"] = p.Achievements, ["nameFree"] = found.NameFree,
                 });
             })
             .WithName("AccountArchive").WithSummary("Look up an archived profile by name, or the account's own claim (no `name`)")
-            .WithDescription("With `name`: one of the account's 5 lookups of the UTC day. `{found: false}`, or `{found: true, handle, hunterscore, items, trophies, lodges, skills, statistics, achievements, nameFree}` "
+            .WithDescription("With `name`: one of the account's 5 lookups of the UTC day. `{found: false}`, or `{found: true, handle, hunterscore, items, trophies, lodges, skills, skillsEstimated, statistics, achievements, nameFree}` "
                              + "(counts and flags of what a claim would restore; `nameFree`: the archived handle could be taken); `429` `{status: limit}` over the limit. Without `name`: `{enabled, claimed}`, "
                              + "`claimed` null or the account's claim `{state: waiting|restored|rejected, handle, ts}`. `enabled` false: the server has no archive.")
             .QueryParams(("name", "The archived handle, any case, exact"))

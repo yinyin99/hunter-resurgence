@@ -147,7 +147,8 @@ public static class Importer
             var wallet = Wallet(me);
             var items = Items();
             var skills = Skills();
-            var stats = Stats();
+            var stats = Stats(byHandle);
+            if (skills is null && stats?.HasSkillCounts() == true) restored.Add("skills: tracking and spotting estimated from statistics");  // the server's restore fills them (Skills.Estimate); a Skill/list always wins
             var achievements = Achievements();
             var (trophies, lodges) = TrophiesAndLodges();
             var account = new AccountDefaults(FacebookEnabled: false, ShareOnFacebook: 0, FacebookId: null, Email: null, EmailVerified: 0, HasPassword: 0,
@@ -304,9 +305,18 @@ public static class Importer
             return set;
         }
 
-        StatsBlock? Stats()
+        /// <summary>Statistics/total, else the `stats` of Public_user/getByHostname (the same shape: the archive's final crawl saved only the second).</summary>
+        StatsBlock? Stats(JsonObject? byHandle)
         {
             var st = One("/v1/Statistics/total", used) as JsonObject;
+            // the public reply is a fallback only when it is this profile's own: a backup holds the owner's Me/me beside whatever public reply was saved
+            var fromProfile = st is null && byHandle?["stats"] is JsonObject { } ps && ps["data"] is JsonObject;
+            if (fromProfile && Str(byHandle!["id"]) != c.Uid)
+            {
+                warnings.Add($"Public_user/getByHostname is the profile of user {Str(byHandle["id"]) ?? "?"}, not {c.Uid}: its statistics are not used");
+                fromProfile = false;
+            }
+            if (fromProfile) st = (JsonObject)byHandle!["stats"]!;
             int? Score(string game)
             {
                 var r = One("/v1/Page_content/minigames_list", used, "game_id", game);
@@ -314,7 +324,7 @@ public static class Importer
             }
             var (bust, lane) = (Score("0"), Score("1"));
             if (st is null) Missing("statistics");
-            else restored.Add("statistics");
+            else restored.Add(fromProfile ? "statistics (from Public_user/getByHostname)" : "statistics");
             if (st is null && bust is null && lane is null) return null;
             return new(st?["data"] as JsonObject is { } data ? (JsonObject)data.DeepClone() : [], Dbl(st?["distance"]) ?? 0, Dbl(st?["duration"]) ?? 0, bust, lane);
         }

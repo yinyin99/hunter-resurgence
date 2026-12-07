@@ -31,6 +31,18 @@ public static class Skills
         return Py.Round(Threshold(level) + (number - level) * 15 * level, 1);
     }
 
+    /// <summary>Real tracking XP over its floor (`TRACK_XP[0]` per counted track), the median of 3,000 archived players that have both a Skill/list and statistics: the statistics' `tracks` counts animals tracked per hunt, not clues.</summary>
+    public const double TRACK_REAL_OVER_FLOOR = 2.31;
+
+    /// <summary>Tracking and spotting XP estimated from one species' statistics (`data.animal.<species>`): spotting `FRESH_XP + SPOT_XP * spots` (exact on 66% of the archived rows), tracking `FRESH_XP + TRACK_XP[0] * 2.31 * tracks`
+    /// (the median of the real values), each at most the XP of the top level; a kind with no count (0, missing, no JSON number: a count in text is none) is null: no estimate. Weapon skills are not estimated: the statistics' hits cannot be told apart by species.</summary>
+    public static (double? Tracking, double? Spotting) Estimate(JsonNode? animal)
+    {
+        var counts = animal as JsonObject;
+        double? Of(double count, double perCount) => count > 0 ? Math.Min(Xp(MAX_LEVEL), Py.Round(FRESH_XP + perCount * count, 1)) : null;
+        return (Of(Resurgence.Restore.StatsBlock.SkillCount(counts?["tracks"]), TRACK_XP[0] * TRACK_REAL_OVER_FLOOR), Of(Resurgence.Restore.StatsBlock.SkillCount(counts?["spots"]), SPOT_XP));
+    }
+
     /// <summary>Weapon XP of one permitted hit.</summary>
     public static double HitXp(long species, JsonNode? animalState)
     {

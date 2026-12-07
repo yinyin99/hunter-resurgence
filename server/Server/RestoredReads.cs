@@ -46,9 +46,10 @@ public static class RestoredReads
 
     /// <summary>The four per-kind statistic objects plus the distance and duration, as the connect reply and Statistics/total carry
     /// them: the restored ones (the base, which play never changes) plus the account's hunts (<see cref="AddHunts"/>).</summary>
-    static (JsonObject Data, double Distance, double Duration, long? Bust, long? Lane) Statistics(Db con, bool withOpen = true)
+    static (JsonObject Data, double Distance, double Duration, long? Bust, long? Lane) Statistics(Db con, bool withOpen = true, Resurgence.Restore.StatsBlock? instead = null)
     {
-        var row = con.Rows("SELECT user_stats, distance, duration FROM statistics WHERE account_id = $a").FirstOrDefault();
+        var row = instead is null ? con.Rows("SELECT user_stats, distance, duration FROM statistics WHERE account_id = $a").FirstOrDefault()
+            : new object[] { Py.Dumps(instead.UserStats), instead.Distance, instead.Duration };  // what the row would hold: a dry run of a restore
         var data = row is null ? new JsonObject() : JsonNode.Parse((string)row[0])!.AsObject();
         if (row is null)  // nothing restored: the empty statistics of a new player; a restored `data` stays as saved (an older reply has no daily_missions)
             foreach (var kind in new[] { "collectables", "weapon", "animal", "daily_missions" })
@@ -124,9 +125,10 @@ public static class RestoredReads
 
     public static JsonNode StatisticsTotal(Db con) => StatisticsTotal(con, true);
 
-    public static JsonNode StatisticsTotal(Db con, bool withOpen)
+    /// <summary>`instead`: the restored row the account does not have yet, as if it had it (`admin restore-stats` dry run).</summary>
+    public static JsonNode StatisticsTotal(Db con, bool withOpen, Resurgence.Restore.StatsBlock? instead = null)
     {
-        var s = Statistics(con, withOpen);
+        var s = Statistics(con, withOpen, instead);
         return new JsonObject { ["duration"] = Number(s.Duration), ["distance"] = Number(s.Distance), ["data"] = s.Data };
     }
 

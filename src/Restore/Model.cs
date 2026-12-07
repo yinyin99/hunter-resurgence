@@ -45,7 +45,17 @@ public sealed record SkillSet(IReadOnlyDictionary<int, double> Weapon, double[] 
 }
 
 /// <summary>UserStats: the four data sub-objects of Statistics/total (collectables, weapon, animal, daily_missions).</summary>
-public sealed record StatsBlock(JsonObject UserStats, double Distance, double Duration, int? BustThroughScore, int? LaneBanditScore);
+public sealed record StatsBlock(JsonObject UserStats, double Distance, double Duration, int? BustThroughScore, int? LaneBanditScore)
+{
+    /// <summary>The number of spots or tracks an `animal.<species>` entry counts: a JSON number (not text), at most a billion, 0 for anything else. The one reading the estimate and <see cref="HasSkillCounts"/> share.</summary>
+    public static double SkillCount(JsonNode? n) =>
+        n is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number && double.TryParse(v.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) && double.IsFinite(d)
+            ? Math.Clamp(d, 0, 1e9) : 0;
+
+    /// <summary>Does a species slot (0 to 58, keyed by its canonical number: the key the restore looks up) of `animal` count spots or tracks (<see cref="SkillCount"/>): tracking and spotting can be estimated from it when there is no Skill/list (the server's Skills.Estimate; kills alone give none).</summary>
+    public bool HasSkillCounts() =>
+        UserStats["animal"] is JsonObject animal && Enumerable.Range(0, 59).Any(slot => animal[slot.ToString(System.Globalization.CultureInfo.InvariantCulture)] is JsonObject c && (SkillCount(c["spots"]) > 0 || SkillCount(c["tracks"]) > 0));
+}
 
 /// <summary>Triggers: threshold to unix time (the earn times).</summary>
 public sealed record AchievementRow(int Id, int CategoryId, int GroupId, JsonNode? Value, JsonObject Triggers);

@@ -171,14 +171,12 @@ public sealed partial class State
         return Sum((stats["data"] as JsonObject)?[segments[0] == "collectable" ? "collectables" : segments[0]], 1);
     }
 
-    /// <summary>Award the achievements the account's statistics reach: for every definition of the connect reply's
-    /// `achievements` (`value` path, `triggers` thresholds), store `now` (the close of the hunt that earned it, else the current time) for each threshold at most its value
-    /// (<see cref="AchievementValue"/>) that has no time yet (a stored 0 is none), and that value (a stored larger one stays), in the account's
-    /// achievement row (made when the value is above 0). Times already stored, a restore's too, are kept. Call it inside a transaction.
-    /// ponytail: one query per definition (a few hundred) at every close and, for every account, at every start; read the
-    /// account's rows once if that gets slow.</summary>
-    void AwardAchievements(Db con, JsonObject stats, long now)
+    /// <summary>The achievement rows <see cref="AwardAchievements"/> writes for these statistics, each with how many thresholds it newly earns and whether the row is new or its counter or times change: for every definition of the connect reply's
+    /// `achievements` (`value` path, `triggers` thresholds), `now` for each threshold at most its value (<see cref="AchievementValue"/>) that has no time yet (a stored 0 is none), and that value
+    /// (a stored larger one stays); a row is planned when the account has one or the value is above 0. Reads only.</summary>
+    List<(long Id, long Category, long Group, JsonNode Value, JsonObject Triggers, int Earned, bool Changed)> AchievementPlan(Db con, JsonObject stats, long now)
     {
+        var plan = new List<(long, long, long, JsonNode, JsonObject, int, bool)>();
         foreach (var def in Arr(G(connect, "achievements", null)).OfType<JsonObject>())
         {
             if (!TryKey(def["id"], out var id) || !Py.IsStr(def["value"]))
@@ -188,13 +186,29 @@ public sealed partial class State
             if (row is null && value <= 0)
                 continue;
             var triggers = row is null ? new JsonObject() : Parse(row[0]);
+            var earned = 0;
             foreach (var t in Arr(def["triggers"]))
                 if (Py.IsNum(t) && Py.D(t) <= value && !(triggers[Py.Str(t)] is { } had && Py.IsNum(had) && Py.D(had) > 0))
+                {
                     triggers[Py.Str(t)] = now;
+                    earned++;
+                }
             var stored = row is null ? null : JsonNode.Parse((string)row[1]);
-            PlayerRows.AddAchievement(con, id, TryKey(def["category"], out var c) ? c : 0, TryKey(def["group"], out var g) ? g : 0,
-                                      Py.IsNum(stored) && Py.D(stored) > value ? stored : (long)Math.Clamp(Math.Floor(value), 0, 1e15), triggers);
+            JsonNode written = Py.IsNum(stored) && Py.D(stored) > value ? stored! : (long)Math.Clamp(Math.Floor(value), 0, 1e15);
+            plan.Add((id, TryKey(def["category"], out var c) ? c : 0, TryKey(def["group"], out var g) ? g : 0, written, triggers,
+                      earned, row is null || earned > 0 || !(Py.IsNum(stored) && Py.D(stored) == Py.D(written))));
         }
+        return plan;
+    }
+
+    /// <summary>Award the achievements the account's statistics reach (<see cref="AchievementPlan"/>): store `now` (the close of the hunt that earned it, else the current time) for each threshold at most its value
+    /// that has no time yet, and that value, in the account's achievement row. Times already stored, a restore's too, are kept. Call it inside a transaction.
+    /// ponytail: one query per definition (a few hundred) at every close and, for every account, at every start; read the
+    /// account's rows once if that gets slow.</summary>
+    void AwardAchievements(Db con, JsonObject stats, long now)
+    {
+        foreach (var (id, category, group, value, triggers, _, _) in AchievementPlan(con, stats, now))
+            PlayerRows.AddAchievement(con, id, category, group, value, triggers);
     }
 
     /// <summary>A closed expedition whose statistics are not final: none yet, or the counts it had while it was open.</summary>

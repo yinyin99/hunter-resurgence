@@ -50,6 +50,28 @@ public class ProgramCommandTests : IDisposable
         return new JsonObject { ["em"] = Convert.ToDouble(con.Scalar("SELECT amount FROM wallet WHERE currency = 'em' AND account_id = $a")), ["gm"] = Convert.ToDouble(con.Scalar("SELECT amount FROM wallet WHERE currency = 'gm' AND account_id = $a")) };
     }
 
+    /// <summary>`admin restore-stats` and `restore-skills` open an existing database of this schema and never create or migrate one, so a dry run beside the live server takes no write lock (#1199, #1514).</summary>
+    [Fact]
+    public void TheRestoreCommandsCreateNoDatabaseAndPreviewWhileAnotherConnectionHoldsTheWriteLock()
+    {
+        var file = Path.Combine(host.Data, "state.db");
+        foreach (var command in new[] { "restore-stats", "restore-skills" })
+        {
+            Assert.Equal($"no database at {file}", Fails("admin", command));
+            Assert.Equal($"no database at {file}", Fails("admin", command, "--apply"));
+        }
+        Assert.False(File.Exists(file));  // a missing database stays missing
+
+        Seed();
+        using var holder = host.Open().Store.Open(Alice);
+        holder.Begin();  // a player's heartbeat, or the server's start: the write lock is taken
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(["""{"accounts":0,"skipped":0,"pending":0,"applied":false}"""], Ok("admin", "restore-stats"));
+        Assert.Equal(["""{"accounts":0,"rows":0,"skipped":0,"applied":false}"""], Ok("admin", "restore-skills"));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), "the dry runs waited for the write lock");
+        holder.Rollback();
+    }
+
     [Fact]
     public void AnUnknownCommandAndMissingWordsStopWithExit1AndTheirUsage()
     {
@@ -248,6 +270,8 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["""{"accounts":0,"given":0,"skippedOverLimit":0,"skippedConsumables":0,"skippedServices":0,"skippedBundles":0,"applied":false}"""], Ok("admin", "restore-repair"));
         Assert.Equal(["0 account(s) to change, 0 family(ies): dry run, nothing written; add --apply to write"], Ok("admin", "weapon-skills"));
         Assert.Equal(["0 account(s) changed, 0 family(ies)"], Ok("admin", "weapon-skills", "--apply", "--account", "bob"));
+        Assert.Equal(["""{"accounts":0,"skipped":0,"pending":0,"applied":false}"""], Ok("admin", "restore-stats"));
+        Assert.Equal(["""{"accounts":0,"rows":0,"skipped":0,"applied":false}"""], Ok("admin", "restore-skills"));
         Assert.Equal(["would move 0 harvests (gm$ 0 stay with the harvesters, none are moved), would reopen 0 mission objectives; kept 0 second harvests (dry run: nothing written, --apply writes)"], Ok("admin", "mp-harvests"));
         Assert.Equal(["no event with a campaign is set: nothing to give"], Ok("admin", "event-prizes"));
         Assert.Equal(["dry run: would give the items and trophy of completed event missions to 0 mission rows; add --apply to give"], Ok("admin", "mission-rewards"));
