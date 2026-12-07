@@ -51,6 +51,20 @@ public class ProgramCommandTests : IDisposable
     }
 
     [Fact]
+    public void ReviewShotsApprovesARangeInOneCallAndExits1WhenOneIdIsRefused()
+    {
+        var state = Seed();
+        for (var i = 1; i <= 3; i++)
+            Assert.Equal(200, state.AddLocalShot(Alice, $"2026-11-29 180{i} - Test Reserve - Test Dog (1.0).jpg", LocalShotTests.Jpeg(fill: (byte)i)).Status);
+        var (code, output, err) = host.Run(["review", "shots", "1-4", "approve", "--gallery"]);  // 4 no longer waits
+        Assert.Equal(1, code);
+        Assert.Equal(["1 approved: it is a picture in the player's gallery now, with no kill", "2 approved: it is a picture in the player's gallery now, with no kill", "3 approved: it is a picture in the player's gallery now, with no kill"], Lines(output));
+        Assert.Equal("4 refused: no file waits for review as 4", err.Trim());
+        Assert.Equal("refused: no file waits for review as 1", Fails("review", "shots", "1", "approve", "--gallery"));  // one id keeps its message
+        Assert.Equal(["1 rejected", "2 rejected", "3 rejected"], Ok("review", "shots", "1-3", "reject"));
+    }
+
+    [Fact]
     public void AnUnknownCommandAndMissingWordsStopWithExit1AndTheirUsage()
     {
         Assert.Equal("unknown command bogus: serve | admin | import | review | claim | coverage | backup | check-hosts | mission-texts", Fails("bogus"));

@@ -713,8 +713,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     [Fact]
     public void TestAnIdListReadsOneIdACommaListAndRangesAndRefusesTheRest()
     {
-        Assert.Equal([5L], State.ParseShotIds("5"));
-        Assert.Equal([226L, 227, 228, 230, 240, 241], State.ParseShotIds("226-228,230,240-241"));
+        Assert.Equal([5L], State.ParseShotIds("5")!);
+        Assert.Equal([226L, 227, 228, 230, 240, 241], State.ParseShotIds("226-228,230,240-241")!);
         Assert.Equal(10000, State.ParseShotIds("1-10000")!.Length);
         foreach (var bad in new[] { "", "a", "1,", ",1", "1-", "-1", "1--2", "1-2-3", "-5", "+5", " 5", "5-3", "1-10001", "1-9000,1-1001", "9223372036854775806-9223372036854775807,0-9999", "99999999999999999999" })
             Assert.Null(State.ParseShotIds(bad));
