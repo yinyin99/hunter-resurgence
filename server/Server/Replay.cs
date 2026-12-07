@@ -1,5 +1,5 @@
-// Replay router: serves the operator's recorded HAR replies, the archives and the mirror; player state answers where it
-// owns the reply. The branch order of Fallback is the routing contract.
+// Replay router: serves the archives and the mirror where the player state does not answer; the player state owns the rest. The
+// branch order of Fallback is the routing contract. LoadState reads the operator's data files (catalogue.json, avatars.json, challenges.json, mission_rules.json) from data_dir.
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,10 +10,7 @@ namespace Resurgence.Server;
 
 public static class Replay
 {
-    static readonly HashSet<string> DropHeaders = ["content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive", "alt-svc", "date", "server"];
     static readonly HashSet<string> VolatileParams = ["oauth_access_token", "access_token", "callback", "_", "session_ticket"];
-    static readonly Regex Jsonp = new(@"^\s*[\w$.]+\(", RegexOptions.ECMAScript);
-    static readonly Regex Callback = new(@"\A[\w$.]+\z", RegexOptions.ECMAScript);
     static readonly FileExtensionContentTypeProvider Mime = new();
 
     public const string HEARTBEAT = ProtocolLiterals.RpcBase + "/heartbeat";
@@ -28,7 +25,6 @@ public static class Replay
     public const string AVATARS = "/v1/Avatar/getAvatars";
     public const string CHALLENGES = "/v1/Challenge/get_challenges";
     public const string USER_CHALLENGES = "/v1/Challenge/get_user_challenges";
-    public const string SPLASH = "/v1/Splash/list_active";
     public const string LAUNCH_START = "/v1/Launch/start";
     public const string LAUNCH_START_MP = "/v1/Launch/start_mp";
     public const string LAUNCH_JOIN = "/v1/Launch/join";
@@ -79,62 +75,16 @@ public static class Replay
     public const string START_TUTORIAL = "/v1/session/start_tutorial";
     public const string CLIENT_APPLICATION = "/v1/application/client_application";
     public const string FEED_DATA = "/v1/splash/feed_data";
-    public const string LOCALE_PREFIX = "/static/built/js/locale/";
-    public const string WEB_SCRIPT_SUFFIX = "_compiled_web.min.js";
 
     // the hosts the server answers for: one settings key each
     public static readonly string[] HostKeys = ["gameserver_host", "api_host", "apiv2_host", "signup_host", "web_host", "game_web_host", "static_host",
         "static_legacy_host", "map_host", "photo_host", "avatar_host", "news_host", "telemetry_host", "crash_host"];
 
-    public record struct Key(string Method, string Host, string Path, string? Params);
-    public record Hit(int Tier, string Started, int Status, List<(string, string)> Headers, byte[] Body);
-
-    public sealed class HarTable
-    {
-        public readonly OrderedDictionary<Key, Hit> Entries = new();
-        public readonly Dictionary<string, (string Started, byte[] Body)> Connects = new();
-    }
-
     static string S(JsonObject cfg, string key) => (string)cfg[key]!;
-
-    public static List<string> RedirectedHosts(JsonObject cfg)
-    {
-        var hosts = HostKeys.Select(k => S(cfg, k)).Append(S(cfg, "web_host").RemovePrefix("www."));
-        return hosts.Select(h => h.ToLowerInvariant()).Distinct().ToList();
-    }
-
-    static string RemovePrefix(this string s, string p) => s.StartsWith(p, StringComparison.Ordinal) ? s[p.Length..] : s;
 
     public static HashSet<string> SinkHosts(JsonObject cfg) => [S(cfg, "telemetry_host").ToLowerInvariant(), S(cfg, "crash_host").ToLowerInvariant()];
 
-    public static byte[] ResponseBody(JsonNode? content)
-    {
-        var text = (string?)content?["text"] ?? "";
-        return (string?)content?["encoding"] == "base64" ? Convert.FromBase64String(text) : Encoding.UTF8.GetBytes(text);
-    }
-
-    /// <summary>urlsplit(url): (hostname lowercased or "", path, query).</summary>
-    public static (string Host, string Path, string Query) SplitUrl(string url)
-    {
-        var rest = url;
-        var m = Regex.Match(url, @"\A[a-zA-Z][a-zA-Z0-9+.\-]*:", RegexOptions.ECMAScript);
-        if (m.Success) rest = url[m.Length..];
-        var host = "";
-        if (rest.StartsWith("//", StringComparison.Ordinal))
-        {
-            var end = rest.IndexOfAny(['/', '?', '#'], 2);
-            var netloc = end < 0 ? rest[2..] : rest[2..end];
-            rest = end < 0 ? "" : rest[end..];
-            netloc = netloc[(netloc.LastIndexOf('@') + 1)..];
-            host = netloc.StartsWith('[') ? netloc[1..Math.Max(netloc.IndexOf(']'), 1)] : netloc.Split(':')[0];
-        }
-        var hash = rest.IndexOf('#');
-        if (hash >= 0) rest = rest[..hash];
-        var q = rest.IndexOf('?');
-        return (host.ToLowerInvariant(), q < 0 ? rest : rest[..q], q < 0 ? "" : rest[(q + 1)..]);
-    }
-
-    /// <summary>Query plus form-body parameters that select a recorded reply (tokens and cache busters dropped), sorted by name.</summary>
+    /// <summary>Query plus form-body parameters of a request, tokens and cache busters dropped, sorted by name.</summary>
     public static List<(string Name, List<string> Values)> RequestParams(string query, string body, string? ctype)
     {
         var p = Py.ParseQs(query, keepBlank: true);
@@ -150,76 +100,6 @@ public static class Replay
 
     public static List<(string Name, List<string> Values)> RequestParams(string query, byte[] body, string? ctype) =>
         RequestParams(query, (ctype ?? "").Contains("x-www-form-urlencoded") ? Encoding.UTF8.GetString(body) : "", ctype);
-
-    /// <summary>Canonical text of sorted params: equal params give equal keys, like Python's tuple equality.</summary>
-    public static string ParamsKey(IEnumerable<(string Name, List<string> Values)> p) =>
-        Py.Dumps(new JsonArray(p.Select(t => (JsonNode)new JsonArray(JsonValue.Create(t.Name), new JsonArray(t.Values.Select(v => (JsonNode)JsonValue.Create(v)).ToArray()))).ToArray()));
-
-    /// <summary>The newest 200 wins per key (plain and with params); plus the connect reply of each launched reserve.</summary>
-    public static HarTable BuildTable(IEnumerable<string> harPaths)
-    {
-        var table = new HarTable();
-        foreach (var p in harPaths)
-        {
-            string? reserve = null;  // reserve of the last Launch/* in this HAR (tutorial and join carry none)
-            JsonArray entries;
-            try { entries = (JsonArray)JsonNode.Parse(File.ReadAllText(p, new UTF8Encoding(false, true)))!["log"]!["entries"]! ?? throw new InvalidCastException("no log entries"); }
-            catch (Exception e) when (e is IOException or JsonException or NullReferenceException or InvalidCastException or InvalidOperationException or ArgumentException or DecoderFallbackException or UnauthorizedAccessException)
-            {
-                Console.WriteLine($"skip {System.IO.Path.GetFileName(p)}: {e.Message}");
-                continue;
-            }
-            foreach (var e in entries)
-            {
-                try
-                {
-                    var req = e!["request"]!;
-                    var resp = e["response"]!;
-                    var (host, path, query) = SplitUrl((string)req["url"]!);
-                    var status = (int)Py.L(resp["status"]);
-                    var tier = status == 200 ? 2 : status is 0 or 304 ? 0 : 1;
-                    var method = ((string)req["method"]!).ToUpperInvariant();
-                    var started = (string?)e["startedDateTime"] ?? "";
-                    var post = req["postData"] as JsonObject;
-                    var mime = (string?)post?["mimeType"];
-                    var prms = RequestParams(query, (mime ?? "").Contains("x-www-form-urlencoded") ? (string?)post?["text"] ?? "" : "", mime);  // other bodies may hold lone surrogates
-                    if (path.StartsWith("/v1/Launch/", StringComparison.Ordinal))
-                        reserve = prms.FirstOrDefault(t => t.Name == "reserve").Values?[0];
-                    else if (path == CONNECT && status == 200 && !string.IsNullOrEmpty(reserve))
-                    {
-                        if (!table.Connects.TryGetValue(reserve, out var old) || string.CompareOrdinal(old.Started, started) < 0)
-                            table.Connects[reserve] = (started, ResponseBody(resp["content"]));
-                    }
-                    Hit? value = null;
-                    var keys = new List<Key> { new(method, host, path, null) };
-                    if (prms.Count > 0) keys.Add(new(method, host, path, ParamsKey(prms)));
-                    foreach (var k in keys)
-                    {
-                        if (table.Entries.TryGetValue(k, out var old)
-                            && (old.Tier != tier ? old.Tier > tier : string.CompareOrdinal(old.Started, started) >= 0))
-                            continue;
-                        value ??= new Hit(tier, started, status,
-                            (resp["headers"] as JsonArray ?? []).Select(h => (HeaderText(h!["name"]), HeaderText(h["value"])))
-                                .Where(h => !DropHeaders.Contains(h.Item1.ToLowerInvariant())).ToList(),
-                            ResponseBody(resp["content"]));
-                        table.Entries[k] = value;
-                    }
-                }
-                catch (Exception x) when (x is NullReferenceException or InvalidCastException or InvalidOperationException or FormatException or ArgumentException)
-                {
-                    Console.WriteLine($"skip an entry of {System.IO.Path.GetFileName(p)}: {x.Message}");
-                }
-            }
-        }
-        return table;
-    }
-
-    // a lone surrogate escape (\udcff) in a recorded header: Python keeps it, System.Text.Json refuses; keep the escaped text
-    static string HeaderText(JsonNode? n)
-    {
-        try { return (string)n!; }
-        catch (InvalidOperationException) { return ((JsonValue)n!).GetValue<JsonElement>().GetRawText().Trim('"'); }
-    }
 
     public static string? MirrorPath(string mirrorDir, string host, string path)
     {
@@ -277,7 +157,7 @@ public static class Replay
     public const string NoticeSubject = "UNOFFICIAL SERVER";
     public const string NoticeText = "This is an unofficial server. Your progress is kept on this server only, not on the official servers.";
 
-    /// <summary>Prepend the server's notice to a replayed Splash/list_active list.</summary>
+    /// <summary>Prepend the server's notice to a splash list.</summary>
     public static byte[] SplashWithNotice(byte[] body)
     {
         JsonNode? parsed;
@@ -311,84 +191,66 @@ public static class Replay
         ];
     }
 
-    /// <summary>The user id of the recorded player (the account of the connect reply <see cref="LoadState"/> seeds from: the recording's, else the install's sample), the one `State.LocalAccount` is; null without a connect.</summary>
-    public static long? RecordedAccount(JsonObject cfg, HarTable table)
+    /// <summary>The user id of the account a new server starts with (the install's connect sample), the one `State.LocalAccount` is; null without a sample.</summary>
+    public static long? SampleAccount(JsonObject cfg) =>
+        Install.Connect(cfg, Facts.Default, Install.ItemDefinitions(S(cfg, "install_dir"))) is { } connect && JsonNode.Parse(connect)!["account"]?["user_id"] is { } uid ? Py.L(uid) : null;
+
+    /// <summary>The path of one of the operator's data files (`catalogue.json`, `avatars.json`, `challenges.json`, `mission_rules.json`) in `data_dir`; null without the setting.</summary>
+    public static string? DataPath(JsonObject cfg, string name) => cfg["data_dir"] is JsonValue dir ? System.IO.Path.Combine((string)dir!, name) : null;
+
+    /// <summary>One of the operator's reply files in data_dir: the file's bytes, which the game gets unchanged, and its JSON. Both null when the file is absent (`log` then names what runs without it). A file that is not JSON stops the start, named.</summary>
+    static (byte[]? Body, JsonNode? Json) DataFile(JsonObject cfg, string name, TextWriter? log, string without)
     {
-        NewBuild.Alias(table, cfg);
-        var connect = table.Entries.TryGetValue(new("POST", S(cfg, "gameserver_host").ToLowerInvariant(), CONNECT, null), out var recorded)
-            ? recorded.Body : Install.Connect(cfg, Facts.Default, Install.ItemDefinitions(S(cfg, "install_dir")));
-        return connect is not null && JsonNode.Parse(connect)!["account"]?["user_id"] is { } uid ? Py.L(uid) : null;
+        if (DataPath(cfg, name) is not { } path || !File.Exists(path))
+        {
+            log?.WriteLine($"{name}: WARNING not found in data_dir, {without}");
+            return (null, null);
+        }
+        var body = File.ReadAllBytes(path);
+        try
+        {
+            var json = JsonNode.Parse(body);
+            log?.WriteLine($"{name}: read from data_dir ({body.Length} bytes)");
+            return (body, json);
+        }
+        catch (JsonException e) { throw new InvalidDataException($"{name}: not JSON: {e.Message}"); }
     }
 
-    /// <summary>Player state on workDir/state.db. Each input is the operator's recording when there is one, else what the
-    /// install and the facts file give (Install, Facts): the connect reply, the application catalogue, the locale
-    /// labels, the texture names and the populations of every reserve. The avatar list and the player's skill list come from
-    /// recordings only (without them: fresh skills). The recorded Application/discounts is not read: the store's sales are the operator's (`store_sales`). Null when there is neither a recorded connect nor a
-    /// connect sample in the install. `upkeep` false (an admin command): the start's writing passes are left out (<see cref="State"/>), so the command never holds the write lock the running server's players wait for (#1199). `recount` false: only the hunterscore recount is left out (the serving start runs it itself, <see cref="StartPasses"/>).</summary>
-    public static State? LoadState(JsonObject cfg, HarTable table, string workDir, TextWriter? log = null, bool readOnly = false, bool upkeep = true, bool recount = true, bool migrate = true)
+    /// <summary>Player state on workDir/state.db. What the install and the facts file give (Install, Facts): the connect reply, the locale
+    /// labels, the texture names and the populations of every reserve. The operator's data files in `data_dir` (`DataFile`): `catalogue.json` (the application catalogue: species, items, reserves, locations, missions; without it the install's
+    /// catalogue, so no missions and no bundles), `avatars.json` (the avatar list), `challenges.json` (the challenge definitions) and `mission_rules.json`. Null when there is no connect
+    /// sample in the install. `upkeep` false (an admin command): the start's writing passes are left out (<see cref="State"/>), so the command never holds the write lock the running server's players wait for (#1199). `recount` false: only the hunterscore recount is left out (the serving start runs it itself, <see cref="StartPasses"/>).</summary>
+    public static State? LoadState(JsonObject cfg, string workDir, TextWriter? log = null, bool readOnly = false, bool upkeep = true, bool recount = true, bool migrate = true)
     {
-        NewBuild.Alias(table, cfg);
-        var e = table.Entries;
-        var gsHost = S(cfg, "gameserver_host").ToLowerInvariant();
-        var apiHost = S(cfg, "api_host").ToLowerInvariant();
-        var staticHost = S(cfg, "static_host").ToLowerInvariant();
         var facts = Facts.Default;
         var item = Install.ItemDefinitions(S(cfg, "install_dir"));  // the item definitions the game keeps in its archives: the `parent` chain groups weapon variants into the family that shares one weapon skill
-        var recorded = e.TryGetValue(new("POST", gsHost, CONNECT, null), out var gsConnect);
-        var neutral = Install.Connect(cfg, facts, item);  // what every new account starts from, recordings or not
+        var connect = Install.Connect(cfg, facts, item);  // what every new account starts from
         var offline = (bool?)cfg["offline_mode"] ?? true;
-        var connect = recorded ? gsConnect!.Body : neutral;
         if (connect is null) return null;
-        if (recorded && !offline)  // a community server: a recorded connect still names the original's punch-through server, players need ours
-        {
-            var rc = JsonNode.Parse(connect)!.AsObject();
-            if (rc["config"] is JsonObject conf) { conf["nat"] = new JsonObject { ["pt_server"] = Install.PtServer(cfg) }; connect = Encoding.UTF8.GetBytes(rc.ToJsonString()); }
-        }
-        if (recorded && neutral is null && !offline)
-            throw new InvalidOperationException("a community server needs the install's connect sample: new accounts never start from a recorded connect");
-        e.TryGetValue(new("POST", apiHost, APPLICATION, null), out var app);
-        // the operator's rules of single objectives, beside the recorded catalogue: read only with that recording, whose missions it names
-        var missionRules = app is not null && cfg["recordings_dir"] is JsonValue dir ? System.IO.Path.Combine((string)dir!, State.MissionRulesFile) : null;
-        // the launcher's locale script: one call that wraps a JSON object
-        byte[] Script(Func<string, bool> pick) =>
-            e.FirstOrDefault(kv => kv.Key.Params is null && kv.Key.Method == "GET" && kv.Key.Host == staticHost && pick(kv.Key.Path)).Value?.Body ?? [];
-        var script = Script(p => p.StartsWith(LOCALE_PREFIX, StringComparison.Ordinal));
-        var locale = facts.Labels;
-        if (script.Length > 0)
-        {
-            var a = Array.IndexOf(script, (byte)'(') + 1;
-            var b = Array.LastIndexOf(script, (byte)')');
-            if (b < 0) b = script.Length - 1;
-            locale = (JsonObject)JsonNode.Parse(script.AsSpan(a, Math.Max(b - a, 0)))!;
-        }
-        var web = Script(p => p.EndsWith(WEB_SCRIPT_SUFFIX, StringComparison.Ordinal));
-        var avatars = e.FirstOrDefault(kv => kv.Key.Params is null && kv.Key.Host == apiHost && string.Equals(kv.Key.Path, AVATARS, StringComparison.OrdinalIgnoreCase)).Value;
-        var challenges = e.FirstOrDefault(kv => kv.Key.Host == apiHost && string.Equals(kv.Key.Path, CHALLENGES, StringComparison.OrdinalIgnoreCase)).Value;
+        var (catalogue, catalogueJson) = DataFile(cfg, "catalogue.json", log, "the store has the install's items only, and there are no missions, bundles or achievements");
+        var (avatarsFile, avatarsJson) = DataFile(cfg, "avatars.json", log, "there is no avatar list");
+        var (challengesFile, challengesJson) = DataFile(cfg, "challenges.json", log, "there are no challenges");
+        // the operator's rules of single objectives: read only with the catalogue, whose missions they name
+        var missionRules = catalogue is not null ? DataPath(cfg, State.MissionRulesFile) : null;
         var sample = System.IO.Path.Combine(S(cfg, "install_dir"), "game", "json_inventory.json");  // item definitions update 10 sends
-        var uid = ((JsonObject?)JsonNode.Parse(connect)!["account"])?["user_id"];
-        e.TryGetValue(new("POST", apiHost, SKILL_LIST, ParamsKey([("user_id", [Py.Str(uid)])])), out var skillList);
-        // populations and permitted ammo per reserve: the facts file's, a recorded connect of the reserve wins
+        // populations and permitted ammo per reserve: the facts file's
         var ethical = JsonNode.Parse(connect)!["ethical"] as JsonArray ?? [];
         var reserves = new Dictionary<int, byte[]>();
         foreach (var r in facts.Reserves)
             if (facts.ReserveConnect(r, ethical) is { } body) reserves[r] = body;
-        foreach (var (r, rec) in table.Connects)
-            reserves[int.Parse(r)] = rec.Body;
         var state = new State(System.IO.Path.Combine(workDir, "state.db"), connect, $"https://{S(cfg, "game_web_host")}",
             $"https://{S(cfg, "game_web_host")}{ProtocolLiterals.IconPath}",
-            app != null ? (JsonObject)JsonNode.Parse(app.Body)! : Install.Application(S(cfg, "install_dir"), facts, item), locale,
-            web.Length > 0 ? ScorePage.TextureNames(Encoding.UTF8.GetString(web)) : facts.Textures,
+            catalogueJson is null ? Install.Application(S(cfg, "install_dir"), facts, item) : (JsonObject)catalogueJson, facts.Labels, facts.Textures,
             File.Exists(sample) ? (JsonArray)JsonNode.Parse(File.ReadAllText(sample, Encoding.UTF8))!["infos"]!.DeepClone() : [],
             reserves,
-            skillList != null ? JsonNode.Parse(skillList.Body) : null,
-            item,
+            itemDefs: item,
             offline: offline,  // a request no token resolves is the local account's; false on a community server
-            startBody: recorded ? neutral : null,
-            avatars: avatars is not null ? JsonNode.Parse(avatars.Body) as JsonArray : null,
-            challenges: challenges is not null ? JsonNode.Parse(challenges.Body) as JsonArray : null,
+            avatars: avatarsJson as JsonArray,
+            challenges: challengesJson as JsonArray,
             seasonal: SeasonalEvent.Parse(cfg["event"]), missionRules: File.Exists(missionRules) ? State.ReadMissionRules(missionRules) : null,
             spawnNamedAnimals: (bool?)cfg["spawn_named_animals"] ?? false, writeNamedAnimals: !readOnly, upkeep: upkeep, recount: recount, migrate: migrate)
         {
+            CatalogueFile = catalogue, AvatarsFile = avatarsFile, ChallengesFile = challengesFile,
             Texts = cfg["mission_texts_dir"] is JsonValue texts ? MissionTexts.Load((string)texts!, log) : MissionTexts.None,
             ItemTexts = cfg["item_texts_dir"] is JsonValue items ? ItemTexts.Load((string)items!, log) : ItemTexts.None,
             CommunityDivisor = cfg["event_community_divisor"] is { } divisor ? (int)Py.L(divisor) : 20, AllLicenses = (bool?)cfg["all_licenses"] ?? false,
@@ -702,11 +564,10 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             new(reply.Status, [.. reply.Headers.Where(h => !h.Name.Equals("Cache-Control", StringComparison.OrdinalIgnoreCase)), ("Cache-Control", "no-cache")], body, "patch");
     }
 
-    /// <summary>The game hosts, the recorded replies, the player state and the replay every game request falls back
+    /// <summary>The game hosts, the player state and the routing every game request falls back
     /// to. GameApi's endpoints answer what the player state owns and hand everything else to Fallback.</summary>
     public sealed class Game
     {
-        public readonly HarTable Table;
         public readonly JsonObject Cfg;
         public readonly State? State;
         public readonly string MirrorDir;
@@ -720,9 +581,9 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>The operator's words for the in-game pages' locale scripts (docs/server.md, Page texts); none unless set.</summary>
         public PageTexts PageTexts { get; init; } = PageTexts.None;
 
-        public Game(HarTable table, JsonObject cfg, State? state, string mirrorDir)
+        public Game(JsonObject cfg, State? state, string mirrorDir)
         {
-            (Table, Cfg, State, MirrorDir) = (table, cfg, state, mirrorDir);
+            (Cfg, State, MirrorDir) = (cfg, state, mirrorDir);
             Gs = S(cfg, "gameserver_host").ToLowerInvariant();
             Apiv2 = S(cfg, "apiv2_host").ToLowerInvariant();
             Api = S(cfg, "api_host").ToLowerInvariant();
@@ -765,29 +626,9 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return ReferenceEquals(swapped, text) ? reply : reply with { Body = Encoding.Latin1.GetBytes(swapped) };
         }
 
-        /// <summary>The API paths of the recordings by lower-case name, as recorded (the recordings are keyed by the raw path).</summary>
-        public Dictionary<string, string> RecordedApiPaths => recordedApiPaths ??= Table.Entries.Keys.Where(k => k.Host == Api && k.Path.StartsWith("/v1/", StringComparison.Ordinal))
-            .Select(k => k.Path).Distinct().GroupBy(p => p, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-
-        Dictionary<string, string>? recordedApiPaths;
-
-        /// <summary>The recorded reply for this request: the one recorded with the same query/form params when it is
-        /// usable (tier ≥ 1), else the newest one for method, host and path.</summary>
-        public Hit? Recorded(Req r)
-        {
-            Table.Entries.TryGetValue(new(r.Method, r.Host, r.Path, ParamsKey(RequestParams(r.Query, r.Body, r.Header("Content-Type")))), out var hit);
-            if (hit is null or { Tier: < 1 }) Table.Entries.TryGetValue(new(r.Method, r.Host, r.Path, null), out hit);
-            return hit;
-        }
-
-        /// <summary>The reply a state handler builds on: the recorded one on a local server; on a community server the empty
-        /// reply of the endpoint's shape (<see cref="ReplayScope"/>), never a recording. Null: nothing usable.</summary>
-        public Hit? Base(Req r)
-        {
-            if (State is not { Online: true })
-                return Recorded(r) is { Tier: >= 1 } hit ? hit : null;
-            return ReplayScope.Find(this, r) is { Global: false } rule ? new Hit(2, "", rule.Status, JsonAnyOrigin(), Encoding.UTF8.GetBytes(rule.Empty!)) : null;
-        }
+        /// <summary>The reply a state handler builds on: the empty reply of the endpoint's shape (<see cref="EmptyReplies"/>); null for an endpoint the table does not list.</summary>
+        public Reply? Base(Req r) =>
+            EmptyReplies.Find(this, r) is { } rule ? new(rule.Status, JsonAnyOrigin(), Encoding.UTF8.GetBytes(rule.Empty), "empty") : null;
 
         /// <summary>An award's picture on the game web host, `/content/trophies/&lt;file&gt;.png` (<see cref="Facts.TrophyPicturePath"/>, the address <see cref="Facts.FixTrophyPicture"/> gives a restored row and the event prize row has): the file is in the static host's folder of the mirror.</summary>
         static readonly Regex TrophyPictureUrl = new(@"\A/content/trophies/([A-Za-z0-9][A-Za-z0-9_]{0,79}\.png)\z", RegexOptions.ECMAScript);
@@ -857,10 +698,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             return null;
         }
 
-        /// <summary>Everything the player state does not answer, in order: archive file pinned to the URL's directory,
-        /// recorded reply (JSONP callback swapped), mirror, archive file found by basename, an empty 200 for a request
-        /// only recorded as 304/0 ("weak"), else a miss. A community server replays a recording only for a global endpoint
-        /// (<see cref="ReplayScope"/>); a per-player one gets its empty reply, an unlisted one the miss. The in-game page's files are added after its load, and a no-cache reply can be answered 304 (<see cref="FirstLoad"/>).</summary>
+        /// <summary>Everything the player state does not answer, in order: archive file pinned to the URL's directory, mirror, archive file found by basename,
+        /// else on a community server the empty reply of a per-player endpoint (<see cref="EmptyReplies"/>), else a miss. The in-game page's files are added after its load, and a no-cache reply can be answered 304 (<see cref="FirstLoad"/>).</summary>
         public Reply Fallback(Req r) => FirstLoad.Apply(r, TimerFix.Apply(r, NoStoreMiss(Served(r)), PageTexts));
 
         /// <summary>A miss may be answered later (a picture the server learns to serve), so the client must not keep it in its disk cache.</summary>
@@ -873,17 +712,6 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var archived = SheetStatic(r) ?? r.Path;  // a moved picture is looked up in the archives as the `static/img/` address it was
             var data = get ? ArchiveFile(Cfg, r.Host, archived, exact: true) : null;
             if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
-            var denied = ReplayScope.Denied(this, r);
-            var hit = denied ? null : Recorded(r);
-            if (hit is { Tier: >= 1 })
-            {
-                var bodyOut = State is { Online: true } && (r.Path.Equals(APPLICATION, StringComparison.OrdinalIgnoreCase) || r.Path.Equals(CLIENT_APPLICATION, StringComparison.OrdinalIgnoreCase))
-                    ? State.Localized(hit.Body, MissionTexts.RequestLanguage(r)) : hit.Body;  // the missions' and items' texts in the game's language
-                var cb = Py.ParseQs(r.Query).TryGetValue("callback", out var cbs) ? cbs[0] : "";
-                if (cb.Length > 0 && Callback.IsMatch(cb))
-                    bodyOut = Encoding.Latin1.GetBytes(Jsonp.Replace(Encoding.Latin1.GetString(bodyOut), _ => cb + "(", 1));
-                return new(hit.Status, hit.Headers, bodyOut, "har");
-            }
             if (get)
             {
                 if (AvatarPicture(r) is { } avatar) return new(200, [("Content-Type", avatar.Type)], avatar.Body, "image");
@@ -893,11 +721,10 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
                 data = ArchiveFile(Cfg, r.Host, archived, exact: false);
                 if (data != null) return new(200, [("Content-Type", ContentType(r.Path))], data, "archive");
             }
-            if (hit != null) return new(200, hit.Headers, [], "weak");
-            if (denied && ReplayScope.Find(this, r) is { Global: false } rule)
+            if (State is { Online: true } && r.Method != "OPTIONS" && EmptyReplies.Find(this, r) is { } rule)
             {
                 List<(string, string)> headers = [("Content-Type", rule.ContentType), .. rule.Host == "apiv2" ? Cors(r.Header) : rule.Host == "api" ? [("Access-Control-Allow-Origin", "*")] : []];
-                return new(rule.Status, headers, Encoding.UTF8.GetBytes(rule.Empty!), "empty");
+                return new(rule.Status, headers, Encoding.UTF8.GetBytes(rule.Empty), "empty");
             }
             if (r.Method == "OPTIONS") return new(204, Cors(r.Header), [], "miss");
             if (r.Path.StartsWith("/v1/", StringComparison.Ordinal)) return new(200, Json(), "null"u8.ToArray(), "miss");

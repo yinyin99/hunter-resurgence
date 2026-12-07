@@ -754,12 +754,7 @@ public class RestoredRequestTests : StateTestBase, IAsyncLifetime
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
         Restorer.Import(state, TestZip.Own().Write(tmp), null, tmp);
         (token7, token1001) = (state.Store.CreateToken(ME), state.Store.CreateToken(1001));
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "api.test", Replay.ME, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")],
-            """{"id": 7, "handle": "hunter", "ems": 1.0, "gms": 2.0, "unread_messages": 0, "records": {"recorded": 1}, "worlditems": [{"recorded": 1}], "rank": 99}"""u8.ToArray());
-        foreach (var path in new[] { Replay.STATISTICS_TOTAL, Replay.ACHIEVEMENT_STATS })
-            table.Entries[new("POST", "api.test", path, null)] = new Replay.Hit(2, "", 200, [("Content-Type", "application/json")], """{"recorded": 1}"""u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
@@ -796,14 +791,14 @@ public class RestoredRequestTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestStatisticsAndAchievementsOfTheOwnUserIdAreRestoredAndOthersReplayed()
+    public async Task TestStatisticsAndAchievementsOfTheOwnUserIdAreRestoredAndOthersAreEmpty()
     {
         var stats = JsonNode.Parse((await Post(Replay.STATISTICS_TOTAL, token1001, "&user_id=1001")).Body)!;
         Eq("""{"duration": 3600, "distance": 12.5, "data": {"collectables": {}, "weapon": {}, "animal": {"5": {"kills": 2}}, "daily_missions": {}}}""", stats);
         var achievements = await Post(Replay.ACHIEVEMENT_STATS, token1001, "&user_id=1001");
         Assert.Equal("state", achievements.Source);
         Assert.Equal(2, JsonNode.Parse(achievements.Body)!.AsArray().Count);
-        // another player's user id gets the empty reply, never the recorded one; an account without a restore has a new account's
+        // another player's user id gets the empty reply, never the restored one; an account without a restore has a new account's
         // statistics (its server hunts only) and achievements (none earned yet)
         Assert.Equal("empty", (await Post(Replay.STATISTICS_TOTAL, token1001, "&user_id=555")).Source);
         var fresh = await Post(Replay.STATISTICS_TOTAL, token7, "&user_id=7");

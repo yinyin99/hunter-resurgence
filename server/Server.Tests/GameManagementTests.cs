@@ -37,9 +37,7 @@ public class GameManagementTests : StateTestBase
     async Task<Loopback> Start_()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false) { Clock = () => Start };
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     string Cookie(long id) => $"{SignIn.SessionCookie}={state.Store.CreateWebSession(id, TimeSpan.FromHours(1))}";

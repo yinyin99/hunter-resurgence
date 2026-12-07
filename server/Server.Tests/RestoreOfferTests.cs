@@ -14,7 +14,7 @@ public class RestoreOfferTests : StateTestBase
     public async Task TestTheFirstAskIsTheFirstTimeAndNoOtherIs()
     {
         var s = new State(Path.Combine(tmp, "offer.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         var own = ("X-Requested-With", "XMLHttpRequest");
         Task<Reply> Post(params (string, string)[] headers) => server.SendAsync("POST", "web.test", "/account/restore-offer", headers, Encoding.ASCII.GetBytes(""));

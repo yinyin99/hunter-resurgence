@@ -504,9 +504,7 @@ public class AccountRequestTests : StateTestBase, IAsyncLifetime
         state.LoadStoreSales(SALES(19, 95));
         state.CreateAccount(8, "second");
         (tokenA, tokenB) = (state.Store.CreateToken(ME), state.Store.CreateToken(8));
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

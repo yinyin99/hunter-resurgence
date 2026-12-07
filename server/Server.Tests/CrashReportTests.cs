@@ -16,7 +16,7 @@ public class CrashReportTests : StateTestBase, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         player = Account("player");
     }
 

@@ -1,5 +1,5 @@
 // `check-hosts [--allow <name or source>]...`: before turning direct mode on (docs/server.md#the-game-without-the-player-kit), what the game would be served that names a host: the files of the
-// mirror folders a direct request can be answered from, the recordings, and the stored links (the accounts' avatar links, the restored profiles, the trophy rows). Counts and sources only,
+// mirror folders a direct request can be answered from, the operator's data files (`catalogue.json`, `avatars.json`, `challenges.json`), and the stored links (the accounts' avatar links, the restored profiles, the trophy rows). Counts and sources only,
 // never the content; the database is opened read-only. A body is text or not as the reply rewrite decides it (<see cref="DirectHost.IsText"/>, with the Content-Type the server sends).
 // The canonical host is counted per written form in the text the rewrite covers; inside a body the rewrite skips it is listed per source; every other name that holds the canonical one, or
 // that is under the registrable domain of `game_web_host` or `game_direct_host`, is listed with its count and sources; and every `http://` address on a game host. Exit 1 for a skipped body
@@ -101,12 +101,12 @@ public static class CheckHosts
                 yield return ($"mirror/{host}/{Path.GetRelativePath(mirror, file).Replace('\\', '/')}", body, DirectHost.IsText(Replay.ContentType(Path.GetFileName(file)), body));
             }
         }
-        foreach (var (key, hit) in game.Table.Entries)
-        {
-            var source = $"recording {key.Method} {key.Host}{key.Path}";
-            yield return (source, Encoding.Latin1.GetBytes(string.Join("\n", hit.Headers.Select(h => h.Item2))), true);  // headers are always rewritten
-            yield return (source, hit.Body, DirectHost.IsText(DirectHost.ContentType(hit.Headers), hit.Body));
-        }
+        foreach (var name in new[] { "catalogue.json", "avatars.json", "challenges.json" })
+            if (Replay.DataPath(game.Cfg, name) is { } path && File.Exists(path))
+            {
+                var body = File.ReadAllBytes(path);
+                yield return ($"data {name}", body, DirectHost.IsText("application/json", body));
+            }
         if (db is null) yield break;
         using var con = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = db, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());  // never migrated, never written
         con.Open();

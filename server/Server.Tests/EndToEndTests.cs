@@ -29,9 +29,7 @@ public class EndToEndTests : StateTestBase, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, facts: Ranks);
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

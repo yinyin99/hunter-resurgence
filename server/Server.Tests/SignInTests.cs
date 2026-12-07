@@ -175,17 +175,13 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
-    async Task StartAsync(bool offline, params (string Method, string Host, string Path, string Body)[] recorded) => await StartAsync(offline, Cfg, null, recorded);
+    async Task StartAsync(bool offline) => await StartAsync(offline, Cfg, null);
 
-    async Task StartAsync(bool offline, JsonObject cfg, HttpClient? licenceHttp, params (string Method, string Host, string Path, string Body)[] recorded)
+    async Task StartAsync(bool offline, JsonObject cfg, HttpClient? licenceHttp)
     {
         if (server is not null) await server.DisposeAsync();
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: offline, avatars: AvatarList());
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        foreach (var (method, host, path, body) in recorded)
-            table.Entries[new(method, host, path, null)] = new Hit(2, "", 200, [("Content-Type", "application/json")], Encoding.UTF8.GetBytes(body));
-        server = await Loopback.StartAsync(new Game(table, cfg, state, tmp), tmp, steamHttp: new HttpClient(fake), licenceHttp: licenceHttp);
+        server = await Loopback.StartAsync(new Game(cfg, state, tmp), tmp, steamHttp: new HttpClient(fake), licenceHttp: licenceHttp);
     }
 
     // ---- helpers
@@ -1594,17 +1590,13 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestOfflineEverythingStaysAsItWas()
+    public async Task TestOfflineTheSignInAndTokenFlowsAreNotAnswered()
     {
-        await StartAsync(offline: true,
-            ("POST", "api.test", LAUNCH_START, """{"session": "recorded"}"""),
-            ("POST", "gameserver.test", JWT, """{"token": "recorded"}"""),
-            ("POST", "gameserver.test", ProtocolLiterals.LauncherBase + "/token/", """{"access_token": "recorded"}"""),
-            ("GET", "signup.test", "/", "<html>recorded</html>"));
-        Assert.Equal("""{"session": "recorded"}""", Body(await server.SendAsync("POST", "api.test", LAUNCH_START, Form, "start=100&reserve=2"u8.ToArray())));
-        Assert.Equal("""{"token": "recorded"}""", Body(await server.SendAsync("POST", "gameserver.test", JWT, Json, "{}"u8.ToArray())));
-        Assert.Equal("""{"access_token": "recorded"}""", Body(await server.SendAsync("POST", "gameserver.test", ProtocolLiterals.LauncherBase + "/token/", [], [])));
-        Assert.Equal("<html>recorded</html>", Body(await Get("signup.test", "/")));  // no start page: the local player needs no sign-in
+        await StartAsync(offline: true);
+        Assert.Equal("miss", (await server.SendAsync("POST", "api.test", LAUNCH_START, Form, "start=100&reserve=2"u8.ToArray())).Source);
+        Assert.Equal("miss", (await server.SendAsync("POST", "gameserver.test", JWT, Json, "{}"u8.ToArray())).Source);
+        Assert.Equal("miss", (await server.SendAsync("POST", "gameserver.test", ProtocolLiterals.LauncherBase + "/token/", [], [])).Source);
+        Assert.Equal("miss", (await Get("signup.test", "/")).Source);  // no start page: the local player needs no sign-in
         Assert.Equal("state", (await server.SendAsync("POST", "gameserver.test", HEARTBEAT, [], "{}"u8.ToArray())).Source);  // the local account
         Assert.Equal("miss", (await Get("web.test", "/auth/me")).Source);  // no sign-in on a local server
         Assert.Equal("miss", (await Get("web.test", "/hunters")).Source);

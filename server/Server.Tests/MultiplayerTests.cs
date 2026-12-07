@@ -35,7 +35,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
             state.CreateAccount(id, handle);
             tokens[id] = state.Store.CreateToken(id);
         }
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
@@ -537,7 +537,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
         state.Places = places ?? (databaseLoaded ? new Places(ip => Where.TryGetValue(ip.ToString(), out var place) ? place : null) : null);
         var session = await ReadyHost();
         Settings.TryNetwork("127.0.0.0/8", out var loopback);
-        var proxied = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp, [loopback]);
+        var proxied = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp, [loopback]);
         await proxied.SendAsync("POST", Gs, Replay.CONNECT, [("X-Hun-Session", session), ("X-Forwarded-For", "203.0.113.5")], "{}"u8.ToArray());
         return proxied;
     }
@@ -1089,7 +1089,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     {
         var session = await Host();
         Settings.TryNetwork("127.0.0.0/8", out var loopback);
-        await using var proxied = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp, [loopback]);
+        await using var proxied = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp, [loopback]);
         async Task<JsonNode?> Ip(string? forwarded) => Json(await proxied.SendAsync("POST", Gs, Replay.CONNECT,
             [("X-Hun-Session", session), .. forwarded is null ? Array.Empty<(string, string)>() : [("X-Forwarded-For", forwarded)]], "{}"u8.ToArray()))["network"]!["ip"];
         Assert.Equal("203.0.113.5", (string?)await Ip("198.51.100.7, 203.0.113.5"));  // the one the proxy appended
@@ -1108,7 +1108,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     {
         var session = await ReadyHost();
         Settings.TryNetwork("127.0.0.0/8", out var loopback);
-        await using var proxied = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp, [loopback]);
+        await using var proxied = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp, [loopback]);
         var connect = await proxied.SendAsync("POST", Gs, Replay.CONNECT, [("X-Hun-Session", session), ("X-Forwarded-For", forwarded)], "{}"u8.ToArray());
         Assert.Equal(recorded, (string?)Json(connect)["network"]!["ip"]);
         await Agrees(GUEST, why);
@@ -1134,7 +1134,7 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
     async Task<Loopback> Proxied()
     {
         Settings.TryNetwork("127.0.0.0/8", out var loopback);
-        return await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp, [loopback]);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp, [loopback]);
     }
 
     static Task<Reply> ConnectFrom(Loopback proxied, string session, string ip) =>

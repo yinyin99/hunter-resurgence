@@ -374,7 +374,7 @@ public class ChallengeApiTests : StateTestBase, IAsyncLifetime
         var list = JsonNode.Parse("""[{"id": 901, "update_message": "Challenge: Test completed", "objectives_hash": "h", "objectives": "[{\"objective_data\": {\"id\": 1, \"conditions\": \"a.texture() == c.texture.ALBINO\"}, \"event_type\": \"KILL\"}]"}]""")!.AsArray();
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false, challenges: list);
         state.CreateAccount(8, "player");
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
@@ -404,7 +404,7 @@ public class ChallengeApiTests : StateTestBase, IAsyncLifetime
     public async Task TestALocalServerTracksNothingAndLeavesTheCallToItsRecordings()
     {
         var local = new State(Path.Combine(tmp, "local.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES);
-        await using var other = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, local, tmp), tmp);
+        await using var other = await Loopback.StartAsync(new Replay.Game(Cfg, local, tmp), tmp);
         var reply = await other.SendAsync("POST", "api.test", Replay.USER_CHALLENGES, [("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes("user_id=8"));
         Assert.Null(JsonNode.Parse(reply.Body));  // a miss: no recording here
     }

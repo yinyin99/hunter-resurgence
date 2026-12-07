@@ -116,12 +116,12 @@ public class SmallEdgeTests : IDisposable
     [Fact]
     public void ANeutralHostAndAnApiHostFindTheSameRuleForAWebApiPath()
     {
-        var game = new Replay.Game(new Replay.HarTable(), new JsonObject(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))), null, tmp);
+        var game = new Replay.Game(new JsonObject(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))), null, tmp);
         Req Get(string host) => new("GET", host, "/v1/Recruit/get_recruits", "", _ => null, [], true);
-        var viaApi = ReplayScope.Find(game, Get("api.test"));
+        var viaApi = EmptyReplies.Find(game, Get("api.test"));
         Assert.NotNull(viaApi);
-        Assert.Same(viaApi, ReplayScope.Find(game, Get("web.test")));  // the website's /v1/ paths are the web API's
-        Assert.Null(ReplayScope.Find(game, Get("elsewhere.test")));
+        Assert.Same(viaApi, EmptyReplies.Find(game, Get("web.test")));  // the website's /v1/ paths are the web API's
+        Assert.Null(EmptyReplies.Find(game, Get("elsewhere.test")));
     }
 
     [Fact]

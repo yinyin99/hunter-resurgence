@@ -20,7 +20,7 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg(), state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg(), state, tmp), tmp);
         (player, cookie) = SignedIn("player");
     }
 
@@ -131,7 +131,7 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
         var reports = new ProblemReports(state, tmp) { MinFreeBytes = 100, FreeBytes = () => 105 };
         Assert.Equal(507, reports.Begin(player, "manual", 10, Now)!.Status);  // 105 - 10 < 100
         Assert.Null(reports.Begin(player, "manual", 5, Now));
-        await using var low = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg(long.MaxValue), state, tmp), tmp);
+        await using var low = await Loopback.StartAsync(new Replay.Game(Cfg(long.MaxValue), state, tmp), tmp);
         Assert.Equal(507, (await Send(Zip(), on: low)).Reply.Status);
         Assert.False(Directory.Exists(Dir(player)));
         // a refused start leaves the account free to send again

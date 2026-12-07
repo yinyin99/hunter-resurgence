@@ -514,9 +514,6 @@ public class InventoryTests : StateTestBase
     [Fact]
     public void TestScorePageLabels()
     {
-        var p = ProtocolLiterals.TexturePrefix;
-        var script = $"{p}ALBINO:2,{p}X:9;case n(\"{p}ALBINO\"):return\"albino\"";
-        Assert.Equal(new Dictionary<long, string> { [2] = "albino" }, ScorePage.TextureNames(script));
         // neck bones are "Neck", no part is "-", the space stays without organs
         Assert.Equal("Head (Neck, Neck, Skull)", ScorePage.BodyPart(LOCALE, 3, 369098752));
         Assert.Equal("- (Right Lung, Shoulder Blade)", ScorePage.BodyPart(LOCALE, 1, 8388610));

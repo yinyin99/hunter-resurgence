@@ -49,7 +49,8 @@ public class ProgramServeTests : IDisposable
     {
         await using var server = await host.ServeAsync();
         var lines = server.Out;
-        Assert.Contains("table: 0 keys from 0 recordings in ", lines);
+        foreach (var file in new[] { "catalogue.json", "avatars.json", "challenges.json" })
+            Assert.Contains(file + ": WARNING not found in data_dir", lines);  // a start without the operator's data files says so
         Assert.Contains("archives: 2 entries", lines);
         Assert.Contains("player state: " + Path.Combine(host.Data, "state.db"), lines);
         Assert.Contains($"listening on http://127.0.0.1:{host.Port} (admin)", lines);
@@ -207,7 +208,7 @@ public class ProgramServeTests : IDisposable
     [Trait("Category", "E2E")]
     public async Task AHunterActivatesAMissionHuntsWhatItAsksForAndIsPaidItsReward()
     {
-        host.RecordMissions("Harvest a Test Rabbit");  // the operator's recording of the catalogue: the community server then has missions
+        host.WriteMissions("Harvest a Test Rabbit");  // the operator's recording of the catalogue: the community server then has missions
         await using var server = await host.ServeAsync();
         var (_, _, token) = host.SignedIn("hunter1", ProgramHost.Steam);
         async Task<JsonNode> Missions(string path = Replay.MISSIONS, string form = "") => Json((await server.SendAsync("POST", "api.test", path, FormHeader, Encoding.ASCII.GetBytes($"oauth_access_token={token}&{form}"))).Body);

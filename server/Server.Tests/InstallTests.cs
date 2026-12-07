@@ -6,7 +6,7 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The server's starting data without recordings: a fake install (tiny files in a temp folder) and a small facts file.</summary>
+/// <summary>The server's starting data without data files: a fake install (tiny files in a temp folder) and a small facts file.</summary>
 [Collection("ProcessState")]  // a test swaps the process-wide Console.Out
 public class InstallTests : IDisposable
 {
@@ -208,7 +208,7 @@ public class InstallTests : IDisposable
     [Fact]
     public void AnAdminCommandsStateLeavesThePhotoNamesAloneAndTheServersStartRenamesThem()  // #1199
     {
-        var first = LoadState(cfg, new HarTable(), tmp)!;
+        var first = LoadState(cfg, tmp)!;
         using (var con = first.Store.Open(first.LocalAccount))
             con.Exec("INSERT INTO photos (id, account_id, photo_type, file) VALUES (5, $a, 2, '5-2.jpg')");  // a name from before the photos' token names
         string File5()
@@ -216,16 +216,16 @@ public class InstallTests : IDisposable
             using var con = first.Store.Open(first.LocalAccount);
             return (string)con.Scalar("SELECT file FROM photos WHERE account_id = $a AND id = 5")!;
         }
-        LoadState(cfg, new HarTable(), tmp, upkeep: false);  // an admin command: no photo or avatar migration
+        LoadState(cfg, tmp, upkeep: false);  // an admin command: no photo or avatar migration
         Assert.Equal("5-2.jpg", File5());
-        LoadState(cfg, new HarTable(), tmp);  // the server's start
+        LoadState(cfg, tmp);  // the server's start
         Assert.NotEqual("5-2.jpg", File5());
     }
 
     [Fact]
     public void ABuiltTopDefinitionCarriesItsArmType()
     {
-        var state = LoadState(cfg, new HarTable(), tmp)!;
+        var state = LoadState(cfg, tmp)!;
         Assert.Equal(1, (int)state.ItemInfo(500)!["arm_type"]!);  // bare-armed: the game adds the arms
         Assert.Equal(0, (int)state.ItemInfo(501)!["arm_type"]!);  // own sleeves
         Assert.False(state.ItemInfo(14)!.ContainsKey("arm_type"));  // an item without one has none, not a null
@@ -234,7 +234,7 @@ public class InstallTests : IDisposable
     [Fact]
     public void ABuiltAmmoDefinitionCarriesTheBallisticsTheGameNeeds()
     {
-        var state = LoadState(cfg, new HarTable(), tmp)!;
+        var state = LoadState(cfg, tmp)!;
         Eq("""{"velocity_falloff": 1, "penetration_factor": 22, "wounding_factor": 28, "ammo_velocity": 400, "mass": 0.02}""",
            Pick(state.ItemInfo(14)!, "velocity_falloff", "penetration_factor", "wounding_factor", "ammo_velocity", "mass"));
         Assert.Null(state.ItemInfo(15)!["velocity_falloff"]);  // a definition without any stays without
@@ -245,7 +245,7 @@ public class InstallTests : IDisposable
     [Fact]
     public void ABuiltDogCollarAndVestFitTheDogsSoThePageListsThemAsDogEquipment()
     {
-        var state = LoadState(cfg, new HarTable(), tmp)!;
+        var state = LoadState(cfg, tmp)!;
         foreach (var (id, type, fit) in new[] { (600, 25, "[]"), (601, 26, "[600]"), (602, 27, "[600]"), (603, 30, "[600]"), (604, 28, "[]"), (605, 26, "[600]") })  // the treats stay with the dogs, as in the original; the GPS is a collar by type, its client type 29 is its own
         {
             var info = state.ItemInfo(id)!;
@@ -288,20 +288,12 @@ public class InstallTests : IDisposable
         }
     }
 
-    HarTable Recorded(JsonObject connect)
-    {
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "2030-01-01", 200, [("X-Rec", "1")], Encoding.UTF8.GetBytes(Py.Dumps(connect)));
-        return table;
-    }
-
     [Fact]
-    public async Task ServerStartsWithoutRecordingsAndConnectsANewAccount()
+    public async Task ServerStartsWithoutDataFilesAndConnectsANewAccount()
     {
-        var table = new HarTable();
-        var state = LoadState(cfg, table, tmp)!;
+        var state = LoadState(cfg, tmp)!;
         Assert.Equal(Install.LocalUserId, state.LocalAccount);
-        await using var server = await Loopback.StartAsync(new Game(table, cfg, state, Path.Combine(tmp, "mirror")));
+        await using var server = await Loopback.StartAsync(new Game(cfg, state, Path.Combine(tmp, "mirror")));
         var form = new[] { ("Content-Type", "application/x-www-form-urlencoded") };
         await server.SendAsync("POST", "api.test", LAUNCH_START, form, Encoding.ASCII.GetBytes("start=900&reserve=3&loctype=LODGE"));
         var r = await server.SendAsync("POST", "gameserver.test", Replay.CONNECT);
@@ -320,9 +312,8 @@ public class InstallTests : IDisposable
     [Fact]
     public async Task AConnectIsLoggedByTheRouteWhenItIsAnsweredAndWhenItThrows()
     {
-        var table = new HarTable();
-        var state = LoadState(cfg, table, tmp)!;
-        await using var server = await Loopback.StartAsync(new Game(table, cfg, state, Path.Combine(tmp, "mirror")), console: true);
+        var state = LoadState(cfg, tmp)!;
+        await using var server = await Loopback.StartAsync(new Game(cfg, state, Path.Combine(tmp, "mirror")), console: true);
         var (old, output) = (Console.Out, new StringWriter());
         Console.SetOut(output);
         try
@@ -344,59 +335,120 @@ public class InstallTests : IDisposable
     }
 
     [Fact]
-    public void NoRecordingAndNoSampleIsNoState()
+    public void NoSampleIsNoState()
     {
+        Assert.Equal(Install.LocalUserId, SampleAccount(cfg));
         File.Delete(Path.Combine(install, "game", Install.ConnectSample));
-        Assert.Null(LoadState(cfg, new HarTable(), tmp));
+        Assert.Null(SampleAccount(cfg));
+        Assert.Null(LoadState(cfg, tmp));
     }
 
-    [Fact]
-    public void ARecordedConnectWinsOverTheInstall()
-    {
-        var connect = Fixtures.CONNECT;
-        var state = LoadState(cfg, Recorded(connect), tmp)!;
-        Assert.Equal(Fixtures.ME, state.LocalAccount);
-        Assert.Equal(Py.Dumps(connect["wallet"]), Py.Dumps(JsonNode.Parse(state.ConnectReply(Fixtures.ME))!["wallet"]));
-    }
+    const string Missions = """{"missions": [{"id": 1, "title": "m", "dependencies": [], "rewards": [], "objectives": [{"id": 0, "title": "Harvest while whistling"}]}]}""";
+
+    string DataDir() => Directory.CreateDirectory(Path.Combine(tmp, "data")).FullName;
 
     [Fact]
-    public void ACommunityServerGivesARecordedConnectItsOwnPunchThroughServer()
-    {
-        var connect = Fixtures.CONNECT;
-        connect["config"] = JsonNode.Parse("""{"nat": {"pt_server": {"ip": "recorded.test", "port": 10000}}}""");
-        cfg["offline_mode"] = false;
-        var state = LoadState(cfg, Recorded(connect), tmp)!;
-        Eq("""{"ip": "web.test", "port": 10000}""", JsonNode.Parse(state.ConnectReply(Fixtures.ME))!["config"]!["nat"]!["pt_server"]);
-    }
-
-    [Fact]
-    public void ACommunityServerReadsTheMissionRulesBesideARecordedCatalogueOnly()
+    public void ACommunityServerReadsTheMissionRulesBesideTheCatalogueFileOnly()
     {
         cfg["offline_mode"] = false;
-        var recordings = Directory.CreateDirectory(Path.Combine(tmp, "recordings")).FullName;
-        cfg["recordings_dir"] = recordings;
-        var file = Path.Combine(recordings, State.MissionRulesFile);
+        cfg["data_dir"] = DataDir();
+        var file = Path.Combine(DataDir(), State.MissionRulesFile);
         File.WriteAllText(file, """{"1/0": "harvest"}""");
-        var table = Recorded(Fixtures.CONNECT);
-        Assert.Equal(0, LoadState(cfg, table, Directory.CreateDirectory(Path.Combine(tmp, "a")).FullName)!.OverriddenObjectives);  // no recorded catalogue: the file is not read
-        table.Entries[new("POST", "api.test", APPLICATION, null)] = new Hit(2, "2030-01-01", 200, [("X-Rec", "1")],
-            """{"missions": [{"id": 1, "title": "m", "dependencies": [], "rewards": [], "objectives": [{"id": 0, "title": "Harvest while whistling"}]}]}"""u8.ToArray());
-        Assert.Equal(1, LoadState(cfg, table, Directory.CreateDirectory(Path.Combine(tmp, "b")).FullName)!.OverriddenObjectives);
+        Assert.Equal(0, LoadState(cfg, Directory.CreateDirectory(Path.Combine(tmp, "a")).FullName)!.OverriddenObjectives);  // no catalogue file: the rules file is not read
+        File.WriteAllText(Path.Combine(DataDir(), "catalogue.json"), Missions);
+        Assert.Equal(1, LoadState(cfg, Directory.CreateDirectory(Path.Combine(tmp, "b")).FullName)!.OverriddenObjectives);
         File.WriteAllText(file, """{"9/0": "harvest"}""");
-        Assert.StartsWith("mission_rules.json \"9/0\": ", Assert.Throws<InvalidDataException>(() => LoadState(cfg, table, Directory.CreateDirectory(Path.Combine(tmp, "c")).FullName)).Message);
+        Assert.StartsWith("mission_rules.json \"9/0\": ", Assert.Throws<InvalidDataException>(() => LoadState(cfg, Directory.CreateDirectory(Path.Combine(tmp, "c")).FullName)).Message);
+    }
+
+    /// <summary>The three reply files the game gets as they are on disk: an operator's formatting and a non-ASCII text stay byte for byte.</summary>
+    [Fact]
+    public async Task TheDataFilesAreTheRepliesOfThreeEndpointsByteForByte()
+    {
+        cfg["data_dir"] = DataDir();
+        var avatars = Encoding.UTF8.GetBytes("[ {\"id\": 1000000, \"url\": \"https://cdn.test/256/1000000.png\", \"name\": \"Zo\u00eb\"} ]");
+        var challenges = Encoding.UTF8.GetBytes("[\n  {\"id\": 1, \"title\": \"Caf\u00e9\", \"objectives\": \"[]\"}\n]\n");
+        var catalogue = Encoding.UTF8.GetBytes("{ \"season\": 7,\n  \"missions\": [{\"id\": 1, \"title\": \"m\u00e9\", \"dependencies\": [], \"rewards\": [], \"objectives\": [{\"id\": 0, \"title\": \"Harvest while whistling\"}]}] }");
+        File.WriteAllBytes(Path.Combine(DataDir(), "avatars.json"), avatars);
+        File.WriteAllBytes(Path.Combine(DataDir(), "challenges.json"), challenges);
+        File.WriteAllBytes(Path.Combine(DataDir(), "catalogue.json"), catalogue);
+        var log = new StringWriter();
+        var state = LoadState(cfg, tmp, log)!;
+        Assert.Equal(["catalogue.json: read from data_dir (" + catalogue.Length + " bytes)", "avatars.json: read from data_dir (" + avatars.Length + " bytes)", "challenges.json: read from data_dir (" + challenges.Length + " bytes)"],
+            log.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Where(l => l.Contains("data_dir")));
+        await using var server = await Loopback.StartAsync(new Game(cfg, state, Path.Combine(tmp, "mirror")));  // a local server sends all three unchanged
+        foreach (var (path, file) in new[] { (APPLICATION, catalogue), (AVATARS, avatars), (CHALLENGES, challenges) })
+        {
+            var reply = await server.SendAsync("POST", "api.test", path);
+            Assert.Equal((200, "data"), (reply.Status, reply.Source));
+            Assert.Equal(file, reply.Body);
+        }
+        cfg["offline_mode"] = false;  // a community server: the challenge definitions as they are, the catalogue with the season, the avatars as the state lists them
+        var community = LoadState(cfg, Directory.CreateDirectory(Path.Combine(tmp, "community")).FullName)!;
+        await using var online = await Loopback.StartAsync(new Game(cfg, community, Path.Combine(tmp, "mirror")));
+        Assert.Equal(challenges, (await online.SendAsync("POST", "api.test", CHALLENGES)).Body);
+        var application = JsonNode.Parse((await online.SendAsync("POST", "api.test", APPLICATION)).Body)!;
+        Assert.Equal(("mé", true), (((string)application["missions"]![0]!["title"]!), application["season"] is not null));
+        Assert.Equal(1000000, (long)JsonNode.Parse((await online.SendAsync("POST", "api.test", AVATARS)).Body)![0]!["id"]!);
     }
 
     [Fact]
-    public void ANewAccountNeverStartsFromARecordedConnect()
+    public async Task WithoutDataFilesTheStartLogsAWarningPerFileAndTheThreeEndpointsAreMisses()
     {
-        var connect = Fixtures.CONNECT;
-        connect["account"]!["avatar_url"] = "https://operator.test/me.png";
-        var state = LoadState(cfg, Recorded(connect), tmp)!;
-        state.CreateAccount(5000, "newcomer");
-        var reply = JsonNode.Parse(state.ConnectReply(5000))!;
-        Eq("""{"em": 1000, "gm": 15000}""", reply["wallet"]);  // the facts file's start, not the recording's
-        Assert.NotEqual(Py.Dumps(connect["inventory"]!["items"]), Py.Dumps(reply["inventory"]!["items"]));
-        Assert.StartsWith("https://game_web.test/media/avatar/256/", (string)reply["account"]!["avatar_url"]!);
-        Assert.NotEqual((string)connect["account"]!["avatar_url"]!, (string)reply["account"]!["avatar_url"]!);
+        cfg["data_dir"] = DataDir();
+        cfg["offline_mode"] = false;
+        var log = new StringWriter();
+        var state = LoadState(cfg, tmp, log)!;
+        var warnings = log.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Where(l => l.Contains("WARNING")).Select(l => l[..l.IndexOf(':')]);
+        Assert.Equal(["catalogue.json", "avatars.json", "challenges.json"], warnings);
+        Assert.NotNull(state.ItemInfo(14));  // the install's catalogue still builds the store's items
+        await using var server = await Loopback.StartAsync(new Game(cfg, state, Path.Combine(tmp, "mirror")));
+        foreach (var path in new[] { APPLICATION, AVATARS, CHALLENGES })
+        {
+            var reply = await server.SendAsync("POST", "api.test", path);
+            Assert.Equal(("miss", "null"), (reply.Source, Encoding.ASCII.GetString(reply.Body)));
+        }
+    }
+
+    /// <summary>HAR recordings are no longer read: one in an old `recordings_dir` with another catalogue changes nothing.</summary>
+    [Fact]
+    public async Task AHarInTheOldRecordingsFolderIsIgnored()
+    {
+        cfg["data_dir"] = DataDir();
+        cfg["recordings_dir"] = Directory.CreateDirectory(Path.Combine(tmp, "recordings")).FullName;
+        File.WriteAllBytes(Path.Combine(DataDir(), "challenges.json"), "[]"u8.ToArray());
+        var har = new JsonObject
+        {
+            ["log"] = new JsonObject
+            {
+                ["entries"] = new JsonArray(new JsonObject
+                {
+                    ["request"] = new JsonObject { ["method"] = "POST", ["url"] = "https://api.test" + APPLICATION },
+                    ["response"] = new JsonObject { ["status"] = 200, ["headers"] = new JsonArray(), ["content"] = new JsonObject { ["text"] = """{"recorded": "catalogue"}""" } },
+                }, new JsonObject
+                {
+                    ["request"] = new JsonObject { ["method"] = "POST", ["url"] = "https://api.test" + CHALLENGES },
+                    ["response"] = new JsonObject { ["status"] = 200, ["headers"] = new JsonArray(), ["content"] = new JsonObject { ["text"] = """[{"recorded": "challenge"}]""" } },
+                })
+            }
+        };
+        File.WriteAllText(Path.Combine((string)cfg["recordings_dir"]!, "catalogue" + ".h" + "ar"), har.ToJsonString());
+        File.WriteAllText(Path.Combine(DataDir(), "catalogue.json"), Missions);
+        var state = LoadState(cfg, tmp)!;
+        await using var server = await Loopback.StartAsync(new Game(cfg, state, Path.Combine(tmp, "mirror")));
+        Assert.Equal("[]", Encoding.ASCII.GetString((await server.SendAsync("POST", "api.test", CHALLENGES)).Body));  // the data file's, not the recording's
+        Assert.DoesNotContain("recorded", Encoding.ASCII.GetString((await server.SendAsync("POST", "api.test", APPLICATION)).Body));
+        File.Delete(Path.Combine(DataDir(), "catalogue.json"));
+        var without = LoadState(cfg, Directory.CreateDirectory(Path.Combine(tmp, "without")).FullName)!;
+        await using var other = await Loopback.StartAsync(new Game(cfg, without, Path.Combine(tmp, "mirror")));
+        Assert.Equal("miss", (await other.SendAsync("POST", "api.test", APPLICATION)).Source);  // no data file: the recording is no stand-in
+    }
+
+    [Fact]
+    public void ADataFileThatIsNotJsonStopsTheStartNamingTheFile()
+    {
+        cfg["data_dir"] = DataDir();
+        File.WriteAllText(Path.Combine(DataDir(), "avatars.json"), "[1,");
+        Assert.StartsWith("avatars.json: not JSON: ", Assert.Throws<InvalidDataException>(() => LoadState(cfg, tmp)).Message);
     }
 }

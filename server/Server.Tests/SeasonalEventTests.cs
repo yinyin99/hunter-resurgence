@@ -131,7 +131,7 @@ public class SeasonalEventTests : StateTestBase
     public async Task TestThePlayerReadsAndChangesTheSettingOnTheWebsite()
     {
         var s = New(Season(1));
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         var form = ("Content-Type", "application/x-www-form-urlencoded");
         var own = ("X-Requested-With", "XMLHttpRequest");
@@ -161,7 +161,7 @@ public class SeasonalEventTests : StateTestBase
     public async Task TestThePanelIsReadOnlyByAPlayerWhoPlaysWhileTheEventRuns()
     {
         var s = New(Season(1));
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Task<Reply> Get(params (string, string)[] headers) => server.SendAsync("GET", "web.test", "/account/events/panel", headers);
 
@@ -186,7 +186,7 @@ public class SeasonalEventTests : StateTestBase
     public async Task TestWithNoEventTheSettingIsStillReadable()
     {
         var s = New(null);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), WebCfg, s, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(WebCfg, s, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={s.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         Eq("""{"play": true, "event": null}""", JsonNode.Parse((await server.SendAsync("GET", "web.test", "/account/events", [cookie])).Body));
     }

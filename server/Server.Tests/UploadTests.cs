@@ -22,9 +22,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false);
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
         (player, cookie) = SignedIn("player", Steam);
     }
 
@@ -1029,7 +1027,7 @@ public class UploadTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task TestOfflineHasNoAccountPages()
     {
-        await using var local = await Loopback.StartAsync(new Game(new HarTable(), Cfg, new State(Path.Combine(tmp, "local.db"), Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES), tmp), tmp);
+        await using var local = await Loopback.StartAsync(new Game(Cfg, new State(Path.Combine(tmp, "local.db"), Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES), tmp), tmp);
         var reply = await local.SendAsync("POST", "web.test", "/account/restore", [("X-Requested-With", "x")], [1]);
         Assert.Equal("miss", reply.Source);
     }

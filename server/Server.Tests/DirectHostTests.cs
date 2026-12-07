@@ -18,8 +18,8 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
                          + "https%3A%2F%2F" + Canonical + "%2Ff http%3A%2F%2F" + Canonical + "%2Fg " + Canonical + " " + Longer;
     const string Longer = "https://xwww.game.test/ https://cdn.www.game.test/ https://www.game.test.evil.test/ https://www.game.testing.com/";
     static readonly string[] LongerNames = ["cdn.www.game.test", "xwww.game.test", "www.game.test.evil.test", "www.game.testing.com"];
-    static readonly byte[] RecordedText = Encoding.ASCII.GetBytes("{\"url\": \"https://" + Canonical + "/x\", \"esc\": \"https:\\/\\/" + Canonical + "\\/y\"}");
-    static readonly byte[] RecordedRaw = Encoding.ASCII.GetBytes("raw https://" + Canonical + "/z");
+    static readonly byte[] JsonText = Encoding.ASCII.GetBytes("{\"url\": \"https://" + Canonical + "/x\", \"esc\": \"https:\\/\\/" + Canonical + "\\/y\"}");
+    static readonly byte[] RawText = Encoding.ASCII.GetBytes("raw https://" + Canonical + "/z");
 
     readonly JsonObject cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
     Loopback server = null!;
@@ -62,11 +62,9 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         cfg["install_dir"] = Path.Combine(tmp, "install");  // no archives: the mirror answers
         cfg["game_web_host"] = Canonical;
         cfg["game_direct_host"] = Direct;
-        var table = new Replay.HarTable();
-        table.Entries[new("GET", Canonical, "/content/recorded.json", null)] = new(2, "", 200,
-            [("Content-Type", "application/json"), ("Link", $"<https://{Canonical}/a>; rel=preload"), ("Set-Cookie", $"r=1; Domain={Canonical}; Path=/")], RecordedText);
-        table.Entries[new("GET", Canonical, "/content/recorded.bin", null)] = new(2, "", 200, [("Content-Type", "application/octet-stream")], RecordedRaw);
-        game = new Replay.Game(table, cfg, state, Path.Combine(tmp, "mirror"));
+        Mirror("content/page.json", JsonText);
+        Mirror("content/raw.bin", RawText);  // a binary type: served as it is
+        game = new Replay.Game(cfg, state, Path.Combine(tmp, "mirror"));
         server = await Loopback.StartAsync(game, tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
     }
 
@@ -168,11 +166,10 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         var head = await Twice("HEAD", "/manifest.webmanifest", [], names: false);
         Assert.Contains(("Content-Length", (await Fetch(Direct, "GET", "/manifest.webmanifest")).Body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)), head.Headers);
         Assert.Empty(head.Body);
-        // recorded replies: a text one (body and headers rewritten, a cookie's Domain too), a binary one (served as recorded)
-        var recorded = await Twice("GET", "/content/recorded.json", []);
-        Assert.Equal("{\"url\": \"https://" + Direct + "/x\", \"esc\": \"https:\\/\\/" + Direct + "\\/y\"}", recorded.Text);
-        Assert.Contains(("Set-Cookie", $"r=1; Domain={Direct}; Path=/"), recorded.Headers);
-        Assert.Equal(RecordedRaw, (await Twice("GET", "/content/recorded.bin", [], names: false)).Body);
+        // a JSON file (body rewritten), a binary one (served as it is)
+        var json = await Twice("GET", "/content/page.json", []);
+        Assert.Equal("{\"url\": \"https://" + Direct + "/x\", \"esc\": \"https:\\/\\/" + Direct + "\\/y\"}", json.Text);
+        Assert.Equal(RawText, (await Twice("GET", "/content/raw.bin", [], names: false)).Body);
         var picture = await Twice("GET", "/content/pictures/deer.png", [], names: false);
         Assert.Equal(Picture, picture.Body);
         Assert.Equal(Picture, (await Twice("GET", $"/media/avatar/256/{Avatar}.png", [], names: false)).Body);
@@ -266,7 +263,7 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     public async Task TestWithoutTheSettingTheDirectNameIsAnUnknownHost()
     {
         cfg.Remove("game_direct_host");
-        await using var plain = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror")), tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
+        await using var plain = await Loopback.StartAsync(new Replay.Game(cfg, state, Path.Combine(tmp, "mirror")), tmp, trustedProxies: [IPNetwork.Parse("127.0.0.1/32")]);
         var direct = await Fetch(plain, Direct, "GET", "/client");
         Assert.Equal((404, 0), (direct.Status, direct.Robots.Length));  // nor marked
         Assert.Equal(200, (await Fetch(plain, Canonical, "GET", "/client")).Status);
@@ -362,10 +359,12 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     {
         var direct = new DirectHost(Canonical, Direct);
         var text = Encoding.ASCII.GetBytes("see https://" + Canonical + "/x");
-        Assert.Equal("see https://" + Direct + "/x", Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [], text, "har")).Body));
-        Assert.Same(Picture, direct.Rewrite(new Reply(200, [], Picture, "har")).Body);  // a NUL byte: binary
+        Assert.Equal("see https://" + Direct + "/x", Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [], text, "state")).Body));
+        Assert.Same(Picture, direct.Rewrite(new Reply(200, [], Picture, "state")).Body);  // a NUL byte: binary
         Assert.Same(Picture, direct.Rewrite(new Reply(200, [("Content-Type", "image/png")], Picture, "mirror")).Body);
         Assert.Same(text, direct.Rewrite(new Reply(200, [("Content-Type", "application/octet-stream")], text, "mirror")).Body);
+        var cookie = direct.Rewrite(new Reply(200, [("Content-Type", "application/json"), ("Set-Cookie", $"r=1; Domain={Canonical}; Path=/")], JsonText, "state"));  // a header's host, a cookie's Domain too
+        Assert.Contains(("Set-Cookie", $"r=1; Domain={Direct}; Path=/"), cookie.Headers);
         var moved = direct.Rewrite(new Reply(302, [("Location", "http://" + Canonical.ToUpperInvariant() + "/next")], [], "auth"));
         Assert.Equal(("Location", "https://" + Direct + "/next"), Assert.Single(moved.Headers));
         // the launch URL keeps the canonical host: the game only looks in it for its word
@@ -398,7 +397,7 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
     public void TestOnlyTheWholeCanonicalNameIsRewritten(string text, string named)
     {
         var direct = new DirectHost(Canonical, Direct);
-        Assert.Equal(named, Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [("Content-Type", "text/plain")], Encoding.ASCII.GetBytes(text), "har")).Body));
+        Assert.Equal(named, Encoding.ASCII.GetString(direct.Rewrite(new Reply(200, [("Content-Type", "text/plain")], Encoding.ASCII.GetBytes(text), "state")).Body));
         Assert.Equal(named, Assert.Single(direct.Rewrite(new Reply(302, [("Location", text)], [], "auth")).Headers).Value);
     }
 
@@ -422,7 +421,7 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
 
         // without the host in force nothing is announced
         cfg.Remove("game_direct_host");
-        await using var plain = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, Path.Combine(tmp, "mirror")), tmp);
+        await using var plain = await Loopback.StartAsync(new Replay.Game(cfg, state, Path.Combine(tmp, "mirror")), tmp);
         state.GameDirect = true;
         Assert.Equal("""{"build": null}""", (await Fetch(plain, "web.test", "GET", "/stats/game")).Text);
     }
@@ -484,14 +483,14 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
             PlayerRows.AddTrophy(con, "/v1/Trophy/list", "53", O("""{"id": 53, "image": "https://cdn.game.test/x.png"}"""));
         var report = Run(out var code);
         Assert.Equal(1, code);
-        // the page and the script each hold every form once; the recorded JSON one more escaped one
+        // the page and the script each hold every form once; the JSON file one more escaped one
         foreach (var (form, n) in new[] { ("relative", 2), ("json_https", 3), ("json_http", 2), ("encoded_https", 2), ("encoded_http", 2), ("http", 2) })
             Assert.Contains($"\n  {form,-14} {n}\n", report);
         Assert.Matches(@"\n  https +\d+\n", report);
-        // inside bodies the rewrite skips, by the same Content-Type the server sends: a picture, a file of an unknown extension, a recording typed as binary
+        // inside bodies the rewrite skips, by the same Content-Type the server sends: a picture, a file of an unknown extension, a file typed as binary
         Assert.Contains($"\n  mirror/{Canonical}/content/notes.zzz 1 in mirror/{Canonical}/content/notes.zzz\n", report);
         Assert.Contains($"\n  mirror/{Canonical}/content/pictures/deer.png 2 in", report);
-        Assert.Contains($"\n  recording GET {Canonical}/content/recorded.bin 1 in", report);
+        Assert.Contains($"\n  mirror/{Canonical}/content/raw.bin 1 in", report);
         // longer names that hold the canonical one, names under its domain (a leading `.` or `*.` too), in every mirror folder a direct request reaches, and the stored links
         Assert.Contains($"\n  cdn.www.game.test 2 in mirror/{Canonical}/client/index.html, mirror/{Canonical}/static/app/1.0/client.js\n", report);
         foreach (var name in new[] { "xwww.game.test 2", "www.game.test.evil.test 2", "www.game.testing.com 2" })
@@ -506,7 +505,7 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         string[] names = ["cdn.www.game.test", "xwww.game.test", "www.game.test.evil.test", "www.game.testing.com", "api.game.test", "GAME.test", ".game.test", "*.game.test", "api2.game.test", "img.game.test", "cdn.game.test"];
         Assert.Contains("api.game.test 1 (allowed)", Run(out code, names));
         Assert.Equal(1, code);  // the skipped bodies are not allowed yet
-        var allowed = Run(out code, [.. names, $"mirror/{Canonical}/content/notes.zzz", $"mirror/{Canonical}/content/pictures/deer.png", $"recording GET {Canonical}/content/recorded.bin"]);
+        var allowed = Run(out code, [.. names, $"mirror/{Canonical}/content/notes.zzz", $"mirror/{Canonical}/content/pictures/deer.png", $"mirror/{Canonical}/content/raw.bin"]);
         Assert.True(code == 0, allowed);
     }
 
@@ -550,7 +549,7 @@ public class DirectHostTests : StateTestBase, IAsyncLifetime
         Assert.DoesNotContain(plain.Headers, h => h.Name == "Cache-Control");
         Assert.Equal([DirectHost.NoIndex], plain.Robots);
         Assert.False((await Fetch(Canonical, "GET", "/content/plain.html")).NoTransform);  // the canonical host's reply is as it was
-        foreach (var path in new[] { "/static/app/1.0/client.js", "/manifest.webmanifest", "/content/recorded.json", "/content/pictures/deer.png", "/robots.txt", "/store", "/stats/game" })
+        foreach (var path in new[] { "/static/app/1.0/client.js", "/manifest.webmanifest", "/content/page.json", "/content/pictures/deer.png", "/robots.txt", "/store", "/stats/game" })
             Assert.False((await Fetch(Direct, "GET", path)).NoTransform, path);  // scripts, JSON, pictures, the redirect and robots.txt are no HTML
     }
 }

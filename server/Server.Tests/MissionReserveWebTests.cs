@@ -20,7 +20,7 @@ public class MissionReserveWebTests : MissionTestBase
     public async Task TestAClueInAnotherReserveTicksNothingOnThePageOrInTheGamesReplyAndOneInItsOwnDoes()
     {
         state = New("web-reserve.db", Missions);
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, state, tmp), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
         var token = state.Store.CreateToken(ME);
         Assert.Equal(200, (await server.SendAsync("POST", "web.test", "/account/missions/activate", [cookie, ("X-Requested-With", "x"), ("Content-Type", "application/x-www-form-urlencoded")], Encoding.ASCII.GetBytes("mission_id=1"))).Status);

@@ -20,7 +20,7 @@ public class RequestLogTests : IDisposable
     [Fact]
     public async Task TestAMissIsLoggedByKeysOnlyAndSwaggerOriginsAreNot()
     {
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, null, Path.Combine(tmp, "mirror")), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, null, Path.Combine(tmp, "mirror")), tmp);
         await server.SendAsync("POST", "api.test", "/v1/Nope/nope?b=2&a=1", [Form], "z=secret&y=1"u8.ToArray());
         await server.SendAsync("POST", "api.test", "/v1/Nope/nope", [Form, ("Origin", "http://localhost")], "z=secret&y=1"u8.ToArray());
         var text = File.ReadAllText(Path.Combine(tmp, "misses.jsonl"));
@@ -34,7 +34,7 @@ public class RequestLogTests : IDisposable
     [Fact]
     public async Task TestTelemetryBodiesAreCutAt64Kilobytes()
     {
-        await using var server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, null, Path.Combine(tmp, "mirror")), tmp);
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, null, Path.Combine(tmp, "mirror")), tmp);
         await server.SendAsync("POST", "telemetry.test", "/collect", [], new byte[100 * 1024].Select(_ => (byte)'a').ToArray());
         var line = JsonNode.Parse(File.ReadAllLines(Path.Combine(tmp, "telemetry.jsonl")).Single())!;
         Assert.Equal(65536, ((string)line["body"]!).Length);

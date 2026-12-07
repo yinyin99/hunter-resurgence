@@ -292,7 +292,6 @@ public class SettingsTests : IDisposable
     {
         var s = Load(Minimal());
         Assert.Equal(Path.Combine(tmp, "data"), s.DataDir);
-        Assert.Equal(Path.Combine(tmp, "recordings"), s.RecordingsDir);
         Assert.Equal(Path.Combine(tmp, "mirror"), s.MirrorDir);
         Assert.Equal(Path.Combine(tmp, "game-copy"), (string)s.Cfg["install_dir"]!);
         Assert.Equal("gameserver.test", (string)s.Cfg["gameserver_host"]!);

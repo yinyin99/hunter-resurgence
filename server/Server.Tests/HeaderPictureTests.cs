@@ -40,9 +40,7 @@ public class HeaderPictureTests : StateTestBase
     {
         state = new State(Db, Py.DumpBytes(Connect()), BASE, ICON, Catalogue(), LOCALE, TEXTURES, offline: false);
         state.CreateAccount(B, "second");
-        var table = new Replay.HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        return await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
     void Earn(long id, long category, string triggers)

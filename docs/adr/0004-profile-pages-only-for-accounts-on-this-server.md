@@ -16,6 +16,6 @@ A **profile page** (in the game and on the website) exists for an account of the
 
 - A player has a profile page after they have an account on the server: signing in creates it, and a restore fills it with the profile of the backup. Until then the page shows what the account has, not the backup.
 - A banned account's page is "Page not found", like an unknown handle.
-- A local server runs for one player and replays its recordings; it has no other players' pages.
+- A local server runs for one player; it has no other players' pages.
 - Deleting an account ("Delete my data") removes its page with its rows.
 - Changing who may be shown, for example a private mode, takes a new ADR that supersedes this one.

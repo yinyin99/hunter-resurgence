@@ -21,9 +21,7 @@ public class LocalShotLogTests : StateTestBase, IAsyncLifetime
     {
         state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { ShotFreeBytes = () => long.MaxValue };
         state.CreateAccount(A, "alpha", "76561190000000001");
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
         cookie = state.Store.CreateWebSession(A, TimeSpan.FromDays(1));
     }
 

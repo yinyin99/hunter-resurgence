@@ -21,11 +21,9 @@ public class StoreAvatarTests : StateTestBase, IAsyncLifetime
             avatars: (JsonArray)JsonNode.Parse("""[{"id": 1000000, "url": "https://avatar.test/256/1000000.png", "gender": "m", "name": "Male 1", "unlock_item_id": null, "unlocked": true}]""")!);
         state.CreateAccount(Buyer, "buyer");
         state.CreateAccount(Other, "other");
-        var table = new HarTable();
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Hit(2, "", 200, [], "{}"u8.ToArray());
         var stock = Directory.CreateDirectory(Path.Combine(tmp, "images", "avatars", "256")).FullName;
         File.WriteAllBytes(Path.Combine(stock, $"{Picture}.png"), [4, 2]);
-        server = await Loopback.StartAsync(new Game(table, new JsonObject(Cfg.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["images_dir"] = Path.Combine(tmp, "images") }, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Game(new JsonObject(Cfg.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["images_dir"] = Path.Combine(tmp, "images") }, state, tmp), tmp);
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();

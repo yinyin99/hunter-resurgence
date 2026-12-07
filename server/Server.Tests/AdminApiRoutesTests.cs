@@ -20,12 +20,9 @@ public class AdminApiRoutesTests : IAsyncLifetime
     {
         state = new State(Path.Combine(tmp, "state.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES);
         state.Clock = () => 1_800_000_000;
-        var table = new Replay.HarTable();
-        table.Entries[new("GET", "api.test", "/v1/one", null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        table.Entries[new("GET", "api.test", "/v1/two", "a=1")] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        server = await Loopback.StartAsync(new Replay.Game(table, Cfg, state, tmp), tmp);
+        server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
         Directory.CreateDirectory(Path.Combine(tmp, "none"));
-        stateless = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), Cfg, null, Path.Combine(tmp, "none")));
+        stateless = await Loopback.StartAsync(new Replay.Game(Cfg, null, Path.Combine(tmp, "none")));
     }
 
     public async ValueTask DisposeAsync()
@@ -41,10 +38,9 @@ public class AdminApiRoutesTests : IAsyncLifetime
     static async Task<(HttpStatusCode, string?, string)> Seen(HttpResponseMessage r) => (r.StatusCode, r.Content.Headers.ContentType?.MediaType, await r.Content.ReadAsStringAsync());
 
     [Fact]
-    public async Task StatusCountsTheRecordingsWithoutParametersAndSaysWhereTheStateIs()
+    public async Task StatusSaysWhereTheStateIs()
     {
         var status = JsonNode.Parse(await server.Http.GetStringAsync("http://localhost/admin/status"))!;
-        Assert.Equal(1, (int)status["recordedKeys"]!);  // the reply with a query string is not a distinct key
         Assert.Equal(Path.Combine(tmp, "state.db"), (string)status["stateDb"]!);
         var without = JsonNode.Parse(await stateless.Http.GetStringAsync("http://localhost/admin/status"))!;
         Assert.Null(without["stateDb"]);

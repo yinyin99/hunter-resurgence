@@ -1,6 +1,6 @@
 # Changing the mission reader
 
-The reader (`Reader` in `server/Server/MissionConditions.cs`) turns an objective's English title into conditions, and a change can silently change what other titles mean. The recorded catalogue is not in the repo, so no test sees it: the maintainer's catalogue does.
+The reader (`Reader` in `server/Server/MissionConditions.cs`) turns an objective's English title into conditions, and a change can silently change what other titles mean. The catalogue file is not in the repo, so no test sees it: the maintainer's catalogue does.
 
 A pull request that changes what the reader reads (a regex, a name table, a stop word) does **not** put the before/after diff of `coverage --rules` (docs/server.md, "Reading the rules") of the real catalogue in its body: it holds the operator's data (real titles, places, weapons, makers, finishes) and has been forbidden in public since 2026-11-27. The body carries instead: the counts of the changed rules per fix group (how many objectives read differently, grouped by what the change fixes), the warnings that appeared or went (their kinds and counts, no title), and the invented-catalogue rows the tests use (`server/Server.Tests/mission-cases`), which show each change on made-up names. The real before/after diff lives in the operator's private repository: the maintainer runs it there, against the maintainer's catalogue, before merging; the body says so, or says the author could not run it.
 

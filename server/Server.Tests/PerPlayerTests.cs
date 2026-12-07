@@ -7,32 +7,19 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The community-mode rule of ReplayScope: a recording answers global endpoints only; per-player ones come from the
-/// database or are empty. Two accounts see only their own data. A local server still replays everything.</summary>
+/// <summary>The empty replies of the per-player endpoints (EmptyReplies): they come from the database or are empty. Two accounts see only their own data.</summary>
 public class PerPlayerTests : StateTestBase, IAsyncLifetime
 {
-    const string Recorded = "RECORDED-PLAYER";
     static readonly JsonObject Cfg = new(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
     static readonly (string, string)[] FormHeader = [("Content-Type", "application/x-www-form-urlencoded")];
-    Loopback community = null!, local = null!;
+    Loopback community = null!;
     string tokenA = "", tokenB = "";
 
-    static string HostOf(ReplayScope.Rule rule) => rule.Host == "gs" ? "gameserver.test" : rule.Host + ".test";
+    static string HostOf(EmptyReplies.Rule rule) => rule.Host + ".test";
 
     /// <summary>A concrete path of a rule: the first alternative, optional parts left out.</summary>
-    static string Sample(ReplayScope.Rule rule) =>
+    static string Sample(EmptyReplies.Rule rule) =>
         Regex.Replace(rule.Path, @"\(([^()]*)\)(\?)?", m => m.Groups[2].Success ? "" : m.Groups[1].Value.Split('|')[0]).Replace(@"\d+", "5").Replace(".*", "x");
-
-    static Replay.HarTable Recordings()
-    {
-        var table = new Replay.HarTable();
-        foreach (var rule in ReplayScope.Rules)
-            foreach (var method in new[] { "GET", "POST" })
-                table.Entries[new(method, HostOf(rule), Sample(rule), null)] = new Replay.Hit(2, "", 200, [], Encoding.ASCII.GetBytes(Recorded));
-        table.Entries[new("POST", "api.test", "/v1/Unlisted/endpoint", null)] = new Replay.Hit(2, "", 200, [], Encoding.ASCII.GetBytes(Recorded));
-        table.Entries[new("POST", "gameserver.test", Replay.CONNECT, null)] = new Replay.Hit(2, "", 200, [], "{}"u8.ToArray());
-        return table;
-    }
 
     State NewState(string name, bool offline) =>
         new(Path.Combine(tmp, name), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: offline);
@@ -43,15 +30,10 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         state.CreateAccount(8, "second");
         state.GrantItems(8, 19);
         (tokenA, tokenB) = (state.Store.CreateToken(ME), state.Store.CreateToken(8));
-        community = await Loopback.StartAsync(new Replay.Game(Recordings(), Cfg, state, tmp), tmp);
-        local = await Loopback.StartAsync(new Replay.Game(Recordings(), Cfg, NewState("local.db", offline: true), tmp), tmp);
+        community = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
     }
 
-    protected override async ValueTask StopServersAsync()
-    {
-        await community.DisposeAsync();
-        await local.DisposeAsync();
-    }
+    protected override async ValueTask StopServersAsync() => await community.DisposeAsync();
 
     /// <summary>A request with the token (none: no token); the website's reads go as a signed-in visitor, ME: the reads of players are for signed-in players only.</summary>
     Task<Reply> Send(Loopback server, string method, string host, string path, string? token, string body = "") => server.SendAsync(method, host, path,
@@ -67,18 +49,18 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
     [Fact]
     public void TestEveryRuleMatchesItsOwnSample()
     {
-        var game = new Replay.Game(Recordings(), Cfg, null, tmp);
-        foreach (var rule in ReplayScope.Rules)
+        var game = new Replay.Game(Cfg, null, tmp);
+        foreach (var rule in EmptyReplies.Rules)
         {
             var req = new Req("POST", HostOf(rule), Sample(rule), "", _ => null, [], false);
-            Assert.Same(rule, ReplayScope.Find(game, req));
+            Assert.Same(rule, EmptyReplies.Find(game, req));
         }
     }
 
     [Fact]
     public void TestEveryEmptyReplyIsJson()
     {
-        foreach (var rule in ReplayScope.Rules.Where(r => !r.Global))
+        foreach (var rule in EmptyReplies.Rules)
         {
             Assert.True(rule.Status is 200 or 404, $"{rule.Host} {rule.Path}: {rule.Status}");
             if (rule.ContentType == "application/json")
@@ -87,30 +69,16 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestACommunityServerNeverReturnsARecordingForAPerPlayerEndpoint()
+    public async Task TestAnUnlistedEndpointGetsTheMissReplyAndAListedOneNeverDoes()
     {
-        foreach (var rule in ReplayScope.Rules.Where(r => !r.Global))
-            foreach (var method in new[] { "GET", "POST" })
-                foreach (var token in new string?[] { tokenA, null })
-                {
-                    var reply = await Send(community, method, HostOf(rule), Sample(rule), token);
-                    Assert.True(!Encoding.ASCII.GetString(reply.Body).Contains(Recorded) && reply.Source != "har", $"{method} {rule.Host} {rule.Path} ({token is null}): {reply.Source}");
-                }
-        // an endpoint the table does not list is per player too
+        foreach (var rule in EmptyReplies.Rules)
+            foreach (var token in new string?[] { tokenA, null })
+            {
+                var reply = await Send(community, "POST", HostOf(rule), Sample(rule), token);
+                Assert.True(reply.Source is "state" or "empty" or "denied", $"{rule.Host} {rule.Path} ({token is null}): {reply.Source}");
+            }
         var unlisted = await Send(community, "POST", "api.test", "/v1/Unlisted/endpoint", tokenA);
         Assert.Equal(("miss", "null"), (unlisted.Source, Encoding.ASCII.GetString(unlisted.Body)));
-    }
-
-    [Fact]
-    public async Task TestAGlobalEndpointIsStillReplayedAndALocalServerReplaysEverything()
-    {
-        foreach (var rule in ReplayScope.Rules.Where(r => r.Global))
-        {
-            var reply = await Send(community, "POST", HostOf(rule), Sample(rule), tokenA);
-            Assert.Equal(Recorded, Encoding.ASCII.GetString(reply.Body));
-        }
-        foreach (var rule in ReplayScope.Rules.Where(r => !r.Global && r.Host == "api" && !r.Path.Contains("Me/") && !r.Path.Contains("Expedition/list") && !r.Path.Contains("Inventory/list") && !r.Path.Contains("Application/discounts")))  // the discounts are the operator's sales, never the recording
-            Assert.Equal(Recorded, Encoding.ASCII.GetString((await Send(local, "POST", HostOf(rule), Sample(rule), null)).Body));
     }
 
     [Fact]

@@ -93,7 +93,7 @@ public class LinkedRolesTests : StateTestBase, IAsyncLifetime
         {
             ["discord_client_id"] = AppId, ["discord_client_secret"] = "test-secret",
         };
-        server = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), cfg, state, tmp), tmp, discordHttp: new HttpClient(discord));
+        server = await Loopback.StartAsync(new Replay.Game(cfg, state, tmp), tmp, discordHttp: new HttpClient(discord));
     }
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
@@ -428,12 +428,12 @@ public class LinkedRolesTests : StateTestBase, IAsyncLifetime
         {
             ["discord_client_id"] = AppId, ["discord_client_secret"] = "test-secret", ["discord_veteran_at"] = 15000L,
         };
-        await using (var at = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), fifteen, state, tmp), tmp, discordHttp: new HttpClient(discord)))
+        await using (var at = await Loopback.StartAsync(new Replay.Game(fifteen, state, tmp), tmp, discordHttp: new HttpClient(discord)))
             Assert.Equal(15000, (int)JsonNode.Parse((await at.SendAsync("GET", "web.test", "/auth/me", [("Cookie", "hr_session=" + cookie)])).Body)!["discordVeteranAt"]!);
 
         // without the Discord settings Linked Roles are off: both answers are null, and the pages offer no link
         var plain = new JsonObject(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))));
-        await using var off = await Loopback.StartAsync(new Replay.Game(new Replay.HarTable(), plain, state, tmp), tmp);
+        await using var off = await Loopback.StartAsync(new Replay.Game(plain, state, tmp), tmp);
         var me = JsonNode.Parse((await off.SendAsync("GET", "web.test", "/auth/me", [("Cookie", "hr_session=" + cookie)])).Body)!.AsObject();
         Assert.Equal((true, null, true, null), (me.ContainsKey("discordLinked"), me["discordLinked"], me.ContainsKey("discordVeteranAt"), me["discordVeteranAt"]));
     }
