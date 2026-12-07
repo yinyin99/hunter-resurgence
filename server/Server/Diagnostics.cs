@@ -9,24 +9,25 @@ public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostic
 {
     public const int Days = 30, ShortSeconds = 60, MaxHunts = 100;
 
-    /// <summary>`Launcher`: the launcher version that started the hunt (null: unknown).</summary>
-    public sealed record Hunt(long Id, long Start, long Seconds, string? Launcher = null);
+    /// <summary>`Launcher`: the launcher version that started the hunt (null: unknown). `Connection`: `direct` or `kit`, how its game reached the server; `Why`: the launcher's reason for its connection (#1489; both null: unknown).</summary>
+    public sealed record Hunt(long Id, long Start, long Seconds, string? Launcher = null, string? Connection = null, string? Why = null);
 
     public static Diagnostics Of(Store store, long account, long now)
     {
         var since = now - Days * 86400L;
         using var con = store.Open(account);
         List<Hunt> Hunts(string where) =>
-            [.. con.Rows("SELECT id, start_ts, end_ts - start_ts, launcher FROM expeditions WHERE account_id = $a AND end_ts IS NOT NULL AND start_ts >= ? AND " + where
+            [.. con.Rows("SELECT id, start_ts, end_ts - start_ts, launcher, connection, connection_why FROM expeditions WHERE account_id = $a AND end_ts IS NOT NULL AND start_ts >= ? AND " + where
                          + " ORDER BY start_ts DESC LIMIT ?", since, MaxHunts)
-                .Select(r => new Hunt((long)r[0], (long)Convert.ToDouble(r[1]), (long)Convert.ToDouble(r[2]), r[3] as string))];
+                .Select(r => new Hunt((long)r[0], (long)Convert.ToDouble(r[1]), (long)Convert.ToDouble(r[2]), r[3] as string, r[4] as string, r[5] as string))];
         return new(CrashReports.Recent(store, account, since), Hunts("end_ts = last_seen"), Hunts($"end_ts - start_ts < {ShortSeconds}"),
                    (long)con.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a AND event = 30 AND ts >= ?", since)!);
     }
 
     static string At(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("u", CultureInfo.InvariantCulture);
 
-    static string Line(Hunt h) => $"  hunt {h.Id}\t{At(h.Start)}\t{h.Seconds} s" + (h.Launcher is null ? "" : $"\tlauncher {h.Launcher}");
+    static string Line(Hunt h) => $"  hunt {h.Id}\t{At(h.Start)}\t{h.Seconds} s" + (h.Launcher is null ? "" : $"\tlauncher {h.Launcher}")
+        + (h.Connection is null && h.Why is null ? "" : $"\tconnection {h.Connection ?? "none"}" + (h.Why is null ? "" : $" ({h.Why})"));
 
     /// <summary>The text of the `review diagnostics` command.</summary>
     public IEnumerable<string> Lines()

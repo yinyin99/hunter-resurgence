@@ -656,9 +656,11 @@ public class MultiplayerTests : StateTestBase, IAsyncLifetime
             using var con = state.Store.Open(who);
             return con.Scalar("SELECT launcher FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string;
         }
-        var hosted = await Page(HOST, "mp=host&reserve=2&lodge=101&time=540&loadout=0&name=Camp&max_players=2", "HunterResurgence-Launcher/0.50.1");
+        var hosted = await Page(HOST, "mp=host&reserve=2&lodge=101&time=540&loadout=0&name=Camp&max_players=2&connection=kit&connection_why=the%20player%20chose%20the%20old%20connection%20setup", "HunterResurgence-Launcher/0.50.1");
         Assert.Equal(200, hosted.Status);
         Assert.Equal("0.50.1", Launcher(HOST));
+        using (var con = state.Store.Open(HOST))
+            Assert.Equal("the player chose the old connection setup", con.Scalar("SELECT connection_why FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1") as string);  // through the form's escaping once
         await Beat(Regex.Match((string)Json(hosted)["url"]!, "/([0-9a-f]{40})/lang/").Groups[1].Value, HOST, Port(Guid1));
         var joined = await Page(GUEST, $"mp=join&network_id={(long)(await Listed(GUEST))["id"]!}&lodge=101&loadout=0", "HunterResurgence-Launcher/0.50.2-test.9");
         Assert.Equal(200, joined.Status);

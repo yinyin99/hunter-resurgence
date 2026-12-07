@@ -21,6 +21,8 @@ public class ServerServersServiceTests
 
     sealed class Bridge : ILauncherBridge
     {
+        public (string Mode, string Why)? Connection;
+        public (string Mode, string Why)? NextConnection => Connection;
         public List<string> Started { get; } = [];
         public bool IsSteam => false;
         public bool JoinsLodges { get; set; }
@@ -269,6 +271,14 @@ public class ServerServersServiceTests
         Assert.Equal([$"game://play.test/{Session}/lang/en_US/access_token/a/refresh_token/b"], bridge.Started);
         var post = Assert.Single(fake.Seen);
         Assert.Equal((HttpMethod.Post, ServerLaunchApi.Launch, "hr_session=secret", "reserve=2&lodge=101&time=480&loadout=4&lang=en_US"), (post.Method, post.Path, post.Cookie, post.Body));
+    }
+
+    [Fact]
+    public async Task AStartSendsTheConnectionTheLauncherExpectsAndWhy()
+    {
+        var fake = new Fake(Answer);
+        Assert.True((await Make(fake, new Bridge { Connection = ("kit", "the player chose the old connection setup") }).StartSingleAsync(2, 101, 480, 4)).Ok);
+        Assert.Equal("reserve=2&lodge=101&time=480&loadout=4&lang=en_US&connection=kit&connection_why=the+player+chose+the+old+connection+setup", Assert.Single(fake.Seen).Body);
     }
 
     [Fact]
