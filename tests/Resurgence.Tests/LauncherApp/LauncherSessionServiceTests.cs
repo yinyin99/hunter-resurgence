@@ -201,6 +201,21 @@ public sealed class LauncherSessionServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AFailedOpenThatIsNotAWin32ErrorIsLoggedWithoutACode()
+    {
+        var log = new GooseCallTests.Lines();
+        var service = Make(new ServerCookie(), _ => throw new InvalidOperationException(), log: log);
+
+        var wait = service.SignInWithBrowserAsync();
+        service.CancelBrowserSignIn();
+        await wait;
+
+        var warning = Assert.Single(log.Seen, l => l.Contains("could not be opened", StringComparison.Ordinal));
+        Assert.Contains("InvalidOperationException", warning);
+        Assert.DoesNotContain("Win32", warning);
+    }
+
+    [Fact]
     public async Task TheAddressOfAWaitingSignInIsTheOneTheBrowserOpened()
     {
         string? shown = null;

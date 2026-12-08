@@ -95,7 +95,7 @@ public sealed class LauncherSessionService : ISessionService
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException or IOException) // no browser for https, a broken association or a policy: the page offers the address to paste instead
             {
                 openFailed = true;
-                log.LogWarning("The browser could not be opened for the sign-in ({Error}, Win32 error {Code}): the page offers the address to copy", e.GetType().Name, (e as System.ComponentModel.Win32Exception)?.NativeErrorCode);
+                log.LogWarning("The browser could not be opened for the sign-in ({Error}{Code}): the page offers the address to copy", e.GetType().Name, e is System.ComponentModel.Win32Exception w ? $", Win32 error {w.NativeErrorCode}" : "");
             }
 
             var code = await WaitForBrowser(listener, state, ct);
