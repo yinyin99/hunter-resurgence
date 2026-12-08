@@ -72,29 +72,35 @@ static class GameLog
         return (end < 0 ? rest : rest[..end]).Trim().EndsWith(path, StringComparison.Ordinal);
     }
 
-    /// <summary>The game's receive time-out (<c>WinHttp_SetupSession</c>): its <c>V1 WAITING</c> line for a request says <c>60000 ms elapsed</c> when the request has had no byte for that long.</summary>
+    /// <summary>The game's receive time-out: its <c>V1 WAITING</c> line for a request says <c>60000 ms elapsed</c> when the request has been waiting that long in all (not: with no byte for that long; a trickling reply that arrives late has the line too).</summary>
     const int ReceiveTimeoutMs = 60_000;
 
     /// <summary>The newest <c>*.netlog</c> written since <paramref name="since"/> has a <see cref="ReplyCut(string)"/>; false: no such log, or it cannot be read.</summary>
     public static bool ReplyCut(string folder, DateTimeOffset since) => Read(folder, since) is { } text && ReplyCut(text);
 
     /// <summary>
-    /// The game's connect waited the whole receive time-out (<c>V1 WAITING: https://&lt;host&gt;/…/connect | 60000 ms elapsed...</c>) and no heartbeat followed: the server answered (#1118: <c>V1 &lt;- 200</c> at the time-out, or <c>V1 &lt;- 0</c>) but the
-    /// reply did not get through, which is what a network that stops large transfers to the CDN does. A slow connect that did arrive and led to a hunt has heartbeats; one that took less than the time-out has no such line.
+    /// The game's connect waited its whole 60 s receive time-out (<c>V1 WAITING: https://&lt;host&gt;/…/connect | 60000 ms elapsed...</c>) and nothing in the netlog shows that the reply was read: the game never left its first state
+    /// (<c>CGameStateInit::OnExit()</c>), never parsed the reply (<c>read_from_json:</c>) and sent no other request (a hunt's heartbeat, a tutorial's <c>heartbeatScenario</c> or ping). The server answered 200 or not at all (#1118) and the reply did not get through,
+    /// which is what a network that stops large transfers to the CDN does. A connect that took less than the time-out has no such line; one that answered 401 or 500 to 599 at any time is the server's own answer, never a cut.
     /// </summary>
     public static bool ReplyCut(string text)
     {
-        bool waited = false, beating = false;
+        bool waited = false;
         foreach (var line in text.AsSpan().EnumerateLines())
         {
             if (line.IndexOf("V1 WAITING: ", StringComparison.Ordinal) is var w and >= 0 && line[(w + 12)..] is var wait && IsCall(wait, "/connect")
                 && wait.IndexOf(" | ", StringComparison.Ordinal) is var bar and >= 0 && wait[(bar + 3)..] is var tail && tail.IndexOf(' ') is var space and > 0
                 && int.TryParse(tail[..space], out var ms))
                 waited |= ms >= ReceiveTimeoutMs;
-            else if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsCall(line[(q + 11)..], "/heartbeat"))
-                beating = true;
+            else if (line.Contains("CGameStateInit::OnExit", StringComparison.Ordinal) || line.Contains("read_from_json:", StringComparison.Ordinal))
+                return false;
+            else if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && !IsCall(line[(q + 11)..], "/connect") && line[(q + 11)..].Contains("://", StringComparison.Ordinal))
+                return false;
+            else if (line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
+                && int.TryParse(answer[..colon], out var status) && IsCall(answer[(colon + 2)..], "/connect") && (status == 401 || status is >= 500 and <= 599))
+                return false;
         }
-        return waited && !beating;
+        return waited;
     }
 
     /// <summary>Each game process writes this line first: a netlog that more than one start wrote has an earlier session's lines before the last one.</summary>

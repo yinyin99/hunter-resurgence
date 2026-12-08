@@ -245,11 +245,13 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// place with a reply it cannot use. Then a read of 200 is connected, also with a connect request without an answer (the game's threads can lose the answer line); without a read, that request is not connected in a
     /// session from <see cref="ConnectWait"/> (the game's connect time-out) to <see cref="Lasting"/>: a shorter one may be a game that was closed or quit while it waited. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost)
     /// is unknown (null): counted as connected, the exit's own cause decides what the player is told.
-    /// A connect that waited the game's whole receive time-out and led to no heartbeat (<paramref name="replyCut"/>, <see cref="GameLog.ReplyCut(string)"/>) with the answer 200, 0 or none is not connected whatever the answer was: <see cref="DirectVerdict.Cut"/>, #1118.
+    /// A connect that waited the game's whole receive time-out and led to nothing (<paramref name="replyCut"/>, <see cref="GameLog.ReplyCut(string)"/>) is not connected, whether the netlog's answer was 200 (the reply started and did not arrive), 0 or none: <see cref="DirectVerdict.Cut"/>, #1118.
+    /// With 0 or none the game's memory read must be missing, 200 or 12002 (timed out): a connect-phase error (12029, 12007, 12175) keeps its own verdict below.
     /// </summary>
     public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran, ConnectResult? read = null, bool replyCut = false) =>
         code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
-        : replyCut && netlog is (true, null or 0 or 200) ? new(false, "reply cut: the connect waited the game's 60 s receive time-out and no heartbeat followed", true)
+        : replyCut && netlog is (true, null or 0 or 200) && (netlog?.Status == 200 || read is null or { Status: 200 } or { Error: 12002 })
+            ? new(false, $"reply cut ({(netlog!.Value.Status is { } st ? $"netlog status {st}" : "netlog connect without answer")}): the connect waited the game's 60 s receive time-out and nothing followed it", true)
         : netlog is (true, 200) ? new(true, "netlog status 200")
         : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
         : netlog is (true, { } s) ? new(false, $"netlog status {s}")

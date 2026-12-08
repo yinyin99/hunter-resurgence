@@ -659,6 +659,14 @@ public class DirectStartTests
         // not cut: a slow connect that arrived (a WAITING line of 15 s only) and led to a hunt, a connect that waited 60 s and still led to one, the heartbeat's own wait, a quick connect
         Assert.False(GameLog.ReplyCut(SlowButComplete));
         Assert.False(GameLog.ReplyCut(CutNetlog() + $"12:01:05.000\tV1 -> POST https://{Host}/v1/json/client/heartbeat\n"));
+        // the 60000 line is the request's whole wait: a reply that trickled in after 61 s was read all the same, whatever came next (a tutorial's own calls, a game closed in its start-up, a failed join)
+        var read = "12:01:01.260\tread_from_json: clients=1 local_index=0 host_index=0 host_user_id=1 user_id=1 is_host=1 singleplayer=1\n";
+        Assert.False(GameLog.ReplyCut(CutNetlog() + $"12:01:09.000\tV1 -> POST https://{Host}/v1/json/client/heartbeatScenario\n12:01:12.000\tV1 -> POST https://{Host}/v1/json/client/ping\n"));
+        Assert.False(GameLog.ReplyCut(CutNetlog() + read + "12:01:08.000\tCGameStateInit::OnExit()\n12:01:09.000\tCGameStateNetworkStartup::OnEnter()\n12:01:12.000\tWM_CLOSE\n"));
+        Assert.False(GameLog.ReplyCut(CutNetlog() + "12:01:08.000\tCGameStateInit::OnExit()\n"));
+        Assert.False(GameLog.ReplyCut(CutNetlog() + read));
+        // the server's own answers anywhere in the connect's tries are no cut: 503s, then the final 0 at the time-out
+        Assert.False(GameLog.ReplyCut(CutNetlog(0).Replace("12:00:01.201\tV1 -> body", $"12:00:01.250\tV1 <- 503: {ConnectUrl} | body: \n12:00:01.201\tV1 -> body")));
         Assert.False(GameLog.ReplyCut(SlowButComplete.Replace("15000 ms", "60000 ms").Replace("/connect |", "/heartbeat |")));
         Assert.False(GameLog.ReplyCut(Netlog(200)));
         Assert.False(GameLog.ReplyCut(""));
@@ -674,6 +682,17 @@ public class DirectStartTests
             Assert.Equal((false, true), (verdict.Connected, verdict.Cut));
             Assert.StartsWith("reply cut", verdict.Evidence);
         }
+        // a start that never got going (0 or none) and whose game memory read names a connect-phase error keeps its failure mark and kit retry; a read that timed out, 200 or missing is the cut
+        Assert.Equal(new DirectVerdict(false, "netlog status 0"), DirectMode.Verdict((true, 0), 0, ran, new ConnectResult(0, 12029), replyCut: true)); // the game's own 0 at the connect's failure: not a cut
+        Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12029 (cannot connect)"), DirectMode.Verdict((true, null), 0, ran, new ConnectResult(0, 12029), replyCut: true));
+        Assert.Equal(new DirectVerdict(false, "game memory status 0, Windows error 12007 (name not resolved)"), DirectMode.Verdict((true, null), 0, ran, new ConnectResult(0, 12007), replyCut: true));
+        Assert.True(DirectMode.Verdict((true, 0), 0, ran, new ConnectResult(0, 12002), replyCut: true).Cut);
+        Assert.True(DirectMode.Verdict((true, 0), 0, ran, new ConnectResult(200, 0), replyCut: true).Cut);
+        Assert.True(DirectMode.Verdict((true, 200), 0, ran, new ConnectResult(0, 12029), replyCut: true).Cut); // the netlog's 200 wins over the read, as before
+        // the evidence keeps the answer
+        Assert.Equal("reply cut (netlog status 200): the connect waited the game's 60 s receive time-out and nothing followed it", DirectMode.Verdict((true, 200), 0, ran, replyCut: true).Evidence);
+        Assert.StartsWith("reply cut (netlog status 0)", DirectMode.Verdict((true, 0), 0, ran, replyCut: true).Evidence);
+        Assert.StartsWith("reply cut (netlog connect without answer)", DirectMode.Verdict((true, null), 0, ran, replyCut: true).Evidence);
         // the same answers without the cut keep their old verdicts; the server's own answers and a game that never started are no cut
         Assert.Equal(new DirectVerdict(true, "netlog status 200"), DirectMode.Verdict((true, 200), 0, ran));
         Assert.Equal(new DirectVerdict(null, "netlog status 503, the server's own answer"), DirectMode.Verdict((true, 503), 0, ran, replyCut: true));
