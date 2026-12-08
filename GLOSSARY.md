@@ -50,7 +50,7 @@ The zip of a backup folder; the file a player keeps private and later restores.
 _Avoid_: zip (alone), archive
 
 **Release zip**:
-The download that holds the backup tool and its `settings.json`; not a backup zip.
+The download that held the backup tool and its `settings.json`; releases no longer carry it. Not a backup zip.
 _Avoid_: the zip
 
 **My account**:
