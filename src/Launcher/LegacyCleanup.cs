@@ -71,8 +71,22 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
     public bool Due(string? connection, TimeSpan ran) => connection == "direct" && ran > DirectMode.Lasting
         && prefs.OldSetupCleanup is not { Done: true } && (found = Find(place)).Count > 0;
 
-    // off the UI thread: Windows asks for administrator rights and for the certificate while this runs. The marker is written before the first prompt, so a launcher closed in the middle never asks by itself again
-    public Task<LegacyRemoval> RemoveAsync() => Task.Run(() =>
+    readonly object gate = new();
+    Task<LegacyRemoval>? running;
+
+    // off the UI thread: Windows asks for administrator rights and for the certificate while this runs. The marker is written before the first prompt, so a launcher closed in the middle never asks by itself again.
+    // A removal that is still running is shared: Settings' Remove now during the automatic one waits for it and does not ask Windows a second time
+    public Task<LegacyRemoval> RemoveAsync()
+    {
+        lock (gate)
+            return running ??= Task.Run(RemoveNow).ContinueWith(t =>
+            {
+                lock (gate) running = null;
+                return t.GetAwaiter().GetResult();
+            }, TaskScheduler.Default);
+    }
+
+    LegacyRemoval RemoveNow()
     {
         prefs.OldSetupCleanup = (prefs.OldSetupCleanup ?? new()) with { Done = true };
         save();
@@ -81,7 +95,7 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
         prefs.OldSetupCleanup = prefs.OldSetupCleanup with { Removed = r.Removed, Refused = r.Refused };
         save();
         return r;
-    });
+    }
 
     /// <summary>The parts on this PC now, each <see cref="HostsPart"/>, <see cref="AuthorityPart"/> or <see cref="LeafPart"/>. A part that cannot be looked at (a hosts file that cannot be read) is not found.</summary>
     public static IReadOnlyList<string> Find(Place p)

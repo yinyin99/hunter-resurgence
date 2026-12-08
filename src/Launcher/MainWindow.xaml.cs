@@ -61,7 +61,7 @@ public partial class MainWindow : Window
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Dispatcher.UnhandledException += (_, e) => { if (LauncherLog.FromDisplayChange(e.Exception)) { gameWindow.DrawingLost(); RedrawSoon(); } };
         // closing while the game runs closes the game too, so the player is asked; Windows shutdown and sign-out are never held up
-        Application.Current.SessionEnding += (_, _) => ending = true;
+        Application.Current.SessionEnding += (_, _) => { ending = true; running.LauncherClosing = true; }; // Windows ends the session: the game's exit is no news, and no cleanup may start
         Closed += (_, _) =>
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;

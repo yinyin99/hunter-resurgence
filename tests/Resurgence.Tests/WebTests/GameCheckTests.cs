@@ -194,7 +194,7 @@ public sealed class GameCheckTests : UiContext
     [InlineData("check:exe", "Check.Exe.Other", "The game's program file is not the original one: in Steam, Properties, Installed files, Verify integrity of game files.", "Open Steam")]
     [InlineData(null, "Launch.UnknownGame", "This copy of the game is not supported: its program file is not the one the launcher knows. Verify the game's files in Steam, then start again.", "Open Steam")]
     [InlineData(null, "Launch.NoDirect", "The community server is not ready for this launcher yet, so the game cannot start. Try again later.", null)]
-    [InlineData(null, "Launch.Unsupported", "The launcher could not connect this copy of the game to the community server, so it did not start.", null)]
+    [InlineData(null, "Launch.Unsupported", "The launcher could not connect this copy of the game to the community server, so it did not start. Try again; if it keeps failing, a security program may be blocking the launcher.", null)]
     [InlineData("check:running", "Launch.AlreadyRunning", "The game is already running.", "Close the game")]
     [InlineData("check:running", "Launch.LeftOver", "A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.", "Close the game")]
     [InlineData(null, "Launch.LowMemory", "Not enough free memory to start the game. Close other programs and try again.", null)]

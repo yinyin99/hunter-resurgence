@@ -264,7 +264,7 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Het spel is niet gevonden. Controleer de map in de instellingen.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Het spel kon niet worden gestart.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Het spel kon niet worden gestart: Windows vereist er beheerdersrechten voor. Open de Eigenschappen van het programmabestand van het spel, tabblad Compatibiliteit, schakel "Dit programma als beheerder uitvoeren" uit (ook onder "Instellingen voor alle gebruikers wijzigen") en start opnieuw.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>De launcher kon deze kopie van het spel niet met de communityserver verbinden, dus het is niet gestart.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>De launcher kon deze kopie van het spel niet met de communityserver verbinden, dus het is niet gestart. Probeer het opnieuw; als het blijft mislukken, blokkeert mogelijk een beveiligingsprogramma de launcher.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Steam wordt gestart…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Starten zonder Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Gestart zonder Steam: Steam-prestaties staan uit voor deze sessie.</value></data>

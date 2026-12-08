@@ -201,6 +201,28 @@ public sealed class LegacyCleanupTests : IDisposable
         Assert.False(restarted.Due("direct", Lasted));
     }
 
+    // Settings' Remove now while the automatic removal waits at Windows' prompt joins it: Windows is asked once
+    [Fact]
+    public async Task ARemovalThatIsStillRunningIsSharedNotStartedTwice()
+    {
+        Plant();
+        File.SetAttributes(place.HostsFile, FileAttributes.ReadOnly);
+        using var release = new ManualResetEventSlim();
+        place.AtPrompt = () => release.Wait();
+        var c = Cleanup();
+        var first = c.RemoveAsync();
+        Assert.True(SpinWait.SpinUntil(() => place.Prompts == 1, TimeSpan.FromSeconds(10)));
+        var second = c.RemoveAsync();
+        Assert.Same(first, second);
+        release.Set();
+        Assert.Equal(["ca", "hosts", "leaf"], (await second).Removed.Order());
+        Assert.Equal(1, place.Prompts);
+        // a later run (Settings after a refusal) starts anew
+        var again = c.RemoveAsync();
+        Assert.NotSame(first, again);
+        await again;
+    }
+
     [Fact]
     public void TheMarkerStopsEverything()
     {
