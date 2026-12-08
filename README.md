@@ -56,7 +56,7 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 | Launcher that installs and updates itself; Steam's Play button opens it; Game settings for the game's language, units and display mode, and for how the website and launcher pages show dates and times; Report a problem builds a diagnostics zip you can save or send to the operator | |
 | Website and launcher in 19 languages | |
 | Referral codes with reward levels the operator sets; link your Discord account for roles and a one-time reward | |
-| More rewards for a while when the operator sets it: harvest bonus periods (for example ×1.25 weeks or ×2 weekends, [how](docs/server.md#harvest-gm-bonus)) and mission reward bonuses: more gm$ and em$ for missions and daily missions ([how](docs/server.md#mission-reward-bonus)) | |
+| More rewards for a while when the operator sets it: harvest bonus periods (for example ×1.25 weeks or ×2 weekends, [how](docs/server.md#harvest-gm-bonus)) and mission reward bonuses: more gm$ and em$ for missions, more gm$ for daily missions ([how](docs/server.md#mission-reward-bonus)) | |
 | News on the website and in the launcher, written by the operator on the server ([how](docs/server.md#news)); the number of hunters and games online in the menu bar; a banner and, in the game, a warning 30, 10, 5 and 1 minutes before a planned downtime, so you can finish your hunt ([how](docs/server.md#planned-downtime)) | |
 | A Donate page (Ko-fi or crypto) to support the operator personally, once you have played some hours here: optional, and it gives nothing in the game ([how](docs/website.md#donate)) | |
 
