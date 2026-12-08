@@ -12,7 +12,10 @@ public sealed class FrontWindowTests
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowW")] static extern nint FindWindow(string? cls, string caption);
     [DllImport("user32.dll", EntryPoint = "PostMessageW")] static extern bool PostMessage(nint window, uint message, nint w, nint l);
 
-    [Fact]
+    /// <summary>The test puts a real topmost window on the desktop of whoever runs it: only the CI runner (GITHUB_ACTIONS is set there) has a desktop to spare.</summary>
+    public static bool OnCi => Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
+
+    [Fact(SkipUnless = nameof(OnCi), Skip = "puts a window on the desktop; runs on the CI runner only")]
     public async Task AnOwnerlessQuestionOfTheThreadIsBroughtToTheFront()
     {
         var caption = "front-window-test-" + Guid.NewGuid().ToString("N");
@@ -21,7 +24,7 @@ public sealed class FrontWindowTests
         {
             started.SetResult(FrontWindow.CurrentThread);
             using var front = FrontWindow.Watch(FrontWindow.CurrentThread);
-            MessageBox(0, "Do you want to DELETE the following certificate?", caption, 0); // blocks until it is closed, as the store's question does
+            MessageBox(0, "FrontWindow test window, closes itself", caption, 0); // blocks until it is closed, as the store's question does
         }, TaskCreationOptions.LongRunning);
         await started.Task;
         try
@@ -30,8 +33,9 @@ public sealed class FrontWindowTests
         }
         finally
         {
-            PostMessage(FindWindow(null, caption), WmClose, 0, 0);
-            await asking;
+            // closed whatever the test found, and never waited for longer than 10 s
+            SpinWait.SpinUntil(() => { PostMessage(FindWindow(null, caption), WmClose, 0, 0); return asking.IsCompleted; }, TimeSpan.FromSeconds(10));
+            Assert.True(asking.IsCompleted);
         }
     }
 }

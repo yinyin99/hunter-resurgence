@@ -4,7 +4,7 @@ namespace Resurgence.Launcher;
 
 /// <summary>
 /// Windows asks "Do you want to DELETE the following certificate from the Root Store?" from the thread that removes the certificate, as a window with no owner: it opens behind the launcher's maximized window and is never
-/// focused, and its default answer is No (#654's real-game test). While <see cref="Watch"/> runs, every visible window of that thread is put in front: topmost (works whichever process is in the foreground), then focused.
+/// focused, and its default answer is No (#654's real-game test). While <see cref="Watch"/> runs, every visible window of that thread is put in front: topmost (works whichever process is in the foreground), without taking the focus (a key meant for the dialog that opens at the same moment must not answer the question, whose default is No).
 /// </summary>
 public static class FrontWindow
 {
@@ -59,14 +59,13 @@ public static class FrontWindow
     {
         foreach (var w in Windows(thread).Where(w => !IsTopmost(w)))
         {
-            SetWindowPos(w, Topmost, 0, 0, 0, 0, NoMove | NoSize);
-            SetForegroundWindow(w);
+            SetWindowPos(w, Topmost, 0, 0, 0, 0, NoMove | NoSize | NoActivate | AsyncWindowPos);
         }
     }
 
     const int ExStyle = -20;
     const long TopmostStyle = 0x8;
-    const uint NoSize = 0x1, NoMove = 0x2;
+    const uint NoSize = 1, NoMove = 2, NoActivate = 16, AsyncWindowPos = 16384;
     static readonly nint Topmost = -1;
 
     delegate bool EnumWindowsProc(nint window, nint param);
@@ -76,6 +75,5 @@ public static class FrontWindow
     [DllImport("user32.dll")] static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern long GetWindowLongPtr(nint window, int index);
     [DllImport("user32.dll")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
-    [DllImport("user32.dll")] static extern bool SetForegroundWindow(nint window);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 }
