@@ -41,7 +41,7 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 - A free start kit (two weapons, ammunition, binoculars); ammunition is unlimited, and the free water bottle is refilled at every hunt start.
 - Kills, harvest, score sheets, gold and XP; a tutorial for new players.
 - Missions, daily missions and challenges. The server can't judge some mission objectives yet; those can't be finished until it can.
-- Seasonal events while the operator runs them, such as Halloween 2026 on its 5 reserves, with its panel, one personal mission and a community campaign (the operator gives the prizes after it ends). Turn events on or off in Settings or on the hunt start screen.
+- Seasonal events while the operator runs them, such as Halloween 2026 on its 5 reserves, with its panel, one personal mission, community missions all hunters work on together and a community campaign (the operator gives the prizes after it ends). Turn events on or off in Settings or on the hunt start screen.
 
 **Multiplayer (beta)**
 - Host a game or join one from the launcher's list: 2 to 8 hunters, friends only or open, an optional password; show only games in your language; ban a hunter from your games.
@@ -74,7 +74,6 @@ Planned, with no dates:
 
 - Competitions and antler boards
 - The full in-game map
-- The Halloween 2026 community missions
 - Offline / LAN play on your own PC
 
 ## Get your old profile back
