@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Eşyalarınız ve görev ilerlemeniz bu sayfa açıkken güncellenir.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>En iyi sonraki alım: {0} ({1} gm$ kazandırır, {2} gm$ tutar)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Eski bağlantı kurulumunu kaldır</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Eski bağlantı kurulumu kaldırılıyor</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Başlatıcının artık eski bağlantı kurulumuna ihtiyacı yok (Windows hosts dosyasındaki bir satır ve “Hunter Resurgence local CA” sertifikası). Şimdi bunları kaldırıyor. Windows size iki kez soracak: değişikliğe izin verin, sonra sertifikanın silinmesini onaylayın. İki seferde de Evet’i seçin.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Oyun artık topluluk sunucusuna doğrudan bağlanıyor, bu yüzden bu bilgisayardaki eski bağlantı kurulumuna gerek kalmadı. Kaldırınca şunlar silinir:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>Windows hosts dosyasındaki oyunun sunucu adları</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>Windows güven listendeki Hunter Resurgence local CA sertifika yetkilisi</value></data>

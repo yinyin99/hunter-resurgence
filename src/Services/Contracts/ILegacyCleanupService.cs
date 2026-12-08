@@ -17,4 +17,7 @@ public interface ILegacyCleanupService
 
     /// <summary>Removes every part found (Windows asks for administrator rights for the hosts file and to confirm deleting the certificate); the start is recorded first, so it never runs by itself again, then the outcome. It runs by itself once, after a direct session that connected (<see cref="GameExit.LegacyCleanup"/>); Settings runs it too.</summary>
     Task<LegacyRemoval> RemoveAsync();
+
+    /// <summary>Brings the launcher's window to the front, restored when minimized: the popup that explains the removal (<c>LegacyNoticeModal</c>) opens in a window the player looks at, before Windows asks anything. The website and the mock do nothing.</summary>
+    void BringLauncherToFront();
 }

@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Dine genstande og din missionsfremgang opdateres, mens siden er åben.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bedste næste køb: {0} (indbringer {1} gm$, koster {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Fjern den gamle forbindelsesopsætning</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Fjerner den gamle forbindelsesopsætning</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcheren har ikke længere brug for den gamle forbindelsesopsætning (en linje i Windows’ hosts-fil og certifikatet “Hunter Resurgence local CA”). Den fjerner dem nu. Windows spørger dig to gange: tillad ændringen, og bekræft derefter sletningen af certifikatet. Tryk på Ja begge gange.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Spillet forbinder nu direkte til fællesskabsserveren, så den gamle forbindelsesopsætning på denne pc er ikke længere nødvendig. Når den fjernes, forsvinder:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>spillets servernavne i Windows' hosts-fil</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>certifikatmyndigheden Hunter Resurgence local CA i din tillidsliste i Windows</value></data>

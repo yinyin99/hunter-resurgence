@@ -7,6 +7,8 @@ public sealed class MockLegacyCleanupService(string? mock = null) : ILegacyClean
 
     public string Folder => @"C:\Users\Hunter\AppData\Local\hunter-resurgence-play";
 
+    public void BringLauncherToFront() { }
+
     public Task<LegacyRemoval> RemoveAsync()
     {
         string[] refused = mock == "legacy:refused" ? ["ca"] : [];

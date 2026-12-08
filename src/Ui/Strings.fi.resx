@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Esineesi ja tehtäväedistymisesi päivittyvät, kun tämä sivu on auki.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Paras seuraava ostos: {0} (tuottaa {1} gm$, maksaa {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Poista vanha yhteysasetus</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Vanhan yhteysasetuksen poistaminen</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Käynnistin ei enää tarvitse vanhaa yhteysasetusta (rivi Windowsin hosts-tiedostossa ja varmenne ”Hunter Resurgence local CA”). Se poistaa ne nyt. Windows kysyy kahdesti: salli muutos ja vahvista sitten varmenteen poistaminen. Valitse molemmilla kerroilla Kyllä.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Peli yhdistää nyt suoraan yhteisöpalvelimeen, joten tämän tietokoneen vanhaa yhteysasetusta ei enää tarvita. Poistaminen vie pois:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>pelin palvelinnimet Windowsin hosts-tiedostossa</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>varmenteen myöntäjän Hunter Resurgence local CA Windowsin luotettujen luettelostasi</value></data>

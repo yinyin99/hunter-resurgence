@@ -60,8 +60,16 @@ public sealed class LauncherEnv
         read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null, probe: DirectMode.ProbeAsync);
 
     LegacyCleanup? legacy;
+    /// <summary>The launcher's window over the others, restored when minimized (it is minimized while a game runs); asynchronously, as the caller may hold a lock the window's thread waits for.</summary>
+    static void BringToFront() => Application.Current?.Dispatcher.BeginInvoke((Action)(() =>
+    {
+        if (Application.Current.MainWindow is not { } window) return;
+        GameProcess.BringToFront(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+        window.Activate();
+    }));
+
     /// <summary>The old connection setup still on this PC and its removal (docs/launcher.md#removing-the-old-connection-setup).</summary>
-    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default, launcherLog.CreateLogger(typeof(LegacyCleanup).FullName!));
+    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default, launcherLog.CreateLogger(typeof(LegacyCleanup).FullName!), BringToFront);
 
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 

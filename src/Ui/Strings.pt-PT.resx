@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Os seus itens e o progresso das missões atualizam-se enquanto esta página estiver aberta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Melhor próxima compra: {0} (rende {1} gm$, custa {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Remover a configuração de ligação antiga</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>A remover a configuração de ligação antiga</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>O launcher já não precisa da configuração de ligação antiga (uma linha no ficheiro hosts do Windows e o certificado “Hunter Resurgence local CA”). Remove-a agora. O Windows vai perguntar duas vezes: permita a alteração e depois confirme a eliminação do certificado. Escolha Sim nas duas vezes.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>O jogo liga-se agora diretamente ao servidor da comunidade, por isso a configuração de ligação antiga deste PC já não é necessária. Removê-la retira:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>os nomes de servidor do jogo no ficheiro hosts do Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>a autoridade de certificação Hunter Resurgence local CA da sua lista de confiança do Windows</value></data>

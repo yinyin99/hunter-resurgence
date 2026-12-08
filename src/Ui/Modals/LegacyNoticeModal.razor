@@ -1,0 +1,19 @@
+@inject ModalService Modal
+
+@* the automatic removal of the old connection setup explains itself before it starts (ModalService.ShowEnd, docs/launcher.md#removing-the-old-connection-setup): OK, the × and Escape all answer true, which starts the removal;
+   another dialog replacing this one answers false: nothing starts, and no marker is written *@
+<div class="notice dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="notice-title" @onkeydown="Key">
+    <button type="button" class="close" id="notice-close" aria-label="@L["Store.Close"]" @onclick="Answer">&times;</button>
+    <h2 id="notice-title">@L["LegacyNotice.Title"]</h2>
+    <p>@L["LegacyNotice.Text"]</p>
+    <div class="actions"><button type="button" class="btn btn-primary" id="notice-ok" autofocus @onclick="Answer">@L["Alert.Ok"]</button></div>
+</div>
+
+@code {
+    /// <summary>Completed with true when the player answered (OK, ×, Escape): the service closes this dialog itself and starts the removal.</summary>
+    [Parameter, EditorRequired] public TaskCompletionSource<bool> Done { get; set; } = null!;
+
+    void Answer() => Done.TrySetResult(true);
+
+    void Key(KeyboardEventArgs e) { if (e.Key == "Escape") Answer(); }
+}

@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Ваши предметы и ход миссий обновляются, пока эта страница открыта.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Лучшая следующая покупка: {0} (прибыль {1} gm$, цена {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Удалить старую настройку подключения</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Удаление старой настройки подключения</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Лаунчеру больше не нужна старая настройка подключения (строка в файле hosts Windows и сертификат «Hunter Resurgence local CA»). Сейчас он её удалит. Windows спросит дважды: разрешите изменение, затем подтвердите удаление сертификата. Оба раза нажмите «Да».</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Теперь игра подключается к серверу сообщества напрямую, поэтому старая настройка подключения на этом ПК больше не нужна. При удалении исчезнут:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>имена серверов игры в файле hosts Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>центр сертификации Hunter Resurgence local CA в вашем списке доверия Windows</value></data>

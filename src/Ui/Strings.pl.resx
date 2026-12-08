@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>Twoje przedmioty i postęp misji aktualizują się, gdy ta strona jest otwarta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Najlepszy następny zakup: {0} (zysk {1} gm$, koszt {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Usuń starą konfigurację połączenia</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Usuwanie starej konfiguracji połączenia</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher nie potrzebuje już starej konfiguracji połączenia (wiersza w pliku hosts systemu Windows i certyfikatu „Hunter Resurgence local CA”). Usuwa ją teraz. Windows zapyta dwukrotnie: zezwól na zmianę, a potem potwierdź usunięcie certyfikatu. Za każdym razem wybierz Tak.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Gra łączy się teraz bezpośrednio z serwerem społeczności, więc stara konfiguracja połączenia na tym komputerze nie jest już potrzebna. Usunięcie zabiera:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>nazwy serwerów gry w pliku hosts systemu Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>urząd certyfikacji Hunter Resurgence local CA z Twojej listy zaufanych w Windows</value></data>

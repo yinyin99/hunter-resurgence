@@ -2210,6 +2210,8 @@
   <data name="MI.Live" xml:space="preserve"><value>A tárgyaid és a küldetések állása frissül, amíg az oldal nyitva van.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Legjobb következő vásárlás: {0} (hozam {1} gm$, ára {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítása</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítása</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Az indítónak már nincs szüksége a régi kapcsolatbeállításra (egy sor a Windows hosts fájljában és a „Hunter Resurgence local CA” tanúsítvány). Most eltávolítja őket. A Windows kétszer is rákérdez: engedélyezd a módosítást, majd erősítsd meg a tanúsítvány törlését. Mindkétszer az Igen lehetőséget válaszd.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>A játék most már közvetlenül csatlakozik a közösségi szerverhez, így a gépen lévő régi kapcsolatbeállításra nincs többé szükség. Az eltávolítás törli:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>a játék szerverneveit a Windows hosts fájljában</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>a Hunter Resurgence local CA hitelesítésszolgáltatót a Windows megbízhatósági listádból</value></data>

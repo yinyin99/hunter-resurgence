@@ -15,6 +15,8 @@ public sealed class LegacyCleanupModalTests : UiContext
         public IReadOnlyList<string> Found { get; private set; } = found;
         public string Folder => @"C:\Users\Hunter\AppData\Local\hunter-resurgence-play";
         public int Removals;
+        public int Fronts;
+        public void BringLauncherToFront() => Fronts++;
         public Task<LegacyRemoval> RemoveAsync()
         {
             Removals++;
@@ -96,17 +98,66 @@ public sealed class LegacyCleanupModalTests : UiContext
         Assert.Contains("cannot sign anything (its key was destroyed when it was made) and is valid only for the game's old server names", line);
     }
 
-    // #654: a session that connected directly runs the removal by itself through the start the launcher's pages make (GameStarted), once its exit is known, and opens no question of its own
-    [Fact]
-    public async Task ASessionThatConnectedDirectlyRemovesItByItselfAfterAStart()
+    // #654: a session that connected directly explains the removal in a popup first (the launcher comes to the front), then removes by itself; the answer opens "Done hunting"
+    async Task<(Fake Fake, ModalService Modal)> Qualifying(params string[] found)
     {
-        var fake = Use(["hosts"]);
+        var fake = Use(found);
         var modal = Services.GetRequiredService<ModalService>();
         modal.GameStarted(Task.FromResult<GameExit?>(new GameExit(0, 1800, "steam", false, null, LegacyCleanup: true)));
-        for (var i = 0; i < 200 && fake.Removals == 0; i++) await Task.Delay(10);
-        Assert.Equal(1, fake.Removals);
         for (var i = 0; i < 200 && modal.Type is null; i++) await Task.Delay(10);
-        Assert.Equal(typeof(GameStartedModal), modal.Type); // "Done hunting for now?", not a cleanup dialog
+        return (fake, modal);
+    }
+
+    [Fact]
+    public async Task ASessionThatConnectedDirectlyExplainsTheRemovalBeforeAnyRemovalStarts()
+    {
+        var (fake, modal) = await Qualifying("hosts", "ca");
+        Assert.Equal(typeof(LegacyNoticeModal), modal.Type);
+        await Task.Delay(100);
+        Assert.Equal((0, 1), (fake.Removals, fake.Fronts)); // nothing is removed yet, and the launcher was brought to the front
+        var cut = Render<LegacyNoticeModal>(p => p.Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters![nameof(LegacyNoticeModal.Done)]!));
+        Assert.Equal("Removing the old connection setup", cut.Find("#notice-title").TextContent);
+        Assert.Contains("Press Yes both times.", cut.Find("p").TextContent);
+    }
+
+    [Theory]
+    [InlineData("#notice-ok")]
+    [InlineData("#notice-close")]
+    public async Task OkAndTheCrossEachStartExactlyOneRemovalAndThenDoneHuntingOpens(string button)
+    {
+        var (fake, modal) = await Qualifying("hosts");
+        Render<LegacyNoticeModal>(p => p.Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters![nameof(LegacyNoticeModal.Done)]!)).Find(button).Click();
+        for (var i = 0; i < 200 && modal.Type != typeof(GameStartedModal); i++) await Task.Delay(10);
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+        Assert.Equal(1, fake.Removals);
+    }
+
+    [Fact]
+    public async Task EscapeAnswersThePopupToo()
+    {
+        var (fake, modal) = await Qualifying("hosts");
+        Render<LegacyNoticeModal>(p => p.Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters![nameof(LegacyNoticeModal.Done)]!)).Find(".notice").KeyDown(new Microsoft.AspNetCore.Components.Web.KeyboardEventArgs { Key = "Escape" });
+        for (var i = 0; i < 200 && modal.Type != typeof(GameStartedModal); i++) await Task.Delay(10);
+        Assert.Equal(1, fake.Removals);
+    }
+
+    // another dialog replacing the popup (or the launcher closing) removes nothing: the marker is written by the removal, so the next qualifying session asks again
+    [Fact]
+    public async Task AnotherDialogReplacingThePopupRemovesNothing()
+    {
+        var (fake, modal) = await Qualifying("hosts");
+        modal.Alert("something else");
+        await Task.Delay(200);
+        Assert.Equal(0, fake.Removals);
+        Assert.Equal(typeof(AlertDialog), modal.Type);
+    }
+
+    [Fact]
+    public async Task NoPopupAndNoRemovalWithoutAnOldSetup()
+    {
+        var (fake, modal) = await Qualifying();
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+        Assert.Equal(0, fake.Removals);
     }
 
     [Fact]

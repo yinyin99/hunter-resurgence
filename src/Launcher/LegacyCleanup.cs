@@ -16,8 +16,11 @@ namespace Resurgence.Launcher;
 /// </summary>
 /// <param name="place">Where the parts are: <see cref="Place.Default"/> in the launcher, temporary ones in the tests.</param>
 /// <param name="log">launcher.log: a line for the start of a removal and one for each part with its result.</param>
-public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place place, ILogger? log = null) : ILegacyCleanupService
+/// <param name="front">Brings the launcher's window to the front (<see cref="BringLauncherToFront"/>); none in the tests.</param>
+public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place place, ILogger? log = null, Action? front = null) : ILegacyCleanupService
 {
+    public void BringLauncherToFront() => front?.Invoke();
+
     /// <summary>The parts, as <see cref="ILegacyCleanupService.Found"/> names them.</summary>
     public const string HostsPart = "hosts", AuthorityPart = "ca", LeafPart = "leaf";
 
