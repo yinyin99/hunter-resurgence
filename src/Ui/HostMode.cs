@@ -25,10 +25,10 @@ public sealed class HostMode
     /// <summary>How often the status bar and the messages page read the server again: 30 seconds as the old interface; a development hook that lets something arrive shortens it to 2.</summary>
     public TimeSpan PollInterval => TimeSpan.FromSeconds(Mock is "poll:fast" or "friends:incoming" or "messages:incoming" ? 2 : 30);
 
-    /// <summary>Mock session:out signs out, session:signup signs in an account that has no username yet, eula an account that has not accepted the agreements.</summary>
+    /// <summary>Mock session:out (and signin:browser, signin:browser-failed) signs out, session:signup signs in an account that has no username yet, eula an account that has not accepted the agreements.</summary>
     public async Task ApplyMockSessionAsync(ISessionService sessions)
     {
-        if (Mock == "session:out") await sessions.SignOutAsync();
+        if (Mock is "session:out" or "signin:browser" or "signin:browser-failed") await sessions.SignOutAsync();
         else if (Mock == "session:signup") await sessions.SignInAsync("dev@example.com", "000000", register: true);
         else if (Mock == "eula" && sessions is Resurgence.Services.Mocks.MockSessionService mock) mock.RequireLicense();
     }

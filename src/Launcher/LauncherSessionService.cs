@@ -27,6 +27,8 @@ public sealed class LauncherSessionService : ISessionService
     readonly TimeSpan wait;
     readonly ILogger log;
     CancellationTokenSource? running;
+    string? signInUrl;
+    bool openFailed;
 
     public event Action? Changed;
 
@@ -56,6 +58,10 @@ public sealed class LauncherSessionService : ISessionService
 
     public bool BrowserSignIn => true;
 
+    public string? BrowserSignInUrl => signInUrl;
+
+    public bool BrowserOpenFailed => openFailed;
+
     public Task<Session?> CurrentAsync() => inner.CurrentAsync();
 
     public async Task SignOutAsync()
@@ -77,13 +83,20 @@ public sealed class LauncherSessionService : ISessionService
         timeout.CancelAfter(wait);
         var ct = timeout.Token;
         var listener = new TcpListener(IPAddress.Loopback, 0);
+        string? url = null;
         try
         {
             listener.Start();
             var verifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
             var state = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
             var challenge = Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-            open(new Uri(http.BaseAddress!, $"/auth/app/start?challenge={challenge}&port={((IPEndPoint)listener.LocalEndpoint).Port}&state={state}").AbsoluteUri);
+            (signInUrl, openFailed) = (url = new Uri(http.BaseAddress!, $"/auth/app/start?challenge={challenge}&port={((IPEndPoint)listener.LocalEndpoint).Port}&state={state}").AbsoluteUri, false);
+            try { open(url); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException or IOException) // no browser for https, a broken association or a policy: the page offers the address to paste instead
+            {
+                openFailed = true;
+                log.LogWarning("The browser could not be opened for the sign-in ({Error}{Code}): the page offers the address to copy", e.GetType().Name, e is System.ComponentModel.Win32Exception w ? $", Win32 error {w.NativeErrorCode}" : "");
+            }
 
             var code = await WaitForBrowser(listener, state, ct);
             using var exchange = new HttpRequestMessage(HttpMethod.Post, "/auth/app/exchange") { Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = code, ["verifier"] = verifier }) };
@@ -100,7 +113,11 @@ public sealed class LauncherSessionService : ISessionService
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return left.IsCancellationRequested ? new Result(false) : Result.Fail(Expired); }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or SocketException or IOException or NotSupportedException or UnauthorizedAccessException or UriFormatException) { return Result.Fail(Failed); }
-        finally { listener.Stop(); }
+        finally
+        {
+            listener.Stop();
+            if (signInUrl == url) (signInUrl, openFailed) = (null, false); // not a newer sign-in's
+        }
     }
 
     /// <summary>The browser's way back: serves 127.0.0.1 until a request carries our <paramref name="state"/> and a code (any other request, a stray one or a page that guesses the port, gets a refusal and changes nothing).</summary>

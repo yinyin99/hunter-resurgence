@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Po smazání účtu se jeho Steam ID a čas smazání uchovají 24 hodin a pak se odstraní při příštím denním úklidu. Zablokování provozovatelem se uchovává jako záznam se Steam ID, časem, důvodem a po zrušení i časem zrušení; záznam zůstane i po zrušení zablokování, aby pozdější žádost o převzetí profilu ukázala, že Steam ID bylo dříve zablokováno, a zůstane i po smazání účtu.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Smazat mé údaje odstraní vaše ID na Discordu a tokeny. Zůstane jen klíčovaný otisk vašeho ID na Discordu, bez účtu, jména a data, aby se odměna za propojení nikdy nevyplatila dvakrát. K jeho přiřazení k ID na Discordu je potřeba tajný klíč serveru.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Prohlížeč se otevřel. Přihlaste se tam přes Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>Prohlížeč se neotevřel? Zkopírujte tuto adresu do svého prohlížeče.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Prohlížeč se nepodařilo otevřít: zkopírujte tuto adresu do svého prohlížeče.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Přihlásit se přes Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Přihlášení nebylo včas potvrzeno. Zkuste to prosím znovu.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Server není dostupný. Zkuste to prosím znovu.</value></data>

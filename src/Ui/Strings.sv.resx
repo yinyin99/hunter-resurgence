@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>När ett konto raderas sparas dess Steam-id och tidpunkten för raderingen i 24 timmar och tas bort vid nästa dagliga rensning. En avstängning från operatören sparas som en post med Steam-id, tidpunkt, orsak och, när den hävts, tidpunkten för hävningen; posten finns kvar efter en hävning, så att en senare begäran om en profil kan visa att Steam-id:t varit avstängt tidigare, och den finns kvar när kontot raderas.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Radera mina uppgifter tar bort ditt Discord-id och dina token. Bara nyckelhashen av ditt Discord-id finns kvar, utan konto, namn eller datum, så att belöningen för länkningen aldrig betalas ut två gånger. Serverns hemliga nyckel behövs för att koppla den till ett Discord-id.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Din webbläsare är öppen. Logga in med Steam där.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>Öppnades inte webbläsaren? Kopiera den här adressen till din webbläsare.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Din webbläsare kunde inte öppnas: kopiera den här adressen till din webbläsare.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Logga in med Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Inloggningen bekräftades inte i tid. Försök igen.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Det gick inte att nå servern. Försök igen.</value></data>

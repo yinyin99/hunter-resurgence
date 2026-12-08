@@ -74,12 +74,8 @@ static class LauncherServices
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
-    /// <summary>Opens the server's sign-in in the player's browser; without a browser the sign-in waits for its time-out or the player's cancel.</summary>
-    static void OpenBrowser(string url)
-    {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception) { }
-    }
+    /// <summary>Opens the server's sign-in in the player's browser; throws when the shell cannot (the session service logs it and the page offers the address to copy).</summary>
+    static void OpenBrowser(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
     /// <summary>With server_url the pages are the community server's, as on the website (src/Web/Program.cs); one client and one cookie for the launcher (sign-in fills the cookie).</summary>
     static void AddServerServices(IServiceCollection services, Uri server)

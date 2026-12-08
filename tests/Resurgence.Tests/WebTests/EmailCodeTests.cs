@@ -149,6 +149,36 @@ public sealed class EmailCodeTests : UiPageContext
         Assert.Equal(0, done);
     }
 
+    // #1546: a browser that does not open must not leave the player waiting with no way on
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AWaitingBrowserSignInShowsTheAddressWithACopyButtonAndSaysAtOnceWhenTheBrowserDidNotOpen(bool openFailed)
+    {
+        const string Address = "https://server.example/auth/app/start?challenge=c&port=5&state=s";
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.Mode = JSRuntimeMode.Loose;
+        shell.SetupVoid("copy", _ => true).SetVoidResult();
+        Sessions(s =>
+        {
+            s.Replace["get_" + nameof(ISessionService.BrowserSignIn)] = _ => true;
+            s.Replace["get_" + nameof(ISessionService.BrowserSignInUrl)] = _ => Address;
+            s.Replace["get_" + nameof(ISessionService.BrowserOpenFailed)] = _ => openFailed;
+            s.Replace[nameof(ISessionService.SignInWithBrowserAsync)] = _ => new TaskCompletionSource<Result>().Task;
+        });
+        var cut = Render<EmailCode>();
+        Assert.Empty(cut.FindAll("input.su-address"));
+
+        cut.Find("form").Submit();
+
+        Assert.Equal(Address, cut.Find("input.su-address").GetAttribute("value"));
+        var hints = cut.FindAll("p.su-hint").Select(p => p.TextContent);
+        Assert.Equal(openFailed ? [T("Signin.LinkNotOpened")] : [T("Signin.Link"), T("Signin.LinkCopy")], hints);
+        cut.Find("button.su-copy").Click();
+        Assert.Equal(Address, Assert.Single(shell.Invocations["copy"]).Arguments.Single());
+        Assert.Equal(T("Referral.Copied"), cut.Find("button.su-copy").TextContent);
+    }
+
     [Fact]
     public void ABrowserSignInThatFailsShowsItsErrorAndOneThatSucceedsIsDone()
     {
