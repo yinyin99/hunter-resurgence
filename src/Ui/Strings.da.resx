@@ -264,11 +264,10 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Spillet blev ikke fundet. Tjek dets mappe i indstillingerne.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Spillet kunne ikke startes.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Spillet kunne ikke startes: Windows kræver administratorrettigheder til det. Åbn Egenskaber for spillets programfil, fanen Kompatibilitet, fjern markeringen i "Kør dette program som administrator" (også under "Skift indstillinger for alle brugere"), og start igen.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Denne kopi af spillet kan ikke forbinde direkte til fællesskabsserveren. Opsæt den gamle forbindelse for at spille.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Launcheren kunne ikke forbinde denne kopi af spillet til fællesskabsserveren, så den startede ikke. Prøv igen; hvis det bliver ved, blokerer et sikkerhedsprogram måske launcheren.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Starter Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Start uden Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Startet uden Steam: Steam-præstationer er slået fra i denne session.</value></data>
-  <data name="Launch.DirectRetry" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren: det starter igen med den gamle forbindelsesopsætning.</value></data>
   <data name="Launch.RouterWait" xml:space="preserve"><value>Det kan tage op til 30 sekunder at starte en jagt, mens spillet leder efter din router. Vinduet svarer måske ikke: vent venligst.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>FIND ET MULTIPLAYER-SPIL</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Find et spil eller en vært...</value></data>
@@ -1462,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Spillerguide: hvert trin og løsninger på almindelige problemer</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Download launcheren</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Trin {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Ved første start åbner launcheren opsætningsvinduet: vælg Sæt op, og svar Ja, når Windows spørger om at installere et certifikat og redigere hosts-filen. Steams dialog om Spil-knappen kommer ved næste start af launcheren (eller med det samme efter »Ikke nu«): vælg »Luk Steam og indstil«. Steam starter selv igen. Spillets filer ændres aldrig.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Ved første start viser launcheren Steams dialog om Spil-knappen: vælg »Luk Steam og indstil«. Steam starter selv igen. Spillets filer ændres aldrig.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Tryk på »Log ind med Steam« i launcheren, og log ind i den browser, der åbner, med den Steam-konto du spiller med. Vælg et reservat og et startpunkt, og tryk på Start spillet. Første gang spørger Windows Firewall om spillet: vælg Tillad. Hold launcheren åben, mens du spiller.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Fejlfinding</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Gendan din backup</value></data>
@@ -1626,40 +1625,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Log ind med Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Login blev ikke bekræftet i tide. Prøv igen.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Serveren kunne ikke nås. Prøv igen.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json er ikke gyldig JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: angiv "{0}" (mangler eller er stadig et eksempel).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" skal være en https-adresse uden forespørgsel.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" er ikke et værtsnavn.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>Opsætningen ændrer tre ting på denne pc og intet andet (spilfiler røres aldrig):
-1. Windows' hosts-fil ({3}): {0} af spillets servernavne peger på denne pc, mellem to markerede linjer.
-2. Din Windows-tillidsliste (kun din bruger): en lokal certifikatmyndighed ved navn "{1}". Den kan kun stå inde for disse {0} navne; dens nøgle slettes, så snart opsætningen er færdig, og gemmes aldrig.
-3. Et certifikat til disse navne. Dets nøgle kan ikke eksporteres og bliver i din Windows-profil; certifikatfilen ligger i {2}.
-Fortryd det hele når som helst: Indstillinger, Fjern opsætningen.
-Navnene:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Windows spørger nu, om certifikatmyndigheden skal have tillid. Vælg Ja.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Derefter beder Windows om administratorrettigheder til at ændre hosts-filen (en separat dialog). Vælg Ja. Kun den ændring kører som administrator.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Hosts-filen blev ikke ændret: Windows' tilladelsesvindue blev lukket eller afvist. Prøv igen, og vælg Ja i det.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Hosts-filen ({0}) er markeret som skrivebeskyttet, så den kan ikke ændres. Åbn dens Egenskaber, og fjern Skrivebeskyttet.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Hosts-filen blev ikke ændret: et sikkerhedsprogram har sandsynligvis blokeret det. Tillad ændringer af hosts-filen i programmet (eller slå dets hosts-beskyttelse fra et øjeblik).</value></data>
-  <data name="Kit.HostsProducts" xml:space="preserve"><value>Sikkerhedsprogrammer på denne pc: {0}.</value></data>
-  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Konfigurer derefter igen.</value></data>
-  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Fjern derefter opsætningen igen.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Færdig. Lad launcheren være åben, mens du spiller: den sender spillet til community-serveren. Første gang spillet starter, spørger Windows Firewall om det: klik på Tillad.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Hosts-blokken, certifikatmyndigheden og certifikatet er fjernet.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Spillet forbinder fortsat direkte til fællesskabsserveren.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Spillet kan ikke forbinde, før du opsætter igen.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Intet certifikat fundet: denne pc er ikke sat op endnu.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Certifikatet er udløbet. Sæt op igen: der laves et nyt.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>Hosts-filen har ingen blok fra opsætningen (ikke kørt eller fjernet), så spillet taler stadig med sine egne servere.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Kunne ikke lytte på port 80 eller 443: {0}
-Luk programmet, der bruger den (en anden server eller en anden kopi af launcheren), og start launcheren igen.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Sæt op</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Ikke nu</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Fjern opsætningen? Hosts-blokken, certifikatmyndigheden og certifikatet fjernes.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Sæt op til community-serveren</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Fjern opsætningen</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Opsætningen på denne pc blev lavet til andre servernavne end dem i settings.json. Opsæt igen: den erstatter hosts-blokken og certifikatet.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>Certifikatudstederen er ikke betroet på denne pc (fjernet, eller Windows-spørgsmålet blev afvist). Opsæt igen.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Ikke nu</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Spiltjek: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Spillet blev ikke fundet.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Spillet er ikke opdateret: opdater det i Steam.</value></data>
@@ -1690,7 +1656,6 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Check.Name.files" xml:space="preserve"><value>Filer komplette</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Mappens sti</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam logget ind</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Opsætning</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Windows-blokering</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Diskplads</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spillet kører ikke</value></data>
@@ -1699,14 +1664,10 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Check.Name.display" xml:space="preserve"><value>Skærm</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Advarsel</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokerer starten</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Port {0} bruges af {1}; luk den, og prøv igen.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcheren kunne ikke bruge port 80 eller 443; luk det program, der holder den, og start spillet igen.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Ældre opsætning fundet</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Disse ældre programmer kører. Slet lukker dem først:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Gamle udpakkede mapper (Slet fjerner hver mappe med alt indhold):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Efterladte spillogger i spillets installationsmappe:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>En ældre opsætning af spillerkittet findes på denne pc og passer stadig: den bliver som den er.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>En ældre opsætning af spillerkittet findes på denne pc, men passer ikke: det næste vindue erstatter den i ét trin.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Slet</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Slet også launcherens data (sprog, spilmappe og gemt login i %APPDATA%\hunter-resurgence)? Vælg Nej for at beholde dem.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Vælg dit navn</value></data>
@@ -1809,8 +1770,6 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installer spillets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spillet lukkede af sig selv, før jagten begyndte.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send en problemrapport, så vi kan se nærmere på det.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren. Næste start bruger den gamle forbindelsesopsætning.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Spillet kunne ikke forbinde direkte til serveren. Opsæt den gamle forbindelse på denne pc for at spille.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Din pc's ur er {0} forud: indstil det til at opdatere automatisk.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Din pc's ur er {0} bagud: indstil det til at opdatere automatisk.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>En spilfil blev erstattet (ofte steam_api.dll eller en mods DLL). Bekræft spillets filer i Steam.</value></data>
@@ -1854,8 +1813,6 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Prof.AchDone" xml:space="preserve"><value>Færdig</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer launcheren, mens spillet kører</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Brug den gamle forbindelsesopsætning</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Kun når supporten beder om det: spillet forbinder så gennem denne pc's opsætning (hosts-fil, certifikat og videresender).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Skift…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets sprog</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spillets menuer og sider. Træder i kraft ved næste spilstart.</value></data>
@@ -2252,4 +2209,19 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du har ingen aktiv mission.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Dine genstande og din missionsfremgang opdateres, mens siden er åben.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bedste næste køb: {0} (indbringer {1} gm$, koster {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Fjern den gamle forbindelsesopsætning</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Fjerner den gamle forbindelsesopsætning</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcheren har ikke længere brug for den gamle forbindelsesopsætning (linjer i Windows’ hosts-fil og certifikatet “Hunter Resurgence local CA”). Den fjerner dem nu. Hvis Windows beder dig bekræfte, skal du trykke på Ja.</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Spillet forbinder nu direkte til fællesskabsserveren, så den gamle forbindelsesopsætning på denne pc er ikke længere nødvendig. Når den fjernes, forsvinder:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>spillets servernavne i Windows' hosts-fil</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>certifikatmyndigheden Hunter Resurgence local CA i din tillidsliste i Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>dens certifikat og nøgle ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows beder om administratorrettigheder til at ændre hosts-filen: vælg Ja.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows beder dig bekræfte sletningen af certifikatet: vælg Ja.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Fjern nu</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Den gamle forbindelsesopsætning er fjernet.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Ikke fjernet (en Windows-dialog blev afvist): {0}. Det gør ikke længere noget: spillet bruger ikke de navne mere, og certifikatmyndigheden kan ikke signere noget (dens nøgle blev destrueret, da den blev lavet) og gælder kun for spillets gamle servernavne. Du kan fjerne det senere under Indstillinger.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>Fællesskabsserveren er endnu ikke klar til denne launcher, så spillet kan ikke starte. Prøv igen senere.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Denne kopi af spillet understøttes ikke: dens programfil er ikke den, launcheren kender. Bekræft spillets filer i Steam, og start igen.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Spillet kunne ikke forbinde til fællesskabsserveren, selvom serveren svarer launcheren.</value></data>
 </root>

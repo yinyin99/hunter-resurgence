@@ -13,6 +13,9 @@ public sealed class RunningGame
 
     public bool Running { get; private set; }
 
+    /// <summary>The player closed the launcher and chose to close the game too: the game's exit is no news, and nothing may start that needs the launcher to stay open (<see cref="GameExit.LegacyCleanup"/>).</summary>
+    public volatile bool LauncherClosing;
+
     /// <summary>The exit dialog a game's end opened and nobody has answered (<see cref="ModalService.GameEnded"/>). A page built again (#1325: the launcher replaces its page control when it lost its drawing; also a language switch or a recovered renderer) has a new <see cref="ModalService"/> and shows it again (<see cref="ModalService.Reshow"/>). A new start, or any other dialog or closing it, clears it.</summary>
     public PendingExit? PendingExit { get; set; }
 

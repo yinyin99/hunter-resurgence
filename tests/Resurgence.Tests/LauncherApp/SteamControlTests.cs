@@ -164,7 +164,7 @@ public sealed class SteamControlTests : IDisposable
         File.WriteAllBytes(vdf, [195, 40]); // not UTF-8: refused, never replaced
         var info = await service.ReadAsync();
         Assert.False(info.CanSet);
-        Assert.Equal(Kit.S("Steam.Unreadable"), (await service.SetAsync()).Result.Error);
+        Assert.Equal(Texts.S("Steam.Unreadable"), (await service.SetAsync()).Result.Error);
         Assert.Equal(new byte[] { 195, 40 }, File.ReadAllBytes(vdf));
 
         pc.Vdf = null; // no signed-in user's file at all
@@ -202,7 +202,7 @@ public sealed class SteamControlTests : IDisposable
         var (stuck, _, stays, _, stuckVdf) = Service("-mine", running: true);
         stays.ClosesWhenAsked = false;
         var refused = await stuck.SetAsync();
-        Assert.Equal(Kit.S("Steam.NoClose"), refused.Result.Error);
+        Assert.Equal(Texts.S("Steam.NoClose"), refused.Result.Error);
         Assert.False(refused.Restarted);
         Assert.Equal("-mine", SteamOption.Current(stuckVdf, Id));
 

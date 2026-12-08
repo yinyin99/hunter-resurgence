@@ -9,7 +9,7 @@ namespace Resurgence.Launcher;
 /// and points the eight places of the game's code that use the built-in name at it: five that load its address into a register, and three that push its length and its address (they get the new length too).
 /// Before anything is written every value is checked: the built-in name at its place, the bytes of each of the eight places, and the game's code section, which must hold the eight places' patterns (each opcode or push of the length with the name's address)
 /// exactly at those eight places and at no other. The bare address is not counted: at a few of the bases Windows can load the game at, other bytes of the code happen to read as that address, which the patterns never match.
-/// Then everything written is read back. Unlike the other patches a failure is not lenient: a game that would talk to the built-in name cannot play without the player kit, so the caller ends the game (it is never resumed patched in part).
+/// Then everything written is read back. Unlike the other patches a failure is not lenient: a game that would talk to the built-in name cannot play, so the caller ends the game (it is never resumed patched in part).
 /// Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>

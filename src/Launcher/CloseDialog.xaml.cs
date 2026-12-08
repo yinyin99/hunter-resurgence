@@ -19,9 +19,9 @@ public partial class CloseDialog : Window
         ContentRendered += (_, _) => watch.Start();
         this.elapsed = elapsed ?? (() => watch.Elapsed);
         InitializeComponent();
-        Title = Kit.S("App.Name");
-        Question.Text = Kit.S("Launcher.CloseQuestion");
-        No.Content = Kit.S("Alert.No");
+        Title = Texts.S("App.Name");
+        Question.Text = Texts.S("Launcher.CloseQuestion");
+        No.Content = Texts.S("Alert.No");
         timer = new(TimeSpan.FromMilliseconds(200), DispatcherPriority.Normal, (_, _) => Tick(), Dispatcher);
         Closed += (_, _) => timer.Stop();
         Tick();
@@ -34,7 +34,7 @@ public partial class CloseDialog : Window
     public void Tick()
     {
         var left = Remaining(elapsed());
-        Yes.Content = left > 0 ? $"{Kit.S("Alert.Yes")} ({left})" : Kit.S("Alert.Yes");
+        Yes.Content = left > 0 ? $"{Texts.S("Alert.Yes")} ({left})" : Texts.S("Alert.Yes");
         Yes.IsEnabled = left == 0;
         if (left == 0) timer.Stop();
     }

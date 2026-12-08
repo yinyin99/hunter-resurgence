@@ -113,10 +113,10 @@ sealed class LauncherSteamOption(LauncherEnv env, Func<string?> stableExe, Steam
     {
         var info = Info();
         if (info.Ours) return (Result.Success, false); // nothing to write, Steam stays open
-        if (!info.CanSet || Vdf() is not { } vdf) return (Result.Fail(Kit.S("Steam.Unreadable")), false);
-        if (info.Running && !steam.Shutdown(TimeSpan.FromSeconds(30))) return (Result.Fail(Kit.S("Steam.NoClose")), false);
+        if (!info.CanSet || Vdf() is not { } vdf) return (Result.Fail(Texts.S("Steam.Unreadable")), false);
+        if (info.Running && !steam.Shutdown(TimeSpan.FromSeconds(30))) return (Result.Fail(Texts.S("Steam.NoClose")), false);
         try { SteamOption.Set(vdf, env.Settings.SteamAppId!, info.Line, env.Prefs, env.Save, env.Log); return (Result.Success, info.Running && steam.Start()); } // Steam shows its own window; if it does not start, the Start button does
-        catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { return (Result.Fail(Kit.S("Steam.Unreadable")), false); }
+        catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { return (Result.Fail(Texts.S("Steam.Unreadable")), false); }
     });
 
     public Task<bool> DueAsync() => Task.Run(() =>

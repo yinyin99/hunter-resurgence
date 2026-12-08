@@ -264,11 +264,10 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Igre ni bilo mogoče najti. Preverite njeno mapo v nastavitvah.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Igre ni bilo mogoče zagnati.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Igre ni bilo mogoče zagnati: Windows zanjo zahteva skrbniške pravice. Odprite Lastnosti programske datoteke igre, zavihek Združljivost, odkljukajte "Zaženi ta program kot skrbnik" (tudi pod "Spremeni nastavitve za vse uporabnike") in znova zaženite.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Ta kopija igre se ne more neposredno povezati s strežnikom skupnosti. Za igranje nastavite staro povezavo.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Launcher te kopije igre ni mogel povezati s strežnikom skupnosti, zato se ni zagnala. Poskusite znova; če še vedno ne uspe, launcher morda blokira varnostni program.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Zagon Steama …</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Zaženi brez Steama</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Zagnano brez Steama: Steamovi dosežki so v tej seji izklopljeni.</value></data>
-  <data name="Launch.DirectRetry" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom: znova se zažene s staro nastavitvijo povezave.</value></data>
   <data name="Launch.RouterWait" xml:space="preserve"><value>Začetek lova lahko traja do 30 sekund, medtem ko igra išče vaš usmerjevalnik. Okno se morda ne odziva: počakajte.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>NAJDI SKUPINSKI LOV</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Poišči igro ali gostitelja ...</value></data>
@@ -1462,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Vodnik za igralce: vsak korak in rešitve pogostih težav</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Prenesi zaganjalnik</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Korak {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Ob prvem zagonu zaganjalnik odpre okno z nastavitvami: izberite Nastavi in odgovorite Da, ko Windows vpraša za namestitev potrdila in urejanje datoteke hosts. Pogovorno okno gumba Igraj v Steamu sledi ob naslednjem zagonu zaganjalnika (ali takoj po „Ne zdaj“): izberite „Zapri Steam in nastavi“. Steam se sam znova zažene. Datoteke igre se nikoli ne spremenijo.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Ob prvem zagonu zaganjalnik pokaže pogovorno okno gumba Igraj v Steamu: izberite „Zapri Steam in nastavi“. Steam se sam znova zažene. Datoteke igre se nikoli ne spremenijo.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>V zaganjalniku pritisnite „Prijava s Steamom“ in se v brskalniku, ki se odpre, prijavite z računom Steam, s katerim igrate. Izberite lovišče in začetno točko ter pritisnite Zaženi igro. Prvič požarni zid Windows vpraša o igri: izberite Dovoli. Med igranjem pustite zaganjalnik odprt.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Odpravljanje težav</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Obnovitev varnostne kopije</value></data>
@@ -1626,40 +1625,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Prijava s Steamom</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Prijava ni bila pravočasno potrjena. Poskusite znova.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Strežnik ni dosegljiv. Poskusite znova.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json ni veljaven JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: nastavite "{0}" (manjka ali je še vedno vzorec).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" mora biti naslov https brez poizvedbe.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" ni ime gostitelja.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>Nastavitev spremeni tri stvari na tem računalniku in nič drugega (datotek igre se nikoli ne dotakne):
-1. Datoteka hosts v sistemu Windows ({3}): {0} imen strežnikov igre kaže na ta računalnik, med dvema označenima vrsticama.
-2. Vaš seznam zaupanja Windows (samo vaš uporabnik): lokalni overitelj potrdil z imenom "{1}". Lahko jamči samo za teh {0} imen; njegov ključ se izbriše takoj, ko se nastavitev konča, in se nikoli ne shrani.
-3. Potrdilo za ta imena. Njegovega ključa ni mogoče izvoziti in ostane v vašem profilu Windows; datoteka potrdila je v {2}.
-Vse lahko kadar koli razveljavite: Nastavitve, Odstrani nastavitev.
-Imena:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Windows bo zdaj vprašal, ali naj zaupa overitelju potrdil. Izberite Da.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Nato bo Windows zahteval skrbniško dovoljenje za urejanje datoteke hosts (ločeno okno). Izberite Da. Kot skrbnik se izvede samo to urejanje.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Datoteka hosts ni bila spremenjena: okno za dovoljenje sistema Windows je bilo zaprto ali zavrnjeno. Poskusite znova in v njem izberite Da.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Datoteka hosts ({0}) je samo za branje, zato je ni mogoče spremeniti. Odprite njene Lastnosti in odznačite Samo za branje.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Datoteka hosts se ni spremenila: najverjetneje jo je blokiral varnostni program. V njem dovolite spremembe datoteke hosts (ali mu za minuto izklopite zaščito datoteke hosts).</value></data>
-  <data name="Kit.HostsProducts" xml:space="preserve"><value>Varnostni programi v tem računalniku: {0}.</value></data>
-  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Nato nastavite znova.</value></data>
-  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Nato znova odstranite nastavitev.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Končano. Naj bo launcher med igranjem odprt: igro pošilja na skupnostni strežnik. Ob prvem zagonu igre vas bo Windows Firewall vprašal zanjo: kliknite Dovoli.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Blok hosts, overitelj potrdil in potrdilo so odstranjeni.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Igra se še naprej neposredno povezuje s strežnikom skupnosti.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Igra se ne bo mogla povezati, dokler znova ne nastavite.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Potrdila ni bilo mogoče najti: ta računalnik še ni nastavljen.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Potrdilo je poteklo. Nastavite znova: ustvari se novo.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>Datoteka hosts nima bloka nastavitve (ni bila izvedena ali je odstranjena), zato igra še vedno govori z lastnimi strežniki.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Poslušanje na vratih 80 ali 443 ni uspelo: {0}
-Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), in znova zaženite launcher.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Nastavi</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Ne zdaj</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Odstranim nastavitev? Blok hosts, overitelj potrdil in potrdilo bodo odstranjeni.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Nastavi za skupnostni strežnik</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Odstrani nastavitev</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Nastavitev v tem računalniku je bila narejena za druga imena strežnikov, kot jih navaja settings.json. Nastavite znova: zamenja blok hosts in potrdilo.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>Overitelj potrdil v tem računalniku ni zaupanja vreden (odstranjen ali pa je bilo vprašanje sistema Windows zavrnjeno). Nastavite znova.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Ne zdaj</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Preverjanje igre: v redu</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Igre ni bilo mogoče najti.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Igra ni posodobljena: posodobite jo v Steamu.</value></data>
@@ -1690,7 +1656,6 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Name.files" xml:space="preserve"><value>Datoteke popolne</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Pot do mape</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam prijavljen</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Namestitev</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Blokada Windows</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Prostor na disku</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Igra ne teče</value></data>
@@ -1699,14 +1664,10 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Check.Name.display" xml:space="preserve"><value>Zaslon</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Opozorilo</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Prepreči zagon</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Vrata {0} uporablja {1}; zaprite ga in poskusite znova.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Launcher ni mogel uporabiti vrat 80 ali 443; zaprite program, ki jih zaseda, in znova zaženite igro.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Najdena starejša nastavitev</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Ti starejši programi se izvajajo. Izbriši jih najprej zapre:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Stare razpakirane mape (Izbriši odstrani vsako skupaj z vsebino):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Ostanki dnevnikov igre v namestitveni mapi igre:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>Starejša nastavitev kompleta igralca je v tem računalniku in še ustreza: ostane nespremenjena.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>Starejša nastavitev kompleta igralca je v tem računalniku, vendar ne ustreza: naslednje okno jo zamenja v enem koraku.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Izbriši</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Izbrišem tudi podatke zaganjalnika (jezik, mapo igre in shranjeno prijavo v %APPDATA%\hunter-resurgence)? Izberite Ne, če jih želite obdržati.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Izberite svoje ime</value></data>
@@ -1809,8 +1770,6 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Namesti komponente igre</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Igra se je zaprla sama, preden se je lov začel.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Pošljite poročilo o težavi, da si lahko ogledamo.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Naslednji zagon uporabi staro nastavitev povezave.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Igra se ni mogla neposredno povezati s strežnikom. Za igranje na tem računalniku nastavite staro povezavo.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ura vašega računalnika prehiteva za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ura vašega računalnika zaostaja za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Datoteka igre je bila zamenjana (pogosto steam_api.dll ali DLL modifikacije). Preverite datoteke igre v Steamu.</value></data>
@@ -1854,8 +1813,6 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimiziraj zaganjalnik, medtem ko igra teče</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Uporabi staro nastavitev povezave</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Samo kadar to zahteva podpora: igra se takrat poveže prek nastavitve tega računalnika (datoteka hosts, potrdilo in posredovalnik).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniji in strani igre. Velja ob naslednjem zagonu igre.</value></data>
@@ -2252,4 +2209,19 @@ Zaprite program, ki jih uporablja (drug strežnik ali druga kopija launcherja), 
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nimate aktivne misije.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Vaši predmeti in napredek misij se posodabljajo, dokler je stran odprta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Najboljši naslednji nakup: {0} (zasluži {1} gm$, stane {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Odstrani staro nastavitev povezave</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Odstranjevanje stare nastavitve povezave</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher stare nastavitve povezave ne potrebuje več (vrstic v datoteki hosts sistema Windows in potrdila »Hunter Resurgence local CA«). Zdaj jih odstrani. Če vas Windows prosi za potrditev, izberite Da.</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Igra se zdaj neposredno povezuje s strežnikom skupnosti, zato stara nastavitev povezave na tem računalniku ni več potrebna. Odstranitev pobriše:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>imena strežnikov igre v datoteki hosts sistema Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>overitelja potrdil Hunter Resurgence local CA z vašega seznama zaupanja v sistemu Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>njegovo potrdilo in ključ ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows bo zahteval skrbniško dovoljenje za urejanje datoteke hosts: izberite Da.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vas bo prosil, da potrdite brisanje potrdila: izberite Da.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Odstrani zdaj</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Stara nastavitev povezave je odstranjena.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Ni odstranjeno (okno sistema Windows je bilo zavrnjeno): {0}. Ne počne več ničesar: igra teh imen ne uporablja več, overitelj potrdil pa ne more ničesar podpisati (njegov ključ je bil ob nastanku uničen) in velja le za stara imena strežnikov igre. Pozneje ga lahko odstranite v Nastavitvah.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>Strežnik skupnosti še ni pripravljen za ta launcher, zato se igra ne more zagnati. Poskusite znova pozneje.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Ta kopija igre ni podprta: njena izvršljiva datoteka ni tista, ki jo launcher pozna. Preverite datoteke igre v Steamu in jo znova zaženite.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Igra se ni mogla povezati s strežnikom skupnosti, čeprav strežnik launcherju odgovarja.</value></data>
 </root>

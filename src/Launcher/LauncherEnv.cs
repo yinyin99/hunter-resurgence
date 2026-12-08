@@ -49,23 +49,27 @@ public sealed class LauncherEnv
     /// <summary>The PC's clock against the server's, measured by the install check's request (<see cref="Checks"/>).</summary>
     public ServerClock Clock { get; } = new();
 
-    LauncherKit? kit;
-    /// <summary>The player kit of this launcher, one instance: its forwarder runs in this process and the install check asks whether a port keeps it down.</summary>
-    public LauncherKit Kit => kit ??= new(Settings.ServerUrl, launcherLog.CreateLogger(typeof(LauncherKit).FullName!), DirectNextAsync);
-
     InstallChecks? checks;
     /// <summary>The install check of this PC (one instance: it remembers the server's build for a few minutes).</summary>
     public InstallChecks Checks => checks ??= InstallChecks.For(this);
 
     DirectMode? direct;
     HttpClient? switchClient;
-    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection); the fallback is the player kit when it is set up. Each start reads the server's switch anew, waiting 3 s at most, and asks the announced name itself at the same time (the pre-flight, 3 s, then 5 s once more after a time-out).</summary>
-    public DirectMode Direct => direct ??= new(Prefs, Save, Version, Settings.GameWebHost, () => Settings.ServerUrl?.Scheme == Uri.UriSchemeHttps && LauncherKit.SetupKey(DateTimeOffset.UtcNow) is null,
-        hostsBlock: () => LauncherKit.HostsInPlace(), log: launcherLog.CreateLogger(typeof(DirectMode).FullName!),
+    /// <summary>The direct connection of this PC (docs/launcher.md#direct-connection). Each start reads the server's switch anew, waiting 3 s at most, and asks the announced name itself at the same time (the pre-flight, 3 s, for the problem report).</summary>
+    public DirectMode Direct => direct ??= new(Prefs, Save, Settings.GameWebHost, log: launcherLog.CreateLogger(typeof(DirectMode).FullName!),
         read: Settings.ServerUrl is { } server ? () => InstallChecks.ReadSwitchAsync(switchClient ??= LauncherServices.ServerClient(server, TimeSpan.FromSeconds(3)), Clock, Direct) : null, probe: DirectMode.ProbeAsync);
 
-    /// <summary>The next start of the game in use is direct (<see cref="DirectMode.PlanAsync"/>: the server's switch is read now; no pre-flight, it only moves a start of a PC with the kit set up, which is never offered the setup).</summary>
-    public async Task<bool> DirectNextAsync() => Install is { } g && (await Direct.PlanAsync(g.ClientExe, false)).Host is not null;
+    LegacyCleanup? legacy;
+    /// <summary>The launcher's window over the others, restored when minimized (it is minimized while a game runs); asynchronously, as the caller may hold a lock the window's thread waits for.</summary>
+    static void BringToFront() => Application.Current?.Dispatcher.BeginInvoke((Action)(() =>
+    {
+        if (Application.Current.MainWindow is not { } window) return;
+        GameProcess.BringToFront(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+        window.Activate();
+    }));
+
+    /// <summary>The old connection setup still on this PC and its removal (docs/launcher.md#removing-the-old-connection-setup).</summary>
+    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default, launcherLog.CreateLogger(typeof(LegacyCleanup).FullName!), BringToFront);
 
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 

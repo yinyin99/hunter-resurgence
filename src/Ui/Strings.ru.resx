@@ -264,11 +264,10 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Игра не найдена. Проверьте её папку в настройках.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Не удалось запустить игру.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Игру не удалось запустить: Windows требует для неё права администратора. Откройте Свойства файла программы игры, вкладку Совместимость, снимите флажок "Выполнять эту программу от имени администратора" (также в "Изменить параметры для всех пользователей") и запустите игру снова.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Эта копия игры не может подключиться к серверу сообщества напрямую. Настройте старое подключение, чтобы играть.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>Лаунчеру не удалось подключить эту копию игры к серверу сообщества, поэтому она не запустилась. Попробуйте ещё раз; если не получается, возможно, лаунчер блокирует программа безопасности.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Запуск Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Запустить без Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Запущено без Steam: достижения Steam в этом сеансе отключены.</value></data>
-  <data name="Launch.DirectRetry" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую: она запускается снова со старой настройкой подключения.</value></data>
   <data name="Launch.RouterWait" xml:space="preserve"><value>Начало охоты может занять до 30 секунд, пока игра ищет ваш роутер. Окно может не отвечать: подождите.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>НАЙТИ МНОГОПОЛЬЗОВАТЕЛЬСКУЮ ИГРУ</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Найти игру или хост...</value></data>
@@ -1462,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Руководство игрока: все шаги и решения частых проблем</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Скачать лаунчер</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Шаг {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>При первом запуске лаунчер открывает окно настройки: выберите «Настроить» и отвечайте «Да», когда Windows спросит об установке сертификата и изменении файла hosts. Окно кнопки «Играть» в Steam появится при следующем запуске лаунчера (или сразу после «Не сейчас»): выберите «Закрыть Steam и задать». Steam сам запустится снова. Файлы игры никогда не изменяются.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>При первом запуске лаунчер показывает окно кнопки «Играть» в Steam: выберите «Закрыть Steam и задать». Steam сам запустится снова. Файлы игры никогда не изменяются.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Нажмите «Войти через Steam» в лаунчере и войдите в открывшемся браузере с тем аккаунтом Steam, на котором играете. Выберите заповедник и точку старта и нажмите «Начать игру». В первый раз брандмауэр Windows спросит об игре: выберите «Разрешить». Не закрывайте лаунчер во время игры.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Устранение неполадок</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Восстановить резервную копию</value></data>
@@ -1626,40 +1625,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Войти через Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Вход не был подтверждён вовремя. Попробуйте ещё раз.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Не удалось связаться с сервером. Попробуйте ещё раз.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json — некорректный JSON.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: задайте "{0}" (отсутствует или всё ещё заглушка).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" должен быть адресом https без параметров.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" не является именем узла.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>Настройка меняет на этом ПК три вещи и больше ничего (файлы игры никогда не трогаются):
-1. Файл hosts Windows ({3}): {0} имён серверов игры указывают на этот ПК, между двумя помеченными строками.
-2. Ваш список доверенных сертификатов Windows (только ваш пользователь): локальный центр сертификации "{1}". Он может ручаться только за эти {0} имён; его ключ удаляется сразу после настройки и нигде не сохраняется.
-3. Сертификат для этих имён. Его ключ нельзя экспортировать, он остаётся в вашем профиле Windows; файл сертификата лежит в {2}.
-Отменить всё можно в любой момент: Настройки, Удалить настройку.
-Имена:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>Сейчас Windows спросит, доверять ли центру сертификации. Выберите «Да».</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Затем Windows запросит права администратора на изменение файла hosts (отдельное окно). Выберите «Да». От имени администратора выполняется только это изменение.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>Файл hosts не изменён: окно разрешения Windows закрыли или отклонили. Повторите попытку и выберите в нём «Да».</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>Файл hosts ({0}) помечен «только чтение», поэтому его нельзя изменить. Откройте его свойства и снимите «Только чтение».</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>Файл hosts не изменился: скорее всего, его заблокировала программа безопасности. Разрешите в ней изменение файла hosts (или на минуту отключите её защиту hosts).</value></data>
-  <data name="Kit.HostsProducts" xml:space="preserve"><value>Программы безопасности на этом ПК: {0}.</value></data>
-  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Затем повторите настройку.</value></data>
-  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Затем снова удалите настройку.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Готово. Не закрывайте лаунчер, пока играете: он отправляет игру на сервер сообщества. При первом запуске игры брандмауэр Windows спросит про неё: нажмите «Разрешить».</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Блок hosts, центр сертификации и сертификат удалены.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>Игра продолжит подключаться к серверу сообщества напрямую.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>Игра не сможет подключиться, пока вы снова не выполните настройку.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Сертификат не найден: этот ПК ещё не настроен.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>Срок действия сертификата истёк. Повторите настройку: она создаст новый.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>В файле hosts нет блока настройки (не выполнялась или удалена), поэтому игра всё ещё обращается к своим серверам.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Не удалось слушать порт 80 или 443: {0}
-Закройте программу, которая его занимает (другой сервер или вторая копия лаунчера), и снова запустите лаунчер.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Настроить</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Не сейчас</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Удалить настройку? Блок hosts, центр сертификации и сертификат будут удалены.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Настроить для сервера сообщества</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Удалить настройку</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>Настройка на этом ПК сделана для других имён серверов, чем указаны в settings.json. Настройте заново: блок hosts и сертификат будут заменены.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>Центр сертификации не является доверенным на этом ПК (удалён или запрос Windows отклонён). Настройте заново.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Не сейчас</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Проверка игры: всё в порядке</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Игра не найдена.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>Игра не обновлена: обновите её в Steam.</value></data>
@@ -1690,7 +1656,6 @@
   <data name="Check.Name.files" xml:space="preserve"><value>Файлы на месте</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Путь к папке</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Вход в Steam</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Настройка</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Блокировка Windows</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Место на диске</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Игра не запущена</value></data>
@@ -1699,14 +1664,10 @@
   <data name="Check.Name.display" xml:space="preserve"><value>Экран</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Предупреждение</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Мешает запуску</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>Порт {0} занят программой {1}: закройте её и повторите попытку.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>Лаунчер не смог использовать порт 80 или 443: закройте программу, которая его занимает, и снова запустите игру.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Найдена прежняя настройка</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Эти старые программы запущены. «Удалить» сначала закроет их:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Старые распакованные папки («Удалить» удалит каждую со всем содержимым):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Оставшиеся журналы игры в папке установки игры:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>Прежняя настройка набора игрока есть на этом ПК и ещё подходит: она остаётся без изменений.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>Прежняя настройка набора игрока есть на этом ПК, но не подходит: следующее окно заменит её за один шаг.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Удалить также данные лаунчера (язык, папку игры и сохранённый вход в %APPDATA%\hunter-resurgence)? Выберите «Нет», чтобы сохранить их.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Выберите имя</value></data>
@@ -1809,8 +1770,6 @@
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Установить компоненты игры</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Игра закрылась сама до начала охоты.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Отправьте отчёт о проблеме, чтобы мы могли разобраться.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую. Следующий запуск использует старую настройку подключения.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>Игре не удалось подключиться к серверу напрямую. Чтобы играть, настройте старое подключение на этом ПК.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Файл игры был заменён (часто steam_api.dll или DLL мода). Проверьте целостность файлов игры в Steam.</value></data>
@@ -1854,8 +1813,6 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Сворачивать лаунчер, пока идёт игра</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Использовать старую настройку подключения</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Только по просьбе поддержки: тогда игра подключается через настройку этого ПК (файл hosts, сертификат и локальный прокси).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Меню и страницы игры. Вступает в силу при следующем запуске игры.</value></data>
@@ -2252,4 +2209,19 @@
   <data name="MI.AgendaAll" xml:space="preserve"><value>У вас нет активных миссий.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Ваши предметы и ход миссий обновляются, пока эта страница открыта.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Лучшая следующая покупка: {0} (прибыль {1} gm$, цена {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Удалить старую настройку подключения</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Удаление старой настройки подключения</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Лаунчеру больше не нужна старая настройка подключения (строки в файле hosts Windows и сертификат «Hunter Resurgence local CA»). Сейчас он их удалит. Если Windows попросит подтверждение, нажмите «Да».</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>Теперь игра подключается к серверу сообщества напрямую, поэтому старая настройка подключения на этом ПК больше не нужна. При удалении исчезнут:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>имена серверов игры в файле hosts Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>центр сертификации Hunter Resurgence local CA в вашем списке доверия Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>его сертификат и ключ ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows запросит права администратора на изменение файла hosts: выберите «Да».</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>Windows попросит подтвердить удаление сертификата: выберите «Да».</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Удалить сейчас</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>Старая настройка подключения удалена.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Не удалено (окно Windows было отклонено): {0}. Это больше ни на что не влияет: игра не использует эти имена, а центр сертификации ничего не может подписать (его ключ уничтожен при создании) и действует только для старых имён серверов игры. Удалить это можно позже в «Настройках».</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>Сервер сообщества ещё не готов к этому лаунчеру, поэтому игра не может запуститься. Попробуйте позже.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Эта копия игры не поддерживается: её исполняемый файл не тот, который знает лаунчер. Проверьте файлы игры в Steam и запустите её снова.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>Игре не удалось подключиться к серверу сообщества, хотя сервер отвечает лаунчеру.</value></data>
 </root>

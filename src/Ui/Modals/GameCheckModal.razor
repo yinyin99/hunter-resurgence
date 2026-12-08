@@ -1,6 +1,5 @@
 @inject ModalService Modal
 @inject ILauncherBridge Bridge
-@inject IKitService Kit
 
 @* every install check with its level, and the fix button of each problem (docs/website.md#the-game-check) *@
 <div class="all dialog-card" role="dialog" aria-modal="true" aria-labelledby="check-title">
@@ -13,7 +12,7 @@
                 <b>@L["Check.Name." + c.Id]</b>
                 @if (c.Level != "ok") { <span class="text">@L.Text(c)</span> }
                 @if (c.Id == "game" && c.Level != "ok") { <SteamInstall /> }
-                @if (GameCheckText.FixLabel(c.Fix) is { } label) { <button type="button" class="btn btn-inverse fix" @onclick="() => Modal.FixAsync(c.Fix!, Bridge, Kit)">@L[label]</button> }
+                @if (GameCheckText.FixLabel(c.Fix) is { } label) { <button type="button" class="btn btn-inverse fix" @onclick="() => Modal.FixAsync(c.Fix!, Bridge)">@L[label]</button> }
             </li>
         }
     </ul>

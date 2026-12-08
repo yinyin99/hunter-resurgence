@@ -1,12 +1,11 @@
 @inject ModalService Modal
 @inject ILauncherBridge Bridge
-@inject IKitService Kit
 
 @* a refused start (docs/website.md#the-game-check): the text of the error key, with the values and the fix button of the install check that holds it *@
-<AlertDialog Text="@text" FixLabel="@(GameCheckText.FixLabel(fix) is { } label ? L[label].Value : null)" Fix="() => Modal.FixAsync(fix!, Bridge, Kit, Closed)">
+<AlertDialog Text="@text" FixLabel="@(GameCheckText.FixLabel(fix) is { } label ? L[label].Value : null)" Fix="() => Modal.FixAsync(fix!, Bridge, Closed)">
     @if (Error is "Launch.NoGame" or "Check.Game.NotFound") { <SteamInstall /> }
-    @* the refused host patch's report went out by itself when the player agreed to that (LauncherBridge.SendReport), else it is offered as after any failed start *@
-    @if (Error == "Launch.Unsupported" && Bridge.ReportConsent != "auto") { <p class="report" id="failed-report">@L.Frag("Report.Offer", ReportLink)</p> }
+    @* a start the direct connection refused (docs/launcher.md#direct-connection): its report went out by itself when the player agreed to that (LauncherBridge.SendReport; never for a server that announces no name), else it is offered as after any failed start *@
+    @if (Error is "Launch.Unsupported" or "Launch.UnknownGame" && Bridge.ReportConsent != "auto" || Error == "Launch.NoDirect") { <p class="report" id="failed-report">@L.Frag("Report.Offer", ReportLink)</p> }
 </AlertDialog>
 
 @code {
@@ -20,14 +19,14 @@
     {
         text = L.Text(Error, null);
         // the check that refused the start knows the values of its text and its fix (the server's join refusals, Join.*, come from no check); the keys of the older start errors have a fix of their own
-        var check = Error.StartsWith("Check.") || Error.StartsWith("Kit.") ? (await Bridge.CheckInstallAsync()).FirstOrDefault(c => c.Level == "block" && c.Text == Error) : null;
+        var check = Error.StartsWith("Check.") ? (await Bridge.CheckInstallAsync()).FirstOrDefault(c => c.Level == "block" && c.Text == Error) : null;
         // the problem is gone by now and its text needs its values: the general text instead of a sentence with holes
         text = check is null && L[Error].Value.Contains("{0}") ? L["Launch.StartFailed"].Value : L.Text(Error, check?.Args);
-        // a copy of the game the direct connection cannot point at: the old connection setup is the way to play
-        fix = check?.Fix ?? Error switch { "Launch.NoGame" => "choose-folder", "Launch.AlreadyRunning" or "Launch.LeftOver" => "close-game", "Launch.Unsupported" => "setup", _ => null };
+        // a copy of the game the launcher does not know: Steam can put the original files back
+        fix = check?.Fix ?? Error switch { "Launch.NoGame" => "choose-folder", "Launch.AlreadyRunning" or "Launch.LeftOver" => "close-game", "Launch.UnknownGame" => "verify-files", _ => null };
     }
 
     void Closed() => Modal.Alert(L["Launch.Closed"].Value);
 
-    RenderFragment ReportLink => @<a href="#" id="failed-report-link" @onclick="@(() => Modal.Show<ReportModal>(new Dictionary<string, object?> { [nameof(ReportModal.Trigger)] = "patch" }))" @onclick:preventDefault>@L["Report.Menu"]</a>;
+    RenderFragment ReportLink => @<a href="#" id="failed-report-link" @onclick="@(() => Modal.Show<ReportModal>(new Dictionary<string, object?> { [nameof(ReportModal.Trigger)] = Error == "Launch.NoDirect" ? "manual" : "patch" }))" @onclick:preventDefault>@L["Report.Menu"]</a>;
 }

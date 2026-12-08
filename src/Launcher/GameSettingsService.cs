@@ -8,11 +8,11 @@ namespace Resurgence.Launcher;
 /// The Game settings dialog on the game's real files (<see cref="GameFiles"/>). Nothing is written while the client runs. The client reads another graphics file with <c>/steam</c> than without
 /// (<see cref="Settings.GraphicsFileNoSteam"/>): the file of the mode the game starts in is read and written, both when <paramref name="plannedMode"/> cannot tell
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
-/// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets. <paramref name="oldConnectionSaved"/> hears of the old connection box at each save (it was, it is: <see cref="DirectMode.OldConnectionSaved"/>).
+/// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets.
 /// </summary>
-public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Action<bool, bool>? oldConnectionSaved = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null) : IGameSettingsService
+public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null) : IGameSettingsService
 {
-    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, false, true);
+    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, true);
 
     /// <summary>The graphics files the game may start with, the one of <c>/steam</c> first.</summary>
     IEnumerable<string> GraphicsPaths(bool withSteam) => settings.StartGraphicsFiles(withSteam ? plannedMode?.Invoke() : "nosteam").Select(f => Path.Combine(appData, f));
@@ -37,7 +37,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         g ??= GameFiles.DefaultGraphics();  // the game never writes this file: Save creates it
         // the options file is optional: without it the contextual help switch is simply not offered
         var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
-        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, OldConnection = prefs.OldConnection, MinimizeLauncher = prefs.MinimizeWhileRunning };
+        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
         return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb()));
     }
@@ -101,9 +101,6 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             prefs.GameSettingsSaved = true;
             prefs.DisplayMode = options.Display;
             prefs.StartWithSteam = options.StartWithSteam;
-            var wasOld = prefs.OldConnection;
-            prefs.OldConnection = options.OldConnection;
-            oldConnectionSaved?.Invoke(wasOld, options.OldConnection);
             prefs.MinimizeWhileRunning = options.MinimizeLauncher;
             savePrefs();
             return Task.FromResult(Result.Success);
@@ -133,10 +130,10 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         return Task.CompletedTask;
     }
 
-    // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's three boxes are not in the game's files: ReadAsync sets them from launcher.json
+    // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's two boxes are not in the game's files: ReadAsync sets them from launcher.json
     public static GameOptions ToOptions(GraphicsSettings g, OptionsSettings? o, DisplayMode display) =>
         new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), o?.Has("ContextualHelp") == true ? o.Get("ContextualHelp") != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,
-            StartWithSteam: true, OldConnection: false, MinimizeLauncher: true);
+            StartWithSteam: true, MinimizeLauncher: true);
 
     /// <summary>Only Fullscreen writes the file's fullscreen flag; Borderless runs windowed. Untouched anisotropic filtering stays as the file has it (Default is not turned into Off).</summary>
     public static GraphicsSettings ToGraphics(GraphicsSettings g, GameOptions o) => g with

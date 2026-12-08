@@ -1,7 +1,6 @@
 @implements IDisposable
 @inject HostMode Mode
 @inject ILauncherBridge Bridge
-@inject IKitService Kit
 @inject ModalService Modal
 
 @* the install check's one line under the menu row, in the launcher only: "Game check: OK", or the first problem with its fix button, and a window with all of them (docs/website.md#the-game-check). On the dashboard and on every Hunt now page. *@
@@ -44,7 +43,7 @@
     async Task Fix()
     {
         away = true;
-        await Modal.FixAsync(problem!.Fix!, Bridge, Kit);
+        await Modal.FixAsync(problem!.Fix!, Bridge);
         if (Modal.Type is null) { away = false; await Run(); }
     }
 

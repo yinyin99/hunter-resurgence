@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         else Loaded += (_, _) => { Width += 1280 - Blazor.ActualWidth; Height += 760 - Blazor.ActualHeight; };
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
         // #1271: the window follows the one RunningGame (minimized from a start until the game has closed); the call waits for the UI thread, so the restore is done before an exit dialog opens
-        var running = services.GetRequiredService<RunningGame>();
+        running = services.GetRequiredService<RunningGame>();
         gameWindow = new(running, () => env.Prefs.MinimizeWhileRunning, () => WindowState, s => WindowState = s, () => Activate(), WindowState == WindowState.Maximized);
         StateChanged += (_, _) => gameWindow.Changed();
         running.Changed += () => Dispatcher.Invoke(() => { gameWindow.Sync(); RedrawSoon(); });
@@ -60,8 +60,8 @@ public partial class MainWindow : Window
         };
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Dispatcher.UnhandledException += (_, e) => { if (LauncherLog.FromDisplayChange(e.Exception)) { gameWindow.DrawingLost(); RedrawSoon(); } };
-        // closing while the game runs would stop the forwarder (it lives as long as the launcher process, not as long as the page) and disconnect the game, so the player is asked; Windows shutdown and sign-out are never held up
-        Application.Current.SessionEnding += (_, _) => ending = true;
+        // closing while the game runs closes the game too, so the player is asked; Windows shutdown and sign-out are never held up
+        Application.Current.SessionEnding += (_, _) => { ending = true; running.LauncherClosing = true; }; // Windows ends the session: the game's exit is no news, and no cleanup may start
         Closed += (_, _) =>
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -76,7 +76,7 @@ public partial class MainWindow : Window
                 if (!gameWindow.Asking) Dispatcher.InvokeAsync(Ask);
                 return;
             }
-            // #1256: the page and the forwarder are cleaned up first, while the window and its message loop still run; the window then closes again
+            // #1256: the page is cleaned up first, while the window and its message loop still run; the window then closes again
             if (!clean.Cleaning) RememberPlace();
             clean.OnClosing(e);
         };
@@ -88,7 +88,7 @@ public partial class MainWindow : Window
     string startPath;
     readonly System.Windows.Threading.DispatcherTimer redraw = new() { Interval = GameWindow.RedrawQuiet };
 
-    /// <summary>The longest the launcher waits for its page and the forwarder to stop when it closes.</summary>
+    /// <summary>The longest the launcher waits for its page to stop when it closes.</summary>
     static readonly TimeSpan CleanUpTimeout = TimeSpan.FromSeconds(5);
 
     // the event comes on the thread that started SystemEvents
@@ -159,7 +159,7 @@ public partial class MainWindow : Window
                 {
                     // no empty window without a word
                     LauncherLog.Default.Write(LogLevel.Error, "The launcher could not restart without hardware acceleration", e);
-                    MessageBox.Show(this, Kit.S(WebViewStart.Key(WebViewStart.Notice.Last)), Kit.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, Texts.S(WebViewStart.Key(WebViewStart.Notice.Last)), Texts.S("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 break;
             case WebViewStart.Next.Close: closing = true; Close(); break;
@@ -202,7 +202,7 @@ public partial class MainWindow : Window
         _ => Recovery.None,
     };
 
-    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the forwarder belongs to the launcher's services (<see cref="LauncherKit"/>), so a recreated control never stops it.</summary>
+    /// <summary>Runs the recovery for a failed WebView2 process. Only the page is replaced: the launcher's services, and the watch of a running game, live on.</summary>
     public static void Handle(CoreWebView2ProcessFailedKind kind, Action reload, Action recreate)
     {
         switch (Recover(kind))
@@ -219,7 +219,7 @@ public partial class MainWindow : Window
         Dispatcher.InvokeAsync(() => { if (!clean.Cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
-    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page: the forwarder never stops). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
+    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
     void RecreatePage()
     {
         var old = Blazor;
@@ -242,12 +242,12 @@ public partial class MainWindow : Window
     bool ending, closing;
     CleanClose clean = null!;
 
-    /// <summary>Stops the page control and the forwarder; the window is still shown and its message loop runs.</summary>
+    /// <summary>Stops the page control; the window is still shown and its message loop runs.</summary>
     Task CleanUp()
     {
         var page = Content as BlazorWebView;
         Content = null;
-        return Task.WhenAll((services.GetService<IKitService>() as LauncherKit)?.Stop() ?? Task.CompletedTask, page?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+        return page?.DisposeAsync().AsTask() ?? Task.CompletedTask;
     }
 
     /// <summary>Closes the launcher without the game question (the update restart: its updater already waits for this process to end).</summary>
@@ -259,6 +259,7 @@ public partial class MainWindow : Window
     });
 
     readonly GameWindow gameWindow;
+    readonly RunningGame running;
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>
     void RememberPlace()
@@ -301,8 +302,9 @@ public partial class MainWindow : Window
             }
             if (d == CloseChoice.CloseGame)
             {
-                // the forwarder runs until the launcher exits, so the game can still end its hunt on the server while it closes
+                // the game ends its hunt on the server while it closes
                 WindowState = WindowState.Minimized; // still in the taskbar while the game closes, so no second copy is started by mistake
+                running.LauncherClosing = true; // its exit is no news: no cleanup may start while the launcher shuts down
                 try { await GameFiles.StopClientAsync(Settings.Load().ClientExe, TimeSpan.FromSeconds(10)); }
                 finally { closing = true; Close(); }
                 return;

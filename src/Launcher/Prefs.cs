@@ -18,27 +18,16 @@ public sealed class Prefs
     public bool CloseOnGameStart { get; set; }
     /// <summary>The Game settings' "Start the game using Steam" box: unchecked, every start goes without Steam (no <c>/steam</c>, Steam is neither started nor waited for).</summary>
     public bool StartWithSteam { get; set; } = true;
-    /// <summary>The Game settings' "Use the old connection setup" box: every start uses the player kit instead of the direct connection (<see cref="DirectMode"/>), so support can move a player back.</summary>
-    public bool OldConnection { get; set; }
-    /// <summary>The launcher version that set or kept the box (<see cref="DirectMode.OldConnectionSaved"/>); another version clears the box once (<see cref="DirectMode.KitReason"/>). Null: the box is off, or was ticked by a launcher that did not record it.</summary>
-    public string? OldConnectionVersion { get; set; }
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
     public bool MinimizeWhileRunning { get; set; } = true;
     /// <summary>The extra files of the game folder the player chose "Don't ask again" for at Play (#1342): <see cref="GameFolderMods.Key"/>; the same names with other sizes ask again. Null: none.</summary>
     public string? ModsIgnored { get; set; }
     /// <summary>The player's last answer to the "Extra files" dialog, a line for the problem report: when, what and which files. Null: never asked.</summary>
     public string? ModsAnswer { get; set; }
-    /// <summary>The public name the server announced last for direct starts (<c>direct_host</c> of <c>GET /stats/game</c>); null: direct starts are off, or were never announced. Used when the server does not answer.</summary>
+    /// <summary>The public name the server announced last for direct starts (<c>direct_host</c> of <c>GET /stats/game</c>); null: direct starts are off, or were never announced (the game then does not start). Used when the server does not answer.</summary>
     public string? DirectHost { get; set; }
     /// <summary>The server's remote switch of a direct start's decompression patch (<see cref="Launcher.Decompression"/>) as it was last read: false when <c>GET /stats/game</c> answered <c>"compression": false</c>, true when the field was missing. Used when the server does not answer.</summary>
     public bool Compression { get; set; } = true;
-    /// <summary>When a direct start last failed (the game could not connect, or the host patch refused), the launcher version and the announced name of that start, and how many direct starts failed with no direct session over 5 minutes in between (<see cref="DirectMode.Fail"/>); null and 0: none.</summary>
-    public DateTimeOffset? DirectFailed { get; set; }
-    public string? DirectFailedLauncher { get; set; }
-    public string? DirectFailedHost { get; set; }
-    public int DirectFailures { get; set; }
-    /// <summary>When a direct start last failed with 12007 (name not resolved) after a pre-flight that reached the name, and was not marked as a failure for it (<see cref="DirectMode.Ended"/>); a second one within the hold marks it.</summary>
-    public DateTimeOffset? DirectNameLookup { get; set; }
     /// <summary>The Game settings were saved once: the first game start no longer asks for them.</summary>
     public bool GameSettingsSaved { get; set; }
     /// <summary>The game's language (a code of <see cref="GameLanguages"/>, the launch URL's <c>lang</c>); null until the player chooses or switches the launcher's language to one the game has (<see cref="LauncherLanguageSwitcher"/>), then the launcher's language when the game has it (<see cref="GameSettingsService.LanguageAsync"/>).</summary>
@@ -68,6 +57,8 @@ public sealed class Prefs
     public WindowPlace? Window { get; set; }
     /// <summary>The launcher's browser starts without hardware acceleration (<see cref="WebViewStart.NoGpuArgument"/>): set when the player accepts the restart that is offered after a start that failed or a page that did not load (<see cref="WebViewStart"/>). Nothing clears it but the player editing launcher.json.</summary>
     public bool DisableGpu { get; set; }
+    /// <summary>The removal of the old connection setup (<see cref="LegacyCleanup"/>): done, put off, what was removed and what stayed; null: never offered.</summary>
+    public OldSetupCleanup? OldSetupCleanup { get; set; }
 
     public static Prefs Load(string path)
     {

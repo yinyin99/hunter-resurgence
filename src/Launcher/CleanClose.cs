@@ -31,14 +31,14 @@ sealed class CleanClose(Window window, Func<Task> cleanUp, TimeSpan timeout, ILo
         {
             window.Hide();
             var task = cleanUp();
-            if (await Task.WhenAny(task, Task.Delay(timeout)) != task) log.LogWarning("The page and the forwarder did not stop within {Seconds} seconds", timeout.TotalSeconds);
+            if (await Task.WhenAny(task, Task.Delay(timeout)) != task) log.LogWarning("The page did not stop within {Seconds} seconds", timeout.TotalSeconds);
             else await task;
         }
-        catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "The page or the forwarder did not stop cleanly"); }
+        catch (Exception e) when (e is not OutOfMemoryException) { log.LogWarning(e, "The page did not stop cleanly"); }
         finally
         {
             done = true;
-            // not Close() here: a clean-up that is already done (no page, no forwarder) gets here inside the Closing event, where Close throws
+            // not Close() here: a clean-up that is already done (no page) gets here inside the Closing event, where Close throws
             _ = window.Dispatcher.InvokeAsync(window.Close);
         }
     }

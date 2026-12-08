@@ -197,30 +197,6 @@ public sealed class SteamStartTests : UiContext
     }
 
     [Fact]
-    public void AFailedDirectSessionStartedAgainWithTheOldSetupSaysSoOnTheNoteLine()
-    {
-        var bridge = Use("direct:retry");
-        var cut = Render<SteamStart>();
-        Assert.True(bridge.StartGame("x").Ok);
-        Assert.Equal("steam", bridge.LastStartMode); // a start with Steam: only the direct connection's note
-        cut.WaitForAssertion(() => Assert.Equal("The game could not connect to the server directly: it starts again with the old connection setup.", cut.Find("#no-steam-note .text").TextContent));
-    }
-
-    [Fact]
-    public void ANoteThatArrivesWhileAnotherIsShownGoesTooAtAClickOrAfterItsTime()
-    {
-        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.SetupVoid("onceClick", _ => true).SetVoidResult();
-        var bridge = Use("direct:retry");
-        var cut = Render<SteamStart>();
-        Assert.True(bridge.StartGame("x").Ok);
-        cut.WaitForAssertion(() => shell.VerifyInvoke("onceClick", 1));
-        // the next start's note arrives while this one is shown: its click listener and timer are set anew
-        Assert.True(bridge.StartGame("x").Ok);
-        cut.WaitForAssertion(() => Assert.True(shell.Invocations["onceClick"].Count >= 2));
-    }
-
-    [Fact]
     public void AnOpenDialogShowsTheLineInsideItAndNotOnThePage()
     {
         var bridge = Use("steam:none");

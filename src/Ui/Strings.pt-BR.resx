@@ -264,11 +264,10 @@
   <data name="Launch.NoGame" xml:space="preserve"><value>Jogo não encontrado. Verifique a pasta dele nas configurações.</value></data>
   <data name="Launch.StartFailed" xml:space="preserve"><value>Não foi possível iniciar o jogo.</value></data>
   <data name="Launch.StartElevation" xml:space="preserve"><value>Não foi possível iniciar o jogo: o Windows exige direitos de administrador para ele. Abra as Propriedades do arquivo de programa do jogo, guia Compatibilidade, desmarque "Executar este programa como administrador" (também em "Alterar configurações de todos os usuários") e inicie de novo.</value></data>
-  <data name="Launch.Unsupported" xml:space="preserve"><value>Esta cópia do jogo não consegue se conectar diretamente ao servidor da comunidade. Configure a conexão antiga para jogar.</value></data>
+  <data name="Launch.Unsupported" xml:space="preserve"><value>O launcher não conseguiu conectar esta cópia do jogo ao servidor da comunidade, então ela não iniciou. Tente novamente; se continuar falhando, um programa de segurança pode estar bloqueando o launcher.</value></data>
   <data name="Launch.StartingSteam" xml:space="preserve"><value>Iniciando o Steam…</value></data>
   <data name="Launch.StartWithoutSteam" xml:space="preserve"><value>Iniciar sem o Steam</value></data>
   <data name="Launch.NoSteamNote" xml:space="preserve"><value>Iniciado sem o Steam: as conquistas do Steam estão desativadas nesta sessão.</value></data>
-  <data name="Launch.DirectRetry" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor: ele inicia de novo com a configuração de conexão antiga.</value></data>
   <data name="Launch.RouterWait" xml:space="preserve"><value>Iniciar uma caçada pode levar até 30 segundos enquanto o jogo procura o seu roteador. A janela pode não responder: aguarde.</value></data>
   <data name="Servers.Title" xml:space="preserve"><value>PROCURAR UM JOGO MULTIPLAYER</value></data>
   <data name="Servers.Search" xml:space="preserve"><value>Procurar um jogo ou servidor…</value></data>
@@ -1462,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Guia do jogador: cada passo e soluções para problemas comuns</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Baixar o launcher</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Passo {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Na primeira vez, o launcher abre a janela de configuração: escolha Configurar e responda Sim quando o Windows pedir para instalar um certificado e editar o arquivo hosts. O diálogo do botão Jogar da Steam vem na próxima abertura do launcher (ou logo após “Agora não”): escolha “Fechar o Steam e configurar”. A Steam abre de novo sozinha. Os arquivos do jogo nunca são alterados.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Na primeira vez, o launcher mostra o diálogo do botão Jogar da Steam: escolha “Fechar o Steam e configurar”. A Steam abre de novo sozinha. Os arquivos do jogo nunca são alterados.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Aperte “Entrar com a Steam” no launcher e entre no navegador que abrir, com a conta Steam com que você joga. Escolha uma reserva e um ponto de partida e aperte Iniciar Jogo. Na primeira vez, o Firewall do Windows pergunta sobre o jogo: escolha Permitir. Deixe o launcher aberto enquanto joga.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Solução de problemas</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Restaurar seu backup</value></data>
@@ -1626,40 +1625,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Entrar com a Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>O login não foi confirmado a tempo. Tente novamente.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Não foi possível acessar o servidor. Tente novamente.</value></data>
-  <data name="Kit.SettingsBroken" xml:space="preserve"><value>settings.json não é um JSON válido.</value></data>
-  <data name="Kit.SettingsKey" xml:space="preserve"><value>settings.json: defina "{0}" (ausente ou ainda um exemplo).</value></data>
-  <data name="Kit.SettingsUrl" xml:space="preserve"><value>settings.json: "{0}" deve ser um endereço https sem parâmetros.</value></data>
-  <data name="Kit.SettingsHost" xml:space="preserve"><value>settings.json: "{0}" não é um nome de host.</value></data>
-  <data name="Kit.Plan" xml:space="preserve"><value>A configuração muda três coisas neste PC e nada mais (os arquivos do jogo nunca são tocados):
-1. O arquivo hosts do Windows ({3}): {0} nomes de servidor do jogo apontam para este PC, entre duas linhas marcadas.
-2. Sua lista de confiança do Windows (só o seu usuário): uma autoridade de certificação local chamada "{1}". Ela só pode garantir esses {0} nomes; a chave é apagada assim que a configuração termina e nunca é salva.
-3. Um certificado para esses nomes. A chave não pode ser exportada e fica no seu perfil do Windows; o arquivo do certificado está em {2}.
-Desfaça tudo a qualquer momento: Configurações, Remover a configuração.
-Os nomes:</value></data>
-  <data name="Kit.Trust" xml:space="preserve"><value>O Windows vai perguntar se deve confiar na autoridade de certificação. Escolha Sim.</value></data>
-  <data name="Kit.Elevate" xml:space="preserve"><value>Depois o Windows vai pedir permissão de administrador para editar o arquivo hosts (uma janela própria). Escolha Sim. Só essa edição roda como administrador.</value></data>
-  <data name="Kit.HostsRefused" xml:space="preserve"><value>O arquivo hosts não foi alterado: a janela de permissão do Windows foi fechada ou recusada. Tente de novo e escolha Sim nela.</value></data>
-  <data name="Kit.HostsReadOnly" xml:space="preserve"><value>O arquivo hosts ({0}) está marcado como somente leitura, então não pode ser alterado. Abra as Propriedades dele e desmarque Somente leitura.</value></data>
-  <data name="Kit.HostsBlocked" xml:space="preserve"><value>O arquivo hosts não mudou: provavelmente um programa de segurança o bloqueou. Permita nele as alterações do arquivo hosts (ou desligue por um minuto a proteção do arquivo hosts).</value></data>
-  <data name="Kit.HostsProducts" xml:space="preserve"><value>Programas de segurança neste PC: {0}.</value></data>
-  <data name="Kit.HostsAgainSetUp" xml:space="preserve"><value>Depois, configure de novo.</value></data>
-  <data name="Kit.HostsAgainRemove" xml:space="preserve"><value>Depois, remova a configuração de novo.</value></data>
-  <data name="Kit.Done" xml:space="preserve"><value>Pronto. Deixe o launcher aberto enquanto joga: ele envia o jogo para o servidor da comunidade. Na primeira vez que o jogo iniciar, o Firewall do Windows pergunta sobre ele: clique em Permitir.</value></data>
-  <data name="Kit.Removed" xml:space="preserve"><value>Bloco do hosts, autoridade de certificação e certificado removidos.</value></data>
-  <data name="Kit.RemoveDirect" xml:space="preserve"><value>O jogo continua se conectando diretamente ao servidor da comunidade.</value></data>
-  <data name="Kit.RemoveOff" xml:space="preserve"><value>O jogo não conseguirá se conectar até você configurar de novo.</value></data>
-  <data name="Kit.NoLeaf" xml:space="preserve"><value>Nenhum certificado encontrado: este PC ainda não está configurado.</value></data>
-  <data name="Kit.LeafExpired" xml:space="preserve"><value>O certificado expirou. Configure de novo: isso cria um novo.</value></data>
-  <data name="Kit.NoHosts" xml:space="preserve"><value>O arquivo hosts não tem o bloco da configuração (não feita ou removida), então o jogo ainda fala com os próprios servidores.</value></data>
-  <data name="Kit.PortBusy" xml:space="preserve"><value>Não foi possível escutar na porta 80 ou 443: {0}
-Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e inicie o launcher de novo.</value></data>
-  <data name="Kit.SetUp" xml:space="preserve"><value>Configurar</value></data>
-  <data name="Kit.NotNow" xml:space="preserve"><value>Agora não</value></data>
-  <data name="Kit.RemoveConfirm" xml:space="preserve"><value>Remover a configuração? O bloco do hosts, a autoridade de certificação e o certificado são removidos.</value></data>
-  <data name="Settings.KitSetup" xml:space="preserve"><value>Configurar para o servidor da comunidade</value></data>
-  <data name="Settings.KitRemove" xml:space="preserve"><value>Remover a configuração</value></data>
-  <data name="Kit.OtherNames" xml:space="preserve"><value>A configuração deste PC foi feita para outros nomes de servidor que os de settings.json. Configure de novo: ela substitui o bloco do hosts e o certificado.</value></data>
-  <data name="Kit.NoCa" xml:space="preserve"><value>A autoridade de certificação não é confiável neste PC (removida, ou o aviso do Windows foi recusado). Configure de novo.</value></data>
+  <data name="Alert.NotNow" xml:space="preserve"><value>Agora não</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Verificação do jogo: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Jogo não encontrado.</value></data>
   <data name="Check.Version.Old" xml:space="preserve"><value>O jogo não está atualizado: atualize-o no Steam.</value></data>
@@ -1690,7 +1656,6 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Name.files" xml:space="preserve"><value>Arquivos completos</value></data>
   <data name="Check.Name.path" xml:space="preserve"><value>Caminho da pasta</value></data>
   <data name="Check.Name.steam" xml:space="preserve"><value>Steam conectado</value></data>
-  <data name="Check.Name.setup" xml:space="preserve"><value>Configuração</value></data>
   <data name="Check.Name.windows" xml:space="preserve"><value>Bloqueio do Windows</value></data>
   <data name="Check.Name.disk" xml:space="preserve"><value>Espaço em disco</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Jogo fechado</value></data>
@@ -1699,14 +1664,10 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Check.Name.display" xml:space="preserve"><value>Tela</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impede a inicialização</value></data>
-  <data name="Check.Setup.Port" xml:space="preserve"><value>A porta {0} está sendo usada por {1}; feche-o e tente novamente.</value></data>
-  <data name="Check.Setup.Forwarder" xml:space="preserve"><value>O launcher não conseguiu usar a porta 80 ou 443; feche o programa que a está usando e inicie o jogo novamente.</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Configuração antiga encontrada</value></data>
   <data name="Cleanup.Programs" xml:space="preserve"><value>Estes programas antigos estão em execução. Excluir fecha-os primeiro:</value></data>
   <data name="Cleanup.Folders" xml:space="preserve"><value>Pastas antigas descompactadas (Excluir apaga cada uma com todo o conteúdo):</value></data>
   <data name="Cleanup.Logs" xml:space="preserve"><value>Registros do jogo restantes na pasta de instalação do jogo:</value></data>
-  <data name="Cleanup.KitKept" xml:space="preserve"><value>Há uma configuração antiga do kit do jogador neste PC e ela ainda serve: continua como está.</value></data>
-  <data name="Cleanup.KitReplace" xml:space="preserve"><value>Há uma configuração antiga do kit do jogador neste PC, mas ela não serve: a próxima janela a substitui em uma etapa.</value></data>
   <data name="Cleanup.Delete" xml:space="preserve"><value>Excluir</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Excluir também os dados do launcher (idioma, pasta do jogo e login salvo em %APPDATA%\hunter-resurgence)? Escolha Não para mantê-los.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Escolha seu nome</value></data>
@@ -1809,8 +1770,6 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Instalar os componentes do jogo</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>O jogo fechou sozinho antes de a caçada começar.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Envie um relatório de problema para que possamos dar uma olhada.</value></data>
-  <data name="Exit.DirectFailed" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor. O próximo início usará a configuração de conexão antiga.</value></data>
-  <data name="Exit.DirectSetup" xml:space="preserve"><value>O jogo não conseguiu se conectar diretamente ao servidor. Para jogar, configure a conexão antiga neste PC.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>O relógio do seu PC está {0} adiantado: configure-o para atualizar automaticamente.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>O relógio do seu PC está {0} atrasado: configure-o para atualizar automaticamente.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Um arquivo do jogo foi substituído (geralmente steam_api.dll ou a DLL de um mod). Verifique os arquivos do jogo no Steam.</value></data>
@@ -1854,8 +1813,6 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="Prof.AchDone" xml:space="preserve"><value>Concluído</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar o jogo usando o Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizar o launcher enquanto o jogo está em execução</value></data>
-  <data name="GameSettings.OldConnection" xml:space="preserve"><value>Usar a configuração de conexão antiga</value></data>
-  <data name="GameSettings.OldConnectionHelp" xml:space="preserve"><value>Só quando o suporte pedir: o jogo então se conecta pela configuração deste PC (arquivo hosts, certificado e encaminhador).</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Alterar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma do jogo</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Os menus e as páginas do jogo. Vale a partir da próxima vez que o jogo for iniciado.</value></data>
@@ -2252,4 +2209,19 @@ Feche o programa que a usa (outro servidor ou uma segunda cópia do launcher) e 
   <data name="MI.AgendaAll" xml:space="preserve"><value>Você não tem nenhuma missão ativa.</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Seus itens e o progresso das missões são atualizados enquanto esta página estiver aberta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Melhor próxima compra: {0} (rende {1} gm$, custa {2} gm$)</value></data>
+  <data name="Legacy.Title" xml:space="preserve"><value>Remover a configuração de conexão antiga</value></data>
+  <data name="LegacyNotice.Title" xml:space="preserve"><value>Removendo a configuração de conexão antiga</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>O launcher não precisa mais da configuração de conexão antiga (linhas no arquivo hosts do Windows e o certificado “Hunter Resurgence local CA”). Ele as remove agora. Se o Windows pedir confirmação, escolha Sim.</value></data>
+  <data name="Legacy.Intro" xml:space="preserve"><value>O jogo agora se conecta diretamente ao servidor da comunidade, então a configuração de conexão antiga deste PC não é mais necessária. Removê-la tira:</value></data>
+  <data name="Legacy.Hosts" xml:space="preserve"><value>os nomes de servidor do jogo no arquivo hosts do Windows</value></data>
+  <data name="Legacy.Ca" xml:space="preserve"><value>a autoridade de certificação Hunter Resurgence local CA da sua lista de confiança do Windows</value></data>
+  <data name="Legacy.Leaf" xml:space="preserve"><value>o certificado e a chave dela ({0})</value></data>
+  <data name="Legacy.AskHosts" xml:space="preserve"><value>O Windows vai pedir permissão de administrador para editar o arquivo hosts: escolha Sim.</value></data>
+  <data name="Legacy.AskCa" xml:space="preserve"><value>O Windows vai pedir para confirmar a exclusão do certificado: escolha Sim.</value></data>
+  <data name="Legacy.Remove" xml:space="preserve"><value>Remover agora</value></data>
+  <data name="Legacy.Done" xml:space="preserve"><value>A configuração de conexão antiga foi removida.</value></data>
+  <data name="Legacy.Refused" xml:space="preserve"><value>Não removido (uma janela do Windows foi recusada): {0}. Isso não faz mais nada: o jogo não usa mais esses nomes, e a autoridade de certificação não consegue assinar nada (a chave dela foi destruída quando foi criada) e só vale para os nomes de servidor antigos do jogo. Você pode removê-lo depois em Ajustes.</value></data>
+  <data name="Launch.NoDirect" xml:space="preserve"><value>O servidor da comunidade ainda não está pronto para este launcher, então o jogo não pode iniciar. Tente novamente mais tarde.</value></data>
+  <data name="Launch.UnknownGame" xml:space="preserve"><value>Esta cópia do jogo não é compatível: o arquivo executável dela não é o que o launcher conhece. Verifique os arquivos do jogo no Steam e inicie de novo.</value></data>
+  <data name="Exit.NoConnect" xml:space="preserve"><value>O jogo não conseguiu se conectar ao servidor da comunidade, embora o servidor responda ao launcher.</value></data>
 </root>

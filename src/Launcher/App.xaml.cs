@@ -11,15 +11,15 @@ public partial class App : System.Windows.Application
         // (LauncherLanguageSwitcher) shows after the reload: assigning CurrentCulture/CurrentUICulture here would pin this thread
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
             CultureInfo.GetCultureInfo(Pick(Prefs.Load(Prefs.DefaultPath).Language, CultureInfo.CurrentUICulture.Name));
-        // the window ends the launcher itself (MainWindow.Closed), after its page and the forwarder have been cleaned up while the message loop still runs
+        // the window ends the launcher itself (MainWindow.Closed), after its page has been cleaned up while the message loop still runs
         ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
     }
 
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
-        // the elevated copy that player kit setup starts (--hosts on|off): it edits the hosts file and exits, without a window
-        if (Kit.HostsArgument(e.Args) is { } on) { Shutdown(Kit.EditHosts(on)); return; }
+        // the elevated copy that the old connection setup's removal starts (--hosts off): it removes the hosts block and exits, without a window
+        if (LegacyCleanup.IsHostsOff(e.Args)) { Shutdown(LegacyCleanup.RemoveHostsBlock()); return; }
         started = true;
         LauncherLog.Default.WatchUi(Dispatcher);
         // no WebView2 Runtime: a plain message instead of a window that stays black

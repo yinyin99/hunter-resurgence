@@ -46,17 +46,9 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(typeof(GameFolderModal), Services.GetRequiredService<ModalService>().Type);
     }
 
-    // #654: the old connection setup is offered where the player kit exists, and saved with the other settings
+    // #654: every start is direct, so there is no box for the old connection setup any more
     [Fact]
-    public async Task WithTheKitTheOldConnectionBoxIsOfferedAndSaved()
-    {
-        Services.AddSingleton<IKitService>(new WithKit());
-        var cut = Render<GameSettingsModal>();
-        Assert.False(cut.Find("#old_connection").HasAttribute("checked"));
-        cut.Find("#old_connection").Change(true);
-        cut.Find(".btn-primary").Click();
-        Assert.True((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.OldConnection);
-    }
+    public void ThereIsNoOldConnectionBox() => Assert.Empty(Render<GameSettingsModal>().FindAll("#old_connection"));
 
     // #1271: the box is checked by default and saved with the other settings
     [Fact]
@@ -69,48 +61,17 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.False((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.MinimizeLauncher);
     }
 
-    // the tutorial's graphics dialog saves the same options: what it does not show (the launcher boxes) stays as it was
+    // the tutorial's graphics dialog saves the same options: what it does not show (the launcher's boxes) stays as it was
     [Fact]
     public async Task ATutorialSaveKeepsTheLauncherBoxes()
     {
         var service = Services.GetRequiredService<IGameSettingsService>();
-        await service.SaveAsync((await service.ReadAsync()).Options with { OldConnection = true, StartWithSteam = false, MinimizeLauncher = false });
+        await service.SaveAsync((await service.ReadAsync()).Options with { StartWithSteam = false, MinimizeLauncher = false });
         var cut = Render<TutorialDialog>();
         cut.Find("form").Submit();
         var saved = (await service.ReadAsync()).Options;
-        Assert.True(saved.OldConnection);
         Assert.False(saved.StartWithSteam);
         Assert.False(saved.MinimizeLauncher);
-    }
-
-    // #654: "Remove the setup" says what is removed and what the game does then, by the decision its next start makes (the official servers are closed)
-    [Theory]
-    [InlineData(true, "The game keeps connecting to the community server directly.")]
-    [InlineData(false, "The game cannot connect until you set up again.")]
-    public void RemovingTheSetupSaysWhatTheGameDoesThen(bool direct, string then)
-    {
-        Services.AddSingleton<IKitService>(new WithKit { Direct = direct });
-        Services.GetRequiredService<HostMode>().Launcher = true;
-        var modal = Services.GetRequiredService<ModalService>();
-        var menu = Render<Ui.Shell.SettingsMenu>();
-        menu.FindAll("a").Single(a => a.TextContent == "Remove the setup").Click();
-        menu.WaitForAssertion(() => Assert.Equal($"Remove the setup? The hosts block, the certificate authority and the certificate are removed. {then}", modal.Parameters?["Text"]));
-        ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
-        menu.WaitForAssertion(() => Assert.Equal($"Removed the hosts block, the certificate authority and the certificate. {then}", modal.Parameters?["Text"]));
-    }
-
-    /// <summary>A launcher with the player kit (an https server): its setup window opens with an empty plan.</summary>
-    internal sealed class WithKit : IKitService
-    {
-        public bool Available => true;
-        public string? Problem => null;
-        public Task<KitPlan?> StartAsync() => Task.FromResult<KitPlan?>(null);
-        public KitPlan Plan() => new([], "ca", "folder", "hosts", null);
-        public Task<Result> SetUpAsync() => Task.FromResult(Result.Success);
-        public Task<Result> RemoveAsync() => Task.FromResult(Result.Success);
-        /// <summary>The next start's connection: direct, else the old setup.</summary>
-        public bool Direct { get; set; }
-        public Task<bool> DirectAsync() => Task.FromResult(Direct);
     }
 
     // #810: Borderless (the default) runs at the screen's size, so the resolution list shows only in the other modes

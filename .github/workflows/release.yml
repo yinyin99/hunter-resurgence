@@ -41,7 +41,6 @@ jobs:
         shell: pwsh
         env:
           WEB_HOST: ${{ secrets.WEB_HOST }}
-          CRASH_HOST: ${{ secrets.CRASH_HOST }}
           PLAY_SERVER_URL: ${{ secrets.PLAY_SERVER_URL }}
           STEAM_APP_ID: ${{ secrets.STEAM_APP_ID }}
           LAUNCHER_CLIENT_EXE: ${{ secrets.LAUNCHER_CLIENT_EXE }}
@@ -58,8 +57,8 @@ jobs:
           if ($steamId -notmatch '^\d+$') { throw "repository secret STEAM_APP_ID must be digits only" }
           $l = Get-Content src\Launcher\settings.example.json -Raw | ConvertFrom-Json
           $l.server_url = $playUrl
-          # the keys the launcher needs to find and start the game, edit its settings and set up the player kit (game_web_host: everything the game sends; crash_host: crash reports)
-          foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("options_key_prefix", "OPTIONS_KEY_PREFIX"), @("game_web_host", "WEB_HOST"), @("crash_host", "CRASH_HOST"))) {
+          # the keys the launcher needs to find and start the game, edit its settings and point the game at the community server (game_web_host: the name the game has built in, which a start replaces)
+          foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("options_key_prefix", "OPTIONS_KEY_PREFIX"), @("game_web_host", "WEB_HOST"))) {
             $v = "$([Environment]::GetEnvironmentVariable($m[1]))".Trim()
             if (-not $v) { throw "repository secret for $($m[1]) is missing or blank" }
             $l.($m[0]) = $v

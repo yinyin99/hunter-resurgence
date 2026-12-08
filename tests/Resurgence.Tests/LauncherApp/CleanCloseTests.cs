@@ -5,7 +5,7 @@ using Resurgence.Launcher;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>#1256: the window closes after its clean-up, also when the clean-up is done at once (no page, no forwarder: the restart without hardware acceleration) or hangs.</summary>
+/// <summary>#1256: the window closes after its clean-up, also when the clean-up is done at once (no page: the restart without hardware acceleration) or hangs.</summary>
 public class CleanCloseTests
 {
     /// <summary>Closes a window with a <see cref="CleanClose"/> on a UI thread of its own and returns what happened: how often the clean-up ran, whether the window closed, the exception the dispatcher saw, how deep the Closing event was nested at most.</summary>

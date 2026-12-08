@@ -118,18 +118,11 @@ public class MockSmallServicesTests
     }
 
     [Fact]
-    public async Task ThePlayerKitCleanupAndSteamOptionDoNothingOnTheWebsite()
+    public async Task TheCleanupAndSteamOptionDoNothingOnTheWebsite()
     {
-        var kit = new MockKitService();
-        Assert.Equal((false, null), (kit.Available, kit.Problem));
-        Assert.Null(await kit.StartAsync());
-        Assert.False(await kit.DirectAsync());
-        Assert.True((await kit.SetUpAsync()).Ok && (await kit.RemoveAsync()).Ok);
-        Assert.Throws<NotSupportedException>(kit.Plan);
-
         var cleanup = new MockCleanupService();
         Assert.Null(await cleanup.FindAsync());
-        Assert.True((await cleanup.CleanAsync(new([], [], [], null))).Ok);
+        Assert.True((await cleanup.CleanAsync(new([], [], []))).Ok);
 
         var steam = new MockSteamOptionService();
         var option = await steam.ReadAsync();
@@ -141,14 +134,12 @@ public class MockSmallServicesTests
     }
 
     [Theory]
-    [InlineData(0, 0, 0, null, false)]
-    [InlineData(1, 0, 0, null, true)]
-    [InlineData(0, 1, 0, null, true)]
-    [InlineData(0, 0, 1, null, true)]
-    [InlineData(0, 0, 0, false, true)]
-    [InlineData(0, 0, 0, true, true)]
-    public void AnOldSetupIsThereWhenItLeftAnythingBehindEvenOnlyThePlayerKit(int programs, int folders, int logs, bool? kit, bool any) =>
-        Assert.Equal(any, new OldSetup([.. Enumerable.Repeat("p", programs)], [.. Enumerable.Repeat("f", folders)], [.. Enumerable.Repeat("l", logs)], kit).Any);
+    [InlineData(0, 0, 0, false)]
+    [InlineData(1, 0, 0, true)]
+    [InlineData(0, 1, 0, true)]
+    [InlineData(0, 0, 1, true)]
+    public void AnOldSetupIsThereWhenItLeftAnythingBehind(int programs, int folders, int logs, bool any) =>
+        Assert.Equal(any, new OldSetup([.. Enumerable.Repeat("p", programs)], [.. Enumerable.Repeat("f", folders)], [.. Enumerable.Repeat("l", logs)]).Any);
 
     [Fact]
     public async Task TheLodgesCanBeRenamedAndLockedAndAnUnknownLodgeFails()

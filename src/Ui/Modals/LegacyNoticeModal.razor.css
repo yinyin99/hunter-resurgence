@@ -1,0 +1,6 @@
+.notice { position: absolute; inset: 0; box-sizing: border-box; width: min(520px, calc(100% - 32px)); height: fit-content; margin: auto; padding: 24px; color: var(--text-1); text-align: start; }
+.close { position: absolute; inset-block-start: 8px; inset-inline-end: 12px; font-size: 28px; line-height: 32px; color: var(--text-2); }
+h2 { margin: 0 32px 16px 0; font-size: 22px; line-height: 28px; font-weight: 500; color: var(--text-1); }
+p { margin: 0 0 24px; font-size: 16px; line-height: 22px; color: var(--text-1); overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: flex-end; }
+.btn { box-sizing: border-box; min-height: 40px; padding: 8px 24px; font-size: 16px; font-weight: 500; }

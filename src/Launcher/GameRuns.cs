@@ -79,7 +79,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// (<paramref name="compression"/>: the server's switch of <see cref="Decompression"/>).</summary>
     public static GameStart StartDirect(ProcessStartInfo info, string canonical, string host, bool compression, ILogger? log)
     {
-        // the crash reporter's redirect (CrashRedirect) is for a start whose arguments turn the reporter off (no hosts block); its DLLs are checked before the game exists (a throw leaves no suspended game), in the folder the loader reads them from
+        // the crash reporter's redirect (CrashRedirect) is for a start whose arguments turn the reporter off; its DLLs are checked before the game exists (a throw leaves no suspended game), in the folder the loader reads them from
         var off = info.Arguments.Contains(LauncherBridge.NoCrashReports, StringComparison.Ordinal);
         var clean = off && Path.GetDirectoryName(info.FileName) is { } folder && CrashRedirect.Dlls.All(d => CleanDlls.Clean(Path.Combine(folder, d)));
         if (SuspendedProcess.Create(info, log) is not { } game) return new(null);

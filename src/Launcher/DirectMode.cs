@@ -6,58 +6,28 @@ using Microsoft.Extensions.Logging;
 namespace Resurgence.Launcher;
 
 /// <summary>
-/// The direct connection (#654, docs/launcher.md#direct-connection): whether a start points the game at the public name the server announces (<see cref="HostPatch"/>) or uses the player kit (hosts block,
-/// certificate, forwarder) as before. Decided at each start; one instance per launcher (<see cref="LauncherEnv.Direct"/>), its state in launcher.json.
+/// The direct connection (#654, docs/launcher.md#direct-connection): every start points the game at the public name the server announces (<see cref="HostPatch"/>). Decided at each start; one instance per launcher
+/// (<see cref="LauncherEnv.Direct"/>), the announced name in launcher.json.
 /// </summary>
-/// <param name="version">The launcher's version: a failure marked by another version does not count (an update may have fixed it).</param>
-/// <param name="canonical">The name the game has built in (<c>game_web_host</c> of settings.json); null: no direct start.</param>
-/// <param name="kitSetUp">The player kit is set up on this PC: the fallback exists.</param>
+/// <param name="canonical">The name the game has built in (<c>game_web_host</c> of settings.json); null: no start.</param>
 /// <param name="sha">The SHA-256 of an exe (lowercase hex, null when unreadable); default <see cref="LogLock.Sha256"/>, remembered by path, size and write time.</param>
-/// <param name="now">This PC's time; a test passes its own.</param>
-/// <param name="hostsBlock">The player kit's hosts block is in place (<see cref="LauncherKit.HostsInPlace"/>): a direct start then keeps the game's crash reporter, whose reports reach the community server through the forwarder. Null: not in place.</param>
 /// <param name="log">Where a malformed announced name is logged (once per name).</param>
 /// <param name="read">Asks the server now (<c>GET /stats/game</c>, a short time-out) and announces its <c>direct_host</c> (<see cref="Announce"/>); true when it answered. Null: nothing is asked, the saved name is used.</param>
-/// <param name="probe">The pre-flight: asks the announced name itself (<see cref="ProbeAsync"/>). Null: none, the name counts as reachable.</param>
-/// <param name="preflightWithin">How long a start waits for each of the pre-flight's two asks (3 s, then 5 s); a later answer counts as unreachable.</param>
-public sealed class DirectMode(Prefs prefs, Action save, string version, string? canonical, Func<bool> kitSetUp, Func<string, string?>? sha = null, Func<DateTimeOffset>? now = null, Func<bool>? hostsBlock = null,
-    ILogger? log = null, Func<Task<bool>>? read = null, Func<string, Task<Preflight>>? probe = null, TimeSpan? preflightWithin = null)
+/// <param name="probe">The pre-flight: asks the announced name itself (<see cref="ProbeAsync"/>), for the problem report. Null: none.</param>
+/// <param name="preflightWithin">How long a start waits for the pre-flight's ask (3 s); a later answer counts as unreachable.</param>
+public sealed class DirectMode(Prefs prefs, Action save, string? canonical, Func<string, string?>? sha = null, ILogger? log = null, Func<Task<bool>>? read = null, Func<string, Task<Preflight>>? probe = null, TimeSpan? preflightWithin = null)
 {
     /// <summary>The exit code of a game that could not connect to its server.</summary>
     public const int CouldNotConnect = 16002;
-    /// <summary>How long a failed direct start sends the next starts to the player kit.</summary>
-    public static readonly TimeSpan FailedKept = TimeSpan.FromHours(24);
-    /// <summary>How long a repeated failure (a second one with no direct session over <see cref="Lasting"/> in between) sends them to the kit.</summary>
-    public static readonly TimeSpan RepeatedKept = TimeSpan.FromDays(7);
-    /// <summary>A direct session longer than this proves the direct connection works: it clears a failure.</summary>
+    /// <summary>A direct session longer than this proves the direct connection works on this PC (the removal of the old connection setup follows it).</summary>
     public static readonly TimeSpan Lasting = TimeSpan.FromMinutes(5);
     /// <summary>The game's own connect time-out: a connect request without an answer in a session shorter than this is no failure yet.</summary>
     public static readonly TimeSpan ConnectWait = TimeSpan.FromSeconds(30);
-    /// <summary>The reason of a start that uses the player kit because the pre-flight could not reach the announced name.</summary>
-    public const string Unreachable = "the direct host cannot be reached from this PC";
-
-    DateTimeOffset Now => now?.Invoke() ?? DateTimeOffset.UtcNow;
-
     /// <summary>The name the server announced last (kept in launcher.json, so a server that does not answer leaves it as it was) when it is a name the game can be pointed at (<see cref="HostPatch.Valid"/>); null: off, or malformed.</summary>
     public string? Announced => prefs.DirectHost is { } h && HostPatch.Valid(h) ? h : null;
 
     /// <summary>The malformed name last logged: each is logged once.</summary>
     string? warned;
-
-    /// <summary>The last verdict of this launcher session, for the log when the old connection box changes.</summary>
-    DirectVerdict? last;
-
-    /// <summary>The Game settings were saved with the old connection box <paramref name="on"/> (<see cref="Prefs.OldConnection"/> is already set), it was <paramref name="was"/> before: a box left ticked is kept for this version, and (<see cref="KitReason"/> clears the box once when the version changes); a change is logged with the last direct verdict.</summary>
-    public void OldConnectionSaved(bool was, bool on)
-    {
-        prefs.OldConnectionVersion = on ? version : null;
-        if (was != on) log?.LogInformation("The old connection setup box was {Change} (launcher {Version}, last direct verdict: {Verdict})", on ? "ticked" : "cleared", version, last is null ? "none yet" : $"{last.Text}, {last.Evidence}");
-    }
-
-    /// <summary>The player kit is set up on this PC.</summary>
-    public bool KitSetUp => kitSetUp();
-
-    /// <summary>A direct start turns the game's crash reporter off (<see cref="LauncherBridge.NoCrashReports"/>): without the hosts block its reports, with the player's id, would go to the original third-party service.</summary>
-    public bool CrashReporterOff => hostsBlock?.Invoke() != true;
 
     /// <summary>The server's answer to <c>GET /stats/game</c>: its <c>direct_host</c>, null when the answer has none (the switch is off), and its <c>compression</c>, false only when the answer turns the decompression patch off.</summary>
     public void Announce(string? host, bool compression = true)
@@ -68,34 +38,25 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 
     /// <summary>
-    /// The connection of one start of <paramref name="exe"/>: the switch is read from the server once, now (<c>read</c>; when it does not answer the saved name is used), and the result holds for the whole start,
-    /// whatever a later read says. With <paramref name="preflight"/> the pre-flight (<c>probe</c>) asks the saved name at the same time. With the kit set up the plan waits for it (the name the read announces is asked after it when
-    /// that differs): when it cannot reach the name, the start uses the kit (<see cref="Unreachable"/>, no failure mark). Without the kit the start stays direct whatever it says (the game may get through where the launcher did not),
-    /// so the plan never waits for it beyond the read: its result is kept only when it is already there. The dashboard's view asks no pre-flight. Off the calling thread: the read and the exe's hash may take seconds.
+    /// The plan of one start of <paramref name="exe"/>: the switch is read from the server once, now (<c>read</c>; when it does not answer the saved name is used), and the result holds for the whole start,
+    /// whatever a later read says. With <paramref name="preflight"/> the pre-flight (<c>probe</c>) asks the saved name at the same time; the start never waits for it beyond the read (the game may get through where the launcher did not):
+    /// its result is kept for the problem report only when it is already there. The dashboard's view asks no pre-flight. Off the calling thread: the read and the exe's hash may take seconds.
     /// </summary>
     public Task<DirectPlan> PlanAsync(string exe, bool preflight = true) => Task.Run(async () =>
     {
         var asked = Announced;
         var probing = asked is null || !preflight ? null : PreflightAsync(asked);
         await ReachAsync();
-        if (KitReason(exe) is { } why) return new DirectPlan(null, why);
+        if (Refusal(exe) is { } no) return new DirectPlan(null, no.Why, no.Key);
         var host = Announced!;
-        if (!kitSetUp()) return new DirectPlan(host, "the server announces it", asked == host && probing is { IsCompleted: true } done ? (await done)?.Text : null);
-        if (!preflight) return new DirectPlan(host, "the server announces it");
-        var reach = await (asked == host ? probing! : PreflightAsync(host));
-        if (reach?.Reachable != false) return new DirectPlan(host, "the server announces it", reach?.Text);
-        log?.LogWarning("The direct host cannot be reached from this PC ({Preflight}): this start uses the old connection setup", reach.Text);
-        return new DirectPlan(null, Unreachable, reach.Text);
+        return new DirectPlan(host, "the server announces it", null, asked == host && probing is { IsCompleted: true } done ? (await done)?.Text : null);
     });
 
-    /// <summary>The pre-flight of <paramref name="host"/> within <c>preflightWithin</c> (3 s); null without a probe. A time-out asks once more (5 s): the first request after the launcher opens pays for the name lookup and a new connection. Never throws: a failure or a late answer is unreachable.</summary>
+    /// <summary>The pre-flight of <paramref name="host"/> within <c>preflightWithin</c> (3 s); null without a probe. Never throws: a failure or a late answer is unreachable.</summary>
     async Task<Preflight?> PreflightAsync(string host)
     {
         if (probe is null) return null;
-        var reach = await AskAsync(host, preflightWithin ?? TimeSpan.FromSeconds(3));
-        if (reach is not { Reachable: false, TimedOut: true }) return reach;
-        log?.LogInformation("The pre-flight timed out, asking once more");
-        return await AskAsync(host, preflightWithin ?? TimeSpan.FromSeconds(5));
+        return await AskAsync(host, preflightWithin ?? TimeSpan.FromSeconds(3));
     }
 
     async Task<Preflight> AskAsync(string host, TimeSpan within)
@@ -149,7 +110,7 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         return clean.Length > max ? clean[..max] + "..." : clean;
     }
 
-    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within the time-out, which the pre-flight asks again once) is not; a failed certificate comes with the chain the PC received (<see cref="Validate"/>).</summary>
+    /// <summary>The real pre-flight: <c>HEAD https://&lt;host&gt;/client</c>, no redirect followed. Any HTTP status is reachable; a name, connect or TLS failure (or no answer within the time-out) is not; a failed certificate comes with the chain the PC received (<see cref="Validate"/>).</summary>
     public static Task<Preflight> ProbeAsync(string host) => ProbeAsync(Head, host);
 
     internal static async Task<Preflight> ProbeAsync(HttpClient http, string host)
@@ -196,46 +157,21 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
         }
     }
 
-    /// <summary>Why the next start of <paramref name="exe"/> uses the player kit; null: it starts directly.</summary>
-    public string? KitReason(string exe)
-    {
-        ClearStaleOldConnection();
-        return canonical is null ? "game_web_host is not set"
-            : prefs.DirectHost is null ? "the server does not announce it"
-            : Announced is null ? Malformed(prefs.DirectHost)
-            : prefs.OldConnection ? "the player chose the old connection setup"
-            : Failed() && kitSetUp() ? "the last direct start could not connect"
-            : Sha(exe) != LogLock.Known.ExeSha256 ? "not the known exe"
-            : null;
-    }
-
-    /// <summary>The old connection box set by another launcher version (or by none that recorded it) is cleared, once and with a log line: an update may have fixed what it worked around, and a player can tick it again.</summary>
-    void ClearStaleOldConnection()
-    {
-        if (!prefs.OldConnection || prefs.OldConnectionVersion == version) return;
-        log?.LogInformation("The old connection setup box was ticked under launcher {Was}: cleared for {Version}", prefs.OldConnectionVersion ?? "an older version", version);
-        (prefs.OldConnection, prefs.OldConnectionVersion) = (false, null);
-        save();
-    }
-
-    /// <summary>A name the game cannot be pointed at is no announcement: the starts use the player kit, and the log says so once.</summary>
+    /// <summary>A name the game cannot be pointed at is no announcement: the start fails, and the log says so once.</summary>
     string Malformed(string name)
     {
-        if (warned != name) log?.LogWarning("The server announces a name for direct starts that is not a plain host name, the starts use the old connection setup: {Name}", name);
+        if (warned != name) log?.LogWarning("The server announces a name for direct starts that is not a plain host name, the starts fail: {Name}", name);
         warned = name;
         return "the announced name is not a plain host name";
     }
 
-    /// <summary>
-    /// A direct start failed: the next starts use the player kit when it is set up, for <see cref="FailedKept"/>, or <see cref="RepeatedKept"/> when it failed before with no direct session over <see cref="Lasting"/> in between;
-    /// a launcher update, a direct session over <see cref="Lasting"/> or another announced name ends it at once.
-    /// </summary>
-    public void Fail()
-    {
-        prefs.DirectFailures = prefs.DirectFailedLauncher == version && prefs.DirectFailedHost == Announced ? prefs.DirectFailures + 1 : 1;
-        (prefs.DirectFailed, prefs.DirectFailedLauncher, prefs.DirectFailedHost) = (Now, version, Announced);
-        save();
-    }
+    /// <summary>Why the next start of <paramref name="exe"/> cannot be made, and the Strings key it fails with: the server announces no name for this launcher (<c>Launch.NoDirect</c>) or the exe is not the known one (<c>Launch.UnknownGame</c>); null: it starts.</summary>
+    public (string Why, string Key)? Refusal(string exe) =>
+        canonical is null ? ("game_web_host is not set", "Launch.NoDirect")
+        : prefs.DirectHost is null ? ("the server does not announce it", "Launch.NoDirect")
+        : Announced is null ? (Malformed(prefs.DirectHost), "Launch.NoDirect")
+        : Sha(exe) != LogLock.Known.ExeSha256 ? ("not the known exe", "Launch.UnknownGame")
+        : null;
 
     /// <summary>
     /// Whether a direct session connected. Not connected needs evidence that the game tried. The game's connect answer in the netlog of this start (<see cref="GameLog.Connect(string, DateTimeOffset)"/>) decides first: 200 is connected;
@@ -264,55 +200,8 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// <summary>The exit of a game that never reached the network: Windows app control blocked it, a DLL or a DLL's function is missing, or Steam is missing.</summary>
     static bool StartUp(int code) => code is LauncherBridge.Blocked or LauncherBridge.DllNotFound or LauncherBridge.EntryPointNotFound or LauncherBridge.SteamMissing;
 
-    /// <summary>
-    /// A direct start's game has exited after <paramref name="ran"/>: one that did not connect (<see cref="Verdict"/>) marks a failure, whatever its exit and however long it ran (a cut reply, <see cref="DirectVerdict.Cut"/>, marks nothing); any other session over <see cref="Lasting"/> clears one.
-    /// The first 12007 (name not resolved) of a start whose pre-flight (<paramref name="preflight"/>, <see cref="Preflight.Text"/>) had reached the name marks nothing: the name was found a moment before, so it is a one-off of this PC's
-    /// resolver; the start is still not connected (the old setup starts at once, as for any failure), but the next starts are direct. A second one within <see cref="FailedKept"/> marks it as any failure does.
-    /// </summary>
-    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null, ConnectResult? read = null, string? preflight = null, bool replyCut = false)
-    {
-        var verdict = last = Verdict(netlog, code, ran, read, replyCut);
-        if (verdict.Connected == false && !verdict.Cut && !FirstNameLookup(read, preflight)) Fail(); // a cut reply marks nothing: the kit goes through the same CDN host (#1118)
-        else if (ran > Lasting) Clear();
-        return verdict;
-    }
-
-    /// <summary>A 12007 after a pre-flight that reached the name, the first one within <see cref="FailedKept"/> (it is recorded now).</summary>
-    bool FirstNameLookup(ConnectResult? read, string? preflight)
-    {
-        if (read is not { Error: 12007 } || preflight?.StartsWith("reachable", StringComparison.Ordinal) != true) return false;
-        if (prefs.DirectNameLookup is { } at && Now - at is var age && age >= TimeSpan.Zero && age < FailedKept) return false;
-        prefs.DirectNameLookup = Now;
-        save();
-        log?.LogInformation("The direct start failed with 12007 (name not resolved) after a pre-flight that reached the name: the next starts stay direct unless it happens again within {Hours} hours", (int)FailedKept.TotalHours);
-        return true;
-    }
-
-    /// <summary>The next starts use the player kit because of a failure: the mark holds and the kit is set up. False after a first 12007 (<see cref="Ended"/>), which marks nothing.</summary>
-    public bool Holds => Failed() && kitSetUp();
-
-    /// <summary>A failure holds now. A mark of another launcher version or for another announced name is cleared; a mark past its hold (or ahead of a clock set back) does not hold but is kept, so the next failure counts as a repeat.</summary>
-    bool Failed()
-    {
-        if (prefs.DirectFailed is not { } at) return false;
-        if (prefs.DirectFailedLauncher != version || prefs.DirectFailedHost != Announced)
-        {
-            Clear();
-            return false;
-        }
-        var age = Now - at;
-        return age >= TimeSpan.Zero && age < (prefs.DirectFailures >= 2 ? RepeatedKept : FailedKept);
-    }
-
-    void Clear()
-    {
-        if (prefs.DirectFailed is null && prefs.DirectFailedLauncher is null && prefs.DirectFailedHost is null && prefs.DirectFailures == 0 && prefs.DirectNameLookup is null) return;
-        (prefs.DirectFailed, prefs.DirectFailedLauncher, prefs.DirectFailedHost, prefs.DirectFailures, prefs.DirectNameLookup) = (null, null, null, 0, null);
-        save();
-    }
-
-    /// <summary>What the problem report says of the next start of <paramref name="exe"/>: the mode, why, the announced name and the exe's SHA-256.</summary>
-    public Connection Describe(string exe) => KitReason(exe) is { } why ? new("kit", why, prefs.DirectHost, Sha(exe)) : new("direct", last is { Cut: true } ? "the server announces it, the last start's reply was cut" : "the server announces it", Announced, Sha(exe));
+    /// <summary>What the problem report says of the next start of <paramref name="exe"/>: the mode (direct, or none when it cannot start), why, the announced name and the exe's SHA-256.</summary>
+    public Connection Describe(string exe) => Refusal(exe) is { } no ? new("none", no.Why, prefs.DirectHost, Sha(exe)) : new("direct", "the server announces it", Announced, Sha(exe));
 
     sealed record Hashed(string Exe, long Length, DateTime Written, string? Sha);
     Hashed? hashed;
@@ -329,12 +218,12 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 }
 
-/// <summary>The connection of the next start as the problem report tells it: <paramref name="Mode"/> direct or kit, <paramref name="Why"/>, the name the server announced last and the exe's SHA-256.</summary>
+/// <summary>The connection of the next start as the problem report tells it: <paramref name="Mode"/> direct, or none when the start cannot be made, <paramref name="Why"/>, the name the server announced last and the exe's SHA-256.</summary>
 public sealed record Connection(string Mode, string Why, string? Host, string? ExeSha256);
 
-/// <summary>The connection of one start (<see cref="DirectMode.PlanAsync"/>): <paramref name="Host"/> the name a direct start points the game at, null for a start with the player kit; <paramref name="Why"/> the reason;
+/// <summary>The plan of one start (<see cref="DirectMode.PlanAsync"/>): <paramref name="Host"/> the name the game is pointed at, or null when it cannot start: then <paramref name="Error"/> is the Strings key the start fails with; <paramref name="Why"/> the reason;
 /// <paramref name="Preflight"/> the pre-flight's result (<see cref="Preflight.Text"/>), null when none was asked.</summary>
-public sealed record DirectPlan(string? Host, string Why, string? Preflight = null);
+public sealed record DirectPlan(string? Host, string Why, string? Error, string? Preflight = null);
 
 /// <summary>The pre-flight's answer: the announced name is <paramref name="Reachable"/> from this PC; <paramref name="Detail"/> the HTTP status, or what failed (<see cref="DirectMode.Failure"/>); <paramref name="TimedOut"/> it failed by the time-out.</summary>
 public sealed record Preflight(bool Reachable, string Detail, bool TimedOut = false)
