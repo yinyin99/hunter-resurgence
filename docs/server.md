@@ -1613,7 +1613,7 @@ Every page the player's browser sees is the website's ([docs/website.md](website
 
 ### The loopback sign-in
 
-The launcher signs in as a native app does (RFC 8252 loopback redirect, RFC 7636 PKCE), on `web_host`, `signup_host` or `game_web_host`; the answer can only reach the PC that started the sign-in, so the player compares nothing and a sign-in link sent to someone else gives the sender nothing. The code link above stays for the start page.
+The launcher and the archived backup tool's Send button sign in as native apps do (RFC 8252 loopback redirect, RFC 7636 PKCE), on `web_host`, `signup_host` or `game_web_host`; the answer can only reach the PC that started the sign-in, so the player compares nothing and a sign-in link sent to someone else gives the sender nothing. The code link above stays for the start page.
 
 1. The app makes a random `verifier` (43 to 128 URL-safe characters), its `challenge` (SHA-256 of the verifier, base64url without padding: always 43 characters), a random `state` (16 to 128 URL-safe characters), and listens once on `127.0.0.1` on a free port.
 2. `GET /auth/app/start?challenge=<challenge>&port=<port>&state=<state>` in the player's browser. The server refuses (a 302 to `/signin/problem?reason=app`, no login started) a challenge that is not 43 base64url characters of 32 bytes, a `port` that is not a whole number from 1024 to 65535 and a `state` of the wrong length or characters. Else it starts a login as at `/auth/steam/login` (Steam, the name at the first sign-in), bound to the challenge, the port and the state.
