@@ -1826,6 +1826,7 @@ Stäng programmet som använder den (en annan server eller en andra kopia av lau
   <data name="Exit.Graphics" xml:space="preserve"><value>Spelet kunde inte ställa in sin grafik (Direct3D 9). Uppdatera grafikdrivrutinen och kontrollera att spelet körs på din huvudskärm. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spelet öppnade inget fönster, så startprogrammet avslutade det. Uppdatera grafikdrivrutinen, stäng alla andra kopior av spelet och starta igen. Om det händer igen, skicka en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spelet stängdes medan jakten startade. Det kan ta upp till 30 sekunder medan spelet letar efter din router, och fönstret svarar kanske inte. Starta igen och vänta.</value></data>
+  <data name="Exit.DirectCut" xml:space="preserve"><value>Servern svarade, men svaret nådde aldrig spelet. Ditt nätverk verkar avbryta stora nedladdningar från vår servers värd (Cloudflare). Ett VPN i helt tunnelläge (TUN) eller Cloudflare WARP löser det; en VPN-app i proxyläge täcker bara startprogrammet, inte spelet.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Spelet kraschade på grund av moddfiler i dess mapp: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Flytta dem</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Lägg tillbaka dem</value></data>
