@@ -11,7 +11,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## At a glance
 
 - **Online since 2026-11-12, still early.** Hunt alone or with others today, [for free](#is-it-free).
-- **What you need:** Windows 10 or 11 (64-bit), Steam, and the game in your Steam library. The game is no longer sold, so Steam only gives it to an account that already has it ([check yours](#do-i-need-to-own-the-game)).
+- **What you need:** Windows 10 or 11 (64-bit), Steam, and the game in your Steam library, kept up to date. The game is no longer sold, so Steam only gives it to an account that already has it ([check yours](#do-i-need-to-own-the-game)).
 - **Your old profile:** claim it by your old in-game name, or upload a backup zip ([how](#get-your-old-profile-back)).
 - **Your game stays as it is:** the launcher never changes the game's files on disk, and it fixes some of the game's own bugs while it runs ([which](#game-bugs-the-launcher-fixes)).
 - **Open source, so it can't shut down again:** all the code (server, launcher, website) is here under the [GNU AGPL-3.0](LICENSE). If this server ever stops, anyone can run their own from it ([how](docs/server.md#run-it)), and every copy and fork must stay open source.
@@ -23,14 +23,15 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## How to play
 
 1. Download `HunterResurgence-win-Setup.exe` from the [latest release](https://github.com/yinyin99/hunter-resurgence/releases/latest) and run it. It installs for your Windows user only, with no admin prompt. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway** (the exe is not code-signed; see [Is it safe?](#is-it-safe-does-it-change-my-game)).
-2. The Setup starts the launcher. There is nothing to set up: it connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions. It also offers to take over Steam's **Play** button (it asks again, at most once a day, until you accept or tick **Don't ask again**). Accept, and **Play** in Steam opens the launcher from then on; until then **Play** opens the game's own launcher, which cannot connect, so start ours from its Start menu shortcut or the website's **Hunt now**.
-3. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails (with the old connection setup it also carries the game's connection).
+2. The Setup starts the launcher. Usually there is nothing to set up: the launcher connects the game to the community server by itself. If the direct connection is off or does not work on your PC, it asks to set up the old connection instead: answer **Yes** to Windows' two questions.
+3. The launcher offers to take over Steam's **Play** button: accept, and **Play** in Steam opens the launcher from then on. Until you do, **Play** opens the game's own launcher, which cannot connect; start ours from its Start menu shortcut or the website's **Hunt now**. The offer comes back at most once a day, until you accept or tick **Don't ask again**.
+4. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails.
 
 Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start menu shortcut); the launcher keeps you signed in for 30 days and updates itself.
 
-**Something goes wrong?** The [player guide's Problems list](docs/guide.md#problems) covers the common cases. The launcher's **Settings**, **Report a problem** builds a zip of the logs that you can save or send to the server, and the Discord's help channel answers the rest ([Help and support](#help-and-support)).
+**Something goes wrong?** The [player guide's Problems list](docs/guide.md#problems) covers the common cases. In the launcher, **Settings**, **Report a problem** builds a zip of the logs that you can save, or send to the server and quote its reference on Discord ([Help and support](#help-and-support)).
 
-**To uninstall**: Windows Settings, Apps, Installed apps, Hunter Resurgence, **Uninstall**. It puts Steam's **Play** button back and removes the old connection setup if it was in place.
+**To uninstall**: close Steam first, then Windows Settings, Apps, Installed apps, Hunter Resurgence, **Uninstall**. Answer **Yes** when it asks to close Steam or for administrator rights: that is how it puts Steam's **Play** button back and removes the old connection setup, if it was in place. It also asks whether to delete the launcher's own data.
 
 ## What you can do today
 
@@ -40,11 +41,11 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 - A free start kit (two weapons, ammunition, binoculars); ammunition is unlimited, and the free water bottle is refilled at every hunt start.
 - Kills, harvest, score sheets, gold and XP; a tutorial for new players.
 - Missions, daily missions and challenges. The server can't judge some mission objectives yet; those can't be finished until it can.
-- Seasonal events: Halloween 2026 on its 5 reserves while the operator runs it, with its panel, one personal mission and a community campaign (the operator gives the prizes after it ends). Turn events on or off in Settings or on the hunt start screen.
+- Seasonal events while the operator runs them, such as Halloween 2026 on its 5 reserves, with its panel, one personal mission and a community campaign (the operator gives the prizes after it ends). Turn events on or off in Settings or on the hunt start screen.
 
 **Multiplayer (beta)**
 - Host a game or join one from the launcher's list: 2 to 8 hunters, friends only or open, an optional password; show only games in your language; ban a hunter from your games.
-- The hunters' games connect to each other, helped by the server's punch-through server. A strict home router can still block it: the [guide](docs/guide.md#multiplayer-beta) says what to change.
+- The hunters' games connect to each other; the server helps them through a home router. A strict router can still block it: the [guide](docs/guide.md#multiplayer-beta) says what to change.
 
 **Your progress**
 - Skills, statistics, achievements, ranks, milestones and personal bests; HunterScore.
@@ -72,7 +73,7 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 Planned, with no dates:
 
 - Competitions and antler boards
-- Full in-game map tiles
+- The full in-game map
 - The Halloween 2026 community missions
 - Offline / LAN play on your own PC
 
@@ -88,13 +89,14 @@ Either way works even if you already hunted on the community server: hunts, kill
 
 ## Game bugs the launcher fixes
 
-When you start the game from the launcher, the launcher fixes these bugs of the game in its memory, at every start; the files on disk stay untouched, so Steam's file check stays clean:
+When you start the game from the launcher, the launcher fixes these bugs of the game in its memory, at every start; the files on disk stay untouched, so Steam's file check stays clean. The fixes need the current version of the game from Steam: on any other copy the game starts without them.
 
 - **Crashes:** in hunts, most often with the inventory or the mission list open; when a dog carries a bird that has just been harvested; in multiplayer, when another player faints or dies on your screen, and when you leave a lodge you entered from a far door.
 - **Multiplayer:** an animal the host kills also dies for you and can be harvested; a guest's dog retrieves a bird at the first command; joining another player's lodge works, and the players in a lodge see each other.
-- **Animals:** the Snow Goose's call can be identified as a clue, so missions that ask for it can be finished; rabbits no longer honk all the time; snowshoe hares wear their own coats, not random albino or Halloween ones that got silver-ammunition kills disqualified; the Halloween polar bear charges.
-- **Trophies:** one rack per trophy, the same in the hunt and on the wall and full-body mounts; the Confirm kill outline of a shotgun kill colours every organ hit; the Confirm kill page shows the score instead of waiting on "Calculating score".
-- **Pages:** the help hint names your **Make sound** key instead of H; with the direct connection, keys can be rebound in the options page.
+- **Animals:** the Snow Goose's call can be identified as a clue, so missions that ask for it can be finished; rabbits no longer honk all the time; snowshoe hares no longer get the albino or the Halloween coat at random (a hare taken for an event animal got silver-ammunition kills disqualified); the Halloween polar bear charges.
+- **Trophies:** each trophy keeps one rack (antlers, horns): a new kill looks the same in the hunt and on its wall and full-body mounts, and an older wall mount may change once, then stays. The Confirm kill outline of a shotgun kill colours every organ hit, and the Confirm kill page shows the score instead of waiting on "Calculating score".
+- **Hints and keys:** in trophy shot mode, the trophy lodge and the profile photo mode, the help hint names your **Make sound** key instead of H. With the direct connection, keys can be rebound in the game's options page.
+- **Slow internet:** with the direct connection, the game asks for compressed replies, so its first connection is much faster on a slow line.
 
 How each one works: [docs/launcher.md](docs/launcher.md#game-bug-fixes).
 
@@ -104,7 +106,7 @@ The community server is run by volunteers: there is no official support and no t
 
 - **Questions and help:** the [Discord](https://discord.gg/bRHPJ474Ce)'s help channel.
 - **Bugs and ideas:** the Discord's `#bug-reports` and `#ideas` forums, or a [GitHub issue](https://github.com/yinyin99/hunter-resurgence/issues).
-- **The game fails to start or closes:** in the launcher, **Settings**, **Report a problem**; send it to the server and quote the reference you get.
+- **The game fails to start or closes:** in the launcher, **Settings**, **Report a problem**; send it to the server and give the reference you get on Discord.
 
 ## Get involved
 
@@ -130,7 +132,7 @@ No. Every species is licensed for every player for now. Licenses may come back l
 
 ### Do I need to own the game?
 
-Yes, on Steam. The game is no longer sold, so only an account that already has it can download it: in Steam, open **Account**, **Licences and product key activations** and look for it there. If it is there, install it from your library (or with the launcher's **Install with Steam**). If it is not, Steam can no longer give it to you. This repository contains no game files or game data.
+Yes, on Steam. The game is no longer sold, so only an account that already has it can download it: look for it in your [Steam licenses](https://store.steampowered.com/account/licenses/). If it is there, install it from your library (or with the launcher's **Install with Steam**). If it is not, Steam can no longer give it to you. This repository contains no game files or game data.
 
 ### Is it safe? Does it change my game?
 
@@ -140,7 +142,7 @@ The launcher is not code-signed, and a few antivirus programs flag new unsigned 
 
 ### Is my Steam account safe?
 
-You sign in on Steam's own page: the launcher, the website and the server never see your Steam password. The server keeps your Steam id, your name, your game data and the backups you upload, never an e-mail address, a real name or a phone number ([Your data](https://hunter-resurgence.com/your-data)). You can delete your data on the website.
+You sign in on Steam's own page: the launcher, the website and the server never see your Steam password. Your account holds your Steam id, your in-game name and your game data, and no e-mail address, real name, address or phone number. The server also keeps the backups you upload, the problem reports you send (for 30 days) and, if you link Discord, your Discord id; the [Your data](https://hunter-resurgence.com/your-data) page lists everything and for how long. To delete your data: on the website, **Restore your backup**, **Delete my data**.
 
 ### Can I get my old profile back?
 
@@ -148,7 +150,7 @@ Often, yes: by your old in-game name or from a backup zip. See [Get your old pro
 
 ### Can I hunt with friends?
 
-Yes. In the launcher, host a game (friends only or open, 2 to 8 hunters, optional password) or join one from the games list. The hunters' games connect to each other; a punch-through server helps players behind a home router, but some strict routers can still fail. Friends, messages and profiles work too.
+Yes. In the launcher, host a game (friends only or open, 2 to 8 hunters, optional password) or join one from the games list. The hunters' games connect to each other with the server's help, but some strict home routers can still block it. Friends, messages and profiles work too.
 
 ### What if this server shuts down too?
 
