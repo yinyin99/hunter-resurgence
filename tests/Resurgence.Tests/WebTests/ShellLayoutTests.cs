@@ -169,4 +169,20 @@ public sealed class ShellLayoutTests : UiContext
         Page("/store");  // no longer offered: no more reads
         Assert.Equal(3, sessions.Reads);
     }
+
+    // #1118: the launcher's list of pictures can arrive after the pages are drawn; the slots that were boxes draw their picture without a page change
+    [Fact]
+    public void APictureListThatArrivesLateIsDrawnWithoutAReload()
+    {
+        JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").Mode = JSRuntimeMode.Loose;
+        var images = Services.GetRequiredService<AssetImages>();
+        var cut = Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)(b => { b.OpenComponent<Resurgence.Ui.Components.AssetSlot>(0); b.AddComponentParameter(1, "Name", "late-slot"); b.CloseComponent(); })));
+        Assert.Empty(cut.FindAll("img[alt=late-slot]"));
+        Assert.Single(cut.FindAll("span[aria-label=late-slot]"));
+
+        images.Replace(new Dictionary<string, string> { ["late-slot.png"] = "1f", ["page-bg.png"] = "2" }, "https://example.test");
+
+        cut.WaitForAssertion(() => Assert.Equal("https://example.test/images/late-slot.png?v=1f", cut.Find("img[alt=late-slot]").GetAttribute("src")));
+        Assert.Contains("https://example.test/images/page-bg.png?v=2", cut.Find("div.shell").GetAttribute("style"));
+    }
 }

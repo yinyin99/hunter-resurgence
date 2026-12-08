@@ -115,6 +115,8 @@ else
 }
 
 @code {
+    /// <summary>Never read: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes it, which draws the organ pictures again at the right address.</summary>
+    [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }

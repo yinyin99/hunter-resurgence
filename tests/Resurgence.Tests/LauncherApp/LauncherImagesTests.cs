@@ -54,4 +54,59 @@ public class LauncherImagesTests
         dead.Bind(new IPEndPoint(IPAddress.Loopback, 0));
         Assert.Null(await LogoBar(new Uri($"http://127.0.0.1:{((IPEndPoint)dead.LocalEndPoint!).Port}"))); // nothing listens
     }
+
+    /// <summary>A test website at 127.0.0.1 whose /images.json calls <paramref name="answer"/> with the number of the request (1 for the first).</summary>
+    static async Task<(WebApplication App, Uri Origin)> Serve(Func<int, HttpContext, Task> answer)
+    {
+        var hits = 0;
+        var b = WebApplication.CreateSlimBuilder();
+        b.Logging.ClearProviders();
+        b.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, 0));
+        var app = b.Build();
+        app.MapGet("/images.json", ctx => answer(Interlocked.Increment(ref hits), ctx));
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        return (app, new Uri(app.Urls.Single()));
+    }
+
+    static (TimeSpan, TimeSpan)[] Attempts(int n, TimeSpan timeout) => Enumerable.Repeat((TimeSpan.FromMilliseconds(1), timeout), n).ToArray();
+
+    // #1118: one failed fetch at the start left the boxes until the launcher restarted
+    [Fact]
+    public async Task AFailedFirstFetchIsRetriedAndTheLaterListFillsTheSameImages()
+    {
+        var hits = 0;
+        var (app, origin) = await Serve(async (n, ctx) =>
+        {
+            hits = n;
+            if (n == 1) ctx.Response.StatusCode = 503;         // the first fetch fails
+            else if (n == 2) await ctx.Response.WriteAsync("{}"); // an empty list is no list
+            else await ctx.Response.WriteAsJsonAsync(new Dictionary<string, string> { ["logo-bar.png"] = "1f" });
+        });
+        await using var _ = app;
+        var images = await LauncherServices.LoadImages(origin, TimeSpan.FromMinutes(2));
+        Assert.True(images.Empty);
+        var changed = 0;
+        images.Changed += () => changed++;
+
+        await LauncherServices.RecoverImages(images, origin, Attempts(5, TimeSpan.FromMinutes(2)));
+
+        Assert.Equal(origin.GetLeftPart(UriPartial.Authority) + "/images/logo-bar.png?v=1f", images.Url("logo-bar"));
+        Assert.Equal(origin.GetLeftPart(UriPartial.Authority), images.Origin);
+        Assert.Equal((3, 1, 1), (hits, images.Version, changed)); // it stops at the list: no fourth request
+    }
+
+    [Fact]
+    public async Task AServerThatNeverAnswersCostsOnlyTheBoundedAttemptsAndNoException()
+    {
+        var hits = 0;
+        var (app, origin) = await Serve(async (n, ctx) => { hits = n; await Task.Delay(Timeout.Infinite, ctx.RequestAborted); });
+        await using var _ = app;
+        var images = await LauncherServices.LoadImages(origin, TimeSpan.FromMilliseconds(100));
+        Assert.True(images.Empty);
+
+        await LauncherServices.RecoverImages(images, origin, Attempts(3, TimeSpan.FromMilliseconds(100)));
+
+        Assert.True(images.Empty);
+        Assert.Equal((4, 0), (hits, images.Version)); // the first fetch and the 3 attempts, then it gives up
+    }
 }
