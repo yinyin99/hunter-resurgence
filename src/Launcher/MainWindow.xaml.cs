@@ -219,7 +219,7 @@ public partial class MainWindow : Window
         Dispatcher.InvokeAsync(() => { if (!clean.Cleaning) Handle(kind, () => Blazor.WebView.CoreWebView2?.Reload(), RecreatePage); });
     }
 
-    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page:). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
+    /// <summary>Replaces the page control by a new one that opens at the route the old one showed (the app restores the rest from the services, which belong to the launcher, not to the page). The old control's cleanup may wait for a browser that is gone: it runs on in the background, a failure is only logged.</summary>
     void RecreatePage()
     {
         var old = Blazor;
