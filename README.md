@@ -31,7 +31,7 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 
 **Something goes wrong?** The [player guide's Problems list](docs/guide.md#problems) covers the common cases. In the launcher, **Settings**, **Report a problem** builds a zip of the logs that you can save, or send to the server and quote its reference on Discord ([Help and support](#help-and-support)).
 
-**To uninstall**: close Steam first, then Windows Settings, Apps, Installed apps, Hunter Resurgence, **Uninstall**. Answer **Yes** when it asks to close Steam or for administrator rights: that is how it puts Steam's **Play** button back and removes the old connection setup, if it was in place. It also asks whether to delete the launcher's own data.
+**To uninstall**: close Steam first, then Windows Settings, Apps, Installed apps, Hunter Resurgence, **Uninstall**. Answer **Yes** when it asks to close Steam, for administrator rights or to delete the certificate: that is how it puts Steam's **Play** button back and removes the old connection setup, if it was in place. It also asks whether to delete the launcher's own data (your choice).
 
 ## What you can do today
 
