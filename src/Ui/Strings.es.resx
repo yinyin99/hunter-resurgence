@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows pedirá permiso de administrador para editar el archivo hosts: elige Sí.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows te pedirá que confirmes la eliminación del certificado: elige Sí.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Quitar ahora</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Más tarde</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Se quitó la configuración de conexión antigua.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>No se quitó (se rechazó una ventana de Windows): {0}. Ya no hace nada: el juego ya no usa esos nombres, y la autoridad de certificación no puede firmar nada (su clave se destruyó al crearla) y solo vale para los nombres de servidor antiguos del juego. Puedes quitarlo más tarde en Configuración.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>El servidor de la comunidad aún no está listo para este launcher, así que el juego no puede iniciarse. Inténtalo más tarde.</value></data>

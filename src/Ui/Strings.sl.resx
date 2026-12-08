@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows bo zahteval skrbniško dovoljenje za urejanje datoteke hosts: izberite Da.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vas bo prosil, da potrdite brisanje potrdila: izberite Da.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Odstrani zdaj</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Pozneje</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Stara nastavitev povezave je odstranjena.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Ni odstranjeno (okno sistema Windows je bilo zavrnjeno): {0}. Ne počne več ničesar: igra teh imen ne uporablja več, overitelj potrdil pa ne more ničesar podpisati (njegov ključ je bil ob nastanku uničen) in velja le za stara imena strežnikov igre. Pozneje ga lahko odstranite v Nastavitvah.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Strežnik skupnosti še ni pripravljen za ta launcher, zato se igra ne more zagnati. Poskusite znova pozneje.</value></data>

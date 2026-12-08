@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows asks for administrator permission to edit the hosts file: choose Yes.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows asks you to confirm deleting the certificate: choose Yes.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Remove now</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Later</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>The old connection setup is removed.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Not removed (a Windows prompt was refused): {0}. It does nothing any more: the game no longer uses those names, and the certificate authority cannot sign anything (its key was destroyed when it was made) and is valid only for the game's old server names. You can remove it later in Settings.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>The community server is not ready for this launcher yet, so the game cannot start. Try again later.</value></data>

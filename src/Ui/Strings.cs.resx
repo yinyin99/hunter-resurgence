@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows požádá o oprávnění správce k úpravě souboru hosts: zvolte Ano.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vás požádá o potvrzení odstranění certifikátu: zvolte Ano.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Odebrat nyní</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Později</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Staré nastavení připojení bylo odebráno.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Neodebráno (okno Windows bylo odmítnuto): {0}. Už nic nedělá: hra tyto názvy nepoužívá a certifikační autorita nemůže nic podepsat (její klíč byl při vytvoření zničen) a platí jen pro staré názvy serverů hry. Později to můžete odebrat v Nastavení.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Komunitní server zatím není pro tento launcher připraven, takže hru nelze spustit. Zkuste to později.</value></data>

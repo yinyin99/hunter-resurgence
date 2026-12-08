@@ -92,9 +92,9 @@ public class DirectStartTests
         /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
         public int WinHttpCalls;
         public const string WinHttp = "proxy 64-bit none, 32-bit none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("plain"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -442,6 +442,23 @@ public class DirectStartTests
         var b = pc.Bridge(earlyWithin: TimeSpan.Zero, routerWithin: TimeSpan.Zero); // any run lasts as long as the limit
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.False((await b.WhenGameExitsAsync())!.Router);
+    }
+
+    // #654: only a session that connected (a verdict of true) hands the old connection setup's removal its turn; an unknown one (no answer, the server's own 401) or a failed one never does
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(null, false)]
+    [InlineData(401, false)]
+    [InlineData(0, false)]
+    public async Task OnlyAConnectedSessionIsHandedToTheOldSetupsRemoval(int? status, bool due)
+    {
+        using var pc = new Pc();
+        var asked = new List<string?>();
+        pc.Direct = () => pc.Session(status);
+        var b = pc.Bridge(legacyDue: (connection, _) => { asked.Add(connection); return true; });
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(due, (await b.WhenGameExitsAsync())!.LegacyCleanup);
+        Assert.Equal(due ? 1 : 0, asked.Count);
     }
 
     [Fact]

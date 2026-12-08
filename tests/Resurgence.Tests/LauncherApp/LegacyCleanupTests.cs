@@ -3,9 +3,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Win32;
 using Resurgence.Launcher;
-using Resurgence.Services;
-using Resurgence.Services.Mocks;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Resurgence.Tests.LauncherApp;
 
@@ -28,11 +25,14 @@ public sealed class LegacyCleanupTests : IDisposable
     sealed record Fake(string HostsFile, string Dir, string KeyName, string Store) : LegacyCleanup.Place(HostsFile, Dir, KeyName, Store)
     {
         public bool AdminYes = true, CertificateYes = true, Vanishes;
+        /// <summary>Runs when Windows is about to ask.</summary>
+        public Action? AtPrompt;
         public int Prompts;
 
         public override void Elevate()
         {
             Prompts++;
+            AtPrompt?.Invoke();
             if (!AdminYes) return;
             File.SetAttributes(HostsFile, FileAttributes.Normal);
             LegacyCleanup.RemoveBlock(HostsFile);
@@ -40,6 +40,7 @@ public sealed class LegacyCleanupTests : IDisposable
 
         public override void Untrust()
         {
+            AtPrompt?.Invoke();
             if (!CertificateYes) throw new CryptographicException("the player said No");
             base.Untrust();
             if (Vanishes) throw new CryptographicException("Cannot find object or property."); // as seen on real PCs: the certificate is gone, and Windows says so
@@ -91,7 +92,7 @@ public sealed class LegacyCleanupTests : IDisposable
     }
 
     [Fact]
-    public void ItIsOfferedOnlyAfterADirectSessionOverFiveMinutes()
+    public void ItRunsOnlyAfterADirectSessionOverFiveMinutes()
     {
         Plant();
         var c = Cleanup();
@@ -167,18 +168,37 @@ public sealed class LegacyCleanupTests : IDisposable
     }
 
     [Fact]
-    public void LaterAsksAgainAfterTheNextSessionAtMostThreeTimes()
+    public async Task RefusingBothPromptsLeavesBothPartsAndItIsNeverAskedAgainByItself()
     {
         Plant();
+        File.SetAttributes(place.HostsFile, FileAttributes.ReadOnly);
+        place.AdminYes = place.CertificateYes = false;
         var c = Cleanup();
-        for (var i = 0; i < LegacyCleanup.MaxLater; i++)
-        {
-            Assert.True(c.Due("direct", Lasted));
-            c.Later();
-        }
+        Assert.True(c.Due("direct", Lasted));
+        var r = await c.RemoveAsync();
+        Assert.Equal(["ca", "hosts"], r.Refused.Order());
+        Assert.Equal(["leaf"], r.Removed);
+        Assert.Equal(["ca", "hosts"], c.Found.Order()); // Settings still has them
         Assert.False(c.Due("direct", Lasted));
-        Assert.Equal(3, prefs.OldSetupCleanup!.Later);
-        Assert.NotEmpty(c.Found); // Settings still has it
+        Assert.False(Cleanup().Due("direct", Lasted)); // nor after a restart
+    }
+
+    // a launcher closed in the middle (at the first Windows prompt) has the marker already: the next session does not run it again by itself
+    [Fact]
+    public async Task TheMarkerIsOnDiskBeforeTheFirstPromptSoAnInterruptedRemovalNeverRunsAgain()
+    {
+        Plant();
+        File.SetAttributes(place.HostsFile, FileAttributes.ReadOnly);
+        var file = Path.Combine(tmp.Path, "launcher.json");
+        var c = new LegacyCleanup(prefs, () => prefs.Save(file), place);
+        OldSetupCleanup? atPrompt = null;
+        place.AtPrompt = () => atPrompt ??= Prefs.Load(file).OldSetupCleanup;
+        Assert.True(c.Due("direct", Lasted));
+        await c.RemoveAsync();
+        Assert.True(atPrompt!.Done);
+        Assert.Null(atPrompt.Removed);
+        var restarted = new LegacyCleanup(Prefs.Load(file), () => { }, new Fake(place.HostsFile, place.Dir, name, name));
+        Assert.False(restarted.Due("direct", Lasted));
     }
 
     [Fact]
@@ -193,29 +213,12 @@ public sealed class LegacyCleanupTests : IDisposable
     public void TheMarkerIsKeptInLauncherJson()
     {
         var file = Path.Combine(tmp.Path, "launcher.json");
-        new Prefs { OldSetupCleanup = new(true, 2, ["leaf", "hosts"], ["ca"]) }.Save(file);
+        new Prefs { OldSetupCleanup = new(true, ["leaf", "hosts"], ["ca"]) }.Save(file);
         Assert.Contains("\"old_setup_cleanup\"", File.ReadAllText(file));
         var back = Prefs.Load(file).OldSetupCleanup!;
-        Assert.Equal((true, 2), (back.Done, back.Later));
+        Assert.True(back.Done);
         Assert.Equal(["leaf", "hosts"], back.Removed!);
         Assert.Equal(["ca"], back.Refused!);
-    }
-
-    [Fact]
-    public async Task OnlyADirectSessionThatLastedIsHandedToTheDecision()
-    {
-        var asked = new List<(string?, TimeSpan)>();
-        using var dir = new TempDir("legacy-start-");
-        var exe = Path.Combine(dir.Path, "client.exe").Also(Files.Touch);
-        var mode = new DirectMode(new Prefs { DirectHost = "play.example.test" }, () => { }, "game.example.test", _ => LogLock.Known.ExeSha256);
-        var b = new LauncherBridge(() => new(dir.Path, exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), _ => false, _ => null, LauncherFakes.Signed, null,
-            poll: TimeSpan.FromMilliseconds(1), startWithSteam: () => false, direct: mode, startDirect: (_, _) => new(new GameProcess(() => true, () => 0)),
-            legacyDue: (connection, ran) => { asked.Add((connection, ran)); return true; });
-        Assert.True(b.StartGame("srv://x").Ok);
-        Assert.True((await b.WhenGameExitsAsync())!.LegacyCleanup);
-        var (connection, ran) = Assert.Single(asked);
-        Assert.Equal("direct", connection);
-        Assert.True(ran < DirectMode.Lasting);
     }
 
     // only exactly `--hosts off` reaches the elevated hosts edit; every other command line (Steam passes the game's path, Velopack its own flags) starts the launcher

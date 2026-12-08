@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows va cere permisiunea de administrator pentru a edita fișierul hosts: alege Da.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows îți va cere să confirmi ștergerea certificatului: alege Da.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Elimină acum</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Mai târziu</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Configurarea veche a conexiunii a fost eliminată.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Neeliminat (o fereastră Windows a fost refuzată): {0}. Nu mai face nimic: jocul nu mai folosește aceste nume, iar autoritatea de certificare nu poate semna nimic (cheia ei a fost distrusă la creare) și este valabilă doar pentru numele vechi ale serverelor jocului. O poți elimina mai târziu din Setări.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Serverul comunității nu este încă pregătit pentru acest launcher, așa că jocul nu poate porni. Încearcă din nou mai târziu.</value></data>

@@ -10,15 +10,12 @@ namespace Resurgence.Launcher;
 
 /// <summary>
 /// The old connection setup (the player kit the launcher had before the direct connection, #654) that a PC may still have: the marked block of the hosts file, the local certificate
-/// authority in the current user's Root store, the key of its certificate in the user's key store and the kit's folder. Removed once, with the player's OK, after a direct game session
-/// over 5 minutes proved the direct connection on this PC (docs/launcher.md#removing-the-old-connection-setup); the uninstall removes it too. Its state is <see cref="Prefs.OldSetupCleanup"/>.
+/// authority in the current user's Root store, the key of its certificate in the user's key store and the kit's folder. Removed automatically and once, after a direct game session over 5 minutes that connected
+/// proved the direct connection on this PC (docs/launcher.md#removing-the-old-connection-setup); Settings and the uninstall remove it too. Its state is <see cref="Prefs.OldSetupCleanup"/>.
 /// </summary>
 /// <param name="place">Where the parts are: <see cref="Place.Default"/> in the launcher, temporary ones in the tests.</param>
 public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place place) : ILegacyCleanupService
 {
-    /// <summary>How many times the dialog that opens after a session may be put off (Later); then it is no longer offered (Settings still has it).</summary>
-    public const int MaxLater = 3;
-
     /// <summary>The parts, as <see cref="ILegacyCleanupService.Found"/> names them.</summary>
     public const string HostsPart = "hosts", AuthorityPart = "ca", LeafPart = "leaf";
 
@@ -68,25 +65,20 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
     public string Folder => place.Dir;
 
     /// <summary>
-    /// A game session has ended (<paramref name="connection"/> "direct" or null, after <paramref name="ran"/>): true when the dialog opens now. Only after a direct session over <see cref="DirectMode.Lasting"/> (it proved the direct
-    /// connection on this PC), while parts are left, the removal was not done and it was put off fewer than <see cref="MaxLater"/> times.
+    /// A game session has ended (<paramref name="connection"/> "direct" or null, after <paramref name="ran"/>): true when the removal runs now. Only after a direct session over <see cref="DirectMode.Lasting"/> (it proved the direct
+    /// connection on this PC), while parts are left and no removal started before (<see cref="RemoveAsync"/> records its start, so it runs by itself only once).
     /// </summary>
     public bool Due(string? connection, TimeSpan ran) => connection == "direct" && ran > DirectMode.Lasting
-        && prefs.OldSetupCleanup is not ({ Done: true } or { Later: >= MaxLater }) && (found = Find(place)).Count > 0;
+        && prefs.OldSetupCleanup is not { Done: true } && (found = Find(place)).Count > 0;
 
-    public void Later()
-    {
-        var s = prefs.OldSetupCleanup ?? new();
-        prefs.OldSetupCleanup = s with { Later = s.Later + 1 };
-        save();
-    }
-
-    // off the UI thread: Windows asks for administrator rights and for the certificate while this runs
+    // off the UI thread: Windows asks for administrator rights and for the certificate while this runs. The marker is written before the first prompt, so a launcher closed in the middle never asks by itself again
     public Task<LegacyRemoval> RemoveAsync() => Task.Run(() =>
     {
+        prefs.OldSetupCleanup = (prefs.OldSetupCleanup ?? new()) with { Done = true };
+        save();
         var r = Remove(place);
         found = r.Refused;
-        prefs.OldSetupCleanup = (prefs.OldSetupCleanup ?? new()) with { Done = true, Removed = r.Removed, Refused = r.Refused };
+        prefs.OldSetupCleanup = prefs.OldSetupCleanup with { Removed = r.Removed, Refused = r.Refused };
         save();
         return r;
     });
@@ -191,6 +183,6 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
     }
 }
 
-/// <summary>The cleanup's record in launcher.json (<c>old_setup_cleanup</c>): <paramref name="Done"/> once the player chose Remove (the dialog is then never offered again), how often it was put off,
-/// and what was removed and what stayed (each a part of <see cref="LegacyCleanup.Find"/>).</summary>
-public sealed record OldSetupCleanup(bool Done = false, int Later = 0, IReadOnlyList<string>? Removed = null, IReadOnlyList<string>? Refused = null);
+/// <summary>The cleanup's record in launcher.json (<c>old_setup_cleanup</c>): <paramref name="Done"/> once a removal started (it is then never run by itself again, whatever came of it), and what was removed and what stayed
+/// (each a part of <see cref="LegacyCleanup.Find"/>; null while it runs or when it was interrupted).</summary>
+public sealed record OldSetupCleanup(bool Done = false, IReadOnlyList<string>? Removed = null, IReadOnlyList<string>? Refused = null);

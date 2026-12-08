@@ -15,9 +15,6 @@ public interface ILegacyCleanupService
     /// <summary>The folder of the old setup's certificate, which the dialog names.</summary>
     string Folder { get; }
 
-    /// <summary>Later in the dialog that opened after a game session: it opens again after the next one, at most 3 times in all.</summary>
-    void Later();
-
-    /// <summary>Removes every part found (Windows asks for administrator rights for the hosts file and to confirm deleting the certificate); the outcome is recorded and the dialog is not offered again.</summary>
+    /// <summary>Removes every part found (Windows asks for administrator rights for the hosts file and to confirm deleting the certificate); the start is recorded first, so it never runs by itself again, then the outcome. It runs by itself once, after a direct session that connected (<see cref="GameExit.LegacyCleanup"/>); Settings runs it too.</summary>
     Task<LegacyRemoval> RemoveAsync();
 }

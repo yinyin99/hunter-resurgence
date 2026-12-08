@@ -5,7 +5,8 @@ namespace Resurgence.Ui.Modals;
 
 /// <summary>The one open modal of the shell. Backdrop kinds: "page" (dark, for full-page modals) and "alert" (light, centred panel).</summary>
 /// <param name="game">The launcher's one <see cref="RunningGame"/>; without it (the website) a new one.</param>
-public sealed class ModalService(RunningGame? game = null)
+/// <param name="legacy">The removal of the old connection setup (<see cref="GameExit.LegacyCleanup"/>); without it (a test) none runs.</param>
+public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService? legacy = null)
 {
     readonly RunningGame game = game ?? new();
     public Type? Type { get; private set; }
@@ -194,19 +195,12 @@ public sealed class ModalService(RunningGame? game = null)
     }
 
     /// <summary>The game the launcher started has closed: after a real hunt "Done hunting for now?" (not after a <paramref name="tutorial"/>), within seconds of its start "The game closed right away" with the cause's one action (<see cref="GameExitDialog"/>),
-    /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null). After a session that proved the direct connection (<see cref="GameExit.LegacyCleanup"/>) the removal of the old connection setup follows, once that dialog is closed.</summary>
+    /// and the same dialog for an exit with one of the game's own codes (<see cref="GameExit.Cause"/>) or a direct start that could not connect, however long it took (it says what comes next); nothing when it never appeared (null).</summary>
     public void GameEnded(GameExit? exit, bool tutorial = false)
     {
         if (exit is null) return;
         game.DismissRun(); // not from a watch: the latest run
         ShowEnd(exit, tutorial, game.Run);
-        if (exit.LegacyCleanup && !gameClosedByPlayer) _ = OfferLegacyCleanupAsync();
-    }
-
-    async Task OfferLegacyCleanupAsync()
-    {
-        while (Type is not null) await WhenClosedAsync(() => Type is null);
-        Show<LegacyCleanupModal>(new Dictionary<string, object?> { [nameof(LegacyCleanupModal.Offered)] = true });
     }
 
     void ShowEnd(GameExit? exit, bool tutorial, int run)
@@ -214,6 +208,7 @@ public sealed class ModalService(RunningGame? game = null)
         if (exit is null) return;
         Changed?.Invoke(); // the start panel (the router hint, the Steam note) is gone with the game (RunningGame.Ended): it must not stay over the dialog or on the page
         if (gameClosedByPlayer) return;
+        if (exit.LegacyCleanup) _ = legacy?.RemoveAsync(); // a session that connected directly: the old connection setup goes now, by itself and once; Windows' own prompts are the only questions
         ShowExit(new(exit, tutorial), run);
     }
 

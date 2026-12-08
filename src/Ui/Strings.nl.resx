@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows vraagt om beheerdersrechten om het hostsbestand te wijzigen: kies Ja.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows vraagt je het verwijderen van het certificaat te bevestigen: kies Ja.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Nu verwijderen</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Later</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>De oude verbindingsinstelling is verwijderd.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Niet verwijderd (een Windows-venster werd geweigerd): {0}. Het doet niets meer: het spel gebruikt die namen niet meer, en de certificeringsinstantie kan niets ondertekenen (haar sleutel is bij het maken vernietigd) en geldt alleen voor de oude servernamen van het spel. Je kunt het later in Instellingen verwijderen.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>De communityserver is nog niet klaar voor deze launcher, dus het spel kan niet starten. Probeer het later opnieuw.</value></data>

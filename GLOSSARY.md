@@ -148,7 +148,7 @@ How the launcher starts the game: it points the game, in memory while it starts,
 _Avoid_: new connection, kitless mode
 
 **Old connection setup**:
-The player kit as the launcher's texts name it to players: what older launchers left on a PC, which the launcher offers to remove.
+The player kit as the launcher's texts name it to players: what older launchers left on a PC, which the launcher removes by itself, once, after a hunt that connected.
 _Avoid_: legacy setup, kit (in player-facing text)
 
 **Game check**:

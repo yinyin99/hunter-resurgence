@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows pyytää järjestelmänvalvojan oikeuksia hosts-tiedoston muokkaamiseen: valitse Kyllä.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows pyytää vahvistamaan varmenteen poistamisen: valitse Kyllä.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Poista nyt</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Myöhemmin</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Vanha yhteysasetus on poistettu.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Ei poistettu (Windowsin kehote hylättiin): {0}. Se ei enää tee mitään: peli ei käytä niitä nimiä, eikä varmenteen myöntäjä voi allekirjoittaa mitään (sen avain tuhottiin, kun se luotiin), ja se kelpaa vain pelin vanhoille palvelinnimille. Voit poistaa sen myöhemmin Asetuksista.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Yhteisöpalvelin ei ole vielä valmis tälle launcherille, joten peliä ei voi käynnistää. Yritä myöhemmin uudelleen.</value></data>

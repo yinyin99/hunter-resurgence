@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>A Windows rendszergazdai engedélyt kér a hosts fájl szerkesztéséhez: válaszd az Igen lehetőséget.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>A Windows megerősítést kér a tanúsítvány törléséhez: válaszd az Igen lehetőséget.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Eltávolítás most</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Később</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítva.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Nincs eltávolítva (egy Windows-ablakot elutasítottál): {0}. Már nem csinál semmit: a játék nem használja ezeket a neveket, a hitelesítésszolgáltató pedig semmit sem tud aláírni (a kulcsa a létrehozáskor megsemmisült), és csak a játék régi szerverneveire érvényes. Később a Beállításokban eltávolíthatod.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>A közösségi szerver még nem áll készen erre az indítóra, ezért a játék nem indulhat el. Próbáld újra később.</value></data>

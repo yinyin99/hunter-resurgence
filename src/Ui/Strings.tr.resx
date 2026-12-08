@@ -2216,7 +2216,6 @@
   <data name="Legacy.AskHosts" xml:space="preserve"><value>Windows, hosts dosyasını düzenlemek için yönetici izni isteyecek: Evet'i seç.</value></data>
   <data name="Legacy.AskCa" xml:space="preserve"><value>Windows, sertifikanın silinmesini onaylamanı isteyecek: Evet'i seç.</value></data>
   <data name="Legacy.Remove" xml:space="preserve"><value>Şimdi kaldır</value></data>
-  <data name="Legacy.Later" xml:space="preserve"><value>Daha sonra</value></data>
   <data name="Legacy.Done" xml:space="preserve"><value>Eski bağlantı kurulumu kaldırıldı.</value></data>
   <data name="Legacy.Refused" xml:space="preserve"><value>Kaldırılmadı (bir Windows penceresi reddedildi): {0}. Artık hiçbir işe yaramaz: oyun bu adları kullanmıyor, sertifika yetkilisi de hiçbir şey imzalayamaz (anahtarı oluşturulurken yok edildi) ve yalnızca oyunun eski sunucu adları için geçerlidir. Daha sonra Ayarlar'dan kaldırabilirsin.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Topluluk sunucusu bu launcher için henüz hazır değil, bu yüzden oyun başlatılamıyor. Daha sonra tekrar dene.</value></data>

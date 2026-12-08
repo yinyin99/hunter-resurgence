@@ -135,7 +135,7 @@ Yes, on Steam. The game is no longer sold, so only an account that already has i
 
 ### Is it safe? Does it change my game?
 
-The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server, and it [fixes some of the game's bugs](#game-bugs-the-launcher-fixes) the same way; nothing on disk changes. Older launchers used Windows hosts file entries and a local certificate good only for the game's server names instead; this launcher offers to remove them after a hunt (or Settings, **Remove the old connection setup**). What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
+The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server, and it [fixes some of the game's bugs](#game-bugs-the-launcher-fixes) the same way; nothing on disk changes. Older launchers used Windows hosts file entries and a local certificate good only for the game's server names instead; this launcher removes them by itself, once, after a hunt that connected (Windows asks for your permission; Settings, **Remove the old connection setup**, does it later). What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
 
 The launcher is not code-signed, and a few antivirus programs flag new unsigned files. Each [release](https://github.com/yinyin99/hunter-resurgence/releases/latest) lists the SHA-256 of its Setup, to compare with your download, and its VirusTotal results. The source is here for anyone to read, and the releases are built from it on GitHub.
 
