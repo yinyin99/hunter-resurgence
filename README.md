@@ -10,7 +10,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 
 ## Status
 
-**2026-11-15: online, early.** You can hunt alone or with others on the community server today, [for free](#is-it-free). You need Windows 10 or 11, Steam and your own copy of the game: this project contains no game files.
+**Online since 2026-11-12, still early.** You can hunt alone or with others on the community server today, [for free](#is-it-free). You need Windows 10 or 11, Steam and your own copy of the game: this project contains no game files.
 
 ## Open source, so it can't shut down again
 
@@ -25,7 +25,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## How to play
 
 1. Download `HunterResurgence-win-Setup.exe` from the [latest release](https://github.com/yinyin99/hunter-resurgence/releases/latest) and run it. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway** (the exe is not code-signed).
-2. Press **Play** in Steam. There is nothing to set up: the launcher connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions.
+2. The Setup starts the launcher. There is nothing to set up: it connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions. It also offers to take over Steam's **Play** button (it asks again, at most once a day, until you accept or tick **Don't ask again**). Accept, and **Play** in Steam opens the launcher from then on; until then **Play** opens the game's own launcher, which cannot connect, so start ours from its Start menu shortcut or the website's **Hunt now**.
 3. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails (with the old connection setup it also carries the game's connection).
 
 The game's files are never changed; Settings, **Remove the setup** undoes everything. Step by step, with fixes for common problems: [the player guide](docs/guide.md).
@@ -36,27 +36,28 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 |---|---|
 | Sign in with Steam: one account for the launcher, website and game | Offline / LAN play on your own PC |
 | Hunt on all 12 reserves; pick the start on a map and the time of day | Competitions and antler boards |
-| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password) | Bait-site pages in the game |
-| Every species licensed for every player, for now | Full in-game map tiles |
-| A free start kit (two weapons, ammunition, binoculars); the free ammunition and the free water bottle are refilled at every hunt start | |
+| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password) | Full in-game map tiles |
+| Every species licensed for every player, for now | |
+| A free start kit (two weapons, ammunition, binoculars); the free ammunition and the free water bottle are refilled at every hunt start; ammunition is unlimited | |
 | Kills, harvest, score sheets, gold and XP | |
 | Leaderboards by season: score and range per species, Hall of Fame, personal bests | |
 | Tutorial for new players | |
-| Store: buy with em$ and gm$, in the game and on the website; a page per item; it shows what you already own | |
+| Store: buy with em$ and gm$, in the game and on the website; a page per item; it shows what you already own; sell an unused item back for 40 % of what you paid | |
 | Loadouts, saved and chosen at launch | |
-| Placed items, pick-ups and stack transfers | |
+| Placed items, bait sites you can refill, pick-ups and stack transfers | |
 | Skills, statistics, achievements, ranks, milestones and personal bests | |
 | HunterScore and minigame boards | |
-| Lodges you can edit, trophies, gallery, dogs and their level rewards | |
+| Lodges you can edit, taxidermy and trophies, gallery, dogs and their level rewards | |
 | Avatars you can choose | |
 | Friends and friend requests, messages (read only), wallet history | |
-| Public player profiles with hunt history and score sheets, in the game and on the website | |
-| Halloween 2026 event on its 5 reserves while the operator runs it, with its panel and one personal mission, on or off per player in Settings and on the hunt start screen (its trophies and community missions are not in yet) | |
-| Get your old profile back ([below](#get-your-old-profile-back)); delete your data | |
-| Launcher that installs and updates itself; Steam's Play button opens it | |
+| Player profiles with hunt history and score sheets, in the game and on the website (for signed-in players) | |
+| Halloween 2026 event on its 5 reserves while the operator runs it, with its panel, one personal mission and its community campaign (the operator gives the prizes after it ends), on or off per player in Settings and on the hunt start screen (its community missions are not in yet) | |
+| Get your old profile back ([below](#get-your-old-profile-back)); change your name (with a cooldown); delete your data | |
+| Launcher that installs and updates itself; Steam's Play button opens it; Game settings for the game's language, units and display mode | |
 | Website and launcher in 19 languages | |
+| Referral codes with reward levels the operator sets; link your Discord account for roles and a one-time reward | |
 
-Missions, daily missions and challenges are in the server but haven't been tested in play.
+Missions, daily missions and challenges are in. The server can't judge some mission objectives yet; those can't be finished until it can.
 
 ## Get your old profile back
 
@@ -71,9 +72,9 @@ Either way works even if you already hunted on the community server: hunts, kill
 
 Planned, with no dates:
 
-- Halloween 2026 trophies and community missions
+- Halloween 2026 community missions
 - Competitions
-- The remaining in-game pages (bait sites, map tiles)
+- The remaining in-game pages (map tiles)
 - Offline / LAN play
 
 ## Get involved
@@ -144,8 +145,10 @@ One document per part:
 - [docs/website.md](docs/website.md): the website and the shared UI library.
 - [docs/restore.md](docs/restore.md): the restore library.
 - [docs/server.md](docs/server.md): the server (local and community), including multiplayer.
+- [docs/mission-cases.md](docs/mission-cases.md): the cases that test how the server reads mission objectives.
 - [docs/deploy.md](docs/deploy.md): the community server and the website in containers, the punch-through server, and deploys.
 - [docs/images.md](docs/images.md): the picture slots of the website and launcher (the repository holds no game pictures).
+- [docs/adr/](docs/adr/): the decisions behind how the server and the website work, one short record each.
 - [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): the third-party fonts, icons, flags and libraries bundled in the website, launcher, backup tool and server, and their licences.
 
 ## Disclaimer and license
