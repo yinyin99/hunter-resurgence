@@ -13,8 +13,6 @@
 @inject IAccountService Account
 
 @* the website's page picture (slot page-bg), as the original's body:not(.client): top centre, once, black below; the launcher shows it too *@
-@* the launcher's list of pictures can arrive late (AssetImages.Replace, #1118): its version changes, and the components that draw a picture ask for it *@
-<CascadingValue Name="Pictures" Value="Images.Version">
 <CascadingValue Name="Zone" Value="zone">
 <CascadingValue Name="DateFormat" Value="dateFormat">
 <CascadingValue Name="TimeFormat" Value="timeFormat">
@@ -48,7 +46,6 @@
 </CascadingValue>
 </CascadingValue>
 </CascadingValue>
-</CascadingValue>
 
 @code {
     IJSObjectReference? module;
@@ -57,8 +54,11 @@
     readonly QuickNav quick = new();
     bool alerted, eula, offered, loaded;
     Session? session;
-    Action? changed, picturesChanged;
-    string? pageBg, readAt;
+    Action? changed;
+    string? readAt;
+    /// <summary>Read while rendering: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes <see cref="PicturesVersion"/>, which draws the shell again.</summary>
+    string? pageBg => Images.Url("page-bg");
+    [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     /// <summary>The viewer's own zone: what the host knew at the first render (<see cref="HostMode.Zone"/>), then what the browser says.</summary>
     string? browserZone;
     /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
@@ -82,8 +82,7 @@
         (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
         readAt = Nav.Uri;
         loaded = true;
-        if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
-        Images.Changed += picturesChanged = () => _ = InvokeAsync(() => { pageBg = Images.Url("page-bg"); StateHasChanged(); });
+        if (pageBg is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
         Sessions.Changed += changed = async () => await InvokeAsync(async () =>
         {
             session = await Sessions.CurrentAsync();
@@ -146,7 +145,6 @@
     public async ValueTask DisposeAsync()
     {
         Sessions.Changed -= changed;
-        Images.Changed -= picturesChanged;
         Account.Changed -= changed;
         self?.Dispose();
         if (module is null) return;

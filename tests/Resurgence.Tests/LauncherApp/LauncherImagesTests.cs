@@ -96,17 +96,31 @@ public class LauncherImagesTests
     }
 
     [Fact]
-    public async Task AServerThatNeverAnswersCostsOnlyTheBoundedAttemptsAndNoException()
+    public async Task ARefusingServerGetsTheBoundedAttemptsThenTheBoxesStayWithTheServersOrigin()
     {
         var hits = 0;
-        var (app, origin) = await Serve(async (n, ctx) => { hits = n; await Task.Delay(Timeout.Infinite, ctx.RequestAborted); });
+        var (app, origin) = await Serve((n, ctx) => { hits = n; ctx.Response.StatusCode = 503; return Task.CompletedTask; }); // answers at once: the count does not depend on a time-out
         await using var _ = app;
-        var images = await LauncherServices.LoadImages(origin, TimeSpan.FromMilliseconds(100));
+        var images = await LauncherServices.LoadImages(origin, TimeSpan.FromMinutes(2));
         Assert.True(images.Empty);
 
-        await LauncherServices.RecoverImages(images, origin, Attempts(3, TimeSpan.FromMilliseconds(100)));
+        await LauncherServices.RecoverImages(images, origin, Attempts(3, TimeSpan.FromMinutes(2)));
 
         Assert.True(images.Empty);
         Assert.Equal((4, 0), (hits, images.Version)); // the first fetch and the 3 attempts, then it gives up
+        Assert.Equal(origin.GetLeftPart(UriPartial.Authority), images.Origin); // the hunt page's organ pictures are not in the list: they need the origin whatever happens to it
+    }
+
+    [Fact]
+    public async Task AServerThatNeverAnswersEndsEveryAttemptWithoutAnException()
+    {
+        var (app, origin) = await Serve((_, ctx) => Task.Delay(Timeout.Infinite, ctx.RequestAborted));
+        await using var _ = app;
+        var images = await LauncherServices.LoadImages(origin, TimeSpan.FromMilliseconds(100));
+
+        await LauncherServices.RecoverImages(images, origin, Attempts(2, TimeSpan.FromMilliseconds(100)));
+
+        Assert.True(images.Empty);
+        Assert.Equal(0, images.Version);
     }
 }

@@ -143,11 +143,11 @@ static class LauncherServices
         return http;
     }
 
-    /// <summary>The pictures the website at <paramref name="server"/> lists at /images.json; none (the labelled boxes) without server_url, on an error, or after <paramref name="timeout"/> (5 s; only a test passes another).</summary>
+    /// <summary>The pictures the website at <paramref name="server"/> lists at /images.json; none (the labelled boxes) without server_url, on an error, or after <paramref name="timeout"/> (5 s; only a test passes another).
+    /// With server_url the origin is the server's whatever the list says, so the hunt page's organ pictures (not in the list) are right too.</summary>
     internal static async Task<AssetImages> LoadImages(Uri? server, TimeSpan? timeout = null) =>
-        server is not null && await FetchImages(server, timeout ?? TimeSpan.FromSeconds(5)) is { } index
-            ? new AssetImages(index, server.GetLeftPart(UriPartial.Authority))
-            : new AssetImages(new Dictionary<string, string>());
+        new(server is not null && await FetchImages(server, timeout ?? TimeSpan.FromSeconds(5)) is { } index ? index : new Dictionary<string, string>(),
+            server?.GetLeftPart(UriPartial.Authority) ?? "");
 
     /// <summary>The list at /images.json, or null on any failure.</summary>
     static async Task<Dictionary<string, string>?> FetchImages(Uri server, TimeSpan timeout)
@@ -178,7 +178,7 @@ static class LauncherServices
             await Task.Delay(wait);
             if (await FetchImages(server, timeout) is { Count: > 0 } index)
             {
-                images.Replace(index, server.GetLeftPart(UriPartial.Authority));
+                images.Replace(index);
                 return;
             }
         }

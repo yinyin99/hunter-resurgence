@@ -11,16 +11,16 @@ public sealed class AssetImages
 
     const int MaxMissing = 10_000;
 
-    /// <summary>The pictures, their origin and the number of <see cref="Replace"/> calls, swapped as one so a reader never sees one without the others.</summary>
-    sealed record State(Dictionary<string, string> Urls, string Origin, int Version);
+    /// <summary>The pictures and the number of <see cref="Replace"/> calls, swapped as one so a reader never sees one without the other.</summary>
+    sealed record State(Dictionary<string, string> Urls, int Version);
 
     volatile State state;
     readonly ConcurrentDictionary<string, string> missing = new(StringComparer.Ordinal);
 
     /// <summary>What the website's addresses start with: "" on the website itself, the server's address in the launcher. The hunt page's organ pictures (<c>/hunters/_organs/</c>) are on it.</summary>
-    public string Origin => state.Origin;
+    public string Origin { get; }
 
-    /// <summary>0 until <see cref="Replace"/> runs; the shell cascades it as "Pictures", so the components that draw a picture draw again when it changes.</summary>
+    /// <summary>0 until <see cref="Replace"/> runs; the launcher's root component cascades it as "Pictures", so the components that draw a picture draw again when it changes.</summary>
     public int Version => state.Version;
 
     /// <summary>No picture is known: every slot is its labelled box.</summary>
@@ -30,12 +30,12 @@ public sealed class AssetImages
     public event Action? Changed;
 
     /// <summary>The pictures of <paramref name="index"/> (file name → version, as <see cref="Index"/> gives it) at <paramref name="origin"/>/images/; "" is this site.</summary>
-    public AssetImages(IReadOnlyDictionary<string, string> index, string origin = "") => state = Build(index, origin, 0);
+    public AssetImages(IReadOnlyDictionary<string, string> index, string origin = "") => (Origin, state) = (origin, Build(index, origin, 0));
 
-    /// <summary>The launcher's list arrived after the first fetch failed (#1118): its pictures replace the known ones (none).</summary>
-    public void Replace(IReadOnlyDictionary<string, string> index, string origin)
+    /// <summary>The launcher's list arrived after the first fetch failed (#1118): its pictures replace the known ones (none), at the same origin.</summary>
+    public void Replace(IReadOnlyDictionary<string, string> index)
     {
-        state = Build(index, origin, state.Version + 1);
+        state = Build(index, Origin, state.Version + 1);
         Changed?.Invoke();
     }
 
@@ -48,7 +48,7 @@ public sealed class AssetImages
             if (version is not null && Picture(file))
                 // first in ordinal order wins on a duplicate key; ?v= changes with the file, so it can be cached for good
                 urls.TryAdd(Key(Path.GetFileNameWithoutExtension(file)), origin + "/images/" + Uri.EscapeDataString(file) + "?v=" + Uri.EscapeDataString(version));
-        return new(urls, origin, generation);
+        return new(urls, generation);
     }
 
     /// <summary>The URL of the picture of slot <paramref name="name"/>, or null (the box).</summary>
