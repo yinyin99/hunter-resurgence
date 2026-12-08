@@ -2005,7 +2005,7 @@ Every alert to `review_webhook` and `signup_webhook` is plain text (no embeds) i
 | `📜 Claim waiting for review` | review | `claim` (`c<id>`), `handle`, `account`, `archived id`, `hunterscore`, `steam`, `backup restored` (only when the account has a restore of its own backup), `earlier ban` (only when the Steam id was banned before), `run: review list` |
 | `⛔ Upload refused` | review | `handle`, `account`, `steam`, `reason`, `kept` (`r<account id>-<8 hex>`) |
 | `🩺 Problem report` | review | `handle`, `account`, `reference`, `trigger` (`manual`, `short`, `exitcode`, `nowindow`, `patch`), `size` |
-| `🚨 Read limit hit` | review | `handle`, `account`, `limits` (the three caps of [Read limits](#read-limits)); at most one an hour per account |
+| `🚨 Read limit hit` | review | `handle`, `account`, `limits` (the read, picture and friend search caps of [Read limits](#read-limits), as numbers; the alert also comes when the account hits the rename cap, 60 checks or renames an hour); at most one an hour per account, whichever cap it was |
 | `🚫 Banned Steam id tried to sign in` | review | `steam id`, `steam`, `account` (when there is one), `route` (`web`, `launcher link`, `app`), `attempts` (when the Steam id has a ban row), `time`; one for the first attempt and one after an hour without one |
 | `🆕 New account` | signup | `handle`, `account`, `steam`, `archived` (the claimed handle and its hunterscore, when the sign-up came with a claim), `outcome` (`fresh start`, `claim restored`, `claim waiting for review` or `claim refused (<kind>)`) |
 | `✅ Claim restored` | signup | `handle`, `account`, `archived handle`, `hunterscore`, `steam`, `earlier ban` (only when the Steam id was banned before) |
