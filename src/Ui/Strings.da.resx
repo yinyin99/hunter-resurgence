@@ -1826,6 +1826,7 @@ Luk programmet, der bruger den (en anden server eller en anden kopi af launchere
   <data name="Exit.Graphics" xml:space="preserve"><value>Spillet kunne ikke sætte sin grafik op (Direct3D 9). Opdater din grafikdriver, og sørg for, at spillet kører på din hovedskærm. Hvis det sker igen, så send en problemrapport.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Spillet åbnede ikke et vindue, så launcheren afsluttede det. Opdater din grafikdriver, luk eventuelle andre kopier af spillet, og start igen. Hvis det sker igen, så send en problemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Spillet blev lukket, mens jagten startede. Det kan tage op til 30 sekunder, mens spillet leder efter din router, og vinduet svarer måske ikke. Start igen og vent.</value></data>
+  <data name="Exit.DirectCut" xml:space="preserve"><value>Serveren svarede, men svaret nåede aldrig frem til spillet. Dit netværk ser ud til at afbryde store downloads fra vores servers vært (Cloudflare). Et VPN i fuld tunnel-tilstand (TUN) eller Cloudflare WARP løser det; en VPN-app i proxy-tilstand dækker kun launcheren, ikke spillet.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Spillet gik ned på grund af mod-filer i dets mappe: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Flyt dem</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Læg dem tilbage</value></data>

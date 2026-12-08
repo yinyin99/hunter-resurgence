@@ -633,6 +633,98 @@ public class DirectStartTests
         Assert.Null(b.StartNote);
     }
 
+    // #1118: the connect answer that only comes at the game's 60 s receive time-out (a network that freezes the CDN connection after its first 16 KB). The shape of a real start with an invented host and body:
+    // the request, the game's WAITING line every 15 s, the status line at the time-out, the game quits
+    const string CutWaits =
+        $"12:00:16.200\tV1 WAITING: {ConnectUrl} | 15000 ms elapsed...\n12:00:31.200\tV1 WAITING: {ConnectUrl} | 30000 ms elapsed...\n" +
+        $"12:00:46.200\tV1 WAITING: {ConnectUrl} | 45000 ms elapsed...\n12:01:01.200\tV1 WAITING: {ConnectUrl} | 60000 ms elapsed...\n";
+
+    static string CutNetlog(int status = 200) =>
+        "12:00:00.100\tLog initialized at local time: TZ(Romance Standard Time) 13:00:00.100 + Bias(-60)min = UTC\n12:00:01.200\tCGameStateInit::OnEnter()\n" +
+        $"12:00:01.201\tV1 -> POST {ConnectUrl}\n12:00:01.201\tV1 -> body: {{\"client_version\":1}}\n" + CutWaits +
+        $"12:01:01.250\tV1 <- {status}: {ConnectUrl} | body: {{\"account\": {{\"acc\n12:01:01.300\tApplyLoadCompletion - success: false\n";
+
+    /// <summary>A slow connect that did arrive, at 20 s, and led to a hunt: its heartbeats follow.</summary>
+    const string SlowButComplete =
+        $"12:00:01.201\tV1 -> POST {ConnectUrl}\n12:00:16.200\tV1 WAITING: {ConnectUrl} | 15000 ms elapsed...\n12:00:21.250\tV1 <- 200: {ConnectUrl} | body: {{\"account\": {{\"acc\n" +
+        "12:00:25.000\tCGameStateRun::OnEnter()\n12:00:30.000\tV1 -> POST https://" + Host + "/v1/json/client/heartbeat\n12:00:30.200\tV1 <- 200: https://" + Host + "/v1/json/client/heartbeat | body: {}\n";
+
+    [Fact]
+    public void AConnectThatWaitedTheWholeReceiveTimeOutWithoutAHeartbeatIsACutReply()
+    {
+        Assert.True(GameLog.ReplyCut(CutNetlog()));
+        Assert.True(GameLog.ReplyCut(CutNetlog(0))); // no answer at all at the time-out
+        Assert.True(GameLog.ReplyCut(CutNetlog().Replace("\n", "\r\n"))); // Windows line ends
+        Assert.Equal((true, (int?)200), GameLog.Connect(CutNetlog())); // the old reading: connected
+        // not cut: a slow connect that arrived (a WAITING line of 15 s only) and led to a hunt, a connect that waited 60 s and still led to one, the heartbeat's own wait, a quick connect
+        Assert.False(GameLog.ReplyCut(SlowButComplete));
+        Assert.False(GameLog.ReplyCut(CutNetlog() + $"12:01:05.000\tV1 -> POST https://{Host}/v1/json/client/heartbeat\n"));
+        Assert.False(GameLog.ReplyCut(SlowButComplete.Replace("15000 ms", "60000 ms").Replace("/connect |", "/heartbeat |")));
+        Assert.False(GameLog.ReplyCut(Netlog(200)));
+        Assert.False(GameLog.ReplyCut(""));
+    }
+
+    [Fact]
+    public void ACutReplyIsNotConnectedWithItsOwnReasonWhateverTheAnswerWas()
+    {
+        var ran = TimeSpan.FromSeconds(62);
+        foreach (int? status in new int?[] { 200, 0, null })
+        {
+            var verdict = DirectMode.Verdict((true, status), 0, ran, replyCut: true);
+            Assert.Equal((false, true), (verdict.Connected, verdict.Cut));
+            Assert.StartsWith("reply cut", verdict.Evidence);
+        }
+        // the same answers without the cut keep their old verdicts; the server's own answers and a game that never started are no cut
+        Assert.Equal(new DirectVerdict(true, "netlog status 200"), DirectMode.Verdict((true, 200), 0, ran));
+        Assert.Equal(new DirectVerdict(null, "netlog status 503, the server's own answer"), DirectMode.Verdict((true, 503), 0, ran, replyCut: true));
+        Assert.Equal(new DirectVerdict(null, "exit code 3236495362, the game did not start"), DirectMode.Verdict((true, 200), LauncherBridge.Blocked, ran, replyCut: true));
+    }
+
+    [Fact]
+    public async Task ACutReplyOpensTheDialogWithTheAdviceAndIsRecordedAndSentWithTheNextHunt()
+    {
+        using var pc = new Pc { Kit = false, Read = () => Task.FromResult(true) };
+        pc.Direct = () => pc.Session(200, 0, CutWaits);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.Equal("cut", exit!.Direct); // not "setup": the old setup relays to the same host
+        var run = pc.History.Load()[0];
+        Assert.Equal("false", run.Connected);
+        Assert.StartsWith("reply cut", run.ConnectEvidence);
+        Assert.Equal(("direct", "the server announces it, the last start's reply was cut"), await b.NextConnectionAsync()); // POST /auth/launch sends it with the next hunt
+        // a start that connects ends it
+        pc.Direct = () => pc.Session(200, 0, Hunted);
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.Equal(("direct", "the server announces it"), await b.NextConnectionAsync());
+    }
+
+    [Fact]
+    public async Task ACutReplyWithTheKitSetUpIsNotStartedAgainWithTheKitAndTheDialogGivesTheAdvice()
+    {
+        using var pc = new Pc();
+        pc.Direct = () => pc.Session(200, 0, CutWaits);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.Equal(["direct:" + Host], pc.Starts); // no second start with the kit
+        Assert.Null(b.StartNote);
+        Assert.Equal("cut", exit!.Direct);
+    }
+
+    [Fact]
+    public async Task ASlowButCompleteConnectStaysConnected()
+    {
+        using var pc = new Pc { Kit = false, Read = () => Task.FromResult(true) };
+        pc.Direct = () => pc.Session(200, 0, SlowButComplete + Hunted);
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Null((await b.WhenGameExitsAsync())!.Direct);
+        var run = pc.History.Load()[0];
+        Assert.Equal(("true", "netlog status 200"), (run.Connected, run.ConnectEvidence));
+    }
+
     // #1217: the game looks for the router in CGameStateNetworkStartup (up to ~30 s, the window not responding) and the player closes it there
     const string Searching = "12:00:02.000\tCGameStateInit::OnExit()\n12:00:02.000\tCGameStateNetworkStartup::OnEnter()\n12:00:02.010\tFindFirstFreePort port: 32303\n";
     const string Searched = Searching + "12:00:08.000\tUPNP_GetValidIGD\n12:00:08.010\tCGameStateNetworkStartup::OnExit()\n12:00:08.010\tCGameStateLoad::OnEnter() - substate 0\n";

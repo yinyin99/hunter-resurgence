@@ -204,7 +204,7 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
             : prefs.DirectHost is null ? "the server does not announce it"
             : Announced is null ? Malformed(prefs.DirectHost)
             : prefs.OldConnection ? "the player chose the old connection setup"
-            : Failed() && kitSetUp() ? "the last direct start could not connect"
+            : Failed() && kitSetUp() ? last is { Cut: true } ? "the last direct start's reply was cut" : "the last direct start could not connect"
             : Sha(exe) != LogLock.Known.ExeSha256 ? "not the known exe"
             : null;
     }
@@ -245,9 +245,11 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// place with a reply it cannot use. Then a read of 200 is connected, also with a connect request without an answer (the game's threads can lose the answer line); without a read, that request is not connected in a
     /// session from <see cref="ConnectWait"/> (the game's connect time-out) to <see cref="Lasting"/>: a shorter one may be a game that was closed or quit while it waited. An exit of a game that could not start (<see cref="StartUp"/>) is never not connected, and anything else (no netlog, no connect line, a long session whose answer line was lost)
     /// is unknown (null): counted as connected, the exit's own cause decides what the player is told.
+    /// A connect that waited the game's whole receive time-out and led to no heartbeat (<paramref name="replyCut"/>, <see cref="GameLog.ReplyCut(string)"/>) with the answer 200, 0 or none is not connected whatever the answer was: <see cref="DirectVerdict.Cut"/>, #1118.
     /// </summary>
-    public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran, ConnectResult? read = null) =>
+    public static DirectVerdict Verdict((bool Asked, int? Status)? netlog, int? code, TimeSpan ran, ConnectResult? read = null, bool replyCut = false) =>
         code is { } c && StartUp(c) ? new(null, $"exit code {(uint)c}, the game did not start")
+        : replyCut && netlog is (true, null or 0 or 200) ? new(false, "reply cut: the connect waited the game's 60 s receive time-out and no heartbeat followed", true)
         : netlog is (true, 200) ? new(true, "netlog status 200")
         : netlog is (true, { } answer) && answer is 401 or (>= 500 and <= 599) ? new(null, $"netlog status {answer}, the server's own answer")
         : netlog is (true, { } s) ? new(false, $"netlog status {s}")
@@ -265,9 +267,9 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     /// The first 12007 (name not resolved) of a start whose pre-flight (<paramref name="preflight"/>, <see cref="Preflight.Text"/>) had reached the name marks nothing: the name was found a moment before, so it is a one-off of this PC's
     /// resolver; the start is still not connected (the old setup starts at once, as for any failure), but the next starts are direct. A second one within <see cref="FailedKept"/> marks it as any failure does.
     /// </summary>
-    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null, ConnectResult? read = null, string? preflight = null)
+    public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null, ConnectResult? read = null, string? preflight = null, bool replyCut = false)
     {
-        var verdict = last = Verdict(netlog, code, ran, read);
+        var verdict = last = Verdict(netlog, code, ran, read, replyCut);
         if (verdict.Connected == false && !FirstNameLookup(read, preflight)) Fail();
         else if (ran > Lasting) Clear();
         return verdict;
@@ -308,7 +310,7 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     }
 
     /// <summary>What the problem report says of the next start of <paramref name="exe"/>: the mode, why, the announced name and the exe's SHA-256.</summary>
-    public Connection Describe(string exe) => KitReason(exe) is { } why ? new("kit", why, prefs.DirectHost, Sha(exe)) : new("direct", "the server announces it", Announced, Sha(exe));
+    public Connection Describe(string exe) => KitReason(exe) is { } why ? new("kit", why, prefs.DirectHost, Sha(exe)) : new("direct", last is { Cut: true } ? "the server announces it, the last start's reply was cut" : "the server announces it", Announced, Sha(exe));
 
     sealed record Hashed(string Exe, long Length, DateTime Written, string? Sha);
     Hashed? hashed;
@@ -339,8 +341,8 @@ public sealed record Preflight(bool Reachable, string Detail, bool TimedOut = fa
     public string Text => (Reachable ? "reachable: " : "unreachable: ") + Detail;
 }
 
-/// <summary>Whether a direct session connected (<see cref="DirectMode.Verdict"/>): true, false or null (unknown, counted as connected), and the <paramref name="Evidence"/> used.</summary>
-public sealed record DirectVerdict(bool? Connected, string Evidence)
+/// <summary>Whether a direct session connected (<see cref="DirectMode.Verdict"/>): true, false or null (unknown, counted as connected), and the <paramref name="Evidence"/> used; <paramref name="Cut"/> the reply was cut on its way to the game (#1118).</summary>
+public sealed record DirectVerdict(bool? Connected, string Evidence, bool Cut = false)
 {
     /// <summary>As runs.json records it: true, false or unknown.</summary>
     public string Text => Connected switch { true => "true", false => "false", null => "unknown" };

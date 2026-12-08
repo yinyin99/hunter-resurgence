@@ -573,7 +573,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection, so the direct session is not marked failed and nothing is started again
                 var skipVerdict = windowless || retried && !window;
                 var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
-                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read, held.Preflight) : null;
+                var verdict = held?.Connection == "direct" && !skipVerdict ? direct!.Ended(code, elapsed, dir is null ? null : GameLog.Connect(dir, at), read, held.Preflight, dir is not null && GameLog.ReplyCut(dir, at)) : null;
                 // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
                 var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
                 var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, held?.CrashReporterOff, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
@@ -582,8 +582,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
                 if (setup is not null) log?.LogInformation("The PC's WinHTTP setup: {Setup}", setup);
                 // not connected, with the kit set up, in a run under 5 minutes (a game left on its error page for an hour is not started again when the player closes it): the game starts again at once with the kit, and the operator hears of it
-                // as of any failed start
-                if (verdict?.Connected == false && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
+                // as of any failed start. Not for a cut reply (#1118): the kit relays to the same CDN host, so the start again cannot help and would hide the advice the dialog gives
+                if (verdict is { Connected: false, Cut: false } && direct!.KitSetUp && elapsed < (retryWithin ?? DirectMode.Lasting) && await RetryWithKit(g, held!, generation, ended) is { } kit)
                 {
                     SendReport(run.Trigger ?? "short");
                     held = kit;
@@ -608,10 +608,11 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                 var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
                 var ahead = early && code == 0 && !router ? clock?.Ahead : null;
                 // a direct session that did not connect, early or not: with the kit set up (its start again failed) and the failure marked the next starts use it (a first 12007 marks nothing: the next start is direct, nothing is said); without the kit the player is told whether the server answers the launcher (then the old setup is offered) or not
-                var directOutcome = verdict?.Connected != false ? null : direct!.KitSetUp ? direct.Holds ? "kit" : null : await direct.ReachAsync() ? "setup" : "offline";
+                var directOutcome = verdict?.Connected != false ? null : verdict.Cut ? "cut" : direct!.KitSetUp ? direct.Holds ? "kit" : null : await direct.ReachAsync() ? "setup" : "offline";
                 if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
                 {
                     "kit" => "the next starts use the old connection setup",
+                    "cut" => "the server answered but its reply did not reach the game: the network cuts large transfers to the server's CDN, the player is told to use a full-tunnel VPN or WARP",
                     "setup" => "the old connection setup is not in place, the server answers the launcher: the setup is offered",
                     _ => "the server does not answer the launcher either",
                 });

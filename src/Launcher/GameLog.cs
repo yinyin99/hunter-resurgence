@@ -53,10 +53,10 @@ static class GameLog
         int? status = null;
         foreach (var line in text.AsSpan().EnumerateLines())
         {
-            if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsConnect(line[(q + 11)..]))
+            if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsCall(line[(q + 11)..], "/connect"))
                 asked = true;
             else if (line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
-                && int.TryParse(answer[..colon], out var s) && IsConnect(answer[(colon + 2)..]))
+                && int.TryParse(answer[..colon], out var s) && IsCall(answer[(colon + 2)..], "/connect"))
             {
                 (asked, status) = (true, s);
                 ok |= s == 200;
@@ -65,11 +65,36 @@ static class GameLog
         return (asked, ok ? 200 : status);
     }
 
-    /// <summary>The address (up to <c> |</c> or the end of the line) is the game's connect call.</summary>
-    static bool IsConnect(ReadOnlySpan<char> rest)
+    /// <summary>The address (up to <c> |</c> or the end of the line) is the game's call to <paramref name="path"/> (<c>/connect</c>, <c>/heartbeat</c>).</summary>
+    static bool IsCall(ReadOnlySpan<char> rest, string path)
     {
         var end = rest.IndexOf(" |", StringComparison.Ordinal);
-        return (end < 0 ? rest : rest[..end]).Trim().EndsWith("/connect", StringComparison.Ordinal);
+        return (end < 0 ? rest : rest[..end]).Trim().EndsWith(path, StringComparison.Ordinal);
+    }
+
+    /// <summary>The game's receive time-out (<c>WinHttp_SetupSession</c>): its <c>V1 WAITING</c> line for a request says <c>60000 ms elapsed</c> when the request has had no byte for that long.</summary>
+    const int ReceiveTimeoutMs = 60_000;
+
+    /// <summary>The newest <c>*.netlog</c> written since <paramref name="since"/> has a <see cref="ReplyCut(string)"/>; false: no such log, or it cannot be read.</summary>
+    public static bool ReplyCut(string folder, DateTimeOffset since) => Read(folder, since) is { } text && ReplyCut(text);
+
+    /// <summary>
+    /// The game's connect waited the whole receive time-out (<c>V1 WAITING: https://&lt;host&gt;/…/connect | 60000 ms elapsed...</c>) and no heartbeat followed: the server answered (#1118: <c>V1 &lt;- 200</c> at the time-out, or <c>V1 &lt;- 0</c>) but the
+    /// reply did not get through, which is what a network that stops large transfers to the CDN does. A slow connect that did arrive and led to a hunt has heartbeats; one that took less than the time-out has no such line.
+    /// </summary>
+    public static bool ReplyCut(string text)
+    {
+        bool waited = false, beating = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (line.IndexOf("V1 WAITING: ", StringComparison.Ordinal) is var w and >= 0 && line[(w + 12)..] is var wait && IsCall(wait, "/connect")
+                && wait.IndexOf(" | ", StringComparison.Ordinal) is var bar and >= 0 && wait[(bar + 3)..] is var tail && tail.IndexOf(' ') is var space and > 0
+                && int.TryParse(tail[..space], out var ms))
+                waited |= ms >= ReceiveTimeoutMs;
+            else if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsCall(line[(q + 11)..], "/heartbeat"))
+                beating = true;
+        }
+        return waited && !beating;
     }
 
     /// <summary>Each game process writes this line first: a netlog that more than one start wrote has an earlier session's lines before the last one.</summary>
