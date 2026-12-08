@@ -66,7 +66,7 @@
     string icon => Exit.Router ? "triangle-exclamation" : Exit.Cause switch { "blocked" => "shield-halved", "runtime" => "download", "closed" => Exit.ClockAhead is null ? "bug" : "clock", "crash" => "bug", _ => "triangle-exclamation" };
     string message => Exit.Router ? "Exit.Router" : Exit.Cause switch { "steam" => "Exit.Steam", "blocked" => "Exit.Blocked", "runtime" => "Exit.Runtime", "dll" => "Exit.Dll", "closed" => "Exit.Closed", "session" => "Exit.Session", "connect" => "Exit.Connect", "launch" => "Exit.Launch", "running" => "Exit.Running", "settings" => "Exit.Settings", "graphics" => "Exit.Graphics", "nowindow" => "Exit.NoWindow", _ => "Exit.Crash" };
     // a direct start that could not connect (docs/launcher.md#direct-connection): what comes next
-    string? how => Exit.Direct switch { "online" => L["Exit.NoConnect"].Value, "offline" => L["Signin.LinkFailed"].Value, _ => null }
+    string? how => Exit.Direct switch { "online" => L["Exit.NoConnect"].Value, "cut" => L["Exit.DirectCut"].Value, "offline" => L["Signin.LinkFailed"].Value, _ => null }
         ?? (Exit.Display is not null || Exit.Router ? null : Exit.Cause switch
     {
         "blocked" => L["Exit.BlockedHow"].Value,

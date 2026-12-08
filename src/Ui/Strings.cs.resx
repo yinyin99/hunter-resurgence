@@ -1785,6 +1785,7 @@
   <data name="Exit.Graphics" xml:space="preserve"><value>Hra nemohla připravit grafiku (Direct3D 9). Aktualizujte ovladač grafické karty a ověřte, že hra běží na hlavním displeji. Pokud se to bude opakovat, odešlete hlášení o problému.</value></data>
   <data name="Exit.NoWindow" xml:space="preserve"><value>Hra neotevřela okno, a proto ji launcher ukončil. Aktualizujte ovladač grafické karty, zavřete všechny další kopie hry a spusťte ji znovu. Pokud se to bude opakovat, odešlete hlášení o problému.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Hra byla zavřena během spouštění lovu. To může trvat až 30 sekund, než hra vyhledá váš router, a její okno nemusí reagovat. Spusťte hru znovu a počkejte.</value></data>
+  <data name="Exit.DirectCut" xml:space="preserve"><value>Server odpověděl, ale jeho odpověď se ke hře nikdy nedostala. Vaše síť zřejmě přerušuje velká stahování z hostitele našeho serveru (Cloudflare). Pomůže VPN v režimu celého tunelu (TUN) nebo Cloudflare WARP; aplikace VPN v režimu proxy pokrývá jen launcher, ne hru.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Hra spadla kvůli souborům modů v její složce: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Přesunout je</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Vrátit zpět</value></data>

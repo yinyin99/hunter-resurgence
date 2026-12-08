@@ -546,7 +546,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             // no verdict for a game that never showed a window and was ended by the launcher, nor for the fallback start without Steam that quit without one: it never got as far as the connection
             var skipVerdict = windowless || retried && !window;
             var read = held?.Connect is { } reading && !skipVerdict ? await reading : null;
-            var verdict = held?.Connection == "direct" && !skipVerdict ? DirectMode.Verdict(dir is null ? null : GameLog.Connect(dir, at), code, elapsed, read) : null;
+            var verdict = held?.Connection == "direct" && !skipVerdict ? DirectMode.Verdict(dir is null ? null : GameLog.Connect(dir, at), code, elapsed, read, dir is not null && GameLog.ReplyCut(dir, at)) : null;
             // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
             var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
             var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
@@ -573,8 +573,13 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
             var ahead = early && code == 0 && !router ? clock?.Ahead : null;
             // a direct session that did not connect, early or not: the player is told whether the server answers the launcher or not
-            var directOutcome = verdict?.Connected != false ? null : await direct!.ReachAsync() ? "online" : "offline";
-            if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s); the server answers the launcher: {Answers}", code, (int)elapsed.TotalSeconds, directOutcome == "online");
+            var directOutcome = verdict?.Connected != false ? null : verdict.Cut ? "cut" : await direct!.ReachAsync() ? "online" : "offline";
+            if (directOutcome is not null) log?.LogWarning("The direct start could not connect (exit {Code}, {Seconds} s): {Outcome}", code, (int)elapsed.TotalSeconds, directOutcome switch
+            {
+                "cut" => "the server answered but its reply did not reach the game: the network cuts large transfers to the server's CDN, the player is told to use a full-tunnel VPN or WARP",
+                "online" => "the server answers the launcher",
+                _ => "the server does not answer the launcher either",
+            });
             // the display warning is named where the generic text would show: not for a cause of its own (Steam, app control, a DLL) nor an off clock; the graphics codes keep it (a main adapter with no screen is what fails 16011)
             var warned = Interlocked.Exchange(ref displayWarning, null);
             // a direct session that connected and lasted proves the direct connection on this PC: the old connection setup goes now (docs/launcher.md#removing-the-old-connection-setup)
