@@ -74,7 +74,6 @@ Planned, with no dates:
 
 - Competitions and antler boards
 - The full in-game map
-- The Halloween 2026 community missions
 - Offline / LAN play on your own PC
 
 ## Get your old profile back
