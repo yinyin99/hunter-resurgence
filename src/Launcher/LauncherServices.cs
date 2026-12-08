@@ -22,8 +22,14 @@ static class LauncherServices
         services.AddWpfBlazorWebView();
         var brand = Branding.Load(Settings.FilePath);
         services.AddUiLocalization(brand);
-        // the operator's pictures from the website at server_url (docs/images.md): the list is fetched while the window starts; the first slot waits for it
-        var images = Task.Run(() => LoadImages(server));
+        // the operator's pictures from the website at server_url (docs/images.md): the list is fetched while the window starts; the first slot waits for it.
+        // When that one fetch fails, the singleton is the empty list and RecoverImages fills it in later (#1118); the shell then draws the pictures again
+        var images = Task.Run(async () =>
+        {
+            var found = await LoadImages(server);
+            if (server is not null && found.Empty) _ = RecoverImages(found, server);
+            return found;
+        });
         services.AddSingleton(_ => images.Result);
         services.AddMockServices();
         services.AddSingleton<LauncherEnv>();
@@ -136,21 +142,44 @@ static class LauncherServices
         return http;
     }
 
-    /// <summary>The pictures the website at <paramref name="server"/> lists at /images.json; none (the labelled boxes) without server_url, on an error, or after <paramref name="timeout"/> (5 s; only a test passes another).</summary>
-    internal static async Task<AssetImages> LoadImages(Uri? server, TimeSpan? timeout = null)
+    /// <summary>The pictures the website at <paramref name="server"/> lists at /images.json; none (the labelled boxes) without server_url, on an error, or after <paramref name="timeout"/> (5 s; only a test passes another).
+    /// With server_url the origin is the server's whatever the list says, so the hunt page's organ pictures (not in the list) are right too.</summary>
+    internal static async Task<AssetImages> LoadImages(Uri? server, TimeSpan? timeout = null) =>
+        new(server is not null && await FetchImages(server, timeout ?? TimeSpan.FromSeconds(5)) is { } index ? index : new Dictionary<string, string>(),
+            server?.GetLeftPart(UriPartial.Authority) ?? "");
+
+    /// <summary>The list at /images.json, or null on any failure.</summary>
+    static async Task<Dictionary<string, string>?> FetchImages(Uri server, TimeSpan timeout)
     {
-        if (server is null)
-            return new AssetImages(new Dictionary<string, string>());
         try
         {
-            using var http = ServerClient(null, timeout ?? TimeSpan.FromSeconds(5));
-            var index = await http.GetFromJsonAsync<Dictionary<string, string>>(new Uri(server, "/images.json"));
-            return new AssetImages(index ?? new Dictionary<string, string>(), server.GetLeftPart(UriPartial.Authority));
+            using var http = ServerClient(null, timeout);
+            return await http.GetFromJsonAsync<Dictionary<string, string>>(new Uri(server, "/images.json")) ?? [];
         }
         // IOException: the connection broke after the headers; InvalidOperationException: an unknown charset
         catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException or JsonException or NotSupportedException or InvalidOperationException)
         {
-            return new AssetImages(new Dictionary<string, string>());
+            return null;
+        }
+    }
+
+    /// <summary>The waits before, and the time-outs of, the attempts that follow a failed first fetch: 8 attempts over about half an hour, then the launcher leaves the boxes until it restarts.</summary>
+    internal static readonly (TimeSpan Wait, TimeSpan Timeout)[] ImagesRetries =
+        [(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10)), (TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15)), (TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(20)),
+         (TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(30)), (TimeSpan.FromMinutes(2), TimeSpan.FromSeconds(30)), (TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(30)),
+         (TimeSpan.FromMinutes(10), TimeSpan.FromSeconds(30)), (TimeSpan.FromMinutes(10), TimeSpan.FromSeconds(30))];
+
+    /// <summary>Fetches the list again after each wait of <paramref name="schedule"/> until one gives a picture, which it puts in <paramref name="images"/> (<see cref="AssetImages.Replace"/>). Never throws; ends after the last attempt.</summary>
+    internal static async Task RecoverImages(AssetImages images, Uri server, IReadOnlyList<(TimeSpan Wait, TimeSpan Timeout)>? schedule = null)
+    {
+        foreach (var (wait, timeout) in schedule ?? ImagesRetries)
+        {
+            await Task.Delay(wait);
+            if (await FetchImages(server, timeout) is { Count: > 0 } index)
+            {
+                images.Replace(index);
+                return;
+            }
         }
     }
 }

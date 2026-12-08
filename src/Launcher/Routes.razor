@@ -5,22 +5,27 @@
 @inject Resurgence.Ui.Modals.RunningGame Game
 @inject Resurgence.Ui.Modals.ModalService Modals
 @inject IJSRuntime JS
+@inject AssetImages Images
 
-<Router AppAssembly="typeof(Routes).Assembly"
-        AdditionalAssemblies="new[] { typeof(Strings).Assembly }"
-        NotFoundPage="typeof(Resurgence.Ui.Pages.NotFound)">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Resurgence.Ui.Layouts.ShellLayout)" />
-    </Found>
-</Router>
+@* the list of pictures can arrive late (AssetImages.Replace, #1118): its version changes, and every screen's components that draw a picture ask for it: the shell's pages, the splash, the signup flow *@
+<CascadingValue Name="Pictures" Value="Images.Version">
+    <Router AppAssembly="typeof(Routes).Assembly"
+            AdditionalAssemblies="new[] { typeof(Strings).Assembly }"
+            NotFoundPage="typeof(Resurgence.Ui.Pages.NotFound)">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Resurgence.Ui.Layouts.ShellLayout)" />
+        </Found>
+    </Router>
+</CascadingValue>
 
 @code {
     IJSObjectReference? shell;
-    Action? changed;
+    Action? changed, picturesChanged;
     bool still;
 
     protected override Task OnInitializedAsync()
     {
+        Images.Changed += picturesChanged = () => _ = InvokeAsync(StateHasChanged);
         // #1171: the root lives as long as the page, whatever the layout: it keeps <html class="game-running"> in step with the started game (theme.css)
         Game.Changed += changed = () => _ = InvokeAsync(SyncGameRunning);
         Modals.Reshow(); // a page built again while the exit dialog of the game was open (#1325)
@@ -46,6 +51,7 @@
     public async ValueTask DisposeAsync()
     {
         Game.Changed -= changed;
+        Images.Changed -= picturesChanged;
         try { if (shell is not null) await shell.DisposeAsync(); }
         catch (JSDisconnectedException) { } // the page is gone with its module
     }

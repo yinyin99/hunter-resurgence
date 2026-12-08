@@ -55,7 +55,10 @@
     bool alerted, eula, offered, loaded;
     Session? session;
     Action? changed;
-    string? pageBg, readAt;
+    string? readAt;
+    /// <summary>Read while rendering: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes <see cref="PicturesVersion"/>, which draws the shell again.</summary>
+    string? pageBg => Images.Url("page-bg");
+    [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     /// <summary>The viewer's own zone: what the host knew at the first render (<see cref="HostMode.Zone"/>), then what the browser says.</summary>
     string? browserZone;
     /// <summary>The zone of the pages' times: the account's (the launcher's game settings), else the system's or the browser's, else UTC (<see cref="Fmt.Zone"/>); a field, so the cascade changes only when it does.</summary>
@@ -79,7 +82,7 @@
         (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
         readAt = Nav.Uri;
         loaded = true;
-        if ((pageBg = Images.Url("page-bg")) is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
+        if (pageBg is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
         Sessions.Changed += changed = async () => await InvokeAsync(async () =>
         {
             session = await Sessions.CurrentAsync();
