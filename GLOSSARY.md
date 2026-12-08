@@ -155,13 +155,13 @@ _Avoid_: legacy setup, kit (in player-facing text)
 The launcher's read-only checks of the game's install (the code calls it the install check), shown on the Hunt now pages as one line with a button that fixes the first problem; a red one stops **Start Game**.
 
 **Problem report**:
-The zip the launcher builds when the game fails: the game's logs (cleaned of passwords and tokens), its settings and a few facts about the PC. The player saves it or sends it to the community server, which gives a reference to quote.
+The zip the launcher builds when the game fails: the game's logs (cleaned of passwords and tokens), its settings and a few facts about the PC. The player saves it or sends it to the community server, which gives a reference to quote; Settings also builds one at any time.
 
 **Website**:
 This project's website: profiles, trophies, leaderboards and account pages.
 
 **Mock**:
-A website or launcher run with no server address (`SERVER_URL`, `server_url`): every service returns fixed, fictional data.
+A website or launcher run with no server address (`SERVER_URL`, `server_url`): the website's services return fixed, fictional data. The launcher keeps its real ones (the game, its settings and folders, the update, the cleanup, Steam's Play option, the player kit, the Discord news) and mocks the rest.
 
 **Hunterscore**:
 A player's score over the rank rows of the facts file: per row its ethical kills or pickups, at most 1000, summed. Its display name, on the website, in the launcher and in player docs, is "HunterScore" (one word, capital H and capital S): a brand name like gm$ and em$, never translated. Code and internals docs write `hunterscore`.
@@ -315,7 +315,7 @@ The seasonal event's version of an ordinary species on its reserves: the event's
 The event creatures and the possessed animals together: the animals judged by the event's permitted ammunition (the store's second "Permitted for" table); a normal animal is judged by its species' own list.
 
 **Campaign**:
-A seasonal event's count of one animal (for Halloween 2026 the possessed feral hog) over all its players; each tier the community reaches pays em$ and a trophy, given by the operator after the event ends to the players who counted enough.
+A seasonal event's count of one animal (for Halloween 2026 the possessed feral hog) over all its players; each tier the community reaches pays its em$, and the highest tier's trophy, given by the operator after the event ends to every player who plays seasonal events and counted at least the event's minimum.
 
 **Season**:
 A leaderboard period of the community server: 0 is all time, 1 the harvests restored from the original (up to 2026-11-11), 2 and later the server's own, each started by the operator. A harvest belongs to the season its kill time falls in; an ended season has a Hall of Fame.

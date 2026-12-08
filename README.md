@@ -25,7 +25,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 ## How to play
 
 1. Download `HunterResurgence-win-Setup.exe` from the [latest release](https://github.com/yinyin99/hunter-resurgence/releases/latest) and run it. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway** (the exe is not code-signed).
-2. Press **Play** in Steam (the launcher offers once to take over that button; its Start menu shortcut and the website's **Hunt now** work too). There is nothing to set up: the launcher connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions.
+2. The Setup starts the launcher. There is nothing to set up: it connects the game directly. Only if that cannot be used on your PC does it ask to set up the old connection; then answer **Yes** to Windows' two questions. It also offers to take over Steam's **Play** button (it asks again, at most once a day, until you accept or tick **Don't ask again**). Accept, and **Play** in Steam opens the launcher from then on; until then **Play** opens the game's own launcher, which cannot connect, so start ours from its Start menu shortcut or the website's **Hunt now**.
 3. Sign in with Steam, pick a reserve, a start and the time of day, and press **Start Game**. The first time, choose **Allow** when Windows Firewall asks about the game. Keep the launcher open while you play: closing it closes the game, and it tells you what went wrong when a start fails (with the old connection setup it also carries the game's connection).
 
 The game's files are never changed; Settings, **Remove the setup** undoes everything. Step by step, with fixes for common problems: [the player guide](docs/guide.md).
@@ -36,8 +36,8 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 |---|---|
 | Sign in with Steam: one account for the launcher, website and game | Offline / LAN play on your own PC |
 | Hunt on all 12 reserves; pick the start on a map and the time of day | Competitions and antler boards |
-| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password) | |
-| Every species licensed for every player, for now | Full in-game map tiles |
+| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password) | Full in-game map tiles |
+| Every species licensed for every player, for now | |
 | A free start kit (two weapons, ammunition, binoculars); the free ammunition and the free water bottle are refilled at every hunt start; ammunition is unlimited | |
 | Kills, harvest, score sheets, gold and XP | |
 | Leaderboards by season: score and range per species, Hall of Fame, personal bests | |
