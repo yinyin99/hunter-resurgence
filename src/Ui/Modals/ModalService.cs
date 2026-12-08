@@ -203,17 +203,22 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
         ShowEnd(exit, tutorial, game.Run);
     }
 
-    /// <summary>The automatic removal of the old connection setup (<see cref="GameExit.LegacyCleanup"/>): the launcher comes to the front with a popup that says what Windows will ask (<see cref="LegacyNoticeModal"/>); OK, × or Escape start the removal
-    /// (once, by itself: <see cref="ILegacyCleanupService.RemoveAsync"/> writes its marker), then the dialog of the game's end opens as usual. Another dialog replacing the popup, or the launcher closing, starts nothing and writes no marker: the next session that qualifies asks again.</summary>
+    /// <summary>The automatic removal of the old connection setup (<see cref="GameExit.LegacyCleanup"/>) when Windows will ask: the launcher comes to the front with a popup that says so (<see cref="LegacyNoticeModal"/>); OK, × or Escape start the removal
+    /// (once, by itself: <see cref="ILegacyCleanupService.RemoveAsync"/> writes its marker), then the dialog of the game's end opens as usual. The game's end is recorded as the pending exit first, so a page built again, another dialog that replaces the popup
+    /// or the popup's close never loses the exit dialog or its automatic problem report; a replaced popup removes nothing and writes no marker (nor does the launcher closing): the next session that qualifies asks again.</summary>
     async Task ExplainThenRemoveAsync(ILegacyCleanupService cleanup, PendingExit pending, int run)
     {
         var answered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Show<LegacyNoticeModal>(new Dictionary<string, object?> { [nameof(LegacyNoticeModal.Done)] = answered }, "alert");
+        game.RecordExit(run, pending);
         cleanup.BringLauncherToFront();
-        if (!await answered.Task) return;
-        _ = cleanup.RemoveAsync();
-        Close();
-        if (run == game.Run) ShowExit(pending, run); // a newer start has begun while the popup was open: its own end opens its own dialog
+        if (await answered.Task)
+        {
+            _ = cleanup.RemoveAsync();
+            Close();
+        }
+        else if (game.PendingExit is not null) return; // the exit dialog is open already (a page built again showed it)
+        if (run == game.Run) ShowExit(pending, run); // not when a newer start has begun while the popup was open: its own end opens its own dialog
     }
 
     void ShowEnd(GameExit? exit, bool tutorial, int run)
@@ -221,7 +226,12 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
         if (exit is null) return;
         Changed?.Invoke(); // the start panel (the router hint, the Steam note) is gone with the game (RunningGame.Ended): it must not stay over the dialog or on the page
         if (gameClosedByPlayer) return;
-        if (exit.LegacyCleanup && !game.LauncherClosing && legacy is { Found.Count: > 0 }) { _ = ExplainThenRemoveAsync(legacy, new(exit, tutorial), run); return; } // a session that connected directly: the old connection setup goes by itself and once, after the popup that explains it
+        if (exit.LegacyCleanup && !game.LauncherClosing && legacy is { Found.Count: > 0 })
+        {
+            // a session that connected directly: the old connection setup goes by itself and once. With the hosts block or the authority Windows asks, so a popup explains it first; the key and folder alone ask nothing
+            if (legacy.Found.Any(part => part is "hosts" or "ca")) { _ = ExplainThenRemoveAsync(legacy, new(exit, tutorial), run); return; }
+            _ = legacy.RemoveAsync();
+        }
         ShowExit(new(exit, tutorial), run);
     }
 

@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Meilleur prochain achat : {0} (rapporte {1} gm$, coûte {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Supprimer l’ancienne configuration de connexion</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Suppression de l’ancienne configuration de connexion</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Le launcher n’a plus besoin de l’ancienne configuration de connexion (une ligne dans le fichier hosts de Windows et le certificat « Hunter Resurgence local CA »). Il la supprime maintenant. Windows vous posera deux questions : autorisez la modification, puis confirmez la suppression du certificat. Choisissez Oui les deux fois.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Le launcher n’a plus besoin de l’ancienne configuration de connexion (des lignes dans le fichier hosts de Windows et le certificat « Hunter Resurgence local CA »). Il les supprime maintenant. Si Windows vous demande de confirmer, choisissez Oui.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Le jeu se connecte maintenant directement au serveur communautaire : l’ancienne configuration de connexion de ce PC ne sert plus. La supprimer retire :</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>les noms de serveur du jeu dans le fichier hosts de Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>l’autorité de certification Hunter Resurgence local CA de votre liste de confiance Windows</value></data>

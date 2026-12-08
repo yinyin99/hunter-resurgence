@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Najboljši naslednji nakup: {0} (zasluži {1} gm$, stane {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Odstrani staro nastavitev povezave</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Odstranjevanje stare nastavitve povezave</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher stare nastavitve povezave ne potrebuje več (vrstice v datoteki hosts sistema Windows in potrdila »Hunter Resurgence local CA«). Zdaj ju odstrani. Windows vas bo vprašal dvakrat: dovolite spremembo in nato potrdite brisanje potrdila. Obakrat izberite Da.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher stare nastavitve povezave ne potrebuje več (vrstic v datoteki hosts sistema Windows in potrdila »Hunter Resurgence local CA«). Zdaj jih odstrani. Če vas Windows prosi za potrditev, izberite Da.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Igra se zdaj neposredno povezuje s strežnikom skupnosti, zato stara nastavitev povezave na tem računalniku ni več potrebna. Odstranitev pobriše:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>imena strežnikov igre v datoteki hosts sistema Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>overitelja potrdil Hunter Resurgence local CA z vašega seznama zaupanja v sistemu Windows</value></data>

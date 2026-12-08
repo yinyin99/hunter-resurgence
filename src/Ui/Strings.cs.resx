@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Nejlepší další nákup: {0} (vydělá {1} gm$, stojí {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Odebrat staré nastavení připojení</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Odebrání starého nastavení připojení</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher už staré nastavení připojení nepotřebuje (řádek v souboru hosts systému Windows a certifikát „Hunter Resurgence local CA“). Teď je odstraní. Windows se vás zeptá dvakrát: povolte změnu a potom potvrďte odstranění certifikátu. Obě otázky potvrďte tlačítkem Ano.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcher už staré nastavení připojení nepotřebuje (řádky v souboru hosts systému Windows a certifikát „Hunter Resurgence local CA“). Teď je odstraní. Pokud se vás Windows zeptá na potvrzení, stiskněte Ano.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Hra se nyní připojuje ke komunitnímu serveru přímo, takže staré nastavení připojení na tomto počítači už není potřeba. Odebráním zmizí:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>názvy serverů hry v souboru hosts systému Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>certifikační autorita Hunter Resurgence local CA ve vašem seznamu důvěryhodných ve Windows</value></data>

@@ -117,7 +117,7 @@ public sealed class LegacyCleanupModalTests : UiContext
         Assert.Equal((0, 1), (fake.Removals, fake.Fronts)); // nothing is removed yet, and the launcher was brought to the front
         var cut = Render<LegacyNoticeModal>(p => p.Add(x => x.Done, (TaskCompletionSource<bool>)modal.Parameters![nameof(LegacyNoticeModal.Done)]!));
         Assert.Equal("Removing the old connection setup", cut.Find("#notice-title").TextContent);
-        Assert.Contains("Press Yes both times.", cut.Find("p").TextContent);
+        Assert.Contains("If Windows asks you to confirm, press Yes.", cut.Find("p").TextContent);
     }
 
     [Theory]
@@ -141,15 +141,37 @@ public sealed class LegacyCleanupModalTests : UiContext
         Assert.Equal(1, fake.Removals);
     }
 
-    // another dialog replacing the popup (or the launcher closing) removes nothing: the marker is written by the removal, so the next qualifying session asks again
+    // another dialog replacing the popup removes nothing (the marker is written by the removal, so the next qualifying session asks again), and the game's end still opens its own dialog
     [Fact]
-    public async Task AnotherDialogReplacingThePopupRemovesNothing()
+    public async Task AnotherDialogReplacingThePopupRemovesNothingAndTheExitDialogStillOpens()
     {
         var (fake, modal) = await Qualifying("hosts");
         modal.Alert("something else");
-        await Task.Delay(200);
+        for (var i = 0; i < 200 && modal.Type != typeof(GameStartedModal); i++) await Task.Delay(10);
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
         Assert.Equal(0, fake.Removals);
-        Assert.Equal(typeof(AlertDialog), modal.Type);
+    }
+
+    // the game's end is the pending exit while the popup is open: a page built again shows the exit dialog (its report goes by itself once), it is not lost with the popup
+    [Fact]
+    public async Task APageBuiltAgainWhileThePopupIsOpenShowsTheExitDialogOnce()
+    {
+        var (fake, modal) = await Qualifying("hosts");
+        Assert.NotNull(Services.GetRequiredService<RunningGame>().PendingExit);
+        modal.Reshow();
+        await Task.Delay(200);
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+        Assert.Equal(0, fake.Removals);
+        Assert.NotNull(Services.GetRequiredService<RunningGame>().PendingExit);
+    }
+
+    // only the key and folder are left: Windows asks nothing, so no popup and no front window; they go at once
+    [Fact]
+    public async Task OnlyTheKeyAndFolderAreRemovedWithoutAPopup()
+    {
+        var (fake, modal) = await Qualifying("leaf");
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+        Assert.Equal((1, 0), (fake.Removals, fake.Fronts));
     }
 
     [Fact]

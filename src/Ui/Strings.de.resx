@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Bester nächster Kauf: {0} (bringt {1} gm$, kostet {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Alte Verbindungseinrichtung entfernen</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Alte Verbindungseinrichtung wird entfernt</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Der Launcher braucht die alte Verbindungseinrichtung nicht mehr (eine Zeile in der hosts-Datei von Windows und das Zertifikat „Hunter Resurgence local CA“). Er entfernt sie jetzt. Windows fragt dich zweimal: Erlaube die Änderung und bestätige dann das Löschen des Zertifikats. Klicke beide Male auf Ja.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Der Launcher braucht die alte Verbindungseinrichtung nicht mehr (Zeilen in der hosts-Datei von Windows und das Zertifikat „Hunter Resurgence local CA“). Er entfernt sie jetzt. Wenn Windows dich um Bestätigung bittet, klicke auf Ja.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Das Spiel verbindet sich jetzt direkt mit dem Community-Server, die alte Verbindungseinrichtung auf diesem PC wird nicht mehr gebraucht. Beim Entfernen verschwinden:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>die Servernamen des Spiels in der Hosts-Datei von Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>die Zertifizierungsstelle Hunter Resurgence local CA in deiner Windows-Vertrauensliste</value></data>

@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Bästa nästa köp: {0} (ger {1} gm$, kostar {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Ta bort den gamla anslutningsinställningen</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Den gamla anslutningsinställningen tas bort</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Startprogrammet behöver inte längre den gamla anslutningsinställningen (en rad i Windows hosts-fil och certifikatet ”Hunter Resurgence local CA”). Det tar bort dem nu. Windows frågar dig två gånger: tillåt ändringen och bekräfta sedan att certifikatet ska tas bort. Välj Ja båda gångerna.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Startprogrammet behöver inte längre den gamla anslutningsinställningen (rader i Windows hosts-fil och certifikatet ”Hunter Resurgence local CA”). Det tar bort dem nu. Om Windows ber dig bekräfta, välj Ja.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Spelet ansluter nu direkt till communityservern, så den gamla anslutningsinställningen på den här datorn behövs inte längre. När den tas bort försvinner:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>spelets servernamn i Windows hosts-fil</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>certifikatutfärdaren Hunter Resurgence local CA i din förtroendelista i Windows</value></data>

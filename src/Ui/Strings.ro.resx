@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Cea mai bună următoare achiziție: {0} (câștigă {1} gm$, costă {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Elimină configurarea veche a conexiunii</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>Se elimină configurarea veche a conexiunii</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcherul nu mai are nevoie de configurarea veche a conexiunii (o linie în fișierul hosts din Windows și certificatul „Hunter Resurgence local CA”). O elimină acum. Windows te va întreba de două ori: permite modificarea, apoi confirmă ștergerea certificatului. Alege Da de ambele ori.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>Launcherul nu mai are nevoie de configurarea veche a conexiunii (linii în fișierul hosts din Windows și certificatul „Hunter Resurgence local CA”). Le elimină acum. Dacă Windows îți cere confirmarea, alege Da.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Jocul se conectează acum direct la serverul comunității, așa că configurarea veche a conexiunii de pe acest PC nu mai este necesară. Eliminarea ei înlătură:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>numele serverelor jocului din fișierul hosts al Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>autoritatea de certificare Hunter Resurgence local CA din lista ta de încredere Windows</value></data>

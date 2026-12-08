@@ -2211,7 +2211,7 @@
   <data name="MI.BestNext" xml:space="preserve"><value>Beste volgende aankoop: {0} (levert {1} gm$, kost {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Oude verbindingsinstelling verwijderen</value></data>
   <data name="LegacyNotice.Title" xml:space="preserve"><value>De oude verbindingsinstelling wordt verwijderd</value></data>
-  <data name="LegacyNotice.Text" xml:space="preserve"><value>De launcher heeft de oude verbindingsinstelling niet meer nodig (een regel in het hosts-bestand van Windows en het certificaat “Hunter Resurgence local CA”). Hij verwijdert ze nu. Windows vraagt je twee keer iets: sta de wijziging toe en bevestig daarna het verwijderen van het certificaat. Kies beide keren Ja.</value></data>
+  <data name="LegacyNotice.Text" xml:space="preserve"><value>De launcher heeft de oude verbindingsinstelling niet meer nodig (regels in het hosts-bestand van Windows en het certificaat “Hunter Resurgence local CA”). Hij verwijdert ze nu. Als Windows je om bevestiging vraagt, kies dan Ja.</value></data>
   <data name="Legacy.Intro" xml:space="preserve"><value>Het spel verbindt nu rechtstreeks met de communityserver, dus de oude verbindingsinstelling op deze pc is niet meer nodig. Verwijderen haalt weg:</value></data>
   <data name="Legacy.Hosts" xml:space="preserve"><value>de servernamen van het spel in het hostsbestand van Windows</value></data>
   <data name="Legacy.Ca" xml:space="preserve"><value>de certificeringsinstantie Hunter Resurgence local CA in je vertrouwenslijst van Windows</value></data>
