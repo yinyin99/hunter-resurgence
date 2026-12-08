@@ -36,11 +36,11 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 |---|---|
 | Sign in with Steam: one account for the launcher, website and game | Offline / LAN play on your own PC |
 | Hunt on all 12 reserves; pick the start on a map and the time of day | Competitions and antler boards |
-| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password); filter the list by language; ban a hunter from your games | Full in-game map tiles |
+| Multiplayer: host a game or join one from the launcher's list (2 to 8 hunters, friends only or open, optional password); show only games in your language; ban a hunter from your games | Full in-game map tiles |
 | Every species licensed for every player, for now | |
 | A free start kit (two weapons, ammunition, binoculars); the free ammunition and the free water bottle are refilled at every hunt start; ammunition is unlimited | |
 | Kills, harvest, score sheets, gold and XP | |
-| Leaderboards by season: score and range per species, Hall of Fame, personal bests; hunting statistics (gm$ per hour, per reserve and species) | |
+| Leaderboards by season: score and range per species, Hall of Fame, personal bests; a Hunting statistics board with server-wide figures per reserve and species (gm$ per hour, per harvest; no player is named) | |
 | Tutorial for new players | |
 | Store: buy with em$ and gm$, in the game and on the website; a page per item; it shows what you already own; sell an unused item back for 40 % of what you paid; sales and daily deals the operator sets ([how](docs/server.md#store-sales)) | |
 | Loadouts, saved and chosen at launch | |
@@ -53,11 +53,11 @@ The game's files are never changed; Settings, **Remove the setup** undoes everyt
 | Player profiles with hunt history and score sheets, in the game and on the website (for signed-in players) | |
 | Halloween 2026 event on its 5 reserves while the operator runs it, with its panel, one personal mission and its community campaign (the operator gives the prizes after it ends), on or off per player in Settings and on the hunt start screen (its community missions are not in yet) | |
 | Get your old profile back ([below](#get-your-old-profile-back)); change your name (with a cooldown); delete your data | |
-| Launcher that installs and updates itself; Steam's Play button opens it; Game settings for the game's language, units, date and time formats and display mode; Report a problem builds a diagnostics zip you can save or send to the operator | |
+| Launcher that installs and updates itself; Steam's Play button opens it; Game settings for the game's language, units and display mode, and for how the website and launcher pages show dates and times; Report a problem builds a diagnostics zip you can save or send to the operator | |
 | Website and launcher in 19 languages | |
 | Referral codes with reward levels the operator sets; link your Discord account for roles and a one-time reward | |
-| More gm$ for a while when the operator sets it: harvest bonus periods (for example ×1.25 weeks or ×2 weekends, [how](docs/server.md#harvest-gm-bonus)) and mission reward bonuses for missions and daily missions ([how](docs/server.md#mission-reward-bonus)) | |
-| News on the website and in the launcher, written by the operator on the server ([how](docs/server.md#news)); hunters and games online; a banner and, in the game, a warning 30, 10, 5 and 1 minutes before a planned downtime, so you can finish your hunt ([how](docs/server.md#planned-downtime)) | |
+| More rewards for a while when the operator sets it: harvest bonus periods (for example ×1.25 weeks or ×2 weekends, [how](docs/server.md#harvest-gm-bonus)) and mission reward bonuses: more gm$ and em$ for missions and daily missions ([how](docs/server.md#mission-reward-bonus)) | |
+| News on the website and in the launcher, written by the operator on the server ([how](docs/server.md#news)); the number of hunters and games online in the menu bar; a banner and, in the game, a warning 30, 10, 5 and 1 minutes before a planned downtime, so you can finish your hunt ([how](docs/server.md#planned-downtime)) | |
 | A Donate page (Ko-fi or crypto) to support the operator personally, once you have played some hours here: optional, and it gives nothing in the game ([how](docs/website.md#donate)) | |
 
 Missions, daily missions and challenges are in. The server can't judge some mission objectives yet; those can't be finished until it can.
