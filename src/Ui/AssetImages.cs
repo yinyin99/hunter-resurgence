@@ -11,26 +11,48 @@ public sealed class AssetImages
 
     const int MaxMissing = 10_000;
 
-    readonly Dictionary<string, string> urls = [];
+    /// <summary>The pictures and the number of <see cref="Replace"/> calls, swapped as one so a reader never sees one without the other.</summary>
+    sealed record State(Dictionary<string, string> Urls, int Version);
+
+    volatile State state;
+    readonly ConcurrentDictionary<string, string> missing = new(StringComparer.Ordinal);
 
     /// <summary>What the website's addresses start with: "" on the website itself, the server's address in the launcher. The hunt page's organ pictures (<c>/hunters/_organs/</c>) are on it.</summary>
     public string Origin { get; }
-    readonly ConcurrentDictionary<string, string> missing = new(StringComparer.Ordinal);
+
+    /// <summary>0 until <see cref="Replace"/> runs; the launcher's root component cascades it as "Pictures", so the components that draw a picture draw again when it changes.</summary>
+    public int Version => state.Version;
+
+    /// <summary>No picture is known: every slot is its labelled box.</summary>
+    public bool Empty => state.Urls.Count == 0;
+
+    /// <summary>Raised by <see cref="Replace"/>, on the thread that called it.</summary>
+    public event Action? Changed;
 
     /// <summary>The pictures of <paramref name="index"/> (file name → version, as <see cref="Index"/> gives it) at <paramref name="origin"/>/images/; "" is this site.</summary>
-    public AssetImages(IReadOnlyDictionary<string, string> index, string origin = "")
+    public AssetImages(IReadOnlyDictionary<string, string> index, string origin = "") => (Origin, state) = (origin, Build(index, origin, 0));
+
+    /// <summary>The launcher's list arrived after the first fetch failed (#1118): its pictures replace the known ones (none), at the same origin.</summary>
+    public void Replace(IReadOnlyDictionary<string, string> index)
     {
-        Origin = origin;
+        state = Build(index, Origin, state.Version + 1);
+        Changed?.Invoke();
+    }
+
+    static State Build(IReadOnlyDictionary<string, string> index, string origin, int generation)
+    {
+        var urls = new Dictionary<string, string>();
         // the launcher's index comes from the network: only picture names, and name and version escaped, so a URL stays one /images/ file
         // and cannot leave the url('...') of MapPlaceholder
         foreach (var (file, version) in index.OrderBy(e => e.Key, StringComparer.Ordinal))
             if (version is not null && Picture(file))
                 // first in ordinal order wins on a duplicate key; ?v= changes with the file, so it can be cached for good
                 urls.TryAdd(Key(Path.GetFileNameWithoutExtension(file)), origin + "/images/" + Uri.EscapeDataString(file) + "?v=" + Uri.EscapeDataString(version));
+        return new(urls, generation);
     }
 
     /// <summary>The URL of the picture of slot <paramref name="name"/>, or null (the box).</summary>
-    public string? Url(string name) => urls.GetValueOrDefault(Key(name));
+    public string? Url(string name) => state.Urls.GetValueOrDefault(Key(name));
 
     /// <summary>Notes that slot <paramref name="name"/> was drawn as its box on the page at <paramref name="path"/> (the URL path, no query); the first page of each key is kept, 10 000 keys at most. A signed-in page keeps only its first segment (/messages/&lt;handle&gt; → /messages), because the list is public. Read by /images-missing.json (docs/images.md): the keys <see cref="AssetSlots"/> does not list.</summary>
     public void NoteMissing(string name, string path)

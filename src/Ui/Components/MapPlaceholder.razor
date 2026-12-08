@@ -51,6 +51,8 @@
 </div>
 
 @code {
+    /// <summary>Never read: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes it, which draws the map again.</summary>
+    [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     const double MaxScale = 2, Step = .5;
     double scale = 1, panX, panY;
     int? shown;

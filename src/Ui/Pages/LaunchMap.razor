@@ -103,6 +103,8 @@ else
 </div>
 
 @code {
+    /// <summary>Never read: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes it, which draws the page again.</summary>
+    [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     static readonly IReadOnlyList<string> hours = Enumerable.Range(5, 14).Select(h => $"{h:00}:00").ToList();
     static readonly IReadOnlyList<string> playerCounts = Enumerable.Range(2, 7).Select(n => n.ToString()).ToList();
     static readonly IReadOnlyList<string> languageNames = Languages.Host.Select(l => l.Name).ToList();
