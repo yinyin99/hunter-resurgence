@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
 using Resurgence.Services;
 
 namespace Resurgence.Launcher;
@@ -14,7 +15,8 @@ namespace Resurgence.Launcher;
 /// proved the direct connection on this PC (docs/launcher.md#removing-the-old-connection-setup); Settings and the uninstall remove it too. Its state is <see cref="Prefs.OldSetupCleanup"/>.
 /// </summary>
 /// <param name="place">Where the parts are: <see cref="Place.Default"/> in the launcher, temporary ones in the tests.</param>
-public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place place) : ILegacyCleanupService
+/// <param name="log">launcher.log: a line for the start of a removal and one for each part with its result.</param>
+public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place place, ILogger? log = null) : ILegacyCleanupService
 {
     /// <summary>The parts, as <see cref="ILegacyCleanupService.Found"/> names them.</summary>
     public const string HostsPart = "hosts", AuthorityPart = "ca", LeafPart = "leaf";
@@ -53,6 +55,8 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
         /// <summary>Removes the authority from the store; from Root Windows asks the player to confirm first, and a No throws <see cref="CryptographicException"/>.</summary>
         public virtual void Untrust()
         {
+            // the question is a window of this thread with no owner: it opens behind the launcher, so it is brought to the front while it is open
+            using var front = FrontWindow.Watch(FrontWindow.CurrentThread);
             using var s = Open();
             s.RemoveRange(Authorities(s));
         }
@@ -90,7 +94,7 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
     {
         prefs.OldSetupCleanup = (prefs.OldSetupCleanup ?? new()) with { Done = true };
         save();
-        var r = Remove(place);
+        var r = Remove(place, log);
         found = r.Refused;
         prefs.OldSetupCleanup = prefs.OldSetupCleanup with { Removed = r.Removed, Refused = r.Refused };
         save();
@@ -117,9 +121,11 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
     /// Removes every part found, each on its own: the key and the folder first (nothing to ask), then the hosts block (as administrator: <see cref="Place.Elevate"/> when the file cannot be written) and the authority
     /// (Windows asks). What is still found afterwards was refused by the player at Windows' prompt, or could not be removed: it is <see cref="LegacyRemoval.Refused"/>. Also the uninstall's step.
     /// </summary>
-    public static LegacyRemoval Remove(Place p)
+    public static LegacyRemoval Remove(Place p, ILogger? log = null)
     {
         var before = Find(p);
+        log?.LogInformation("Removing the old connection setup: found {Parts}", before.Count == 0 ? "nothing" : string.Join(", ", before));
+        var why = new Dictionary<string, string>();
         foreach (var part in new[] { LeafPart, HostsPart, AuthorityPart }.Where(before.Contains))
             try
             {
@@ -138,9 +144,13 @@ public sealed class LegacyCleanup(Prefs prefs, Action save, LegacyCleanup.Place 
                         break;
                 }
             }
-            catch (Exception e) when (e is not OutOfMemoryException) { } // a No at Windows' prompt: the part stays
+            catch (Exception e) when (e is not OutOfMemoryException) { why[part] = $"{e.GetType().Name}: {e.Message}"; } // a No at Windows' prompt: the part stays
         var after = Find(p);
-        return new([.. before.Except(after)], [.. before.Intersect(after)]);
+        var result = new LegacyRemoval([.. before.Except(after)], [.. before.Intersect(after)]);
+        foreach (var part in before)
+            if (result.Removed.Contains(part)) log?.LogInformation("Old connection setup, {Part}: removed", part);
+            else log?.LogWarning("Old connection setup, {Part}: not removed ({Why})", part, why.GetValueOrDefault(part) ?? "refused at Windows' prompt, or it could not be removed");
+        return result;
     }
 
     static X509Certificate2Collection Authorities(X509Store store) => store.Certificates.Find(X509FindType.FindBySubjectDistinguishedName, CaSubject, false);

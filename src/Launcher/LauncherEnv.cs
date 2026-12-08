@@ -61,7 +61,7 @@ public sealed class LauncherEnv
 
     LegacyCleanup? legacy;
     /// <summary>The old connection setup still on this PC and its removal (docs/launcher.md#removing-the-old-connection-setup).</summary>
-    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default);
+    public LegacyCleanup Legacy => legacy ??= new(Prefs, Save, LegacyCleanup.Place.Default, launcherLog.CreateLogger(typeof(LegacyCleanup).FullName!));
 
     public GameInstallInfo GameInstallInfo => new(Install?.Folder, Search.Source, Search.Others, Search.Gone);
 

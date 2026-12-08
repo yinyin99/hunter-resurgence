@@ -155,6 +155,18 @@ public sealed class LegacyCleanupTests : IDisposable
         Assert.Equal(0, place.Prompts); // a hosts file the launcher may write needs no administrator
     }
 
+    // launcher.log: the start and each part with its result, so a problem report shows what happened
+    [Fact]
+    public void EachPartIsLoggedWithItsResult()
+    {
+        Plant();
+        place.CertificateYes = false;
+        var log = new GooseCallTests.Lines();
+        LegacyCleanup.Remove(place, log);
+        Assert.Equal(["Removing the old connection setup: found hosts, ca, leaf", "Old connection setup, hosts: removed", "Old connection setup, leaf: removed",
+            "Old connection setup, ca: not removed (CryptographicException: the player said No)"], log.Seen.Order().OrderBy(l => l.StartsWith("Removing") ? 0 : 1).ThenBy(l => l.Contains(", hosts") ? 0 : l.Contains(", leaf") ? 1 : 2));
+    }
+
     [Fact]
     public async Task AnAuthorityThatIsAlreadyGoneCountsAsRemoved()
     {
