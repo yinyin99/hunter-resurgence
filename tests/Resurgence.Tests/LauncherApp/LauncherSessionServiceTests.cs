@@ -172,6 +172,49 @@ public sealed class LauncherSessionServiceTests : IAsyncLifetime
         Assert.False(File.Exists(File_));
     }
 
+    // #1546: no browser for https (or a broken association): the wait goes on, one log line names the error without the address, the page can offer the address,
+    // and the address pasted into a browser signs in as the opened one would
+    [Fact]
+    public async Task ABrowserThatCannotBeOpenedKeepsWaitingLogsTheErrorAndTheCopiedAddressSignsIn()
+    {
+        var (cookie, log, opened, answers) = (new ServerCookie(), new GooseCallTests.Lines(), new List<string>(), new List<string>());
+        var service = Make(cookie, _ => throw new System.ComponentModel.Win32Exception(1155), log: log);
+        Assert.Null(service.BrowserSignInUrl);
+
+        var wait = service.SignInWithBrowserAsync();
+
+        Assert.False(wait.IsCompleted);
+        Assert.True(service.BrowserOpenFailed);
+        var url = service.BrowserSignInUrl!;
+        Assert.StartsWith(root + "/auth/app/start?challenge=", url);
+        var warning = Assert.Single(log.Seen, l => l.Contains("could not be opened", StringComparison.Ordinal));
+        Assert.Contains("Win32Exception", warning);
+        Assert.Contains("1155", warning);
+        Assert.DoesNotContain(log.Seen, l => l.Contains("state=", StringComparison.Ordinal) || l.Contains("challenge", StringComparison.Ordinal) || l.Contains(root, StringComparison.Ordinal));
+
+        Browser(opened, answers)(url); // the player pastes the address into a browser
+        Assert.True((await wait).Ok);
+        await browser;
+        Assert.Equal("secret", cookie.Value);
+        Assert.Null(service.BrowserSignInUrl); // nothing waits any more
+        Assert.False(service.BrowserOpenFailed);
+    }
+
+    [Fact]
+    public async Task TheAddressOfAWaitingSignInIsTheOneTheBrowserOpened()
+    {
+        string? shown = null;
+        LauncherSessionService? service = null;
+        var browserOpens = Browser([], []);
+        var opened = new List<string>();
+        service = Make(new ServerCookie(), url => { opened.Add(url); shown = service!.BrowserSignInUrl; browserOpens(url); });
+
+        Assert.True((await service.SignInWithBrowserAsync()).Ok);
+
+        Assert.Equal(Assert.Single(opened), shown);
+        Assert.False(service.BrowserOpenFailed);
+    }
+
     [Fact]
     public async Task ABrowserThatNeverComesBackTimesOutWithAMessage()
     {

@@ -28,6 +28,10 @@ public interface ISessionService
     bool BrowserSignIn => false;
     /// <summary>Signs in through the player's browser and ends when the player has signed in there (a session now exists), cancelled, or ran out of time. A cancel is <c>new Result(false)</c>: no message.</summary>
     Task<Result> SignInWithBrowserAsync() => Task.FromResult(Result.Fail("Signin.LinkFailed"));
+    /// <summary>The whole address the running <see cref="SignInWithBrowserAsync"/> asked the browser to open, which the player can paste into a browser by hand (it is the same sign-in, so the loopback listener completes it); null when none waits.</summary>
+    string? BrowserSignInUrl => null;
+    /// <summary>The running <see cref="SignInWithBrowserAsync"/> could not open the browser: the page says so and offers <see cref="BrowserSignInUrl"/> at once.</summary>
+    bool BrowserOpenFailed => false;
     /// <summary>Ends a <see cref="SignInWithBrowserAsync"/> that still waits (the player cancelled or left the sign-in).</summary>
     void CancelBrowserSignIn() { }
     Task<Result> RequestCodeAsync(string email);

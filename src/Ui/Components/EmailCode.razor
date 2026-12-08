@@ -1,13 +1,22 @@
 @using System.ComponentModel.DataAnnotations
 @implements IDisposable
 @inject ISessionService Sessions
+@inject IJSRuntime JS
 
 @if (Sessions.BrowserSignIn)
 {
     @* the player signs in with Steam in the browser: nothing to type or compare; the button waits until the browser is back, a cancel ends the wait *@
     <form class="su-form" @onsubmit="Browser" novalidate>
-        <div class="su-msgs">
-            @if (busy) { <p class="su-hint">@L["Signin.Link"]</p> }
+        <div class="@(busy && Sessions.BrowserSignInUrl is not null ? "su-msgs link" : "su-msgs")">
+            @if (busy && Sessions.BrowserSignInUrl is { } link)
+            {
+                @* the same address the launcher opened: pasted into any browser on this PC it signs in the same way; a browser that did not open says so at once *@
+                @if (Sessions.BrowserOpenFailed) { <p class="su-hint">@L["Signin.LinkNotOpened"]</p> }
+                else { <p class="su-hint">@L["Signin.Link"]</p><p class="su-hint">@L["Signin.LinkCopy"]</p> }
+                <input class="su-address" type="text" readonly value="@link" aria-label="@L["Signin.LinkCopy"]" />
+                <button type="button" class="su-btn medium su-copy" @onclick="() => CopyAsync(link)">@L[copied ? "Referral.Copied" : "Referral.Copy"]</button>
+            }
+            else if (busy) { <p class="su-hint">@L["Signin.Link"]</p> }
             @if (error is not null) { <div class="su-login-error" role="alert">@L[error]</div> }
         </div>
         <div class="su-actions">
@@ -43,7 +52,7 @@ else
 
 @code {
     ElementReference box;
-    bool codeSent, busy, touched, focus = true;
+    bool codeSent, busy, touched, focus = true, copied;
     string email = "", code = "";
     string? error;
 
@@ -73,11 +82,22 @@ else
     {
         if (busy) return;
         busy = true;
-        error = null;
+        (error, copied) = (null, false);
         var result = await Sessions.SignInWithBrowserAsync();
         busy = false;
         error = result.Error;
         if (result.Ok) await Done.InvokeAsync();
+    }
+
+    async Task CopyAsync(string address)
+    {
+        try
+        {
+            await using var shell = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+            await shell.InvokeVoidAsync("copy", address);
+            copied = true;
+        }
+        catch (JSException) { } // the clipboard refused: the address stays selectable in its box
     }
 
     /// <summary>Step 1 asks for the e-mail address, step 2 for the one-time code; a good code signs in.</summary>

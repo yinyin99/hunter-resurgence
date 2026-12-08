@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Cuando se elimina una cuenta, su id de Steam y la hora de la eliminación se conservan 24 horas y se borran en la siguiente limpieza diaria. Un baneo del operador se conserva como un registro con el id de Steam, la hora, el motivo y, una vez levantado, la hora en que se levantó; el registro permanece tras levantarlo, para que una reclamación posterior muestre que el id de Steam estuvo baneado antes, y permanece al eliminar la cuenta.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Eliminar mis datos borra tu id de Discord y tus tokens. Solo permanece el hash con clave de tu id de Discord, sin cuenta, nombre ni fecha, para que la recompensa por vincular nunca se pague dos veces. Hace falta la clave secreta del servidor para asociarlo a un id de Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Tu navegador está abierto. Inicia sesión allí con Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>¿No se abrió el navegador? Copia esta dirección en tu navegador.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>No se pudo abrir tu navegador: copia esta dirección en tu navegador.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Iniciar sesión con Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>El inicio de sesión no se confirmó a tiempo. Inténtalo de nuevo.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>No se pudo contactar con el servidor. Inténtalo de nuevo.</value></data>

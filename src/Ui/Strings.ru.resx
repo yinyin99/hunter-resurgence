@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Когда аккаунт удаляется, его Steam ID и время удаления хранятся 24 часа и удаляются при следующей ежедневной очистке. Блокировка оператором хранится как запись со Steam ID, временем, причиной и, после снятия, временем снятия; запись остаётся и после снятия блокировки, чтобы при более поздней заявке на профиль было видно, что Steam ID уже блокировали, и остаётся после удаления аккаунта.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>«Удалить мои данные» удаляет ваш идентификатор Discord и токены. Остаётся только хеш с ключом от вашего идентификатора Discord, без аккаунта, имени и даты, чтобы награда за привязку никогда не выплачивалась дважды. Чтобы сопоставить его с идентификатором Discord, нужен секретный ключ сервера.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Браузер открыт. Войдите там через Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>Браузер не открылся? Скопируй этот адрес в свой браузер.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Не удалось открыть браузер: скопируй этот адрес в свой браузер.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Войти через Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Вход не был подтверждён вовремя. Попробуйте ещё раз.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Не удалось связаться с сервером. Попробуйте ещё раз.</value></data>

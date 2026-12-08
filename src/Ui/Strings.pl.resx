@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Po usunięciu konta jego id Steam i czas usunięcia są przechowywane 24 godziny, a potem usuwane przy następnym codziennym czyszczeniu. Blokada nałożona przez operatora jest zapisywana jako rekord z id Steam, czasem, powodem i, po zdjęciu blokady, czasem jej zdjęcia; rekord zostaje po zdjęciu blokady, aby późniejsze przejęcie profilu mogło pokazać, że id Steam było wcześniej zablokowane, i zostaje po usunięciu konta.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Usuń moje dane usuwa Twój identyfikator Discord i tokeny. Zostaje tylko skrót z kluczem Twojego identyfikatora Discord, bez konta, nazwy i daty, aby nagroda za połączenie nigdy nie została wypłacona dwa razy. Aby przypisać go do identyfikatora Discord, potrzebny jest tajny klucz serwera.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Przeglądarka jest otwarta. Zaloguj się tam przez Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>Przeglądarka się nie otworzyła? Skopiuj ten adres do swojej przeglądarki.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Nie udało się otworzyć przeglądarki: skopiuj ten adres do swojej przeglądarki.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Zaloguj się przez Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Logowanie nie zostało potwierdzone na czas. Spróbuj ponownie.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Nie można połączyć się z serwerem. Spróbuj ponownie.</value></data>

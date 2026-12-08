@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Quando uma conta é excluída, seu id da Steam e o horário da exclusão ficam guardados por 24 horas e são removidos na próxima limpeza diária. Um banimento pelo operador fica guardado como um registro com o id da Steam, o horário, o motivo e, depois de levantado, o horário em que foi levantado; o registro permanece após o levantamento, para que uma reivindicação posterior mostre que o id da Steam já foi banido, e permanece quando a conta é excluída.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Excluir meus dados remove seu id do Discord e seus tokens. Só permanece o hash com chave do seu id do Discord, sem conta, nome ou data, para que a recompensa pela vinculação nunca seja paga duas vezes. É preciso a chave secreta do servidor para associá-lo a um id do Discord.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Seu navegador está aberto. Entre lá com a Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>O navegador não abriu? Copie este endereço para o seu navegador.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Não foi possível abrir o seu navegador: copie este endereço para o seu navegador.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Entrar com a Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>O login não foi confirmado a tempo. Tente novamente.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Não foi possível acessar o servidor. Tente novamente.</value></data>

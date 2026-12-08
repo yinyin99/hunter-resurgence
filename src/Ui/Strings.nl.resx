@@ -1622,6 +1622,8 @@
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Als een account wordt verwijderd, worden het Steam-id en het tijdstip van het verwijderen 24 uur bewaard en bij de volgende dagelijkse opschoning verwijderd. Een blokkering door de beheerder wordt bewaard als record met Steam-id, tijdstip, reden en, na opheffing, het tijdstip van opheffing; het record blijft na een opheffing bewaard, zodat een latere claim kan tonen dat het Steam-id eerder geblokkeerd was, en het blijft bewaard als het account wordt verwijderd.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Mijn gegevens verwijderen verwijdert je Discord-id en tokens. Alleen de hash met sleutel van je Discord-id blijft, zonder account, naam of datum, zodat de beloning voor het koppelen nooit twee keer wordt uitbetaald. Om hem aan een Discord-id te koppelen is de geheime sleutel van de server nodig.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Je browser is geopend. Log daar in met Steam.</value></data>
+  <data name="Signin.LinkCopy" xml:space="preserve"><value>Is je browser niet geopend? Kopieer dit adres naar je browser.</value></data>
+  <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Je browser kon niet worden geopend: kopieer dit adres naar je browser.</value></data>
   <data name="Signin.Steam" xml:space="preserve"><value>Inloggen met Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>De aanmelding is niet op tijd bevestigd. Probeer het opnieuw.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>De server is niet bereikbaar. Probeer het opnieuw.</value></data>
