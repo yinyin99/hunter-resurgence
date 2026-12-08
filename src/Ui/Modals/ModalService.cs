@@ -208,7 +208,7 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
         if (exit is null) return;
         Changed?.Invoke(); // the start panel (the router hint, the Steam note) is gone with the game (RunningGame.Ended): it must not stay over the dialog or on the page
         if (gameClosedByPlayer) return;
-        if (exit.LegacyCleanup) _ = legacy?.RemoveAsync(); // a session that connected directly: the old connection setup goes now, by itself and once; Windows' own prompts are the only questions
+        if (exit.LegacyCleanup && !game.LauncherClosing) _ = legacy?.RemoveAsync(); // a session that connected directly: the old connection setup goes now, by itself and once; Windows' own prompts are the only questions
         ShowExit(new(exit, tutorial), run);
     }
 

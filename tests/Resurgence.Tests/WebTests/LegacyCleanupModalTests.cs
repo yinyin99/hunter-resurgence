@@ -119,4 +119,18 @@ public sealed class LegacyCleanupModalTests : UiContext
         Assert.Equal(typeof(GameStartedModal), modal.Type);
         Assert.Equal(0, fake.Removals);
     }
+
+    // the player closed the launcher and chose to close the game too: the exit that follows must not start a removal that dies with the launcher before any prompt
+    [Fact]
+    public async Task NoRemovalStartsWhileTheLauncherClosesTheGame()
+    {
+        var fake = Use(["hosts"]);
+        var game = Services.GetRequiredService<RunningGame>();
+        game.LauncherClosing = true;
+        var modal = new ModalService(game, fake);
+        modal.GameStarted(Task.FromResult<GameExit?>(new GameExit(0, 1800, "steam", false, null, LegacyCleanup: true)));
+        for (var i = 0; i < 200 && modal.Type is null; i++) await Task.Delay(10);
+        Assert.Equal(typeof(GameStartedModal), modal.Type);
+        Assert.Equal(0, fake.Removals);
+    }
 }

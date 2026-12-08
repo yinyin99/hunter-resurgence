@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         else Loaded += (_, _) => { Width += 1280 - Blazor.ActualWidth; Height += 760 - Blazor.ActualHeight; };
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
         // #1271: the window follows the one RunningGame (minimized from a start until the game has closed); the call waits for the UI thread, so the restore is done before an exit dialog opens
-        var running = services.GetRequiredService<RunningGame>();
+        running = services.GetRequiredService<RunningGame>();
         gameWindow = new(running, () => env.Prefs.MinimizeWhileRunning, () => WindowState, s => WindowState = s, () => Activate(), WindowState == WindowState.Maximized);
         StateChanged += (_, _) => gameWindow.Changed();
         running.Changed += () => Dispatcher.Invoke(() => { gameWindow.Sync(); RedrawSoon(); });
@@ -259,6 +259,7 @@ public partial class MainWindow : Window
     });
 
     readonly GameWindow gameWindow;
+    readonly RunningGame running;
 
     /// <summary>Saves the window's normal bounds and whether it was maximized for the next start, through the launcher's one copy of its preferences (a failed save is ignored there).</summary>
     void RememberPlace()
@@ -303,6 +304,7 @@ public partial class MainWindow : Window
             {
                 // the game ends its hunt on the server while it closes
                 WindowState = WindowState.Minimized; // still in the taskbar while the game closes, so no second copy is started by mistake
+                running.LauncherClosing = true; // its exit is no news: no cleanup may start while the launcher shuts down
                 try { await GameFiles.StopClientAsync(Settings.Load().ClientExe, TimeSpan.FromSeconds(10)); }
                 finally { closing = true; Close(); }
                 return;
