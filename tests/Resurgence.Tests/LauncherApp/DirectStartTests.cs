@@ -711,6 +711,9 @@ public class DirectStartTests
         Assert.Equal(["direct:" + Host], pc.Starts); // no second start with the kit
         Assert.Null(b.StartNote);
         Assert.Equal("cut", exit!.Direct);
+        Assert.Null(pc.Prefs.DirectFailed); // no mark: the next start is direct again, not a kit start that would hide the advice
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(["direct:" + Host, "direct:" + Host], pc.Starts);
     }
 
     [Fact]

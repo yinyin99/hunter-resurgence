@@ -204,7 +204,7 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
             : prefs.DirectHost is null ? "the server does not announce it"
             : Announced is null ? Malformed(prefs.DirectHost)
             : prefs.OldConnection ? "the player chose the old connection setup"
-            : Failed() && kitSetUp() ? last is { Cut: true } ? "the last direct start's reply was cut" : "the last direct start could not connect"
+            : Failed() && kitSetUp() ? "the last direct start could not connect"
             : Sha(exe) != LogLock.Known.ExeSha256 ? "not the known exe"
             : null;
     }
@@ -263,14 +263,14 @@ public sealed class DirectMode(Prefs prefs, Action save, string version, string?
     static bool StartUp(int code) => code is LauncherBridge.Blocked or LauncherBridge.DllNotFound or LauncherBridge.EntryPointNotFound or LauncherBridge.SteamMissing;
 
     /// <summary>
-    /// A direct start's game has exited after <paramref name="ran"/>: one that did not connect (<see cref="Verdict"/>) marks a failure, whatever its exit and however long it ran; any other session over <see cref="Lasting"/> clears one.
+    /// A direct start's game has exited after <paramref name="ran"/>: one that did not connect (<see cref="Verdict"/>) marks a failure, whatever its exit and however long it ran (a cut reply, <see cref="DirectVerdict.Cut"/>, marks nothing); any other session over <see cref="Lasting"/> clears one.
     /// The first 12007 (name not resolved) of a start whose pre-flight (<paramref name="preflight"/>, <see cref="Preflight.Text"/>) had reached the name marks nothing: the name was found a moment before, so it is a one-off of this PC's
     /// resolver; the start is still not connected (the old setup starts at once, as for any failure), but the next starts are direct. A second one within <see cref="FailedKept"/> marks it as any failure does.
     /// </summary>
     public DirectVerdict Ended(int? code, TimeSpan ran, (bool Asked, int? Status)? netlog = null, ConnectResult? read = null, string? preflight = null, bool replyCut = false)
     {
         var verdict = last = Verdict(netlog, code, ran, read, replyCut);
-        if (verdict.Connected == false && !FirstNameLookup(read, preflight)) Fail();
+        if (verdict.Connected == false && !verdict.Cut && !FirstNameLookup(read, preflight)) Fail(); // a cut reply marks nothing: the kit goes through the same CDN host (#1118)
         else if (ran > Lasting) Clear();
         return verdict;
     }
