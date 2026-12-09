@@ -749,6 +749,36 @@ public class ReplayTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheLodgeShowLabelIsShowInEveryLanguageOrTheOperatorsTextAndTheHideLabelStaysHide()  // #1554
+    {
+        void Put(string name, string text)
+        {
+            var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.9/locale", name);
+            Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+            File.WriteAllText(f, text);
+        }
+        string Script(string show) => $"hunterSetLocale({{\n\"hun_web_gui_show\": \"{show}\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n}});\n";
+        Put("en_us.js", Script("Hide/Show Lodge in Multiplayer"));
+        Put("fr_fr.js", Script("Masquer/Afficher le Lodge en multijoueur"));
+        Put("de_de.js", Script("Lodge im Mehrspielermodus ein-/ausblenden"));
+        var folder = Path.Combine(tmp, "page-texts");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "en.json"), "{\"hun_web_gui_hide\": \"Hide\", \"hun_web_gui_show\": \"Show\"}");
+        File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{\"hun_web_gui_show\": \"Afficher\"}");
+        async Task<Dictionary<string, string>> Served(Loopback l, string code) => PageTexts.ReadScript(Encoding.Latin1.GetString((await l.SendAsync("GET", "game_web.test", $"/static/app/9.9.9/locale/{code}.js", [])).Body));
+        await using var plain = await Loopback.StartAsync(new Game(Cfg, null, mirror));
+        await using var own = await Loopback.StartAsync(new Game(Cfg, null, mirror) { PageTexts = PageTexts.Load(folder) });
+        foreach (var l in new[] { plain, own })
+        {
+            Assert.Equal("Show", (await Served(l, "en_us"))["hun_web_gui_show"]);
+            Assert.Equal("Show", (await Served(l, "de_de"))["hun_web_gui_show"]);
+            Assert.Equal("Hide", (await Served(l, "fr_fr"))["hun_web_gui_hide"]);
+        }
+        Assert.Equal("Show", (await Served(plain, "fr_fr"))["hun_web_gui_show"]);  // the original's French "Hide/Show" text is not kept
+        Assert.Equal("Afficher", (await Served(own, "fr_fr"))["hun_web_gui_show"]);
+    }
+
+    [Fact]
     public async Task TestGameWebMapTilesFallBackToTheMapHostFolder()
     {
         foreach (var (host, path, bytes) in new[] { ("map.test", "v7/tiles/2/3/3.jpg", "map"u8.ToArray()), ("map.test", "v7/tiles/2/4/0.jpg", "out"u8.ToArray()), ("map.test", "v7/tiles/2/0/4.jpg", "out"u8.ToArray()), ("map.test", "v7/tiles/6/0/0.jpg", "out"u8.ToArray()), ("game_web.test", "content/map/v7/tiles/1/0/0.jpg", "own"u8.ToArray()), ("map.test", "v7/tiles/1/0/0.jpg", "map"u8.ToArray()) })
