@@ -15,3 +15,5 @@ form { margin-top: 12px; }
 .error { color: var(--su-error); }
 .ok { color: var(--success); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.received { margin: 0 0 8px; padding: 0; list-style: none; }
+.received li { line-height: 20px; }

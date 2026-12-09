@@ -1879,9 +1879,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Saisir le code</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Vous pouvez saisir un code jusqu'au {0}.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Récompense pour la saisie d'un code : {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Code accepté : {0} est votre parrain.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Vous avez reçu : {0}</value></data>
-  <data name="Referral.EnteredInstead" xml:space="preserve"><value>Les gm$ incluent le prix des objets que vous possédez déjà : {0}.</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Code accepté. {0} est votre parrain.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Vous avez reçu :</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ pour {1}, car vous le possédez déjà</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Vous avez saisi le code {0} de {1}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Vous ne pouvez plus saisir de code.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Vous avez été invité avec le code {0}. Connectez-vous ou créez votre compte pour le saisir.</value></data>

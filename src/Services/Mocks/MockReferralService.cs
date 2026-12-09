@@ -3,7 +3,7 @@ namespace Resurgence.Services.Mocks;
 /// <summary>
 /// A fictional referral page kept per circuit (the website) or per run (the launcher). Development states: <c>referral:none</c> (no recruit yet), <c>referral:entered</c> (a code was entered already), <c>referral:closed</c> (the window to enter a code is over),
 /// <c>referral:rewards</c> (every reward is set: gm$, em$ and items). Without a state the rewards are not set ("to be announced"), the recruits are at various progress and a code can be entered.
-/// The codes of <see cref="EnterAsync"/>: <c>ZZZZZZZZ</c> is unknown, <c>LOOPLOOP</c> a loop, <c>OLDOLD22</c> expired, <c>BANBAN22</c> banned, one's own code is refused; any other is accepted.
+/// The codes of <see cref="EnterAsync"/>: <c>ZZZZZZZZ</c> is unknown, <c>LOOPLOOP</c> a loop, <c>OLDOLD22</c> expired, <c>BANBAN22</c> banned, one's own code is refused; in the state <c>referral:rewards</c> <c>FRESH222</c> is accepted by a player who owns every item (the reward as it is), any other code by one who already owns the rifle scope, which is paid in gm$ instead; without that state any code is accepted.
 /// </summary>
 public sealed class MockReferralService(string? mock = null) : IReferralService
 {
@@ -48,6 +48,6 @@ public sealed class MockReferralService(string? mock = null) : IReferralService
         var error = c switch { Own => "own", "LOOPLOOP" => "loop", "OLDOLD22" => "expired", "BANBAN22" => "banned", "ZZZZZZZZ" or "" => "unknown", _ => null };
         if (error is not null) return Task.FromResult(Result<ReferralEntered>.Fail("Referral.Error." + error));
         (entered, recruiter) = (c, "Moss_Walker");
-        return Task.FromResult(Result<ReferralEntered>.Success(new("Moss_Walker", mock == "referral:rewards" ? Welcome with { Gm = 340, Instead = [new(3, "3-9x40mm Rifle Scope", 1, 340)] } : null)));
+        return Task.FromResult(Result<ReferralEntered>.Success(new("Moss_Walker", mock != "referral:rewards" ? null : c == "FRESH222" ? Welcome : Welcome with { Gm = 340, Instead = [new(3, "3-9x40mm Rifle Scope", 1, 340)] })));
     }
 }

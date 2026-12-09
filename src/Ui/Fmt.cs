@@ -211,10 +211,17 @@ public static class Fmt
     /// <summary>A number as the server sent it (0, 6, 97.532): no fixed decimals.</summary>
     public static string Raw(double v) => v.ToString(English);
 
-    /// <summary>A referral reward in words ("2,500 gm$, 250 em$, 1× Item"); "reward to be announced" while the operator has set none.</summary>
-    /// <summary>The items a payment paid in gm$ instead, in words ("1× Item (340 gm$)"); empty when none.</summary>
-    public static string Instead(this ReferralReward r) => string.Join(", ", (r.Instead ?? []).Select(i => $"{i.Count}× {i.Name} ({Num(i.Gm, "#,##0")} gm$)"));
+    /// <summary>What a payment gave, one thing per line: the reward's own gm$ (the gm$ paid instead are not in it), its em$, each item given, and each item paid in gm$ instead with its own amount and the reason ("340 gm$ for the Item, because you already own it").</summary>
+    public static IEnumerable<string> Received(this IStringLocalizer l, ReferralReward r)
+    {
+        var own = r.Gm - (r.Instead ?? []).Sum(i => i.Gm);
+        if (own > 0) yield return Num(own, "#,##0") + " gm$";
+        if (r.Em > 0) yield return Num(r.Em, "#,##0") + " em$";
+        foreach (var i in r.Items ?? []) yield return $"{i.Count}× {i.Name}";
+        foreach (var i in r.Instead ?? []) yield return l["Referral.ReceivedInstead", Num(i.Gm, "#,##0"), i.Count > 1 ? $"{i.Count}× {i.Name}" : i.Name].Value;
+    }
 
+    /// <summary>A referral reward in words ("2,500 gm$, 250 em$, 1× Item"); "reward to be announced" while the operator has set none.</summary>
     public static string Reward(this IStringLocalizer l, ReferralReward? r)
     {
         if (r is not { Any: true }) return l["Referral.Tba"];

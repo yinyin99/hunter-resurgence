@@ -1879,9 +1879,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Introducir código</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Puedes introducir un código hasta el {0}.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Recompensa por introducir un código: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Código aceptado: {0} es quien te ha reclutado.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Has recibido: {0}</value></data>
-  <data name="Referral.EnteredInstead" xml:space="preserve"><value>Los gm$ incluyen el precio de los objetos que ya tienes: {0}.</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Código aceptado. {0} es quien te ha reclutado.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Has recibido:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ por {1}, porque ya lo tienes</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Has introducido el código {0} de {1}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Ya no puedes introducir un código.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Te han invitado con el código {0}. Inicia sesión o crea tu cuenta para introducirlo.</value></data>

@@ -174,12 +174,14 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " (" + T("Referral.Tba") + ")", cut.Find("p.ok").TextContent);
+        Assert.Equal(T("Referral.Accepted", "Moss_Walker"), cut.Find(".ok p").TextContent);
+        Assert.Equal("(" + T("Referral.Tba") + ")", cut.FindAll(".ok p")[1].TextContent);
+        Assert.Empty(cut.FindAll(".ok ul"));
         Assert.Empty(cut.FindAll("form"));
     }
 
     [Fact]
-    public void AnAcceptedCodeShowsTheRewardWhenOneIsSet()
+    public void AnAcceptedCodeListsOneThingReceivedPerLineAndTheItemPaidInGmWithItsOwnAmountAndTheReason()
     {
         Use("referral:rewards");
         Shell();
@@ -188,8 +190,37 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        // the scope the recruit may not own another of is paid as its price in gm$ (included in the 340), and the text says so, on its own line
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "340 gm$, 250 em$, 1× 20 GA Semi-Automatic Shotgun") + T("Referral.EnteredInstead", "1× 3-9x40mm Rifle Scope (340 gm$)"), cut.Find("p.ok").TextContent);
+        Assert.Equal([T("Referral.Accepted", "Moss_Walker"), T("Referral.Received")], cut.FindAll(".ok p").Select(p => p.TextContent));
+        // the reward's own em$ and item, then the rifle scope the recruit already owns: its 340 gm$ on a line of their own, never added to the reward's gm$
+        Assert.Equal(["250 em$", "1× 20 GA Semi-Automatic Shotgun", T("Referral.ReceivedInstead", "340", "3-9x40mm Rifle Scope")], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
+    }
+
+    [Fact]
+    public void AnAcceptedCodeOfAPlayerWhoOwnsNoneOfTheItemsHasTheSameListWithoutAPaidInGmLine()
+    {
+        Use("referral:rewards");
+        Shell();
+        var cut = Render<ReferralBlock>();
+
+        cut.Find("#referral-enter").Input("FRESH222");
+        cut.Find("form").Submit();
+
+        Assert.Equal(["250 em$", "1× 20 GA Semi-Automatic Shotgun"], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
+    }
+
+    [Fact]
+    public void TheRewardsOwnGmAndSeveralCopiesPaidInGmAreEachOnALineOfTheirOwn()
+    {
+        var page = new MockReferralService().GetAsync().Result!;
+        var paid = new ReferralReward(670, 0, [new(2, "Loose", 1)], [new(4, "Limited", 2, 170)]);  // 500 gm$ of the reward and 2 copies at 85
+        Services.AddSingleton<IReferralService>(new Fixed(page, Result<ReferralEntered>.Success(new("Moss_Walker", paid))));
+        Shell();
+        var cut = Render<ReferralBlock>();
+
+        cut.Find("#referral-enter").Input("ABCD2345");
+        cut.Find("form").Submit();
+
+        Assert.Equal(["500 gm$", "1× Loose", T("Referral.ReceivedInstead", "170", "2× Limited")], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
     }
 
     [Fact]
