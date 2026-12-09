@@ -324,19 +324,21 @@ public sealed class ReferralTests : UiContext
     }
 
     [Fact]
-    public void EachItemOfARewardIsLinkedToItsStorePageAndHasItsNameAsTheTextAlternative()
+    public void EachItemOfARewardIsLinkedToItsStorePageAndItsNameIsTheTextBesideTheDecorativePicture()
     {
-        // with the operator's picture, an image whose alt is the item's name; without, the labelled box with the name as its label (never a broken image)
+        // the name is the visible text of the link, so the picture has an empty alternative (it would be read twice); without a picture the box is hidden from screen readers, never a broken image
         Services.AddSingleton(new AssetImages(new Dictionary<string, string> { ["item-1226.png"] = "1" }));
         Use("referral:rewards");
         Shell();
         var next = Render<ReferralProgress>().Find(".ladder li.next");
 
         var rifle = next.QuerySelector("a[href='/store/item/1226']")!;
-        Assert.Equal("Rifle A", rifle.QuerySelector("img")!.GetAttribute("alt"));
+        Assert.Equal("", rifle.QuerySelector("img")!.GetAttribute("alt"));
+        Assert.Equal("1× Rifle A", rifle.QuerySelector(".name")!.TextContent);
         var ammo = next.QuerySelector("a[href='/store/item/1225']")!;
         Assert.Empty(ammo.QuerySelectorAll("img"));
-        Assert.Equal("Rifle Ammo A", ammo.QuerySelector("[role=img]")!.GetAttribute("aria-label"));
+        Assert.Empty(ammo.QuerySelectorAll("[role=img]"));
+        Assert.Equal("true", ammo.QuerySelector(".pic")!.GetAttribute("aria-hidden"));
         Assert.Equal("4× Rifle Ammo A", ammo.QuerySelector(".name")!.TextContent);
     }
 
@@ -352,7 +354,7 @@ public sealed class ReferralTests : UiContext
         Assert.Contains("width:56px", ladder.QuerySelector("li:not(.next) .pic")!.GetAttribute("style"));
         var reached = ladder.QuerySelector("li.reached")!;
         Assert.Single(reached.QuerySelectorAll("ul.items li"));
-        Assert.NotNull(reached.QuerySelector("[role=img][aria-label]"));
+        Assert.NotNull(reached.QuerySelector(".step [role=img][aria-label]"));
     }
 
     [Fact]
@@ -377,6 +379,19 @@ public sealed class ReferralTests : UiContext
         Assert.DoesNotContain(-1, order);
         Assert.Equal(order.Order(), order);
         Assert.True(markup.LastIndexOf("class=\"ladder\"", StringComparison.Ordinal) < markup.IndexOf("class=\"join\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ForAnInvitationLinkOrTheEnterLinkTheFormComesBeforeTheLadders()
+    {
+        Use("referral:rewards");
+        Shell();
+        static bool FormFirst(string markup) => markup.IndexOf("class=\"join\"", StringComparison.Ordinal) < markup.IndexOf("class=\"ladder\"", StringComparison.Ordinal);
+
+        Assert.True(FormFirst(Render<Rewards>(p => p.Add(x => x.Code, "ABCD2345")).Markup));
+        Assert.False(FormFirst(Render<Rewards>().Markup));
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/rewards?enter");
+        Assert.True(FormFirst(Render<Rewards>().Markup));
     }
 
     [Fact]
@@ -518,9 +533,9 @@ public sealed class ReferralTests : UiContext
 
         // the level of 3 recruits: 100 em$ and six items
         Assert.Equal("100 em$", next.QuerySelector(".cash")!.TextContent);
-        Assert.Equal(["Rifle A", "Rifle Ammo A", "Rifle Scope A", "Jacket A"], next.QuerySelectorAll(".pic").Select(p => p.GetAttribute("aria-label")));
+        Assert.Equal(["Rifle A", "4× Rifle Ammo A", "Rifle Scope A", "Jacket A"], next.QuerySelectorAll(".pic").Select(p => p.GetAttribute("aria-label")));
         var more = Assert.Single(next.QuerySelectorAll(".more"));
-        Assert.Equal(("+2", "Binoculars A, Blind A"), (more.TextContent, more.GetAttribute("title")));
+        Assert.Equal(("+2", "Binoculars A, Blind A", "Binoculars A, Blind A"), (more.TextContent, more.GetAttribute("title"), more.GetAttribute("aria-label")));
     }
 
     [Fact]
@@ -568,7 +583,7 @@ public sealed class ReferralTests : UiContext
         var cut = LinkPage(result);
 
         var link = cut.Find("p.code a");
-        Assert.Equal(("/rewards", T("Referral.EnterTitle")), (link.GetAttribute("href"), link.TextContent));
+        Assert.Equal(("/rewards?enter", T("Referral.EnterTitle")), (link.GetAttribute("href"), link.TextContent));
         Assert.Empty(cut.FindAll("form"));
     }
 

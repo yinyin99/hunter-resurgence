@@ -142,6 +142,14 @@ public sealed class MenuBarTests : UiContext
         Assert.Empty(Render<MenuBar>().FindAll("a[href='/rewards']"));
     }
 
+    [Theory]
+    [InlineData("/referral")]
+    [InlineData("/join/ABCD2345")]
+    public void TheRewardsItemIsMarkedOnTheOtherAddressesOfItsPage(string path)
+    {
+        Assert.Equal([Services.GetRequiredService<IStringLocalizer<Strings>>()["Menu.Rewards"].Value], ActiveItems(path, false));
+    }
+
     [Fact]
     public void TheRewardsItemIsMarkedOnItsPage()
     {

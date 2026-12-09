@@ -1,12 +1,12 @@
 @inject HostMode Mode
 
-@* the items of a reward: each one's store picture linked to the item's page, with its count and name; Large (the next level to reach): bigger pictures, the name under each *@
+@* the items of a reward: each one's store picture (no text alternative: the name is the text beside it) linked to the item's page, with its count and name; Large (the next level to reach): bigger pictures, the name under each *@
 <ul class="items @(Large ? "large" : null)">
     @foreach (var i in Items)
     {
         <li>
             <a href="/store/item/@i.Id">
-                <AssetSlot Name="@Mode.ItemSlot(i.Id)" Alt="@i.Name" Width="@(Large ? 112 : 56)" Height="@(Large ? 82 : 41)" Class="pic" />
+                <AssetSlot Name="@Mode.ItemSlot(i.Id)" Alt="" Width="@(Large ? 112 : 56)" Height="@(Large ? 82 : 41)" Class="pic" />
                 <span class="name">@($"{i.Count}× {i.Name}")</span>
             </a>
         </li>

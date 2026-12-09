@@ -24,7 +24,7 @@
 @* the menu item in the Discord client's own words for the language, with the English in brackets (docs/website.md#discord-linked-roles); "Linked" is the role's name *@
 @if (Good) { <p class="claim">@Frame("DiscordLink.Claim", $"<b>{WebUtility.HtmlEncode(L["DiscordLink.LinkedRoles"].Value)}</b>", $"<b>{LinkedRole}</b>")</p> }
 @* a friend's code while the server still takes one (docs/website.md#discord-linked-roles): one link to the Rewards page, which has the form; a closed window, a code entered before or a read that failed leave the page as it is *@
-@if (offerCode) { <p class="code"><a href="/rewards">@L["Referral.EnterTitle"]</a></p> }
+@if (offerCode) { <p class="code"><a href="/rewards?enter">@L["Referral.EnterTitle"]</a></p> }
 @if (Good && Brand.Link("discord") is not null) { <p class="back"><ExternalLink Key="discord" Class="btn btn-primary btn-large">@L["DiscordLink.Back"]</ExternalLink></p> }
 
 @code {

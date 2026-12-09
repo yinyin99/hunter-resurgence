@@ -27,8 +27,8 @@
                     @if (reward.Items is { Length: > 0 } items)
                     {
                         <span class="pics">
-                            @foreach (var i in items.Take(Pictures)) { <span title="@i.Name"><AssetSlot Name="@Mode.ItemSlot(i.Id)" Alt="@i.Name" Width="52" Height="38" Class="pic" /></span> }
-                            @if (items.Length > Pictures) { <span class="more" title="@string.Join(", ", items.Skip(Pictures).Select(i => i.Name))">+@(items.Length - Pictures)</span> }
+                            @foreach (var i in items.Take(Pictures)) { <span title="@Said(i)"><AssetSlot Name="@Mode.ItemSlot(i.Id)" Alt="@Said(i)" Width="52" Height="38" Class="pic" /></span> }
+                            @if (items.Length > Pictures) { <span class="more" role="img" aria-label="@Rest(items)" title="@Rest(items)">+@(items.Length - Pictures)</span> }
                         </span>
                     }
                 </a>
@@ -42,6 +42,12 @@
 @code {
     /// <summary>Items of the next reward shown as pictures; the rest is "+N".</summary>
     const int Pictures = 4;
+
+    /// <summary>An item as its picture says it: the name, with the count when it is more than one.</summary>
+    static string Said(ReferralItem i) => i.Count > 1 ? $"{i.Count}× {i.Name}" : i.Name;
+
+    /// <summary>The items behind "+N", for the tooltip and the screen reader.</summary>
+    static string Rest(ReferralItem[] items) => string.Join(", ", items.Skip(Pictures).Select(Said));
 
     Referral? data;
 
