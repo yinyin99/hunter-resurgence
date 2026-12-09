@@ -150,11 +150,11 @@ public sealed class DailyRewardsTests : UiContext
     }
 
     [Fact]
-    public void TheRewardsPageHoldsTheSectionAfterTheReferralOne()
+    public void TheRewardsPageHoldsTheSectionBeforeTheReferralOne()
     {
         Use();
         var markup = Render<Rewards>().Markup;
 
-        Assert.True(markup.IndexOf("referral-title", StringComparison.Ordinal) is var referral and >= 0 && markup.IndexOf("daily-title", StringComparison.Ordinal) > referral);
+        Assert.True(markup.IndexOf("daily-title", StringComparison.Ordinal) is var daily and >= 0 && markup.IndexOf("referral-title", StringComparison.Ordinal) > daily);
     }
 }
