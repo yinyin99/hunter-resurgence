@@ -11,8 +11,3 @@
 .back { margin: 22px 0 0; }
 .back ::deep .btn { display: block; box-sizing: border-box; width: 100%; background-color: var(--discord); text-align: center; }
 .back ::deep .btn:hover { background-color: var(--discord-hover); }
-.code { margin: 24px 0 0; text-align: start; }
-.code ::deep p { margin: 0 0 8px; }
-.code ::deep form { margin: 12px 0 0; }
-.code ::deep .note { font-size: 13px; line-height: 18px; color: var(--text-3); }
-.code ::deep .ok { margin: 0; }

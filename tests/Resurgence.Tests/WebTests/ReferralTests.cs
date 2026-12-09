@@ -371,15 +371,17 @@ public sealed class ReferralTests : UiContext
         return Render<DiscordLink>();
     }
 
-    [Fact]
-    public void AfterLinkingAPlayerWhoCanStillEnterACodeGetsTheFormOpen()
+    [Theory]
+    [InlineData("linked")]
+    [InlineData("rewarded")]
+    public void AfterLinkingAPlayerWhoCanStillEnterACodeGetsOneLinkToTheReferralPage(string result)
     {
         Use();
-        var cut = LinkPage();
+        var cut = LinkPage(result);
 
-        Assert.True(cut.Find(".code details.enter").HasAttribute("open"));
-        Assert.Equal(T("Referral.EnterTitle"), cut.Find(".code summary").TextContent);
-        Assert.NotEmpty(cut.FindAll(".code form #referral-enter"));
+        var link = cut.Find("p.code a");
+        Assert.Equal(("/referral", T("Referral.EnterTitle")), (link.GetAttribute("href"), link.TextContent));
+        Assert.Empty(cut.FindAll("form"));
     }
 
     [Theory]
@@ -388,11 +390,8 @@ public sealed class ReferralTests : UiContext
     public void WhenNoCodeCanBeEnteredThePageIsAsBefore(string mock)
     {
         Use(mock);
-        var cut = LinkPage();
 
-        Assert.Empty(cut.FindAll(".code"));
-        Assert.Empty(cut.FindAll("form"));
-        Assert.DoesNotContain(T("Referral.Closed"), cut.Markup);
+        Assert.Empty(LinkPage().FindAll(".code"));
     }
 
     [Fact]
@@ -406,40 +405,11 @@ public sealed class ReferralTests : UiContext
     }
 
     [Fact]
-    public void OnlyALinkedResultOffersTheForm()
+    public void OnlyALinkedResultOffersTheLink()
     {
         Use();
 
         Assert.Empty(LinkPage("taken").FindAll(".code"));
-    }
-
-    [Fact]
-    public void ACodeEnteredAfterLinkingShowsTheRecruiterAndTheReward()
-    {
-        var page = new MockReferralService().GetAsync().Result!;
-        var service = new Fixed(page, Result<ReferralEntered>.Success(new("Moss_Walker", new(0, 250, null))));
-        Services.AddSingleton<IReferralService>(service);
-        var cut = LinkPage();
-
-        cut.Find("#referral-enter").Input(" abcd 2345 ");
-        cut.Find("form").Submit();
-
-        Assert.Equal(["abcd 2345"], service.Entered);
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$"), cut.Find(".code p.ok").TextContent);
-        Assert.Empty(cut.FindAll("form"));
-    }
-
-    [Fact]
-    public void ARefusedCodeAfterLinkingShowsTheRefusalAndKeepsTheForm()
-    {
-        var page = new MockReferralService().GetAsync().Result!;
-        Services.AddSingleton<IReferralService>(new Fixed(page, Result<ReferralEntered>.Fail("Referral.Error.unknown")));
-        var cut = LinkPage();
-
-        cut.Find("#referral-enter").Input("ZZZZZZZZ");
-        cut.Find("form").Submit();
-
-        Assert.Equal(T("Referral.Error.unknown"), cut.Find(".code form .error").TextContent);
     }
 
     // ---- the invitation link
