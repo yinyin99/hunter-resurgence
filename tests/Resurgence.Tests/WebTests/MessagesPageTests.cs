@@ -298,6 +298,62 @@ public sealed class MessagesPageTests : UiPageContext
         gate.SetResult();
     }
 
+    /// <summary>Each thread read waits for its own gate and answers one message naming the conversation it was asked for.</summary>
+    Dictionary<string, TaskCompletionSource> SlowThreads()
+    {
+        Dictionary<string, TaskCompletionSource> gates = [];
+        spy!.Replace[nameof(IMessagesService.ThreadAsync)] = a =>
+        {
+            var handle = (string)a[0]!;
+            var gate = gates[handle] = new TaskCompletionSource();
+            return Task.Run<IReadOnlyList<Message>>(async () => { await gate.Task; return [new(false, "thread of " + handle, TimeSpan.Zero)]; });
+        };
+        return gates;
+    }
+
+    /// <summary>Lets a read answer and waits until the page has drawn what it did with it.</summary>
+    static void Answer(IRenderedComponent<Messages> cut, TaskCompletionSource gate)
+    {
+        var renders = cut.RenderCount;
+        gate.SetResult();
+        cut.WaitForState(() => cut.RenderCount > renders, Wait);
+    }
+
+    // #1602: during a switch the shell's cascading zone sets the page's parameters again with the old conversation first; its answer coming last must not fill the new one
+    [Fact]
+    public void ASwitchShowsTheNewThreadWhenTheOldConversationIsSetAgainAndAnswersLast()
+    {
+        Messages();
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Moss_Walker"));
+        var gates = SlowThreads();
+
+        cut.Render(p => p.Add(m => m.Handle, "Moss_Walker"));
+        cut.Render(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Answer(cut, gates["Ranger_Test"]);
+        Assert.Equal("thread of Ranger_Test", cut.Find(".thread .msg p").TextContent);
+        if (gates.TryGetValue("Moss_Walker", out var old)) Answer(cut, old);
+
+        Assert.Equal(["thread of Ranger_Test"], cut.FindAll(".thread .msg p").Select(p => p.TextContent));
+        Assert.Equal("Ranger_Test", cut.Find("section h4").TextContent);
+    }
+
+    [Fact]
+    public void AnAnswerForAConversationNoLongerOpenIsNotShown()
+    {
+        Messages();
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Moss_Walker"));
+        var gates = SlowThreads();
+
+        cut.Render(p => p.Add(m => m.Handle, "Ranger_Test"));
+        var ranger = gates["Ranger_Test"];
+        cut.Render(p => p.Add(m => m.Handle, "Moss_Walker"));
+        Answer(cut, gates["Moss_Walker"]);
+        Assert.Equal("thread of Moss_Walker", cut.Find(".thread .msg p").TextContent);
+        Answer(cut, ranger);
+
+        Assert.Equal(["thread of Moss_Walker"], cut.FindAll(".thread .msg p").Select(p => p.TextContent));
+    }
+
     [Fact]
     public void TheCounterWarnsAbove1024()
     {

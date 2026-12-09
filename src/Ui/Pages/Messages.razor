@@ -83,6 +83,8 @@
     IReadOnlyList<Message> thread = [];
     string text = "", recipient = "", me = "", meAvatar = Avatars.Default, current = "";
     bool sending, working;
+    /// <summary>The address last opened: the shell's cascading zone (a TimeZoneInfo, which Blazor always takes as changed) sets the parameters again at every render of the shell, during a switch first with the old Handle (#1602).</summary>
+    (string? Handle, bool Composing)? opened;
 
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
@@ -111,6 +113,8 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (opened == (Handle, composing)) return;
+        opened = (Handle, composing);
         (text, recipient, thread) = ("", Handle ?? "", []);  // the old thread is not shown under the new name while the new one is read
         current = composing ? "" : conversations.FirstOrDefault(c => string.Equals(c.Id, Handle, StringComparison.OrdinalIgnoreCase))?.Id ?? Handle ?? conversations.FirstOrDefault()?.Id ?? "";
         await OpenThread();
@@ -119,10 +123,19 @@
     // opening a thread marks it read (on the server, its notices): the unread dot of the conversation goes, and the status bar's at once (IMessagesService.Changed)
     async Task OpenThread()
     {
-        thread = current.Length > 0 ? await Service.ThreadAsync(current) : [];
-        if (Open?.Unread != true) return;
+        if (!await ReadThread() || Open?.Unread != true) return;
         await Service.MarkReadAsync(current);
         conversations = await Service.ConversationsAsync();
+    }
+
+    /// <summary>Reads the open conversation's thread; false, and nothing drawn, when another one was opened meanwhile: an answer asked for before a switch (an earlier switch, the poll) can come last.</summary>
+    async Task<bool> ReadThread()
+    {
+        var asked = current;
+        IReadOnlyList<Message> read = asked.Length > 0 ? await Service.ThreadAsync(asked) : [];
+        if (asked != current) return false;
+        thread = read;
+        return true;
     }
 
     // like the old page, which read the conversations again whenever the status bar learned of a new message; a message that arrives meanwhile stays unread until its conversation is opened
@@ -135,7 +148,7 @@
                 await InvokeAsync(async () =>
                 {
                     conversations = await Service.ConversationsAsync();
-                    thread = current.Length > 0 ? await Service.ThreadAsync(current) : [];
+                    await ReadThread();
                     StateHasChanged();
                 });
         }
@@ -175,7 +188,7 @@
             var known = conversations.Any(c => string.Equals(c.Handle, to, StringComparison.OrdinalIgnoreCase));
             conversations = await Service.ConversationsAsync();
             text = "";
-            if (!composing) thread = await Service.ThreadAsync(current);
+            if (!composing) await ReadThread();
             else if (known) Nav.NavigateTo("/messages/" + to);
         }
         finally
