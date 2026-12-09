@@ -35,18 +35,24 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
 
     public void Show<T>(IDictionary<string, object?>? parameters = null, string backdrop = "page") where T : IComponent
     {
-        Release();
-        game.PendingExit = null;
-        (Type, Parameters, Backdrop) = (typeof(T), parameters, backdrop);
-        Serial++;
+        lock (gate)
+        {
+            Release();
+            game.PendingExit = null;
+            (Type, Parameters, Backdrop) = (typeof(T), parameters, backdrop);
+            Serial++;
+        }
         Changed?.Invoke();
     }
 
     public void Close()
     {
-        Release();
-        game.PendingExit = null;
-        Type = null;
+        lock (gate)
+        {
+            Release();
+            game.PendingExit = null;
+            Type = null;
+        }
         Changed?.Invoke();
     }
 
@@ -140,6 +146,7 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
 
     bool closingGame;
     volatile bool gameClosedByPlayer; // the close button ends the watched game: its exit is no news, the next start's is
+    // also the one slot (Show, Close) with its pending exit: the exit's watch changes them from the thread pool, the pages from the renderer, so a dialog and the exit it stands for change together
     readonly object gate = new();
     int watch; // the start whose exit is the news: an older start's watcher, finishing late, says nothing
 
@@ -209,16 +216,20 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     async Task ExplainThenRemoveAsync(ILegacyCleanupService cleanup, PendingExit pending, int run)
     {
         var answered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Show<LegacyNoticeModal>(new Dictionary<string, object?> { [nameof(LegacyNoticeModal.Done)] = answered }, "alert");
-        game.RecordExit(run, pending);
-        cleanup.BringLauncherToFront();
-        if (await answered.Task)
+        lock (gate) // a dialog shown meanwhile comes before the popup and its pending exit or after both, never between them
         {
-            _ = cleanup.RemoveAsync();
-            Close();
+            Show<LegacyNoticeModal>(new Dictionary<string, object?> { [nameof(LegacyNoticeModal.Done)] = answered }, "alert");
+            game.RecordExit(run, pending);
         }
-        else if (game.PendingExit is not null) return; // the exit dialog is open already (a page built again showed it)
-        if (run == game.Run) ShowExit(pending, run); // not when a newer start has begun while the popup was open: its own end opens its own dialog
+        cleanup.BringLauncherToFront();
+        var removing = await answered.Task;
+        if (removing) _ = cleanup.RemoveAsync();
+        lock (gate) // a dialog that replaces the popup answers it before it is in place itself: wait for it, so the pending exit read below is its
+        {
+            if (removing) Close();
+            else if (game.PendingExit is not null) return; // the exit dialog is open already (a page built again showed it)
+            if (run == game.Run) ShowExit(pending, run); // not when a newer start has begun while the popup was open: its own end opens its own dialog
+        }
     }
 
     void ShowEnd(GameExit? exit, bool tutorial, int run)
@@ -238,10 +249,13 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     void ShowExit(PendingExit pending, int run)
     {
         var (exit, tutorial) = (pending.Exit, pending.Tutorial);
-        if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
-        else if (!tutorial) Show<GameStartedModal>();
-        else return;
-        game.RecordExit(run, pending); // after Show, which clears it: a page built again shows the dialog that was not answered; not for an older run
+        lock (gate) // the dialog and its pending exit together, as the popup's
+        {
+            if (exit.Early || exit.Router || exit.Direct is not null || exit.Cause is not null) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+            else if (!tutorial) Show<GameStartedModal>();
+            else return;
+            game.RecordExit(run, pending); // after Show, which clears it: a page built again shows the dialog that was not answered; not for an older run
+        }
     }
 
     /// <summary>A page built again while the exit dialog of the last game was open (<see cref="RunningGame.PendingExit"/>) shows it again; the launcher's root component calls it once.</summary>
