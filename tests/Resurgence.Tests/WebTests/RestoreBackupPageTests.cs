@@ -57,6 +57,14 @@ public sealed class RestoreBackupPageTests : UiContext
     }
 
     [Fact]
+    public void TheDeleteBoxSaysWhatOutlivesTheAccountIncludingTheRewardedBugReports()
+    {
+        var box = Page(Empty).Find("button.btn-danger").ParentElement!;
+        Assert.Contains("so that the reward for linking is never paid twice", box.TextContent);
+        Assert.Contains("a keyed hash of that report, with no account, name, time or amount", box.TextContent);
+    }
+
+    [Fact]
     public void DeleteOpensAWarningWhoseDeleteButtonIsDisabledForFifteenSecondsAndDeletesNothingYet()
     {
         var cut = Page(Empty);

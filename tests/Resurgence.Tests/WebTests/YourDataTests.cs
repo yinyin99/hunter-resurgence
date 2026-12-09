@@ -17,8 +17,9 @@ public sealed class YourDataTests : UiPageContext
         var lists = cut.FindAll("ul");
         Assert.Equal(7, lists[0].QuerySelectorAll("li").Length);
         Assert.Contains(T("Data.Stored.Discord"), lists[0].TextContent);
-        Assert.Equal(4, lists[1].QuerySelectorAll("li").Length);
+        Assert.Equal(5, lists[1].QuerySelectorAll("li").Length);
         Assert.Contains(T("Data.Keep.Discord"), lists[1].TextContent);
+        Assert.Contains(T("Data.Keep.Bounty"), lists[1].TextContent);
         Assert.Contains(T("Data.Place"), cut.Markup);
     }
 }
