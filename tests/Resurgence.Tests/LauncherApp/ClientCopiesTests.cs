@@ -29,8 +29,10 @@ public sealed class ClientCopiesTests : IDisposable
     [InlineData(Helper, true, null, true, false)] // a helper with a window is not a leftover
     [InlineData(Main, false, null, true, false)] // the game's main process is never ignored, whatever Windows says
     [InlineData(null, false, null, true, false)] // no command line, no way to tell a helper: judged as the main process
-    [InlineData(Main, false, 0u, false, true)] // already exiting: nothing to wait for, whatever it is
+    [InlineData(Main, false, 0u, false, false)] // an exiting main process can still hold the game's files and lock: it blocks
+    [InlineData(Helper, false, 0u, false, true)] // an exiting helper: nothing to wait for
     [InlineData(Helper, false, 3221225477u, false, true)]
+    [InlineData(Helper, true, 0u, false, false)] // with a window it is not a leftover
     [InlineData(Main, false, 259u, false, false)] // 259 is "still active", not an exit code
     public void OnlyACopyThatIsExitingOrAWindowlessHelperWindowsWillNotEndIsStuck(string? commandLine, bool window, uint? exit, bool denied, bool stuck) =>
         Assert.Equal(stuck, Copy(commandLine, window, exit, denied).Stuck);
@@ -39,7 +41,8 @@ public sealed class ClientCopiesTests : IDisposable
     public void AStartIsRefusedByAnyCopyThatIsNotStuckAndNeverByNone()
     {
         Assert.False(ClientCopies.Blocking([]));
-        Assert.False(ClientCopies.Blocking([Copy(Helper, denied: true, id: 1), Copy(Main, exit: 0, id: 2)]));
+        Assert.False(ClientCopies.Blocking([Copy(Helper, denied: true, id: 1), Copy(Helper, exit: 0, id: 2)]));
+        Assert.True(ClientCopies.Blocking([Copy(Helper, exit: 0, id: 1), Copy(Main, exit: 0, id: 2)]));
         Assert.True(ClientCopies.Blocking([Copy(Helper, denied: true, id: 1), Copy(Main, id: 2)]));
     }
 
@@ -60,7 +63,7 @@ public sealed class ClientCopiesTests : IDisposable
         Files.Touch(exe);
         ClientCopy[] copies =
         [
-            Copy(Main, exit: 0, id: 41) with { Overlays = [] },
+            Copy(Helper, exit: 0, id: 41) with { Overlays = [] },
             Copy("\"C:\\Users\\Jane Doe\\g\\client.exe\" --type=gpu-process --user-data-dir=C:\\Users\\Jane Doe\\AppData\\x", exit: 259, denied: true, id: 42) with { Overlays = ["DiscordHook.dll (Discord overlay)"] },
             Copy(null, id: 43) with { ExitCode = null, Overlays = null },
         ];
@@ -71,7 +74,7 @@ public sealed class ClientCopiesTests : IDisposable
         var system = r.ReadToEnd();
 
         Assert.Contains("Copies of the game running: 3", system);
-        Assert.Contains("  pid 41: main (no --type), parent 40, started 2026-12-09 10:11:12Z, session 1, no window, already exiting (exit code 0)", system);
+        Assert.Contains("  pid 41: helper (--type=gpu-process), parent 40, started 2026-12-09 10:11:12Z, session 1, no window, already exiting (exit code 0)", system);
         Assert.Contains("  pid 42: helper (--type=gpu-process), parent 40, started 2026-12-09 10:11:12Z, session 1, no window, running, Windows refuses to end it (access denied)", system);
         Assert.Contains("    overlay modules: DiscordHook.dll (Discord overlay)", system);
         Assert.Contains("    overlay modules: none known", system);
@@ -171,6 +174,19 @@ public sealed class ClientCopiesTests : IDisposable
     }
 
     // the main process of the game is never ignored, even when Windows refuses to let the launcher end it (it runs with administrator rights)
+    // Windows reuses ids: a WMI row belongs to a process only when both started at the same time
+    [Fact]
+    public void AWmiRowIsTheProcessesOnlyWhenBothStartedAtTheSameTime()
+    {
+        var at = new DateTime(2026, 12, 9, 10, 0, 0, DateTimeKind.Utc);
+        Assert.True(ClientCopies.SameProcess(at, at.AddMilliseconds(300)));
+        Assert.False(ClientCopies.SameProcess(at, at.AddSeconds(30))); // a new process with the id of the helper that went
+        Assert.False(ClientCopies.SameProcess(null, at));
+        Assert.False(ClientCopies.SameProcess(at, null));
+        using var p = Probe().Start("--type=gpu-process");
+        Assert.True(ClientCopies.SameProcess(Process.GetProcessById(p.Id).StartTime.ToUniversalTime(), GameFiles.StartTime(p))); // the real read
+    }
+
     [Fact]
     public void AMainProcessWindowsWillNotLetTheLauncherEndStillBlocks()
     {

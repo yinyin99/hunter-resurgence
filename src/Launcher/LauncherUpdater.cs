@@ -50,7 +50,7 @@ public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunnin
     {
         try
         {
-            if (!manager.IsInstalled || gameRunning()) return false;
+            if (!manager.IsInstalled || await Task.Run(gameRunning)) return false; // off the caller's thread: the start calls this synchronously
             if (await manager.CheckForUpdatesAsync() is not { } update) return false;
             var asset = update.TargetFullRelease;
             status = new(PatchState.Downloading, DownloadKind.Launcher, 0, asset.Version.ToString(), asset.Size);

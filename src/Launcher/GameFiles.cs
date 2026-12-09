@@ -81,20 +81,37 @@ public static class GameFiles
     /// Then the copies still there decide (<see cref="ClientCopies.Blocking"/>): only copies that are already exiting or windowless browser helpers that Windows will not let the launcher end (<see cref="ClientCopy.Stuck"/>)
     /// are no reason to refuse; they are logged once as a warning. Runs the WMI queries off the calling thread; nothing is asked when no client runs.
     /// </summary>
-    public static bool ClientBlocks(string? clientExe, ILogger? log = null, Func<int, bool>? endDenied = null) => ClientRunning(clientExe) && Task.Run(() => ClientBlocksAsync(clientExe!, log, endDenied)).GetAwaiter().GetResult();
+    /// <param name="reporterAge">How long an error-reporting window must have run before it is ended (default 10 s: it is still collecting what the problem report reads, and the callers that are no player's action, the update poll and the start, must not cut it short); a younger one holds its game, which then blocks for now.</param>
+    public static bool ClientBlocks(string? clientExe, ILogger? log = null, Func<int, bool>? endDenied = null, TimeSpan? reporterAge = null)
+    {
+        if (!ClientRunning(clientExe)) return false;
+        var asked = Task.Run(() => ClientBlocksAsync(clientExe!, log, endDenied, reporterAge ?? ReporterAge));
+        // the WMI queries (their connecting is not covered by their own timeout) and a held client's grace run on a pool thread: a service that hangs must not freeze the caller. No answer in time: the game blocks, as before this check existed
+        if (asked.Wait(ClientBlocksWithin)) return asked.Result;
+        log?.LogWarning("The client check had no answer after {Seconds} s: the game is taken as running", (int)ClientBlocksWithin.TotalSeconds);
+        return true;
+    }
+
+    static readonly TimeSpan ReporterAge = TimeSpan.FromSeconds(10), ClientBlocksWithin = TimeSpan.FromSeconds(10);
+    static string? lastStuck;
+
+    /// <summary><see cref="ClientRunning"/> for the configured client exe.</summary>
+    internal static bool ClientRunningNow() => ClientRunning(Settings.Load().ClientExe);
 
     /// <summary><see cref="ClientBlocks"/> for the configured client exe, logging to launcher.log: the launcher's own questions (close it? update now?) ask it too.</summary>
     internal static bool ClientBlocksNow() => ClientBlocks(Settings.Load().ClientExe, LauncherLog.Default.CreateLogger(typeof(GameFiles).FullName!));
 
-    static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log, Func<int, bool>? endDenied)
+    static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log, Func<int, bool>? endDenied, TimeSpan reporterAge)
     {
         var ids = ClientProcesses(clientExe).Select(p => p.Id).ToArray();
-        if (await EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), log) is { Count: > 0 } ended)
+        if (await EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), log, reporterAge) is { Count: > 0 } ended)
             log?.LogWarning("The client was held by Windows' error reporting, a crashed game: ended pid {Ended}", string.Join(", ", ended));
         var left = ClientCopies.Read(clientExe, endDenied: endDenied);
-        if (ClientCopies.Blocking(left)) return true;
-        if (left.Count > 0) log?.LogWarning("Only copies of the game that cannot keep it from starting are left, so nothing is refused: {Copies}", ClientCopies.Describe(left));
-        return false;
+        var blocking = ClientCopies.Blocking(left);
+        // once per set of copies: the update poll asks every 10 s
+        var key = blocking || left.Count == 0 ? null : string.Join(',', left.Select(c => c.Id).Order());
+        if (Interlocked.Exchange(ref lastStuck, key) != key && key is not null) log?.LogWarning("Only copies of the game that cannot keep it from starting are left, so nothing is refused: {Copies}", ClientCopies.Describe(left));
+        return blocking;
     }
 
     /// <summary>The processes named like the client exe (the same match as <see cref="ClientRunning"/>) with their main windows.</summary>
@@ -106,7 +123,7 @@ public static class GameFiles
         finally { foreach (var p in all) p.Dispose(); }
     }
 
-    static DateTime? StartTime(Process p)
+    internal static DateTime? StartTime(Process p)
     {
         try { return p.StartTime.ToUniversalTime(); }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { return null; }
@@ -133,14 +150,16 @@ public static class GameFiles
         select (id, w.Id);
 
     /// <summary>The error-reporting windows that hold one of <paramref name="clients"/> (a WMI query: never on the window's thread). Empty when none, or when Windows does not let them be listed.</summary>
-    static IReadOnlyList<(int Client, int Reporter)> ErrorReportingHolding(IReadOnlyCollection<int> clients, ILogger? log)
+    static IReadOnlyList<(int Client, int Reporter)> ErrorReportingHolding(IReadOnlyCollection<int> clients, ILogger? log, TimeSpan minAge = default)
     {
         if (clients.Count == 0) return [];
         try
         {
-            using var s = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'WerFault.exe'") { Options = { Timeout = TimeSpan.FromSeconds(5) } };
+            using var s = new ManagementObjectSearcher("SELECT ProcessId, CommandLine, CreationDate FROM Win32_Process WHERE Name = 'WerFault.exe'") { Options = { Timeout = TimeSpan.FromSeconds(5) } };
             var found = new List<(int, string?)>();
-            foreach (var o in s.Get()) using (o) found.Add((Convert.ToInt32(o["ProcessId"]), o["CommandLine"] as string));
+            foreach (var o in s.Get())
+                using (o)
+                    if (minAge <= TimeSpan.Zero || o["CreationDate"] is string at && DateTime.Now - ManagementDateTimeConverter.ToDateTime(at) >= minAge) found.Add((Convert.ToInt32(o["ProcessId"]), o["CommandLine"] as string));
             return [.. ErrorReportingOf(clients, found)];
         }
         catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { log?.LogInformation("The error-reporting windows could not be listed: {Error}", e.Message); return []; } // the client is still stopped by its own id
@@ -154,9 +173,9 @@ public static class GameFiles
     }
 
     /// <summary>#1325: ends the clients among <paramref name="clients"/> that an error-reporting window holds (a crashed game that stays alive behind it) and those windows, and nothing else: no other process named like the client. Returns the ids of the clients that were held, none when no window holds any.</summary>
-    public static async Task<IReadOnlyList<int>> EndHeldByErrorReportingAsync(IReadOnlyCollection<int> clients, TimeSpan grace, ILogger? log = null)
+    public static async Task<IReadOnlyList<int>> EndHeldByErrorReportingAsync(IReadOnlyCollection<int> clients, TimeSpan grace, ILogger? log = null, TimeSpan minAge = default)
     {
-        var held = await Task.Run(() => ErrorReportingHolding(clients, log));
+        var held = await Task.Run(() => ErrorReportingHolding(clients, log, minAge));
         if (held.Count == 0) return [];
         var ids = held.Select(h => h.Client).Distinct().ToArray();
         // opened before the windows are ended: the handle keeps an id from being given to another process in between

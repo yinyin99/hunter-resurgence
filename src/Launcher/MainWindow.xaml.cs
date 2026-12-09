@@ -69,8 +69,8 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
-            // ponytail: GameRunning asks the helper on the window's thread, which only queries WMI while a game runs (the cheap name check comes first); the event needs the answer before it returns
-            if (Asks(closing, clean.Cleaning, ending, GameRunning))
+            // the cheap question here (a process of the client's name): the event needs the answer at once; Ask asks the helper (WMI) off this thread and closes straight away when only stuck copies are left
+            if (Asks(closing, clean.Cleaning, ending, GameFiles.ClientRunningNow))
             {
                 e.Cancel = true;
                 // the dialog opens after this event: a window cannot own a dialog while it is closing
@@ -290,7 +290,8 @@ public partial class MainWindow : Window
         gameWindow.Asking = true;
         try
         {
-            var d = Decide(ending, GameRunning, () =>
+            var blocks = await Task.Run(GameRunning);
+            var d = Decide(ending, () => blocks, () =>
             {
                 WindowState = gameWindow.ForQuestion(); // a dialog centres on a visible owner; a maximized window is shown maximized again
                 return new CloseDialog { Owner = this }.ShowDialog() == true;

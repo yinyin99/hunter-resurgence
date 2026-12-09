@@ -20,14 +20,14 @@ public sealed record ClientCopy(int Id, int Parent, string? CommandLine, DateTim
     /// <summary>The <c>--type=</c> of a browser helper (<c>gpu-process</c>, <c>renderer</c>, ...); null for the game's main process, and when Windows does not tell the command line.</summary>
     public string? Type => CommandLine is { } c && TypeSwitch.Match(c) is { Success: true } m ? m.Groups[1].Value : null;
 
-    /// <summary>The copy has an exit code: it is over, whatever still lists it.</summary>
+    /// <summary>The copy has an exit code: it is over, whatever still lists it (its handles may still be open: only a helper's are no reason to refuse, see <see cref="Stuck"/>).</summary>
     public bool Exiting => ExitCode is { } code && code != ClientCopies.StillActive;
 
     /// <summary>
-    /// A copy that cannot keep a new game from starting or the game's files from being written: it is already exiting, or it is a helper without a window that Windows will not let the launcher end. Never the game's main process
-    /// (no <c>--type=</c>), and never a copy with a window.
+    /// A copy that cannot keep a new game from starting or the game's files from being written: a windowless browser helper (<c>--type=</c>) that is already exiting or that Windows will not let the launcher end. Never the game's main
+    /// process (no <c>--type=</c>: even an exiting one can still hold the game's files and its lock open) and never a copy with a window.
     /// </summary>
-    public bool Stuck => Exiting || !HasWindow && Type is not null && EndDenied;
+    public bool Stuck => Type is not null && !HasWindow && (Exiting || EndDenied);
 }
 
 /// <summary>#1552: the running copies of the game exe, for the decision "does the game's running refuse this?" (<see cref="GameFiles.ClientBlocks"/>) and for the problem report.</summary>
@@ -55,9 +55,12 @@ public static class ClientCopies
         if (string.IsNullOrEmpty(clientExe)) return [];
         var details = Details(Path.GetFileName(clientExe));
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
-        try { return [.. all.Select(p => Copy(p.Id, details.GetValueOrDefault(p.Id), modules ? Overlays(p) : null, endDenied ?? TerminateDenied))]; }
+        try { return [.. all.Select(p => Copy(p.Id, details.TryGetValue(p.Id, out var row) && SameProcess(row.Started, GameFiles.StartTime(p)) ? row : default, modules ? Overlays(p) : null, endDenied ?? TerminateDenied))]; }
         finally { foreach (var p in all) p.Dispose(); }
     }
+
+    /// <summary>The WMI row belongs to the process: both started at the same time (Windows reuses ids: a helper that went between the two lists could hand its row, with its <c>--type=</c>, to a new game). A start that cannot be read on either side is no proof: the row is dropped and the copy judged the main process.</summary>
+    internal static bool SameProcess(DateTime? wmiStart, DateTime? processStart) => wmiStart is { } a && processStart is { } b && (a - b).Duration() < TimeSpan.FromSeconds(2);
 
     static ClientCopy Copy(int id, (int Parent, string? CommandLine, DateTime? Started, int? Session) d, IReadOnlyList<string>? overlays, Func<int, bool> endDenied)
     {

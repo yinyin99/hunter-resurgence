@@ -10,7 +10,7 @@ namespace Resurgence.Launcher;
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
 /// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets.
 /// </summary>
-public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null) : IGameSettingsService
+public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null, Func<string?, bool>? clientBlocks = null) : IGameSettingsService
 {
     static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, true);
 
@@ -81,7 +81,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     public async Task<Result> SaveAsync(GameOptions options)
     {
         // the client reads the files once at start and rewrites them itself; the check queries WMI while a game runs: off the dialog's thread
-        return await Task.Run(() => GameFiles.ClientBlocks(settings.ClientExe, log)) ? Result.Fail("GameSettings.ClientRunning") : Save(options);
+        return await Task.Run(() => (clientBlocks ?? (e => GameFiles.ClientBlocks(e, log)))(settings.ClientExe)) ? Result.Fail("GameSettings.ClientRunning") : Save(options);
     }
 
     Result Save(GameOptions options)

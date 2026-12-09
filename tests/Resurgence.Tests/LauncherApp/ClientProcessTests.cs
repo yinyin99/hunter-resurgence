@@ -113,12 +113,27 @@ public sealed class ClientProcessTests : IDisposable
         using var window = reporter.Start($"-p {held.Id}");
         var log = new GooseCallTests.Lines();
 
-        Assert.False(GameFiles.ClientBlocks(client.Exe, log));
+        Assert.False(GameFiles.ClientBlocks(client.Exe, log, reporterAge: TimeSpan.Zero));
 
         Assert.True(Gone(held.Id) && Gone(window.Id));
         Assert.Single(log.Seen, l => l == $"The client was held by Windows' error reporting, a crashed game: ended pid {held.Id}");
         Assert.False(GameFiles.ClientBlocks(client.Exe, log)); // nothing left: not asked again, not logged again
         Assert.Single(log.Seen, l => l.StartsWith("The client was held by Windows' error reporting"));
+    }
+
+    // a window that has just appeared is still collecting what the problem report reads: callers that are no player's action leave it, and its game blocks for now
+    [Fact]
+    public void AnErrorReportingWindowIsEndedOnlyOnceItHasRunForTheMinimumAge()
+    {
+        var client = Probe();
+        var reporter = Probe("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+
+        Assert.True(GameFiles.ClientBlocks(client.Exe)); // the default age is 10 s
+        Assert.False(Gone(held.Id) || Gone(window.Id));
+        Assert.False(GameFiles.ClientBlocks(client.Exe, reporterAge: TimeSpan.FromMilliseconds(1))); // old enough by now
+        Assert.True(Gone(held.Id) && Gone(window.Id));
     }
 
     [Fact]

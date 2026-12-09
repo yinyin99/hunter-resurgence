@@ -641,7 +641,7 @@ public class InstallChecksTests
         using var held = client.Start();
         using var window = reporter.Start($"-p {held.Id}");
         var bad = Graphics(t, "bad.cfg", true, 1366, 768, 60);
-        var c = Make(new(t.Path, client.Exe), isRunning: exe => GameFiles.ClientBlocks(exe), screen: Screen(Offered, [bad], (1360, 768, 60), RealGpu));
+        var c = Make(new(t.Path, client.Exe), isRunning: exe => GameFiles.ClientBlocks(exe, reporterAge: TimeSpan.Zero), screen: Screen(Offered, [bad], (1360, 768, 60), RealGpu));
 
         Assert.True(c.FixDisplay().Ok);
 
