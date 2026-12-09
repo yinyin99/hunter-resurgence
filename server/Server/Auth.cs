@@ -679,7 +679,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (mp == "")
         {
             fields.Add(("reserve", reserve));
-            state.NoteLaunch(account, Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}"))));
+            state.NoteLaunch(account, Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}"))), r);
             return Url();
         }
         foreach (var key in join ? new[] { "network_id", "password", "host_tent" } : ["reserve", "name", "description", "language", "public_game", "free_players", "hs_min", "hs_max", "password", "max_players"])
@@ -688,10 +688,10 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (!join)
         {
             var session = Store.CreateToken(account, Lifetimes.Session);
-            state.HostGame(account, session, body);
+            state.HostGame(account, session, body, r);
             return Url(session);
         }
-        var (error, joined) = state.JoinGame(account, body);
+        var (error, joined) = state.JoinGame(account, body, r);
         return error is null ? Url(joined) : Json(400, new JsonObject { ["error"] = error });
     }
 

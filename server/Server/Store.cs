@@ -850,6 +850,15 @@ public sealed class Store
         foreach (var column in new[] { "connection", "connection_why" })
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
                 con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
+        // additive columns (#1613), guarded by the column and not by the version (every start); an older server ignores them, so `Version` stays: where the hunt's game connected from, set by the launch and the connect:
+        // `country` (Cloudflare's `CF-IPCountry`, two letters, `XX` unknown, `T1` Tor), `ip` (cleared after <see cref="IpDays"/> days, <see cref="ClearOldIps"/>) and `asn` (the network's number, `X-Client-ASN`, a Cloudflare Transform Rule's header).
+        // NULL: a hunt from before the columns, one with no trusted proxy in front, and every hunt the retention cleared (`ip`)
+        foreach (var column in new[] { "country", "ip", "asn" })
+            if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
+                con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
+        // additive column (#1613), guarded by the column and not by the version (every start): the longest silence in seconds between two heartbeats of the hunt (NULL: none yet, and every hunt before this column)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'max_gap'")! == 0)
+            con.Script("ALTER TABLE expeditions ADD COLUMN max_gap REAL");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
@@ -1614,6 +1623,18 @@ public sealed class Store
         con.Exec("DELETE FROM tokens WHERE expires_ts <= ?", now);
         con.Exec("DELETE FROM web_sessions WHERE expires_ts <= ?", now);
         PurgeDeletions(now);
+    }
+
+    /// <summary>Days a hunt's address is kept (`expeditions.ip`); its country and network stay with the hunt.</summary>
+    public const int IpDays = 14;
+
+    /// <summary>Clears the address of every hunt that started more than <c>IpDays - 1</c> days before <paramref name="now"/> (at startup and in the daily purge), so that with a purge a day apart no address is older than <see cref="IpDays"/> days; the number of hunts cleared.</summary>
+    public int ClearOldIps(long now)
+    {
+        using var con = Open();
+        // ponytail: one statement over every account (Db refuses that for a per-player table, `Unchecked` does not look): it only blanks a column, and it is cheaper than a call per account
+        // ponytail: the purge runs once a day, so the cutoff is a day short of the promise: an address is at most IpDays old when it goes. Run it more often (and cut at IpDays) if a day's slack ever matters
+        return con.Unchecked($"UPDATE expeditions SET ip = NULL WHERE ip IS NOT NULL AND start_ts < {now - (IpDays - 1) * 86400L}");  // the cutoff is a number, formatted in
     }
 
     /// <summary>Delete the deletion times older than the claim cooldown: at startup and in the daily purge.</summary>

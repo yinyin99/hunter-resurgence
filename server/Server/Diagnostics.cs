@@ -1,16 +1,19 @@
-// What the operator looks at when a player says the game fails: the last 30 days of one account (docs/server.md#crash-reports).
+// What the operator looks at when a player says the game fails: the last 30 days of one account (docs/server.md#crash-reports), and the networks of its hunts of the last 14 (#1613).
 using System.Globalization;
 
 namespace Resurgence.Server;
 
 /// <summary>NoDisconnect: hunts that ended without the game's disconnect call (no heartbeat for a while, or a new start replaced them);
-/// Short: closed hunts under 60 s; Event30: how many times the game said the connection to the host failed.</summary>
-public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostics.Hunt> NoDisconnect, List<Diagnostics.Hunt> Short, long Event30)
+/// Short: closed hunts under 60 s; Event30: how many times the game said the connection to the host failed; Networks: where the hunts of the last <see cref="Store.IpDays"/> days came from.</summary>
+public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostics.Hunt> NoDisconnect, List<Diagnostics.Hunt> Short, long Event30, List<Diagnostics.Network> Networks)
 {
     public const int Days = 30, ShortSeconds = 60, MaxHunts = 100;
 
     /// <summary>`Launcher`: the launcher version that started the hunt (null: unknown). `Connection`: `direct` or `kit`, how its game reached the server; `Why`: the launcher's reason for its connection (#1489; both null: unknown).</summary>
     public sealed record Hunt(long Id, long Start, long Seconds, string? Launcher = null, string? Connection = null, string? Why = null);
+
+    /// <summary>The hunts that started from one address: `Country`, `Asn` and `Ip` as `expeditions` keeps them (null: not known, or the address cleared), how many hunts, and the latest start.</summary>
+    public sealed record Network(string? Country, string? Asn, string? Ip, long Hunts, long Last);
 
     public static Diagnostics Of(Store store, long account, long now)
     {
@@ -21,7 +24,10 @@ public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostic
                          + " ORDER BY start_ts DESC LIMIT ?", since, MaxHunts)
                 .Select(r => new Hunt((long)r[0], (long)Convert.ToDouble(r[1]), (long)Convert.ToDouble(r[2]), r[3] as string, r[4] as string, r[5] as string))];
         return new(CrashReports.Recent(store, account, since), Hunts("end_ts = last_seen"), Hunts($"end_ts - start_ts < {ShortSeconds}"),
-                   (long)con.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a AND event = 30 AND ts >= ?", since)!);
+                   (long)con.Scalar("SELECT COUNT(*) FROM events WHERE account_id = $a AND event = 30 AND ts >= ?", since)!,
+                   [.. con.Rows("SELECT country, asn, ip, COUNT(*), MAX(start_ts) FROM expeditions WHERE account_id = $a AND start_ts >= ? AND (country IS NOT NULL OR asn IS NOT NULL OR ip IS NOT NULL)"
+                                + " GROUP BY country, asn, ip ORDER BY MAX(start_ts) DESC LIMIT ?", now - Store.IpDays * 86400L, MaxHunts)
+                       .Select(r => new Network(r[0] as string, r[1] as string, r[2] as string, (long)r[3], (long)Convert.ToDouble(r[4])))]);
     }
 
     static string At(long ts) => DateTimeOffset.FromUnixTimeSeconds(ts).ToString("u", CultureInfo.InvariantCulture);
@@ -42,5 +48,8 @@ public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostic
         foreach (var h in Short)
             yield return Line(h);
         yield return $"event 30 (the connection to the host failed): {Event30}";
+        yield return $"networks of the hunts, last {Store.IpDays} days (country, ASN, address; an address is cleared after {Store.IpDays} days): {Networks.Count}";
+        foreach (var n in Networks)
+            yield return $"  {n.Country ?? "-"}\t{n.Asn ?? "-"}\t{n.Ip ?? "-"}\t{n.Hunts} hunts\tlast {At(n.Last)}";
     }
 }

@@ -11,10 +11,15 @@ namespace Resurgence.Server;
 
 /// <summary>A game request: method, lowercase host without port, raw path and query (not percent-decoded: recorded
 /// replies are keyed by the raw URL), headers and body. Ip: the address it came from (a trusted proxy's `X-Forwarded-For` counts), null if unknown.
-/// DirectHost: the name the client used when it was `game_direct_host` (Host is then `game_web_host`'s, or the host the path mapping moved it to; <see cref="Server.DirectHost"/>), else null.</summary>
-public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null)
+/// DirectHost: the name the client used when it was `game_direct_host` (Host is then `game_web_host`'s, or the host the path mapping moved it to; <see cref="Server.DirectHost"/>), else null.
+/// Country: the `CF-IPCountry` of a trusted proxy's request (two letters or digits, `XX` unknown, `T1` Tor), null from any other peer and when it is not that shape.
+/// Asn: the autonomous system number in <see cref="AsnHeader"/> (a Cloudflare Transform Rule sets it from `ip.src.asnum`), as a whole number from 1 to 4294967295 (leading zeros dropped); null from any other peer and when it is not that.</summary>
+public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null, string? Country = null, string? Asn = null)
 {
-    public const string IpKey = "client_ip";
+    public const string IpKey = "client_ip", CountryKey = "client_country", AsnKey = "client_asn";
+
+    /// <summary>The request header that carries the network number. Not `CF-Connecting-ASN`: Cloudflare lets no rule set a header that starts with `cf-` or `x-cf-`.</summary>
+    public const string AsnHeader = "X-Client-ASN";
     const string StartKey = "started";
 
     /// <summary>The time since the request's handler started reading it (null: not read yet).</summary>
@@ -38,7 +43,7 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
         var headers = ctx.Request.Headers;
         var req = new Req(ctx.Request.Method, host, q < 0 ? target : target[..q], q < 0 ? "" : target[(q + 1)..],
                           k => headers.TryGetValue(k, out var v) && v.Count > 0 ? v[0] : null, body.ToArray(), ctx.Request.IsHttps, ctx.Items[IpKey] as string,
-                          (ctx.Items[Server.DirectHost.Key] as Server.DirectHost)?.Name);
+                          (ctx.Items[Server.DirectHost.Key] as Server.DirectHost)?.Name, ctx.Items[CountryKey] as string, ctx.Items[AsnKey] as string);
         ctx.Items[typeof(Req)] = req;
         return req;
     }
@@ -107,7 +112,7 @@ public sealed record Reply(int Status, List<(string Name, string Value)> Headers
 /// (keys only, never values). Telemetry (the "sink" replies of the telemetry host) is kept whole, bodies cut at 64 KB, in
 /// telemetry.jsonl: trackPlayerDeath's death_type and trackShoot's organ data are only there. crashHost: the one sink whose requests
 /// are not kept there (they are the crash reports, kept per account by <see cref="CrashReports"/>); null: it is kept like the others.</summary>
-public sealed class RequestLog(bool console, string? missesPath, string? telemetryPath = null, string? crashHost = null)
+public sealed class RequestLog(bool console, string? missesPath, string? telemetryPath = null, string? crashHost = null, Store? store = null)
 {
     readonly Lock gate = new();
     readonly PageBursts bursts = new();
@@ -154,10 +159,11 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         }
         if (!show && line is null && tele is null)
             return;
+        var text = show && r.Path != Replay.CONNECT ? Line(r, reply, PageTail(r, elapsed)) : null;  // a connect's line is written after its reply was sent (ConnectSent); built outside the lock: it reads the database
         lock (gate)
         {
-            if (show && r.Path != Replay.CONNECT)  // a connect's line is written after its reply was sent (ConnectSent)
-                Console.WriteLine(Line(r, reply, PageTail(r, elapsed)));
+            if (text is not null)
+                Console.WriteLine(text);
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)
@@ -190,8 +196,24 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
             Console.WriteLine($"error  500 {r.Method} {r.Host}{r.Path} 0 bytes, no reply, {elapsed?.TotalMilliseconds:0} ms" + (r.DirectHost is { } direct ? " via " + direct : "") + $", {e.GetType().Name}: {e.Message}");
     }
 
-    string Line(Req r, Reply reply, string tail = "", string after = "") => $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
-        + (r.DirectHost is { } direct ? " via " + direct : "") + after + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+    /// <summary>The longest a console line is (#1613): what is over is cut from the middle of the line, never the account and country that end it.</summary>
+    public const int MaxLine = 512;
+
+    string Line(Req r, Reply reply, string tail = "", string after = "")
+    {
+        var text = $"{reply.Source,-6} {reply.Status} {r.Method} {r.Host}{r.Path}" + tail
+            + (r.DirectHost is { } direct ? " via " + direct : "") + after + (reply.Note is { } note ? " " + note : "");  // the game that reached the direct host, told apart from the forwarded one; the note: a route's own figure (the event panel's time)
+        var who = Who(r);
+        return (text.Length + who.Length > MaxLine ? text[..(MaxLine - who.Length)] : text) + who;
+    }
+
+    /// <summary>` [account 12, DE]`: the account of the first game token the request carries (`X-Hun-Session`, bearer or `oauth_access_token`) or, when that is none or does not resolve, of the website's session cookie (none: left out) and the country Cloudflare gave; empty when there is neither. Never the address.</summary>
+    string Who(Req r)
+    {
+        var token = r.Tokens().FirstOrDefault();  // the first token only: the cost of a line stays one lookup, or two with the cookie
+        var account = store is null ? null : (token is null ? null : store.ResolveToken(token)) ?? SignIn.Session(store, r.Header("Cookie"));
+        return account is null && r.Country is null ? "" : " [" + string.Join(", ", new[] { account is null ? null : "account " + account, r.Country }.OfType<string>()) + "]";
+    }
 
     /// <summary>The in-game page's request (`/client`, #1324): the game's `cb` (a new value for every page it opens, so a line can be matched to the page in the player's game log) and the time the server took to build the reply; empty for any other path.
     /// The `cb` is printed only as 1 to 20 digits (the game's own form), anything else as `other`, so a crafted query cannot write into the log.</summary>

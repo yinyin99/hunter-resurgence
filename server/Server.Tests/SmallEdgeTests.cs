@@ -63,7 +63,7 @@ public class SmallEdgeTests : IDisposable
     public void TheDiagnosticsReportListsTheShortHuntsAndTheFailedConnections()
     {
         var at = new DateTimeOffset(2026, 12, 1, 8, 30, 0, TimeSpan.Zero).ToUnixTimeSeconds();
-        var report = new Diagnostics([], [new(4, at, 900)], [new(5, at + 60, 12), new(6, at + 120, 40)], 3).Lines().ToList();
+        var report = new Diagnostics([], [new(4, at, 900)], [new(5, at + 60, 12), new(6, at + 120, 40)], 3, []).Lines().ToList();
         Assert.Equal(
         [
             "crash reports, last 30 days: 0",
@@ -73,6 +73,7 @@ public class SmallEdgeTests : IDisposable
             "  hunt 5\t2026-12-01 08:31:00Z\t12 s",
             "  hunt 6\t2026-12-01 08:32:00Z\t40 s",
             "event 30 (the connection to the host failed): 3",
+            "networks of the hunts, last 14 days (country, ASN, address; an address is cleared after 14 days): 0",
         ], report);
     }
 
@@ -80,9 +81,9 @@ public class SmallEdgeTests : IDisposable
     public void TheDiagnosticsReportNamesTheLauncherThatStartedAHunt()
     {
         var at = new DateTimeOffset(2026, 12, 1, 8, 30, 0, TimeSpan.Zero).ToUnixTimeSeconds();
-        Assert.Contains("  hunt 4\t2026-12-01 08:30:00Z\t900 s\tlauncher 0.50.1", new Diagnostics([], [new(4, at, 900, "0.50.1")], [], 0).Lines());
-        Assert.Contains("  hunt 5\t2026-12-01 08:30:00Z\t900 s\tlauncher 0.50.1\tconnection kit (the player chose the old connection setup)", new Diagnostics([], [new(5, at, 900, "0.50.1", "kit", "the player chose the old connection setup")], [], 0).Lines());
-        Assert.Contains("  hunt 6\t2026-12-01 08:30:00Z\t900 s\tconnection direct", new Diagnostics([], [new(6, at, 900, Connection: "direct")], [], 0).Lines());
+        Assert.Contains("  hunt 4\t2026-12-01 08:30:00Z\t900 s\tlauncher 0.50.1", new Diagnostics([], [new(4, at, 900, "0.50.1")], [], 0, []).Lines());
+        Assert.Contains("  hunt 5\t2026-12-01 08:30:00Z\t900 s\tlauncher 0.50.1\tconnection kit (the player chose the old connection setup)", new Diagnostics([], [new(5, at, 900, "0.50.1", "kit", "the player chose the old connection setup")], [], 0, []).Lines());
+        Assert.Contains("  hunt 6\t2026-12-01 08:30:00Z\t900 s\tconnection direct", new Diagnostics([], [new(6, at, 900, Connection: "direct")], [], 0, []).Lines());
     }
 
     [Fact]
