@@ -83,7 +83,8 @@
     IReadOnlyList<Message> thread = [];
     string text = "", recipient = "", me = "", meAvatar = Avatars.Default, current = "";
     bool sending, working;
-    /// <summary>The address last opened: the shell's cascading zone (a TimeZoneInfo, which Blazor always takes as changed) sets the parameters again at every render of the shell, during a switch first with the old Handle (#1602).</summary>
+    /// <summary>The address last opened: a parent's render can set the page's parameters again for the same address (a cascading value Blazor cannot compare did it at every render of the shell,
+    /// during a switch with the old Handle first, #1602); opening it again would clear the typed text and race the open thread's answer.</summary>
     (string? Handle, bool Composing)? opened;
 
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
