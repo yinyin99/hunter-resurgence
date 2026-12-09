@@ -139,7 +139,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
     };
 
     /// <summary>The `issues` webhook's delivery of an issue: the fields of GitHub's documented payload (`action`, `issue`, `repository`, `sender`), the issue as its REST object has it.</summary>
-    JsonObject Delivery(long number, string thread, string action = "closed", string? reason = "completed", string repo = Repo, string sender = Closer, string[]? labels = null, string? body = null, DateTimeOffset? opened = null)
+    JsonObject Delivery(long number, string thread, string action = "closed", string? reason = "completed", string repo = Repo, string sender = Closer, string[]? labels = null, string? body = null, DateTimeOffset? opened = null, string? author = null)
     {
         var made = (opened ?? IssueAt).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         var closed = action == "closed";
@@ -151,7 +151,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
             {
                 ["url"] = $"{api}/issues/{number}", ["repository_url"] = api, ["labels_url"] = $"{api}/issues/{number}/labels{{/name}}", ["comments_url"] = $"{api}/issues/{number}/comments",
                 ["events_url"] = $"{api}/issues/{number}/events", ["html_url"] = $"https://github.com/{repo}/issues/{number}", ["id"] = 3000000000L + number, ["node_id"] = $"I_kwDOExample{number}",
-                ["number"] = number, ["title"] = "Mission 12 does not complete", ["user"] = User(Closer),
+                ["number"] = number, ["title"] = "Mission 12 does not complete", ["user"] = User(author ?? Closer),
                 ["labels"] = new JsonArray([.. (labels ?? ["bug", "P2"]).Select((l, i) => (JsonNode?)new JsonObject
                 {
                     ["id"] = 7000000000L + i, ["node_id"] = $"LA_kwDOExample{i}", ["url"] = $"{api}/labels/{l}", ["name"] = l, ["color"] = "d73a4a", ["default"] = i == 0, ["description"] = null,
@@ -193,6 +193,13 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         return (Delivery(n, thread, labels: labels), thread);
     }
 
+    /// <summary>The tag is written after the reply (nobody awaits it): wait for what it does.</summary>
+    static async Task Until(Func<bool> done)
+    {
+        for (var i = 0; i < 100 && !done(); i++) await Task.Delay(50);
+        Assert.True(done(), "it did not happen within 5 s");
+    }
+
     int ChannelCalls => discord.Asked.Count(c => c.Path.StartsWith("/api/v10/channels/", StringComparison.Ordinal));
 
     // ---- the payment
@@ -218,7 +225,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         Assert.Equal("Thank you for your bug report: your wallet got 3750 gm$ and your inventory got 1 x Test Loose.", inbox);
         using (var con = state.Store.Open(alice))  // what a running game reads: the wallet and the items
             Assert.Equal((1L, 1L), ((long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND json_extract(body, '$.update') = 15")!, (long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND json_extract(body, '$.update') = 10")!));
-        Assert.Contains(Lines(), l => l == $"bug bounty: issue #101: paid P2 to account {alice}");
+        Assert.Contains(Lines(), l => l == $"bug bounty: issue #101: paid P2 to account {alice}, thread {thread}");
     }
 
     [Fact]
@@ -239,7 +246,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var second = await Send(delivery);
         Assert.Equal((200, "ignored"), (second.Status, Status(second)));  // GitHub must not retry
         Assert.Equal((1, 1L, gm + 3750, 1), (Rows(alice).Count, Count("bug_bounty"), Gm(alice), Inbox(alice).Count(m => m.StartsWith("Thank you for your bug report"))));
-        Assert.Contains(Lines(), l => l == "bug bounty: issue #103: already paid: the issue is in the ledger");
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #103: already paid: the issue was paid before");
     }
 
     [Fact]
@@ -268,7 +275,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var second = await Send(Delivery(106, thread, labels: ["P1"]));
         Assert.Equal((200, "ignored"), (second.Status, Status(second)));
         Assert.Equal((gm, 1L), (Gm(alice), Count("bug_bounty")));
-        Assert.Contains(Lines(), l => l == "bug bounty: issue #106: already paid: the thread is in the ledger");
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #106: already paid: the thread was paid before");
     }
 
     [Fact]
@@ -388,6 +395,12 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
             ("not of the repository of the settings", false, n => Delivery(n, Reported((int)n).Thread, repo: "example-org/other-repo")),
             ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: "I found this one myself.")),
             ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Found while testing.\n\nDiscord report: https://discord.com/channels/{Guild}/{ThreadOf((int)n)}")),
+            ("opened by someone-else, who is not one of the closers (`admin bounty pay` pays it)", false, n => Delivery(n, Reported((int)n).Thread, author: "someone-else")),  // the author can edit the body after the label is set
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: https://discord.com.example/channels/{Guild}/{ThreadOf((int)n)}")),
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: https://ptb.discord.com/channels/{Guild}/{ThreadOf((int)n)}")),
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: http://discord.com/channels/{Guild}/{ThreadOf((int)n)}")),
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: <https://discord.com/channels/{Guild}/{ThreadOf((int)n)}>")),
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: https://discord.com/channels/{Guild}/{ThreadOf((int)n)}9999999999999999999999")),
             ("no priority label", false, n => Delivery(n, Reported((int)n).Thread, labels: ["bug"])),
             ("no priority label", false, n => Delivery(n, Reported((int)n).Thread, labels: ["bug", "exploit"])),  // exploit is paid by command only
             ("has the label no-bounty", false, n => Delivery(n, Reported((int)n).Thread, labels: ["P2", "no-bounty"])),
@@ -458,6 +471,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var thread = ThreadOf(400);
         Open(thread, Reporter, tags: [OldTag]);
         Assert.Equal("paid", Status(await Send(Delivery(400, thread))));
+        await Until(() => discord.Asked.Any(c => c.Method == "PATCH"));
         Assert.Equal([OldTag, RewardedTag], discord.Channels[thread]["applied_tags"]!.AsArray().Select(t => (string)t!));
         var patch = Assert.Single(discord.Asked, c => c.Method == "PATCH");
         Assert.Equal($"/api/v10/channels/{thread}", patch.Path);
@@ -471,6 +485,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var thread = ThreadOf(401);
         Open(thread, Reporter, archived: true, tags: [OldTag]);
         Assert.Equal("paid", Status(await Send(Delivery(401, thread))));
+        await Until(() => discord.Asked.Count(c => c.Method == "PATCH") == 2);
         Assert.Equal([OldTag, RewardedTag], discord.Channels[thread]["applied_tags"]!.AsArray().Select(t => (string)t!));
         Assert.True((bool)discord.Channels[thread]["thread_metadata"]!["archived"]!);
         Assert.Equal(2, discord.Asked.Count(c => c.Method == "PATCH"));
@@ -487,6 +502,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var gm = Gm(alice);
         Assert.Equal((200, "paid"), ((await Send(Delivery(402, thread))).Status, "paid"));
         Assert.Equal((1L, gm + 3750), (Count("bug_bounty"), Gm(alice)));  // the payment stands
+        await Until(() => Lines().Any(l => l.StartsWith("bug bounty: issue #402: Discord answered")));
         Assert.Contains(Lines(), l => l == "bug bounty: issue #402: Discord answered 403 adding the Rewarded tag (the role bot needs Manage Threads)");
         Assert.Empty(discord.Channels[thread]["applied_tags"]!.AsArray());
 
@@ -497,9 +513,40 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
             Open(t, Reporter, tags: tags);
             var patches = discord.Asked.Count(c => c.Method == "PATCH");
             Assert.Equal("paid", Status(await Send(Delivery(n, t))));
+            await Task.Delay(400);  // a tag that would be written is written by now
             Assert.Equal(patches, discord.Asked.Count(c => c.Method == "PATCH"));
         }
         Assert.Equal(3L, Count("bug_bounty"));
+    }
+
+    [Fact]
+    public async Task TheReplyDoesNotWaitForTheTag()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config($$""", "rewarded_tag": "{{RewardedTag}}" """)));
+        var thread = ThreadOf(406);
+        Open(thread, Reporter);
+        discord.PatchDelay = TimeSpan.FromSeconds(3);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("paid", Status(await Send(Delivery(406, thread))));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"answered after {clock.Elapsed}");
+        Assert.Empty(discord.Channels[thread]["applied_tags"]!.AsArray());  // not yet
+        await Until(() => discord.Channels[thread]["applied_tags"]!.AsArray().Count == 1);
+    }
+
+    [Fact]
+    public async Task WithoutTheRoleBotTheHookIsNotServed()
+    {
+        var cfg = new JsonObject(Replay.HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test"))))
+        {
+            ["discord_client_id"] = "123456789012345678", ["discord_client_secret"] = "test-secret",
+        };
+        await using var bare = await Loopback.StartAsync(new Replay.Game(cfg, state, tmp), tmp, discordHttp: new HttpClient(discord));
+        Assert.Null(bare.Services.GetService<BugBountyHook>());
+        var (delivery, _) = Reported(407);
+        var body = Encoding.UTF8.GetBytes(delivery.ToJsonString());
+        var reply = await bare.SendAsync("POST", "web.test", "/hooks/github", [("Content-Type", "application/json"), ("X-GitHub-Event", "issues"), ("X-Hub-Signature-256", Sign(body))], body);
+        Assert.NotEqual(200, reply.Status);
+        Assert.Equal((0L, 0), (Count("bug_bounty"), Rows(alice).Count));
     }
 
     [Fact]
@@ -507,6 +554,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
     {
         var (delivery, _) = Reported(405);
         Assert.Equal("paid", Status(await Send(delivery)));
+        await Task.Delay(300);
         Assert.DoesNotContain(discord.Asked, c => c.Method == "PATCH");
     }
 
@@ -682,6 +730,20 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         Assert.Equal((0L, 1L), (Count("bug_bounty", $"account_id = {bob}"), Count("bug_bounty")));
         state.Store.DeleteAccount(moved);
         Assert.Equal(0L, Count("bug_bounty"));
+
+        // the issues and threads stay paid: the same Discord linked to a new account is paid for neither again
+        var again = Account("alice-again");
+        Link(again, Reporter);
+        Assert.Equal((200, "ignored"), ((await Send(one)).Status, "ignored"));  // a redelivery of the first issue, or a reopen and a second close
+        var second = await Send(Delivery(702, ThreadOf(700), labels: ["P1"]));  // a second issue with the first one's thread
+        Assert.Equal("ignored", Status(second));
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #702: already paid: the thread was paid before");
+        Assert.Equal((false, "issue #700 or its thread is already in the ledger"), state.PayBountyByHand(700, Reporter, "P3", null, apply: true));
+        Assert.Equal((0L, 0), (Count("bug_bounty"), Rows(again).Count));
+        using var keys = state.Store.Open();
+        var kept = keys.Rows("SELECT hash FROM bug_bounty_paid");
+        Assert.Equal(4, kept.Count);  // an issue and a thread of each of the two payments
+        Assert.All(kept, r => Assert.Matches("^[0-9a-f]{64}$", (string)r[0]));  // keyed hashes: no number, no id
     }
 
     [Fact]
