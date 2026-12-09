@@ -1,9 +1,9 @@
 @inject IReferralService Service
 
-@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) shows the reward's items with their pictures *@
+@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) says the amounts only and shows the items as pictures *@
 @if (done is not null)
 {
-    <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", L.Reward(done.Reward)] : Tba)</p>
+    <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", Said(done.Reward)] : Tba)</p>
     @if (!Compact && done.Reward?.Items is { Length: > 0 } got) { <ReferralItems Items="got" /> }
 }
 else if (Data.CanEnter)
@@ -18,7 +18,7 @@ else if (Data.CanEnter)
                 <button type="submit" class="btn btn-primary" disabled="@busy">@L["Referral.Enter"]</button>
             </div>
             @if (error is not null) { <p class="error" role="alert">@L[error]</p> }
-            <p class="note">@(Data.RecruitReward is { Any: true } ? L["Referral.EnterReward", L.Reward(Data.RecruitReward)] : Tba)</p>
+            <p class="note">@(Data.RecruitReward is { Any: true } ? L["Referral.EnterReward", Said(Data.RecruitReward)] : Tba)</p>
             @if (!Compact && Data.RecruitReward?.Items is { Length: > 0 } items) { <ReferralItems Items="items" /> }
         </form>
     </details>
@@ -47,6 +47,9 @@ else if (!Compact)
     ReferralEntered? done;
 
     /// <summary>No reward set yet: said in brackets, so it never reads as the reward itself.</summary>
+    /// <summary>A reward in words: with its items in the block; on the page (not Compact) the gm$ and em$ only, the pictures under it show the items (a reward of items alone has no amounts and keeps the full words).</summary>
+    string Said(ReferralReward r) => !Compact && Fmt.Cash(r) is { Length: > 0 } cash ? cash : L.Reward(r);
+
     string Tba => $"({L["Referral.Tba"]})";
 
     protected override void OnInitialized() => code = Prefill ?? "";

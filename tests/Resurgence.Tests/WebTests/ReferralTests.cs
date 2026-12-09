@@ -318,7 +318,8 @@ public sealed class ReferralTests : UiContext
         Assert.Equal([1, 6, 3, 2, 2], steps.Select(li => li.QuerySelectorAll("ul.items li").Length));
         Assert.Empty(cut.Find(".ladder").QuerySelectorAll(".tba"));
         Assert.Equal("1× Lure A", steps[0].QuerySelector("ul.items a .name")!.TextContent);
-        Assert.Equal(T("Referral.EnterReward", WelcomeText), cut.Find("form p.note:last-of-type").TextContent);
+        // on the page the sentence has the amounts only: the nine items are the pictures under it
+        Assert.Equal(T("Referral.EnterReward", "250 em$"), cut.Find("form p.note:last-of-type").TextContent);
     }
 
     [Fact]
@@ -365,6 +366,19 @@ public sealed class ReferralTests : UiContext
     }
 
     [Fact]
+    public void TheLaddersComeBeforeTheFormAndTheRecruits()
+    {
+        Use("referral:rewards");
+        Shell();
+        var markup = Render<ReferralProgress>().Markup;
+
+        var order = new[] { "class=\"cards\"", "class=\"ladder\"", "class=\"join\"", "class=\"recruits\"" }.Select(m => markup.IndexOf(m, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, order);
+        Assert.Equal(order.Order(), order);
+        Assert.True(markup.LastIndexOf("class=\"ladder\"", StringComparison.Ordinal) < markup.IndexOf("class=\"join\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void AnAcceptedCodeOnThePageShowsTheRewardsPictures()
     {
         Use("referral:rewards");
@@ -374,6 +388,7 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
+        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$"), cut.Find("p.ok").TextContent);
         Assert.Equal(9, cut.Find("p.ok + ul.items").QuerySelectorAll("li a[href^='/store/item/']").Length);
     }
 

@@ -17,6 +17,7 @@ p { margin: 0 0 8px; line-height: 20px; }
 .label { color: var(--text-3); font-size: 12px; line-height: 16px; }
 .big { color: #fff; font-size: var(--fs-h2); line-height: 40px; }
 .stat .note { color: var(--text-3); font-size: 13px; }
+.join { margin-top: 32px; }
 .enter-box { max-width: 520px; margin: 0 0 8px; }
 
 /* the recruits: one row each, who on the left, one bar and the two numbers on the right; the qualified are a group of their own */
