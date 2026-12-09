@@ -297,7 +297,7 @@ public static class Replay
 
     /// <summary>The in-game page's Teams tab reads the round timer as a number, but the game answers a record
     /// `{time, running}`; the page then recurses until it fails. Served here, the page's script accepts both forms
-    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it (<see cref="AddLabels"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
+    /// (the record's `time`). It also removes what the old site's page sent to third-party services and loaded without need (issue #829): the page's tag manager and analytics ids are emptied, the script's error-reporting init never runs and its 2 s preload of 61 pictures is dropped. Each script rewrite is an exact text replacement; when a text is not found exactly once that rewrite is skipped and one warning is logged. The page's ids are matched by key instead (a page without them is served unchanged, with no warning). The same class adds the lodge page's hide label to a locale script that lacks it and serves its show label as "Show" (<see cref="AddLabels"/>). The script is also served with `Cache-Control: no-cache`, and the page of `/client`
     /// asks for it, and for `client.css` and `libs.css` (whose pictures <see cref="MovePictures"/> moves, #465), under a new `?t=` token (<see cref="Version"/>, changed whenever the served text of one of the three changes), so a copy the game cached before is not used:
     /// Cloudflare answers every `.css` and `.js` file with `Cache-Control: max-age=14400` whatever the server sent (`no-cache` included; `no-store` it keeps), and the game's browser keeps its disk cache between starts. The page also paints less (issue #829: on a weak PC the page is drawn on the CPU and stuttered on hover, click and scroll): the lodge's items (about 200, each with a large picture) are not painted while scrolled out of view (<see cref="PaintFix"/>).</summary>
     internal static class TimerFix
@@ -541,6 +541,11 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             ["ru_ru"] = "\u0417\u0430\u043b\u044b \u0438\u0433\u0440\u043e\u043a\u043e\u0432", ["sv_se"] = "Spelares stugor",
         };
 
+        static readonly Regex ShowEntry = new(@"(""hun_web_gui_show"":\s*)""(?:[^""\\]|\\.)*""", RegexOptions.CultureInvariant);
+
+        /// <summary>The lodge page's show button label (#1554) is "Show" in every script: the original's text for it, in every language, is "Hide/Show Lodge in Multiplayer" (cut off on the button), and the page uses the key only for a hidden lodge. The operator's text for the language comes after (<see cref="PageTexts.Merge"/> replaces the English "Show"). The same string when the script has no such entry.</summary>
+        internal static string ShowFixed(string text) => ShowEntry.Replace(text, "$1\"Show\"");
+
         /// <summary>The lodge selection page labels its hide button, its Players tab and the empty list of another player's lodges (#1495, `{name}` is his handle) with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
         /// (the hide label and the empty list's in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
         internal static string Labelled(string code, string text)
@@ -561,7 +566,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var served = pages.Serve(code, reply.Body, body =>
             {
                 var text = Encoding.Latin1.GetString(body);
-                var labelled = Labelled(code, pages.Merge(code, text));
+                var labelled = Labelled(code, pages.Merge(code, ShowFixed(text)));
                 return ReferenceEquals(labelled, text) ? null : Encoding.Latin1.GetBytes(labelled);
             });
             return served is null ? reply : NoCache(reply, served);

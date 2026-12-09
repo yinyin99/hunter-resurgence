@@ -10,8 +10,8 @@ public class PageTextTests : IDisposable
     readonly string tmp = Directory.CreateTempSubdirectory("pagetexts").FullName;
     public void Dispose() => Directory.Delete(tmp, true);
 
-    const string English = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose, Dog\"\n});\n";
-    const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"ok\": \"OK\",\n\"link\": \"Link\",\n\"num\": \"12\",\n\"kit\": \"Trousse\"\n});\n";
+    const string English = "hunterSetLocale({\n\"hun_web_gui_show\": \"Hide/Show Lodge in Multiplayer\",\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose, Dog\"\n});\n";
+    const string French = "hunterSetLocale({\n\"hun_web_gui_show\": \"Masquer/Afficher la loge en multijoueur\",\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"ok\": \"OK\",\n\"link\": \"Link\",\n\"num\": \"12\",\n\"kit\": \"Trousse\"\n});\n";
 
     const string Catalogue = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Test Deer"}, {"id": 2, "name": "Dog", "define": "DOG"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Test Pose", "cat": 17}], "reserves": [], "locations": []}""";
     const string CatalogueFr = """{"missions": [], "mission_groups": [], "species": [{"id": 1, "name": "Cerf test"}, {"id": 2, "name": "Dog", "define": "DOG"}], "items": [{"id": 1, "name": "Test Rifle", "cat": 1}, {"id": 2, "name": "Test Mount", "cat": 17}, {"id": 3, "name": "Pose test", "cat": 17}], "reserves": [], "locations": []}""";
@@ -37,10 +37,11 @@ public class PageTextTests : IDisposable
     {
         var dir = Built();
         var english = MissionTexts.ReadFile(Path.Combine(dir, "en.json"));
-        Assert.Equal(["hun_web_gui_hide", "hr_players_lodges", "hun_webgui_trophy_lodge_selector_no_lodges_other", "filter", "done", "ok", "link", "num", "avail", "kit"], english.Keys);  // the served English script: the labels the server adds come first
+        Assert.Equal(["hun_web_gui_hide", "hr_players_lodges", "hun_webgui_trophy_lodge_selector_no_lodges_other", "hun_web_gui_show", "filter", "done", "ok", "link", "num", "avail", "kit"], english.Keys);  // the served English script: the labels the server adds come first
         Assert.Equal("Hide", english["hun_web_gui_hide"]);
+        Assert.Equal("Show", english["hun_web_gui_show"]);  // the original's "Hide/Show Lodge in Multiplayer" is replaced (#1554)
         Assert.Equal(["hr_players_lodges", "done", "link", "kit"], MissionTexts.ReadFile(Path.Combine(dir, "fr.original.json")).Keys);  // the original's French differs here; the label is the server's own French
-        Assert.Equal(["hun_web_gui_hide", "hun_webgui_trophy_lodge_selector_no_lodges_other", "filter", "ok", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);  // "12" has no letter
+        Assert.Equal(["hun_web_gui_hide", "hun_webgui_trophy_lodge_selector_no_lodges_other", "hun_web_gui_show", "filter", "ok", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);  // "12" has no letter
         Assert.Equal([("Test Deer", "Cerf test"), ("Test Pose", "Pose test"), ("Test Rifle", "Test Rifle")], MissionTexts.ReadFile(Path.Combine(dir, "names", "fr.json")).OrderBy(n => n.Key, StringComparer.Ordinal).Select(n => (n.Key, n.Value)));  // not Test Mount (an item that is no weapon, left English by the game) and not Dog (the companion)
         Assert.Equal("{}\n", File.ReadAllText(Path.Combine(dir, "fr.mt.json")));
         Assert.False(File.Exists(Path.Combine(dir, "todo", "de.json")));  // no script for German
@@ -48,7 +49,7 @@ public class PageTextTests : IDisposable
         File.WriteAllText(Path.Combine(dir, "fr.mt.json"), """{"filter": "Filtre", "ok": "OK"}""");
         var output = new StringWriter();
         Assert.Equal(0, PageTextsTool.Run([dir, "todo"], output, output));
-        Assert.Equal(["hun_web_gui_hide", "hun_webgui_trophy_lodge_selector_no_lodges_other", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);
+        Assert.Equal(["hun_web_gui_hide", "hun_webgui_trophy_lodge_selector_no_lodges_other", "hun_web_gui_show", "avail"], MissionTexts.ReadFile(Path.Combine(dir, "todo", "fr.json")).Keys);
     }
 
     [Fact]
@@ -159,14 +160,14 @@ public class PageTextTests : IDisposable
     {
         var texts = Texts("""{"filter": "Filtre \u00e0 l'\u00e9t\u00e9 \"x\"", "done": "Masqu\u00e9s", "avail": "Disponible", "hun_web_gui_hide": "Masquer", "unknown": "no"}""");
         var served = texts.Merge("fr_fr", French);
-        Assert.StartsWith("hunterSetLocale({\n\"avail\": \"Disponible\",\n\"hun_web_gui_hide\": \"Masquer\",\n\"filter\": \"Filtre \\u00e0 l'\\u00e9t\\u00e9 \\\"x\\\"\",\n\"done\": \"Cach\\u00e9s\",\n", served);  // the original's French stays; the lacked keys come first
+        Assert.StartsWith("hunterSetLocale({\n\"avail\": \"Disponible\",\n\"hun_web_gui_hide\": \"Masquer\",\n\"hun_web_gui_show\": \"Masquer/Afficher la loge en multijoueur\",\n\"filter\": \"Filtre \\u00e0 l'\\u00e9t\\u00e9 \\\"x\\\"\",\n\"done\": \"Cach\\u00e9s\",\n", served);  // the original's French stays; the lacked keys come first
         Assert.EndsWith("\"kit\": \"Trousse\"\n});\n", served);
         Assert.True(served.All(c => c is '\n' or (>= ' ' and <= '~')));  // Latin-1 safe
         var parsed = PageTexts.ReadScript(served);
         Assert.Equal("Filtre \u00e0 l'\u00e9t\u00e9 \"x\"", parsed["filter"]);
         Assert.Equal("Cach\u00e9s", parsed["done"]);
         Assert.Equal("OK", parsed["ok"]);
-        Assert.Equal(["avail", "hun_web_gui_hide", "filter", "done", "ok", "link", "num", "kit"], parsed.Keys);  // the recorded keys in order, plus the lacked ones of ours that the English has
+        Assert.Equal(["avail", "hun_web_gui_hide", "hun_web_gui_show", "filter", "done", "ok", "link", "num", "kit"], parsed.Keys);  // the recorded keys in order, plus the lacked ones of ours that the English has
         Assert.Equal("Cach\u00e9s", PageTexts.ReadScript(French)["done"]);
         // the server's labels come after the merge: ours for the hide label, the server's French for the players tab
         var reply = Replay.TimerFix.Labelled("fr_fr", served);
