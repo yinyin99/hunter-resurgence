@@ -168,6 +168,34 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheSteamPersonaOfAnArchivedPlayersNameIsNotSuggested()
+    {
+        var steamApi = new FakeSteamApi { Body = new JsonObject { ["response"] = new JsonObject { ["players"] = new JsonArray(new JsonObject { ["personaname"] = "alpha" }) } }.ToJsonString() };
+        var cfg = (JsonObject)Cfg.DeepClone();
+        (cfg["steam_web_api_key"], cfg["steam_app_id"]) = ("a-key", "12345");
+        await server.DisposeAsync();
+        server = await Loopback.StartAsync(new Game(cfg, state, tmp), tmp, steamHttp: new HttpClient(fake), licenceHttp: new HttpClient(steamApi));
+        var start = await server.SendAsync("GET", "web.test", "/auth/steam/login");
+        var login = start.Headers.Where(h => h.Name == "Set-Cookie" && h.Value.StartsWith("hr_login=")).Select(h => h.Value.Split(';')[0]["hr_login=".Length..]).First();
+        var returnTo = HttpUtility.ParseQueryString(new Uri(start.Headers.Single(h => h.Name == "Location").Value).Query)["openid.return_to"]!;
+        await server.SendAsync("GET", "web.test", returnTo["https://web.test".Length..] + "&" + FakeSteam.Assertion(returnTo, "99999999999999989"), [("Cookie", "hr_login=" + login)]);
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("", (string)shown["handle"]!);  // a stranger could take an archived name with no claim
+    }
+
+    [Fact]
+    public async Task TestAnArchivedNameOfAFormComesBackAsACardAndABannedSteamIdCannotFind()
+    {
+        var login = await NewLogin("99999999999999990");
+        await Post(login, "old=Alpha&handle=!");
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal(("invalid", "Alpha", 500L), ((string)shown["error"]!, (string)shown["find"]!["handle"]!, (long)shown["find"]!["hunterscore"]!));
+
+        state.Store.Ban("99999999999999990", "test", (long)state.Clock());
+        Assert.Equal(404, (await Find(login, "old=Alpha", extra: ("Origin", "https://web.test"))).Status);
+    }
+
+    [Fact]
     public async Task TestTheNameStepsLookupsAreLimitedPerSteamIdAndAnUnknownOldNameCostsOne()
     {
         var origin = ("Origin", "https://web.test");
@@ -177,9 +205,10 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Equal(429, sixth.Status);
         Assert.Equal("limit", (string)JsonNode.Parse(Body(sixth))!["status"]!);
 
-        await Post(login, "old=nobody&handle=Fresh");  // an unknown name posted with the form is a lookup too: refused for the day, not answered
+        await Post(login, "old=Alpha&handle=!");  // a name posted with the form is a lookup too, found or not: once used up the answer is `limit`, never invalid/taken (which would say it exists)
         var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
         Assert.Equal("limit", (string)shown["error"]!);
+        Assert.Null(shown["find"]);
         Assert.Null(state.Store.AccountBySteam("99999999999999998"));
 
         Assert.Equal(200, (await Find(await NewLogin("99999999999999999"), "old=nobody", extra: origin)).Status);  // another Steam id has its own five

@@ -67,8 +67,9 @@ else { <SignInProblem Reason="expired" /> }
         (name, old) = (step?.Handle ?? "", step?.Old ?? "");
         if (step is { Offer: true } && old.Trim().Length > 0)
         {
-            if (step.Error is "unknown" or "limit") found = new(step.Error == "limit" ? "limit" : "notfound");  // the server just looked it up: no second lookup
-            else await Find();
+            // the server looked it up with the form: its result comes back, a new Find would cost another lookup
+            if (step.Error is "unknown" or "limit") found = new(step.Error == "limit" ? "limit" : "notfound");
+            else if (step.Find is not null) { found = step.Find.ToFind(); useOld = name.Length == 0 && found.Profile is { NameFree: true }; }  // the name the player typed stays
         }
         loaded = true;
     }

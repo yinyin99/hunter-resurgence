@@ -61,6 +61,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     public bool SpendFor(string steamId)
     {
         var day = Store.Now() / 86400;
+        foreach (var gone in steamLookups.Where(e => e.Value.Day < day).Select(e => e.Key)) steamLookups.TryRemove(gone, out _);  // past days are forgotten
         return steamLookups.AddOrUpdate(steamId, (day, 1), (_, old) => old.Day == day ? (day, old.N + 1) : (day, 1)).N <= LookupsPerDay;
     }
 

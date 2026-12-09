@@ -125,15 +125,16 @@ public sealed class SignInPagesTests : UiContext
     }
 
     [Fact]
-    public void ARefusedFormComesBackWithWhatWasTypedTheReasonAndTheOldNameLookedUpAgain()
+    public void ARefusedFormComesBackWithWhatWasTypedTheReasonAndTheOldProfileTheServerFoundWithoutANewLookup()
     {
-        Use(new("handle", "tok-6", Offer: true, Handle: "Taken_One", Old: "nobody", Error: "taken"), find: new("notfound"));
+        Use(new("handle", "tok-6", Offer: true, Handle: "Taken_One", Old: "oldhunter", Error: "taken", Find: new(true, "OldHunter", 1234, 40, 12, 3, true, true, false, true)));
         var cut = Render<Handle>();
         Assert.Equal("Taken_One", cut.Find("input[name=handle]").GetAttribute("value"));
-        Assert.Equal("nobody", cut.Find("input[name=old]").GetAttribute("value"));
+        Assert.Equal("oldhunter", cut.Find("input[name=old]").GetAttribute("value"));
         Assert.Equal(T("SignInPage.Handle.Taken"), cut.Find("#handle-note").TextContent);
-        Assert.Equal(T("Claim.Find.notfound"), cut.Find("p.error:not(#handle-note)").TextContent);  // the old name is looked up again
-        Assert.Equal(["tok-6:nobody"], used.Searched);
+        Assert.Contains("OldHunter", cut.Find(".prof").TextContent);
+        Assert.False(cut.Find("label.use input").HasAttribute("checked"));  // the typed name stays
+        Assert.Empty(used.Searched);  // a new Find would cost another lookup of the day
     }
 
     [Fact]
