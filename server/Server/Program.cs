@@ -27,7 +27,7 @@ const string AdminUsage = """
     admin referral pay-qualified [--apply] pays the tier, Discord milestone and extra (past the last step) rewards that are set now to the recruiters who already reached them while the reward was unset, once each. Without --apply it only lists them.
     admin referral pay-welcome [--apply] pays the welcome reward that is set now (`recruit_reward`) to the recruits whose entry paid nothing (they entered a code while it was unset), once each; dropped entries and banned accounts are skipped. Without --apply it only lists them.
     admin referral mark-welcome --since <ISO time> [--apply] marks the entries made at or after that time (no zone means UTC) that have no mark and whose recruit has a "Referral reward" wallet row written at the entry (a server from before `welcome_ts` paid them), so `pay-welcome` skips them: the recovery after a rollback (docs/deploy.md#rollback). Without --apply it lists each entry it would mark and the count.
-    admin bounty pay <issue number> <Discord user id or handle> <level> (--thread <forum post id> | --no-thread) [--apply] pays the bug bounty (docs/server.md#bug-bounty) of the level in settings.json 'bug_bounty' for the issue to the account that has that Discord id linked (or the account of that handle or user id), once; the forum post of a report is recorded (--thread: one thread is one reward), a private report has none (--no-thread). Without --apply it only says what it would pay. Refused: an issue or forum post already paid, an unlinked Discord id, a banned account, an unknown level.
+    admin bounty pay <issue number> <Discord user id or handle> <level> (--thread <forum post id> | --no-thread) [--apply] [--quiet] pays the bug bounty (docs/server.md#bug-bounty) of the level in settings.json 'bug_bounty' for the issue to the account that has that Discord id linked (or the account of that handle or user id), once; the forum post of a report is recorded (--thread: one thread is one reward), a private report has none (--no-thread). Without --apply it only says what it would pay and post. With --apply and --thread the role bot, when set, then posts the reward message in the forum post and sets the Rewarded tag, as the webhook does; --quiet pays without them (for corrections). Refused: an issue or forum post already paid, an unlinked Discord id, a banned account, an unknown level.
     admin bounty list [--account <id or handle>] lists the bug bounty ledger, newest first (issue, time, account, level, gm$, em$, items, forum post) and the total per currency.
     admin backfill-rewards --events <file> [--apply] gives every payment made before the events log existed its base: the file is a JSON array of {"name", "start", "end", "multiplier", "applies_to": "harvest_gm"} bonuses (and name/start/end periods, no multiplier, for events with no bonus);
     a harvest payment inside a bonus's period gets base = paid / multiplier and that event, every other payment base = amount, and the events are written. Without --apply nothing is written (a line per event and the counts); a second run changes nothing. Run it with the server stopped, after `backup`.
@@ -453,10 +453,22 @@ void Admin(string[] a)
                 foreach (var line in loaded.BountyReport(listed)) Console.WriteLine(line);
                 break;
             case ["pay", .. var payWords]:
-                if (BugBountyHook.ParsePayArgs(payWords) is not var (issue, reporter, level, thread, apply)) { Die(AdminUsage); return; }
-                var (done, message) = loaded.PayBountyByHand(issue, reporter, level, thread, apply);
+                if (BugBountyHook.ParsePayArgs(payWords) is not var (issue, reporter, level, thread, apply, quiet)) { Die(AdminUsage); return; }
+                (string Key, BountyOutcome Outcome)? paidNow = null;
+                var (done, message) = loaded.PayBountyByHand(issue, reporter, level, thread, apply, (key, outcome) => paidNow = (key, outcome));
                 if (!done) { Die(message); return; }
                 Console.WriteLine(message);
+                if (thread is null || quiet) break;
+                var tag = loaded.BugBounty?.RewardedTag;
+                if (LinkedRoles.RoleBot.From(settings.Cfg) is not { } roleBot) Console.WriteLine("no message and no tag in the thread: the role bot is not set");
+                else if (!apply) Console.WriteLine($"would post the reward message in thread {thread}" + (tag is null ? "" : " and set the Rewarded tag"));
+                else if (paidNow is var (paidKey, paidOutcome))
+                {
+                    using var discordHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1 << 20 };
+                    var roles = new LinkedRoles(loaded, discordHttp, (string?)settings.Cfg["discord_client_id"] ?? "", (string?)settings.Cfg["discord_client_secret"] ?? "", (string)settings.Cfg["web_host"]!, roleBot);
+                    var (posted, tagged) = new BugBountyHook(loaded, roles).Announce(issue, thread, paidKey, paidOutcome, tag).GetAwaiter().GetResult();
+                    Console.WriteLine($"thread {thread}: message {(posted ? "posted" : "not posted (see the log lines above)")}; Rewarded tag {(tag is null ? "not set in settings.json" : tagged ? "set" : "not set (see the log lines above)")}");
+                }
                 break;
             default:
                 Die(AdminUsage);

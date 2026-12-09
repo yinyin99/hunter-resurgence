@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -25,6 +26,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
            {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
            {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}},
+           {"id": 4, "name": "Box @everyone @here", "price": 5, "inventory": {}, "fit": {}},
            {"id": 7, "name": "Test Limited", "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}},
            {"id": 8, "name": "Piece A", "price": 10, "ownLimit": 1, "inventory": {}, "fit": {}},
            {"id": 9, "name": "Piece B", "price": 30, "ownLimit": 1, "inventory": {}, "fit": {}}],
@@ -600,6 +602,131 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         Assert.DoesNotContain(discord.Asked, c => c.Method == "PATCH");
     }
 
+    // ---- the message in the thread
+
+    List<FakeDiscord.Call> Posts(string thread)
+    {
+        lock (discord.Asked) return [.. discord.Asked.Where(c => c.Method == "POST" && c.Path == $"/api/v10/channels/{thread}/messages")];
+    }
+
+    int Patches => discord.Asked.Count(c => c.Method == "PATCH");
+
+    [Fact]
+    public async Task APaidDeliveryPostsOneMessageWithTheOwnerAndTheAmountsThenTagsAndARedeliveryPostsNothing()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config($$""", "rewarded_tag": "{{RewardedTag}}" """)));
+        var thread = ThreadOf(410);
+        Open(thread, Reporter);
+        Assert.Equal("paid", Status(await Send(Delivery(410, thread))));
+        await Until(() => Patches == 1);
+        var post = Assert.Single(Posts(thread));
+        Assert.Equal("Bot", post.Scheme);
+        Assert.Equal($"<@{Reporter}> This report was rewarded: 3,750 gm$, 1 x Test Loose (P2). Thank you!", (string)post.Json!["content"]!);
+        Assert.True(discord.Asked.IndexOf(post) < discord.Asked.FindIndex(c => c.Method == "PATCH"), "the message comes before the tag");
+
+        Assert.Equal("ignored", Status(await Send(Delivery(410, thread))));
+        await Task.Delay(300);
+        Assert.Single(Posts(thread));
+        Assert.Equal(1, Patches);
+    }
+
+    [Fact]
+    public async Task TheMessageIsPostedWithoutARewardedTagToo()
+    {
+        var (delivery, thread) = Reported(411);
+        Assert.Equal("paid", Status(await Send(delivery)));
+        await Until(() => Posts(thread).Count == 1);
+        await Task.Delay(300);
+        Assert.Equal(0, Patches);
+    }
+
+    [Fact]
+    public async Task TheMessageCanPingOnlyTheOwnerWhateverTheNamesHold()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config(levels: """{"P2": {"gm": 3750, "em": 12, "items": [{"id": 4, "count": 1}]}}""")));
+        var (delivery, thread) = Reported(412);
+        Assert.Equal("paid", Status(await Send(delivery)));
+        await Until(() => Posts(thread).Count == 1);
+        var post = Posts(thread)[0];
+        Assert.Equal($"<@{Reporter}> This report was rewarded: 3,750 gm$, 12 em$, 1 x Box everyone here (P2). Thank you!", (string)post.Json!["content"]!);
+        Assert.Equal(1, ((string)post.Json["content"]!).Count(c => c == '@'));
+        Assert.Equal($$"""{"parse":[],"users":["{{Reporter}}"]}""", post.Json["allowed_mentions"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void TheNumbersOfTheMessageAreGroupedTheSameInEveryCulture()
+    {
+        var was = CultureInfo.CurrentCulture;
+        var odd = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        odd.NumberFormat.NumberGroupSeparator = ".";
+        try
+        {
+            CultureInfo.CurrentCulture = odd;
+            Assert.Equal($"<@{Reporter}> This report was rewarded: 1,234,567 gm$, 150 em$ (P0). Thank you!", state.BountyThreadText(Reporter, "P0", new Reward(1234567, 150, []), []));
+        }
+        finally { CultureInfo.CurrentCulture = was; }
+    }
+
+    [Fact]
+    public async Task AFailedMessageIsLoggedKeepsThePaymentAndTheTagIsStillSet()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config($$""", "rewarded_tag": "{{RewardedTag}}" """)));
+        var thread = ThreadOf(413);
+        Open(thread, Reporter);
+        discord.MessageStatus = 403;
+        var gm = Gm(alice);
+        Assert.Equal("paid", Status(await Send(Delivery(413, thread))));
+        Assert.Equal((1L, gm + 3750), (Count("bug_bounty"), Gm(alice)));
+        await Until(() => Patches == 1);
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #413: Discord answered 403 posting the message (the role bot needs Send Messages in Threads, and the post must not be locked)");
+        Assert.Single(discord.Channels[thread]["applied_tags"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task TheReplyDoesNotWaitForTheMessage()
+    {
+        var (delivery, thread) = Reported(414);
+        discord.MessageDelay = TimeSpan.FromSeconds(3);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("paid", Status(await Send(delivery)));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"answered after {clock.Elapsed}");
+        await Until(() => Posts(thread).Count == 1);
+    }
+
+    [Fact]
+    public async Task AnArchivedThreadWithoutATagIsArchivedAgainAfterTheMessage()
+    {
+        var thread = ThreadOf(415);
+        Open(thread, Reporter, archived: true);
+        Assert.Equal("paid", Status(await Send(Delivery(415, thread))));
+        await Until(() => Patches == 1);
+        await Task.Delay(200);
+        Assert.Single(Posts(thread));
+        Assert.True((bool)discord.Channels[thread]["thread_metadata"]!["archived"]!);
+    }
+
+    [Fact]
+    public async Task TheCommandsStepReadsTheThreadPostsAndTagsAndTheHooksBeforeTheTagOnlyOnAPayment()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config($$""", "rewarded_tag": "{{RewardedTag}}" """)));
+        var thread = ThreadOf(740);
+        Open(thread, Reporter, archived: true, tags: [OldTag]);
+        (string Key, BountyOutcome Outcome)? now = null;
+        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: false, (k, o) => now = (k, o)).Done);
+        Assert.Null(now);  // a dry run pays, posts and tags nothing
+        Assert.Empty(Posts(thread));
+        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: true, (k, o) => now = (k, o)).Done);
+        Assert.Equal("P2", now!.Value.Key);
+
+        Assert.Equal((true, true), await hook.Announce(740, thread, now.Value.Key, now.Value.Outcome, RewardedTag));  // the thread is read here: the command has not read it
+        Assert.Equal($"<@{Reporter}> This report was rewarded: 3,750 gm$, 1 x Test Loose (P2). Thank you!", (string)Assert.Single(Posts(thread)).Json!["content"]!);
+        Assert.Equal([OldTag, RewardedTag], discord.Channels[thread]["applied_tags"]!.AsArray().Select(t => (string)t!));
+        Assert.True((bool)discord.Channels[thread]["thread_metadata"]!["archived"]!);
+
+        Assert.Equal((false, false), await hook.Announce(741, "910000000000000777", now.Value.Key, now.Value.Outcome, RewardedTag));  // no such thread
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #741: Discord answered 404 reading the thread, nothing was posted");
+    }
+
     // ---- the commands
 
     [Fact]
@@ -832,7 +959,9 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var thread = ThreadOf(730);
         Assert.Equal((730L, "alice", "P2", thread, false), BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--thread", "000" + thread])!.Value is var a ? (a.Issue, a.Who, a.Level, a.Thread, a.Apply) : default);
         Assert.Equal((730L, "alice", "P2", (string?)null, true), BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--no-thread", "--apply"])!.Value is var b ? (b.Issue, b.Who, b.Level, b.Thread, b.Apply) : default);
-        Assert.True(BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--apply", "--thread", thread]) is { Thread: not null, Apply: true });
+        Assert.True(BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--apply", "--thread", thread]) is { Thread: not null, Apply: true, Quiet: false });
+        Assert.True(BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--thread", thread, "--quiet", "--apply"]) is { Thread: not null, Apply: true, Quiet: true });
+        Assert.True(BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--no-thread", "--quiet"]) is { Thread: null, Quiet: true });
         foreach (var bad in new[]
         {
             new[] { "730", "alice", "P2" },  // neither
