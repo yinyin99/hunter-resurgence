@@ -33,6 +33,26 @@ public class GameSettingsServiceTests
         Assert.Equal((0, false), (saves[0], prefs.GameSettingsSaved));
     }
 
+    // #1551: a game held by Windows' error-reporting window is a crashed game: it is ended and the save goes on
+    [Fact]
+    public async Task AGameHeldByAnErrorReportingWindowDoesNotBlockTheSave()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        using var client = new ProbeProcess();
+        using var reporter = new ProbeProcess("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var (svc, prefs, saves, o) = Make(temp.Path, Config(client.Exe));
+
+        Assert.True((await svc.SaveAsync(o with { Scene = 3 })).Ok);
+
+        Assert.Equal(3, GameFiles.ReadGraphics(Path.Combine(temp.Path, "g.cfg")).Value!.Scene);
+        Assert.True(held.WaitForExit(5000) && window.WaitForExit(5000));
+        Assert.Equal((1, true), (saves[0], prefs.GameSettingsSaved));
+    }
+
     [Theory]
     [InlineData("nosteam", false, true)]
     [InlineData(null, true, true)]

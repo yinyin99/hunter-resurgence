@@ -32,8 +32,8 @@ public class InstallChecksTests
 
     static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, bool running = false, Func<string, bool>? network = null,
         string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
-        ScreenProbes? screen = null, Func<bool>? startWithSteam = null) =>
-        new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), _ => running, _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
+        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<string, bool>? isRunning = null) =>
+        new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), isRunning ?? (_ => running), _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
             free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean, screen, startWithSteam);
 
     static readonly (int, int, int)[] Offered = [(1360, 768, 60), (1920, 1080, 60)];
@@ -629,6 +629,25 @@ public class InstallChecksTests
         Assert.Equal("GameSettings.SaveFailed", Make(g, screen: Screen(Offered, [bad], null, RealGpu)).FixDisplay().Error);
         Assert.Equal("GameSettings.NotConfigured", Make(g).FixDisplay().Error);
         Assert.Equal(before, Files.Bytes(bad));
+    }
+
+    // #1551: a game held by Windows' error-reporting window is a crashed game: the fix ends it and goes on
+    [Fact]
+    public void TheFixIsNotRefusedByAGameHeldByAnErrorReportingWindow()
+    {
+        using var t = new TempDir("checks-");
+        using var client = new ProbeProcess();
+        using var reporter = new ProbeProcess("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var bad = Graphics(t, "bad.cfg", true, 1366, 768, 60);
+        var c = Make(new(t.Path, client.Exe), isRunning: exe => GameFiles.ClientBlocks(exe), screen: Screen(Offered, [bad], (1360, 768, 60), RealGpu));
+
+        Assert.True(c.FixDisplay().Ok);
+
+        Assert.True(held.WaitForExit(5000) && window.WaitForExit(5000));
+        var fixedFile = GameFiles.ReadGraphics(bad).Value!;
+        Assert.Equal((1360, 768, 60), (fixedFile.Width, fixedFile.Height, fixedFile.Hz));
     }
 
     // #1111: the game's exit 16008 (the file's version is not the game's): the file is kept beside as .old and a new one in the game's format is written at the display's mode

@@ -17,7 +17,7 @@ namespace Resurgence.Launcher;
 /// <param name="appId">The Steam app id of the manifest (<c>appmanifest_&lt;id&gt;.acf</c>); null: no version check.</param>
 /// <param name="serverBuild">The build the community server supports (<c>GET /stats/game</c>, also where the server announces the direct connection: <see cref="FetchBuild"/>); null when unset or unreachable: the build is not compared.</param>
 /// <param name="steamSignedIn">Whether somebody is signed in to Steam (does not start Steam).</param>
-/// <param name="isRunning">Whether the game's exe runs.</param>
+/// <param name="isRunning">Whether the game's exe runs and refuses this (<see cref="GameFiles.ClientBlocks"/>: a client Windows' error-reporting window holds is a crashed game, ended first, #1551).</param>
 /// <param name="manifest">The text of the game's app manifest; null when it has none (not a Steam install).</param>
 /// <param name="isNetwork">Whether a path is on a network drive.</param>
 /// <param name="oneDrive">The OneDrive folders of this user.</param>
@@ -44,7 +44,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
     {
         var s = env.Settings;
         var http = s.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromSeconds(5)) : null;
-        return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0, GameFiles.ClientRunning,
+        return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0, exe => GameFiles.ClientBlocks(exe, env.Log),
             steamInstalled: Steam.Installed, startWithSteam: () => env.Prefs.StartWithSteam,
             screen: ScreenProbes.Real(s, () => env.Prefs.StartWithSteam ? SteamProbes.Real.PlannedMode() : "nosteam", () => env.Prefs.DisplayMode == DisplayMode.Fullscreen));
     }

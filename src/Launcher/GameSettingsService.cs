@@ -81,7 +81,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     public Task<Result> SaveAsync(GameOptions options)
     {
         // the client reads the files once at start and rewrites them itself
-        if (GameFiles.ClientRunning(settings.ClientExe)) return Task.FromResult(Result.Fail("GameSettings.ClientRunning"));
+        if (GameFiles.ClientBlocks(settings.ClientExe, log)) return Task.FromResult(Result.Fail("GameSettings.ClientRunning"));
         options = Native(options);
         try
         {

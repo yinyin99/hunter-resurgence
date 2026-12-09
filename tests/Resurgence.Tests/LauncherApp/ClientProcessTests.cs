@@ -103,6 +103,36 @@ public sealed class ClientProcessTests : IDisposable
         Assert.True(Gone(window.Id));
     }
 
+    // #1551: the one helper every refusing caller shares: a client held by the error-reporting window is a crashed game and never blocks; it is ended and logged once
+    [Fact]
+    public void AClientHeldByAnErrorReportingWindowDoesNotBlockAndIsEndedAndLoggedOnce()
+    {
+        var client = Probe();
+        var reporter = Probe("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var log = new GooseCallTests.Lines();
+
+        Assert.False(GameFiles.ClientBlocks(client.Exe, log));
+
+        Assert.True(Gone(held.Id) && Gone(window.Id));
+        Assert.Single(log.Seen, l => l == $"The client was held by Windows' error reporting, a crashed game: ended pid {held.Id}");
+        Assert.False(GameFiles.ClientBlocks(client.Exe, log)); // nothing left: not asked again, not logged again
+        Assert.Single(log.Seen, l => l.StartsWith("The client was held by Windows' error reporting"));
+    }
+
+    [Fact]
+    public void ARunningClientBlocksAndIsLeftAloneAndNoClientBlocksNothing()
+    {
+        var client = Probe();
+        Assert.False(GameFiles.ClientBlocks(client.Exe));
+        Assert.False(GameFiles.ClientBlocks(null));
+        using var running = client.Start();
+        using var otherReporter = Probe("WerFault").Start($"-p {running.Id + 1}"); // another process's window: no hold
+        Assert.True(GameFiles.ClientBlocks(client.Exe));
+        Assert.False(Gone(running.Id));
+    }
+
     [Fact]
     public void AnUnknownExeIsStartedAsItIsAndItsProcessCanBeReadAndFoundByName()
     {

@@ -75,6 +75,21 @@ public static class GameFiles
         return all.Length > 0;
     }
 
+    /// <summary>
+    /// #1551: the one answer to "does the game's running refuse this?" for Play, Game settings → Save, the file check and the cache clearing (the other readers of <see cref="ClientRunning"/> only ask whether it runs).
+    /// A client that Windows' error-reporting window holds is a crashed game, never a running one: it and its window are ended first (<see cref="EndHeldByErrorReportingAsync"/>, logged once in <paramref name="log"/>), and only then is a client that is still there
+    /// a refusal. Runs the WMI query off the calling thread; nothing is asked when no client runs.
+    /// </summary>
+    public static bool ClientBlocks(string? clientExe, ILogger? log = null) => ClientRunning(clientExe) && Task.Run(() => ClientBlocksAsync(clientExe!, log)).GetAwaiter().GetResult();
+
+    static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log)
+    {
+        var ids = ClientProcesses(clientExe).Select(p => p.Id).ToArray();
+        if (await EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), log) is { Count: > 0 } ended)
+            log?.LogWarning("The client was held by Windows' error reporting, a crashed game: ended pid {Ended}", string.Join(", ", ended));
+        return ClientRunning(clientExe);
+    }
+
     /// <summary>The processes named like the client exe (the same match as <see cref="ClientRunning"/>) with their main windows.</summary>
     public static IReadOnlyList<ClientProcess> ClientProcesses(string? clientExe)
     {

@@ -90,7 +90,7 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
-    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null, bool held = false, List<int[]>? asked = null)
+    static (LauncherBridge Bridge, List<ProcessStartInfo> Started, List<nint> Shown, List<string?> Stopped, Action<bool> Running, Action<IReadOnlyList<ClientProcess>> Processes, string Dir) Running(bool stopWorks = true, bool denied = false, GooseCallTests.Lines? log = null, TimeSpan? leftOver = null, bool held = false, List<string>? asked = null)
     {
         var dir = Directory.CreateTempSubdirectory().FullName;
         var exe = Path.Combine(dir, "client.exe");
@@ -100,27 +100,27 @@ public class LauncherBridgeTests
         var stopped = new List<string?>();
         var running = true;
         IReadOnlyList<ClientProcess> processes = [];
+        Func<string, bool>? heldGame = held ? e => { asked?.Add(e); running &= !stopWorks; return running; } : null; // GameFiles.ClientBlocks: ends a held client, then says whether one still runs
         var b = new LauncherBridge(() => new(dir, exe), Rest, e => running && e == exe, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
             processes: _ => processes, bringToFront: shown.Add, stopClient: (e, _) => { stopped.Add(e); running &= !stopWorks; return Task.FromResult(denied); },
-            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100), endCrashed: ids => { asked?.Add([.. ids]); if (!held) return []; running &= !stopWorks; return [41]; });
+            log: log, poll: TimeSpan.FromMilliseconds(1), leftOverWithin: leftOver ?? TimeSpan.FromMilliseconds(100), blocks: heldGame);
         return (b, started, shown, stopped, r => running = r, p => processes = p, dir);
     }
 
-    // #1325: a crashed game stays alive behind Windows' error-reporting window; nobody sees it after a hunt, and the next start was refused for ever
+    // #1325: a crashed game stays alive behind Windows' error-reporting window; nobody sees it after a hunt, and the next start was refused for ever.
+    // #1551: GameFiles.ClientBlocks (the helper every refusing caller shares) decides at once, not after the 20 s a game that is only closing is given
     [Fact]
     public async Task ACrashedGameHeldByErrorReportingIsEndedAndTheStartGoesOn()
     {
-        var log = new GooseCallTests.Lines();
-        var asked = new List<int[]>();
-        var (b, started, _, stopped, _, processes, dir) = Running(log: log, held: true, asked: asked);
+        var asked = new List<string>();
+        var (b, started, _, stopped, _, processes, dir) = Running(held: true, asked: asked);
         try
         {
             processes([new(41, 0), new(42, 0)]);
             Assert.True(b.StartGame("srv://x").Ok);
-            Assert.Equal([[41, 42]], asked); // the processes seen: the ones error reporting holds are looked for among them
-            Assert.Empty(stopped); // the client-named processes are never all stopped: only the held ones, by their ids
+            Assert.Equal([Path.Combine(dir, "client.exe")], asked); // asked once, before the wait
+            Assert.Empty(stopped); // the client-named processes are never all stopped: the helper ends only the held ones
             Assert.Single(started);
-            Assert.Contains(log.Seen, l => l.StartsWith("The client without a window was held by Windows' error reporting after ") && l.EndsWith("ending pid 41"));
         }
         finally { Directory.Delete(dir, true); }
     }

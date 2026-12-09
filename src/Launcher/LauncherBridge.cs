@@ -33,7 +33,7 @@ namespace Resurgence.Launcher;
 /// <param name="winHttp">The PC's WinHTTP setup, recorded for a direct session that did not connect (<see cref="WinHttpSetup.Describe"/>); null: not recorded.</param>
 /// <param name="availableMemory">The physical memory Windows has available now, in bytes (<see cref="GameMemory.AvailablePhysical"/>); null when unknown or not asked. Below <see cref="GameMemory.StartNeeds"/> a start is refused (<c>Launch.LowMemory</c>): the game quits by itself at once.</param>
 /// <param name="movedFiles">The folder of the backups of files moved out of the game folder (<see cref="GameFolderMods.RootNextTo"/>); null: the mock's.</param>
-/// <param name="endCrashed">Given the ids of client processes without a window, ends those that Windows' error-reporting window (<c>WerFault.exe -p &lt;id&gt;</c>) holds alive, a crashed game, and the window (<see cref="GameFiles.EndHeldByErrorReportingAsync"/>), and returns their ids; empty when none is held. Null: none is ended.</param>
+/// <param name="blocks">Whether the running game refuses this (Play, clearing the game cache): <see cref="GameFiles.ClientBlocks"/> ends a client that Windows' error-reporting window holds (a crashed game, #1325, #1551) and then says whether one still runs. Null: <paramref name="isRunning"/>.</param>
 /// <param name="modsWithin">An abort (exit code 3221226505) within this long of the start, with files in the game folder a clean install does not have, is cause <c>mods</c> (<see cref="ModsWithin"/>, 60 s).</param>
 /// <param name="prefs">The launcher's choices: the answer to the "Extra files" dialog and the files it is not asked again for (<see cref="Prefs.ModsAnswer"/>, <see cref="Prefs.ModsIgnored"/>); null: the mock's.</param>
 /// <param name="savePrefs">Writes <paramref name="prefs"/> to launcher.json.</param>
@@ -44,7 +44,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null, Func<IReadOnlyCollection<int>, IReadOnlyList<int>>? endCrashed = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<string, bool>? blocks = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -55,7 +55,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser, machineCompat: Microsoft.Win32.Registry.LocalMachine, log: bridgeLog).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
-        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), endCrashed: ids => GameFiles.EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), bridgeLog).GetAwaiter().GetResult(), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due)
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), blocks: exe => GameFiles.ClientBlocks(exe, bridgeLog), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -160,7 +160,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
         if (kind != "game" || appData is null) return Result.Fail("Settings.CacheFailed");
         if (install() is not { } g) return Result.Fail("Settings.NoFolder");
-        if (isRunning(g.ClientExe)) return Result.Fail("Settings.CacheGameRunning");
+        if (Blocks(g.ClientExe)) return Result.Fail("Settings.CacheGameRunning");
         var failed = false;
         foreach (var root in CacheRoots)
             foreach (var profile in new[] { "", "Default" })
@@ -395,8 +395,9 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     }
 
     /// <summary>
-    /// The client runs. With a window: shown, and the start is refused (<c>Launch.AlreadyRunning</c>). Without one it is a game still closing (Alt+F4, leaving a room, a slow exit) or a copy a crash left behind: waited for up to
-    /// <c>leftOverWithin</c> (20 s, <see cref="ClosingGame"/> says so), the start goes on when it exits (null); one still there then is <c>Launch.LeftOver</c>. A window that shows meanwhile (a game started elsewhere) ends the wait as a window does.
+    /// The client runs. With a window: shown, and the start is refused (<c>Launch.AlreadyRunning</c>). Without one it is a game still closing (Alt+F4, leaving a room, a slow exit) or a copy a crash left behind: a crashed game that Windows' error-reporting window
+    /// holds is ended at once (<see cref="Blocks"/>, #1325), the rest is waited for up to <c>leftOverWithin</c> (20 s, <see cref="ClosingGame"/> says so) and the start goes on when it exits (null); one still there then is <c>Launch.LeftOver</c>.
+    /// A window that shows meanwhile (a game started elsewhere) ends the wait as a window does.
     /// </summary>
     Result? WaitForPrevious(string exe)
     {
@@ -419,14 +420,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     log?.LogInformation("The client without a window exited after {Seconds:0.0} s: the start goes on", waited.Elapsed.TotalSeconds);
                     return null;
                 }
-                if (waited.Elapsed >= limit)
+                var limited = waited.Elapsed >= limit;
+                if ((first || limited) && !Blocks(exe))
                 {
-                    // #1325: a game that crashed stays alive behind Windows' error-reporting window, which nobody sees after a hunt: it is ended here instead of refusing the start
-                    if (endCrashed?.Invoke([.. seen.Select(p => p.Id)]) is { Count: > 0 } ended)
-                    {
-                        log?.LogWarning("The client without a window was held by Windows' error reporting after {Seconds:0.0} s, a crashed game: ending pid {Ended}", waited.Elapsed.TotalSeconds, string.Join(", ", ended));
-                        if (!isRunning(exe)) return null;
-                    }
+                    log?.LogInformation("The client without a window no longer blocks the start (after {Seconds:0.0} s): the start goes on", waited.Elapsed.TotalSeconds);
+                    return null;
+                }
+                if (limited)
+                {
                     log?.LogWarning("The client without a window still runs after {Seconds:0.0} s: a left-over copy, {Processes}", waited.Elapsed.TotalSeconds, Describe(seen));
                     return Result.Fail("Launch.LeftOver");
                 }
@@ -436,6 +437,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
         finally { SetClosing(null); }
     }
+
+    bool Blocks(string exe) => (blocks ?? isRunning)(exe);
 
     /// <summary>"pid 41 (no window), pid 42 (window 777)"</summary>
     static string Describe(IReadOnlyList<ClientProcess> seen) => seen.Count == 0 ? "none seen" : string.Join(", ", seen.Select(p => $"pid {p.Id} ({(p.Window == 0 ? "no window" : "window " + p.Window)})"));
