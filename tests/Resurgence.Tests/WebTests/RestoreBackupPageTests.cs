@@ -2,7 +2,9 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Resurgence.Services;
+using Resurgence.Ui;
 using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 
@@ -54,6 +56,15 @@ public sealed class RestoreBackupPageTests : UiContext
     {
         var modal = Services.GetRequiredService<ModalService>();
         return Render<DynamicComponent>(p => p.Add(d => d.Type, modal.Type).Add(d => d.Parameters, modal.Parameters));
+    }
+
+    [Fact]
+    public void TheDeleteBoxSaysWhatOutlivesTheAccountIncludingTheRewardedBugReports()
+    {
+        var box = Page(Empty).Find("button.btn-danger").ParentElement!;
+        var text = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        Assert.Contains(text["Restore.Delete.Discord"].Value, box.TextContent);
+        Assert.Contains(text["Data.Keep.Bounty"].Value, box.TextContent);
     }
 
     [Fact]
