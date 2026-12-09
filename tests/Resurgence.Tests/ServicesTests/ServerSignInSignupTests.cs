@@ -27,6 +27,18 @@ public class ServerSignInSignupTests
     }
 
     [Fact]
+    public async Task TheOldProfileACardTheServerSentBackWithARefusedFormIsReadIntoTheStep()
+    {
+        var fake = new Canned(HttpStatusCode.OK, """{"step": "handle", "csrf": "tok1", "offer": true, "handle": "Taken_One", "old": "oldhunter", "error": "taken", "find": {"found": true, "handle": "OldHunter", "hunterscore": 1234, "items": 40, "trophies": 12, "lodges": 3, "skills": true, "skillsEstimated": false, "statistics": true, "achievements": false, "nameFree": true}}""");
+
+        var step = await SignIn(fake.Client()).PendingAsync();
+
+        Assert.Equal(new ArchiveFindJson(true, "OldHunter", 1234, 40, 12, 3, true, true, false, true), step!.Find);
+        Assert.Equal(new ArchiveFind("found", new("OldHunter", 1234, 40, 12, 3, true, true, false, true)), step.Find!.ToFind());
+        Assert.Null((await SignIn(new Canned(HttpStatusCode.OK, Step).Client()).PendingAsync())!.Find);  // a step without one has none
+    }
+
+    [Fact]
     public async Task WithoutASignInInProgressNothingIsAsked()
     {
         var fake = new Canned(HttpStatusCode.OK, Step);
