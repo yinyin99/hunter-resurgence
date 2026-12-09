@@ -237,6 +237,10 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, 990001, 7, 0, '{}')");  // he owns the item already
         var gm = Gm(alice);
 
+        var dry = state.PayBounty(130, null, alice, Reporter, "P2", apply: false);  // what apply pays: no copy, the price in gm$
+        Assert.Equal((BountyResult.WouldPay, 3835L, 0), (dry.Result, dry.Reward!.Gm, dry.Reward.Items.Length));
+        Assert.Equal(gm, Gm(alice));
+
         Assert.Equal(BountyResult.Paid, state.PayBounty(130, null, alice, Reporter, "P2").Result);
 
         Assert.Equal(gm + 3750 + 85, Gm(alice));  // 17 x the em$ price of 5

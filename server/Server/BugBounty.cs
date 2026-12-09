@@ -138,7 +138,7 @@ public sealed partial class State
         if (discordId is not null && con.Scalar("SELECT 1 FROM discord_links WHERE account_id = $a AND discord_id = ?", discordId) is null) return new(BountyResult.Unlinked);
         if (IsBanned(con, account)) return new(BountyResult.Banned);
         if (BountyHeld(con, issue, thread) is not null) return new(BountyResult.Already);
-        if (!apply) return new(BountyResult.WouldPay, reward);
+        if (!apply) return new(BountyResult.WouldPay, PlanReferral(con, reward).Paid);  // what apply pays: items given, items paid in gm$ instead
         var paid = PayReferral(con, reward, BugBountySummary);  // what was really paid: the gm$ include the price of an item the reporter may not own more of
         List<long> items = [.. paid.Items.SelectMany(i => Enumerable.Repeat(i.Id, (int)i.Count))];
         con.Exec("INSERT INTO bug_bounty (issue, thread, account_id, level, gm, em, item_ids, ts) VALUES (?, ?, $a, ?, ?, ?, ?, ?)",

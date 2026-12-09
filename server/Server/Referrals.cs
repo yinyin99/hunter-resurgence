@@ -172,6 +172,7 @@ public sealed partial class State
                  account, owner, (long)Clock(), ScoreOf(con, account), (double)HuntSecondsHere(con), reward is null ? null : (long)Clock());  // a welcome reward is paid below: the entry is marked
         con.Exec("INSERT OR IGNORE INTO referral_steam (steam_id64, ts) SELECT steam_id64, ? FROM accounts WHERE id = ? AND steam_id64 IS NOT NULL", (long)Clock(), account);
         var paid = reward is null ? null : PayReferral(con, reward);
+        if (paid is not null) NotifyReferral(con, "Thank you for entering a referral code", paid);
         con.Commit();
         return ("ok", (string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", owner)!, paid);
     }
@@ -202,6 +203,29 @@ public sealed partial class State
             else unpaid.Add((id, count - n));
         }
         return (new Reward(reward.Gm + instead.Sum(i => i.Gm), reward.Em, [.. given], instead.Count > 0 ? [.. instead] : null), [.. unpaid]);
+    }
+
+    /// <summary>The first words of the inbox message of a payment for a step the recruiter reached: `tier` (reward level), `discord` (Discord milestone) or the recruit past the last one (`tier_extra`, `discord_extra`).</summary>
+    static string StepNotice(string kind, long recruits) => kind switch
+    {
+        "tier" => $"Referral reward: reward level {recruits} reached",
+        "discord" => $"Referral reward: Discord milestone {recruits} reached",
+        _ => $"Referral reward: recruit number {recruits} past the last {(kind == "tier_extra" ? "reward level" : "Discord milestone")}",
+    };
+
+    /// <summary>A message from the notice sender in the inbox of the account `con` is scoped to, in the payment's transaction: `intro`, then what was received (the reward's own gm$ and em$, each item given, and each item paid in gm$ instead with
+    /// its amount and the reason), in English like the other notices. Nothing when the payment gave nothing.</summary>
+    void NotifyReferral(Db con, string intro, Reward paid)
+    {
+        string Name(long id) => ItemInfo(id) is { } info ? Py.Str(info["name"]) : $"item {id}";
+        var instead = paid.Instead ?? [];
+        var got = new List<string>();
+        if (paid.Gm - instead.Sum(i => i.Gm) is > 0 and var own) got.Add($"{own} gm$");
+        if (paid.Em > 0) got.Add($"{paid.Em} em$");
+        got.AddRange(paid.Items.Select(i => $"{i.Count} x {Name(i.Id)}"));
+        got.AddRange(instead.Select(i => $"{i.Gm} gm$ for the {(i.Count > 1 ? $"{i.Count} x " : "")}{Name(i.Id)}, because you already own {(i.Count > 1 ? "them" : "it")}"));
+        if (got.Count == 0) return;
+        Uploads.Notify(con, $"{intro}: you received {(got.Count == 1 ? got[0] : string.Join(", ", got[..^1]) + " and " + got[^1])}.");
     }
 
     /// <summary>Pays the reward to the account `con` is scoped to (<see cref="PlanReferral"/>): a wallet row `summary` ("Referral reward", the bug bounty's "Bug report reward") per currency (the items given listed on the first, or on a row of 0 gm$ when only items are paid; the gm$ row
@@ -280,7 +304,7 @@ public sealed partial class State
             var ladder = Ladder(kind);
             var pay = reward is not null && recruits > Math.Max(before[ladder], OnRecord(ladder));
             if (con.Exec("INSERT OR IGNORE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, ?)", recruiter, kind, recruits, now, pay ? 1 : 0) > 0 && pay)
-                PayReferral(con.Sharing(recruiter), reward!);
+                NotifyReferral(con.Sharing(recruiter), StepNotice(kind, recruits), PayReferral(con.Sharing(recruiter), reward!));
         }
     }
 
@@ -437,7 +461,7 @@ public sealed partial class State
                 lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {recruits}: {(apply ? "paid" : "would pay")} {PlannedText(con, reward!, planned)}");
                 if (!apply) continue;
                 con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, recruits, (long)Clock());
-                PayReferral(con, reward!);
+                NotifyReferral(con, StepNotice(kind, recruits), PayReferral(con, reward!));
             }
             con.Commit();
         }
@@ -463,6 +487,18 @@ public sealed partial class State
     /// <summary>How many further recruits the count has past the last step of the list (0 for an empty list).</summary>
     static long ExtraReached(ReferralTier[] steps, long n) => steps.Length > 0 ? Math.Max(0, n - steps[^1].Recruits) : 0;
 
+    /// <summary>`admin referral mark-welcome`: marks as paid the welcome reward of every entry made at or after `since` that has no mark (what a server from before the marker paid at the entry and left empty), so `pay-welcome` never pays it again. Without
+    /// `apply` only counts them. The operator gives the time the older server started with `recruit_reward` set.</summary>
+    public List<string> MarkWelcomePaid(long since, bool apply)
+    {
+        using var con = Store.Open();
+        con.Begin(apply);
+        var n = (long)con.Scalar("SELECT COUNT(*) FROM referrals WHERE welcome_ts IS NULL AND entered_ts >= ?", since)!;
+        if (apply) con.Exec("UPDATE referrals SET welcome_ts = entered_ts WHERE welcome_ts IS NULL AND entered_ts >= ?", since);
+        con.Commit();
+        return [apply ? $"marked {n}" : $"dry run: {n} to mark; add --apply to mark"];
+    }
+
     static string Welcome(object? paidTs) => paidTs is DBNull or null ? "not paid" : "paid";
 
     /// <summary>`admin referral pay-welcome`: pays the welcome reward that is set now (`recruit_reward`) to every recruit whose entry paid none (<c>welcome_ts</c> empty: he entered a code while it was unset), once, and marks him;
@@ -484,7 +520,7 @@ public sealed partial class State
             if (apply)
             {
                 con.Exec("UPDATE referrals SET welcome_ts = ? WHERE recruit_id = ?", (long)Clock(), recruit);
-                PayReferral(con, reward);
+                NotifyReferral(con, "Thank you for entering a referral code", PayReferral(con, reward));
             }
             con.Commit();
         }

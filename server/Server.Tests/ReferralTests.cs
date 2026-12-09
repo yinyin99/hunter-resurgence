@@ -252,6 +252,70 @@ public class ReferralTests : StateTestBase
         Assert.Contains(state.ReferralReport(null), l => l.Contains("bob") && l.EndsWith("welcome reward paid"));
     }
 
+    string[] Notices(long account)  // the inbox rows from the notice sender, oldest first
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT content FROM messages WHERE account_id = $a AND sender = ? ORDER BY rowid", State.SYSTEM_SENDER).Select(r => (string)r[0])];
+    }
+
+    [Fact]
+    public void EveryReferralPaymentWritesOneInboxMessageInEnglishInItsTransactionSayingWhatWasReceived()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);  // no reward yet: no message
+        Assert.Empty(Notices(b));
+        Own(b, 4);
+        Own(a, 4);
+        Referral("""{"weekly_cap": 100, "recruit_reward": {"gm": 500, "em": 20, "items": [{"id": 3, "count": 1}, {"id": 4, "count": 1}]}, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": null}]}""");
+
+        Assert.Equal(["dry run: 1 to pay; add --apply to pay"], state.PayWelcomeRewards(apply: false)[^1..]);
+        Assert.Empty(Notices(b));  // the dry run writes nothing
+        state.PayWelcomeRewards(apply: true);
+        Assert.Equal(["Thank you for entering a referral code: you received 500 gm$, 20 em$, 1 x Test Loose and 85 gm$ for the Test Limited, because you already own it."], Notices(b));
+        state.PayWelcomeRewards(apply: true);
+        Assert.Single(Notices(b));  // a second run pays and writes nothing
+
+        Recruit(c, a);  // paid at the entry: one message
+        Assert.Equal("Thank you for entering a referral code: you received 500 gm$, 20 em$, 1 x Test Loose and 1 x Test Limited.", Assert.Single(Notices(c)));  // he owns none of it
+
+        Qualify(b);  // the recruiter reaches level 1: one message
+        Assert.Equal(["Referral reward: reward level 1 reached: you received 100 gm$."], Notices(a));
+    }
+
+    [Fact]
+    public void PayQualifiedWritesOneMessageToTheRecruiterPerPaymentAndNoneInTheDryRun()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": null}, {"recruits": 2, "reward": null}], "extra_recruit_reward": null}""");
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        Qualify(b);
+        Qualify(c);
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": {"em": 5}}]}""");
+        state.PayReferralMilestones(apply: false);
+        Assert.Empty(Notices(a));
+        state.PayReferralMilestones(apply: true);
+        Assert.Equal(["Referral reward: reward level 1 reached: you received 100 gm$.", "Referral reward: reward level 2 reached: you received 5 em$."], Notices(a));
+    }
+
+    [Fact]
+    public void MarkWelcomeMarksTheUnmarkedEntriesFromATimeOnAndThePayWelcomeDryRunThenShowsNothingForThem()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        at += Hour;
+        var since = (long)at;
+        Recruit(c, a);
+        Referral("""{"recruit_reward": {"gm": 5}}""");
+        Assert.Equal(["dry run: 1 to mark; add --apply to mark"], state.MarkWelcomePaid(since, apply: false));
+        Assert.Equal(0L, Marked(c));
+        Assert.Equal(["marked 1"], state.MarkWelcomePaid(since, apply: true));
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Equal(2, dry.Count);
+        Assert.Contains("bob: would pay 5 gm$", dry[0]);  // before the time: still to pay
+        Assert.Equal((1L, 0L), (Marked(c), Marked(b)));
+    }
+
     [Fact]
     public void PayWelcomeSkipsADroppedEntryAndABannedRecruitAndPaysAnItemOverTheOwnLimitInGmInstead()
     {
