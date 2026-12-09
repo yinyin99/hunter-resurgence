@@ -117,6 +117,7 @@ public sealed class DailyRewardsTests : UiContext
         cut.Find("a.btn").Click();
 
         Assert.Equal(["a"], service.Claims);
+        Assert.Equal("", cut.Find("p[role=status]").TextContent);  // nothing is announced for a claim the server did not confirm
         Assert.Equal("https://example.com/a", cut.Find("a.btn").GetAttribute("href"));  // the page did not take the link: the browser follows it
         Assert.False(cut.Find("li.card").ClassList.Contains("done"));  // and the card says what the server says
     }

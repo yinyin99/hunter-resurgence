@@ -62,6 +62,7 @@
     {
         await Service.ClaimAsync(link.Key);
         data = await Service.GetAsync() ?? data;
-        announce = $"{link.Label}: {L["DailyLinks.Claimed"]}";
+        // said only when the server confirmed it: the card was open and now reads claimed
+        announce = !link.Claimed && data?.Links.FirstOrDefault(l => l.Key == link.Key)?.Claimed == true ? $"{link.Label}: {L["DailyLinks.Claimed"]}" : null;
     }
 }
