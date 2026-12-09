@@ -242,6 +242,38 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
         Assert.Equal(1, state.Unread(Bob));  // lifted: listed and counted again
     }
 
+    // a player named like the notice sender (an account from before the name was reserved) is no notice thread, and the notices are still opened by their own key
+    [Fact]
+    public async Task TestAPlayerNamedServerHasHisOwnThreadAndTheNoticesAreAddressedByTheirKey()
+    {
+        state.CreateAccount(202, "SERVER");
+        Friends(Me, 202);
+        await Send(Me, "server", "from a player");
+        using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'a notice', 1)", State.SYSTEM_SENDER);
+
+        var list = await Conversations(Me);
+        Eq("""[["Server", "@notice"], ["SERVER", "SERVER"]]""", new JsonArray([.. list.OrderBy(c => (string)c!["key"]! == "@notice" ? 0 : 1).Select(c => (JsonNode?)T(c!["handle"], c["key"]))]));
+        Eq("""{"messages": [{"mine": false, "content": "a notice", "ts": 1}]}""", Body(await Get(Me, "/account/messages/thread?handle=@notice")));
+        Eq($$"""{"messages": [{"mine": true, "content": "from a player", "ts": 1800000000}]}""", Body(await Get(Me, "/account/messages/thread?handle=server")));
+        Assert.Equal(1, state.Unread(Me));
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=server")).Status);
+        Assert.Equal(1, state.Unread(Me));  // the player's thread does not read the notices
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=@notice")).Status);
+        Assert.Equal(0, state.Unread(Me));
+    }
+
+    [Theory]
+    [InlineData("Server")]
+    [InlineData("server")]
+    [InlineData("SERVER")]
+    public void TestTheNoticeSendersNameCannotBeTaken(string handle)
+    {
+        Assert.NotNull(Resurgence.Server.Handles.Problem(handle));  // sign-up, the player's own rename and the operator's rename all ask this
+        Assert.Equal("invalid", Resurgence.Server.Handles.Own(state, Me, handle, apply: true).Status);
+        Assert.Equal("Me_Hunter", state.Store.HandleOf(Me));
+        Assert.Equal(400, AdminApi.Rename(state, Me.ToString(), handle, apply: true).Status);
+    }
+
     [Fact]
     public async Task TestALocalServerHasNoPrivateMessages()
     {
@@ -284,7 +316,7 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
         var game = Reply(state.ConversationsReply(Me)).AsArray();
         Eq("""[["Server", 1024], ["Alive", 201], ["NewName", 300]]""", new JsonArray([.. game.Select(c => (JsonNode?)T(c!["handle"], c["user_id"]))]));
 
-        Assert.Equal(200, (await Get(Me, "/account/messages/thread?handle=Server")).Status);
+        Assert.Equal(200, (await Get(Me, "/account/messages/thread?handle=@notice")).Status);
         Eq("""{"messages": [{"mine": false, "content": "hello from Alive", "ts": 1700000500}]}""", Body(await Get(Me, "/account/messages/thread?handle=alive")));
         // the claimed partner's messages are theirs under the account's id, whatever id the backup saved them under
         Eq("""{"messages": [{"mine": false, "content": "from the old id", "ts": 1700000400}, {"mine": true, "content": "mine", "ts": 1700000390}]}""", Body(await Get(Me, "/account/messages/thread?handle=NewName")));

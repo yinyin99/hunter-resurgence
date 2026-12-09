@@ -1193,7 +1193,7 @@ void ReviewMessages(string[] a)
     }
     var all = MessageReports.List(state.Store);
     foreach (var r in all)
-        Console.WriteLine($"{r.Id}\treported by account {r.Reporter} {r.ReporterHandle ?? "(deleted)"}\tsent by account {r.Sender} {r.SenderHandle ?? "(deleted)"}\tsent {DateTimeOffset.FromUnixTimeSeconds(r.SentTs):u}\treported {DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{r.Content.ReplaceLineEndings("\\n")}");
+        Console.WriteLine($"{r.Id}\treported by account {r.Reporter} {r.ReporterHandle ?? "(deleted)"}\tsent by account {r.Sender} {r.SenderHandle ?? "(deleted)"}\tsent {DateTimeOffset.FromUnixTimeSeconds(r.SentTs):u}\treported {DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{State.Printable(r.Content.ReplaceLineEndings("\\n"), State.MessageMax * 2)}");
     if (all.Count == 0) Console.WriteLine("no reported messages");
 }
 

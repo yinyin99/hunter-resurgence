@@ -6,27 +6,11 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
-    /// <summary>The longest message (characters), and the most one player sends in <see cref="MessageWindowSeconds"/>.</summary>
-    public const int MessageMax = 1024, MessagesPerWindow = 30, MessageWindowSeconds = 600;
+    /// <summary>The longest message (UTF-16 units, as the page's `maxlength` counts); the send limit is <see cref="MessagesPerWindow"/> (ReadLimit.cs).</summary>
+    public const int MessageMax = 1024;
 
     /// <summary>What became of a send: `Ok` also for a message a blocked sender wrote, which is dropped without telling him.</summary>
     public enum SendResult { Ok, Empty, TooLong, NoUser, Self, NotFriend, Rate }
-
-    // ponytail: in memory, so a restart forgets the counts (like ReadLimit.cs); one queue of send times per account
-    readonly Dictionary<long, Queue<double>> sendTimes = [];
-
-    bool SendAllowed(long account)
-    {
-        lock (sendTimes)
-        {
-            var now = Clock();
-            if (!sendTimes.TryGetValue(account, out var times)) sendTimes[account] = times = new();
-            while (times.Count > 0 && now - times.Peek() >= MessageWindowSeconds) times.Dequeue();
-            if (times.Count >= MessagesPerWindow) return false;
-            times.Enqueue(now);
-            return true;
-        }
-    }
 
     /// <summary>`POST /account/messages/send`: <paramref name="text"/> (trimmed, at most <see cref="MessageMax"/> characters) to the friend with this handle. Every try that gets past the text counts for the sender's rate limit
     /// (<see cref="MessagesPerWindow"/> in <see cref="MessageWindowSeconds"/> seconds), so a probe of handles is limited too. A recipient who blocked the sender gets nothing and the sender is told <see cref="SendResult.Ok"/>.
@@ -37,7 +21,7 @@ public sealed partial class State
         if (text.Length == 0) return SendResult.Empty;
         if (text.Length > MessageMax) return SendResult.TooLong;
         if (!Online) return SendResult.NoUser;
-        if (!SendAllowed(from)) return SendResult.Rate;
+        if (!MessageAllowed(from)) return SendResult.Rate;
         if (PublicAccount(handle.Trim()) is not { } to) return SendResult.NoUser;
         if (to == from) return SendResult.Self;
         if (!Store.FriendsOf(from, LocalAccount).Friends.Contains(to)) return SendResult.NotFriend;

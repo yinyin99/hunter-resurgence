@@ -498,6 +498,9 @@ public class ProgramCommandTests : IDisposable
 
         var line = Assert.Single(Ok("review", "messages")).Split('\t');
         Assert.Equal(["1", $"reported by account {Alice} alice", $"sent by account {Bob} bob", $"sent {DateTimeOffset.FromUnixTimeSeconds(sent):u}", $"reported {DateTimeOffset.FromUnixTimeSeconds(sent + 60):u}", "rude\\nwords"], line);
+        using (var con = state.Store.Open())  // a text with an escape sequence, a bell and a tab must not reach the operator's terminal as such
+            con.Exec("UPDATE message_reports SET content = 'a' || char(27) || '[31mred' || char(7) || char(9) || 'tab' WHERE id = 1");
+        Assert.Equal("a[31mredtab", Assert.Single(Ok("review", "messages")).Split('\t')[^1]);
         Assert.Equal("no reported message 9", Fails("review", "messages", "9", "dismiss"));
         Assert.Equal(["1 dismissed"], Ok("review", "messages", "1", "dismiss"));
         Assert.Equal(["no reported messages"], Ok("review", "messages"));

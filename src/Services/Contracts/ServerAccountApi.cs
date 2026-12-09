@@ -114,8 +114,8 @@ public static class ServerAccountApi
     public static string InLanguage(string path) => Language is { Length: > 0 } language ? $"{path}?lang={Uri.EscapeDataString(language)}" : path;
 }
 
-/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds, <c>Profile</c> whether the partner has a profile to link to (the server's notices have none; a server that does not say has one), <c>Blocked</c> whether the player blocked the partner.</summary>
-public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null, bool Profile = true, bool Blocked = false);
+/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds, <c>Profile</c> whether the partner has a profile to link to (the server's notices have none; a server that does not say has one), <c>Blocked</c> whether the player blocked the partner, <c>Key</c> what the other calls take for it (the handle, but <c>@notice</c> for the server's notices: a player may have the notice sender's name); a server that does not say has the handle.</summary>
+public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null, bool Profile = true, bool Blocked = false, string? Key = null);
 
 public sealed record ServerConversations(ServerConversation[] Conversations);
 

@@ -39,7 +39,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     public bool Enabled => archive.Enabled;
 
     bool NameFree(long account, string handle) =>
-        Uploads.AdoptableHandle.IsMatch(handle) && (Store.AccountByHandle(handle) is not { } holder || holder == account) && !Store.Reserved(handle, account, (long)state.Clock(), state.RenameCooldownDays);
+        Uploads.AdoptableHandle.IsMatch(handle) && !Handles.Reserved(handle) && (Store.AccountByHandle(handle) is not { } holder || holder == account) && !Store.Reserved(handle, account, (long)state.Clock(), state.RenameCooldownDays);
 
     /// <summary>Count one lookup of the account today; false when the day's lookups are used (the count is a row, so a restart keeps it).</summary>
     bool Spend(long account)

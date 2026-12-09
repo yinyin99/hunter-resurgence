@@ -30,7 +30,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
         var many = mock is "messages:many" or "messages:notice-many";
         List<Conversation> list =
             [new("Moss_Walker", "Hey there. I heard you had a bit of trouble finding an animal you winged out there...", new(2026, 1, 3), mock == "messages:unread", "avatar-1000003"), new("Ranger_Test", "See you there", new(2026, 1, 1), false, "avatar-1000008", Blocked: mock == "messages:blocked")];
-        if (notice) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false));
+        if (notice) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false, Key: "@notice"));
         if (many)
         {
             list.Insert(0, new("Long_Name_Hunter_2026_X", "A very long unbroken preview text that keeps going and going without any ending at all", DateTime.UtcNow.AddDays(-1), false, "avatar-1000011"));
@@ -43,7 +43,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
     {
         Dictionary<string, List<Message>> threads = [];
         if (mock is "messages:notice" or "messages:notice-many")
-            threads["Server"] = [new(false, "Your backup was restored. Your account now holds the profile of the backup. Questions? Ask on the Discord server.", TimeSpan.FromHours(5)),
+            threads["@notice"] = [new(false, "Your backup was restored. Your account now holds the profile of the backup. Questions? Ask on the Discord server.", TimeSpan.FromHours(5)),
                 new(false, "The server restarts tonight at 20:00 UTC for about ten minutes. Finish your hunt before then.", TimeSpan.FromDays(3)), new(false, "Your backup could not be restored: it holds only pictures.", TimeSpan.FromDays(40))];
         if (mock is "messages:many" or "messages:notice-many")
             threads["Moss_Walker"] = [new(false, Longest, TimeSpan.FromHours(2)), new(true, "Ok", TimeSpan.FromHours(3)),
@@ -71,7 +71,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
 
     void Replace(string handle, Func<Conversation, Conversation> change)
     {
-        var i = conversations.FindIndex(c => c.Handle == handle);
+        var i = conversations.FindIndex(c => c.Id == handle);
         if (i >= 0) conversations[i] = change(conversations[i]);
     }
 

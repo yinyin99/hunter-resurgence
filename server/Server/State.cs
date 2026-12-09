@@ -1526,6 +1526,9 @@ public sealed partial class State
         return RestoredReads.FillMissing(me, baseReply);
     }
 
+    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit).</summary>
+    public const string NoticeKey = "@notice";
+
     JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
 
     /// <summary>The unread messages of the account: the notice sender's and the private ones (`Me/poll`'s `unread_messages`, the status bar's dot).</summary>
@@ -1545,9 +1548,9 @@ public sealed partial class State
     static string Plain(JsonNode? n) => n is JsonValue v ? v.ToString() : "";
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
-    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar, profile[, blocked]}]}`, the notice sender's first, then the others (<see cref="Inbox"/>); `avatar` is the partner's
+    /// <summary>`GET /account/messages`: `{conversations: [{handle, key, preview, ts, unread, avatar, profile[, blocked]}]}`, the notice sender's first, then the others (<see cref="Inbox"/>); `avatar` is the partner's
     /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread and a partner with messages sent here can be `unread`, as the game's `unread_messages` counts only them: a restored
-    /// conversation saved unread can never be marked read, so it is sent as read. `profile` is whether the partner has a profile to link to (every one but the notice sender), `blocked` is present (true) for a partner the player blocked.</summary>
+    /// conversation saved unread can never be marked read, so it is sent as read. `key` is what the other calls take for the conversation: the handle, but <see cref="NoticeKey"/> for the notice thread (no handle can be that, while a player may have the notice sender's name). `profile` is whether the partner has a profile to link to (every one but the notice sender), `blocked` is present (true) for a partner the player blocked.</summary>
     public JsonObject WebConversations(long account, string site)
     {
         var blocked = Online ? BlockedBy(account) : [];
@@ -1557,7 +1560,7 @@ public sealed partial class State
             {
                 var o = new JsonObject
                 {
-                    ["handle"] = Plain(c.Game["handle"]), ["preview"] = Plain(c.Game["preview"]), ["ts"] = Time(c.Game["ts"]), ["unread"] = c.Unread,
+                    ["handle"] = Plain(c.Game["handle"]), ["key"] = c.Partner == SYSTEM_SENDER ? NoticeKey : Plain(c.Game["handle"]), ["preview"] = Plain(c.Game["preview"]), ["ts"] = Time(c.Game["ts"]), ["unread"] = c.Unread,
                     ["avatar"] = ConversationAvatar(c.Game, site), ["profile"] = c.Partner != SYSTEM_SENDER,
                 };
                 if (blocked.Contains(c.Partner)) o["blocked"] = true;
@@ -1577,7 +1580,8 @@ public sealed partial class State
     /// that is none of the <see cref="Inbox"/> (a hidden restored conversation too). A message is the player's own when its author's user id is not the partner's.</summary>
     public JsonObject? WebThread(long account, string handle, bool markRead = false)
     {
-        if (Inbox(account, PublicAccount(handle) ?? -1).FirstOrDefault(c => string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
+        var notice = handle == NoticeKey;
+        if (Inbox(account, notice ? -1 : PublicAccount(handle) ?? -1).FirstOrDefault(c => notice ? c.Partner == SYSTEM_SENDER : c.Partner != SYSTEM_SENDER && string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
         var partner = c.Partner.ToString();
         var messages = ThreadOf(account, partner, markRead, c)["messages"] as JsonArray ?? [];
         return new()

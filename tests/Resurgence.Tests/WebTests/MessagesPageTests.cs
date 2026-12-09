@@ -177,6 +177,22 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
+    public void APlayerNamedLikeTheNoticeSenderIsAnotherConversationThanTheNotices()
+    {
+        Messages();
+        spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
+            [new("Server", "A notice", new DateTime(2026, 1, 4), false, Avatars.Default, Profile: false, Key: "@notice"), new("Server", "A player", new DateTime(2026, 1, 3), false)]);
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Server"));
+
+        Assert.Equal(["/messages/@notice", "/messages/Server"], cut.FindAll("aside li a").Select(a => a.GetAttribute("href")!));
+        Assert.Contains("ThreadAsync(Server)", spy.Calls);  // the player's, not the notices'
+        Assert.DoesNotContain("ThreadAsync(@notice)", spy.Calls);
+        Assert.Equal("/profile/Server", cut.Find("section h4 a").GetAttribute("href"));
+        Assert.Single(cut.FindAll("aside li.on"));
+        Assert.NotEmpty(cut.FindAll("#sendMessage"));
+    }
+
+    [Fact]
     public void APartnerWithoutAProfileIsNoLinkInTheHeaderOrAboveAMessage()
     {
         Messages();

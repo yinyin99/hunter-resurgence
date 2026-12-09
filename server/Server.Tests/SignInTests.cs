@@ -156,6 +156,8 @@ public class HandleTests
     [InlineData("naïve")]
     [InlineData("a<b>c")]
     [InlineData("abc\n")]
+    [InlineData("Server")]
+    [InlineData("sERVER")]
     public void TestBadHandles(string handle) => Assert.NotNull(Handles.Problem(handle));
 }
 
@@ -633,14 +635,14 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var xhr = new[] { ck, ("X-Requested-With", "XMLHttpRequest") };
         Eq("true", Unread(await Get("web.test", "/account/messages", ck)));
 
-        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=server", ck)).Status);
+        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=@notice", ck)).Status);
         Assert.Equal(1, state.Unread(me));  // read only
-        Assert.Equal(400, (await MarkRead("handle=Server", ck)).Status);  // not from a page of this server
-        Assert.Equal(401, (await MarkRead("handle=Server", ("X-Requested-With", "XMLHttpRequest"))).Status);
+        Assert.Equal(400, (await MarkRead("handle=@notice", ck)).Status);  // not from a page of this server
+        Assert.Equal(401, (await MarkRead("handle=@notice", ("X-Requested-With", "XMLHttpRequest"))).Status);
         Assert.Equal(404, (await MarkRead("handle=nobody", xhr)).Status);
         Assert.Equal(1, state.Unread(me));
 
-        Assert.Equal(200, (await MarkRead("handle=server", xhr)).Status);
+        Assert.Equal(200, (await MarkRead("handle=@notice", xhr)).Status);
 
         Eq("false", Unread(await Get("web.test", "/account/messages", ck)));
         Assert.Equal(0, state.Unread(me));  // Me/poll's unread_messages
@@ -913,6 +915,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
             ("600 pictures a minute", state.PictureAllowed, State.PicturesPerMinute),
             ("30 friend searches an hour", state.SearchAllowed, State.SearchesPerHour),
             ("60 renames an hour", state.RenameAllowed, State.RenamesPerHour),
+            ("30 messages in 10 minutes", state.MessageAllowed, State.MessagesPerWindow),
         ];
         var account = 500L;
         foreach (var (limit, take, max) in caps)
@@ -926,7 +929,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         // one alert an hour per account, shared by the caps: the second cap of the same account is not alerted
         for (var i = 0; i < State.RenamesPerHour; i++) Assert.True(state.RenameAllowed(501));
         Assert.False(state.RenameAllowed(501));
-        Assert.Equal(4, alerts.Count);
+        Assert.Equal(5, alerts.Count);
     }
 
     [Fact]
