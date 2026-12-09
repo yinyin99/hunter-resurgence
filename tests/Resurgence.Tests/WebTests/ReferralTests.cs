@@ -412,6 +412,17 @@ public sealed class ReferralTests : UiContext
         Assert.Empty(LinkPage("taken").FindAll(".code"));
     }
 
+    [Fact]
+    public async Task SignedOutTheLinkPageIsAsBefore()
+    {
+        Use();
+        await Services.GetRequiredService<ISessionService>().SignOutAsync();
+        var cut = LinkPage();
+
+        Assert.Empty(cut.FindAll(".code"));
+        Assert.Equal(T("DiscordLink.Linked"), cut.Find("h1").TextContent);
+    }
+
     // ---- the invitation link
 
     [Fact]
