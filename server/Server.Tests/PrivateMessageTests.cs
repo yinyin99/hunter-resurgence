@@ -230,6 +230,19 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestUnreadMessagesOfABannedSenderAreNotCountedBecauseTheirConversationIsHidden()
+    {
+        Friends(Me, Bob);
+        await Send(Me, "Bob", "hello");
+        Assert.Equal(1, state.Unread(Bob));
+        using (var con = state.Store.Open()) con.Exec("UPDATE accounts SET banned = 1 WHERE id = ?", Me);
+        Assert.Equal(0, state.Unread(Bob));  // the dot and the game's unread_messages can go
+        Assert.Empty(await Conversations(Bob));
+        using (var con = state.Store.Open()) con.Exec("UPDATE accounts SET banned = 0 WHERE id = ?", Me);
+        Assert.Equal(1, state.Unread(Bob));  // lifted: listed and counted again
+    }
+
+    [Fact]
     public async Task TestALocalServerHasNoPrivateMessages()
     {
         await StartAsync(offline: true);

@@ -1323,7 +1323,7 @@ public sealed class Store
 
     /// <summary>The account that now holds the profile of the old user id `uid` (inside the caller's transaction): the account with that id (it kept its own, or took the
     /// zip's), else the account a zip of that user id was restored onto (`restored_ids`; it proves more than the archive), else the account of the first restored claim
-    /// of that archived user id. Null while none does.</summary>
+    /// of that archived user id. Null while none does. `State.HoldersOf` (the inbox) repeats this order in one SQL query for a whole list: change both together.</summary>
     public static long? Holder(Db con, long uid) =>
         (con.Scalar("SELECT id FROM accounts WHERE id = ?", uid) as long?)
         ?? (con.Scalar("SELECT account_id FROM restored_ids WHERE user_id = ?", uid) as long?)

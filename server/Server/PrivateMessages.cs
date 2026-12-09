@@ -72,10 +72,11 @@ public sealed partial class State
         return [.. con.Rows("SELECT blocked FROM message_blocks WHERE blocker = ?", account).Select(r => (long)r[0])];
     }
 
+    /// <summary>The unread messages players sent the account: only from senders <see cref="MessagePartners"/> lists (a banned sender's conversation is hidden, so it could never be read and would keep the dot on).</summary>
     long PrivateUnread(long account)
     {
         using var con = Store.Open();
-        return (long)con.Scalar("SELECT COUNT(*) FROM private_messages WHERE recipient = ? AND read = 0", account)!;
+        return (long)con.Scalar("SELECT COUNT(*) FROM private_messages m JOIN accounts a ON a.id = m.sender AND a.banned = 0 WHERE m.recipient = ? AND m.read = 0", account)!;
     }
 
     /// <summary>One conversation of the inbox: <see cref="Game"/> is its entry in `Chat/conversations`; <see cref="Partner"/> the notice sender's id, or the partner's account id
@@ -89,7 +90,7 @@ public sealed partial class State
     }
 
     /// <summary>Who of the saved user ids is a player here now (`uid`: its account id and handle): an account with that id, else the account a zip of that user id was restored onto, else the account of a restored claim of that archived
-    /// user id (<see cref="Store.Holder"/>); not a banned account and not the sample's. One query for the whole list.</summary>
+    /// user id (<see cref="Store.Holder"/>, the same order: keep the two together); not a banned account and not the sample's. One query for the whole list.</summary>
     Dictionary<long, (long Account, string Handle)> HoldersOf(IEnumerable<long> uids)
     {
         using var con = Store.Open();

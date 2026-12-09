@@ -416,6 +416,8 @@ Every player is in `state.db`. `accounts` holds the game's user id, the Steam id
 
 `handle_history` (#1268, no schema number: an additive table created at every start, no foreign keys) keeps every rename of an account: the handle it left, the one it took, the time and who made it; the handle left is reserved for the account for a while ([A player's own rename](#a-players-own-rename)); it goes with the account and moves with an account that is given another user id.
 
+`private_messages`, `message_blocks` and `message_reports` (schema 55, #1545, no foreign keys like `friends`, made at every start with `IF NOT EXISTS`) keep the messages between friends, the blocks and the reported messages ([Messages](#messages)); they go with either account, and move with an account that is given another user id. They are not in `PlayerTables`: both ends are accounts.
+
 `host_bans` (schema 42, no foreign keys like `friends`) keeps the multiplayer bans of the hosts: the host's account, the banned account and the time ([The host's bans](#the-hosts-bans)); it goes with either account, and moves with an account that is given another user id.
 
 `harvest_links` (schema 44, with the `photos` columns `kill_id` and `taker`) notes, on the harvester's account, each multiplayer harvest that counted for the shooter: the animal as the harvester's game knows it (`individual`, the harvester's latest event 7 of it), the shooter's account and his kill, so the trophy shot the harvester takes of it is the shooter's ([The harvester's trophy shot](#multiplayer)); it goes with either account, and moves with an account that is given another user id.
