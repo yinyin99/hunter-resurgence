@@ -109,8 +109,8 @@ public sealed partial class State
 
     /// <summary>"issue" or "thread" when that issue number or that forum post was paid (<c>bug_bounty_paid</c>: it stays when the account and its ledger rows are deleted), else null.</summary>
     string? BountyHeld(Db con, long issue, string? thread) =>
-        con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("issue", issue.ToString(CultureInfo.InvariantCulture))) is not null ? "issue"
-        : thread is not null && con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("thread", thread)) is not null ? "thread" : null;
+        con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("issue", issue.ToString(CultureInfo.InvariantCulture))) is not null || con.Scalar("SELECT 1 FROM bug_bounty WHERE issue = ?", issue) is not null ? "issue"
+        : thread is not null && (con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("thread", thread)) is not null || con.Scalar("SELECT 1 FROM bug_bounty WHERE thread = ?", thread) is not null) ? "thread" : null;  // the ledger too: a database restored without its key file hashes differently, and an account that still exists is then still refused cleanly
 
     /// <summary>"issue" or "thread" when that issue number or forum post was paid before, else null.</summary>
     public string? BountyHolds(long issue, string? thread)
@@ -170,12 +170,13 @@ public sealed partial class State
         var account = discordId is not null ? DiscordAccount(discordId) : AdminApi.ResolveAccount(this, who) is { } id && Store.AccountExists(id) ? id : (long?)null;
         if (account is not { } found) return (false, discordId is not null ? "no account has linked that Discord id" : $"no account {who}");
         var handle = Store.HandleOf(found);
+        if (thread is not null && (thread = BugBountyHook.ThreadId(thread)) is null) return (false, "the thread is not a forum post id");
         var outcome = PayBounty(issue, thread, found, discordId, key, apply);
         return outcome.Result switch
         {
             BountyResult.Paid => (true, $"issue #{issue}: paid {key} ({DescribeReward(outcome.Reward!)}) to account {found} {handle}"),
             BountyResult.WouldPay => (true, $"issue #{issue}: would pay {key} ({DescribeReward(outcome.Reward!)}) to account {found} {handle}; add --apply to pay"),
-            BountyResult.Already => (false, $"issue #{issue} or its thread is already in the ledger"),
+            BountyResult.Already => (false, $"issue #{issue} or its thread was already paid"),
             BountyResult.Banned => (false, $"account {found} {handle} is banned"),
             _ => (false, "no account has linked that Discord id"),
         };
@@ -233,6 +234,10 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         return CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), body), given);
     }
 
+    /// <summary>A thread id as the ledger and its hashes hold it: digits only, no leading zero (the hook and `admin bounty pay --thread` both go through this); null for anything else.</summary>
+    public static string? ThreadId(string? raw) =>
+        long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id.ToString(CultureInfo.InvariantCulture) : null;
+
     /// <summary>The time a Discord id (a snowflake) was made, in Unix milliseconds.</summary>
     public static long CreatedMs(long snowflake) => (snowflake >> 22) + DiscordEpochMs;
 
@@ -276,7 +281,7 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         var firstLine = (Text(issue["body"]) ?? "").Split('\n', 2)[0].TrimEnd('\r');
         if (ThreadLine.Match(firstLine) is not { Success: true } link || !long.TryParse(link.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var threadId))
             return Skip(number, "no \"Discord report: <thread link>\" on the first line of its body");
-        var thread = threadId.ToString(CultureInfo.InvariantCulture);
+        var thread = ThreadId(link.Groups[1].Value)!;
         var levels = labels.Select(cfg.KeyOf).OfType<string>().Where(k => !k.Equals(BugBountyConfig.ExploitLevel, StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
         if (levels.Count == 0) return Skip(number, "no priority label");
         if (levels.Count > 1) return Skip(number, "more than one priority label");

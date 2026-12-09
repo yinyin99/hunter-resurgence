@@ -572,8 +572,8 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var paid = state.PayBountyByHand(500, Reporter, "p1", ThreadOf(500), apply: true);  // the level without case
         Assert.Equal((true, $"issue #500: paid P1 (7500 gm$, 150 em$) to account {alice} alice"), paid);
         Assert.Equal((gm + 7500, 1L, 2), (Gm(alice), Count("bug_bounty"), Rows(alice).Count));
-        Assert.Equal((false, "issue #500 or its thread is already in the ledger"), state.PayBountyByHand(500, Reporter, "P1", null, apply: true));
-        Assert.Equal((false, "issue #501 or its thread is already in the ledger"), state.PayBountyByHand(501, Reporter, "P1", ThreadOf(500), apply: true));
+        Assert.Equal((false, "issue #500 or its thread was already paid"), state.PayBountyByHand(500, Reporter, "P1", null, apply: true));
+        Assert.Equal((false, "issue #501 or its thread was already paid"), state.PayBountyByHand(501, Reporter, "P1", ThreadOf(500), apply: true));
         Assert.Equal(1L, Count("bug_bounty"));
 
         var list = state.BountyReport(null);
@@ -734,16 +734,37 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         // the issues and threads stay paid: the same Discord linked to a new account is paid for neither again
         var again = Account("alice-again");
         Link(again, Reporter);
-        Assert.Equal((200, "ignored"), ((await Send(one)).Status, "ignored"));  // a redelivery of the first issue, or a reopen and a second close
+        var redelivered = await Send(one);  // a redelivery of the first issue, or a reopen and a second close
+        Assert.Equal((200, "ignored"), (redelivered.Status, Status(redelivered)));
         var second = await Send(Delivery(702, ThreadOf(700), labels: ["P1"]));  // a second issue with the first one's thread
         Assert.Equal("ignored", Status(second));
         Assert.Contains(Lines(), l => l == "bug bounty: issue #702: already paid: the thread was paid before");
-        Assert.Equal((false, "issue #700 or its thread is already in the ledger"), state.PayBountyByHand(700, Reporter, "P3", null, apply: true));
+        Assert.Equal((false, "issue #700 or its thread was already paid"), state.PayBountyByHand(700, Reporter, "P3", null, apply: true));
         Assert.Equal((0L, 0), (Count("bug_bounty"), Rows(again).Count));
         using var keys = state.Store.Open();
         var kept = keys.Rows("SELECT hash FROM bug_bounty_paid");
         Assert.Equal(4, kept.Count);  // an issue and a thread of each of the two payments
         Assert.All(kept, r => Assert.Matches("^[0-9a-f]{64}$", (string)r[0]));  // keyed hashes: no number, no id
+    }
+
+    [Fact]
+    public async Task ThePayCommandReadsAThreadIdAsTheHookDoesAndALostKeyFileStillRefusesAnExistingAccountsIssue()
+    {
+        var thread = ThreadOf(710);
+        Assert.Equal((false, "the thread is not a forum post id"), state.PayBountyByHand(710, Reporter, "P3", "0", apply: true));
+        Assert.True(state.PayBountyByHand(710, Reporter, "P3", "000" + thread, apply: true).Done);  // typed with leading zeros
+        using (var con = state.Store.Open())
+            Assert.Equal(thread, (string)con.Scalar("SELECT thread FROM bug_bounty")!);
+        Assert.Equal((false, "issue #711 or its thread was already paid"), state.PayBountyByHand(711, Reporter, "P3", "0" + thread, apply: true));
+        Open(thread, Reporter);
+        Assert.Equal("ignored", Status(await Send(Delivery(712, thread))));  // the hook finds it too
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #712: already paid: the thread was paid before");
+
+        using (var con = state.Store.Open())
+            con.Exec("DELETE FROM bug_bounty_paid");  // what a database restored without its key file looks like: no hash matches
+        Assert.Equal("ignored", Status(await Send(Delivery(713, thread))));  // the account still exists: the ledger row refuses it, no 500
+        Assert.Equal((false, "issue #710 or its thread was already paid"), state.PayBountyByHand(710, Reporter, "P3", null, apply: true));
+        Assert.Equal(1L, Count("bug_bounty"));
     }
 
     [Fact]
