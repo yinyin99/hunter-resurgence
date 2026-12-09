@@ -3,7 +3,7 @@
 @* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over *@
 @if (done is not null)
 {
-    <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", L.Reward(done.Reward)] : Tba)</p>
+    <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", L.Reward(done.Reward)] : Tba)@if (done.Reward is { Instead.Length: > 0 } paid) { <br />@L["Referral.EnteredInstead", paid.Instead()] }</p>
 }
 else if (Data.CanEnter)
 {

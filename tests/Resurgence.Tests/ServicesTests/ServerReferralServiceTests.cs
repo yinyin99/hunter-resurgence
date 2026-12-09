@@ -70,12 +70,13 @@ public class ServerReferralServiceTests
     [Fact]
     public async Task ACodeIsPostedAsJsonAndTheRecruiterAndRewardComeBack()
     {
-        var fake = new Fake(HttpStatusCode.OK, """{"status":"ok","recruiter":"Elk","reward":{"gm":500,"em":0,"items":[]}}""");
+        var fake = new Fake(HttpStatusCode.OK, """{"status":"ok","recruiter":"Elk","reward":{"gm":585,"em":0,"items":[],"instead":[{"id":4,"name":"Shotgun","count":1,"gm":85}]}}""");
         var r = await Make(fake).EnterAsync("ab-cd 2345");
 
         Assert.Equal((HttpMethod.Post, "/account/referral/code", "hr_session=abc", true, """{"code":"ab-cd 2345"}"""), (fake.Seen[0].Method, fake.Seen[0].Path, fake.Seen[0].Cookie, fake.Seen[0].Own, fake.Seen[0].Body));
         Assert.True(r.Ok);
-        Assert.Equal(("Elk", 500), (r.Value!.Recruiter, r.Value.Reward!.Gm));
+        Assert.Equal(("Elk", 585), (r.Value!.Recruiter, r.Value.Reward!.Gm));
+        Assert.Equal(("Shotgun", 85), (r.Value.Reward.Instead!.Single().Name, r.Value.Reward.Instead.Single().Gm));  // what was paid in gm$ instead of an item
     }
 
     [Theory]

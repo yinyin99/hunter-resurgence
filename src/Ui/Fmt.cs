@@ -212,6 +212,9 @@ public static class Fmt
     public static string Raw(double v) => v.ToString(English);
 
     /// <summary>A referral reward in words ("2,500 gm$, 250 em$, 1× Item"); "reward to be announced" while the operator has set none.</summary>
+    /// <summary>The items a payment paid in gm$ instead, in words ("1× Item (340 gm$)"); empty when none.</summary>
+    public static string Instead(this ReferralReward r) => string.Join(", ", (r.Instead ?? []).Select(i => $"{i.Count}× {i.Name} ({Num(i.Gm, "#,##0")} gm$)"));
+
     public static string Reward(this IStringLocalizer l, ReferralReward? r)
     {
         if (r is not { Any: true }) return l["Referral.Tba"];

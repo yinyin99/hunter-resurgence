@@ -3,8 +3,11 @@ namespace Resurgence.Services;
 /// <summary>An item of a referral reward, named by the server from its catalogue.</summary>
 public sealed record ReferralItem(int Id, string Name, int Count);
 
-/// <summary>What a referral reward gives: gm$, em$ and items. The server sends none (null) for a reward the operator has not set yet: "to be announced".</summary>
-public sealed record ReferralReward(int Gm, int Em, ReferralItem[]? Items)
+/// <summary>An item the player may not own more of, paid as its store price in gm$ instead (the gm$ are in <see cref="ReferralReward.Gm"/>).</summary>
+public sealed record ReferralInstead(int Id, string Name, int Count, int Gm);
+
+/// <summary>What a referral reward gives: gm$, em$ and items; what a payment paid also says the items paid in gm$ instead (<see cref="Instead"/>). The server sends none (null) for a reward the operator has not set yet: "to be announced".</summary>
+public sealed record ReferralReward(int Gm, int Em, ReferralItem[]? Items, ReferralInstead[]? Instead = null)
 {
     public bool Any => Gm > 0 || Em > 0 || Items is { Length: > 0 };
 }

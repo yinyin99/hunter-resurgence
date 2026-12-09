@@ -48,6 +48,6 @@ public sealed class MockReferralService(string? mock = null) : IReferralService
         var error = c switch { Own => "own", "LOOPLOOP" => "loop", "OLDOLD22" => "expired", "BANBAN22" => "banned", "ZZZZZZZZ" or "" => "unknown", _ => null };
         if (error is not null) return Task.FromResult(Result<ReferralEntered>.Fail("Referral.Error." + error));
         (entered, recruiter) = (c, "Moss_Walker");
-        return Task.FromResult(Result<ReferralEntered>.Success(new("Moss_Walker", mock == "referral:rewards" ? Welcome : null)));
+        return Task.FromResult(Result<ReferralEntered>.Success(new("Moss_Walker", mock == "referral:rewards" ? Welcome with { Gm = 340, Instead = [new(3, "3-9x40mm Rifle Scope", 1, 340)] } : null)));
     }
 }

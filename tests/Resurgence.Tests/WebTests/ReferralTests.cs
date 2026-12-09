@@ -188,7 +188,8 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$, 1× 20 GA Semi-Automatic Shotgun"), cut.Find("p.ok").TextContent);
+        // the scope the recruit may not own another of is paid as its price in gm$ (included in the 340), and the text says so, on its own line
+        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "340 gm$, 250 em$, 1× 20 GA Semi-Automatic Shotgun") + T("Referral.EnteredInstead", "1× 3-9x40mm Rifle Scope (340 gm$)"), cut.Find("p.ok").TextContent);
     }
 
     [Fact]
