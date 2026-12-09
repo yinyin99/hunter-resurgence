@@ -917,7 +917,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         {
             account++;
             for (var i = 0; i < max; i++) Assert.True(take(account));
-            Assert.Empty(alerts.Where(a => a.Item1 == account));  // the cap itself is no alert
+            Assert.DoesNotContain(alerts, a => a.Item1 == account);  // the cap itself is no alert
             Assert.False(take(account));
             Assert.Equal([(account, limit)], alerts.Where(a => a.Item1 == account));
         }
