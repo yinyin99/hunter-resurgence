@@ -110,7 +110,7 @@ static class LauncherServices
         // the feed's posts are the server's, which the launcher shows without a release; their pictures are on the server's address
         services.AddSingleton<INewsFeedService>(sp => new ServerNewsFeedService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), server.GetLeftPart(UriPartial.Authority), sp.GetRequiredService<ILogger<ServerNewsFeedService>>()));
         services.AddSingleton<IRestoreOfferService>(sp => new ServerRestoreOfferService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerRestoreOfferService>>()));
-        // the avatar (settings, sign-up) is the server's; the rest of the account settings is the mock's, which the live pages do not offer
+        // the account settings (avatar, name, header picture, bans, units, time zone, formats; sign-up) are the server's; only the recruit page is the mock's, which the live pages do not offer
         services.AddSingleton<IAccountService>(sp => new ServerAccountService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(),
             new MockAccountService(), sp.GetRequiredService<ILogger<ServerAccountService>>()));
         services.AddSingleton<ISignupService>(sp => new ServerSignupService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(),

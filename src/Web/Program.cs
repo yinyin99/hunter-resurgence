@@ -128,7 +128,7 @@ if (builder.Configuration["SERVER_URL"] is { Length: > 0 })
     builder.Services.Replace(ServiceDescriptor.Scoped<ISeasonalEventsService>(sp => new ServerSeasonalEventsService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerSeasonalEventsService>>())));
     // the Donate page's settings and the player's time played (docs/website.md#donate)
     builder.Services.Replace(ServiceDescriptor.Scoped<IDonateService>(sp => new ServerDonateService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDonateService>>())));
-    // the player's avatar and the choices of the settings and the sign-up page are the server's (docs/website.md#avatars); the name, the header picture and the bans too; the rest of the account settings is the mock's, and the live site does not offer it
+    // the player's avatar and the choices of the settings and the sign-up page are the server's (docs/website.md#avatars); the name, the header picture, the bans and the units, time zone and date and time formats too; only the recruit page is the mock's, and the live site does not offer it
     builder.Services.Replace(ServiceDescriptor.Scoped<IAccountService>(sp => new ServerAccountService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(),
         new MockAccountService(), sp.GetRequiredService<ILogger<ServerAccountService>>())));
     builder.Services.Replace(ServiceDescriptor.Scoped<ISignupService>(sp => new ServerSignupService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(),
