@@ -147,20 +147,23 @@ public sealed partial class State
         foreach (var id in bundles)
         {
             var bundle = Arr(G(application, "bundles", null)).FirstOrDefault(x => Py.Eq(x!["id"], id)) ?? throw new InvalidDataException($"{where}.bundles: bundle {id} is not in the catalogue");
-            var defs = new List<(long Id, JsonObject Def)>();
+            var copies = new Dictionary<long, long>();  // an item a bundle lists several times (a consumable) is that many copies, as buying the bundle gives
+            long total = 0;
             foreach (var item in Arr(bundle["items"]).Select(x => Py.L(x)))
             {
                 var def = items.GetValueOrDefault(item) ?? throw new InvalidDataException($"{where}.bundles: bundle {id} lists item {item}, which is not in the catalogue");
                 if (IsLicense(def) || Is(G(def, "cat", null), AmmoCategory) || Is(G(def, "type", null), SERVICE) || FuelItems.Contains(item))
                     throw new InvalidDataException($"{where}.bundles: bundle {id} lists item {item}, a license, ammunition, fuel or service, which a reward cannot give");
-                if (!listed.Add(item)) throw new InvalidDataException($"{where}.bundles: item {item} of bundle {id} is listed twice (in items, or in two bundles)");
-                defs.Add((item, def));
+                if (listed.Contains(item)) throw new InvalidDataException($"{where}.bundles: item {item} of bundle {id} is also listed in items or in another bundle of this reward");
+                copies[item] = copies.GetValueOrDefault(item) + 1;
+                total += Whole(def["price"]);
             }
-            long total = defs.Sum(d => Whole(d.Def["price"])), gmList = GmPerEm * Whole(bundle["price"]);
-            foreach (var (item, def) in defs)
+            long gmList = BundleGmList(bundle);
+            foreach (var (item, n) in copies)
             {
-                list.Add((item, 1));
-                shares.Add((item, total > 0 ? (gmList * Whole(def["price"]) + total - 1) / total : 0));
+                listed.Add(item);
+                list.Add((item, n));
+                shares.Add((item, total > 0 ? (gmList * Whole(items[item]["price"]) + total - 1) / total : 0));  // one copy's share; every listed copy is in the total
             }
         }
         return reward with { Items = [.. list], Bundles = null, Shares = [.. shares] };
@@ -250,7 +253,7 @@ public sealed partial class State
             var n = Math.Min(count, Math.Max(0, room));
             if (n > 0) { given.Add((id, n)); if (planned is not null) planned[id] = planned.GetValueOrDefault(id) + n; }
             if (n == count) continue;
-            if ((reward.Shares?.FirstOrDefault(x => x.Id == id) is { Gm: > 0 } share ? share.Gm : ReferralPrice(id)) is > 0 and var price) instead.Add((id, count - n, (count - n) * price));
+            if ((reward.Shares?.Where(x => x.Id == id).Select(x => (long?)x.Gm).FirstOrDefault() ?? ReferralPrice(id)) is > 0 and var price) instead.Add((id, count - n, (count - n) * price));
             else unpaid.Add((id, count - n));
         }
         return (new Reward(reward.Gm + instead.Sum(i => i.Gm), reward.Em, [.. given], instead.Count > 0 ? [.. instead] : null), [.. unpaid]);
@@ -538,16 +541,27 @@ public sealed partial class State
     /// <summary>How many further recruits the count has past the last step of the list (0 for an empty list).</summary>
     static long ExtraReached(ReferralTier[] steps, long n) => steps.Length > 0 ? Math.Max(0, n - steps[^1].Recruits) : 0;
 
-    /// <summary>`admin referral mark-welcome`: marks as paid the welcome reward of every entry made at or after `since` that has no mark (what a server from before the marker paid at the entry and left empty), so `pay-welcome` never pays it again. Without
-    /// `apply` only counts them. The operator gives the time the older server started with `recruit_reward` set.</summary>
+    /// <summary>`admin referral mark-welcome`: marks as paid the welcome reward of the entries made at or after `since` that have no mark and **were paid**: the recruit has a "Referral reward" wallet row written at the entry. A server from before the
+    /// marker wrote that row in the entry's own transaction, so its time is the entry's second or a few after it (up to 5 s are allowed for the transaction to cross a second); an entry made while the reward was unset has none and stays unmarked, for `pay-welcome`.
+    /// A line per entry (account, handle, entry time) and the count; without `apply` it writes nothing.</summary>
     public List<string> MarkWelcomePaid(long since, bool apply)
     {
-        using var con = Store.Open();
-        con.Begin(apply);
-        var n = (long)con.Scalar("SELECT COUNT(*) FROM referrals WHERE welcome_ts IS NULL AND entered_ts >= ?", since)!;
-        if (apply) con.Exec("UPDATE referrals SET welcome_ts = entered_ts WHERE welcome_ts IS NULL AND entered_ts >= ?", since);
-        con.Commit();
-        return [apply ? $"marked {n}" : $"dry run: {n} to mark; add --apply to mark"];
+        var lines = new List<string>();
+        List<(long Recruit, long Entered)> entries;
+        using (var all = Store.Open())
+            entries = [.. all.Rows("SELECT recruit_id, entered_ts FROM referrals WHERE welcome_ts IS NULL AND entered_ts >= ? ORDER BY entered_ts, recruit_id", since).Select(r => ((long)r[0], (long)r[1]))];
+        foreach (var (recruit, entered) in entries)
+        {
+            using var con = Con(recruit);
+            con.Begin(apply);
+            if (con.Scalar("SELECT 1 FROM wallet_log WHERE account_id = $a AND summary LIKE ? AND ts BETWEEN ? AND ? + 5", ReferralSummary + "%", entered, entered) is null) continue;  // no payment at the entry: it stays for `pay-welcome`
+            if (apply && con.Exec("UPDATE referrals SET welcome_ts = entered_ts WHERE recruit_id = ? AND welcome_ts IS NULL", recruit) == 0) continue;
+            lines.Add($"{recruit} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruit)}: entered at {RewardEvents.Iso(entered)}: {(apply ? "marked" : "would mark")}");
+            con.Commit();
+        }
+        if (apply) Console.WriteLine($"referral mark-welcome: {lines.Count} entries made since {RewardEvents.Iso(since)} marked as paid");  // the run is on record in the log
+        lines.Add(apply ? $"marked {lines.Count}" : $"dry run: {lines.Count} to mark; add --apply to mark");
+        return lines;
     }
 
     static string Welcome(object? paidTs) => paidTs is DBNull or null ? "not paid" : "paid";
