@@ -1467,7 +1467,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Ghidul jucătorului: fiecare pas și soluții pentru problemele frecvente</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Descarcă launcherul</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Pasul {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>La prima pornire, launcherul afișează dialogul butonului Joacă din Steam: alege „Închide Steam și setează”. Steam pornește din nou singur. Fișierele jocului nu sunt modificate niciodată.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Nu trebuie configurat nimic: launcherul conectează singur jocul la serverul comunității. Se oferă să preia butonul Joacă din Steam, cel mult o dată pe zi, până accepți sau bifezi „Nu mai întreba”: alege „Închide Steam și setează” (Steam pornește din nou singur). Fișierele jocului nu sunt modificate niciodată.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Apasă „Conectare cu Steam” în launcher și conectează-te în browserul care se deschide, cu contul Steam cu care joci. Alege o rezervație și un punct de start, apoi apasă Începeți jocul. Prima dată, Windows Firewall întreabă despre joc: alege Permite. Ține launcherul deschis cât joci.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Depanare</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Restaurați backup-ul</value></data>

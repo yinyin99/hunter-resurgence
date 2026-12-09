@@ -2480,7 +2480,7 @@ public sealed partial class State
     /// <summary>The placed items the launcher's map shows, by catalogue define (the first pattern that matches): the word a placed item with no catalogue name is called by. The bait sites are not here: <see cref="PlacedKind"/> takes them by their row's `bait_item`.</summary>
     static readonly (string Kind, string Word, System.Text.RegularExpressions.Regex Rx)[] PlacedKinds =
     [
-        ("tent", "Tent", TentDefine), ("caller", "Caller", new("ELECTRONIC_CALLER")), ("groundblind", "Blind", new("GROUND_BLIND|WATERFOWL_BLIND")),
+        ("tent", "Tent", TentDefine), ("caller", "Caller", new("ELECTRONIC_CALLER")), ("waterfowlblind", "Blind", new("WATERFOWL_BLIND")), ("groundblind", "Blind", new("GROUND_BLIND")),
         ("treestand", "Stand", new("TREE_STAND")), ("tripod", "Tripod", new("TRIPOD_STAND")), ("deployabletower", "Tower", new("DEPLOYABLE_HUNTING_TOWER")),
         ("climbing", "Rope", new("CLIMBING_GEAR")),
     ];

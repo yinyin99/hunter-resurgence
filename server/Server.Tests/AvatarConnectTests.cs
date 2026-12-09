@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 using Resurgence.Server;
 using static Resurgence.Server.Tests.Fixtures;
@@ -46,5 +47,23 @@ public class AvatarConnectTests : StateTestBase
         state.CreateAccount(51, "b");
         Assert.True(state.SetAvatar(51, 1000002));
         Assert.Equal($"{BASE}/media/avatar/256/1000002.png", Sent(51));
+    }
+
+    [Fact]
+    public void TheWebsitesGameListShowsTheWebsitesPicturesAndTheGamesOwnListKeepsItsLinks()  // #1556
+    {
+        Make(Site);
+        state.CreateAccount(50, "a");
+        state.CreateAccount(51, "b");
+        Import(50);
+        Assert.True(state.SetAvatar(50, null));
+        Assert.True(state.SetAvatar(51, 1000002));
+        state.HostGame(50, "host-session", "start=101&loctype=LODGE&reserve=2&time=540&loadout_id=0&name=Camp&max_players=3"u8.ToArray());
+        state.HeartbeatReply(50, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        var game = (long)Reply(state.NetworkListReply())[0]!["id"]!;
+        Assert.Null(state.JoinGame(51, Encoding.UTF8.GetBytes($"start=101&loctype=LODGE&network_id={game}&loadout_id=0")).Error);
+        string[] Avatars(byte[] list) => [.. Reply(list)[0]!["clients"]!.AsArray().Select(c => (string)c!["avatar"]!)];
+        Assert.Equal([$"{Site}/photos/50/{State.ImportedAvatar}", $"{Site}/images/avatars/256/1000002.png"], Avatars(state.NetworkListReply(51, website: true)));
+        Assert.Equal([$"{BASE}/photos/50/{State.ImportedAvatar}", $"{BASE}/media/avatar/256/1000002.png"], Avatars(state.NetworkListReply()));
     }
 }
