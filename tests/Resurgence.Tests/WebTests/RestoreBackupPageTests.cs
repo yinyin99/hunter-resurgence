@@ -61,7 +61,7 @@ public sealed class RestoreBackupPageTests : UiContext
     {
         var box = Page(Empty).Find("button.btn-danger").ParentElement!;
         Assert.Contains("so that the reward for linking is never paid twice", box.TextContent);
-        Assert.Contains("a keyed hash of that report, with no account, name, time or amount", box.TextContent);
+        Assert.Contains("we keep a scrambled mark of that report", box.TextContent);
     }
 
     [Fact]
