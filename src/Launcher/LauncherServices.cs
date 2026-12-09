@@ -57,7 +57,7 @@ static class LauncherServices
         services.AddSingleton<IDiscordInviteService>(new MockDiscordInviteService());
         services.AddSingleton<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>(), mock));
         services.AddSingleton<IReferralService>(new MockReferralService(mock));
-        services.AddSingleton<IDailyLinksService>(new MockDailyLinksService(mock));
+        services.AddSingleton<IDailyLinksService>(sp => new MockDailyLinksService(mock, sp.GetRequiredService<MockWalletState>()));
         services.AddSingleton<IRestoreOfferService>(new MockRestoreOfferService());
         // the feed's Discord frame for link_discord, as on the website (docs/website.md); without the link there is none
         var discord = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };

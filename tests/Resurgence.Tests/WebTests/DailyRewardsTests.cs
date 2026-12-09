@@ -135,6 +135,21 @@ public sealed class DailyRewardsTests : UiContext
     }
 
     [Fact]
+    public async Task AClaimInTheMockAddsTheGmToTheMockWalletOnceWithADailyRewardRow()
+    {
+        var wallet = new MockWalletState();
+        var service = new MockDailyLinksService(null, wallet);
+
+        await service.ClaimAsync("site");
+        await service.ClaimAsync("site");     // claimed already
+        await service.ClaimAsync("profile");  // claimed already
+
+        Assert.Equal(1050, wallet.Gms);
+        var row = Assert.Single(wallet.GmRows);
+        Assert.Equal(("Daily reward", 50, 1000, 1050), (row.Summary, row.Amount, row.Before, row.After));
+    }
+
+    [Fact]
     public void TheRewardsPageHoldsTheSectionAfterTheReferralOne()
     {
         Use();

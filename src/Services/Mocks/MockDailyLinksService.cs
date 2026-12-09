@@ -1,9 +1,10 @@
 namespace Resurgence.Services.Mocks;
 
 /// <summary>
-/// Three invented links kept per circuit (the website) or per run (the launcher), the first one already claimed; a claim marks the link claimed. Development states: <c>dailylinks:none</c> (none is set: no section), <c>dailylinks:claimed</c> (all three are claimed).
+/// Three invented links kept per circuit (the website) or per run (the launcher), the first one already claimed; a claim marks the link claimed and, with the mock wallet, adds its gm$ and a "Daily reward" row to it.
+/// Development states: <c>dailylinks:none</c> (none is set: no section), <c>dailylinks:claimed</c> (all three are claimed).
 /// </summary>
-public sealed class MockDailyLinksService(string? mock = null) : IDailyLinksService
+public sealed class MockDailyLinksService(string? mock = null, MockWalletState? wallet = null) : IDailyLinksService
 {
     static readonly ReferralReward Fifty = new(50, 0, null);
 
@@ -23,8 +24,10 @@ public sealed class MockDailyLinksService(string? mock = null) : IDailyLinksServ
 
     public Task ClaimAsync(string key)
     {
-        var at = links.FindIndex(l => l.Key == key);
-        if (at >= 0) links[at] = links[at] with { Claimed = true };
+        var at = links.FindIndex(l => l.Key == key && !l.Claimed);
+        if (at < 0) return Task.CompletedTask;
+        wallet?.Earn(links[at].Reward.Gm, "Daily reward");
+        links[at] = links[at] with { Claimed = true };
         return Task.CompletedTask;
     }
 }

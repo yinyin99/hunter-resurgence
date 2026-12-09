@@ -86,7 +86,7 @@ builder.Services.AddScoped<ISeasonalEventsService>(sp => new MockSeasonalEventsS
 builder.Services.AddScoped<IDiscordInviteService, MockDiscordInviteService>();
 builder.Services.AddScoped<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>(), sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<IReferralService>(sp => new MockReferralService(sp.GetRequiredService<HostMode>().Mock));
-builder.Services.AddScoped<IDailyLinksService>(sp => new MockDailyLinksService(sp.GetRequiredService<HostMode>().Mock));
+builder.Services.Replace(ServiceDescriptor.Scoped<IDailyLinksService>(sp => new MockDailyLinksService(sp.GetRequiredService<HostMode>().Mock, sp.GetRequiredService<MockWalletState>())));  // Replace: the singleton mock of AddMockServices would be validated against the scoped wallet
 builder.Services.AddScoped<IRestoreOfferService, MockRestoreOfferService>();
 builder.Services.AddScoped<ISignupService>(sp => new MockSignupService(sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<ISignInService>(sp => new MockSignInService(sp.GetRequiredService<HostMode>().Mock));
