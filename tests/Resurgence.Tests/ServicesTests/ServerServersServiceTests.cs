@@ -102,6 +102,7 @@ public class ServerServersServiceTests
                    {"id": 502, "reserve": 2, "kind": "treestand", "name": "Test Stand", "x": 20, "y": 30},
                    {"id": 503, "reserve": 2, "kind": "caller", "name": "Caller", "x": 70, "y": 80},
                    {"id": 504, "reserve": 2, "kind": "groundblind", "name": "Test Blind", "x": 5, "y": 6},
+                   {"id": 512, "reserve": 2, "kind": "waterfowlblind", "name": "Test Waterfowl Blind", "x": 7, "y": 8},
                    {"id": 507, "reserve": 2, "kind": "tripod", "name": "Test Tripod", "x": 21, "y": 31},
                    {"id": 508, "reserve": 2, "kind": "deployabletower", "name": "Test Tower", "x": 22, "y": 32},
                    {"id": 509, "reserve": 2, "kind": "climbing", "name": "Test Rope", "x": 23, "y": 33},
@@ -118,7 +119,7 @@ public class ServerServersServiceTests
     {
         var fake = new Fake(AnswerWithPlaced);
         Assert.Equal(["101 Lodge Lodge 1 10.25,79.5", "102 Tower Tower 1 50,20", "103 Campsite Campsite 1 60,60", "104 Interest Old Mill 90,20",
-                      "-501 Tent Test Tent 50,60.5", "-502 TreeStand Test Stand 20,30", "-503 Caller Caller 70,80", "-504 GroundBlind Test Blind 5,6",
+                      "-501 Tent Test Tent 50,60.5", "-502 TreeStand Test Stand 20,30", "-503 Caller Caller 70,80", "-504 GroundBlind Test Blind 5,6", "-512 WaterfowlBlind Test Waterfowl Blind 7,8",
                       "-507 Tripod Test Tripod 21,31", "-508 DeployableTower Test Tower 22,32", "-509 Climbing Test Rope 23,33", "-510 Bait Test Barrel 24,34", "-511 Feeder Test Feeder 25,35"],
             (await Make(fake, new Bridge()).MarkersAsync(2)).Select(m => FormattableString.Invariant($"{m.Id} {m.Kind} {m.Name} {m.X},{m.Y}")));
         Assert.Equal("hr_session=secret", fake.Seen.Single(s => s.Path == ServerAccountApi.Placed).Cookie);
@@ -148,7 +149,7 @@ public class ServerServersServiceTests
         Assert.Equal("Join.WrongPassword", (await service.JoinMarkersAsync(game, 2, "wrong")).Error);
         var map = (await service.JoinMarkersAsync(game, 2, "pä ss")).Markers;
         Assert.Equal("p%C3%A4%20ss", sent);
-        Assert.Equal(["101:False", "102:False", "103:False", "104:False", "-501:False", "-502:True", "-503:True", "-504:True", "-507:True", "-508:True", "-509:True", "-510:True", "-511:True"],
+        Assert.Equal(["101:False", "102:False", "103:False", "104:False", "-501:False", "-502:True", "-503:True", "-504:True", "-512:True", "-507:True", "-508:True", "-509:True", "-510:True", "-511:True"],
             map!.Select(m => $"{m.Id}:{m.Only}"));  // the starts can be picked, the host's tent can be picked, its other items only show; the other reserve's tent is not there
         Assert.DoesNotContain(fake.Seen, s => s.Path == ServerAccountApi.Placed);  // the player's own items are not the join map's
         Assert.All(fake.Seen.Where(s => s.Path == ServerCatalogApi.GamePlaced(game)), s => Assert.Equal("hr_session=secret", s.Cookie));
@@ -331,7 +332,7 @@ public class ServerServersServiceTests
                       {"user_id": 8, "handle": "Guest", "guid": "2", "color": 2, "avatar": null, "x": 4, "y": 5, "z": 6, "mapX": null, "mapY": null, "hunterscore": 300}],
           "reserve": {"id": 2, "name": "Test Reserve"}},
          {"id": 4000000002, "name": "Locked game", "handle": "HostTwo", "description": null, "password": true, "hs_min": null, "hs_max": null, "max_players": 8, "start_ts": 4102444800, "language": null,
-          "clients": [{"user_id": 9, "handle": "HostTwo", "guid": "3", "hunterscore": 900}], "reserve": {"id": 4}},
+          "clients": [{"user_id": 9, "handle": "HostTwo", "guid": "3", "avatar": "https://site.test/photos/9/avatar.jpg", "hunterscore": 900}], "reserve": {"id": 4}},
          {"id": 4000000003, "name": "Wide game", "handle": "HostThree", "password": false, "hs_min": -5, "hs_max": 99999999999, "max_players": 8, "start_ts": 1700000000, "joinable": false, "why": "hunterscore",
           "clients": [{"user_id": 10, "handle": "HostThree", "guid": "4", "hunterscore": 99999999999}], "reserve": {"id": 4}}]
         """;
@@ -349,6 +350,7 @@ public class ServerServersServiceTests
         Assert.Equal([("HostOne", 1500, "avatar-12"), ("Guest", 300, Avatars.Default)], games[0].Roster.Select(p => (p.Handle, p.HunterScore, p.Avatar)));
         Assert.Equal([(25.5, 75.0), ((double?)null, (double?)null)], games[0].Roster.Select(p => (p.X, p.Y)));  // the server's percent of the map, none for a player without a position
         Assert.Equal([(double?)null], games[1].Roster.Select(p => p.X));  // a game that sends none places nobody
+        Assert.Equal(["https://site.test/photos/9/avatar.jpg"], games[1].Roster.Select(p => p.Avatar));  // an imported picture is drawn from its link (#1556)
         Assert.Equal(int.MaxValue, games[2].Roster.Single().HunterScore);
         Assert.Equal([true, false, false], games.Select(g => g.Limited));
         Assert.Equal([null, null, "hunterscore"], games.Select(g => g.Why));  // the server's reason, none from a server that does not send one

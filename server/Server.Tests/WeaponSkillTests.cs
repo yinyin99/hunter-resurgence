@@ -56,11 +56,11 @@ public class WeaponSkillTests : StateTestBase
         Put(ME);
         Hit(706);
         Assert.Equal(["5=2.1"], Rows());  // kept once, under the representative
-        Assert.Equal(["1.14", "1.14", "1.14", "none"], Numbers(Numbers()["weapon"]!, "5", "706", "900", "391"));
+        Assert.Equal(["1.14", "1.14", "1.14", "1.007"], Numbers(Numbers()["weapon"]!, "5", "706", "900", "391"));
         Hit(5);
         Hit(900);
         Assert.Equal(["5=6.1"], Rows());
-        Assert.Equal(["1.407", "1.407", "1.407", "none"], Numbers(Numbers()["weapon"]!, "5", "706", "900", "391"));
+        Assert.Equal(["1.407", "1.407", "1.407", "1.007"], Numbers(Numbers()["weapon"]!, "5", "706", "900", "391"));
         Assert.Equal("1", Reply(state.ConnectReply(ME))["skills"]!["weapon"]!["706"]!.ToJsonString());  // the connect carries levels
     }
 
@@ -212,11 +212,11 @@ public class WeaponSkillTests : StateTestBase
         Make(installOnly: true);
         Assert.Equal([5L, 706L, 900L, 950L], state.Weapons.Of(950)!.Members.Order());  // 950 joins the catalogue family by name
         Put(ME, (950, 1.1), (5, 1.1));
-        var row = state.PublicSkills(ME)["weapons"]!.AsArray().Single()!;
+        var row = state.PublicSkills(ME)["weapons"]!.AsArray()[0]!;
         Assert.Equal(["Test Rifle", "Test Rifle Variant (Winter)", "Camo"], new[] { (string)row["name"]! }.Concat(row["finishes"]!.AsArray().Select(f => (string)f!)));  // no duplicate finish for 950
         using (var con = state.Store.Open(ME))
             PlayerRows.AddItem(con, 700, 950, 0, null, new JsonObject());
-        row = state.PublicSkills(ME)["weapons"]!.AsArray().Single()!;
+        row = state.PublicSkills(ME)["weapons"]!.AsArray()[0]!;
         Assert.Equal(["Test Rifle Variant (Winter)", "Camo", "Install"], row["finishes"]!.AsArray().Select(f => (string)f!));  // owned: listed as a finish
         Assert.Equal(5, (long)row["id"]!);
     }
@@ -226,10 +226,36 @@ public class WeaponSkillTests : StateTestBase
     {
         Make(installOnly: true);
         Put(ME, (951, 1.1), (952, 1.1), (391, 1.1));
-        Assert.Equal(["Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));  // 951: alone and nameless; 952: alone; neither is in the catalogue nor owned
+        Assert.Equal(["Test Rifle", "Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));  // 951: alone and nameless; 952: alone; neither is in the catalogue nor owned
         using (var con = state.Store.Open(ME))
             PlayerRows.AddItem(con, 701, 951, 0, null, new JsonObject());
-        Assert.Equal(["#951", "Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!).Order());  // owned: shown, named by its id
+        Assert.Equal(["#951", "Test Rifle", "Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!).Order());  // owned: shown, named by its id
+    }
+
+    [Fact]
+    public void TestAWeaponNeverFiredIsListedAtTheFreshValueAndNothingIsWritten()
+    {
+        Make();
+        Put(ME);
+        Eq("""
+            [{"id": 5, "name": "Test Rifle", "variation": null, "group": null, "value": 1.007, "finishes": ["Test Rifle Variant (Winter)", "Camo"]},
+             {"id": 391, "name": "Test Shotgun", "variation": null, "group": null, "value": 1.007, "finishes": []}]
+            """, state.PublicSkills(ME)["weapons"]);
+        Put(ME, (391, 4.1));
+        Assert.Equal(["1.007", "1.007", "1.007", "1.273"], Numbers(Numbers()["weapon"]!, "5", "706", "900", "391"));
+        Assert.Equal([1.007, 1.273], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (double)w!["value"]!));
+        Assert.Equal(["391=4.1"], Rows());  // reading writes no row
+        Hit(706);  // a first hit starts from the fresh 0.1 xp, as before
+        Assert.Equal(["5=2.1", "391=4.1"], Rows());
+    }
+
+    [Fact]
+    public void TestSkillListHasEveryCatalogueWeaponItemWithoutRows()
+    {
+        Make(installOnly: true);
+        Put(ME);
+        Assert.Equal([5L, 391, 706, 900, 950], ((JsonObject)Numbers()["weapon"]!).Select(w => long.Parse(w.Key)).Order());  // 950 is install-only but a member of the catalogue family of 5; 951 and 952 are families of no catalogue item: no entry
+        Assert.All(((JsonObject)Reply(state.ConnectReply(ME))["skills"]!["weapon"]!), w => Assert.Equal(1, (long)w.Value!));
     }
 
     [Fact]
@@ -238,13 +264,13 @@ public class WeaponSkillTests : StateTestBase
         Make(installOnly: true);
         Put(ME, (950, 1.1));  // the only row is on an install-only member the account does not own; 5, 706 and 900 are in the catalogue
         var before = state.PublicSkills(ME)["weapons"]!.ToJsonString();
-        Assert.Equal(["Test Rifle"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));
+        Assert.Equal(["Test Rifle", "Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));
         Assert.Equal(["Test Rifle Variant (Winter)", "Camo"], state.PublicSkills(ME)["weapons"]![0]!["finishes"]!.AsArray().Select(f => (string)f!));  // 950 is not a finish: nobody owns it
         state.MergeWeaponSkills(true).ToList();  // the row moves to the representative
         Assert.Equal(["5=1.1"], Rows());
         Assert.Equal(before, state.PublicSkills(ME)["weapons"]!.ToJsonString());  // the same card, before and after the merge
         Hit(950);  // and after a hit
-        Assert.Equal(["Test Rifle"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));
+        Assert.Equal(["Test Rifle", "Test Shotgun"], state.PublicSkills(ME)["weapons"]!.AsArray().Select(w => (string)w!["name"]!));
     }
 
     [Fact]
