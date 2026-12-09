@@ -471,16 +471,16 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 2));
 
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");  // with the launch in flight: bUnit's own Click could still wait in the renderer's queue when the launch fails below
         WaitForLaunches(fake, 1);
 
         fake.Pending.SetResult(Result.Fail("Launch.Failed"));
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
         Assert.Equal(1, fake.Launches);  // the second click did not launch
         fake.Pending = null;
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");
         WaitForLaunches(fake, 2);
     }
 
@@ -496,15 +496,15 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<JoinMapModal>(p => p.Add(m => m.Server, Open));
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
-        cut.Find("button.marker").Click();
-        cut.Find("button.marker").Click();
+        Click(cut, "button.marker");
+        Click(cut, "button.marker");  // with the join in flight, as for the start above
         WaitForLaunches(fake, 1);
 
         fake.Pending.SetResult(Result.Fail("Join.Full"));
         cut.WaitForAssertion(() => Assert.Equal("This game is full. Please try another game.", AlertText));
         Assert.Equal(1, fake.Launches);  // the second click did not join
         fake.Pending = null;
-        cut.Find("button.marker").Click();
+        Click(cut, "button.marker");
         WaitForLaunches(fake, 2);
     }
 
