@@ -1461,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Spelersgids: elke stap en oplossingen voor veelvoorkomende problemen</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Download de launcher</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Stap {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Bij de eerste start toont de launcher het dialoogvenster van de Spelen-knop van Steam: kies "Steam sluiten en instellen". Steam start vanzelf opnieuw. De bestanden van het spel worden nooit veranderd.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Er hoeft niets te worden ingesteld: de launcher verbindt het spel zelf met de communityserver. Hij biedt aan de Spelen-knop van Steam over te nemen, hoogstens één keer per dag, tot je accepteert of "Niet meer vragen" aanvinkt: kies "Steam sluiten en instellen" (Steam start vanzelf opnieuw). De bestanden van het spel worden nooit veranderd.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Druk in de launcher op "Inloggen met Steam" en meld je aan in de browser die opent, met het Steam-account waarmee je speelt. Kies een reservaat en een startpunt en druk op Spel starten. De eerste keer vraagt Windows Firewall naar het spel: kies Toestaan. Laat de launcher open terwijl je speelt.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Problemen oplossen</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Je back-up herstellen</value></data>
