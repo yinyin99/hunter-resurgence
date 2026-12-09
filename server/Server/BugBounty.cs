@@ -484,13 +484,13 @@ public static class BugBountyApi
         if (app.Services.GetService<BugBountyHook>() is not { } hook) return;
         app.MapPost("/hooks/github", async (HttpContext ctx) =>
             {
-                ctx.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = BugBountyHook.MaxBodyBytes;  // a chunked body has no length to check
                 var on = game.State!.BugBounty is not null;
                 if (!on || ctx.Request.ContentLength > BugBountyHook.MaxBodyBytes)
                 {
                     AccountApi.NoBody(ctx);  // never read
                     return on ? Reply413 : Reply404;
                 }
+                ctx.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = BugBountyHook.MaxBodyBytes;  // a chunked body has no length to check; set after the refusal, or the server would close the connection its reply kept open
                 return await hook.Handle(await Req.ReadAsync(ctx));
             })
             .RequireHost(game.Web).WithName("BugBountyHook").WithGroupName("game").WithTags("Bug bounty (web_host, GitHub webhook)")

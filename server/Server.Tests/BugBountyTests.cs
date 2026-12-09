@@ -394,12 +394,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task ABodyOverTheLimitIsRefusedUnreadAndASignedBodyThatIsNoObjectIs400()
     {
-        var body = new byte[(int)BugBountyHook.MaxBodyBytes + 1];
-        Reply? refused = null;
-        server.Services.GetRequiredService<RequestLog>().Replied += (_, reply) => refused = reply;
-        try { await SendBody(body); }
-        catch (HttpRequestException) { }  // the server answered before the body was sent and closed the connection
-        Assert.Equal(413, refused?.Status);
+        Assert.Equal(413, (await SendBody(new byte[(int)BugBountyHook.MaxBodyBytes + 1])).Status);  // the next requests reuse its connection
         var notObject = "[1, 2]"u8.ToArray();
         Assert.Equal(400, (await SendBody(notObject)).Status);
         Assert.Equal(400, (await SendBody("{"u8.ToArray())).Status);
